@@ -1,9 +1,934 @@
 {
   "_meta": {
-    "generated_at": "2026-12-01T08:21:19.385610+00:00",
-    "source": "IMF PortWatch",
-    "notes": "PortWatch chokepoint fetch failed: https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/PortWatch_chokepoints_database/FeatureServer/0/query: ArcGIS error {\"code\": 400, \"message\": \"Cannot perform query. Invalid query parameters.\", \"details\": [\"Unable to perform query. Please check your parameters.\"]}",
+    "generated_at": "2026-12-02T09:50:01.229863+00:00",
+    "source": "IMF PortWatch (Daily_Chokepoints_Data, ArcGIS FeatureServer)",
+    "notes": "Daily AIS-derived transit counts for 28 maritime chokepoints. Each row is the mean transits/day over the 28 days ending 2026-11-29 (2026-11-02..2026-11-29), compared with the SAME calendar window one year earlier (2025-11-02..2025-11-29) — a calendar baseline, not a rolling average, because shipping seasonality is real. PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the previous Sunday; this run is 3 days behind. Status: collapsed = total down >=50% YoY; disrupted = total down >=10% or any of dry bulk / tanker / container down >=25%; else normal. Chokepoints averaging under 1 transits/day in the baseline are never flagged (percentage change on near-zero traffic is noise) and carry low_volume=true. Counts are transits, not tonnage or cargo value. Source: IMF PortWatch (portwatch.imf.org), redistributed with attribution under IMF terms.",
     "version": "v23"
   },
-  "data": {}
+  "data": {
+    "suez": {
+      "name": "Suez Canal",
+      "portwatch_id": "chokepoint1",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 44.57,
+        "dry_bulk": 9.5,
+        "tanker": 14.86,
+        "container": 14.32
+      },
+      "baseline_transits_per_day": {
+        "total": 42.82,
+        "dry_bulk": 12.36,
+        "tanker": 15.04,
+        "container": 9.29
+      },
+      "yoy": {
+        "total_pct": 4.1,
+        "dry_bulk_pct": -23.1,
+        "tanker_pct": -1.2,
+        "container_pct": 54.1
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "panama": {
+      "name": "Panama Canal",
+      "portwatch_id": "chokepoint2",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 27.54,
+        "dry_bulk": 3.5,
+        "tanker": 12.36,
+        "container": 7.89
+      },
+      "baseline_transits_per_day": {
+        "total": 31.54,
+        "dry_bulk": 5.71,
+        "tanker": 13.57,
+        "container": 7.89
+      },
+      "yoy": {
+        "total_pct": -12.7,
+        "dry_bulk_pct": -38.7,
+        "tanker_pct": -8.9,
+        "container_pct": 0.0
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "bosporus": {
+      "name": "Bosporus Strait",
+      "portwatch_id": "chokepoint3",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 46.61,
+        "dry_bulk": 8.07,
+        "tanker": 14.07,
+        "container": 4.54
+      },
+      "baseline_transits_per_day": {
+        "total": 100.29,
+        "dry_bulk": 22.89,
+        "tanker": 23.86,
+        "container": 10.04
+      },
+      "yoy": {
+        "total_pct": -53.5,
+        "dry_bulk_pct": -64.7,
+        "tanker_pct": -41.0,
+        "container_pct": -54.8
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "collapsed",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "bab_el_mandeb": {
+      "name": "Bab el-Mandeb Strait",
+      "portwatch_id": "chokepoint4",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 26.07,
+        "dry_bulk": 8.11,
+        "tanker": 7.93,
+        "container": 5.5
+      },
+      "baseline_transits_per_day": {
+        "total": 37.89,
+        "dry_bulk": 12.46,
+        "tanker": 13.14,
+        "container": 6.21
+      },
+      "yoy": {
+        "total_pct": -31.2,
+        "dry_bulk_pct": -34.9,
+        "tanker_pct": -39.6,
+        "container_pct": -11.4
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "malacca": {
+      "name": "Malacca Strait",
+      "portwatch_id": "chokepoint5",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 224.75,
+        "dry_bulk": 59.79,
+        "tanker": 77.18,
+        "container": 60.32
+      },
+      "baseline_transits_per_day": {
+        "total": 238.86,
+        "dry_bulk": 64.11,
+        "tanker": 84.54,
+        "container": 62.04
+      },
+      "yoy": {
+        "total_pct": -5.9,
+        "dry_bulk_pct": -6.7,
+        "tanker_pct": -8.7,
+        "container_pct": -2.8
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "hormuz": {
+      "name": "Strait of Hormuz",
+      "portwatch_id": "chokepoint6",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 2.64,
+        "dry_bulk": 1.14,
+        "tanker": 0.54,
+        "container": 0.25
+      },
+      "baseline_transits_per_day": {
+        "total": 67.5,
+        "dry_bulk": 11.36,
+        "tanker": 38.21,
+        "container": 11.68
+      },
+      "yoy": {
+        "total_pct": -96.1,
+        "dry_bulk_pct": -90.0,
+        "tanker_pct": -98.6,
+        "container_pct": -97.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "collapsed",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "cape_of_good_hope": {
+      "name": "Cape of Good Hope",
+      "portwatch_id": "chokepoint7",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 73.21,
+        "dry_bulk": 37.75,
+        "tanker": 16.54,
+        "container": 11.54
+      },
+      "baseline_transits_per_day": {
+        "total": 87.11,
+        "dry_bulk": 42.89,
+        "tanker": 16.75,
+        "container": 18.96
+      },
+      "yoy": {
+        "total_pct": -16.0,
+        "dry_bulk_pct": -12.0,
+        "tanker_pct": -1.3,
+        "container_pct": -39.1
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "gibraltar": {
+      "name": "Gibraltar Strait",
+      "portwatch_id": "chokepoint8",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 130.32,
+        "dry_bulk": 30.93,
+        "tanker": 38.86,
+        "container": 31.86
+      },
+      "baseline_transits_per_day": {
+        "total": 136.64,
+        "dry_bulk": 29.25,
+        "tanker": 46.5,
+        "container": 32.82
+      },
+      "yoy": {
+        "total_pct": -4.6,
+        "dry_bulk_pct": 5.7,
+        "tanker_pct": -16.4,
+        "container_pct": -2.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "dover": {
+      "name": "Dover Strait",
+      "portwatch_id": "chokepoint9",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 164.36,
+        "dry_bulk": 23.89,
+        "tanker": 54.89,
+        "container": 36.93
+      },
+      "baseline_transits_per_day": {
+        "total": 178.5,
+        "dry_bulk": 24.79,
+        "tanker": 63.18,
+        "container": 37.54
+      },
+      "yoy": {
+        "total_pct": -7.9,
+        "dry_bulk_pct": -3.6,
+        "tanker_pct": -13.1,
+        "container_pct": -1.6
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "oresund": {
+      "name": "Oresund Strait",
+      "portwatch_id": "chokepoint10",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 39.32,
+        "dry_bulk": 6.39,
+        "tanker": 9.11,
+        "container": 4.54
+      },
+      "baseline_transits_per_day": {
+        "total": 47.68,
+        "dry_bulk": 6.75,
+        "tanker": 11.86,
+        "container": 4.96
+      },
+      "yoy": {
+        "total_pct": -17.5,
+        "dry_bulk_pct": -5.3,
+        "tanker_pct": -23.2,
+        "container_pct": -8.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "taiwan": {
+      "name": "Taiwan Strait",
+      "portwatch_id": "chokepoint11",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 224.29,
+        "dry_bulk": 61.5,
+        "tanker": 46.29,
+        "container": 86.18
+      },
+      "baseline_transits_per_day": {
+        "total": 222.46,
+        "dry_bulk": 56.75,
+        "tanker": 50.25,
+        "container": 84.68
+      },
+      "yoy": {
+        "total_pct": 0.8,
+        "dry_bulk_pct": 8.4,
+        "tanker_pct": -7.9,
+        "container_pct": 1.8
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "korea": {
+      "name": "Korea Strait",
+      "portwatch_id": "chokepoint12",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 193.75,
+        "dry_bulk": 34.25,
+        "tanker": 52.32,
+        "container": 49.18
+      },
+      "baseline_transits_per_day": {
+        "total": 211.82,
+        "dry_bulk": 39.86,
+        "tanker": 55.64,
+        "container": 51.82
+      },
+      "yoy": {
+        "total_pct": -8.5,
+        "dry_bulk_pct": -14.1,
+        "tanker_pct": -6.0,
+        "container_pct": -5.1
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "tsugaru": {
+      "name": "Tsugaru Strait",
+      "portwatch_id": "chokepoint13",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 32.86,
+        "dry_bulk": 10.57,
+        "tanker": 10.93,
+        "container": 6.0
+      },
+      "baseline_transits_per_day": {
+        "total": 38.86,
+        "dry_bulk": 12.21,
+        "tanker": 11.64,
+        "container": 7.0
+      },
+      "yoy": {
+        "total_pct": -15.4,
+        "dry_bulk_pct": -13.4,
+        "tanker_pct": -6.1,
+        "container_pct": -14.3
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "luzon": {
+      "name": "Luzon Strait",
+      "portwatch_id": "chokepoint14",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 97.36,
+        "dry_bulk": 43.29,
+        "tanker": 32.29,
+        "container": 11.21
+      },
+      "baseline_transits_per_day": {
+        "total": 63.89,
+        "dry_bulk": 28.0,
+        "tanker": 20.29,
+        "container": 9.25
+      },
+      "yoy": {
+        "total_pct": 52.4,
+        "dry_bulk_pct": 54.6,
+        "tanker_pct": 59.1,
+        "container_pct": 21.2
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "lombok": {
+      "name": "Lombok Strait",
+      "portwatch_id": "chokepoint15",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 38.96,
+        "dry_bulk": 28.32,
+        "tanker": 7.61,
+        "container": 0.39
+      },
+      "baseline_transits_per_day": {
+        "total": 36.79,
+        "dry_bulk": 26.14,
+        "tanker": 8.57,
+        "container": 0.29
+      },
+      "yoy": {
+        "total_pct": 5.9,
+        "dry_bulk_pct": 8.3,
+        "tanker_pct": -11.2,
+        "container_pct": 34.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "ombai": {
+      "name": "Ombai Strait",
+      "portwatch_id": "chokepoint16",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 8.61,
+        "dry_bulk": 3.82,
+        "tanker": 2.71,
+        "container": 1.07
+      },
+      "baseline_transits_per_day": {
+        "total": 10.68,
+        "dry_bulk": 5.39,
+        "tanker": 3.39,
+        "container": 1.04
+      },
+      "yoy": {
+        "total_pct": -19.4,
+        "dry_bulk_pct": -29.1,
+        "tanker_pct": -20.1,
+        "container_pct": 2.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "bohai": {
+      "name": "Bohai Strait",
+      "portwatch_id": "chokepoint17",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 154.32,
+        "dry_bulk": 85.18,
+        "tanker": 32.18,
+        "container": 19.14
+      },
+      "baseline_transits_per_day": {
+        "total": 182.14,
+        "dry_bulk": 98.39,
+        "tanker": 37.89,
+        "container": 23.21
+      },
+      "yoy": {
+        "total_pct": -15.3,
+        "dry_bulk_pct": -13.4,
+        "tanker_pct": -15.1,
+        "container_pct": -17.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "torres": {
+      "name": "Torres Strait",
+      "portwatch_id": "chokepoint18",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 8.75,
+        "dry_bulk": 5.43,
+        "tanker": 1.29,
+        "container": 1.07
+      },
+      "baseline_transits_per_day": {
+        "total": 9.18,
+        "dry_bulk": 4.86,
+        "tanker": 2.04,
+        "container": 0.96
+      },
+      "yoy": {
+        "total_pct": -4.7,
+        "dry_bulk_pct": 11.7,
+        "tanker_pct": -36.8,
+        "container_pct": 11.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "sunda": {
+      "name": "Sunda Strait",
+      "portwatch_id": "chokepoint19",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 31.64,
+        "dry_bulk": 11.68,
+        "tanker": 11.93,
+        "container": 3.36
+      },
+      "baseline_transits_per_day": {
+        "total": 31.54,
+        "dry_bulk": 12.18,
+        "tanker": 11.86,
+        "container": 2.96
+      },
+      "yoy": {
+        "total_pct": 0.3,
+        "dry_bulk_pct": -4.1,
+        "tanker_pct": 0.6,
+        "container_pct": 13.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "makassar": {
+      "name": "Makassar Strait",
+      "portwatch_id": "chokepoint20",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 53.43,
+        "dry_bulk": 41.32,
+        "tanker": 6.25,
+        "container": 2.36
+      },
+      "baseline_transits_per_day": {
+        "total": 47.29,
+        "dry_bulk": 38.14,
+        "tanker": 5.29,
+        "container": 1.64
+      },
+      "yoy": {
+        "total_pct": 13.0,
+        "dry_bulk_pct": 8.3,
+        "tanker_pct": 18.1,
+        "container_pct": 43.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "magellan": {
+      "name": "Magellan Strait",
+      "portwatch_id": "chokepoint21",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 4.57,
+        "dry_bulk": 2.32,
+        "tanker": 1.32,
+        "container": 0.39
+      },
+      "baseline_transits_per_day": {
+        "total": 3.46,
+        "dry_bulk": 1.71,
+        "tanker": 1.04,
+        "container": 0.29
+      },
+      "yoy": {
+        "total_pct": 32.1,
+        "dry_bulk_pct": 35.7,
+        "tanker_pct": 26.9,
+        "container_pct": 34.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "yucatan": {
+      "name": "Yucatan Channel",
+      "portwatch_id": "chokepoint22",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 49.68,
+        "dry_bulk": 6.46,
+        "tanker": 28.32,
+        "container": 9.86
+      },
+      "baseline_transits_per_day": {
+        "total": 49.86,
+        "dry_bulk": 7.46,
+        "tanker": 28.0,
+        "container": 9.89
+      },
+      "yoy": {
+        "total_pct": -0.4,
+        "dry_bulk_pct": -13.4,
+        "tanker_pct": 1.1,
+        "container_pct": -0.3
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "windward_passage": {
+      "name": "Windward Passage",
+      "portwatch_id": "chokepoint23",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 15.0,
+        "dry_bulk": 1.43,
+        "tanker": 1.18,
+        "container": 7.82
+      },
+      "baseline_transits_per_day": {
+        "total": 16.11,
+        "dry_bulk": 1.75,
+        "tanker": 1.54,
+        "container": 8.0
+      },
+      "yoy": {
+        "total_pct": -6.9,
+        "dry_bulk_pct": -18.3,
+        "tanker_pct": -23.4,
+        "container_pct": -2.2
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "mona_passage": {
+      "name": "Mona Passage",
+      "portwatch_id": "chokepoint24",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 11.32,
+        "dry_bulk": 2.75,
+        "tanker": 3.0,
+        "container": 3.39
+      },
+      "baseline_transits_per_day": {
+        "total": 11.61,
+        "dry_bulk": 3.11,
+        "tanker": 2.5,
+        "container": 3.89
+      },
+      "yoy": {
+        "total_pct": -2.5,
+        "dry_bulk_pct": -11.6,
+        "tanker_pct": 20.0,
+        "container_pct": -12.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "balabac": {
+      "name": "Balabac Strait",
+      "portwatch_id": "chokepoint25",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 10.89,
+        "dry_bulk": 4.89,
+        "tanker": 3.5,
+        "container": 0.86
+      },
+      "baseline_transits_per_day": {
+        "total": 9.32,
+        "dry_bulk": 4.64,
+        "tanker": 2.61,
+        "container": 0.68
+      },
+      "yoy": {
+        "total_pct": 16.8,
+        "dry_bulk_pct": 5.4,
+        "tanker_pct": 34.1,
+        "container_pct": 26.5
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "bering": {
+      "name": "Bering Strait",
+      "portwatch_id": "chokepoint26",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 0.89,
+        "dry_bulk": 0.04,
+        "tanker": 0.36,
+        "container": 0.07
+      },
+      "baseline_transits_per_day": {
+        "total": 1.07,
+        "dry_bulk": 0.04,
+        "tanker": 0.46,
+        "container": 0.14
+      },
+      "yoy": {
+        "total_pct": -16.8,
+        "dry_bulk_pct": 0.0,
+        "tanker_pct": -21.7,
+        "container_pct": -50.0
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "disrupted",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "mindoro": {
+      "name": "Mindoro Strait",
+      "portwatch_id": "chokepoint27",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 52.32,
+        "dry_bulk": 40.36,
+        "tanker": 4.79,
+        "container": 2.54
+      },
+      "baseline_transits_per_day": {
+        "total": 31.11,
+        "dry_bulk": 25.04,
+        "tanker": 2.64,
+        "container": 1.54
+      },
+      "yoy": {
+        "total_pct": 68.2,
+        "dry_bulk_pct": 61.2,
+        "tanker_pct": 81.4,
+        "container_pct": 64.9
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "normal",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    },
+    "kerch": {
+      "name": "Kerch Strait",
+      "portwatch_id": "chokepoint28",
+      "window_days": 28,
+      "days_observed": 28,
+      "transits_per_day": {
+        "total": 0.25,
+        "dry_bulk": 0.0,
+        "tanker": 0.25,
+        "container": 0.0
+      },
+      "baseline_transits_per_day": {
+        "total": 20.32,
+        "dry_bulk": 3.46,
+        "tanker": 6.07,
+        "container": 0.29
+      },
+      "yoy": {
+        "total_pct": -98.8,
+        "dry_bulk_pct": -100.0,
+        "tanker_pct": -95.9,
+        "container_pct": -100.0
+      },
+      "window": "2026-11-02..2026-11-29",
+      "baseline_window": "2025-11-02..2025-11-29",
+      "latest_date": "2026-11-29",
+      "data_lag_days": 3,
+      "status": "collapsed",
+      "low_volume": false,
+      "source": "IMF PortWatch",
+      "source_url": "https://portwatch.imf.org/",
+      "quality_flag": "sourced"
+    }
+  }
 }
