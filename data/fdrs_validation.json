@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generated_at": "2026-12-04T20:28:03.716683+00:00",
+    "generated_at": "2026-12-05T05:20:19.068641+00:00",
     "source": "FoodShield FDRS structural validation vs IPC + FEWS NET",
-    "notes": "HEADLINE TIER = STRUCTURAL (countries.json fdrs), not the displayed score. ROC-AUC 0.810045008183306 (crisis vs non-crisis); Spearman vs IPC 0.46324894057539956. structural_plus_nowcast tier: AUC 0.8783756137479541, Spearman vs IPC 0.5299101822677692. Independent ground truth (not an FDRS input). Concurrent structural validation, not an ex-ante backtest — see LIMITATIONS in scripts/validate_fdrs.py. CAVEATS: TIER: the headline metrics describe the STRUCTURAL score (countries.json fdrs). That is NOT the number the site displays. The displayed score adds live supply-chain exposure and the nowcast overlay, and every country differs between the two. The structural_plus_nowcast tier is an APPROXIMATION of the displayed score, not a reconstruction: it omits live SCE, sourced replacements and the US-state blend. Stage E publishes the exact displayed tier separately as fdrs_displayed, validated against the shared browser scorer by validate_data.py. c7 (economic access, weight 0.12) has approximately ZERO-to-NEGATIVE rank correlation with realised IPC severity within monitored countries. The third-largest weight in the composite carries no measurable signal against this ground truth. State that plainly rather than quoting the composite AUC alone. Per-component rho vs IPC is NOT a mandate to reweight. FDRS measures STRUCTURAL exposure; IPC measures REALISED acute crisis. They are different quantities. Fitting the weights to IPC on n~54 monitored countries would overfit, and would convert FDRS into an IPC nowcast — a different product, and one that already exists publicly.",
+    "notes": "HEADLINE TIER = STRUCTURAL (countries.json fdrs), not the displayed score. ROC-AUC 0.8186769657357893 (crisis vs non-crisis); Spearman vs IPC 0.4095647838773438. structural_plus_nowcast tier: AUC 0.8849277084571202, Spearman vs IPC 0.47149730082692887. Independent ground truth (not an FDRS input). Concurrent structural validation, not an ex-ante backtest — see LIMITATIONS in scripts/validate_fdrs.py. CAVEATS: TIER: the headline metrics describe the STRUCTURAL score (countries.json fdrs). That is NOT the number the site displays. The displayed score adds live supply-chain exposure and the nowcast overlay, and every country differs between the two. The structural_plus_nowcast tier is an APPROXIMATION of the displayed score, not a reconstruction: it omits live SCE, sourced replacements and the US-state blend. Stage E publishes the exact displayed tier separately as fdrs_displayed, validated against the shared browser scorer by validate_data.py. c7 (economic access, weight 0.12) has approximately ZERO-to-NEGATIVE rank correlation with realised IPC severity within monitored countries. The third-largest weight in the composite carries no measurable signal against this ground truth. State that plainly rather than quoting the composite AUC alone. Per-component rho vs IPC is NOT a mandate to reweight. FDRS measures STRUCTURAL exposure; IPC measures REALISED acute crisis. They are different quantities. Fitting the weights to IPC on n~54 monitored countries would overfit, and would convert FDRS into an IPC nowcast — a different product, and one that already exists publicly.",
     "version": "v23",
     "status": "ok"
   },
@@ -10,25 +10,25 @@
     "n_countries": 214,
     "tests": {
       "spearman_fdrs_vs_ipc_pct": {
-        "rho": 0.46324894057539956,
+        "rho": 0.4095647838773438,
         "n": 56
       },
       "spearman_fdrs_vs_fews_phase": {
-        "rho": 0.380697948633333,
-        "n": 27
+        "rho": 0.40627320248561194,
+        "n": 28
       },
       "auc_crisis_vs_noncrisis": {
-        "auc": 0.810045008183306,
-        "n_crisis": 26,
+        "auc": 0.8186769657357893,
+        "n_crisis": 27,
         "n_total": 214,
         "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
       },
       "precision_at_10": 0.7,
-      "recall_at_10": 0.269,
-      "precision_at_20": 0.4,
-      "recall_at_20": 0.308,
-      "precision_at_30": 0.367,
-      "recall_at_30": 0.423
+      "recall_at_10": 0.259,
+      "precision_at_20": 0.45,
+      "recall_at_20": 0.333,
+      "precision_at_30": 0.4,
+      "recall_at_30": 0.444
     },
     "status": "ok",
     "tiers": {
@@ -37,25 +37,25 @@
         "is_displayed_score": false,
         "tests": {
           "spearman_fdrs_vs_ipc_pct": {
-            "rho": 0.46324894057539956,
+            "rho": 0.4095647838773438,
             "n": 56
           },
           "spearman_fdrs_vs_fews_phase": {
-            "rho": 0.380697948633333,
-            "n": 27
+            "rho": 0.40627320248561194,
+            "n": 28
           },
           "auc_crisis_vs_noncrisis": {
-            "auc": 0.810045008183306,
-            "n_crisis": 26,
+            "auc": 0.8186769657357893,
+            "n_crisis": 27,
             "n_total": 214,
             "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
           },
           "precision_at_10": 0.7,
-          "recall_at_10": 0.269,
-          "precision_at_20": 0.4,
-          "recall_at_20": 0.308,
-          "precision_at_30": 0.367,
-          "recall_at_30": 0.423
+          "recall_at_10": 0.259,
+          "precision_at_20": 0.45,
+          "recall_at_20": 0.333,
+          "precision_at_30": 0.4,
+          "recall_at_30": 0.444
         }
       },
       "structural_plus_nowcast": {
@@ -64,29 +64,29 @@
         "approximates_displayed": true,
         "approximation_error_note": "This legacy proxy omits live SCE and sourced replacements. The exact displayed snapshot is published separately as countries.json fdrs_displayed.",
         "n_countries_with_nowcast_adjustment": 214,
-        "n_countries_differing_from_structural": 97,
-        "mean_abs_delta_vs_structural": 1.66,
+        "n_countries_differing_from_structural": 99,
+        "mean_abs_delta_vs_structural": 1.64,
         "tests": {
           "spearman_fdrs_vs_ipc_pct": {
-            "rho": 0.5299101822677692,
+            "rho": 0.47149730082692887,
             "n": 56
           },
           "spearman_fdrs_vs_fews_phase": {
-            "rho": 0.5580498056353494,
-            "n": 27
+            "rho": 0.5664316841326031,
+            "n": 28
           },
           "auc_crisis_vs_noncrisis": {
-            "auc": 0.8783756137479541,
-            "n_crisis": 26,
+            "auc": 0.8849277084571202,
+            "n_crisis": 27,
             "n_total": 214,
             "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
           },
           "precision_at_10": 0.8,
-          "recall_at_10": 0.308,
-          "precision_at_20": 0.55,
-          "recall_at_20": 0.423,
-          "precision_at_30": 0.467,
-          "recall_at_30": 0.538
+          "recall_at_10": 0.296,
+          "precision_at_20": 0.6,
+          "recall_at_20": 0.444,
+          "precision_at_30": 0.5,
+          "recall_at_30": 0.556
         }
       },
       "displayed": {
@@ -104,42 +104,42 @@
           "component": "c0",
           "name": "import-dependency",
           "weight": 0.23,
-          "rho_vs_ipc_pct": 0.4107,
+          "rho_vs_ipc_pct": 0.4064,
           "n": 56
         },
         {
           "component": "c1",
           "name": "supplier-concentration",
           "weight": 0.16,
-          "rho_vs_ipc_pct": 0.3003,
+          "rho_vs_ipc_pct": 0.2351,
           "n": 56
         },
         {
           "component": "c2",
           "name": "production-trend",
           "weight": 0.11,
-          "rho_vs_ipc_pct": 0.4442,
+          "rho_vs_ipc_pct": 0.401,
           "n": 56
         },
         {
           "component": "c3",
           "name": "food-inflation",
           "weight": 0.09,
-          "rho_vs_ipc_pct": 0.0214,
+          "rho_vs_ipc_pct": -0.0267,
           "n": 56
         },
         {
           "component": "c4",
           "name": "climate",
           "weight": 0.09,
-          "rho_vs_ipc_pct": 0.1589,
+          "rho_vs_ipc_pct": 0.1054,
           "n": 56
         },
         {
           "component": "c5",
           "name": "conflict/logistics",
           "weight": 0.08,
-          "rho_vs_ipc_pct": 0.4412,
+          "rho_vs_ipc_pct": 0.3866,
           "n": 56
         },
         {
@@ -153,14 +153,14 @@
           "component": "c7",
           "name": "economic-access",
           "weight": 0.12,
-          "rho_vs_ipc_pct": -0.0251,
+          "rho_vs_ipc_pct": -0.0817,
           "n": 56
         },
         {
           "component": "c8",
           "name": "grain-reserve-buffer",
           "weight": 0.06,
-          "rho_vs_ipc_pct": 0.1627,
+          "rho_vs_ipc_pct": 0.1515,
           "n": 53
         }
       ]
@@ -193,7 +193,7 @@
       [
         "SDN",
         71,
-        59.0,
+        9.5,
         4
       ],
       [
@@ -213,6 +213,12 @@
         66,
         31.0,
         3
+      ],
+      [
+        "MLI",
+        62,
+        6.0,
+        4
       ],
       [
         "LBN",
@@ -255,12 +261,6 @@
         52,
         38.0,
         3
-      ],
-      [
-        "SWZ",
-        52,
-        23.0,
-        null
       ]
     ],
     "misses_crisis_low_fdrs": [
@@ -297,12 +297,12 @@
         62
       ],
       [
-        "MLI",
-        62
-      ],
-      [
         "GNB",
         61
+      ],
+      [
+        "GMB",
+        60
       ]
     ]
   }
