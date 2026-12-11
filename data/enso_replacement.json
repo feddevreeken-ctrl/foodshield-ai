@@ -1,10 +1,10 @@
 {
  "_meta": {
-  "generated_at": "2026-12-10T12:20:12.240833+00:00",
+  "generated_at": "2026-12-11T05:39:55.126836+00:00",
   "source": "Derived: enso_outlook who_pays (shortfall, buyers), FAOSTAT Detailed Trade Matrix (data/tm), USDA PSD, trade_restrictions, enso_lanes (Panama Canal Authority advisories), enso_freight (USDA AMS)",
   "version": "v1",
   "status": "ok",
-  "notes": "Scenario arithmetic, not a forecast. Potential import need met by other exporters, or left uncovered. On the cron after the outlook: stdlib only, about a second. Panama state read from enso_lanes live_2026.latest_advisory (A-42-2026) and its dated steps: 34 slots in force on 2026-12-10, next step None from None. Buyers that sit in a published El Niño drought region for the crop (Botswana, Mozambique, Namibia, Eswatini for maize) are asked only to replace lost imports, not their own harvest shortfall, so their residuals are a floor (residual_is_floor).",
+  "notes": "Scenario arithmetic, not a forecast. Potential import need met by other exporters, or left uncovered. On the cron after the outlook: stdlib only, about a second. Panama state read from enso_lanes live_2026.latest_advisory (A-42-2026) and its dated steps: 34 slots in force on 2026-12-11, next step None from None. Buyers that sit in a published El Niño drought region for the crop (Botswana, Mozambique, Namibia, Eswatini for maize) are asked only to replace lost imports, not their own harvest shortfall, so their residuals are a floor (residual_is_floor).",
   "assumptions": [
    "Demand: each named buyer's lost-export tonnes from who_pays (already capped at the buyer's usual imports), plus the short supplier's own shortfall beyond its exports (its own import need). Tonnes come from the who_pays row fields, so the rule follows whatever production baseline the outlook uses. 'Other buyers' (past the five named) are not routed and are listed as unrouted.",
    "Candidate exporters, scope 'usual': the buyer's own usual suppliers of the crop in the FAOSTAT trade matrix (top eight partners, at least 1% of the buyer's imports and 10 kt). Each can ship at most 3x its normal volume to that buyer. Weights: normal tonnes.",
@@ -76,7 +76,7 @@
    "baseline_label": "November mean, 2019–2025",
    "vs_baseline_pct": 31.4
   },
-  "reference_date": "2026-12-10",
+  "reference_date": "2026-12-11",
   "panama_asia_buyers": [
    "CHN",
    "HKG",
@@ -91,13 +91,13 @@
    "VNM"
   ],
   "inputs": {
-   "enso_outlook.json": "2026-12-10T12:20:11.725188+00:00",
-   "usda_psd.json": "2026-12-10T11:51:25.167002+00:00",
+   "enso_outlook.json": "2026-12-11T05:39:53.955243+00:00",
+   "usda_psd.json": "2026-12-11T05:00:41.455614+00:00",
    "trade_restrictions.json": "2026-11-10T12:00:00+00:00",
    "enso_published_effects.json": "2026-09-24T17:32:12+00:00",
    "enso_lanes.json": "2026-11-10",
-   "enso_gauges.json": "2026-12-10T12:20:06.229801+00:00",
-   "enso_freight.json": "2026-12-10T12:20:11.688272+00:00"
+   "enso_gauges.json": "2026-12-11T05:39:44.962570+00:00",
+   "enso_freight.json": "2026-12-11T05:39:53.918846+00:00"
   }
  },
  "data": {
@@ -191,43 +191,37 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 479.1,
+           "kt": 519.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.6
           },
           {
            "from": "UKR",
-           "kt": 80.7,
+           "kt": 81.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
            "from": "EU27",
-           "kt": 54.2,
+           "kt": 51.2,
            "tier": "new",
-           "of_its_normal_exports_pct": 3.4
-          },
-          {
-           "from": "IND",
-           "kt": 42.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 4.3
+           "of_its_normal_exports_pct": 3.2
           },
           {
            "from": "CAN",
-           "kt": 19.7,
+           "kt": 20.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.7
           },
           {
            "from": "RUS",
-           "kt": 16.2,
+           "kt": 19.9,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.5
+           "of_its_normal_exports_pct": 0.6
           },
           {
            "from": "SRB",
-           "kt": 3.5,
+           "kt": 3.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
@@ -260,19 +254,19 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 487.5,
+           "kt": 504.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.6
           },
           {
            "from": "UKR",
-           "kt": 91.7,
+           "kt": 89.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.5
           },
           {
            "from": "ARG",
-           "kt": 27.4,
+           "kt": 26.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
@@ -283,22 +277,16 @@
            "of_its_normal_exports_pct": 1.6
           },
           {
-           "from": "CAN",
-           "kt": 19.4,
+           "from": "RUS",
+           "kt": 19.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.6
           },
           {
-           "from": "RUS",
-           "kt": 17.6,
+           "from": "CAN",
+           "kt": 19.1,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.5
-          },
-          {
-           "from": "IND",
-           "kt": 15.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.6
+           "of_its_normal_exports_pct": 0.7
           },
           {
            "from": "PRY",
@@ -335,43 +323,37 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 475.8,
+           "kt": 487.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.6
           },
           {
            "from": "UKR",
-           "kt": 89.5,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.4
-          },
-          {
-           "from": "ARG",
-           "kt": 63.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.2
-          },
-          {
-           "from": "CAN",
-           "kt": 18.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.6
-          },
-          {
-           "from": "RUS",
-           "kt": 17.1,
+           "kt": 86.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.5
           },
           {
-           "from": "EU27",
-           "kt": 12.4,
+           "from": "ARG",
+           "kt": 62.5,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.8
+           "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "IND",
-           "kt": 7.8,
+           "from": "RUS",
+           "kt": 18.8,
+           "tier": "new",
+           "of_its_normal_exports_pct": 0.6
+          },
+          {
+           "from": "CAN",
+           "kt": 18.5,
+           "tier": "new",
+           "of_its_normal_exports_pct": 0.7
+          },
+          {
+           "from": "EU27",
+           "kt": 12.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.8
           },
@@ -447,37 +429,31 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 188.2,
+           "kt": 204.1,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.2
+           "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "UKR",
-           "kt": 31.7,
+           "kt": 32.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "EU27",
-           "kt": 21.3,
+           "kt": 20.1,
            "tier": "new",
            "of_its_normal_exports_pct": 1.3
           },
           {
-           "from": "IND",
-           "kt": 16.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.7
-          },
-          {
            "from": "CAN",
-           "kt": 7.7,
+           "kt": 8.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "RUS",
-           "kt": 6.4,
+           "kt": 7.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
@@ -489,7 +465,7 @@
           },
           {
            "from": "PRY",
-           "kt": 0.7,
+           "kt": 0.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -516,19 +492,19 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 191.7,
+           "kt": 198.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 36.0,
+           "kt": 35.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "ARG",
-           "kt": 10.8,
+           "kt": 10.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -539,22 +515,16 @@
            "of_its_normal_exports_pct": 0.6
           },
           {
-           "from": "CAN",
-           "kt": 7.6,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.3
-          },
-          {
            "from": "RUS",
-           "kt": 6.9,
+           "kt": 7.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "IND",
-           "kt": 6.2,
+           "from": "CAN",
+           "kt": 7.5,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.6
+           "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "PRY",
@@ -591,43 +561,37 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 187.0,
+           "kt": 191.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 35.1,
+           "kt": 33.9,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "ARG",
-           "kt": 25.1,
+           "kt": 24.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
-           "from": "CAN",
+           "from": "RUS",
            "kt": 7.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "RUS",
-           "kt": 6.7,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.2
-          },
-          {
-           "from": "EU27",
-           "kt": 4.9,
+           "from": "CAN",
+           "kt": 7.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
-           "from": "IND",
-           "kt": 3.0,
+           "from": "EU27",
+           "kt": 4.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
@@ -639,7 +603,7 @@
           },
           {
            "from": "MMR",
-           "kt": 2.0,
+           "kt": 1.9,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
@@ -706,50 +670,44 @@
        }
       ],
       "stocks_kt": 197.0,
-      "consumption_kt": 2350.0,
+      "consumption_kt": 2400.0,
       "cases": {
        "low": {
         "usual": {
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 250.0,
-         "residual_weeks_of_use": 5.5
+         "residual_weeks_of_use": 5.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 171.2,
+           "kt": 185.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 28.8,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "EU27",
-           "kt": 19.3,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.2
-          },
-          {
-           "from": "IND",
-           "kt": 15.3,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.5
-          },
-          {
-           "from": "CAN",
-           "kt": 7.0,
+           "kt": 29.2,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
+           "from": "EU27",
+           "kt": 18.3,
+           "tier": "new",
+           "of_its_normal_exports_pct": 1.1
+          },
+          {
+           "from": "CAN",
+           "kt": 7.2,
+           "tier": "new",
+           "of_its_normal_exports_pct": 0.3
+          },
+          {
            "from": "RUS",
-           "kt": 5.8,
+           "kt": 7.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
@@ -782,25 +740,25 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 250.0,
-         "residual_weeks_of_use": 5.5
+         "residual_weeks_of_use": 5.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 174.2,
+           "kt": 180.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 32.7,
+           "kt": 32.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "ARG",
-           "kt": 9.8,
+           "kt": 9.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -811,22 +769,16 @@
            "of_its_normal_exports_pct": 0.6
           },
           {
-           "from": "CAN",
-           "kt": 6.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.2
-          },
-          {
            "from": "RUS",
-           "kt": 6.3,
+           "kt": 7.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "IND",
-           "kt": 5.7,
+           "from": "CAN",
+           "kt": 6.8,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.6
+           "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "PRY",
@@ -857,49 +809,43 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 250.0,
-         "residual_weeks_of_use": 5.5
+         "residual_weeks_of_use": 5.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 169.9,
+           "kt": 174.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 32.0,
+           "kt": 30.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "ARG",
-           "kt": 22.8,
+           "kt": 22.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
-           "from": "CAN",
+           "from": "RUS",
            "kt": 6.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "RUS",
-           "kt": 6.1,
+           "from": "CAN",
+           "kt": 6.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "EU27",
            "kt": 4.4,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.3
-          },
-          {
-           "from": "IND",
-           "kt": 2.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
@@ -917,7 +863,7 @@
           },
           {
            "from": "SRB",
-           "kt": 1.5,
+           "kt": 1.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           }
@@ -962,53 +908,47 @@
         "why": "it is itself short in this scenario"
        }
       ],
-      "stocks_kt": 33.0,
-      "consumption_kt": 275.0,
+      "stocks_kt": 28.0,
+      "consumption_kt": 265.0,
       "cases": {
        "low": {
         "usual": {
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 200.0,
-         "residual_weeks_of_use": 37.8
+         "residual_weeks_of_use": 39.2
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 136.9,
+           "kt": 148.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 23.1,
+           "kt": 23.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "EU27",
-           "kt": 15.5,
+           "kt": 14.6,
            "tier": "new",
-           "of_its_normal_exports_pct": 1.0
-          },
-          {
-           "from": "IND",
-           "kt": 12.3,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.2
+           "of_its_normal_exports_pct": 0.9
           },
           {
            "from": "CAN",
-           "kt": 5.6,
+           "kt": 5.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "RUS",
-           "kt": 4.6,
+           "kt": 5.7,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.1
+           "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "SRB",
@@ -1018,7 +958,7 @@
           },
           {
            "from": "PRY",
-           "kt": 0.5,
+           "kt": 0.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -1039,25 +979,25 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 200.0,
-         "residual_weeks_of_use": 37.8
+         "residual_weeks_of_use": 39.2
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 139.4,
+           "kt": 144.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 26.2,
+           "kt": 25.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "ARG",
-           "kt": 7.8,
+           "kt": 7.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -1068,22 +1008,16 @@
            "of_its_normal_exports_pct": 0.5
           },
           {
-           "from": "CAN",
-           "kt": 5.5,
+           "from": "RUS",
+           "kt": 5.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "RUS",
-           "kt": 5.0,
+           "from": "CAN",
+           "kt": 5.5,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "IND",
-           "kt": 4.5,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.5
+           "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "PRY",
@@ -1114,49 +1048,43 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 200.0,
-         "residual_weeks_of_use": 37.8
+         "residual_weeks_of_use": 39.2
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 136.0,
+           "kt": 139.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "UKR",
-           "kt": 25.6,
+           "kt": 24.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "ARG",
-           "kt": 18.2,
+           "kt": 17.9,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
           {
-           "from": "CAN",
+           "from": "RUS",
            "kt": 5.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "RUS",
-           "kt": 4.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "EU27",
-           "kt": 3.5,
+           "from": "CAN",
+           "kt": 5.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "IND",
-           "kt": 2.2,
+           "from": "EU27",
+           "kt": 3.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
@@ -1219,51 +1147,45 @@
         "why": "it is itself short in this scenario"
        }
       ],
-      "stocks_kt": 8.0,
-      "consumption_kt": 260.0,
+      "stocks_kt": 3.0,
+      "consumption_kt": 235.0,
       "cases": {
        "low": {
         "usual": {
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 160.0,
-         "residual_weeks_of_use": 32.0
+         "residual_weeks_of_use": 35.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 109.5,
+           "kt": 118.9,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "UKR",
-           "kt": 18.5,
+           "kt": 18.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "EU27",
-           "kt": 12.4,
+           "kt": 11.7,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.8
-          },
-          {
-           "from": "IND",
-           "kt": 9.8,
-           "tier": "new",
-           "of_its_normal_exports_pct": 1.0
+           "of_its_normal_exports_pct": 0.7
           },
           {
            "from": "CAN",
-           "kt": 4.5,
+           "kt": 4.6,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.1
+           "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "RUS",
-           "kt": 3.7,
+           "kt": 4.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
@@ -1296,25 +1218,25 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 160.0,
-         "residual_weeks_of_use": 32.0
+         "residual_weeks_of_use": 35.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 111.4,
+           "kt": 115.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "UKR",
-           "kt": 21.0,
+           "kt": 20.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "ARG",
-           "kt": 6.3,
+           "kt": 6.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -1325,22 +1247,16 @@
            "of_its_normal_exports_pct": 0.4
           },
           {
+           "from": "RUS",
+           "kt": 4.5,
+           "tier": "new",
+           "of_its_normal_exports_pct": 0.1
+          },
+          {
            "from": "CAN",
            "kt": 4.4,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "RUS",
-           "kt": 4.0,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "IND",
-           "kt": 3.6,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.4
+           "of_its_normal_exports_pct": 0.2
           },
           {
            "from": "PRY",
@@ -1371,49 +1287,43 @@
          "replaced": [],
          "replaced_kt": 0,
          "residual_kt": 160.0,
-         "residual_weeks_of_use": 32.0
+         "residual_weeks_of_use": 35.4
         },
         "open": {
          "replaced": [
           {
            "from": "USA",
-           "kt": 108.9,
+           "kt": 111.4,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "UKR",
-           "kt": 20.4,
+           "kt": 19.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "ARG",
-           "kt": 14.6,
+           "kt": 14.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
           {
-           "from": "CAN",
+           "from": "RUS",
            "kt": 4.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
-           "from": "RUS",
-           "kt": 3.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.1
-          },
-          {
-           "from": "EU27",
-           "kt": 2.8,
+           "from": "CAN",
+           "kt": 4.2,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
           {
-           "from": "IND",
-           "kt": 1.8,
+           "from": "EU27",
+           "kt": 2.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.2
           },
@@ -1493,7 +1403,7 @@
         "why": "it shipped 2.0 kt in 2024, under the 10 kt a usual supplier must clear"
        }
       ],
-      "stocks_kt": 2126.0,
+      "stocks_kt": 2331.0,
       "consumption_kt": 14700.0,
       "cases": {
        "low": {
@@ -1515,62 +1425,56 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 2417.8,
+           "kt": 2640.0,
            "tier": "new",
-           "of_its_normal_exports_pct": 2.9
+           "of_its_normal_exports_pct": 3.3
           },
           {
            "from": "ARG",
-           "kt": 1253.0,
+           "kt": 1228.0,
            "tier": "usual",
            "of_its_normal_exports_pct": 3.1,
            "usual_share_pct": 60.1
           },
           {
            "from": "UKR",
-           "kt": 407.4,
+           "kt": 415.3,
            "tier": "new",
-           "of_its_normal_exports_pct": 2.0
+           "of_its_normal_exports_pct": 2.2
           },
           {
            "from": "EU27",
-           "kt": 273.3,
+           "kt": 260.3,
            "tier": "new",
-           "of_its_normal_exports_pct": 17.1
-          },
-          {
-           "from": "IND",
-           "kt": 216.5,
-           "tier": "new",
-           "of_its_normal_exports_pct": 21.7
+           "of_its_normal_exports_pct": 16.3
           },
           {
            "from": "CAN",
-           "kt": 99.3,
+           "kt": 103.0,
            "tier": "new",
-           "of_its_normal_exports_pct": 3.3
+           "of_its_normal_exports_pct": 3.7
           },
           {
            "from": "RUS",
-           "kt": 81.6,
+           "kt": 101.1,
            "tier": "new",
-           "of_its_normal_exports_pct": 2.3
+           "of_its_normal_exports_pct": 3.2
           },
           {
            "from": "SRB",
-           "kt": 17.7,
+           "kt": 18.3,
            "tier": "new",
            "of_its_normal_exports_pct": 1.8
           },
           {
            "from": "PRY",
-           "kt": 9.5,
+           "kt": 9.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
            "from": "MMR",
-           "kt": 8.9,
+           "kt": 9.2,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           }
@@ -1644,8 +1548,8 @@
       "tm_coverage": null,
       "forecast_range": {
        "p10": {
-        "need_kt": 7312.6,
-        "usual_residual_kt": 7275.1,
+        "need_kt": 7295.5,
+        "usual_residual_kt": 7258.1,
         "open_residual_kt": 0.0
        },
        "p50": {
@@ -1654,8 +1558,8 @@
         "open_residual_kt": 0.0
        },
        "p90": {
-        "need_kt": 908.2,
-        "usual_residual_kt": 870.8,
+        "need_kt": 925.3,
+        "usual_residual_kt": 887.9,
         "open_residual_kt": 0.0
        }
       }
@@ -1700,51 +1604,45 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 344.5,
+           "kt": 373.3,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.4
+           "of_its_normal_exports_pct": 0.5
           },
           {
            "from": "UKR",
-           "kt": 58.0,
+           "kt": 58.7,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "EU27",
-           "kt": 38.9,
+           "kt": 36.8,
            "tier": "new",
-           "of_its_normal_exports_pct": 2.4
-          },
-          {
-           "from": "IND",
-           "kt": 30.8,
-           "tier": "new",
-           "of_its_normal_exports_pct": 3.1
+           "of_its_normal_exports_pct": 2.3
           },
           {
            "from": "CAN",
-           "kt": 14.1,
+           "kt": 14.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.5
           },
           {
            "from": "RUS",
-           "kt": 11.6,
+           "kt": 14.3,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.3
+           "of_its_normal_exports_pct": 0.4
           },
           {
            "from": "SRB",
-           "kt": 2.5,
+           "kt": 2.6,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "PRY",
-           "kt": 1.3,
+           "kt": 1.4,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.0
+           "of_its_normal_exports_pct": 0.1
           },
           {
            "from": "MMR",
@@ -1769,19 +1667,19 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 350.4,
+           "kt": 362.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
            "from": "UKR",
-           "kt": 65.9,
+           "kt": 64.3,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "ARG",
-           "kt": 19.7,
+           "kt": 19.1,
            "tier": "new",
            "of_its_normal_exports_pct": 0.0
           },
@@ -1792,22 +1690,16 @@
            "of_its_normal_exports_pct": 1.1
           },
           {
-           "from": "CAN",
-           "kt": 13.9,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.5
-          },
-          {
            "from": "RUS",
-           "kt": 12.6,
+           "kt": 14.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
-           "from": "IND",
-           "kt": 11.4,
+           "from": "CAN",
+           "kt": 13.7,
            "tier": "new",
-           "of_its_normal_exports_pct": 1.1
+           "of_its_normal_exports_pct": 0.5
           },
           {
            "from": "PRY",
@@ -1844,43 +1736,37 @@
          "replaced": [
           {
            "from": "USA",
-           "kt": 341.9,
+           "kt": 350.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
            "from": "UKR",
-           "kt": 64.3,
+           "kt": 62.0,
            "tier": "new",
            "of_its_normal_exports_pct": 0.3
           },
           {
            "from": "ARG",
-           "kt": 45.9,
+           "kt": 44.9,
            "tier": "new",
            "of_its_normal_exports_pct": 0.1
           },
           {
-           "from": "CAN",
-           "kt": 13.6,
-           "tier": "new",
-           "of_its_normal_exports_pct": 0.5
-          },
-          {
            "from": "RUS",
-           "kt": 12.3,
+           "kt": 13.5,
            "tier": "new",
            "of_its_normal_exports_pct": 0.4
           },
           {
-           "from": "EU27",
-           "kt": 8.9,
+           "from": "CAN",
+           "kt": 13.3,
            "tier": "new",
-           "of_its_normal_exports_pct": 0.6
+           "of_its_normal_exports_pct": 0.5
           },
           {
-           "from": "IND",
-           "kt": 5.6,
+           "from": "EU27",
+           "kt": 8.8,
            "tier": "new",
            "of_its_normal_exports_pct": 0.6
           },
@@ -1922,8 +1808,8 @@
         "open_residual_kt": 0.0
        },
        "p90": {
-        "need_kt": 216.7,
-        "usual_residual_kt": 216.7,
+        "need_kt": 217.7,
+        "usual_residual_kt": 217.7,
         "open_residual_kt": 0.0
        }
       }
@@ -1937,61 +1823,57 @@
      "open": {
       "need_kt": 6873.0,
       "replaced_kt": 6873.0,
-      "headroom_total_kt": 94971.8,
-      "headroom_left_kt": 88098.8,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 95809.8,
+      "headroom_left_kt": 88936.8,
+      "headroom_exporters": 9,
       "residual_kt": 0,
       "short_countries": [],
       "stretched": [],
       "suppliers": [
        {
         "iso": "ARG",
-        "kt": 4975.5
+        "kt": 4971.4
        },
        {
         "iso": "USA",
-        "kt": 1419.3
+        "kt": 1452.9
        },
        {
         "iso": "UKR",
-        "kt": 266.8
-       },
-       {
-        "iso": "CAN",
-        "kt": 56.4
+        "kt": 257.5
        },
        {
         "iso": "RUS",
-        "kt": 51.1
+        "kt": 56.2
+       },
+       {
+        "iso": "CAN",
+        "kt": 55.1
        },
        {
         "iso": "EU27",
-        "kt": 37.0
-       },
-       {
-        "iso": "IND",
-        "kt": 23.2
+        "kt": 36.7
        },
        {
         "iso": "PRY",
-        "kt": 16.6
+        "kt": 16.4
        },
        {
         "iso": "MMR",
-        "kt": 14.9
+        "kt": 14.8
        },
        {
         "iso": "SRB",
-        "kt": 12.2
+        "kt": 12.1
        }
       ]
      },
      "usual": {
       "need_kt": 6873.0,
       "replaced_kt": 37.4,
-      "headroom_total_kt": 94971.8,
-      "headroom_left_kt": 94934.4,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 95809.8,
+      "headroom_left_kt": 95772.4,
+      "headroom_exporters": 9,
       "residual_kt": 6835.6,
       "short_countries": [
        {
@@ -2032,70 +1914,62 @@
      "open": {
       "need_kt": 6873.0,
       "replaced_kt": 6873.0,
-      "headroom_total_kt": 17565.8,
-      "headroom_left_kt": 10692.8,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 17128.5,
+      "headroom_left_kt": 10255.5,
+      "headroom_exporters": 9,
       "residual_kt": 0,
       "short_countries": [],
       "stretched": [
        {
-        "iso": "IND",
-        "extra_pct_of_normal_exports": 34.5
-       },
-       {
         "iso": "EU27",
-        "extra_pct_of_normal_exports": 27.2
+        "extra_pct_of_normal_exports": 25.8
        }
       ],
       "suppliers": [
        {
         "iso": "USA",
-        "kt": 3847.1
+        "kt": 4189.9
        },
        {
         "iso": "ARG",
-        "kt": 1253.0
+        "kt": 1228.0
        },
        {
         "iso": "UKR",
-        "kt": 648.2
+        "kt": 659.1
        },
        {
         "iso": "EU27",
-        "kt": 434.9
-       },
-       {
-        "iso": "IND",
-        "kt": 344.5
+        "kt": 413.1
        },
        {
         "iso": "CAN",
-        "kt": 158.0
+        "kt": 163.4
        },
        {
         "iso": "RUS",
-        "kt": 129.9
+        "kt": 160.5
        },
        {
         "iso": "SRB",
-        "kt": 28.2
+        "kt": 29.0
        },
        {
         "iso": "PRY",
-        "kt": 15.1
+        "kt": 15.5
        },
        {
         "iso": "MMR",
-        "kt": 14.1
+        "kt": 14.6
        }
       ]
      },
      "usual": {
       "need_kt": 6873.0,
       "replaced_kt": 37.4,
-      "headroom_total_kt": 17565.8,
-      "headroom_left_kt": 17528.3,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 17128.5,
+      "headroom_left_kt": 17091.1,
+      "headroom_exporters": 9,
       "residual_kt": 6835.6,
       "short_countries": [
        {
@@ -2136,40 +2010,36 @@
      "open": {
       "need_kt": 6873.0,
       "replaced_kt": 6873.0,
-      "headroom_total_kt": 48785.9,
-      "headroom_left_kt": 41912.9,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 48704.9,
+      "headroom_left_kt": 41831.9,
+      "headroom_exporters": 9,
       "residual_kt": 0,
       "short_countries": [],
       "stretched": [],
       "suppliers": [
        {
         "iso": "ARG",
-        "kt": 4866.7
+        "kt": 4864.4
        },
        {
         "iso": "USA",
-        "kt": 1454.6
+        "kt": 1505.6
        },
        {
         "iso": "UKR",
-        "kt": 273.5
+        "kt": 266.8
        },
        {
         "iso": "EU27",
-        "kt": 75.9
-       },
-       {
-        "iso": "CAN",
-        "kt": 57.8
+        "kt": 76.1
        },
        {
         "iso": "RUS",
-        "kt": 52.4
+        "kt": 58.2
        },
        {
-        "iso": "IND",
-        "kt": 47.5
+        "iso": "CAN",
+        "kt": 57.1
        },
        {
         "iso": "PRY",
@@ -2188,9 +2058,9 @@
      "usual": {
       "need_kt": 6873.0,
       "replaced_kt": 37.4,
-      "headroom_total_kt": 48785.9,
-      "headroom_left_kt": 48748.5,
-      "headroom_exporters": 10,
+      "headroom_total_kt": 48704.9,
+      "headroom_left_kt": 48667.5,
+      "headroom_exporters": 9,
       "residual_kt": 6835.6,
       "short_countries": [
        {
@@ -2234,30 +2104,30 @@
     "iso": "ARG",
     "crop": "corn",
     "normal_exports_kt": 40000.0,
-    "stocks_kt": 5012.0,
+    "stocks_kt": 4912.0,
     "cases": {
      "high_open": {
-      "headroom_kt": 13012.0,
-      "used_kt": 4975.5
+      "headroom_kt": 12912.0,
+      "used_kt": 4971.4
      },
      "high_usual": {
-      "headroom_kt": 13012.0,
+      "headroom_kt": 12912.0,
       "used_kt": 37.4
      },
      "low_open": {
-      "headroom_kt": 1253.0,
-      "used_kt": 1253.0
+      "headroom_kt": 1228.0,
+      "used_kt": 1228.0
      },
      "low_usual": {
-      "headroom_kt": 1253.0,
+      "headroom_kt": 1228.0,
       "used_kt": 37.4
      },
      "mid_open": {
-      "headroom_kt": 6506.0,
-      "used_kt": 4866.7
+      "headroom_kt": 6456.0,
+      "used_kt": 4864.4
      },
      "mid_usual": {
-      "headroom_kt": 6506.0,
+      "headroom_kt": 6456.0,
       "used_kt": 37.4
      }
     }
@@ -2265,20 +2135,20 @@
    {
     "iso": "CAN",
     "crop": "corn",
-    "normal_exports_kt": 3000.0,
-    "stocks_kt": 1835.0,
+    "normal_exports_kt": 2800.0,
+    "stocks_kt": 1841.0,
     "cases": {
      "high_open": {
-      "headroom_kt": 2435.0,
-      "used_kt": 56.4
+      "headroom_kt": 2401.0,
+      "used_kt": 55.1
      },
      "low_open": {
-      "headroom_kt": 458.8,
-      "used_kt": 158.0
+      "headroom_kt": 460.2,
+      "used_kt": 163.4
      },
      "mid_open": {
-      "headroom_kt": 1217.5,
-      "used_kt": 57.8
+      "headroom_kt": 1200.5,
+      "used_kt": 57.1
      }
     }
    },
@@ -2286,39 +2156,19 @@
     "iso": "EU27",
     "crop": "corn",
     "normal_exports_kt": 1600.0,
-    "stocks_kt": 5049.0,
+    "stocks_kt": 4654.0,
     "cases": {
      "high_open": {
       "headroom_kt": 1600.0,
-      "used_kt": 37.0
+      "used_kt": 36.7
      },
      "low_open": {
-      "headroom_kt": 1262.2,
-      "used_kt": 434.9
+      "headroom_kt": 1163.5,
+      "used_kt": 413.1
      },
      "mid_open": {
       "headroom_kt": 1600.0,
-      "used_kt": 75.9
-     }
-    }
-   },
-   {
-    "iso": "IND",
-    "crop": "corn",
-    "normal_exports_kt": 1000.0,
-    "stocks_kt": 4722.0,
-    "cases": {
-     "high_open": {
-      "headroom_kt": 1000.0,
-      "used_kt": 23.2
-     },
-     "low_open": {
-      "headroom_kt": 1000.0,
-      "used_kt": 344.5
-     },
-     "mid_open": {
-      "headroom_kt": 1000.0,
-      "used_kt": 47.5
+      "used_kt": 76.1
      }
     }
    },
@@ -2330,11 +2180,11 @@
     "cases": {
      "high_open": {
       "headroom_kt": 644.0,
-      "used_kt": 14.9
+      "used_kt": 14.8
      },
      "low_open": {
       "headroom_kt": 41.0,
-      "used_kt": 14.1
+      "used_kt": 14.6
      },
      "mid_open": {
       "headroom_kt": 322.0,
@@ -2350,11 +2200,11 @@
     "cases": {
      "high_open": {
       "headroom_kt": 715.0,
-      "used_kt": 16.6
+      "used_kt": 16.4
      },
      "low_open": {
       "headroom_kt": 43.8,
-      "used_kt": 15.1
+      "used_kt": 15.5
      },
      "mid_open": {
       "headroom_kt": 357.5,
@@ -2365,20 +2215,20 @@
    {
     "iso": "RUS",
     "crop": "corn",
-    "normal_exports_kt": 3500.0,
-    "stocks_kt": 1508.0,
+    "normal_exports_kt": 3200.0,
+    "stocks_kt": 1808.0,
     "cases": {
      "high_open": {
-      "headroom_kt": 2208.0,
-      "used_kt": 51.1
+      "headroom_kt": 2448.0,
+      "used_kt": 56.2
      },
      "low_open": {
-      "headroom_kt": 377.0,
-      "used_kt": 129.9
+      "headroom_kt": 452.0,
+      "used_kt": 160.5
      },
      "mid_open": {
-      "headroom_kt": 1104.0,
-      "used_kt": 52.4
+      "headroom_kt": 1224.0,
+      "used_kt": 58.2
      }
     }
    },
@@ -2390,11 +2240,11 @@
     "cases": {
      "high_open": {
       "headroom_kt": 527.0,
-      "used_kt": 12.2
+      "used_kt": 12.1
      },
      "low_open": {
       "headroom_kt": 81.8,
-      "used_kt": 28.2
+      "used_kt": 29.0
      },
      "mid_open": {
       "headroom_kt": 263.5,
@@ -2405,40 +2255,40 @@
    {
     "iso": "UKR",
     "crop": "corn",
-    "normal_exports_kt": 20000.0,
-    "stocks_kt": 7526.0,
+    "normal_exports_kt": 19000.0,
+    "stocks_kt": 7426.0,
     "cases": {
      "high_open": {
-      "headroom_kt": 11526.0,
-      "used_kt": 266.8
+      "headroom_kt": 11226.0,
+      "used_kt": 257.5
      },
      "low_open": {
-      "headroom_kt": 1881.5,
-      "used_kt": 648.2
+      "headroom_kt": 1856.5,
+      "used_kt": 659.1
      },
      "mid_open": {
-      "headroom_kt": 5763.0,
-      "used_kt": 273.5
+      "headroom_kt": 5613.0,
+      "used_kt": 266.8
      }
     }
    },
    {
     "iso": "USA",
     "crop": "corn",
-    "normal_exports_kt": 83189.0,
-    "stocks_kt": 44667.0,
+    "normal_exports_kt": 80649.0,
+    "stocks_kt": 47207.0,
     "cases": {
      "high_open": {
-      "headroom_kt": 61304.8,
-      "used_kt": 1419.3
+      "headroom_kt": 63336.8,
+      "used_kt": 1452.9
      },
      "low_open": {
-      "headroom_kt": 11166.8,
-      "used_kt": 3847.1
+      "headroom_kt": 11801.8,
+      "used_kt": 4189.9
      },
      "mid_open": {
-      "headroom_kt": 30652.4,
-      "used_kt": 1454.6
+      "headroom_kt": 31668.4,
+      "used_kt": 1505.6
      }
     }
    }

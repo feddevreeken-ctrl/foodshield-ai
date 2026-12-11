@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "generated_at": "2026-12-10T12:20:12.223300+00:00",
+  "generated_at": "2026-12-11T05:39:55.110249+00:00",
   "version": "v3",
   "hand_run": false,
   "maturity": {
@@ -31,39 +31,39 @@
    "redraws_total_share": 0.0,
    "crops": {
     "barley": {
-     "p05_p95_width_joint": 46.2,
-     "p05_p95_width_independent": 45.7,
+     "p05_p95_width_joint": 45.7,
+     "p05_p95_width_independent": 45.1,
      "pairs": 1
     },
     "corn": {
-     "p05_p95_width_joint": 48.7,
-     "p05_p95_width_independent": 47.9,
+     "p05_p95_width_joint": 48.0,
+     "p05_p95_width_independent": 47.3,
      "pairs": 2
     },
     "rice": {
-     "p05_p95_width_joint": 15.1,
-     "p05_p95_width_independent": 15.6,
+     "p05_p95_width_joint": 14.9,
+     "p05_p95_width_independent": 15.3,
      "pairs": 1
     },
     "sorghum": {
-     "p05_p95_width_joint": 53.2,
-     "p05_p95_width_independent": 50.0,
+     "p05_p95_width_joint": 52.5,
+     "p05_p95_width_independent": 49.3,
      "pairs": 2
     },
     "wheat": {
-     "p05_p95_width_joint": 23.5,
-     "p05_p95_width_independent": 23.4,
+     "p05_p95_width_joint": 22.9,
+     "p05_p95_width_independent": 22.8,
      "pairs": 1
     }
    },
    "total_kt": {
-    "p05_p95_width_joint": 11495,
-    "p05_p95_width_independent": 11991,
-    "sd_joint": 3450,
-    "sd_independent": 3639,
+    "p05_p95_width_joint": 11408,
+    "p05_p95_width_independent": 11925,
+    "sd_joint": 3430,
+    "sd_independent": 3621,
     "ratio_sd": 0.95
    },
-   "mean_pair_correlation_joint_log_change": 0.1
+   "mean_pair_correlation_joint_log_change": 0.09
   },
   "builder": "scripts/build_enso_distribution.py (numpy; on the cron after the outlook; pair residuals from data/ref/enso_pair_residuals.json, rebuilt by a hand run with the FAOSTAT cache)",
   "pair_residuals": {
@@ -73,17 +73,17 @@
   "sources": {
    "oni": {
     "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
-    "fetched": "2026-12-10",
+    "fetched": "2026-12-11",
     "cache": "data/ref/cpc_oni_ascii.txt.gz",
     "licence": "NOAA CPC, public domain"
    },
    "roni": {
     "url": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt",
-    "fetched": "2026-12-10",
+    "fetched": "2026-12-11",
     "cache": "data/ref/cpc_roni_ascii.txt.gz",
     "licence": "NOAA CPC, public domain"
    },
-   "outlook": "data/enso_strengths.json roni_outlook (CPC RONI outlook, issued 2026-11-12)",
+   "outlook": "data/enso_strengths.json roni_outlook (CPC RONI outlook, issued 2026-12-10)",
    "slopes": "data/enso_model.json (FAOSTAT QCL yields, HAC standard errors)",
    "baseline": "data/enso_outlook.json rows_all production_kt, copied as production_kt; NOT part of the distribution"
   },
@@ -94,8 +94,8 @@
   "not_included": "Baseline production, harvested area, price, policy or trade response. Slope errors are still drawn independently across pairs (only residuals are joint). Both the linear and the capped specification are bounds, not forecasts above the record: no nonlinear saturation curve is fitted, because nine El Niño winters (none above ONI +2.5 before 2015-16) cannot identify one. The capped version says what the fit supports, the linear one what straight-line extension would give.",
   "residual_note": "Residuals are in-sample (MA-detrended log yield minus the fit), so they understate out-of-sample error; see enso_hindcast.json for held-out errors.",
   "inputs": {
-   "enso_strengths.json": "2026-12-10T12:07:08.380438+00:00",
-   "enso_outlook.json": "2026-12-10T12:20:11.725188+00:00",
+   "enso_strengths.json": "2026-12-11T05:26:02.416106+00:00",
+   "enso_outlook.json": "2026-12-11T05:39:53.955243+00:00",
    "enso_model.json": "2026-11-10T20:46:53.173741+00:00"
   }
  },
@@ -103,13 +103,13 @@
   "target": {
    "season": "DJF",
    "label": "DJF 2026-27",
-   "issued": "2026-11-12",
+   "issued": "2026-12-10",
    "roni_outlook": {
-    "median": 2.28,
-    "p05": 1.59,
-    "p95": 2.97,
-    "sigma_below": 0.419,
-    "sigma_above": 0.419
+    "median": 2.2,
+    "p05": 1.65,
+    "p95": 2.75,
+    "sigma_below": 0.334,
+    "sigma_above": 0.334
    },
    "class_probs_cpc_pct": {
     "≤ −2.0": 0,
@@ -118,9 +118,9 @@
     "−1.0 to −0.5": 0,
     "neutral": 0,
     "+0.5 to +1.0": 0,
-    "+1.0 to +1.5": 2,
-    "+1.5 to +2.0": 19,
-    "≥ +2.0": 79
+    "+1.0 to +1.5": 1,
+    "+1.5 to +2.0": 22,
+    "≥ +2.0": 77
    },
    "class_probs_draw_pct": {
     "≤ −2.0": 0.0,
@@ -128,36 +128,36 @@
     "−1.5 to −1.0": 0.0,
     "−1.0 to −0.5": 0.0,
     "neutral": 0.0,
-    "+0.5 to +1.0": 0.1,
-    "+1.0 to +1.5": 2.9,
-    "+1.5 to +2.0": 22.5,
-    "≥ +2.0": 74.5
+    "+0.5 to +1.0": 0.0,
+    "+1.0 to +1.5": 1.8,
+    "+1.5 to +2.0": 26.1,
+    "≥ +2.0": 72.1
    },
    "roni_draw": {
-    "p05": 1.59,
-    "p25": 1.99,
-    "p50": 2.28,
-    "p75": 2.56,
-    "p95": 2.96
+    "p05": 1.65,
+    "p25": 1.97,
+    "p50": 2.2,
+    "p75": 2.43,
+    "p95": 2.74
    },
    "oni_draw": {
-    "p05": 1.95,
-    "p10": 2.12,
-    "p25": 2.39,
-    "p50": 2.71,
-    "p75": 3.02,
-    "p90": 3.3,
-    "p95": 3.46
+    "p05": 2.0,
+    "p10": 2.14,
+    "p25": 2.37,
+    "p50": 2.63,
+    "p75": 2.89,
+    "p90": 3.12,
+    "p95": 3.25
    },
-   "oni_draw_mean": 2.71,
+   "oni_draw_mean": 2.63,
    "record_oni": 2.5,
-   "prob_oni_above_record": 0.671,
+   "prob_oni_above_record": 0.629,
    "heuristic_oni_equiv_in_strengths": {
-    "median": 2.67,
-    "lo": 1.54,
-    "hi": 3.66,
-    "median_lo": 2.23,
-    "median_hi": 2.97
+    "median": 2.59,
+    "lo": 1.6,
+    "hi": 3.44,
+    "median_lo": 2.15,
+    "median_hi": 2.89
    }
   },
   "total": {
@@ -172,38 +172,38 @@
    ],
    "baseline_kt": 66972.0,
    "change_kt": {
-    "p05": -8424,
-    "p10": -7073,
-    "p25": -5006,
-    "p50": -2665,
-    "p75": -376,
-    "p90": 1668,
-    "p95": 3071,
-    "mean": -2689,
-    "sd": 3450,
-    "prob_fall": 0.786
+    "p05": -8377,
+    "p10": -7054,
+    "p25": -4988,
+    "p50": -2673,
+    "p75": -383,
+    "p90": 1643,
+    "p95": 3031,
+    "mean": -2686,
+    "sd": 3430,
+    "prob_fall": 0.787
    },
    "change_kt_independent": {
-    "p05": -8567,
-    "p10": -7293,
-    "p25": -5143,
-    "p50": -2742,
-    "p75": -361,
-    "p90": 1984,
-    "p95": 3424,
-    "mean": -2684,
-    "sd": 3639,
-    "prob_fall": 0.78
+    "p05": -8532,
+    "p10": -7281,
+    "p25": -5130,
+    "p50": -2735,
+    "p75": -382,
+    "p90": 1953,
+    "p95": 3393,
+    "mean": -2682,
+    "sd": 3621,
+    "prob_fall": 0.781
    },
    "change_kt_capped": {
     "p05": -8289,
-    "p10": -6951,
+    "p10": -6954,
     "p25": -4905,
-    "p50": -2616,
-    "p75": -361,
-    "p90": 1630,
-    "p95": 2973,
-    "mean": -2639,
+    "p50": -2622,
+    "p75": -369,
+    "p90": 1627,
+    "p95": 2975,
+    "mean": -2641,
     "sd": 3385,
     "prob_fall": 0.785
    }
@@ -215,35 +215,35 @@
     {
      "key": "ZAF/corn",
      "production_kt": 15000.0,
-     "median_pct_linear": -42.7,
+     "median_pct_linear": -41.7,
      "median_pct_capped": -39.1,
-     "median_kt_linear": -6405,
+     "median_kt_linear": -6255,
      "median_kt_capped": -5865,
      "sign_same": true,
-     "prob_fall_linear": 0.985,
-     "prob_fall_capped": 0.98,
+     "prob_fall_linear": 0.984,
+     "prob_fall_capped": 0.981,
      "rank_linear": 1,
      "rank_capped": 1
     },
     {
      "key": "ZWE/corn",
      "production_kt": 1800.0,
-     "median_pct_linear": -51.2,
+     "median_pct_linear": -50.1,
      "median_pct_capped": -47.2,
-     "median_kt_linear": -922,
+     "median_kt_linear": -902,
      "median_kt_capped": -850,
      "sign_same": true,
      "prob_fall_linear": 0.987,
-     "prob_fall_capped": 0.982,
+     "prob_fall_capped": 0.983,
      "rank_linear": 2,
      "rank_capped": 2
     },
     {
      "key": "BRA/rice",
      "production_kt": 7400.0,
-     "median_pct_linear": -8.4,
+     "median_pct_linear": -8.1,
      "median_pct_capped": -7.4,
-     "median_kt_linear": -622,
+     "median_kt_linear": -599,
      "median_kt_capped": -548,
      "sign_same": true,
      "prob_fall_linear": 0.981,
@@ -254,35 +254,35 @@
     {
      "key": "BRA/barley",
      "production_kt": 600.0,
-     "median_pct_linear": -38.5,
+     "median_pct_linear": -37.8,
      "median_pct_capped": -35.3,
-     "median_kt_linear": -231,
+     "median_kt_linear": -227,
      "median_kt_capped": -212,
      "sign_same": true,
      "prob_fall_linear": 0.989,
-     "prob_fall_capped": 0.985,
+     "prob_fall_capped": 0.986,
      "rank_linear": 4,
      "rank_capped": 4
     },
     {
      "key": "ZWE/sorghum",
      "production_kt": 300.0,
-     "median_pct_linear": -42.9,
+     "median_pct_linear": -42.0,
      "median_pct_capped": -39.2,
-     "median_kt_linear": -129,
+     "median_kt_linear": -126,
      "median_kt_capped": -118,
      "sign_same": true,
-     "prob_fall_linear": 0.956,
-     "prob_fall_capped": 0.945,
+     "prob_fall_linear": 0.954,
+     "prob_fall_capped": 0.946,
      "rank_linear": 5,
      "rank_capped": 5
     },
     {
      "key": "ZAF/sorghum",
      "production_kt": 130.0,
-     "median_pct_linear": -46.1,
+     "median_pct_linear": -45.0,
      "median_pct_capped": -42.3,
-     "median_kt_linear": -60,
+     "median_kt_linear": -58,
      "median_kt_capped": -55,
      "sign_same": true,
      "prob_fall_linear": 0.99,
@@ -293,13 +293,13 @@
     {
      "key": "USA/wheat",
      "production_kt": 41742.0,
-     "median_pct_linear": 13.1,
+     "median_pct_linear": 12.8,
      "median_pct_capped": 11.8,
-     "median_kt_linear": 5468,
+     "median_kt_linear": 5343,
      "median_kt_capped": 4926,
      "sign_same": true,
-     "prob_fall_linear": 0.033,
-     "prob_fall_capped": 0.044,
+     "prob_fall_linear": 0.034,
+     "prob_fall_capped": 0.043,
      "rank_linear": 7,
      "rank_capped": 7
     }
@@ -320,14 +320,14 @@
    "largest_exposure_same": true
   },
   "bridge_at_median": {
-   "roni": 2.28,
+   "roni": 2.2,
    "gap_jja": 0.44,
-   "oni_fit": 2.71,
-   "oni_p05": 2.41,
-   "oni_p10": 2.48,
-   "oni_p50": 2.71,
-   "oni_p90": 2.95,
-   "oni_p95": 3.0,
+   "oni_fit": 2.63,
+   "oni_p05": 2.33,
+   "oni_p10": 2.4,
+   "oni_p50": 2.63,
+   "oni_p90": 2.87,
+   "oni_p95": 2.92,
    "oni_sd": 0.18
   },
   "bridge": {
@@ -1615,53 +1615,53 @@
     "resid_sd_log_pts": 21.3,
     "n_resid": 64,
     "change_pct": {
-     "p05": -65.3,
-     "p10": -60.2,
-     "p25": -52.1,
-     "p50": -42.7,
-     "p75": -31.9,
-     "p90": -20.9,
-     "p95": -13.4,
-     "mean": -41.3,
-     "prob_fall": 0.985
+     "p05": -64.0,
+     "p10": -58.9,
+     "p25": -51.1,
+     "p50": -41.7,
+     "p75": -31.3,
+     "p90": -20.3,
+     "p95": -12.9,
+     "mean": -40.4,
+     "prob_fall": 0.984
     },
     "change_pct_independent": {
-     "p05": -65.2,
-     "p10": -60.5,
-     "p25": -52.3,
-     "p50": -42.4,
-     "p75": -31.7,
-     "p90": -20.3,
-     "p95": -13.1,
-     "mean": -41.2,
-     "prob_fall": 0.984
+     "p05": -64.1,
+     "p10": -59.2,
+     "p25": -51.1,
+     "p50": -41.6,
+     "p75": -31.0,
+     "p90": -19.8,
+     "p95": -12.4,
+     "mean": -40.3,
+     "prob_fall": 0.983
     },
     "change_pct_capped": {
      "p05": -60.7,
-     "p10": -55.7,
+     "p10": -55.6,
      "p25": -48.2,
      "p50": -39.1,
      "p75": -28.9,
-     "p90": -18.2,
-     "p95": -10.8,
+     "p90": -18.3,
+     "p95": -10.9,
      "mean": -37.8,
-     "prob_fall": 0.98
+     "prob_fall": 0.981
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -36.5,
-     "median_change_pct_above": -45.5,
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -37.2,
+     "median_change_pct_above": -44.4,
      "median_change_pct_capped_above": -40.3
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -50.0,
-      -35.9
+      -48.1,
+      -36.2
      ],
      "slope_only_at_median_oni": [
-      -53.9,
-      -30.5
+      -52.8,
+      -29.7
      ],
      "residual_only": [
       -22.4,
@@ -1683,26 +1683,26 @@
     "resid_sd_log_pts": 5.5,
     "n_resid": 64,
     "change_pct": {
-     "p05": 1.2,
-     "p10": 3.8,
-     "p25": 8.3,
-     "p50": 13.1,
-     "p75": 17.6,
-     "p90": 21.9,
-     "p95": 24.7,
-     "mean": 13.0,
-     "prob_fall": 0.033
+     "p05": 1.1,
+     "p10": 3.5,
+     "p25": 8.1,
+     "p50": 12.8,
+     "p75": 17.1,
+     "p90": 21.2,
+     "p95": 24.0,
+     "mean": 12.6,
+     "prob_fall": 0.034
     },
     "change_pct_independent": {
-     "p05": 1.3,
-     "p10": 3.6,
-     "p25": 8.3,
-     "p50": 13.1,
-     "p75": 17.6,
-     "p90": 22.0,
-     "p95": 24.7,
-     "mean": 13.0,
-     "prob_fall": 0.033
+     "p05": 1.1,
+     "p10": 3.4,
+     "p25": 8.0,
+     "p50": 12.7,
+     "p75": 17.1,
+     "p90": 21.3,
+     "p95": 23.9,
+     "mean": 12.6,
+     "prob_fall": 0.035
     },
     "change_pct_capped": {
      "p05": 0.4,
@@ -1713,23 +1713,23 @@
      "p90": 19.4,
      "p95": 22.0,
      "mean": 11.5,
-     "prob_fall": 0.044
+     "prob_fall": 0.043
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": 10.7,
-     "median_change_pct_above": 14.4,
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": 10.9,
+     "median_change_pct_above": 13.9,
      "median_change_pct_capped_above": 12.3
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      9.8,
-      15.7
+      9.9,
+      14.8
      ],
      "slope_only_at_median_oni": [
-      9.2,
-      16.5
+      8.9,
+      16.0
      ],
      "residual_only": [
       -6.8,
@@ -1751,29 +1751,29 @@
     "resid_sd_log_pts": 4.4,
     "n_resid": 64,
     "change_pct": {
-     "p05": -16.8,
-     "p10": -14.7,
-     "p25": -11.5,
-     "p50": -8.4,
-     "p75": -5.4,
-     "p90": -2.9,
-     "p95": -1.7,
-     "mean": -8.6,
+     "p05": -16.5,
+     "p10": -14.3,
+     "p25": -11.2,
+     "p50": -8.1,
+     "p75": -5.2,
+     "p90": -2.8,
+     "p95": -1.6,
+     "mean": -8.4,
      "prob_fall": 0.981
     },
     "change_pct_independent": {
-     "p05": -17.1,
-     "p10": -14.8,
-     "p25": -11.5,
-     "p50": -8.3,
-     "p75": -5.3,
-     "p90": -2.8,
-     "p95": -1.5,
-     "mean": -8.6,
-     "prob_fall": 0.982
+     "p05": -16.7,
+     "p10": -14.4,
+     "p25": -11.2,
+     "p50": -8.1,
+     "p75": -5.1,
+     "p90": -2.7,
+     "p95": -1.4,
+     "mean": -8.4,
+     "prob_fall": 0.98
     },
     "change_pct_capped": {
-     "p05": -15.7,
+     "p05": -15.6,
      "p10": -13.4,
      "p25": -10.3,
      "p50": -7.4,
@@ -1785,19 +1785,19 @@
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -6.9,
-     "median_change_pct_above": -9.1,
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -7.0,
+     "median_change_pct_above": -8.8,
      "median_change_pct_capped_above": -7.7
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -10.5,
+      -9.9,
       -6.9
      ],
      "slope_only_at_median_oni": [
-      -11.4,
-      -6.0
+      -11.1,
+      -5.9
      ],
      "residual_only": [
       -5.0,
@@ -1819,53 +1819,53 @@
     "resid_sd_log_pts": 30.8,
     "n_resid": 64,
     "change_pct": {
-     "p05": -77.1,
-     "p10": -71.7,
-     "p25": -62.7,
-     "p50": -51.2,
-     "p75": -38.2,
-     "p90": -24.7,
-     "p95": -15.6,
-     "mean": -49.4,
+     "p05": -76.2,
+     "p10": -70.5,
+     "p25": -61.5,
+     "p50": -50.1,
+     "p75": -37.4,
+     "p90": -23.9,
+     "p95": -15.4,
+     "mean": -48.4,
      "prob_fall": 0.987
     },
     "change_pct_independent": {
-     "p05": -76.6,
-     "p10": -71.7,
-     "p25": -62.7,
-     "p50": -51.0,
-     "p75": -38.0,
-     "p90": -24.0,
-     "p95": -15.6,
-     "mean": -49.2,
-     "prob_fall": 0.989
+     "p05": -75.7,
+     "p10": -70.6,
+     "p25": -61.5,
+     "p50": -49.9,
+     "p75": -37.0,
+     "p90": -23.3,
+     "p95": -15.2,
+     "mean": -48.3,
+     "prob_fall": 0.988
     },
     "change_pct_capped": {
      "p05": -73.8,
      "p10": -67.5,
      "p25": -58.2,
      "p50": -47.2,
-     "p75": -34.1,
-     "p90": -21.5,
-     "p95": -12.9,
+     "p75": -34.2,
+     "p90": -21.6,
+     "p95": -13.0,
      "mean": -45.5,
-     "prob_fall": 0.982
+     "prob_fall": 0.983
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -44.3,
-     "median_change_pct_above": -54.4,
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -45.1,
+     "median_change_pct_above": -53.1,
      "median_change_pct_capped_above": -48.6
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -59.8,
-      -44.3
+      -57.7,
+      -44.6
      ],
      "slope_only_at_median_oni": [
-      -64.1,
-      -37.4
+      -63.0,
+      -36.5
      ],
      "residual_only": [
       -30.0,
@@ -1887,26 +1887,26 @@
     "resid_sd_log_pts": 27.9,
     "n_resid": 64,
     "change_pct": {
-     "p05": -67.2,
-     "p10": -63.3,
-     "p25": -55.3,
-     "p50": -42.9,
-     "p75": -27.8,
-     "p90": -12.4,
-     "p95": -2.0,
-     "mean": -40.0,
-     "prob_fall": 0.956
+     "p05": -66.2,
+     "p10": -62.4,
+     "p25": -54.5,
+     "p50": -42.0,
+     "p75": -26.8,
+     "p90": -11.7,
+     "p95": -1.5,
+     "mean": -39.1,
+     "prob_fall": 0.954
     },
     "change_pct_independent": {
-     "p05": -67.1,
-     "p10": -63.3,
-     "p25": -55.3,
-     "p50": -42.9,
-     "p75": -27.5,
-     "p90": -12.1,
-     "p95": -2.3,
-     "mean": -39.9,
-     "prob_fall": 0.958
+     "p05": -66.1,
+     "p10": -62.3,
+     "p25": -54.4,
+     "p50": -42.1,
+     "p75": -26.6,
+     "p90": -11.3,
+     "p95": -1.7,
+     "mean": -39.1,
+     "prob_fall": 0.956
     },
     "change_pct_capped": {
      "p05": -63.8,
@@ -1915,25 +1915,25 @@
      "p50": -39.2,
      "p75": -24.0,
      "p90": -9.0,
-     "p95": 1.1,
+     "p95": 0.9,
      "mean": -36.5,
-     "prob_fall": 0.945
+     "prob_fall": 0.946
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -36.9,
-     "median_change_pct_above": -45.5,
-     "median_change_pct_capped_above": -40.5
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -37.4,
+     "median_change_pct_above": -44.4,
+     "median_change_pct_capped_above": -40.4
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -49.3,
-      -35.4
+      -47.4,
+      -35.6
      ],
      "slope_only_at_median_oni": [
-      -53.9,
-      -29.8
+      -52.8,
+      -29.1
      ],
      "residual_only": [
       -31.2,
@@ -1955,25 +1955,25 @@
     "resid_sd_log_pts": 23.1,
     "n_resid": 64,
     "change_pct": {
-     "p05": -68.6,
-     "p10": -63.8,
-     "p25": -56.1,
-     "p50": -46.1,
-     "p75": -35.0,
-     "p90": -23.2,
-     "p95": -15.3,
-     "mean": -44.6,
+     "p05": -67.2,
+     "p10": -62.6,
+     "p25": -55.0,
+     "p50": -45.0,
+     "p75": -34.1,
+     "p90": -22.5,
+     "p95": -14.8,
+     "mean": -43.7,
      "prob_fall": 0.99
     },
     "change_pct_independent": {
-     "p05": -68.3,
-     "p10": -64.0,
-     "p25": -56.0,
-     "p50": -46.3,
-     "p75": -34.5,
-     "p90": -22.6,
-     "p95": -14.7,
-     "mean": -44.4,
+     "p05": -67.1,
+     "p10": -62.8,
+     "p25": -54.9,
+     "p50": -45.2,
+     "p75": -33.8,
+     "p90": -22.1,
+     "p95": -14.5,
+     "mean": -43.5,
      "prob_fall": 0.988
     },
     "change_pct_capped": {
@@ -1981,27 +1981,27 @@
      "p10": -59.4,
      "p25": -51.9,
      "p50": -42.3,
-     "p75": -31.5,
-     "p90": -20.2,
+     "p75": -31.6,
+     "p90": -20.3,
      "p95": -12.6,
      "mean": -40.9,
      "prob_fall": 0.987
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -39.4,
-     "median_change_pct_above": -49.2,
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -39.9,
+     "median_change_pct_above": -48.2,
      "median_change_pct_capped_above": -43.6
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -53.8,
-      -39.1
+      -51.8,
+      -39.4
      ],
      "slope_only_at_median_oni": [
-      -57.6,
-      -33.7
+      -56.4,
+      -32.8
      ],
      "residual_only": [
       -23.3,
@@ -2023,53 +2023,53 @@
     "resid_sd_log_pts": 17.7,
     "n_resid": 64,
     "change_pct": {
-     "p05": -58.4,
-     "p10": -54.5,
-     "p25": -47.4,
-     "p50": -38.5,
-     "p75": -28.0,
-     "p90": -18.0,
-     "p95": -12.2,
-     "mean": -37.2,
+     "p05": -57.3,
+     "p10": -53.4,
+     "p25": -46.5,
+     "p50": -37.8,
+     "p75": -27.4,
+     "p90": -17.4,
+     "p95": -11.6,
+     "mean": -36.4,
      "prob_fall": 0.989
     },
     "change_pct_independent": {
-     "p05": -58.2,
-     "p10": -54.5,
-     "p25": -47.5,
-     "p50": -38.7,
-     "p75": -28.3,
-     "p90": -18.3,
-     "p95": -12.5,
-     "mean": -37.4,
-     "prob_fall": 0.99
+     "p05": -57.0,
+     "p10": -53.5,
+     "p25": -46.6,
+     "p50": -37.9,
+     "p75": -27.6,
+     "p90": -17.7,
+     "p95": -11.9,
+     "mean": -36.5,
+     "prob_fall": 0.989
     },
     "change_pct_capped": {
      "p05": -54.0,
      "p10": -50.5,
      "p25": -43.9,
      "p50": -35.3,
-     "p75": -24.8,
+     "p75": -24.9,
      "p90": -15.4,
-     "p95": -9.7,
+     "p95": -9.9,
      "mean": -33.9,
-     "prob_fall": 0.985
+     "prob_fall": 0.986
     },
     "split_by_record": {
      "record_oni": 2.5,
-     "share_above": 0.671,
-     "median_change_pct_at_or_below": -32.8,
-     "median_change_pct_above": -41.2,
-     "median_change_pct_capped_above": -36.4
+     "share_above": 0.629,
+     "median_change_pct_at_or_below": -33.5,
+     "median_change_pct_above": -40.2,
+     "median_change_pct_capped_above": -36.3
     },
     "spread_p10_p90_by_source": {
      "enso_forecast_only": [
-      -44.7,
-      -31.7
+      -42.9,
+      -31.9
      ],
      "slope_only_at_median_oni": [
-      -47.7,
-      -28.6
+      -46.7,
+      -27.9
      ],
      "residual_only": [
       -17.7,
@@ -2085,37 +2085,37 @@
     ],
     "production_kt": 600.0,
     "change_pct": {
-     "p05": -58.4,
-     "p10": -54.5,
-     "p25": -47.4,
-     "p50": -38.5,
-     "p75": -28.0,
-     "p90": -18.0,
-     "p95": -12.2,
-     "mean": -37.2,
+     "p05": -57.3,
+     "p10": -53.4,
+     "p25": -46.5,
+     "p50": -37.8,
+     "p75": -27.4,
+     "p90": -17.4,
+     "p95": -11.6,
+     "mean": -36.4,
      "prob_fall": 0.989
     },
     "change_pct_independent": {
-     "p05": -58.2,
-     "p10": -54.5,
-     "p25": -47.5,
-     "p50": -38.7,
-     "p75": -28.3,
-     "p90": -18.3,
-     "p95": -12.5,
-     "mean": -37.4,
-     "prob_fall": 0.99
+     "p05": -57.0,
+     "p10": -53.5,
+     "p25": -46.6,
+     "p50": -37.9,
+     "p75": -27.6,
+     "p90": -17.7,
+     "p95": -11.9,
+     "mean": -36.5,
+     "prob_fall": 0.989
     },
     "change_pct_capped": {
      "p05": -54.0,
      "p10": -50.5,
      "p25": -43.9,
      "p50": -35.3,
-     "p75": -24.8,
+     "p75": -24.9,
      "p90": -15.4,
-     "p95": -9.7,
+     "p95": -9.9,
      "mean": -33.9,
-     "prob_fall": 0.985
+     "prob_fall": 0.986
     }
    },
    "corn": {
@@ -2125,35 +2125,35 @@
     ],
     "production_kt": 16800.0,
     "change_pct": {
-     "p05": -65.1,
-     "p10": -59.8,
-     "p25": -52.3,
-     "p50": -43.4,
-     "p75": -33.3,
-     "p90": -22.9,
-     "p95": -16.4,
-     "mean": -42.2,
+     "p05": -63.8,
+     "p10": -58.6,
+     "p25": -51.2,
+     "p50": -42.5,
+     "p75": -32.7,
+     "p90": -22.5,
+     "p95": -15.8,
+     "mean": -41.3,
      "prob_fall": 0.989
     },
     "change_pct_independent": {
-     "p05": -63.9,
-     "p10": -59.6,
-     "p25": -52.2,
-     "p50": -43.2,
-     "p75": -33.2,
-     "p90": -23.0,
-     "p95": -16.0,
-     "mean": -42.1,
+     "p05": -62.7,
+     "p10": -58.4,
+     "p25": -51.0,
+     "p50": -42.3,
+     "p75": -32.7,
+     "p90": -22.4,
+     "p95": -15.4,
+     "mean": -41.2,
      "prob_fall": 0.99
     },
     "change_pct_capped": {
      "p05": -60.1,
-     "p10": -55.4,
+     "p10": -55.3,
      "p25": -48.1,
-     "p50": -39.7,
-     "p75": -30.3,
-     "p90": -20.2,
-     "p95": -13.0,
+     "p50": -39.8,
+     "p75": -30.4,
+     "p90": -20.4,
+     "p95": -13.2,
      "mean": -38.6,
      "prob_fall": 0.986
     }
@@ -2164,29 +2164,29 @@
     ],
     "production_kt": 7400.0,
     "change_pct": {
-     "p05": -16.8,
-     "p10": -14.7,
-     "p25": -11.5,
-     "p50": -8.4,
-     "p75": -5.4,
-     "p90": -2.9,
-     "p95": -1.7,
-     "mean": -8.6,
+     "p05": -16.5,
+     "p10": -14.3,
+     "p25": -11.2,
+     "p50": -8.1,
+     "p75": -5.2,
+     "p90": -2.8,
+     "p95": -1.6,
+     "mean": -8.4,
      "prob_fall": 0.981
     },
     "change_pct_independent": {
-     "p05": -17.1,
-     "p10": -14.8,
-     "p25": -11.5,
-     "p50": -8.3,
-     "p75": -5.3,
-     "p90": -2.8,
-     "p95": -1.5,
-     "mean": -8.6,
-     "prob_fall": 0.982
+     "p05": -16.7,
+     "p10": -14.4,
+     "p25": -11.2,
+     "p50": -8.1,
+     "p75": -5.1,
+     "p90": -2.7,
+     "p95": -1.4,
+     "mean": -8.4,
+     "prob_fall": 0.98
     },
     "change_pct_capped": {
-     "p05": -15.7,
+     "p05": -15.6,
      "p10": -13.4,
      "p25": -10.3,
      "p50": -7.4,
@@ -2204,37 +2204,37 @@
     ],
     "production_kt": 430.0,
     "change_pct": {
-     "p05": -63.6,
-     "p10": -60.3,
-     "p25": -53.7,
-     "p50": -43.7,
-     "p75": -31.4,
-     "p90": -18.7,
-     "p95": -10.4,
-     "mean": -41.4,
+     "p05": -62.6,
+     "p10": -59.1,
+     "p25": -52.8,
+     "p50": -42.9,
+     "p75": -30.5,
+     "p90": -18.1,
+     "p95": -10.1,
+     "mean": -40.5,
      "prob_fall": 0.984
     },
     "change_pct_independent": {
-     "p05": -63.1,
-     "p10": -59.5,
-     "p25": -52.7,
-     "p50": -43.2,
-     "p75": -31.6,
-     "p90": -20.4,
-     "p95": -13.1,
-     "mean": -41.3,
+     "p05": -62.0,
+     "p10": -58.5,
+     "p25": -51.7,
+     "p50": -42.3,
+     "p75": -30.8,
+     "p90": -19.8,
+     "p95": -12.7,
+     "mean": -40.4,
      "prob_fall": 0.991
     },
     "change_pct_capped": {
      "p05": -59.6,
-     "p10": -56.4,
+     "p10": -56.3,
      "p25": -50.2,
      "p50": -40.4,
      "p75": -27.6,
-     "p90": -15.2,
-     "p95": -7.8,
+     "p90": -15.3,
+     "p95": -7.9,
      "mean": -37.8,
-     "prob_fall": 0.979
+     "prob_fall": 0.98
     }
    },
    "wheat": {
@@ -2243,26 +2243,26 @@
     ],
     "production_kt": 41742.0,
     "change_pct": {
-     "p05": 1.2,
-     "p10": 3.8,
-     "p25": 8.3,
-     "p50": 13.1,
-     "p75": 17.6,
-     "p90": 21.9,
-     "p95": 24.7,
-     "mean": 13.0,
-     "prob_fall": 0.033
+     "p05": 1.1,
+     "p10": 3.5,
+     "p25": 8.1,
+     "p50": 12.8,
+     "p75": 17.1,
+     "p90": 21.2,
+     "p95": 24.0,
+     "mean": 12.6,
+     "prob_fall": 0.034
     },
     "change_pct_independent": {
-     "p05": 1.3,
-     "p10": 3.6,
-     "p25": 8.3,
-     "p50": 13.1,
-     "p75": 17.6,
-     "p90": 22.0,
-     "p95": 24.7,
-     "mean": 13.0,
-     "prob_fall": 0.033
+     "p05": 1.1,
+     "p10": 3.4,
+     "p25": 8.0,
+     "p50": 12.7,
+     "p75": 17.1,
+     "p90": 21.3,
+     "p95": 23.9,
+     "mean": 12.6,
+     "prob_fall": 0.035
     },
     "change_pct_capped": {
      "p05": 0.4,
@@ -2273,7 +2273,7 @@
      "p90": 19.4,
      "p95": 22.0,
      "mean": 11.5,
-     "prob_fall": 0.044
+     "prob_fall": 0.043
     }
    }
   }
