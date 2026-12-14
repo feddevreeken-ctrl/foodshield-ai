@@ -327,6 +327,13 @@ def build(today: date | None = None) -> tuple[dict, dict]:
     kept = [e for e in prev if e.get("id") not in fresh and (_d(e.get("date_end")) or lo) >= lo
             and not any(_covered(i, e.get("type"), _d(e["date_start"]), _d(e["date_end"]), hand) for i in e.get("iso3") or [])]
     events = sorted(events + kept, key=lambda e: (e["date_end"], e["id"]), reverse=True)
+    # The page links every mark; an http:// or empty link is upgraded or the mark dropped (2026-12-14: one africanews
+    # item came through as http:// and the 7-day stop refused the whole wire).
+    for e in events:
+        u = str((e.get("source") or {}).get("url") or "")
+        if u.startswith("http://"):
+            e["source"]["url"] = "https://" + u[len("http://"):]
+    events = [e for e in events if str((e.get("source") or {}).get("url") or "").startswith("https://")]
     payload = {
         "schema": 1, "window": {"start": lo.isoformat(), "end": today.isoformat(), "days": LOOKBACK},
         "el_nino_conditions": {"oni": oni.get("anom"), "season": f"{oni.get('season')} {oni.get('year')}",

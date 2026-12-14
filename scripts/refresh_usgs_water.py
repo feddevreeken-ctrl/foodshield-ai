@@ -22,7 +22,9 @@ Output: data/usgs_water.json
 Lows can signal drought stress on irrigated crops; highs can signal flooding
 of low-lying farmland. Both move the US-state nowcast adjustment.
 """
-from _common import http_get, write_json
+import json
+
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 URL = "https://waterservices.usgs.gov/nwis/iv/"
 
@@ -47,6 +49,14 @@ SITES = [
     ("US-GA", "Chattahoochee @ Atlanta",     "02336300"),
     ("US-FL", "Apalachicola @ Chattahoochee","02358000"),
 ]
+
+
+def _prev_count(filename):
+    """Entries in the last good data/<filename> payload (0 if absent or unreadable)."""
+    try:
+        return len(json.loads((DATA_DIR / filename).read_text()).get("data") or {})
+    except Exception:
+        return 0
 
 
 def main():
@@ -106,6 +116,11 @@ def main():
         except Exception as e:
             print(f"  [warn] USGS {state}/{site} skipped: {e}")
             continue
+
+    prev = _prev_count("usgs_water.json")
+    if not out:   # few gauges: a winter ice gap must not freeze the fresh ones, so only a full outage keeps last good
+        # A full or near-full outage must not publish a shrunken file that looks real.
+        keep_last_good("usgs_water.json", f"USGS gauges returned {len(out)} of {prev} previous entries")
 
     write_json(
         "usgs_water.json",

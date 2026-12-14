@@ -87,7 +87,7 @@ import csv
 import io
 import zipfile
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 ZIP_URL = "https://agricultural-production-hotspots.ec.europa.eu/files/hotspots_ts.zip"
 SOURCE_URL = "https://agricultural-production-hotspots.ec.europa.eu/"
@@ -278,12 +278,14 @@ def main():
         # v90 — DO NOT write an empty payload before failing. safe_run()
         # preserves the last good file only when a step RAISES; writing {}
         # first destroys that payload and the preservation has nothing left
-        # to restore. The exception alone carries the diagnosis.
-        raise RuntimeError(f"ASAP hotspots_ts.zip fetch failed: {e}") from e
+        # to restore. 2026-12-14 — and a bare raise left no marker, so the page
+        # blamed our collector for a JRC site outage (503); stamp it instead.
+        keep_last_good("asap.json", f"ASAP hotspots_ts.zip fetch failed: {e}")
 
     rows = list(csv.DictReader(io.StringIO(text), delimiter=";"))
     if not rows or "hs_code" not in (rows[0] or {}):
-        raise RuntimeError(
+        keep_last_good(
+            "asap.json",
             "ASAP CSV parsed to no usable rows — check the delimiter (must be ';') "
             f"and the header. Columns seen: {list(rows[0].keys()) if rows else 'none'}")
 

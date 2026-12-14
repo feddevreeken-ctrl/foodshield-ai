@@ -40,6 +40,15 @@ def pick(iso, rtfp, eurostat, imf, faostat, today=None):
     """-> {"value", "source", "as_of", "label"} or None."""
     rt = rtfp.get(iso) or {}
     v = _num(rt.get("food_inflation_pct"))
+    # 2026-12-14 audit: RTFP leads only while no other source has a newer month. Its HDX release stalled at Aug 2026
+    # and outranked IMF September readings (Haiti -1.6% against 16.9%). Mirrored in index.html.
+    es0, im0, fs0 = eurostat.get(iso) or {}, imf.get(iso) or {}, faostat.get(iso) or {}
+    usable = ((es0.get("month"), _num(es0.get("food_hicp_yoy_pct")) is not None),
+              (im0.get("month"), _num(im0.get("food_cpi_yoy_pct")) is not None),
+              (fs0.get("food_cpi_latest_month"), bool(_num(fs0.get("food_cpi_yoy_month_pct")))))
+    newer = [str(m)[:7] for m, ok in usable if ok and m and _fresh(m, today)]   # only months that carry a value
+    if v is not None and newer and str(rt.get("as_of") or "")[:7] < max(newer):
+        v = None
     if v is not None:
         return {"value": round(v, 1), "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
                 "as_of": rt.get("as_of"), "label": "food inflation, monitored markets",

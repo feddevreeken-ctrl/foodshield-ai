@@ -57,13 +57,29 @@ def winter_label(w: int) -> str:
 
 def load_nino() -> dict:
     """ERSST v5 Nino 1+2 and 3.4 anomalies (1991-2020 base) as DJF means keyed by the January year, cached in data/ref."""
-    if not os.path.exists(NINO_GZ):
-        req = urllib.request.Request(NINO_URL, headers=M.HEADERS)
-        txt = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
-        with open(NINO_GZ, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as fh:
-            fh.write(txt.encode("utf-8"))
-    with gzip.open(NINO_GZ, "rt", encoding="utf-8") as fh:
-        txt = fh.read()
+    txt = None
+    if os.path.exists(NINO_GZ):
+        with gzip.open(NINO_GZ, "rt", encoding="utf-8") as fh:
+            txt = fh.read()
+    # Re-download when the cached file's last month is more than 2 months old; keep the old file if that fails.
+    last = max(((int(f[0]), int(f[1])) for f in (ln.split() for ln in (txt or "").splitlines())
+                if len(f) == 10 and f[0].isdigit()), default=None)
+    now = datetime.now(timezone.utc)
+    if last is None or (now.year * 12 + now.month) - (last[0] * 12 + last[1]) > 2:
+        try:
+            req = urllib.request.Request(NINO_URL, headers=M.HEADERS)
+            new = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+            if not any(len(ln.split()) == 10 and ln.split()[0].isdigit() for ln in new.splitlines()):
+                raise ValueError("no monthly rows in download")
+            tmp = NINO_GZ + ".tmp"
+            with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as fh:
+                fh.write(new.encode("utf-8"))
+            os.replace(tmp, NINO_GZ)
+            txt = new
+        except Exception as e:
+            if txt is None:
+                raise
+            print(f"[WARN] Nino refresh failed ({e}); keeping cached {os.path.basename(NINO_GZ)} (last month {last})")
     mon = {}
     for line in txt.splitlines():
         f = line.split()

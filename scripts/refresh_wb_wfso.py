@@ -98,10 +98,9 @@ def main():
             r = http_get(URL, params={"limit": PAGE_SIZE, "offset": offset, "format": "json"},
                          timeout=60, retries=2)
         except Exception as e:
-            print(f"  [warn] page at offset {offset} failed: {e}")
-            offset += PAGE_SIZE
-            time.sleep(THROTTLE_SECONDS)
-            continue
+            # A skipped page silently drops ~1000 rows (whole countries/indicators) and the
+            # result still looks real, so one failed page keeps the last good file instead.
+            keep_last_good("wb_wfso.json", f"WFSO page at offset {offset} failed: {e}")
         chunk = (r.json() or {}).get("data") or []
         if not chunk:
             print(f"  [info] page at offset {offset} returned 0 rows — stopping")

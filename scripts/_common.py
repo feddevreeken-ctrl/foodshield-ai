@@ -98,14 +98,26 @@ def keep_last_good(filename, reason):
     """An upstream outage: leave data/<filename> as it is, record why in its _meta.kept_last_good (data and
     generated_at untouched; scripts/check_consistency.py and the page read the marker), and raise so safe_run keeps
     the file. A later successful write_json replaces _meta and clears the marker."""
+    _stamp_kept(filename, reason)
+    raise RuntimeError(f"{reason}; keeping the last good {filename}")
+
+
+def _stamp_kept(filename, reason):
+    """Write _meta.kept_last_good onto an existing data file, atomically (a step alarm mid-write must not truncate the
+    last good file). Never raises: an unreadable or non-dict file is left exactly as it is."""
     path = DATA_DIR / filename
-    if path.exists():
+    try:
         env = json.loads(path.read_text())
+        if not isinstance(env, dict):
+            return
         meta = env.setdefault("_meta", {})
         meta["kept_last_good"] = {"since": (meta.get("kept_last_good") or {}).get("since") or datetime.now(timezone.utc).isoformat(),
-                                  "reason": reason}
-        path.write_text(json.dumps(env, ensure_ascii=False, indent=2))
-    raise RuntimeError(f"{reason}; keeping the last good {filename}")
+                                  "reason": str(reason)[:300]}
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
+        os.replace(tmp, path)
+    except (OSError, ValueError, AttributeError):
+        pass
 
 
 def write_json(filename, payload, *, source=None, notes=None, status=None):
@@ -248,6 +260,7 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
         elif output_name:
             print(f"[KEEP] {label}: preserved existing {output_name} "
                   f"(will show as stale, not empty)", file=sys.stderr)
+            _stamp_kept(output_name, f"refresh timed out after {int(timeout)}s")
         return False
     except Exception as e:
         print(f"[FAIL] {label}: {e}", file=sys.stderr)
@@ -260,6 +273,8 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
         elif output_name:
             print(f"[KEEP] {label}: preserved existing {output_name} "
                   f"(will show as stale, not empty)", file=sys.stderr)
+            if "keeping the last good" not in str(e):   # keep_last_good already stamped its own reason
+                _stamp_kept(output_name, f"refresh failed: {type(e).__name__}: {e}")
         else:
             # Legacy fallback — keeps older callers working but logs a warning
             stub_name = label.lower().replace(" ", "_").replace("/", "_") + "_FAILED.json"

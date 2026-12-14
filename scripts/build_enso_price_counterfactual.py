@@ -171,10 +171,18 @@ def build_series(meta, dps, world, bad, this_year):
             fx[m] = pv / pd_
     if not real:
         return None, "no real price series"
-    latest = max(real)
+    # 2026-12-14: end the window at the newest month that has all three series. FPMA posts the LCU and real price before
+    # the USD value (MWI Nov 2026: price_value_dollar null), and max(real) then dropped the whole series as "FX missing".
+    latest = max((m for m in real if m in fx and m in world), default=None)
+    if latest is None:
+        return None, "no month with real price, FX and world price together"
+    if max(real) - latest > 2:      # a dead FX or world feed must drop the row (main's row-count guard), not shorten it
+        return None, f"FX or world series {max(real) - latest} months behind the real price"
     o = this_year * 12 + ORIGIN_MONTH - 1
-    if o not in real or latest <= o or o not in fx or o not in world:
+    if o not in real or o not in fx or o not in world:
         return None, "March of the current year missing in price, FX or world series"
+    if latest <= o:
+        return None, "no month after March with real price, FX and world price together"
     offs = [j for j in range(1, latest - o + 1) if (o + j) in real]
     # normal-year paths
     years = {}

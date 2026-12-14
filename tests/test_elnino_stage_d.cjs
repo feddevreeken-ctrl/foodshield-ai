@@ -230,7 +230,7 @@ test('Explore instrument preserves controls and dates modelled paint from displa
  const begin=html.indexOf('function exploreScoreDate()'),finish=html.indexOf('// Backward-compatible wrapper',begin);
  vm.runInContext(html.slice(begin,finish),main);vm.runInContext('renderMapLayers()',main);
  // 2026-09-25: the map-state strip carries the one-line lede and the computed date; the legend date line is gone.
- assert(get('map-state').textContent.includes('Food disruption risk, 0–100'));
+ assert(get('map-state').textContent.includes('Food disruption risk, 0-100'));
  assert(get('map-state').textContent.includes(live.countries_overlay.AFG.fdrs_displayed_at.slice(0,10)));
  for(const label of ['Live disturbances','Sea temperature','Trade flows'])assert(get('map-layers').textContent.includes(label));
  for(const handler of ['mlToggleDist','mlToggleSST','mlToggleFlows','mlToggleExpand'])assert(get('map-layers').innerHTML.includes(handler+'(event)'));
@@ -255,7 +255,7 @@ test('Explore land blocks SST below unchanged bands and has a distinct opaque un
  assert.equal(vm.runInContext('styleFeature({country:{fdrs:null}}).fillColor',main),unscored.fillColor);
  for(const score of [12,38,63,82,95]){const paint=vm.runInContext('styleFeature({country:{fdrs:'+score+'}})',main);assert.equal(paint.fillColor,'#band');assert(Math.abs(paint.fillOpacity-(0.40+Math.pow(score/100,0.85)*0.56))<1e-12);} // 2026-09-26: owner restored the score-graded opacity (the map's texture)
  const legend=html.slice(html.indexOf('<div id="map-legend"'),html.indexOf('</div><!-- /#map-canvas -->'));
- for(const label of ['0–25','26–50','51–75','76–88','89–100','Unscored','map-legend-date'])assert(legend.includes(label));
+ for(const label of ['0-25','26-50','51-75','76-88','89-100','Unscored','map-legend-date'])assert(legend.includes(label));
 });
 test('hatch SVG strokes match visible ochre and green samples',()=>{
  const svg=new Element('svg'), query=ctx.document.querySelectorAll;
@@ -320,10 +320,10 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    /* The solid-line swatch keyed a mark the map never draws: no lane in enso_lanes.json carries a geometry, so S.laneLines is always empty. The observed mark is the diamond and its ring. */
    assert.equal(key.includes('diamond: observed, measured at the chokepoint'),view==='ensowater');assert(!key.includes('Ring size'));
    assert.equal(key.includes('dashed: published schematic corridor through named ports'),view==='ensowater');
-   if(view==='ensowater'){const LC=S.corridors.corridors.filter(c=>S.lanes.lanes.some(l=>l.id===c.lane&&l.phase===c.phase&&l.phase==='el_nino'));assert.equal(S.corridorLines.filter(l=>S.map.hasLayer(l)).length,LC.length);assert.equal(S.corridorLabels.length,0);for(const c of LC){assert(legend.querySelector('details').textContent.includes(c.basis.replace(/'/g,'&#39;')));}}
+   if(view==='ensowater'){const LC=S.corridors.corridors.filter(c=>S.lanes.lanes.some(l=>l.id===c.lane&&l.phase===c.phase&&l.phase==='el_nino'));assert.equal(S.corridorLines.filter(l=>S.map.hasLayer(l)).length,LC.length);assert.equal(S.corridorLabels.length,0);for(const c of LC){assert(legend.querySelector('details').textContent.includes(c.basis.replace(/[\u2013\u2212]/g,'-').replace(/'/g,'&#39;')));}}
    assert.equal(key.includes('Does it fit the usual pattern?'),view==='ensolive');
    if(view==='ensolive')for(const label of ['usually drier in El Niño years','usually wetter','a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(key.includes(label),label+' | '+key.slice(0,600));
-   if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name));
+   if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name.replace(/[\u2013\u2212]/g,'-')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */
    /* 2026-09-26: staple prices (FAO GIEWS FPMA) over El Niño's published harvest effect, with the tab's verdict rings. */
    /* 2026-09-27 (map research): prices are a signed seven-class choropleth; the verdict and the harvest hatching are the second view. */

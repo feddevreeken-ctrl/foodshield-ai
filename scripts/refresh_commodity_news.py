@@ -82,7 +82,7 @@ from html.entities import name2codepoint
 from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 
-from _common import DATA_DIR, _has_existing_data, http_get, write_json
+from _common import _has_existing_data, http_get, keep_last_good, write_json
 
 from _news_corridors import annotate, exposure_leaderboard, load_flows
 
@@ -1063,30 +1063,10 @@ def main():
         # different route.
         #
         # Going honestly stale means stale ITEMS with a status that says so.
-        try:
-            _existing = json.loads((DATA_DIR / OUTFILE).read_text())
-            _payload = _existing.get("data") or {}
-            _payload["commodity_status"] = commodity_status
-            write_json(
-                OUTFILE, _payload,
-                source=f"{len(ALL_FEEDS)} publisher RSS feeds + GDELT DOC 2.0 (supplementary)",
-                status="degraded_feeds",
-                notes=("STALE: every source returned zero usable items on this "
-                       "refresh, so the headlines below are preserved from an "
-                       "earlier successful pull and nothing published since is "
-                       "represented. Per-commodity status reflects THIS run, not "
-                       "the run that produced the items."),
-            )
-            print(f"[KEEP] commodity_news: every source returned zero usable items — "
-                  f"preserved existing items, rewrote status as degraded. "
-                  f"Status: {commodity_status}")
-        except Exception as e:
-            # Preserving a stale-but-honest file beats blanking it; if the
-            # rewrite fails, leave the old file untouched and say so loudly.
-            print(f"[KEEP] commodity_news: zero usable items and the status "
-                  f"rewrite FAILED ({type(e).__name__}: {e}) — existing file left "
-                  f"as-is, its status is from an EARLIER run and is not trustworthy.")
-        return
+        # Rewriting the old items under a fresh generated_at still read as a new pull, so the file is now
+        # kept as-is and marked _meta.kept_last_good; keep_last_good raises so safe_run counts the failure.
+        print(f"[KEEP] commodity_news: zero usable items. Status: {commodity_status}")
+        keep_last_good(OUTFILE, "all upstreams failed")
 
     # --- Corridor attribution (v46.1) --------------------------------------
     # Turns a headline into "who does this actually reach" by joining the

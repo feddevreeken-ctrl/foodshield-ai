@@ -343,6 +343,29 @@ def main() -> int:
 
     rec_oni = cases["record"]["oni"]
 
+    # Anderson et al. 2024 (Nat Commun 15:7262): P(lowest-third harvest) = sum over ENSO phases of CPC's DJF odds for the
+    # phase x how often that phase came with a lowest-third harvest in the record. RONI classes on both sides.
+    _str = body(load("enso_strengths.json")) or {}
+    _djf = next((x for x in _str.get("seasons") or [] if x.get("season") == "DJF"), None)
+    PHASE_OF = {"strong La Niña": "la_nina", "La Niña": "la_nina", "neutral": "neutral", "weak El Niño": "el_nino_weak_moderate",
+                "moderate El Niño": "el_nino_weak_moderate", "strong El Niño": "el_nino_strong", "very strong El Niño": "el_nino_strong"}
+    phase_p = {}
+    for name, pct in ((_djf or {}).get("classes") or {}).items():
+        if name in PHASE_OF and isinstance(pct, (int, float)):
+            phase_p[PHASE_OF[name]] = phase_p.get(PHASE_OF[name], 0.0) + pct / 100.0
+
+    def tercile_outlook(t):
+        if not t or not phase_p or abs(sum(phase_p.values()) - 1) > 0.03:
+            return None
+        cnt = t.get("counts") or {}
+        if any((cnt.get(k) or [0, 0])[1] == 0 for k, v in phase_p.items() if v > 0):
+            return None
+        p_below = sum(v * cnt[k][0] / cnt[k][1] for k, v in phase_p.items() if v > 0)
+        return {"p_below": round(p_below, 3), "counts": cnt, "low_years_strong": t.get("low_years_strong"),
+                "phase_odds": {k: round(v, 3) for k, v in phase_p.items()},
+                "odds_source": f"NOAA CPC RONI strength odds for DJF, issued {_str.get('issued')}",
+                "climatology": round(1 / 3, 3)}
+
     def fitted_rows(isos: list[str]) -> list[dict]:
         # Every pair with the joint signal or its own El Niño signal: shown, or listed with its reason.
         rows = []
@@ -399,6 +422,7 @@ def main() -> int:
                     "production_base_harvest": base_harvest,
                     "production_base_inferred": ((iso, crop) in PSD_INFERRED) if base_harvest is not None else None,
                     "exports_kt": p.get("exports_kt"), "imports_kt": p.get("imports_kt"),
+                    "tercile_outlook": tercile_outlook(c.get("terciles")),
                 }
                 # The fit is in log-points (pct = 100 x log slope), so the change at
                 # a given ONI is exp(b*ONI) - 1, not b*ONI: linear overshoots badly at

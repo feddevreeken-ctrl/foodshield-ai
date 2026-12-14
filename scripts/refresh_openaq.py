@@ -52,7 +52,7 @@ import statistics
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-from _common import http_get, write_json, env
+from _common import DATA_DIR, http_get, keep_last_good, write_json, env
 
 LOCATIONS_URL = "https://api.openaq.org/v3/locations"
 LATEST_URL = "https://api.openaq.org/v3/parameters/2/latest"   # 2 = PM2.5
@@ -104,8 +104,12 @@ def _paginate(url, headers, params, label, stats):
 def main():
     key = env("OPENAQ_API_KEY", required=False)
     if not key:
-        write_json("openaq.json", {}, source="OpenAQ", status="empty",
-                   notes="OPENAQ_API_KEY not configured")
+        # Not configured is a setup state, not an outage: a keyless local run must neither fail the step nor blank the
+        # committed file; a first run still gets the empty stub the page expects.
+        if (DATA_DIR / "openaq.json").exists():
+            print("  [SKIP] OPENAQ_API_KEY not configured; openaq.json left as it is")
+            return
+        write_json("openaq.json", {}, source="OpenAQ", status="empty", notes="OPENAQ_API_KEY not configured")
         return
 
     headers = {"X-API-Key": key, "Accept": "application/json"}
@@ -124,13 +128,9 @@ def main():
     print(f"[INFO] Phase A: mapped {len(loc_country)} PM2.5 locations to countries")
 
     if not loc_country:
-        write_json(
-            "openaq.json", {}, source="OpenAQ v3", status="empty",
-            notes=("Phase A returned no usable locations. Either the key was rejected "
-                   "or /v3/locations changed shape — check country.code is still ISO "
-                   "alpha-2 on the Location schema."),
-        )
-        return
+        # Either the key was rejected or /v3/locations changed shape — check
+        # country.code is still ISO alpha-2 on the Location schema.
+        keep_last_good("openaq.json", "OpenAQ Phase A returned no usable locations")
 
     # ── Phase B: latest PM2.5 readings, joined back on locationsId. ──
     cutoff = datetime.now(timezone.utc) - timedelta(hours=FRESH_HOURS)
@@ -197,6 +197,12 @@ def main():
             f"fewer stations than a healthy run. Do not read a country's absence as "
             f"an absence of pollution."
         )
+
+    # ~120 countries on a healthy run; under 80 is an outage or a gutted pull, not a
+    # quieter sky. A short partial pull above the floor still ships as degraded_partial.
+    if len(out) < 80:
+        keep_last_good("openaq.json", f"OpenAQ compiled only {len(out)} countries (floor 80)"
+                                      + (" from a PARTIAL fetch" if not complete else ""))
 
     write_json(
         "openaq.json",

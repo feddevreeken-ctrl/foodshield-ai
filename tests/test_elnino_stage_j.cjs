@@ -21,7 +21,7 @@ S.oniLive=S.enso.latest.anom;S.showSST=S.showRegions=S.showLanes=S.showAlerts=fa
 let passed=0;function test(name,fn){fn();passed++;console.log('ok',name);}
 test('hero leads with the sourced CPC outlook and separates RONI from ONI',()=>{
  const out=api.oceanHeading()+S.statusShort,cpc=S.bulletins.bulletins.find(b=>b.agency==='NOAA CPC');
- assert(cpc.summary.includes('very strong'));assert(out.includes('El Niño strengthening toward a very strong event'));
+ assert(cpc.summary.includes('very strong'));const roniV=Math.abs(S.indices.indices.find(r=>r.key==='roni').value),cls=roniV<0.5?'neutral':roniV<1?'weak El Niño':roniV<1.5?'moderate El Niño':roniV<2?'strong El Niño':'very strong El Niño';assert(out.includes('<h2>The ocean: '+cls+' on RONI, '),'heading is built from the RONI class');
  for(const text of ['RONI','ONI','more than 90%'])assert(out.includes(text));
  assert(!out.includes('ONI band is'));assert(out.includes('The east runs hottest'));
 });
@@ -29,7 +29,7 @@ test('indices use published thresholds, retain source windows, and omit the week
  api.renderIndices();const out=node('enso-indices').innerHTML, widths={};
  for(const r of S.indices.indices){
   const section=out.split('data-index="'+r.key+'"')[1].split('class="enso-idx-note"')[0];
-  assert(section.includes(r.window.replace(/&/g,'&amp;')));
+  assert(section.includes(r.window.replace(/[\u2013\u2212]/g,'-').replace(/&/g,'&amp;')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
   if(r.key==='wk34'){assert(!section.includes('enso-idx-bar'));assert(section.includes('value only'));continue;}
   assert(section.includes('data-threshold="'+({oni:.5,roni:.5,bom_rel:.8,soi:-7}[r.key])+'"'));
   assert.equal((section.match(/class="enso-idx-tick"/g)||[]).length,2);

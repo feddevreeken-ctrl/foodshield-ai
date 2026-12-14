@@ -17,7 +17,7 @@ Output: data/reliefweb_alerts.json
     ]
   }
 """
-from _common import env, http_get, write_json
+from _common import env, http_get, keep_last_good, write_json
 
 URL = "https://api.reliefweb.int/v2/reports"
 # v20.23 — registered May 2026, approved by ReliefWeb. The name was adjusted
@@ -50,13 +50,11 @@ def main():
         print(f"  ReliefWeb v2 fetch failed: {e}")
         print(f"  This is usually because the appname '{appname}' is not yet approved by ReliefWeb.")
         print(f"  Email apidoc@reliefweb.int to register, or set RELIEFWEB_APPNAME secret with your approved name.")
-        write_json(
-            "reliefweb_alerts.json",
-            {"events": [], "_status": f"appname '{appname}' not approved — see comment in script header"},
-            source="ReliefWeb (api v2) — appname registration pending",
-            notes="No data yet. Register your appname per https://apidoc.reliefweb.int/parameters#appname",
-        )
-        return
+        keep_last_good("reliefweb_alerts.json", f"ReliefWeb v2 fetch failed: {e}")
+    # The query has no date window (latest 50 Food and Nutrition reports), so an empty
+    # list is never a quiet day: it means the API or the filter broke.
+    if not data:
+        keep_last_good("reliefweb_alerts.json", "ReliefWeb v2 returned 0 reports")
 
     events = []
     for item in data:

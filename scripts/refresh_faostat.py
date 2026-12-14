@@ -34,7 +34,7 @@ import time
 import zipfile
 import csv as _csv
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BULK_URL = "https://bulks-faostat.fao.org/production/ConsumerPriceIndices_E_All_Data_(Normalized).zip"
 AUTH_URL = "https://faostatservices.fao.org/api/v1/auth/guest"
@@ -123,6 +123,9 @@ def _finalize(by_iso, source, note_extra=""):
             if prev and prev > 0:
                 out[iso3]["food_cpi_latest_month"] = f"{ly}-{lm:02d}"
                 out[iso3]["food_cpi_yoy_month_pct"] = round((mon[(ly, lm)] - prev) / prev * 100, 2)
+    if not out:
+        # Raise so main() tries the next path instead of publishing an empty file.
+        raise RuntimeError("parsed 0 countries")
     write_json(
         "faostat_food.json",
         out,
@@ -314,7 +317,7 @@ def _try_api():
 
 
 def main():
-    # Primary: bulk ZIP. Fallback: JSON API. Last resort: empty (graceful).
+    # Primary: bulk ZIP. Fallback: JSON API. Last resort: keep the last good file.
     try:
         by_iso = _try_bulk()
         n = _finalize(by_iso, "FAOSTAT CP bulk (bulks-faostat.fao.org, Food Indices element, annual)")
@@ -332,8 +335,7 @@ def main():
     except Exception as e:
         print(f"  [warn] API fallback failed: {e}")
 
-    write_json("faostat_food.json", {}, source="FAOSTAT CP",
-               notes=f"Both bulk and API paths failed; wrote empty so downstream degrades gracefully.")
+    keep_last_good("faostat_food.json", "Both bulk and API paths failed")
 
 
 if __name__ == "__main__":

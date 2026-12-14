@@ -26,7 +26,7 @@ import csv
 import io
 import statistics
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BASE = "https://data360api.worldbank.org/data360/data"
 # Two narrow windows instead of the full series. Data360 caps a single response
@@ -89,9 +89,7 @@ def main():
         tas = _fetch_series("WB_CCKP_TAS")
         pr = _fetch_series("WB_CCKP_PR")
     except Exception as e:
-        write_json("cckp.json", {}, source="World Bank CCKP (Data360)",
-                   notes=f"Data360 WB_CCKP fetch failed: {e}")
-        return
+        keep_last_good("cckp.json", f"Data360 WB_CCKP fetch failed: {e}")
 
     isos = set(tas) | set(pr)
     out = {}
@@ -132,6 +130,11 @@ def main():
             d = out[ref]
             print(f"  [ref] {ref}: hist_temp={d['hist_temp_c']}°C, "
                   f"warming={d['warming_c']}°C, precip_change={d['precip_change_pct']}%")
+
+    # Coverage floor: Data360 carries ~230 countries; fewer than 150 means a
+    # truncated or broken response, not a real result.
+    if len(out) < 150:
+        keep_last_good("cckp.json", f"Only {len(out)} countries parsed (floor 150)")
 
     write_json(
         "cckp.json", out,

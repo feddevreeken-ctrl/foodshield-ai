@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-13T07:35:33.388599+00:00",
+    "generated_at": "2026-12-14T11:25:26.201151+00:00",
     "source": "Derived: enso_regions, enso_model, crop_calendars, USDA PSD, World Bank Pink Sheet; live signals from JRC ASAP, GDACS, World Bank RTFP, ReliefWeb, El Niño news feed, trade_restrictions",
     "notes": "Tonnes first, on an ENSO-neutral baseline with USDA shown beside it; value at stake is tonnes × latest World Bank price, not a price forecast.",
     "version": "v23",
@@ -17,15 +17,15 @@
     "production_ready": false,
     "inputs": {
       "enso.json": "2026-12-13T07:19:17.780567+00:00",
-      "enso_model.json": "2026-11-10T20:46:53.173741+00:00",
-      "enso_neutral.json": "2026-11-10T20:47:11.429345+00:00",
-      "enso_regions.json": "2026-11-10",
+      "enso_model.json": "2026-12-14T11:13:55.595198+00:00",
+      "enso_neutral.json": "2026-12-14T11:25:24.043771+00:00",
+      "enso_regions.json": "2026-12-14",
       "crop_calendars.json": "2026-09-01T10:29:30.800701+00:00",
       "usda_psd.json": "2026-12-13T07:19:16.746051+00:00",
       "worldbank_pink_sheet.json": "2026-12-13T07:07:28.843895+00:00",
       "enso_strengths.json": "2026-12-13T07:33:15.716796+00:00",
       "enso_news.json": "2026-12-13T07:33:15.311258+00:00",
-      "trade_restrictions.json": "2026-11-10T12:00:00+00:00"
+      "trade_restrictions.json": "2026-12-14T11:24:52+00:00"
     }
   },
   "data": {
@@ -43,8 +43,8 @@
     },
     "harvest_winter": "DJF 2026-27",
     "method": "exp(fitted log-yield slope × ONI) − 1, applied to an ENSO-neutral production baseline, at two ONI values the record contains. Neutral baseline = the model's own trend yield for the harvest year (centred 9-year moving average of log yield, extended by its recent slope, no El Niño term) × harvested area (USDA's area for that harvest where USDA is the basis, else the latest FAOSTAT area), on USDA's basis where the marketing-year mapping is checked (enso_neutral.json). USDA's estimate is shown beside it, not multiplied: USDA may already allow for El Niño. The 90% range is coefficient uncertainty only; it does not include weather or forecast error. Value at stake = tonnes × latest World Bank price. No world-price model, no probability weighting.",
-    "neutral_source": "Derived: FAOSTAT QCL (https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip); USDA PSD bulk (https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip and psd_oilseeds_csv.zip); fetched 2026-11-10; FAOSTAT licence CC BY-NC-SA 3.0 IGO, USDA public domain",
-    "neutral_generated_at": "2026-11-10T20:47:11.429345+00:00",
+    "neutral_source": "Derived: FAOSTAT QCL (https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip); USDA PSD bulk (https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip and psd_oilseeds_csv.zip); fetched 2026-12-14; FAOSTAT licence CC BY-NC-SA 3.0 IGO, USDA public domain",
+    "neutral_generated_at": "2026-12-14T11:25:24.043771+00:00",
     "neutral_note": "Change is applied to an ENSO-neutral trend baseline, not to USDA's estimate, so any allowance USDA already made for El Niño is not counted twice.",
     "honesty": "Estimates from a linear fit on December–February ONI. CPC's December–February 2026-27 median, RONI +2.20, is about ONI +2.1 to +2.9 given how the ONI–RONI gap moved in past El Niños. The strongest winter in the fit is ONI +2.5 (2015-16). A winter above it could bring larger changes than those shown.",
     "q_nino_family": 146,
@@ -77,7 +77,7 @@
         ],
         "lag_months": "−1 to +5 (harvest May)",
         "confidence": "high",
-        "precedent": "Niño3.4 explains 45–53% of seasonal rainfall variance (Funk et al. 2016). r≈−0.53/−0.56 for rainfall. 2015-16: regional maize ~7.2 Mt, 27% below the prior year and 38% below the 5-year average. 2023-24: Zimbabwe maize −72%, Zambia −54%, South Africa yield −17%. 2026 outlook: SADC’s SARCOF-33 statement from 28 Aug 2026 favours below-normal October–December rainfall across most of the region, but normal to above-normal rainfall in northern Zambia, central Malawi and northern Mozambique, with above-normal rainfall in the extreme north of Zambia and Malawi; the broad dry signal continues into January–March 2027.",
+        "precedent": "Niño3.4 explains 45–53% of seasonal rainfall variance (Funk et al. 2016). r≈−0.53/−0.56 for rainfall. 2015-16: regional maize ~7.2 Mt, 27% below the prior year and 38% below the 5-year average. 2023-24: Zimbabwe maize −72%, Zambia −54%, South Africa yield −17%. 2026 outlook: SADC’s SARCOF-33 statement from 28 Aug 2026 favours below-normal October–December rainfall across most of the region, but normal to above-normal rainfall in northern Zambia, central Malawi and northern Mozambique, with above-normal rainfall in the extreme north of Zambia and Malawi; the broad dry signal continues into January–March 2027. Observed so far: FEWS NET (2 Dec 2026) reports a late start, with rainfall below 75 percent of typical in much of the region by the end of November and one of the driest season starts in the deficit areas; it expects delayed planting and below-average rain to drive poor 2027 crop production. In Zimbabwe only 5 percent of the 1.7 million ha maize target was planted by the end of November (FEWS NET, November 2026 key message update).",
         "sources": [
           {
             "label": "Funk et al. 2016 · Assessing the contributions of El Niño and human-induced climate change to the 2015 Ethiopian and Southern African droughts",
@@ -113,6 +113,43 @@
             "production_base_inferred": false,
             "exports_kt": 2200.0,
             "imports_kt": 0.0,
+            "tercile_outlook": {
+              "p_below": 0.996,
+              "counts": {
+                "el_nino_strong": [
+                  6,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  9,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  21
+                ],
+                "neutral": [
+                  3,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1973,
+                1983,
+                1992,
+                1998,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 17087.0,
             "neutral_kt_alt": 17682.0,
             "neutral_kt_on_usda_area": null,
@@ -202,6 +239,41 @@
             "production_base_inferred": false,
             "exports_kt": 0.0,
             "imports_kt": 700.0,
+            "tercile_outlook": {
+              "p_below": 0.665,
+              "counts": {
+                "el_nino_strong": [
+                  4,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  8,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  21
+                ],
+                "neutral": [
+                  6,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1973,
+                1983,
+                1992,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 1008.0,
             "neutral_kt_alt": 993.0,
             "neutral_kt_on_usda_area": 2110.0,
@@ -291,6 +363,42 @@
             "production_base_inferred": false,
             "exports_kt": 0.0,
             "imports_kt": 10.0,
+            "tercile_outlook": {
+              "p_below": 0.828,
+              "counts": {
+                "el_nino_strong": [
+                  5,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  5,
+                  16
+                ],
+                "la_nina": [
+                  6,
+                  21
+                ],
+                "neutral": [
+                  6,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1973,
+                1983,
+                1992,
+                1998,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 148.0,
             "neutral_kt_alt": 171.0,
             "neutral_kt_on_usda_area": 199.0,
@@ -373,6 +481,42 @@
             "production_base_inferred": false,
             "exports_kt": 10.0,
             "imports_kt": 15.0,
+            "tercile_outlook": {
+              "p_below": 0.829,
+              "counts": {
+                "el_nino_strong": [
+                  5,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  7,
+                  16
+                ],
+                "la_nina": [
+                  5,
+                  21
+                ],
+                "neutral": [
+                  5,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1973,
+                1983,
+                1992,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 120.0,
             "neutral_kt_alt": 127.0,
             "neutral_kt_on_usda_area": null,
@@ -527,7 +671,7 @@
         "crops": null,
         "lag_months": "−2 to 0",
         "confidence": "medium",
-        "precedent": "Above-average short rains in only 12 of 20 El Niño events (1901–91). The El Niño signal here is wet, which means flood risk, not simply benefit. 2026 outlook: ICPAC’s 10 Sep 2026 summary for the GHACOF-74 October–December season gives a 90% chance of enhanced rainfall over southern Ethiopia, central to southern Somalia and north-eastern Kenya; that probability applies to this forecast zone, not the whole Horn.",
+        "precedent": "Above-average short rains in only 12 of 20 El Niño events (1901–91). The El Niño signal here is wet, which means flood risk, not simply benefit. 2026 outlook: ICPAC’s 10 Sep 2026 summary for the GHACOF-74 October–December season gives a 90% chance of enhanced rainfall over southern Ethiopia, central to southern Somalia and north-eastern Kenya; that probability applies to this forecast zone, not the whole Horn. Observed so far: FEWS NET (2 Dec 2026) reports totals over 150 percent of average in central Somalia and south-eastern Ethiopia by the end of November, below-average rain in Kenya and parts of Somalia, and a December flood risk along the Tana River and delta.",
         "sources": [
           {
             "label": "docs/research/enso-2026-09/enso_teleconnections.md · Horn of Africa",
@@ -848,7 +992,7 @@
         ],
         "lag_months": "−4 to −1 (same calendar year)",
         "confidence": "low",
-        "precedent": "−20.8% national yield composite across El Niño years. Individual events: 1994 ~−50%, 2002-03 −58%, 2018-19 crop 23% below the 20-year average, 2023 −36%. 2026 outlook: ABARES’ September 2026 crop report (No. 219, still the latest on 10 Nov 2026; the next is due in December), forecasts 61 Mt of winter crops in 2026–27, down 12% year on year but 16% above the ten-year average, including 29.9 Mt of wheat, down 17%; southern growing conditions are favourable while northern New South Wales and Queensland are poor, and the report does not attribute the national production change to El Niño.",
+        "precedent": "−20.8% national yield composite across El Niño years. Individual events: 1994 ~−50%, 2002-03 −58%, 2018-19 crop 23% below the 20-year average, 2023 −36%. 2026 outlook: ABARES' December 2026 crop report (No. 220, 1 Dec 2026) puts 2026-27 winter crop production at 68.9 Mt, up 13% on its September forecast, marginally below last year, 30% above the ten-year average and the third largest on record. Wheat is forecast at 32.0 Mt, down 11%, mainly on a 15% smaller area; barley a record 20.5 Mt. ABARES: \"Despite the established El Niño, spring rainfall and temperatures have been much better than expected across most major southern cropping regions\"; northern New South Wales and Queensland were poor.",
         "sources": [
           {
             "label": "Impacts of IOD, ENSO and ENSO Modoki on Australian winter wheat yields",
@@ -859,8 +1003,8 @@
             "url": "https://theconversation.com/what-this-years-el-nino-means-for-wheat-and-global-food-supply-209386"
           },
           {
-            "label": "ABARES · Australian Crop Report · September 2026, re-opened 10 Nov 2026",
-            "url": "https://www.agriculture.gov.au/abares/research-topics/agricultural-outlook/australian-crop-report/september-2026"
+            "label": "ABARES · Australian Crop Report · December 2026 (No. 220)",
+            "url": "https://www.agriculture.gov.au/abares/research-topics/agricultural-outlook/australian-crop-report/december-2026"
           }
         ],
         "fitted": [
@@ -884,6 +1028,41 @@
             "production_base_inferred": null,
             "exports_kt": 2500.0,
             "imports_kt": 0.0,
+            "tercile_outlook": {
+              "p_below": 0.666,
+              "counts": {
+                "el_nino_strong": [
+                  4,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  9,
+                  16
+                ],
+                "la_nina": [
+                  2,
+                  21
+                ],
+                "neutral": [
+                  6,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1973,
+                1983,
+                1998
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 2175.0,
             "neutral_kt_alt": 2297.0,
             "neutral_kt_on_usda_area": null,
@@ -963,6 +1142,40 @@
             "production_base_inferred": null,
             "exports_kt": 12300.0,
             "imports_kt": 0.0,
+            "tercile_outlook": {
+              "p_below": 0.499,
+              "counts": {
+                "el_nino_strong": [
+                  3,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  7,
+                  16
+                ],
+                "la_nina": [
+                  6,
+                  22
+                ],
+                "neutral": [
+                  6,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1965,
+                1972,
+                1982
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 14530.0,
             "neutral_kt_alt": 15318.0,
             "neutral_kt_on_usda_area": null,
@@ -1076,6 +1289,42 @@
             "production_base_inferred": false,
             "exports_kt": 0.0,
             "imports_kt": 0.0,
+            "tercile_outlook": {
+              "p_below": 0.829,
+              "counts": {
+                "el_nino_strong": [
+                  5,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  7,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  22
+                ],
+                "neutral": [
+                  6,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1965,
+                1972,
+                1982,
+                1991,
+                2015
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 14352.0,
             "neutral_kt_alt": 14220.0,
             "neutral_kt_on_usda_area": null,
@@ -1146,6 +1395,40 @@
             "production_base_inferred": null,
             "exports_kt": 25.0,
             "imports_kt": 1200.0,
+            "tercile_outlook": {
+              "p_below": 0.5,
+              "counts": {
+                "el_nino_strong": [
+                  3,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  8,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  22
+                ],
+                "neutral": [
+                  6,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1982,
+                1991,
+                2015
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 13363.0,
             "neutral_kt_alt": 13449.0,
             "neutral_kt_on_usda_area": null,
@@ -1279,7 +1562,7 @@
         ],
         "lag_months": "+1 to +4 (hits the next year's harvest)",
         "confidence": "high",
-        "precedent": "A 30-day onset delay produces −11% / −6.5% in the following Jan–Apr harvest; ~1.4 Mt lost per 1 °C of August SST anomaly. 2026 outlook: BMKG’s 17 Sep 2026 forecast for 18–24 Sep 2026 links very strong El Niño and the dry season to widespread dryness, reports more than 60 consecutive rainless days across much of southern Indonesia, and still forecasts local heavy rain; it gives no rice-loss estimate. BMKG’s outlook of 10 Nov 2026 for 10 to 16 Nov reports heavy to very heavy rain on 5 to 7 Nov (Bengkulu 150 mm a day, Aceh 140 mm a day), a shift from the Australian to the Asian monsoon as the rainy season develops, and a dry season still under way elsewhere; it still describes a very strong El Niño as ongoing.",
+        "precedent": "A 30-day onset delay produces −11% / −6.5% in the following Jan–Apr harvest; ~1.4 Mt lost per 1 °C of August SST anomaly. 2026 outlook: BMKG’s 17 Sep 2026 forecast for 18–24 Sep 2026 links very strong El Niño and the dry season to widespread dryness, reports more than 60 consecutive rainless days across much of southern Indonesia, and still forecasts local heavy rain; it gives no rice-loss estimate. BMKG’s outlook of 10 Nov 2026 for 10 to 16 Nov reports heavy to very heavy rain on 5 to 7 Nov (Bengkulu 150 mm a day, Aceh 140 mm a day), a shift from the Australian to the Asian monsoon as the rainy season develops, and a dry season still under way elsewhere; it still describes a very strong El Niño as ongoing. BMKG's outlook of 7 Dec 2026 for 8 to 14 Dec gives Niño 3.4 at +3.38 °C (last third of November), calls the El Niño very strong and says the rainy season had reached about 41.3% of Indonesia; it records very heavy to extreme rain on 3 to 6 Dec (Papua 200 mm a day, Jambi 161 mm a day).",
         "sources": [
           {
             "label": "docs/research/enso-2026-09/enso_teleconnections.md · SE Asia rice",
@@ -1315,6 +1598,36 @@
             "production_base_inferred": null,
             "exports_kt": 5.0,
             "imports_kt": 1000.0,
+            "tercile_outlook": {
+              "p_below": 0.003,
+              "counts": {
+                "el_nino_strong": [
+                  0,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  5,
+                  16
+                ],
+                "la_nina": [
+                  7,
+                  21
+                ],
+                "neutral": [
+                  10,
+                  21
+                ]
+              },
+              "low_years_strong": [],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 18128.0,
             "neutral_kt_alt": 17450.0,
             "neutral_kt_on_usda_area": null,
@@ -1437,15 +1750,19 @@
         ],
         "lag_months": "+1 to +6",
         "confidence": "high",
-        "precedent": "+1 °C Jul–Sep produces −3.7% irrigated and −13.7% rainfed rice. 2015-16 production 11% below 2014. 2026 outlook: PAGASA’s monthly agroclimatic review and outlook (Issue No. 10), carrying the El Niño advisory of 4 Nov 2026, says a Very Strong El Niño is present in the tropical Pacific and is expected to persist until the first half of 2027, potentially peaking by the end of 2026. It reports that in October 2026 five provinces experienced meteorological drought, eleven were under dry spell and ten had dry conditions, and it expects below normal to way below normal rainfall over most of the country in November 2026, with several provinces likely to see drought or dry spell conditions by the end of the month.",
+        "precedent": "+1 °C Jul–Sep produces −3.7% irrigated and −13.7% rainfed rice. 2015-16 production 11% below 2014. 2026 outlook: PAGASA's El Niño Advisory No. 7 (7 Dec 2026) says a very strong El Niño is present, likely to peak before the end of 2026 and to persist until the first quarter of 2027, with impacts possible through the first half of 2027. In November 2026 five provinces had meteorological drought, 21 were under dry spell and 17 had dry conditions. PAGASA expects way below to below normal rainfall over most of the country in December, and meteorological drought in 18 provinces by the end of the month.",
         "sources": [
           {
             "label": "ISEAS Perspective 2023/53 · Rice production and food security in Southeast Asia under threat from El Niño",
             "url": "https://www.iseas.edu.sg/articles-commentaries/iseas-perspective/2023-53-rice-production-and-food-security-in-southeast-asia-under-threat-from-el-nino-by-elyssa-ludher-and-paul-teng/"
           },
           {
-            "label": "PAGASA · Monthly Agroclimatic Review and Outlook, Issue No. 10 · advisory 4 Nov 2026",
-            "url": "https://www.pagasa.dost.gov.ph/agri-weather/monthly-agroclimatic-review-and-outlook"
+            "label": "PAGASA · El Niño Advisory No. 7 · 7 Dec 2026",
+            "url": "https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/climate/elninolanina/ENSO_Advi7.pdf"
+          },
+          {
+            "label": "PAGASA · dry spell and drought outlook, as of 1 Dec 2026",
+            "url": "https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/climate/dryspelldrought/Drought%20and%20Dry%20Spell%20Assessment_asof_Dec01.pdf"
           }
         ],
         "fitted": [],
@@ -1521,6 +1838,36 @@
             "production_base_inferred": null,
             "exports_kt": 5.0,
             "imports_kt": 1000.0,
+            "tercile_outlook": {
+              "p_below": 0.003,
+              "counts": {
+                "el_nino_strong": [
+                  0,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  5,
+                  16
+                ],
+                "la_nina": [
+                  7,
+                  21
+                ],
+                "neutral": [
+                  10,
+                  21
+                ]
+              },
+              "low_years_strong": [],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 18128.0,
             "neutral_kt_alt": 17450.0,
             "neutral_kt_on_usda_area": null,
@@ -1649,11 +1996,15 @@
         ],
         "lag_months": "−5 to −3 (developing year)",
         "confidence": "low",
-        "precedent": "2015: within the corridor 50–90% crop loss (FAO, 2016). ~3.5 m people needed humanitarian assistance by June 2016.",
+        "precedent": "2015: within the corridor 50–90% crop loss (FAO, 2016). ~3.5 m people needed humanitarian assistance by June 2016. 2026: FEWS NET (2 Dec 2026) calls it the driest or second-driest season on record in much of Central America; primera yields fell and some subsistence farmers in Honduras and Guatemala lost most or all of the crop; delayed postrera planting and later flooding put more of the harvest at risk.",
         "sources": [
           {
             "label": "FAO · Dry Corridor situation report",
             "url": "https://openknowledge.fao.org/server/api/core/bitstreams/ea73704a-fefe-4056-9bd1-0b068bd3bc57/content"
+          },
+          {
+            "label": "FEWS NET · El Niño and conflict, global special report · 2 Dec 2026",
+            "url": "https://fews.net/global/special-report/december-2026"
           }
         ],
         "fitted": [
@@ -1677,6 +2028,38 @@
             "production_base_inferred": null,
             "exports_kt": 5.0,
             "imports_kt": 160.0,
+            "tercile_outlook": {
+              "p_below": 0.167,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  3,
+                  15
+                ],
+                "la_nina": [
+                  10,
+                  21
+                ],
+                "neutral": [
+                  7,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1992
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 742.0,
             "neutral_kt_alt": 678.0,
             "neutral_kt_on_usda_area": null,
@@ -1873,6 +2256,38 @@
             "production_base_inferred": null,
             "exports_kt": 40000.0,
             "imports_kt": 5.0,
+            "tercile_outlook": {
+              "p_below": 0.168,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  4,
+                  16
+                ],
+                "la_nina": [
+                  9,
+                  21
+                ],
+                "neutral": [
+                  8,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1983
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 62660.0,
             "neutral_kt_alt": 59606.0,
             "neutral_kt_on_usda_area": null,
@@ -1959,6 +2374,40 @@
             "production_base_inferred": null,
             "exports_kt": null,
             "imports_kt": null,
+            "tercile_outlook": {
+              "p_below": 0.502,
+              "counts": {
+                "el_nino_strong": [
+                  3,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  11,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  21
+                ],
+                "neutral": [
+                  4,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1992,
+                1998
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 1334.0,
             "neutral_kt_alt": 1369.0,
             "neutral_kt_on_usda_area": null,
@@ -2045,6 +2494,39 @@
             "production_base_inferred": null,
             "exports_kt": null,
             "imports_kt": null,
+            "tercile_outlook": {
+              "p_below": 0.333,
+              "counts": {
+                "el_nino_strong": [
+                  2,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  4,
+                  16
+                ],
+                "la_nina": [
+                  11,
+                  21
+                ],
+                "neutral": [
+                  5,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1973,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 1941.0,
             "neutral_kt_alt": 1825.0,
             "neutral_kt_on_usda_area": null,
@@ -2131,6 +2613,40 @@
             "production_base_inferred": null,
             "exports_kt": 375.0,
             "imports_kt": 5.0,
+            "tercile_outlook": {
+              "p_below": 0.5,
+              "counts": {
+                "el_nino_strong": [
+                  3,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  8,
+                  16
+                ],
+                "la_nina": [
+                  4,
+                  21
+                ],
+                "neutral": [
+                  7,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1973,
+                1998
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 1316.0,
             "neutral_kt_alt": 1314.0,
             "neutral_kt_on_usda_area": null,
@@ -2217,6 +2733,40 @@
             "production_base_inferred": null,
             "exports_kt": null,
             "imports_kt": null,
+            "tercile_outlook": {
+              "p_below": 0.499,
+              "counts": {
+                "el_nino_strong": [
+                  3,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  6,
+                  16
+                ],
+                "la_nina": [
+                  2,
+                  22
+                ],
+                "neutral": [
+                  10,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1991,
+                1997,
+                2015
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 1239.0,
             "neutral_kt_alt": 1346.0,
             "neutral_kt_on_usda_area": null,
@@ -2344,6 +2894,41 @@
             "production_base_inferred": false,
             "exports_kt": 2800.0,
             "imports_kt": 75.0,
+            "tercile_outlook": {
+              "p_below": 0.662,
+              "counts": {
+                "el_nino_strong": [
+                  4,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  4,
+                  16
+                ],
+                "la_nina": [
+                  7,
+                  21
+                ],
+                "neutral": [
+                  7,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1973,
+                1983,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 6701.0,
             "neutral_kt_alt": 6707.0,
             "neutral_kt_on_usda_area": null,
@@ -2423,6 +3008,42 @@
             "production_base_inferred": false,
             "exports_kt": 1400.0,
             "imports_kt": 950.0,
+            "tercile_outlook": {
+              "p_below": 0.831,
+              "counts": {
+                "el_nino_strong": [
+                  5,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  10,
+                  16
+                ],
+                "la_nina": [
+                  2,
+                  21
+                ],
+                "neutral": [
+                  5,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966,
+                1983,
+                1992,
+                1998,
+                2016
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 8666.0,
             "neutral_kt_alt": 8443.0,
             "neutral_kt_on_usda_area": null,
@@ -2512,6 +3133,41 @@
             "production_base_inferred": true,
             "exports_kt": 0.0,
             "imports_kt": 800.0,
+            "tercile_outlook": {
+              "p_below": 0.664,
+              "counts": {
+                "el_nino_strong": [
+                  4,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  6,
+                  16
+                ],
+                "la_nina": [
+                  9,
+                  22
+                ],
+                "neutral": [
+                  2,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1972,
+                1982,
+                1991,
+                2015
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 530.0,
             "neutral_kt_alt": 531.0,
             "neutral_kt_on_usda_area": null,
@@ -2585,6 +3241,41 @@
             "production_base_inferred": null,
             "exports_kt": 1700.0,
             "imports_kt": 8000.0,
+            "tercile_outlook": {
+              "p_below": 0.666,
+              "counts": {
+                "el_nino_strong": [
+                  4,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  10,
+                  16
+                ],
+                "la_nina": [
+                  5,
+                  22
+                ],
+                "neutral": [
+                  2,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1972,
+                1982,
+                1991,
+                2015
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 8648.0,
             "neutral_kt_alt": 8454.0,
             "neutral_kt_on_usda_area": null,
@@ -2720,6 +3411,38 @@
             "production_base_inferred": false,
             "exports_kt": 20412.0,
             "imports_kt": 4082.0,
+            "tercile_outlook": {
+              "p_below": 0.168,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  5,
+                  16
+                ],
+                "la_nina": [
+                  8,
+                  21
+                ],
+                "neutral": [
+                  7,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 54636.0,
             "neutral_kt_alt": 52836.0,
             "neutral_kt_on_usda_area": 45522.0,
@@ -2809,6 +3532,38 @@
             "production_base_inferred": null,
             "exports_kt": 80649.0,
             "imports_kt": 635.0,
+            "tercile_outlook": {
+              "p_below": 0.168,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  4,
+                  16
+                ],
+                "la_nina": [
+                  8,
+                  22
+                ],
+                "neutral": [
+                  8,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1991
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 401858.0,
             "neutral_kt_alt": 390138.0,
             "neutral_kt_on_usda_area": null,
@@ -2884,6 +3639,38 @@
             "production_base_inferred": false,
             "exports_kt": 47355.0,
             "imports_kt": 680.0,
+            "tercile_outlook": {
+              "p_below": 0.166,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  2,
+                  16
+                ],
+                "la_nina": [
+                  9,
+                  22
+                ],
+                "neutral": [
+                  10,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1965
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 129505.0,
             "neutral_kt_alt": 126466.0,
             "neutral_kt_on_usda_area": null,
@@ -3012,6 +3799,38 @@
             "production_base_inferred": false,
             "exports_kt": 20412.0,
             "imports_kt": 4082.0,
+            "tercile_outlook": {
+              "p_below": 0.168,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  5,
+                  16
+                ],
+                "la_nina": [
+                  8,
+                  21
+                ],
+                "neutral": [
+                  7,
+                  21
+                ]
+              },
+              "low_years_strong": [
+                1966
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 54636.0,
             "neutral_kt_alt": 52836.0,
             "neutral_kt_on_usda_area": 45522.0,
@@ -3101,6 +3920,38 @@
             "production_base_inferred": null,
             "exports_kt": 80649.0,
             "imports_kt": 635.0,
+            "tercile_outlook": {
+              "p_below": 0.168,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  4,
+                  16
+                ],
+                "la_nina": [
+                  8,
+                  22
+                ],
+                "neutral": [
+                  8,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1991
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 401858.0,
             "neutral_kt_alt": 390138.0,
             "neutral_kt_on_usda_area": null,
@@ -3176,6 +4027,38 @@
             "production_base_inferred": false,
             "exports_kt": 47355.0,
             "imports_kt": 680.0,
+            "tercile_outlook": {
+              "p_below": 0.166,
+              "counts": {
+                "el_nino_strong": [
+                  1,
+                  6
+                ],
+                "el_nino_weak_moderate": [
+                  2,
+                  16
+                ],
+                "la_nina": [
+                  9,
+                  22
+                ],
+                "neutral": [
+                  10,
+                  20
+                ]
+              },
+              "low_years_strong": [
+                1965
+              ],
+              "phase_odds": {
+                "la_nina": 0.0,
+                "neutral": 0.0,
+                "el_nino_weak_moderate": 0.01,
+                "el_nino_strong": 0.99
+              },
+              "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+              "climatology": 0.333
+            },
             "neutral_kt": 129505.0,
             "neutral_kt_alt": 126466.0,
             "neutral_kt_on_usda_area": null,
@@ -3353,15 +4236,15 @@
         "sign": "dry",
         "rain": "wetter",
         "effect_direction": -1,
-        "damage_season": "Rain DJF–MAM; ENFEN expects north-coast rain above normal mainly from November 2026",
+        "damage_season": "Rain DJF-MAM; ENFEN expects coastal rain above normal into the 2027 summer",
         "crops": null,
         "lag_months": "0 to +4",
         "confidence": "high",
-        "precedent": "2026 outlook: ENFEN N° 19-2026 of 30 Oct 2026 maintains the coastal El Niño alert, expects the coastal event to keep an extraordinary magnitude until February 2027, expects rain from November 2026 to January 2027 to stay above normal on the north coast and central coast with episodes of moderate to strong intensity, expects river flows above normal on the north-coast rivers (mainly Tumbes, Chira, Piura, La Leche and Jequetepeque), and expects anchoveta to stay deeper and very close to the coast. Ecuador’s ERFEN report 012-2026 of 5 Nov 2026 records that between 1 Oct and 4 Nov the national risk secretariat (SNGR) registered 806 rain-related events and 26,367 people affected nationwide, with flooding from overflowing water bodies accounting for a large share of the effects, and gives above-normal rainfall as the most likely November scenario for the coast and Galápagos.",
+        "precedent": "2026 outlook: ENFEN N° 21-2026 of 30 Nov 2026 maintains the coastal El Niño alert and expects the coastal event to last until July 2027, at an extraordinary magnitude until February 2027 and strong until May. It expects rain above normal along the whole coast until the 2027 summer, with more frequent moderate to strong episodes that could set new records, mainly on the north coast; river flows above normal on the north-coast rivers (Tumbes, Chira, Piura, La Leche and Jequetepeque, well above on the Tumbes and Piura), extending to central and southern coastal rivers from January 2027; and anchoveta staying very close to the coast and deeper than usual. Ecuador’s ERFEN report 012-2026 of 5 Nov 2026 records that between 1 Oct and 4 Nov the national risk secretariat (SNGR) registered 806 rain-related events and 26,367 people affected nationwide, with flooding from overflowing water bodies accounting for a large share of the effects, and gives above-normal rainfall as the most likely November scenario for the coast and Galápagos.",
         "sources": [
           {
-            "label": "ENFEN · Comunicado Oficial N° 19-2026 · 30 Oct 2026",
-            "url": "https://enfen.imarpe.gob.pe/2026/10/30/comunicado-oficial-enfen-n19-2026/"
+            "label": "ENFEN · Comunicado Oficial N° 21-2026 · 30 Nov 2026",
+            "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-21-2026-2/"
           },
           {
             "label": "Ecuador ERFEN · Informe Técnico Ejecutivo 012-2026 · 5 Nov 2026 (copy hosted by Teleamazonas)",
@@ -3505,6 +4388,38 @@
         "production_base_inferred": null,
         "exports_kt": 40000.0,
         "imports_kt": 5.0,
+        "tercile_outlook": {
+          "p_below": 0.168,
+          "counts": {
+            "el_nino_strong": [
+              1,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              4,
+              16
+            ],
+            "la_nina": [
+              9,
+              21
+            ],
+            "neutral": [
+              8,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1983
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 62660.0,
         "neutral_kt_alt": 59606.0,
         "neutral_kt_on_usda_area": null,
@@ -3591,6 +4506,43 @@
         "production_base_inferred": false,
         "exports_kt": 2200.0,
         "imports_kt": 0.0,
+        "tercile_outlook": {
+          "p_below": 0.996,
+          "counts": {
+            "el_nino_strong": [
+              6,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              9,
+              16
+            ],
+            "la_nina": [
+              4,
+              21
+            ],
+            "neutral": [
+              3,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1983,
+            1992,
+            1998,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 17087.0,
         "neutral_kt_alt": 17682.0,
         "neutral_kt_on_usda_area": null,
@@ -3680,6 +4632,38 @@
         "production_base_inferred": false,
         "exports_kt": 20412.0,
         "imports_kt": 4082.0,
+        "tercile_outlook": {
+          "p_below": 0.168,
+          "counts": {
+            "el_nino_strong": [
+              1,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              5,
+              16
+            ],
+            "la_nina": [
+              8,
+              21
+            ],
+            "neutral": [
+              7,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 54636.0,
         "neutral_kt_alt": 52836.0,
         "neutral_kt_on_usda_area": 45522.0,
@@ -3769,6 +4753,41 @@
         "production_base_inferred": false,
         "exports_kt": 2800.0,
         "imports_kt": 75.0,
+        "tercile_outlook": {
+          "p_below": 0.662,
+          "counts": {
+            "el_nino_strong": [
+              4,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              4,
+              16
+            ],
+            "la_nina": [
+              7,
+              21
+            ],
+            "neutral": [
+              7,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1983,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 6701.0,
         "neutral_kt_alt": 6707.0,
         "neutral_kt_on_usda_area": null,
@@ -3848,6 +4867,42 @@
         "production_base_inferred": false,
         "exports_kt": 1400.0,
         "imports_kt": 950.0,
+        "tercile_outlook": {
+          "p_below": 0.831,
+          "counts": {
+            "el_nino_strong": [
+              5,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              10,
+              16
+            ],
+            "la_nina": [
+              2,
+              21
+            ],
+            "neutral": [
+              5,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1983,
+            1992,
+            1998,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 8666.0,
         "neutral_kt_alt": 8443.0,
         "neutral_kt_on_usda_area": null,
@@ -3937,6 +4992,39 @@
         "production_base_inferred": null,
         "exports_kt": 200.0,
         "imports_kt": 2000.0,
+        "tercile_outlook": {
+          "p_below": 0.331,
+          "counts": {
+            "el_nino_strong": [
+              2,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              2,
+              16
+            ],
+            "la_nina": [
+              11,
+              21
+            ],
+            "neutral": [
+              6,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1973,
+            1983
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 17909.0,
         "neutral_kt_alt": 17266.0,
         "neutral_kt_on_usda_area": null,
@@ -4023,6 +5111,36 @@
         "production_base_inferred": null,
         "exports_kt": 5.0,
         "imports_kt": 1000.0,
+        "tercile_outlook": {
+          "p_below": 0.003,
+          "counts": {
+            "el_nino_strong": [
+              0,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              5,
+              16
+            ],
+            "la_nina": [
+              7,
+              21
+            ],
+            "neutral": [
+              10,
+              21
+            ]
+          },
+          "low_years_strong": [],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 18128.0,
         "neutral_kt_alt": 17450.0,
         "neutral_kt_on_usda_area": null,
@@ -4109,6 +5227,41 @@
         "production_base_inferred": false,
         "exports_kt": 0.0,
         "imports_kt": 700.0,
+        "tercile_outlook": {
+          "p_below": 0.665,
+          "counts": {
+            "el_nino_strong": [
+              4,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              8,
+              16
+            ],
+            "la_nina": [
+              4,
+              21
+            ],
+            "neutral": [
+              6,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1973,
+            1983,
+            1992,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 1008.0,
         "neutral_kt_alt": 993.0,
         "neutral_kt_on_usda_area": 2110.0,
@@ -4198,6 +5351,36 @@
         "production_base_inferred": null,
         "exports_kt": 1700.0,
         "imports_kt": 11000.0,
+        "tercile_outlook": {
+          "p_below": 0.004,
+          "counts": {
+            "el_nino_strong": [
+              0,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              6,
+              16
+            ],
+            "la_nina": [
+              3,
+              21
+            ],
+            "neutral": [
+              12,
+              21
+            ]
+          },
+          "low_years_strong": [],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 9403.0,
         "neutral_kt_alt": 9424.0,
         "neutral_kt_on_usda_area": null,
@@ -4284,6 +5467,42 @@
         "production_base_inferred": null,
         "exports_kt": 0.0,
         "imports_kt": 500.0,
+        "tercile_outlook": {
+          "p_below": 0.829,
+          "counts": {
+            "el_nino_strong": [
+              5,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              6,
+              16
+            ],
+            "la_nina": [
+              6,
+              21
+            ],
+            "neutral": [
+              4,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1983,
+            1992,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 713.0,
         "neutral_kt_alt": 640.0,
         "neutral_kt_on_usda_area": null,
@@ -4363,6 +5582,41 @@
         "production_base_inferred": null,
         "exports_kt": 2500.0,
         "imports_kt": 0.0,
+        "tercile_outlook": {
+          "p_below": 0.666,
+          "counts": {
+            "el_nino_strong": [
+              4,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              9,
+              16
+            ],
+            "la_nina": [
+              2,
+              21
+            ],
+            "neutral": [
+              6,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1983,
+            1998
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 2175.0,
         "neutral_kt_alt": 2297.0,
         "neutral_kt_on_usda_area": null,
@@ -4442,6 +5696,40 @@
         "production_base_inferred": null,
         "exports_kt": null,
         "imports_kt": null,
+        "tercile_outlook": {
+          "p_below": 0.502,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              11,
+              16
+            ],
+            "la_nina": [
+              4,
+              21
+            ],
+            "neutral": [
+              4,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1992,
+            1998
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 1334.0,
         "neutral_kt_alt": 1369.0,
         "neutral_kt_on_usda_area": null,
@@ -4528,6 +5816,38 @@
         "production_base_inferred": null,
         "exports_kt": 5.0,
         "imports_kt": 160.0,
+        "tercile_outlook": {
+          "p_below": 0.167,
+          "counts": {
+            "el_nino_strong": [
+              1,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              3,
+              15
+            ],
+            "la_nina": [
+              10,
+              21
+            ],
+            "neutral": [
+              7,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1992
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 742.0,
         "neutral_kt_alt": 678.0,
         "neutral_kt_on_usda_area": null,
@@ -4614,6 +5934,42 @@
         "production_base_inferred": false,
         "exports_kt": 0.0,
         "imports_kt": 10.0,
+        "tercile_outlook": {
+          "p_below": 0.828,
+          "counts": {
+            "el_nino_strong": [
+              5,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              5,
+              16
+            ],
+            "la_nina": [
+              6,
+              21
+            ],
+            "neutral": [
+              6,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1973,
+            1983,
+            1992,
+            1998,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 148.0,
         "neutral_kt_alt": 171.0,
         "neutral_kt_on_usda_area": 199.0,
@@ -4696,6 +6052,42 @@
         "production_base_inferred": false,
         "exports_kt": 10.0,
         "imports_kt": 15.0,
+        "tercile_outlook": {
+          "p_below": 0.829,
+          "counts": {
+            "el_nino_strong": [
+              5,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              7,
+              16
+            ],
+            "la_nina": [
+              5,
+              21
+            ],
+            "neutral": [
+              5,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1983,
+            1992,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 120.0,
         "neutral_kt_alt": 127.0,
         "neutral_kt_on_usda_area": null,
@@ -4778,6 +6170,39 @@
         "production_base_inferred": null,
         "exports_kt": 0.0,
         "imports_kt": 2300.0,
+        "tercile_outlook": {
+          "p_below": 0.331,
+          "counts": {
+            "el_nino_strong": [
+              2,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              2,
+              16
+            ],
+            "la_nina": [
+              12,
+              21
+            ],
+            "neutral": [
+              5,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1973,
+            1983
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 4311.0,
         "neutral_kt_alt": 4287.0,
         "neutral_kt_on_usda_area": null,
@@ -4857,6 +6282,39 @@
         "production_base_inferred": null,
         "exports_kt": null,
         "imports_kt": null,
+        "tercile_outlook": {
+          "p_below": 0.333,
+          "counts": {
+            "el_nino_strong": [
+              2,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              4,
+              16
+            ],
+            "la_nina": [
+              11,
+              21
+            ],
+            "neutral": [
+              5,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1973,
+            2016
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 1941.0,
         "neutral_kt_alt": 1825.0,
         "neutral_kt_on_usda_area": null,
@@ -4943,6 +6401,40 @@
         "production_base_inferred": null,
         "exports_kt": 375.0,
         "imports_kt": 5.0,
+        "tercile_outlook": {
+          "p_below": 0.5,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              8,
+              16
+            ],
+            "la_nina": [
+              4,
+              21
+            ],
+            "neutral": [
+              7,
+              21
+            ]
+          },
+          "low_years_strong": [
+            1966,
+            1973,
+            1998
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 1316.0,
         "neutral_kt_alt": 1314.0,
         "neutral_kt_on_usda_area": null,
@@ -5029,6 +6521,36 @@
         "production_base_inferred": true,
         "exports_kt": 0.0,
         "imports_kt": 550.0,
+        "tercile_outlook": {
+          "p_below": 0.004,
+          "counts": {
+            "el_nino_strong": [
+              0,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              6,
+              16
+            ],
+            "la_nina": [
+              9,
+              21
+            ],
+            "neutral": [
+              6,
+              21
+            ]
+          },
+          "low_years_strong": [],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 24.0,
         "neutral_kt_alt": 25.0,
         "neutral_kt_on_usda_area": 25.0,
@@ -5115,6 +6637,40 @@
         "production_base_inferred": null,
         "exports_kt": 12300.0,
         "imports_kt": 0.0,
+        "tercile_outlook": {
+          "p_below": 0.499,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              7,
+              16
+            ],
+            "la_nina": [
+              6,
+              22
+            ],
+            "neutral": [
+              6,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1965,
+            1972,
+            1982
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 14530.0,
         "neutral_kt_alt": 15318.0,
         "neutral_kt_on_usda_area": null,
@@ -5185,6 +6741,41 @@
         "production_base_inferred": true,
         "exports_kt": 0.0,
         "imports_kt": 800.0,
+        "tercile_outlook": {
+          "p_below": 0.664,
+          "counts": {
+            "el_nino_strong": [
+              4,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              6,
+              16
+            ],
+            "la_nina": [
+              9,
+              22
+            ],
+            "neutral": [
+              2,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1972,
+            1982,
+            1991,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 530.0,
         "neutral_kt_alt": 531.0,
         "neutral_kt_on_usda_area": null,
@@ -5258,6 +6849,41 @@
         "production_base_inferred": null,
         "exports_kt": 1700.0,
         "imports_kt": 8000.0,
+        "tercile_outlook": {
+          "p_below": 0.666,
+          "counts": {
+            "el_nino_strong": [
+              4,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              10,
+              16
+            ],
+            "la_nina": [
+              5,
+              22
+            ],
+            "neutral": [
+              2,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1972,
+            1982,
+            1991,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 8648.0,
         "neutral_kt_alt": 8454.0,
         "neutral_kt_on_usda_area": null,
@@ -5333,6 +6959,42 @@
         "production_base_inferred": false,
         "exports_kt": 0.0,
         "imports_kt": 0.0,
+        "tercile_outlook": {
+          "p_below": 0.829,
+          "counts": {
+            "el_nino_strong": [
+              5,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              7,
+              16
+            ],
+            "la_nina": [
+              4,
+              22
+            ],
+            "neutral": [
+              6,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1965,
+            1972,
+            1982,
+            1991,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 14352.0,
         "neutral_kt_alt": 14220.0,
         "neutral_kt_on_usda_area": null,
@@ -5403,6 +7065,40 @@
         "production_base_inferred": null,
         "exports_kt": 25.0,
         "imports_kt": 1200.0,
+        "tercile_outlook": {
+          "p_below": 0.5,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              8,
+              16
+            ],
+            "la_nina": [
+              4,
+              22
+            ],
+            "neutral": [
+              6,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1982,
+            1991,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 13363.0,
         "neutral_kt_alt": 13449.0,
         "neutral_kt_on_usda_area": null,
@@ -5478,6 +7174,40 @@
         "production_base_inferred": null,
         "exports_kt": 300.0,
         "imports_kt": 20.0,
+        "tercile_outlook": {
+          "p_below": 0.499,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              7,
+              16
+            ],
+            "la_nina": [
+              5,
+              22
+            ],
+            "neutral": [
+              7,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1965,
+            1972,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 10820.0,
         "neutral_kt_alt": 10888.0,
         "neutral_kt_on_usda_area": null,
@@ -5553,6 +7283,40 @@
         "production_base_inferred": null,
         "exports_kt": null,
         "imports_kt": null,
+        "tercile_outlook": {
+          "p_below": 0.499,
+          "counts": {
+            "el_nino_strong": [
+              3,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              6,
+              16
+            ],
+            "la_nina": [
+              2,
+              22
+            ],
+            "neutral": [
+              10,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1991,
+            1997,
+            2015
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 1239.0,
         "neutral_kt_alt": 1346.0,
         "neutral_kt_on_usda_area": null,
@@ -5628,6 +7392,38 @@
         "production_base_inferred": null,
         "exports_kt": 80649.0,
         "imports_kt": 635.0,
+        "tercile_outlook": {
+          "p_below": 0.168,
+          "counts": {
+            "el_nino_strong": [
+              1,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              4,
+              16
+            ],
+            "la_nina": [
+              8,
+              22
+            ],
+            "neutral": [
+              8,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1991
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 401858.0,
         "neutral_kt_alt": 390138.0,
         "neutral_kt_on_usda_area": null,
@@ -5703,6 +7499,38 @@
         "production_base_inferred": false,
         "exports_kt": 47355.0,
         "imports_kt": 680.0,
+        "tercile_outlook": {
+          "p_below": 0.166,
+          "counts": {
+            "el_nino_strong": [
+              1,
+              6
+            ],
+            "el_nino_weak_moderate": [
+              2,
+              16
+            ],
+            "la_nina": [
+              9,
+              22
+            ],
+            "neutral": [
+              10,
+              20
+            ]
+          },
+          "low_years_strong": [
+            1965
+          ],
+          "phase_odds": {
+            "la_nina": 0.0,
+            "neutral": 0.0,
+            "el_nino_weak_moderate": 0.01,
+            "el_nino_strong": 0.99
+          },
+          "odds_source": "NOAA CPC RONI strength odds for DJF, issued December 2026",
+          "climatology": 0.333
+        },
         "neutral_kt": 129505.0,
         "neutral_kt_alt": 126466.0,
         "neutral_kt_on_usda_area": null,

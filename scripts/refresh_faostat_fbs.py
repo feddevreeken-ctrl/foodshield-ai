@@ -59,7 +59,7 @@ import csv
 import io
 import zipfile
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BULK_URL = "https://bulks-faostat.fao.org/production/FoodBalanceSheets_E_All_Data.zip"
 
@@ -164,32 +164,17 @@ def main():
     try:
         r = http_get(BULK_URL, timeout=180, headers={"Accept": "application/zip,*/*"})
     except Exception as e:
-        write_json(
-            "country_caloric_shares.json", {},
-            source="FAOSTAT FBS",
-            notes=f"Bulk download failed: {e}"
-        )
-        return
+        keep_last_good("country_caloric_shares.json", f"Bulk download failed: {e}")
 
     zip_bytes = r.content
     if not zip_bytes or len(zip_bytes) < 1024:
-        write_json(
-            "country_caloric_shares.json", {},
-            source="FAOSTAT FBS",
-            notes=f"Bulk download returned empty body ({len(zip_bytes) if zip_bytes else 0} bytes)"
-        )
-        return
+        keep_last_good("country_caloric_shares.json", f"Bulk download returned empty body ({len(zip_bytes) if zip_bytes else 0} bytes)")
 
     # Open ZIP, find the CSV inside (filename: FoodBalanceSheets_E_All_Data.csv)
     try:
         zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
     except zipfile.BadZipFile as e:
-        write_json(
-            "country_caloric_shares.json", {},
-            source="FAOSTAT FBS",
-            notes=f"ZIP parse failed: {e}"
-        )
-        return
+        keep_last_good("country_caloric_shares.json", f"ZIP parse failed: {e}")
 
     csv_member = None
     for name in zf.namelist():
@@ -203,12 +188,7 @@ def main():
                 csv_member = name
                 break
     if not csv_member:
-        write_json(
-            "country_caloric_shares.json", {},
-            source="FAOSTAT FBS",
-            notes=f"No CSV found in ZIP: {zf.namelist()}"
-        )
-        return
+        keep_last_good("country_caloric_shares.json", f"No CSV found in ZIP: {zf.namelist()}")
 
     print(f"[INFO] Reading {csv_member} from ZIP ({len(zip_bytes)//1024} KB)")
     raw = zf.read(csv_member).decode("utf-8", errors="replace")
@@ -223,12 +203,7 @@ def main():
         reverse=True
     )
     if not year_cols:
-        write_json(
-            "country_caloric_shares.json", {},
-            source="FAOSTAT FBS",
-            notes=f"No Y-prefix year columns in CSV header: {fieldnames[:10]}"
-        )
-        return
+        keep_last_good("country_caloric_shares.json", f"No Y-prefix year columns in CSV header: {fieldnames[:10]}")
     print(f"[INFO] Year columns found: {year_cols[:5]}... (newest first)")
 
     # Collect raw kcal per (iso3, item_code) using the latest non-empty year per row
@@ -319,6 +294,10 @@ def main():
         }
 
     print(f"[INFO] Wrote caloric shares for {len(out)} countries")
+    # Coverage floor: the FBS covers ~180 countries; fewer than 100 means a
+    # broken parse or vintage, not a real result.
+    if len(out) < 100:
+        keep_last_good("country_caloric_shares.json", f"Only {len(out)} countries parsed (floor 100)")
 
     write_json(
         "country_caloric_shares.json",
@@ -370,6 +349,8 @@ def _write_import_dependency(dep_raw):
             r = out[ref]
             print(f"  [ref] {ref}: {r['import_dependency_pct']}% "
                   f"({r['imports_kt']:,.0f} / {r['domestic_supply_kt']:,.0f} kt, {r['year']})")
+    if len(out) < 100:
+        keep_last_good("faostat_import_dep.json", f"Only {len(out)} countries parsed (floor 100)")
     write_json(
         "faostat_import_dep.json", out,
         source="FAOSTAT Food Balance Sheets bulk download",

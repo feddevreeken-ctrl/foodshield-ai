@@ -49,7 +49,7 @@ Wired into:
   - build_source_manifest.py (mode='reference')
   - foodshield-v19.html: LIVE.lpi loader + lpiCardHTML(iso3) renderer
 """
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BASE = "https://api.worldbank.org/v2/country/all/indicator/{code}"
 
@@ -117,7 +117,8 @@ def main():
         print(f"  [OK] {code}: {kept} country rows")
 
     if failures:
-        print(f"[WARN] {len(failures)} indicator(s) failed: {failures}")
+        # A dropped indicator would publish a file missing that dimension for every country.
+        keep_last_good("lpi.json", f"{len(failures)} LPI indicator(s) failed: {failures}")
 
     out = {iso: row for iso, row in out.items()
            if any(k for k in row if k in [v[0] for v in INDICATORS.values()])}

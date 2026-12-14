@@ -21,7 +21,8 @@ Output: data/openmeteo_flood.json
 
 Coverage: 30 flood-vulnerable countries chosen for food-system exposure.
 """
-from _common import http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
+import json
 import time
 
 URL = "https://flood-api.open-meteo.com/v1/flood"
@@ -61,6 +62,14 @@ RIVER_GAUGES = [
 ]
 
 
+def _prev_count(filename):
+    """Entries in the last good data/<filename> payload (0 if absent or unreadable)."""
+    try:
+        return len(json.loads((DATA_DIR / filename).read_text()).get("data") or {})
+    except Exception:
+        return 0
+
+
 def main():
     out = {}
     for iso3, river, lat, lon in RIVER_GAUGES:
@@ -88,6 +97,11 @@ def main():
         except Exception as e:
             print(f"  [warn] {iso3}/{river} skipped: {e}")
         time.sleep(0.2)
+
+    prev = _prev_count("openmeteo_flood.json")
+    if not out:   # few gauges: a winter ice gap must not freeze the fresh ones, so only a full outage keeps last good
+        # A full or near-full outage must not publish a shrunken file that looks real.
+        keep_last_good("openmeteo_flood.json", f"Open-Meteo flood gauges returned {len(out)} of {prev} previous entries")
 
     write_json(
         "openmeteo_flood.json",

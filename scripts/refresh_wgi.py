@@ -30,7 +30,7 @@ import csv
 import datetime as _dt
 import io
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BASE = "https://data360api.worldbank.org/data360/data"
 
@@ -160,7 +160,8 @@ def main():
            if any(k in row for k in (v[0] for v in INDICATORS.values()))}
 
     if failures:
-        print(f"[WARN] {len(failures)} indicator(s) failed: {failures}")
+        # A dropped indicator would publish a file missing that dimension for every country.
+        keep_last_good("wgi.json", f"{len(failures)} WGI indicator(s) failed: {failures}")
     print(f"[INFO] WGI: {len(out)} countries")
     for ref in ("USA", "DNK", "NLD", "BGD", "AFG", "SOM", "YEM"):
         if ref in out:

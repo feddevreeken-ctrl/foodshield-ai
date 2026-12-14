@@ -78,7 +78,7 @@ import math
 import time
 from datetime import date, timedelta
 
-from _common import DATA_DIR, http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 ENDPOINT = "https://hapi.humdata.org/api/v2/coordination-context/conflict-events"
 SOURCE_URL = "https://hapi.humdata.org/api/v2/coordination-context/conflict-events"
@@ -286,14 +286,10 @@ def main():
         # Fail loudly and write nothing but the error. A stale or invented
         # conflict row is worse than an empty one: this feed exists to say
         # "something is happening RIGHT NOW", and a wrong zero reads as peace.
+        # The last good file is kept but stamped _meta.kept_last_good, so the page
+        # can show it as stale instead of reading an emptied file as peace.
         print(f"  [FAIL] HAPI conflict fetch failed: {e}")
-        write_json(
-            "hapi_conflict.json", {},
-            source="ACLED via HDX HAPI",
-            notes=f"HAPI conflict-events fetch failed, no data written: {e}",
-            status="fetch_failed",
-        )
-        return 1
+        keep_last_good("hapi_conflict.json", f"HAPI conflict-events fetch failed: {e}")
 
     # Trap 1: levels must partition the countries. Overlap would double-count a
     # country's subdivisions into its own national total.
@@ -349,14 +345,8 @@ def main():
 
     if not out:
         print("  [FAIL] HAPI returned rows but none aggregated to a country")
-        write_json(
-            "hapi_conflict.json", {},
-            source="ACLED via HDX HAPI",
-            notes="HAPI conflict-events returned no usable country rows; "
-                  "nothing written rather than a fabricated zero.",
-            status="fetch_failed",
-        )
-        return 1
+        keep_last_good("hapi_conflict.json",
+                       "HAPI conflict-events returned no usable country rows")
 
     windows = sorted({(v["window_start"], v["window_end"]) for v in out.values()})
     span = f"{windows[0][0]}..{windows[-1][1]}"

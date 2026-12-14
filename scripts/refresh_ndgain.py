@@ -77,7 +77,7 @@ import re
 import zipfile
 from pathlib import Path
 
-from _common import DATA_DIR, http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 # Public download page. We scrape the release asset link off this rather than
 # hardcoding it, because the asset id changes with every annual release.
@@ -240,6 +240,9 @@ def main():
     if not zip_bytes:
         imf = _fetch_imf_mirror()
         _scale_rejects = [None] * imf.pop("_scale_rejects", 0) if imf else []
+        if imf and len(imf) < 150:
+            keep_last_good("ndgain.json", f"ND-GAIN release ZIP unavailable and the IMF mirror "
+                                          f"returned only {len(imf)} countries (floor 150)")
         if imf:
             years = [r["year"] for r in imf.values() if r.get("year")]
             vintage = max(years) if years else None
@@ -260,29 +263,17 @@ def main():
                 ),
             )
             return
-        write_json(
-            "ndgain.json", {},
-            source="ND-GAIN Country Index",
-            status="empty",
-            notes=(
-                "Both tiers failed. Tier 1: could not fetch the release ZIP from "
-                f"{DOWNLOAD_PAGE} (the asset link is scraped from that page; if the page "
-                "layout changed, the scrape needs updating). Tier 2: the IMF ArcGIS "
-                "mirror returned nothing. Manual override: download the release ZIP and "
-                f"drop it at data/{LOCAL_ZIP.name}, then re-run."
-            ),
-        )
-        return
+        # Tier 1: could not fetch the release ZIP from DOWNLOAD_PAGE (the asset link is
+        # scraped from that page; if the page layout changed, the scrape needs updating).
+        # Tier 2: the IMF ArcGIS mirror returned nothing. Manual override: download the
+        # release ZIP and drop it at data/<LOCAL_ZIP.name>, then re-run.
+        keep_last_good("ndgain.json", f"Both ND-GAIN tiers failed (release ZIP from {DOWNLOAD_PAGE}; "
+                                      f"IMF mirror empty)")
 
     try:
         zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
     except zipfile.BadZipFile as e:
-        write_json(
-            "ndgain.json", {},
-            source="ND-GAIN Country Index",
-            notes=f"ZIP parse failed: {e}. Source URL: {used_url}",
-        )
-        return
+        keep_last_good("ndgain.json", f"ND-GAIN ZIP parse failed: {e}. Source URL: {used_url}")
 
     # Context-managed below via closing() would restructure main() heavily;
     # register the close explicitly instead so the handle is not leaked.
@@ -382,18 +373,12 @@ def main():
         row["quality_flag"] = "sourced"
         out[iso] = row
 
-    if not out:
-        write_json(
-            "ndgain.json", {},
-            source=f"ND-GAIN Country Index ({used_url})",
-            status="empty",
-            notes=(
-                f"Downloaded and opened the ZIP from {used_url}, but no country rows "
-                f"parsed out of it. The archive layout has probably changed — check "
-                f"the file paths in files_of_interest against the ZIP's namelist."
-            ),
-        )
-        return
+    if len(out) < 150:
+        # ~192 countries on a healthy run. Zero rows means the archive layout has
+        # probably changed — check the file paths in files_of_interest against the
+        # ZIP's namelist.
+        keep_last_good("ndgain.json", f"ND-GAIN ZIP from {used_url} parsed only {len(out)} "
+                                      f"countries (floor 150)")
 
     vintage = max((r["year"] for r in out.values() if r.get("year")), default=None)
     covered = {m: sum(1 for r in out.values() if m in r)

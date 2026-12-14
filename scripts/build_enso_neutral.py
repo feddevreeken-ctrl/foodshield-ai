@@ -80,6 +80,7 @@ def psd_series(pairs: set) -> dict:
         if not path.exists() or path.stat().st_size < 10000:
             import urllib.request
             req = urllib.request.Request(url, headers=bm.HEADERS)
+            CACHE.mkdir(parents=True, exist_ok=True)
             path.write_bytes(urllib.request.urlopen(req, timeout=300).read())
         zf = zipfile.ZipFile(path)
         with zf.open(zf.namelist()[0]) as fh:

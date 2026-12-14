@@ -22,6 +22,7 @@ Output: data/ipc.json
   }
 """
 import json
+from datetime import date
 
 from _common import DATA_DIR, http_get, write_json, env
 
@@ -271,7 +272,7 @@ def _fetch_official():
     key = env("IPC_API_KEY", required=False)
     headers = {"Authorization": f"Bearer {key}"} if key else {}
     out = {}
-    for year in (2026, 2025):
+    for year in (date.today().year, date.today().year - 1):
         try:
             r = http_get(URL_OFFICIAL, params={"type": "A", "year": year, "format": "json"}, headers=headers)
         except Exception:

@@ -147,11 +147,14 @@ def main() -> int:
         rows = parse_weekly(_fetch(WEEKLY_URL))
         newest = max(rows, key=lambda r: datetime.strptime(r["date"], "%d%b%Y"))
         d = datetime.strptime(newest["date"], "%d%b%Y")
+        # 2026-12-14: name the start month when the week crosses a month boundary ("29 Nov-5 Dec"), plain hyphen.
+        ws, we = d - timedelta(days=3), d + timedelta(days=3)
+        wspan = f"{ws.strftime('%-d') if ws.month == we.month else ws.strftime('%-d %b')}-{we.strftime('%-d %b')}"
         return {
             "key": "wk34", "label": "Weekly Niño 3.4", "agency": "NOAA CPC",
             "value": newest["nino34_anom"], "unit": "°C",
             # CPC weekly OISST values are centred on the Wednesday (a Sunday–Saturday week).
-            "window": f"week centred on {d.strftime('%-d %b %Y')} ({(d - timedelta(days=3)).strftime('%-d')}–{(d + timedelta(days=3)).strftime('%-d %b')})",
+            "window": f"week centred on {d.strftime('%-d %b %Y')} ({wspan})",
             "window_kind": "weekly",
             "region": N34, "baseline": WK_BASE, "threshold": None,
             "note": "One week, from a different SST analysis (OISST) "

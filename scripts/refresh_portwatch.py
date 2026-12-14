@@ -72,7 +72,7 @@ OUTPUT: data/portwatch.json
 import json
 from datetime import date, datetime, timedelta, timezone
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 ARCGIS = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services"
 DAILY_URL = f"{ARCGIS}/Daily_Chokepoints_Data/FeatureServer/0/query"
@@ -385,9 +385,7 @@ def main():
         out, latest, lag, cur_start, base_start, base_end, where = build()
     except Exception as e:
         print(f"[FAIL] PortWatch: {e}")
-        write_json("portwatch.json", {}, source=SOURCE,
-                   notes=f"PortWatch chokepoint fetch failed: {e}")
-        return 1
+        keep_last_good("portwatch.json", f"PortWatch chokepoint fetch failed: {e}")
 
     counts = {}
     for row in out.values():

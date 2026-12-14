@@ -64,7 +64,7 @@ import csv
 import io
 import zipfile
 
-from _common import _has_existing_data, http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 # Two ZIPs — grains+pulses (wheat/rice/corn) + oilseeds (soybeans).
 # Same column schema in both so we can parse them with shared code.
@@ -410,24 +410,21 @@ def main():
         try:
             r = http_get(url, timeout=180, headers=USDA_HEADERS, retries=3)
         except Exception as e:
-            print(f"  [warn] download failed for {group_label}: {e}")
-            continue
+            # One missing ZIP ships half the commodity groups as if complete: keep last good.
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}")
         zip_bytes = r.content
         if not zip_bytes or len(zip_bytes) < 1024:
-            print(f"  [warn] empty body for {group_label}: {len(zip_bytes)} bytes")
-            continue
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} returned an empty body ({len(zip_bytes)} bytes)")
         print(f"  [INFO] {len(zip_bytes)//1024} KB ZIP")
 
         try:
             zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
         except zipfile.BadZipFile as e:
-            print(f"  [warn] ZIP parse failed for {group_label}: {e}")
-            continue
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} ZIP parse failed: {e}")
 
         csv_name = next((n for n in zf.namelist() if n.endswith(".csv")), None)
         if not csv_name:
-            print(f"  [warn] no CSV in ZIP for {group_label}: {zf.namelist()}")
-            continue
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} ZIP has no CSV: {zf.namelist()}")
         print(f"  [INFO] reading {csv_name}")
 
         # PSD CSVs use cp1252/latin-1 encoding (not UTF-8) — accented country names
@@ -445,16 +442,7 @@ def main():
         # blanked usda_psd.json when apps.fas.usda.gov timed out (2026-07-10), which
         # tripped qa_checks' coverage floor and failed the whole workflow. Last-good
         # data goes honestly stale instead (same rule as safe_run's timeout branch).
-        if _has_existing_data("usda_psd.json"):
-            print("[KEEP] usda_psd: both downloads failed — preserving existing "
-                  "usda_psd.json (goes honestly stale)")
-            return
-        write_json(
-            "usda_psd.json", {},
-            source="USDA PSD",
-            notes="Both bulk downloads failed or returned no rows.",
-        )
-        return
+        keep_last_good("usda_psd.json", "USDA PSD bulk downloads returned no rows")
 
     print(f"[INFO] Total: {total_rows_scanned} rows scanned, {total_rows_kept} kept, "
           f"covering {len(by_country)} countries")

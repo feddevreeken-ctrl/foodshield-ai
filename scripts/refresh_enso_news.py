@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _common import env, http_get, write_json  # noqa: E402
+from _common import env, http_get, keep_last_good, write_json  # noqa: E402
 from _news_corridors import detect_countries  # noqa: E402
 import refresh_commodity_news as cn  # noqa: E402
 
@@ -313,6 +313,10 @@ def main() -> int:
         throttled = "429" in str(e)
         status["gdelt"] = "throttled" if throttled else f"failed: {type(e).__name__}: {e}"[:160]
         print(f"  [gdelt] {'throttled' if throttled else 'FAILED'}: {e}"[:160])
+
+    # Every source down: rewriting the old items under a fresh generated_at would read as a new pull.
+    if status["reliefweb"] != "ok" and not ok and status["gdelt"] != "ok":
+        keep_last_good(OUTFILE, "all upstreams failed")
 
     # Merge with last-good, newest wins per URL, then window and cap.
     merged: dict[str, dict] = {}

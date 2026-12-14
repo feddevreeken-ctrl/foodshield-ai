@@ -57,7 +57,8 @@ import io
 import re
 import zipfile
 
-from _common import http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
+import json
 
 # URL has parentheses — keep encoded as literal; FAO serves them fine.
 BULK_URL = "https://bulks-faostat.fao.org/production/Trade_CropsLivestock_E_All_Data_(Normalized).zip"
@@ -176,23 +177,18 @@ def main():
     try:
         r = http_get(BULK_URL, timeout=300, headers={"Accept": "application/zip,*/*"}, patient=True)
     except Exception as e:
-        write_json("net_food_trade.json", {}, source="FAOSTAT TCL",
-                   notes=f"Bulk download failed: {e}")
-        return
+        keep_last_good("net_food_trade.json", f"Bulk download failed: {e}")
 
     zip_bytes = r.content
     if not zip_bytes or len(zip_bytes) < 1024:
-        write_json("net_food_trade.json", {}, source="FAOSTAT TCL",
-                   notes=f"Bulk download returned empty body ({len(zip_bytes) if zip_bytes else 0} bytes)")
-        return
+        keep_last_good("net_food_trade.json",
+                       f"Bulk download returned empty body ({len(zip_bytes) if zip_bytes else 0} bytes)")
     print(f"[INFO] Downloaded {len(zip_bytes)//1024//1024} MB ZIP")
 
     try:
         zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
     except zipfile.BadZipFile as e:
-        write_json("net_food_trade.json", {}, source="FAOSTAT TCL",
-                   notes=f"ZIP parse failed: {e}")
-        return
+        keep_last_good("net_food_trade.json", f"ZIP parse failed: {e}")
 
     # Find the normalized CSV inside the ZIP.
     csv_member = None
@@ -206,9 +202,7 @@ def main():
                 csv_member = name
                 break
     if not csv_member:
-        write_json("net_food_trade.json", {}, source="FAOSTAT TCL",
-                   notes=f"No CSV found in ZIP: {zf.namelist()}")
-        return
+        keep_last_good("net_food_trade.json", f"No CSV found in ZIP: {zf.namelist()}")
 
     print(f"[INFO] Reading {csv_member} from ZIP")
 
@@ -279,10 +273,9 @@ def main():
             ("Item name", COL_ITEM_NAME),
         ] if col is None]
         if missing_cols:
-            write_json("net_food_trade.json", {}, source="FAOSTAT TCL",
-                       notes=(f"CSV header mismatch — could not resolve columns: {missing_cols}. "
-                              f"Headers seen: {actual_headers[:25]}"))
-            return
+            keep_last_good("net_food_trade.json",
+                           (f"CSV header mismatch — could not resolve columns: {missing_cols}. "
+                            f"Headers seen: {actual_headers[:25]}"))
 
         for row in reader:
             rows_seen += 1
@@ -404,6 +397,16 @@ def main():
             print(f"  [ref] {ref} net={out[ref]['value']:+.0f} musd "
                   f"(exp={out[ref]['exports_musd']:.0f}, imp={out[ref]['imports_musd']:.0f}, "
                   f"yr={out[ref]['year']})")
+
+    # Coverage floor: an empty or shrunken result (<70% of the countries in the
+    # last good file) is an upstream/parse problem, not a real change — keep the old file.
+    try:
+        prev_n = len(json.loads((DATA_DIR / "net_food_trade.json").read_text()).get("data") or {})
+    except Exception:
+        prev_n = 0
+    if not out or len(out) < 0.7 * prev_n:
+        keep_last_good("net_food_trade.json",
+                       f"Only {len(out)} countries computed vs {prev_n} in the last good file")
 
     write_json(
         "net_food_trade.json",

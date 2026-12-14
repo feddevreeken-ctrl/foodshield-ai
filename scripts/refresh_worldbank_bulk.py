@@ -79,9 +79,10 @@ Wired into:
 """
 import csv
 import io
+import json
 import zipfile
 
-from _common import http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 BULK_URL = "https://databank.worldbank.org/data/download/WDI_CSV.zip"
 
@@ -155,32 +156,17 @@ def main():
             retries=3,
         )
     except Exception as e:
-        write_json(
-            "worldbank_bulk.json", {},
-            source="World Bank WDI bulk",
-            notes=f"Bulk download failed: {e}",
-        )
-        return
+        keep_last_good("worldbank_bulk.json", f"Bulk download failed: {e}")
 
     zip_bytes = r.content
     if not zip_bytes or len(zip_bytes) < 1024:
-        write_json(
-            "worldbank_bulk.json", {},
-            source="World Bank WDI bulk",
-            notes=f"Empty body ({len(zip_bytes) if zip_bytes else 0} bytes)",
-        )
-        return
+        keep_last_good("worldbank_bulk.json", f"Empty body ({len(zip_bytes) if zip_bytes else 0} bytes)")
     print(f"[INFO] Downloaded {len(zip_bytes)//1024//1024} MB ZIP")
 
     try:
         zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
     except zipfile.BadZipFile as e:
-        write_json(
-            "worldbank_bulk.json", {},
-            source="World Bank WDI bulk",
-            notes=f"ZIP parse failed: {e}",
-        )
-        return
+        keep_last_good("worldbank_bulk.json", f"ZIP parse failed: {e}")
 
     csv_name = None
     for name in zf.namelist():
@@ -196,12 +182,7 @@ def main():
                 csv_name = name
                 break
     if not csv_name:
-        write_json(
-            "worldbank_bulk.json", {},
-            source="World Bank WDI bulk",
-            notes=f"No CSV in ZIP. Members: {zf.namelist()}",
-        )
-        return
+        keep_last_good("worldbank_bulk.json", f"No CSV in ZIP. Members: {zf.namelist()}")
     print(f"[INFO] Reading {csv_name}")
 
     # Stream-parse the wide CSV. Columns: Country Name, Country Code,
@@ -215,12 +196,7 @@ def main():
         reader = csv.reader(text_stream)
         header = next(reader, None)
         if not header:
-            write_json(
-                "worldbank_bulk.json", {},
-                source="World Bank WDI bulk",
-                notes="CSV had no header row",
-            )
-            return
+            keep_last_good("worldbank_bulk.json", "CSV had no header row")
 
         # Identify year columns (everything that's a 4-digit integer)
         year_indices = []
@@ -232,12 +208,7 @@ def main():
         year_indices.sort(key=lambda x: x[1], reverse=True)
 
         if not year_indices:
-            write_json(
-                "worldbank_bulk.json", {},
-                source="World Bank WDI bulk",
-                notes=f"No year columns in header: {header[:8]}",
-            )
-            return
+            keep_last_good("worldbank_bulk.json", f"No year columns in header: {header[:8]}")
 
         # Column indices for fixed columns
         try:
@@ -245,12 +216,7 @@ def main():
             i_indicator_code = header.index("Indicator Code")
             i_indicator_name = header.index("Indicator Name")
         except ValueError as e:
-            write_json(
-                "worldbank_bulk.json", {},
-                source="World Bank WDI bulk",
-                notes=f"Required header column missing: {e}. Header: {header[:10]}",
-            )
-            return
+            keep_last_good("worldbank_bulk.json", f"Required header column missing: {e}. Header: {header[:10]}")
 
         for row in reader:
             rows_seen += 1
@@ -317,6 +283,16 @@ def main():
             gdp = out[ref].get("NY.GDP.PCAP.CD", {}).get("value")
             stunt = out[ref].get("SH.STA.STNT.ZS", {}).get("value")
             print(f"  [ref] {ref}: {n} indicators, gdp_pc=${gdp}, stunting%={stunt}")
+
+    # Refuse an empty or shrunken parse (WB changed the CSV layout, truncated download):
+    # keep the last good file rather than publish fewer countries as if real.
+    try:
+        prev_n = len(json.loads((DATA_DIR / "worldbank_bulk.json").read_text()).get("data") or {})
+    except Exception:
+        prev_n = 0
+    if not out or len(out) < 0.7 * prev_n:
+        keep_last_good("worldbank_bulk.json",
+                       f"parsed {len(out)} countries vs {prev_n} in the last good file")
 
     write_json(
         "worldbank_bulk.json",

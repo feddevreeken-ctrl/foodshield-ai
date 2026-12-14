@@ -46,7 +46,7 @@ import statistics
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 CKAN_PACKAGE = ("https://data.humdata.org/api/3/action/package_show"
                 "?id=global-real-time-food-prices")
@@ -160,33 +160,38 @@ def main():
             errors.append(f"{url.rsplit('/', 1)[-1]}: {e}")
             print(f"  [warn] {e}")
             continue
-        if by_country and url == FALLBACK_URL:
+        if by_country:
             # 2026-10-04 — the pinned fallback cannot silently serve an old
             # year's final observations forever when CKAN resolution is down.
+            # 2026-12-14 — the 120-day rule applies to every URL: CKAN's newest
+            # resource IS the pinned URL, and HDX stopped at 2026-08-01. A bare
+            # raise here kept the old file with no marker, so the page blamed
+            # our collector; keep_last_good stamps the upstream stall instead.
             newest = date.fromisoformat(max(
                 observed
                 for per_date in by_country.values()
                 for observed in per_date
             )[:10])
             today = date.today()
-            filename_year = int(re.search(r"global_food_(20\d{2})\.csv", url).group(1))
-            if ((today - newest).days > 120
-                    or (filename_year < today.year and newest.year < today.year)):
-                raise RuntimeError(
-                    f"fallback {url.rsplit('/', 1)[-1]} is stale: newest observation "
-                    f"{newest.isoformat()}"
-                )
+            if url == FALLBACK_URL:
+                filename_year = int(re.search(r"global_food_(20\d{2})\.csv", url).group(1))
+                rolled_over = filename_year < today.year and newest.year < today.year
+            else:
+                rolled_over = False
+            if (today - newest).days > 120 or rolled_over:
+                keep_last_good(
+                    "rtfp.json",
+                    f"HDX RTFP {url.rsplit('/', 1)[-1]} has no observation newer than "
+                    f"{newest.isoformat()} ({(today - newest).days} days old)")
         if by_country:
             break
         errors.append(f"{url.rsplit('/', 1)[-1]}: parsed 0 countries")
 
     if not by_country:
-        # Fail loudly: an empty payload carrying the reason, never a silent
-        # partial or a fabricated number.
-        write_json("rtfp.json", {}, source=SOURCE,
-                   notes="RTFP fetch/parse failed: " + ("; ".join(errors) or "unknown error"),
-                   status="fetch_failed")
-        return 1
+        # Fail loudly, but never blank the last good file: keep it and stamp
+        # the reason (safe_run writes the empty stub only on a first-ever run).
+        keep_last_good("rtfp.json",
+                       "RTFP fetch/parse failed: " + ("; ".join(errors) or "unknown error"))
 
     out = {}
     for iso3, per_date in by_country.items():
@@ -216,10 +221,7 @@ def main():
         }
 
     if not out:
-        write_json("rtfp.json", {}, source=SOURCE,
-                   notes="RTFP parsed rows but produced no country medians",
-                   status="no_rows")
-        return 1
+        keep_last_good("rtfp.json", "RTFP parsed rows but produced no country medians")
 
     as_of_dates = sorted({d["as_of"] for d in out.values()})
     print(f"[INFO] RTFP: {len(out)} countries | as_of {as_of_dates[0]}"

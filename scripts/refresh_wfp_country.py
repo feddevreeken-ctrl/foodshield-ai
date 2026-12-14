@@ -40,7 +40,7 @@ Output: data/wfp_country.json
 """
 import json
 
-from _common import DATA_DIR, write_json, COUNTRY_COORDS
+from _common import DATA_DIR, keep_last_good, write_json, COUNTRY_COORDS
 
 # Local currency lost >10% against USD over 90 days. Same threshold the WFP-fed
 # version used, so the flag means what it has always meant.
@@ -67,18 +67,11 @@ def main():
 
     if not fx and not wb:
         # Both inputs missing means the upstream refreshers failed earlier in the
-        # run. Write an explicit failure rather than an empty dict that reads as
+        # run. Keep the last good file rather than an empty dict that reads as
         # "no countries had a shock this week".
-        write_json(
-            "wfp_country.json",
-            {},
-            source="derived: data/fx_rates.json + data/worldbank_bulk.json",
-            notes=("UPSTREAM INPUTS MISSING: neither fx_rates.json nor "
-                   "worldbank_bulk.json had a readable payload, so no per-country "
-                   "FX or nutrition signal could be derived this run."),
-            status="degraded",
-        )
-        return
+        keep_last_good("wfp_country.json",
+                       "UPSTREAM INPUTS MISSING: neither fx_rates.json nor worldbank_bulk.json "
+                       "had a readable payload")
 
     out = {}
     for iso in sorted(COUNTRY_COORDS.keys()):

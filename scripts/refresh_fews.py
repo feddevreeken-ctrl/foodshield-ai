@@ -57,13 +57,14 @@ Notes:
 """
 from __future__ import annotations
 
+import json
 import sys
 from collections import defaultdict
 from datetime import date
 
 import requests  # used directly for the token POST + status-code inspection
 
-from _common import write_json, env, UA, DEFAULT_TIMEOUT
+from _common import write_json, env, UA, DEFAULT_TIMEOUT, DATA_DIR, keep_last_good
 
 
 BASE = "https://fdw.fews.net/api"
@@ -278,10 +279,11 @@ def _fetch_ipcphase(token=None):
     expected = len(FEWS_COUNTRIES) * len(SCENARIOS)
     ok_calls = sum(1 for c in status_codes if c == 200)
     if expected and ok_calls < expected * 0.66:
-        raise RuntimeError(
+        keep_last_good(
+            "fews.json",
             f"FEWS refresh incomplete: only {ok_calls}/{expected} requests returned 200 "
             f"({total_results} rows). Refusing to overwrite the existing file with a "
-            f"partial pull — safe_run() will preserve the last good payload."
+            f"partial pull."
         )
     return out
 
@@ -385,6 +387,14 @@ def main():
             "report_url": f"https://fews.net/{slug}" if slug else "https://fews.net/",
             "as_of": today,
         }
+
+    try:
+        prev = len(json.loads((DATA_DIR / "fews.json").read_text()).get("data") or {})
+    except Exception:
+        prev = 0
+    if prev and len(out) < 0.7 * prev:
+        # Covers the empty case too: a last good file is never replaced by the setup-required stub below.
+        keep_last_good("fews.json", f"FEWS returned {len(out)} of {prev} previous countries")
 
     if out:
         write_json(

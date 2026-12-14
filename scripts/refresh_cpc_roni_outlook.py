@@ -59,7 +59,6 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
           "September", "October", "November", "December"]
 LETTERS = "JFMAMJJASOND"
 HEADER = ["Season", "5%", "15%", "25%", "50%", "75%", "85%", "95%"]
-ROWS_TO_TEXT = ("OND", "DJF")   # context rows the page reads
 
 
 def _cells(row: str) -> list[str]:
@@ -239,9 +238,12 @@ def main() -> int:
     if record:
         strengths["data"]["roni_record"] = record
     rows = mech["data"]["context"]["rows"]
-    for code in ROWS_TO_TEXT:
+    # 2026-12-14: the near-term row follows CPC's first season. A fixed "OND" froze at the 12 Nov values once the
+    # December table opened at NDJ. The row is found by its slot (the non-DJF RONI row), then relabelled.
+    near = next((x["season"] for x in outlook if x["season"] != "DJF"), None)
+    for code, slot in ((near, lambda k: not k.startswith("CPC RONI outlook for DJF")), ("DJF", lambda k: k.startswith("CPC RONI outlook for DJF"))):
         o = next((x for x in outlook if x["season"] == code), None)
-        row = next((r for r in rows if str(r.get("k", "")).startswith(f"CPC RONI outlook for {code}")), None)
+        row = next((r for r in rows if str(r.get("k", "")).startswith("CPC RONI outlook for ") and slot(str(r.get("k", "")))), None)
         if o is None or row is None:
             print(f"[WARN] {code}: {'not in the current CPC table' if o is None else 'no context row'}; row left as is")
             continue

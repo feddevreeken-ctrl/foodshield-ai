@@ -32,6 +32,7 @@ import refresh_comtrade
 import refresh_feeding_america
 import refresh_openmeteo
 import refresh_openmeteo_flood
+import refresh_crop_stress   # EC46 heat-day and dry-spell outlook at El Nino-exposed growing areas (Open-Meteo)
 import refresh_usgs_water
 import refresh_openaq
 import refresh_eurostat
@@ -104,6 +105,7 @@ import validate_fdrs
 import build_nowcast
 import build_source_manifest
 import build_daily_summary
+import build_alerts   # rule-based alert feed (data/alerts.json + Atom data/alerts.xml) over the feeds above
 import build_companies
 # Build-time AI interpretation per commodity. Consumes commodity_news.json, so it
 # MUST stay after the commodity-news ingest step. Provider-agnostic: NEWS_LLM_PROVIDER
@@ -122,7 +124,6 @@ def _sst_composites():
 # v20.32 — (label, fn, expected_output_file). The third field is what the
 # frontend fetches; safe_run writes an empty envelope there on failure.
 STEPS = [
-    ("WFP per-country",        refresh_wfp_country.main,        "wfp_country.json"),
     ("World Bank WDI",         refresh_worldbank.main,          "worldbank_wdi.json"),
     ("World Bank Pink Sheet",  refresh_worldbank_pink_sheet.main, "worldbank_pink_sheet.json"),
     ("FAO FFPI",               refresh_fao_ffpi.main,           "fao_ffpi.json"),
@@ -132,6 +133,7 @@ STEPS = [
     ("Feeding America",        refresh_feeding_america.main,    "feeding_america_states.json"),
     ("Open-Meteo Weather",     refresh_openmeteo.main,          "openmeteo.json"),
     ("Open-Meteo Flood",       refresh_openmeteo_flood.main,    "openmeteo_flood.json"),
+    ("Field weather outlook",  refresh_crop_stress.main,        "crop_stress.json"),
     ("USGS Water",             refresh_usgs_water.main,         "usgs_water.json"),
     ("OpenAQ Air Quality",     refresh_openaq.main,             "openaq.json"),
     ("Eurostat food HICP",     refresh_eurostat.main,           "eurostat_food.json"),
@@ -184,6 +186,8 @@ STEPS = [
     ("FAO GIEWS CREA list",    refresh_giews_crea.main,         "giews_crea.json"),
     ("IMF food CPI",           refresh_imf_food_cpi.main,       "imf_food_cpi.json"),
     ("FX rates (v23)",         refresh_fx.main,                 "fx_rates.json"),
+    # 2026-12-14: moved after FX rates and WB WDI bulk, its two inputs; first in the list it read the previous run's.
+    ("WFP per-country",        refresh_wfp_country.main,        "wfp_country.json"),
     # v40 — trade-restriction monitor. Preserve-safe stub: ships empty and never
     # clobbers owner-curated cited entries. restrictionExposure() in the app computes
     # who's exposed live from the atlas; restrictions must be sourced, never fabricated.
@@ -258,6 +262,7 @@ STEPS = [
     # the re-based f2030 — "Countries dataset" drops the displayed tier until then.
     ("FDRS snapshot",          snapshot_fdrs.main,              "fdrs_history.json"),
     ("Daily summary",          build_daily_summary.main,        "daily_summary.json"),
+    ("Alerts",                 build_alerts.main,               "alerts.json"),
     ("Source manifest",        build_source_manifest.main,      "source_manifest.json"),
     ("Companies aggregate",    build_companies.main,            "companies.json"),
     # v23 — modeled origin overlay (USDA PSD × disclosed footprint). After companies.
@@ -314,6 +319,10 @@ OPTIONAL_OUTPUTS = {"commodity_interpretation.json", "commodity_article_notes.js
 STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article notes": 900,  # ~55 model calls at 6 s spacing
                  "CPC observed rain": 450,  # CPC ~1-2 min + the CHIRPS fill's 150 s budget
                  "Price-risk band": 600,
+                 "Field weather outlook": 420,
+                 # 2026-12-14 audit: CHIRPS gives each month its own 150 s budget, and the bulk FAOSTAT pulls run
+                 # patient retries (15+30+60+120 s) that a 300 s cap cut off before the second attempt.
+                 "Monthly rain": 600, "FAOSTAT net food trade": 600, "FAOSTAT food CPI": 600,  # forecast pull + at most one new ERA5 history point (~200 s with pauses)
                  "Past El Niño composites": 600}  # a cold rebuild reads ~100 MB of ERSST and PREC/L  # ~80 s of rolling-origin quantile fits, plus the FPMA, Pink Sheet and ONI pulls
 
 
@@ -340,6 +349,13 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
 # upstream from silently freezing every other feed on the site.
 RUN_BUDGET_SECONDS = int(os.environ.get("FOODSHIELD_RUN_BUDGET", "5400"))  # 90 min
 
+# 2026-12-14 — steps that still run after the budget is spent. "Displayed FDRS" is local (node, seconds) and stamps
+# countries.json with hashes of its input files. Run 49200389959 spent 5430 s (budget gone), so it was skipped after the
+# feeds had rewritten usda_psd.json etc.; validate_data's honesty gate then fails all 264 rows ("displayed input versions
+# differ from current files", reproduced locally) and nothing that DID refresh is committed. Re-stamping from whatever
+# files are on disk takes under a second and is always honest.
+ALWAYS_RUN = {"Displayed FDRS"}
+
 
 def main():
     failures = 0
@@ -348,7 +364,7 @@ def main():
     run_started = time.monotonic()
     for step in STEPS:
         elapsed = time.monotonic() - run_started
-        if elapsed > RUN_BUDGET_SECONDS:
+        if elapsed > RUN_BUDGET_SECONDS and step[0] not in ALWAYS_RUN:
             label_only = step[0]
             skipped_labels.append(label_only)
             failures += 1
@@ -372,7 +388,7 @@ def main():
         # the 120-min ceiling anyway — the exact failure the budget exists to
         # prevent. Clamping makes the total genuinely bounded rather than
         # bounded-until-the-last-long-step.
-        remaining = max(30, int(RUN_BUDGET_SECONDS - (time.monotonic() - run_started)))
+        remaining = max(120 if step[0] in ALWAYS_RUN else 30, int(RUN_BUDGET_SECONDS - (time.monotonic() - run_started)))
         step_timeout = min(STEP_TIMEOUTS.get(label, DEFAULT_STEP_TIMEOUT), remaining)
         try:
             ok = safe_run(label, fn, output_name=output, timeout=step_timeout)

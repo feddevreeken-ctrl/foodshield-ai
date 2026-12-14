@@ -48,10 +48,11 @@ Commodity HS codes:
 import json
 import time
 from collections import defaultdict, deque
+from datetime import date
 from pathlib import Path
 
 import requests
-from _common import env, write_json, UA
+from _common import env, write_json, keep_last_good, UA
 
 URL = "https://comtradeapi.un.org/public/v1/preview/C/A/HS"
 URL_AUTH = "https://comtradeapi.un.org/data/v1/get/C/A/HS"
@@ -281,8 +282,9 @@ def main():
     # 2025 is partly released: each importer-commodity call asks for 2025 first
     # and falls back to 2024 for any commodity whose 2025 answer is missing or
     # truncated. A pair's rows always come from one year, never a mix.
-    year = 2025
-    fallback_year = 2024
+    # Derived from today (2026 -> 2025/2024) so the pair does not freeze on a past year.
+    year = date.today().year - 1
+    fallback_year = year - 1
     skipped = 0
     succeeded = 0
     dropped_rows = 0   # v45: breakout rows filtered by _clean_rows()
@@ -504,6 +506,13 @@ def main():
     # stale file kept being served.
     too_old_to_keep = age_days is not None and age_days > MAX_KEEP_AGE_DAYS
 
+    # A zero or halved result is an outage, not upstream news, whatever the file's
+    # age: the too_old_to_keep backstop must never publish an empty or gutted file.
+    if new_pairs == 0 or (old_pairs and new_pairs < 0.5 * old_pairs):
+        keep_last_good("comtrade_staples.json",
+                       f"coverage collapsed ({old_pairs} -> {new_pairs} pairs, "
+                       f"{skipped} call(s) failed)")
+
     if shrank and skipped and explained_by_our_failures and not too_old_to_keep:
         age_note = f"{age_days:.1f}d old" if age_days is not None else "age unknown"
         print(f"  [KEEP] coverage regressed ({old_pairs} -> {new_pairs} pairs, "
@@ -511,7 +520,7 @@ def main():
               f"failed after retries, so our rate-limiting explains it "
               f"({lost_pairs} pairs lost <= {skipped} calls failed). Keeping the "
               f"existing file ({age_note}) rather than churning coverage.")
-        return
+        return   # routine 429 churn: keep the file quietly; a real collapse is caught by the 0.5x guard above
 
     if shrank:
         if not skipped:

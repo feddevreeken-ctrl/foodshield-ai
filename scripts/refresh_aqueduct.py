@@ -36,7 +36,7 @@ OUTPUT: data/aqueduct.json
 import csv
 import io
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 BASE = ("https://data360api.worldbank.org/data360/data"
         "?DATABASE_ID=WRI_AQDT&INDICATOR={ind}&format=csv&top=50000")
@@ -105,10 +105,19 @@ def main():
     failures = []
     for ind, key in INDICATORS.items():
         try:
-            per_indicator[key] = _fetch_indicator(ind)
+            scores = _fetch_indicator(ind)
         except Exception as e:
             failures.append(f"{ind}: {e}")
             print(f"  [warn] {ind} failed: {e}")
+            continue
+        if not scores:
+            failures.append(f"{ind}: 0 SCORE rows")
+            continue
+        per_indicator[key] = scores
+
+    if failures:
+        # A dropped indicator would publish a file missing that risk for every country.
+        keep_last_good("aqueduct.json", "WB Data360 Aqueduct fetch failed: " + "; ".join(failures))
 
     if not per_indicator:
         # v90 — RAISE, do not write an empty payload and return. Writing {} here

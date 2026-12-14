@@ -144,6 +144,50 @@ def load_oni() -> dict[int, float]:
     return out
 
 
+def load_roni_djf() -> dict[int, float]:
+    """DJF RONI keyed like load_oni (year of January), from the committed CPC cache that build_enso_distribution.py refreshes.
+    Phases for the tercile frequencies are read on RONI because CPC's strength odds, which they are combined with, are RONI."""
+    import gzip
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ref", "cpc_roni_ascii.txt.gz")
+    out = {}
+    with gzip.open(p, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            f = line.split()
+            if len(f) == 3 and f[0] == "DJF":
+                try:
+                    out[int(f[1])] = float(f[2])
+                except ValueError:
+                    pass
+    if len(out) < 60:
+        raise RuntimeError(f"RONI parse got {len(out)} DJF seasons -- cache shape changed")
+    return out
+
+
+# Anderson et al. 2024, Nat Commun 15:7262 (doi:10.1038/s41467-024-51555-8): the chance of a below-normal harvest is the
+# phase-weighted sum of how often each ENSO phase came with a lowest-third harvest in the record. Empirical frequencies,
+# so nothing is extrapolated past the strongest winter on record.
+TERCILE_PHASES = ("la_nina", "neutral", "el_nino_weak_moderate", "el_nino_strong")   # RONI <= -0.5, < +0.5, < +1.5, >= +1.5
+
+
+def tercile_counts(years, anom, roni, shift) -> dict | None:
+    """Per RONI phase: [harvests in the lowest third, harvests]. The cutoff for each year is the 33rd percentile of the
+    OTHER years' anomalies (leave-one-out), so a year cannot set its own threshold."""
+    pts = [(y, a, roni.get(y + shift)) for y, a in zip(years, anom) if roni.get(y + shift) is not None]
+    if len(pts) < MIN_YEARS:
+        return None
+    allv = np.array([a for _, a, _ in pts])
+    out = {k: [0, 0] for k in TERCILE_PHASES}
+    low_years = {k: [] for k in TERCILE_PHASES}
+    for i, (y, a, r) in enumerate(pts):
+        cut = float(np.percentile(np.delete(allv, i), 100 / 3))
+        k = "la_nina" if r <= -0.5 else "neutral" if r < 0.5 else "el_nino_weak_moderate" if r < 1.5 else "el_nino_strong"
+        out[k][1] += 1
+        if a < cut:
+            out[k][0] += 1
+            low_years[k].append(y)
+    return {"counts": out, "low_years_strong": low_years["el_nino_strong"], "n": len(pts)}
+
+
 def load_dmi() -> dict[int, float]:
     """SON-mean DMI, keyed by SON year. The dipole co-occurring with a DJF-Y
     event peaked in SON of Y-1; callers must apply that offset."""
@@ -316,6 +360,7 @@ def bh_q(pvals: dict) -> dict:
 
 def main() -> int:
     djf, dmi, cals = load_oni(), load_dmi(), load_calendars()
+    roni = load_roni_djf()
     panel = load_faostat()
     print(f"[INFO] ONI DJF {len(djf)} | DMI SON {len(dmi)} | FAOSTAT countries {len(panel)}"
           f" | calendars {len(cals)}")
@@ -352,6 +397,7 @@ def main() -> int:
                 "official_share": round(sum(1 for o in official if o) / len(official), 2),
                 "mean_production_t": round(float(np.mean([r["prod"] for r in recent])), 1) if recent else 0.0,
                 "mean_production_kt": round(float(np.mean([r["prod"] for r in recent])) / 1000.0, 1) if recent else 0.0,
+                "terciles": tercile_counts(ay, anom, roni, shift),
                 "enso_specific": bool(adj and adj["p_joint"] < P_GATE),
                 "p_incremental_over_iod": round(adj["p_joint"], 5) if adj else None,
                 "iod_pct_per_dmi": round(adj["b_iod"] * 100, 3) if adj else None,
@@ -415,7 +461,12 @@ def main() -> int:
                    "Benjamini-Hochberg across the panel with q<0.10 on the joint test (signal), and "
                    "separately on the El Nino slope's p and on the La Nina slope's p, each across all "
                    "fitted pairs (nino_signal, nina_signal). Both slopes are published for every fitted pair."),
-        "sources": {"enso": ONI_URL, "iod": DMI_URL, "yields": FAOSTAT_URL},
+        "sources": {"enso": ONI_URL, "iod": DMI_URL, "yields": FAOSTAT_URL,
+                    "terciles_phase_index": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt (cache data/ref/cpc_roni_ascii.txt.gz)"},
+        "terciles_method": ("Anderson et al. 2024, Nat Commun 15:7262. For each fitted pair: how many harvests fell in the "
+                            "lowest third of the detrended record, per DJF RONI phase (La Nina <= -0.5, neutral, El Nino "
+                            "+0.5 to +1.5, strong El Nino >= +1.5). Each year's cutoff is the 33rd percentile of the other "
+                            "years (leave-one-out). Counts, not a fit: nothing is extrapolated."),
         # Page-facing strings are written plain here, so a refit cannot undo the copy pass.
         "copy_pass": ("2026-09-07: prose fields rewritten for plain sentences (no em dashes or double "
                       "hyphens, no shouting caps); labels use ' · '; numbers and sources unchanged. "

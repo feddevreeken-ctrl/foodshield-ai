@@ -63,7 +63,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from _common import DATA_DIR, write_json
+from _common import DATA_DIR, keep_last_good, write_json
 from _news_taxonomy import COMMODITIES as NEWS_COMMODITIES
 
 OUTPUT = "commodity_interpretation.json"
@@ -1141,12 +1141,12 @@ def publishable(text, facts):
 
 # ------------------------------------------------------------------------ main
 
-def _existing_has_ai_text():
-    """True if data/<OUTPUT> already holds at least one accepted AI interpretation."""
+def _existing_has_ai_text(name=OUTPUT):
+    """True if data/<name> (default OUTPUT) already holds at least one accepted AI interpretation."""
     # Read directly: this is our own previous OUTPUT, not an input, and its
     # absence is an expected first-run state — it must not land in INPUT_STATUS.
     try:
-        payload = _payload(json.loads((DATA_DIR / OUTPUT).read_text()))
+        payload = _payload(json.loads((DATA_DIR / name).read_text()))
     except Exception:
         return False
     if not isinstance(payload, dict):
@@ -1482,6 +1482,8 @@ def main_articles():
     days stale. The commodity notes are read back from the file main() wrote."""
     provider, api_key = resolve_provider()
     news = _payload(_load("commodity_news.json")) or {}
+    if INPUT_STATUS.get("commodity_news.json") != "ok":
+        keep_last_good(ARTICLE_OUTPUT, f"commodity_news.json {INPUT_STATUS.get('commodity_news.json')}")
     out = _payload(_load(OUTPUT)) or {}
     generated_at = datetime.now(timezone.utc).isoformat()
     # v50 — per-article notes, written to their own file so the commodity

@@ -57,7 +57,7 @@ Wired into:
 import csv
 import io
 
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 # Candidate URLs in preferred order (newest vintage first).
 # UNDP rotates filename versions; HDR25 may be live by May 2026.
@@ -102,18 +102,14 @@ def main():
             print(f"  [skip] {url}: {e}")
 
     if not text:
-        write_json(
-            "hdi.json", {},
-            source="UNDP HDR Composite Indices",
-            notes="All bulk-download URLs failed. UNDP rotates filename versions; check https://hdr.undp.org/data-center/documentation-and-downloads for the latest.",
-        )
-        return
+        # UNDP rotates filename versions; check
+        # https://hdr.undp.org/data-center/documentation-and-downloads for the latest.
+        keep_last_good("hdi.json", "All UNDP HDR bulk-download URLs failed")
 
     reader = csv.DictReader(io.StringIO(text))
     header = reader.fieldnames or []
     if not header:
-        write_json("hdi.json", {}, source="UNDP HDR", notes="CSV had no header")
-        return
+        keep_last_good("hdi.json", f"UNDP HDR CSV had no header ({used_url})")
 
     # Identify year columns per series. UNDP uses lowercase prefix + _YYYY.
     # Build: {short_key: [(year_int, column_name), ...]} sorted newest first.
@@ -202,6 +198,10 @@ def main():
             le = p.get("le", {}).get("value")
             gni = p.get("gnipc", {}).get("value")
             print(f"  [ref] {ref}: hdi={hdi}, life_exp={le}, gni_pc={gni} (yr {p.get('year')})")
+
+    # ~195 countries on a healthy run; fewer than 150 means a changed or truncated CSV.
+    if len(out) < 150:
+        keep_last_good("hdi.json", f"UNDP HDR parse kept only {len(out)} countries (floor 150)")
 
     write_json(
         "hdi.json",

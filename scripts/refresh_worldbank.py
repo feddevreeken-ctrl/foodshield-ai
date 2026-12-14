@@ -15,7 +15,7 @@ Output: data/worldbank_wdi.json
     iso3: {indicator_code: {"value": ..., "year": ...}}
   }
 """
-from _common import http_get, write_json
+from _common import http_get, keep_last_good, write_json
 
 INDICATORS = [
     "FP.CPI.TOTL.ZG",
@@ -41,7 +41,13 @@ def main():
     out = {}
     for ind in INDICATORS:
         print(f"  fetching {ind}…")
-        rows = fetch_indicator(ind)
+        try:
+            rows = fetch_indicator(ind)
+        except Exception as e:
+            keep_last_good("worldbank_wdi.json", f"WDI {ind} fetch failed: {e}")
+        if not rows:
+            # A dropped indicator would publish a file missing it for every country.
+            keep_last_good("worldbank_wdi.json", f"WDI {ind} returned no rows")
         for row in rows:
             iso3 = (row.get("countryiso3code") or "").upper()
             val = row.get("value")

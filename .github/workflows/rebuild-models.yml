@@ -1,0 +1,120 @@
+name: Rebuild El Niño models (monthly)
+
+# 2026-12-14 — owner rule: every block on the page is live. The El Niño fits below were "hand-run" because they need
+# scipy and the 34 MB FAOSTAT QCL bulk; that made Crop fit, Past-winter test, Portfolio test and Replay go overdue
+# whenever nobody ran them. This job runs them on a schedule instead, then rebuilds everything derived from them
+# in DAG order, so their review stamps roll forward on their own. Same gates as the 6-hourly refresh.
+
+on:
+  schedule:
+    - cron: "17 4 1,16 * *"    # 04:17 UTC on the 1st and 16th: inside the 30-day review window even in 31-day months
+  workflow_dispatch:
+
+concurrency:
+  group: rebuild-models
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      FOODSHIELD_CACHE: ${{ github.workspace }}/.foodshield-cache
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements.txt
+
+      # No actions/cache on purpose: the builders reuse any cached bulk file as-is, so a cache would pin a stale
+      # FAOSTAT release forever. A fresh runner downloads the bulks (~40 MB) every run.
+
+      - name: Rebuild hand-run models, then their derived files
+        id: build
+        run: |
+          # One flaky upstream must not hold every model back for two weeks: each builder runs on its own, failures
+          # are collected, the consistency gate below refuses a mismatched set, and the job fails at the end.
+          failed=()
+          due() {   # rebuild a slow yearly/half-yearly model only when its review date is within 20 days
+            python - "$1" <<'PY'
+          import json, sys, datetime as dt
+          try:
+              m = json.load(open(f"data/{sys.argv[1]}"))["_meta"]
+              d = dt.date.fromisoformat((m.get("next_review_due") or "1970-01-01")[:10])
+          except Exception as e:
+              print(f"cannot read the review date of {sys.argv[1]}: {e}"); sys.exit(2)
+          sys.exit(0 if d <= dt.date.today() + dt.timedelta(days=20) else 1)
+          PY
+          }
+          extra=()
+          for pair in enso_forecast_skill.json:build_enso_forecast_skill enso_outlook_contest.json:build_enso_outlook_contest; do
+            due "${pair%%:*}"; rc=$?
+            [ $rc -eq 0 ] && extra+=("${pair##*:}")
+            [ $rc -gt 1 ] && failed+=("${pair##*:}")
+          done
+          for s in "${extra[@]}" build_enso_model build_enso_neutral build_enso_exposure build_enso_outlook build_enso_distribution \
+                   build_enso_replacement build_enso_price_outlook build_enso_hindcast build_enso_portfolio_hindcast \
+                   build_enso_replay build_access_thresholds build_enso_event_threads build_enso_changes; do
+            echo "== $s"
+            timeout 900 python scripts/$s.py </dev/null || failed+=("$s")
+          done
+          echo "failed=${failed[*]}" >> "$GITHUB_OUTPUT"
+          [ ${#failed[@]} -eq 0 ] || echo "::warning::builders failed: ${failed[*]}"
+
+      - name: Consistency check (blocking)
+        run: python scripts/check_consistency.py
+
+      - name: Validate data integrity
+        run: |
+          cd scripts
+          python validate_data.py
+
+      - name: QA content checks (blocking)
+        run: |
+          cd scripts
+          python qa_checks.py
+
+      - name: Commit rebuilt models
+        id: commit
+        run: |
+          git config user.name  "foodshield-bot"
+          git config user.email "fedde.vreeken@gmail.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git commit -m "data: monthly El Niño model rebuild $(date -u +%Y-%m-%d)"
+          pushed=false
+          for attempt in 1 2 3; do
+            # -X theirs keeps this run's files when a 6-hourly refresh rewrote the same derived JSON meanwhile
+            # re-check after the rebase: a refresh that landed meanwhile may have moved inputs under these files
+            if git pull --rebase -X theirs --autostash origin main && python scripts/check_consistency.py \
+               && (cd scripts && python validate_data.py) && git push origin main; then pushed=true; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 20
+          done
+          echo "pushed=$pushed" >> "$GITHUB_OUTPUT"
+          [ "$pushed" = "true" ] || { echo "::error::push failed after 3 attempts"; exit 1; }
+
+      - name: Trigger Vercel deploy
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HOOK" ] && curl -fsS -X POST "$HOOK" || echo "::warning::no deploy hook"
+
+      - name: Fail if any builder failed
+        if: steps.build.outputs.failed != ''
+        run: |
+          echo "::error::builders failed: ${{ steps.build.outputs.failed }}"
+          exit 1

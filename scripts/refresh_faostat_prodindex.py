@@ -51,9 +51,10 @@ OUTPUT: data/faostat_prod_index.json
 """
 import csv
 import io
+import json
 import zipfile
 
-from _common import http_get, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 BULK_URL = ("https://bulks-faostat.fao.org/production/"
             "Production_Indices_E_All_Data_(Normalized).zip")
@@ -112,7 +113,7 @@ def main():
         # preserves the last good file only when a step RAISES; writing {}
         # first destroys that payload and the preservation has nothing left
         # to restore. The exception alone carries the diagnosis.
-        raise RuntimeError(f"FAOSTAT Production Indices bulk download failed: {e}") from e
+        keep_last_good("faostat_prod_index.json", f"FAOSTAT Production Indices bulk download failed: {e}")
 
     series = {}   # iso3 -> {year: value}
     rows_seen = 0
@@ -180,6 +181,14 @@ def main():
             v = out[ref]
             print(f"  [ref] {ref}: {v.get('trend_pct_per_year')}%/yr -> score "
                   f"{v.get('prod_trend_score')} ({v.get('year_from')}-{v.get('year_latest')})")
+
+    try:
+        prev = len(json.loads((DATA_DIR / "faostat_prod_index.json").read_text()).get("data") or {})
+    except Exception:
+        prev = 0
+    if not out or len(out) < 0.7 * prev:
+        # An empty or shrunken parse (e.g. the area map failed to load) must not replace the last good file.
+        keep_last_good("faostat_prod_index.json", f"Production index parsed {len(out)} of {prev} previous countries")
 
     write_json(
         "faostat_prod_index.json", out,

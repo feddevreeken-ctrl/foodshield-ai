@@ -136,6 +136,8 @@ EXPECTED_FILES = {
     'enso_hindcast.json':         ('soft',     'dict_or_empty'),
     'enso_distribution.json':     ('soft',     'dict_or_empty'),
     'enso_portfolio_hindcast.json': ('soft',   'dict_or_empty'),  # hand-run builder (scipy), committed
+    'alerts.json':                ('soft',     'dict_or_empty'),  # cron: scripts/build_alerts.py (rule-based, after daily_summary)
+    'crop_stress.json':           ('soft',     'dict_or_empty'),  # cron: scripts/refresh_crop_stress.py (EC46 via Open-Meteo, ERA5 history cached in data/ref)
     'enso_replay.json':           ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_replay.py (selection-safe vintage replay)
     'enso_outlook_contest.json':  ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_outlook_contest.py (Ocean hybrid contest), only if written
     'enso_situation.json':        ('soft',     'dict_or_empty'),

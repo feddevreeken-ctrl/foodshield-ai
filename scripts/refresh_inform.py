@@ -20,7 +20,7 @@ OUTPUT: data/inform_risk.json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from _common import write_json
+from _common import keep_last_good, write_json
 
 LOCAL_FILE = Path(__file__).resolve().parent / "vendor_data" / "INFORM_Risk_Mid_2026_v073.xlsx"
 SHEET = "INFORM Risk 2026 (a-z)"
@@ -39,21 +39,16 @@ def main():
     try:
         import openpyxl
     except ImportError:
-        write_json("inform_risk.json", {}, source=EDITION_LABEL,
-                   notes="openpyxl not installed; cannot parse XLSX")
-        return
+        keep_last_good("inform_risk.json", "openpyxl not installed; cannot parse XLSX")
 
     if not LOCAL_FILE.exists():
-        write_json("inform_risk.json", {}, source=EDITION_LABEL,
-                   notes=(f"Committed workbook missing: {LOCAL_FILE.name}. Download the "
-                          f"latest INFORM Risk edition and place it in scripts/vendor_data/."))
-        return
+        keep_last_good("inform_risk.json",
+                       f"Committed workbook missing: {LOCAL_FILE.name}. Download the "
+                       f"latest INFORM Risk edition and place it in scripts/vendor_data/.")
 
     wb = openpyxl.load_workbook(LOCAL_FILE, data_only=True, read_only=True)
     if SHEET not in wb.sheetnames:
-        write_json("inform_risk.json", {}, source=EDITION_LABEL,
-                   notes=f"Sheet '{SHEET}' not found. Sheets: {wb.sheetnames}")
-        return
+        keep_last_good("inform_risk.json", f"Sheet '{SHEET}' not found. Sheets: {wb.sheetnames}")
     ws = wb[SHEET]
 
     out = {}
@@ -87,6 +82,10 @@ def main():
             print(f"  [ref] {ref}: risk={p['inform_risk']} ({p['risk_class']}), "
                   f"hazard={p['hazard_exposure']}, vuln={p['vulnerability']}, "
                   f"cope={p['lack_coping_capacity']}")
+
+    # ~191 countries in the edition; fewer than 150 means the sheet layout moved.
+    if len(out) < 150:
+        keep_last_good("inform_risk.json", f"INFORM parse kept only {len(out)} countries (floor 150)")
 
     write_json(
         "inform_risk.json", out,
