@@ -111,6 +111,8 @@ def pair_record(p, key, W, idx, o_in, dmi, winsor=False, slope="ols"):
         return None
     last = train[-1]
     trend_log = t["anchor_log"] + t["slope_log_per_yr"] * (hy - t["anchor_year"])
+    if t.get("cap_log") is not None:   # same ceiling as the live outlook (build_enso_outlook.trend_log_at)
+        trend_log = min(trend_log, t["cap_log"])
     neutral_t = series[last]["prod"] * math.exp(trend_log - math.log(series[last]["yield"]))
     b1 = huber_b1(ay, anom, idx, shift) if slope == "huber" else f["b_nino"]
     s = resid_sd(ay, anom, idx, shift)

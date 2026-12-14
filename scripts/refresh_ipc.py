@@ -104,13 +104,27 @@ def _merge_palestine(out):
     if tot_pop <= 0:
         return out
     worst = max(parts, key=lambda kv: kv[1].get("phase3plus_pct") or 0)[1]
+    # 2026-12-14 audit: the docstring promised the OLDEST analysis date, the code took
+    # the worst part's date. Take min(analysis_date) and, when the parts differ in
+    # period or vintage, say so: list both periods (worst first, so the period-ended
+    # check reads the worst part's end month) and set mixed_vintage.
+    _names = {"PSG": "Gaza", "PSW": "West Bank"}
+    _dates = [str(r.get("analysis_date")) for _k, r in parts if r.get("analysis_date")]
+    _periods = {k: r.get("period") for k, r in parts}
+    _mixed = len({r.get("period") for _k, r in parts}) > 1 or len(set(_dates)) > 1
+    _ordered = sorted(parts, key=lambda kv: -(kv[1].get("phase3plus_pct") or 0))
+    _period = ("; ".join(f"{_names.get(k, k)}: {r.get('period')}" for k, r in _ordered)
+               if _mixed else worst.get("period"))
     out["PSE"] = {
         "phase3plus_pct": round(tot_p3 / tot_pop * 100.0, 1),
         "phase3plus_count": tot_p3,
         "phase4_count": tot_p4,
         "phase5_count": tot_p5,
-        "period": worst.get("period"),
-        "analysis_date": worst.get("analysis_date"),
+        "period": _period,
+        "analysis_date": min(_dates) if _dates else worst.get("analysis_date"),
+        "mixed_vintage": _mixed,
+        "part_periods": _periods,
+        "part_analysis_dates": {k: r.get("analysis_date") for k, r in parts},
         "country": "Palestine (Gaza + West Bank)",
         "source_via": worst.get("source_via"),
         "data_source": worst.get("data_source"),
@@ -185,6 +199,17 @@ def _annotate_coverage(out):
         row["national_population"] = int(national)
         row["analysis_coverage_ratio"] = round(min(1.0, assessed / national), 3)
         row["national_phase3plus_pct"] = round(cnt / national * 100.0, 1)
+        # 2026-12-14 audit: an assessed population above the World Bank national
+        # figure (South Sudan 14.2M vs 12.2M, PSE) is a denominator mismatch, not a
+        # higher prevalence. Do not publish a national share above the analysed one:
+        # the analysis covers the whole country, so national = analysed.
+        if assessed > national:
+            row["national_phase3plus_pct"] = pct
+            row["coverage_note"] = (
+                f"Assessed population {int(round(assessed)):,} exceeds the World Bank "
+                f"national population {int(national):,}; the analysis is treated as "
+                f"national (coverage 1.0) and national_phase3plus_pct = phase3plus_pct."
+            )
         if assessed / national < 0.6:
             row["coverage_note"] = (
                 f"phase3plus_pct is {pct}% of the {int(round(assessed)):,} people the IPC "
@@ -222,6 +247,12 @@ def main():
 
     out = _merge_palestine(out)
     out = _annotate_coverage(out)
+    # 2026-12-14 audit: mark rows whose validity period has ended, so consumers do
+    # not have to re-parse the period string (same rule as build_daily_summary).
+    from build_daily_summary import _ipc_period_ended
+    for _row in out.values():
+        if isinstance(_row, dict):
+            _row["period_ended"] = bool(_ipc_period_ended(_row.get("period")))
 
     write_json(
         "ipc.json",

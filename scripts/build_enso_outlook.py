@@ -142,13 +142,20 @@ def honesty_line(jan_year: int, record: dict) -> str:
     return line + f"That is within the fit, whose strongest winter is {rec}."
 
 
+def trend_log_at(nr: dict, h: int) -> float:
+    """Neutral log yield at harvest year h: the model's trend extended from its anchor, held at the pair's ceiling
+    (cap_log, build_enso_neutral.trend: best of the last 10 harvests plus one ordinary swing) when it would pass it."""
+    v = nr["anchor_log"] + nr["slope_log_per_yr"] * (h - nr["anchor_year"])
+    return min(v, nr["cap_log"]) if nr.get("cap_log") is not None else v
+
+
 def neutral_kt_at(nr: dict | None, h: int, usda: bool = True):
     """ENSO-neutral production (kt) for harvest year h, on USDA's basis where the pair's USDA year
     mapping is checked, else on FAOSTAT's. Yield = the model's own trend (no ONI term), area = USDA's
     area for h if it has one (USDA basis), else the latest FAOSTAT area. Returns (kt, basis, area_ha)."""
     if not nr:
         return None, None, None
-    y_kg = math.exp(nr["anchor_log"] + nr["slope_log_per_yr"] * (h - nr["anchor_year"]))
+    y_kg = math.exp(trend_log_at(nr, h))
     if usda and nr.get("usda_mapped") and nr.get("kp") and nr.get("ka"):
         ua = (nr.get("usda_area_kha_by_harvest") or {}).get(str(h))
         if ua:
@@ -441,7 +448,7 @@ def main() -> int:
                 n_uarea = None
                 ua_last = ((nr or {}).get("usda_area_kha_by_harvest") or {}).get(str(base_harvest)) if base_harvest else None
                 if nr and nr.get("usda_mapped") and ua_last and n_kt is not None and base_harvest != hyear:
-                    y_kg = math.exp(nr["anchor_log"] + nr["slope_log_per_yr"] * (hyear - nr["anchor_year"]))
+                    y_kg = math.exp(trend_log_at(nr, hyear))
                     n_uarea = y_kg * ua_last * 1000 * nr["kp"] / nr["ka"] / 1e6
                 usda_kt = prod if p.get("production_kt") is not None and isinstance(prod, (int, float)) else None
                 same = (base_harvest == hyear) if base_harvest is not None else None

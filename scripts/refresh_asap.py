@@ -91,6 +91,11 @@ from _common import http_get, keep_last_good, write_json
 
 ZIP_URL = "https://agricultural-production-hotspots.ec.europa.eu/files/hotspots_ts.zip"
 SOURCE_URL = "https://agricultural-production-hotspots.ec.europa.eu/"
+# 2026-12-14 — the JRC site answered 503 on every path for days. JRC itself publishes the same monthly series on
+# HDX (org joint-research-centre-of-the-european-commission, dataset asap-hotspots-monthly, CC BY-IGO): the same
+# columns plus ISO3, COMMA-delimited. Used only when the JRC zip fails; the mirror can lag JRC by days.
+HDX_PACKAGE = "https://data.humdata.org/api/3/action/package_show?id=asap-hotspots-monthly"
+HDX_URL = "https://data.humdata.org/dataset/asap-hotspots-monthly"
 
 # hs_code -> (label, band_low, band_high). Verified against the file's own
 # hs_name column — see TRAP 1. Code 3 ("Not assessed") is deliberately absent:
@@ -203,6 +208,7 @@ NAME_ALIASES = {
     "Cote d'Ivoire": "CIV",
     "Ivory Coast": "CIV",
     "Syria": "SYR",
+    "Eq. Guinea": "GNQ",          # HDX mirror spelling, its ISO3 cell is empty
     "Syrian Arab Republic": "SYR",
     "Vietnam": "VNM",
     "Equatorial Guinea": "GNQ",
@@ -233,6 +239,21 @@ def _download_csv_text():
     # name that then fails to map.
     text = raw.decode("utf-8-sig")
     print(f"  [ok] {name}: {len(blob)} bytes zipped -> {len(text)} chars")
+    return text
+
+
+def _download_hdx_text():
+    """JRC's own HDX mirror of the series. -> CSV text (comma-delimited)."""
+    pkg = http_get(HDX_PACKAGE, timeout=60).json()
+    urls = [r.get("url") for r in (pkg.get("result") or {}).get("resources") or []
+            if (r.get("format") or "").upper() == "CSV" and r.get("url")]
+    if not urls:
+        raise RuntimeError("HDX asap-hotspots-monthly has no CSV resource")
+    r = http_get(urls[0], timeout=120, retries=3, patient=True)
+    text = (r.content or b"").decode("utf-8-sig")
+    if len(text) < 100_000:
+        raise RuntimeError(f"HDX CSV is only {len(text)} chars")
+    print(f"  [ok] HDX mirror {urls[0].rsplit('/', 1)[-1]}: {len(text)} chars")
     return text
 
 
@@ -272,17 +293,22 @@ def _stress_score(code, units_crop, hist_max_crop):
 
 
 def main():
+    via, src_url = "JRC", SOURCE_URL
     try:
-        text = _download_csv_text()
+        text, delim = _download_csv_text(), ";"
     except Exception as e:
-        # v90 — DO NOT write an empty payload before failing. safe_run()
-        # preserves the last good file only when a step RAISES; writing {}
-        # first destroys that payload and the preservation has nothing left
-        # to restore. 2026-12-14 — and a bare raise left no marker, so the page
-        # blamed our collector for a JRC site outage (503); stamp it instead.
-        keep_last_good("asap.json", f"ASAP hotspots_ts.zip fetch failed: {e}")
+        print(f"  [warn] JRC zip failed ({e}); trying JRC's HDX mirror")
+        try:
+            text, delim, via, src_url = _download_hdx_text(), ",", "HDX", HDX_URL
+        except Exception as e2:
+            # v90 — DO NOT write an empty payload before failing. safe_run()
+            # preserves the last good file only when a step RAISES; writing {}
+            # first destroys that payload and the preservation has nothing left
+            # to restore. 2026-12-14 — and a bare raise left no marker, so the page
+            # blamed our collector for a JRC site outage (503); stamp it instead.
+            keep_last_good("asap.json", f"ASAP hotspots_ts.zip fetch failed: {e}; HDX mirror failed: {e2}")
 
-    rows = list(csv.DictReader(io.StringIO(text), delimiter=";"))
+    rows = list(csv.DictReader(io.StringIO(text), delimiter=delim))
     if not rows or "hs_code" not in (rows[0] or {}):
         keep_last_good(
             "asap.json",
@@ -300,6 +326,12 @@ def main():
         if not name or not date:
             continue
         iso3 = _iso3(name, alias_hits, unmapped)
+        # The HDX mirror carries JRC's own ISO3 column and spells two names its own way ("Côte D'Ivoire",
+        # "Eq. Guinea"); take the code it publishes when the name table has no match.
+        code3 = (row.get("ISO3") or "").strip().upper()
+        if iso3 is None and len(code3) == 3 and code3.isalpha():
+            unmapped.discard(name)
+            iso3 = code3
         if iso3 is None:
             continue
         crop = _int(row.get("g1_w_crop")) or 0
@@ -334,8 +366,8 @@ def main():
             "comment": rec["comment"],
             "stress_score": _stress_score(code, rec["crop"], hist_max_crop.get(iso3, 0))
                             if assessed else None,
-            "source": "JRC ASAP",
-            "source_url": SOURCE_URL,
+            "source": "JRC ASAP" if via == "JRC" else "JRC ASAP via HDX",
+            "source_url": src_url,
             "quality_flag": "sourced",
         }
 
@@ -349,7 +381,7 @@ def main():
           " ".join(f"{k}={v}" for k, v in sorted(label_counts.items())))
     if alias_hits:
         print(f"[INFO] mapped via alias (upstream renamed something): "
-              f"{'; '.join(sorted(alias_hits))}")
+              f"{'; '.join(sorted(set(alias_hits)))}")
     if unmapped:
         print(f"[WARN] {len(unmapped)} ASAP country name(s) FAILED to map to ISO3 "
               f"and were DROPPED — add them to NAME_TO_ISO3:")
@@ -371,7 +403,8 @@ def main():
     not_assessed = label_counts.get("not assessed", 0)
     write_json(
         "asap.json", out,
-        source="JRC ASAP (Anomaly hot Spots of Agricultural Production)",
+        source="JRC ASAP (Anomaly hot Spots of Agricultural Production)"
+               + ("" if via == "JRC" else " via JRC's HDX mirror (asap-hotspots-monthly)"),
         notes=(
             "Current-season agricultural stress from the EC Joint Research Centre's "
             "ASAP monthly expert assessment. Latest assessment per country from the "
@@ -392,6 +425,10 @@ def main():
             "must NOT be presented as an absence of stress. "
             "Unlike Aqueduct baseline and CCKP normals, this is a current-season "
             "signal and goes stale monthly; ASAP publishes around the 10th."
+            + ("" if via == "JRC" else
+               " FETCHED FROM HDX: the JRC site (agricultural-production-hotspots.ec.europa.eu) failed this run, so "
+               "the series was read from JRC's own HDX dataset asap-hotspots-monthly (same columns, comma-delimited), "
+               "which can lag the JRC site by days.")
         ),
     )
 

@@ -120,6 +120,45 @@ def _stamp_kept(filename, reason):
         pass
 
 
+def load_input(name, max_age_days=None, *, now=None):
+    """Read data/<name> as an input to a builder. Returns (data, meta, problem).
+
+    problem is None for a healthy input, else one of:
+      "missing"         no file
+      "unreadable"      not JSON, or not a dict envelope with a "data" key and no payload
+      "kept_last_good"  the producer failed and kept its last good file (_meta.kept_last_good)
+      "stale"           _meta.generated_at older than max_age_days (only checked when max_age_days is given;
+                        a missing or unparseable generated_at counts as stale then)
+    data and meta are returned whenever the file parses, so a caller may still read a kept/stale file on purpose.
+    Files without an envelope (bare JSON) come back as (obj, {}, None)."""
+    p = DATA_DIR / name
+    if not p.exists():
+        return None, {}, "missing"
+    try:
+        env = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None, {}, "unreadable"
+    if isinstance(env, dict) and "data" in env:
+        data, meta = env.get("data"), (env.get("_meta") or {})
+    else:
+        data, meta = env, {}
+    if not isinstance(meta, dict):
+        meta = {}
+    if meta.get("kept_last_good"):
+        return data, meta, "kept_last_good"
+    if max_age_days is not None:
+        ts = str(meta.get("generated_at") or "")
+        try:
+            gen = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            if gen.tzinfo is None:
+                gen = gen.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return data, meta, "stale"
+        if ((now or datetime.now(timezone.utc)) - gen).total_seconds() > max_age_days * 86400:
+            return data, meta, "stale"
+    return data, meta, None
+
+
 def write_json(filename, payload, *, source=None, notes=None, status=None):
     """Write JSON to data/<filename> with a standard envelope.
 

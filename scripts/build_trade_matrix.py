@@ -18,9 +18,13 @@ Method, per commodity (a list of FAO items summed on a product-weight basis):
   * the top 300 corridors are kept, with each corridor's share of the importer's
     total imports of that commodity and of world trade.
 
-Run by hand (annual source, 420 MB download); not part of the 6-hourly cron:
-    python3 scripts/build_trade_matrix.py
-Cache: $FOODSHIELD_CACHE or ~/.cache/foodshield.
+Scheduled (2026-12-14): .github/workflows/rebuild-models.yml runs it on the 1st and 16th with --if-changed. That asks
+FAOSTAT for the bulk file's ETag (a HEAD request, no download) and rebuilds only when the file differs from the one the
+committed trade_matrix.json was built from; otherwise it stamps _meta.checked_at and exits. FAOSTAT republishes the
+matrix about once a year, so the 420 MB download happens about once a year.
+    python3 scripts/build_trade_matrix.py               rebuild now
+    python3 scripts/build_trade_matrix.py --if-changed  rebuild only when FAOSTAT has published a new bulk file
+Cache: $FOODSHIELD_CACHE or ~/.cache/foodshield (a cached zip that differs from the upstream file is re-downloaded).
 """
 import csv
 import io
@@ -89,8 +93,30 @@ IMPORT_EL, EXPORT_EL = "5610", "5910"
 SKIP_M49 = {"159", "097"}  # China (incl. HK/Macao/Taiwan), EU-27
 
 
-def ensure_inputs():
+def upstream_stamp():
+    """-> {'etag', 'last_modified', 'length'} of the FAOSTAT bulk file, from a HEAD request (no download)."""
+    req = urllib.request.Request(BULK_URL, method="HEAD", headers={"User-Agent": "FoodShield-AI (+https://www.foodshield.nl)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        h = r.headers
+        return {"etag": (h.get("ETag") or "").strip('"') or None, "last_modified": h.get("Last-Modified"),
+                "length": int(h.get("Content-Length") or 0) or None}
+
+
+def same_upstream(stamp, have):
+    """True only when the upstream file provably is the one the matrix was built from: same ETag, or, when the server
+    sends no ETag, the same Last-Modified AND Content-Length as recorded at build time. Never inferred from the local
+    zip's size and mtime (a re-download of a changed file can match both)."""
+    if stamp.get("etag"):
+        return have.get("bulk_etag") == stamp["etag"]
+    return bool(stamp.get("last_modified") and stamp.get("length")
+                and have.get("bulk_last_modified") == stamp["last_modified"] and have.get("bulk_length") == stamp["length"])
+
+
+def ensure_inputs(stamp=None):
     CACHE.mkdir(parents=True, exist_ok=True)
+    if ZIP_PATH.exists() and stamp and stamp.get("length") and ZIP_PATH.stat().st_size != stamp["length"]:
+        print(f"[get] cached zip is {ZIP_PATH.stat().st_size:,} bytes, upstream {stamp['length']:,}: re-downloading")
+        ZIP_PATH.unlink()
     if not ZIP_PATH.exists():
         print(f"[get] {BULK_URL}")
         tmp = ZIP_PATH.with_suffix(".part")
@@ -187,8 +213,8 @@ def pick_year(by_year):
     return best, totals
 
 
-def build():
-    ensure_inputs()
+def build(upstream=None):
+    ensure_inputs(upstream)
     m49 = m49_table()
     vals, exp_reporters = read_matrix(m49)
     out = {}
@@ -300,7 +326,47 @@ def build():
     write_json("trade_matrix.json", out,
                source="FAOSTAT Detailed Trade Matrix (TM), bulk normalized download: " + BULK_URL,
                notes=method)
+    if upstream:
+        _stamp_meta(upstream, built=True)
+
+
+TM_JSON = Path(__file__).resolve().parent.parent / "data" / "trade_matrix.json"
+
+
+def _stamp_meta(stamp, built):
+    """Record which upstream file the matrix was built from (or was last checked against) in trade_matrix.json's _meta."""
+    doc = json.loads(TM_JSON.read_text())
+    m = doc["_meta"]
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    m["checked_at"] = now
+    if built:
+        m.update(bulk_etag=stamp.get("etag"), bulk_last_modified=stamp.get("last_modified"), bulk_length=stamp.get("length"))
+    m["schedule"] = ("checked against FAOSTAT on the 1st and 16th (rebuild-models.yml, --if-changed); rebuilt when the "
+                     "bulk file's ETag changes")
+    tmp = TM_JSON.with_suffix(TM_JSON.suffix + ".tmp")   # atomic: an interrupted write must not truncate the matrix
+    tmp.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    os.replace(tmp, TM_JSON)
+
+
+def main_if_changed():
+    stamp = upstream_stamp()
+    have = {}
+    if TM_JSON.exists():
+        have = json.loads(TM_JSON.read_text()).get("_meta") or {}
+    # Identity comes only from what upstream says (ETag, else Last-Modified + Content-Length), checked against what was
+    # recorded at build time. A file built before these stamps existed is rebuilt once rather than guessed equal.
+    if same_upstream(stamp, have):
+        _stamp_meta(stamp, built=False)
+        print(f"[OK] FAOSTAT TM unchanged (ETag {stamp.get('etag')}, last modified {stamp.get('last_modified')}); stamped checked_at")
+        return True
+    print(f"[NEW] FAOSTAT TM bulk changed or unproven (ETag {have.get('bulk_etag')} -> {stamp.get('etag')}, "
+          f"last modified {have.get('bulk_last_modified')} -> {stamp.get('last_modified')}); rebuilding")
+    build(stamp)
+    return True
 
 
 if __name__ == "__main__":
-    build()
+    if "--if-changed" in sys.argv:
+        main_if_changed()
+    else:
+        build(upstream_stamp())

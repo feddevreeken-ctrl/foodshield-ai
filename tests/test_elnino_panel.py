@@ -1521,6 +1521,8 @@ def main() -> int:
                 && ownMarks.length > 0 && gapMarks.length > 0 && [...ownMarks, ...gapMarks].every(m => +m.dataset.exabsX >= 0 && m.querySelector('title'))
                 && ownMarks.every(m => m.querySelector('text') && !/[−-][0-9]/.test(m.querySelector('text').textContent))
                 && /Linear scales start at zero/.test(ex.textContent) && !/square-root|enso-exabs-whisk/i.test(ex.innerHTML)
+                && new Set([...ex.querySelectorAll('svg.enso-exabs-svg circle')].map(c => c.getAttribute('r'))).size === 1
+                && ex.querySelectorAll('.enso-exabs-ipc > li').length + (ex.querySelector('.enso-exabs-ipc-none') ? 1 : 0) > 0
                 && ex.querySelectorAll('.enso-exabs-zone').length === 2 && ex.querySelectorAll('.enso-exabs-line').length === 2
                 && answerBullets.length <= 3 && ex.querySelectorAll('.enso-bullets > li').length === 0
                 && ex.querySelector('.enso-exabs-scroll[tabindex="0"]')

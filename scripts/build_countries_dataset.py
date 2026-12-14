@@ -75,6 +75,7 @@ QUALITY_FLAGS = {
         "be misleading; UI should treat as import-dependency only until replaced by FBS-sourced caloric share."
     ),
     "heritage": "Inherited historical value with no current direct-source audit trail.",
+    "outlier": "Published reading outside the plausibility range; shown flagged and not used in the score.",
     "modeled": "Computed from sourced inputs or explicit structural assumptions.",
     "manual": "Hand-maintained snapshot from an annual or static public release.",
 }
@@ -388,6 +389,20 @@ def main():
                 continue
             if field == "fi" and iso in food_inflation:
                 continue
+            # 2026-12-14 audit: legacy w/r/m are rebuilt by _legacy_field_meta (value moved
+            # out of the caloric-share slot); do not carry last run's envelope over it.
+            if field in {"w", "r", "m"} and isinstance(meta, dict) \
+                    and meta.get("quality_flag") == "legacy_import_dependency":
+                continue
+            # 2026-12-14 audit: a `fi` with no fresh pick this run was carried with its
+            # sourced flag and kept feeding c[3] (Yemen 6.2% from 2017; RUS/TZA/MKD/TJK/TWN
+            # from the dead "WFP per-country" field, as_of null). Demote it to
+            # legacy_curated so it stays visible as history but never moves the score.
+            if field == "fi" and isinstance(meta, dict) and meta.get("quality_flag") in ("sourced", "partial", "outlier"):
+                meta = dict(meta, quality_flag="legacy_curated",
+                            note=("No current reading from RTFP, Eurostat, IMF or FAOSTAT in this run; "
+                                  "kept from an earlier run as history only and not used in the score. "
+                                  f"Earlier note: {meta.get('note') or 'none'}"))
             target[field] = meta
 
     # f2030 re-base, step 1: pin the authored 2030 projection ONCE, together with
@@ -530,6 +545,11 @@ def main():
             _fi_score = _fi_to_component(_fi_meta.get("value"))
             if _fi_score is not None:
                 cv[3] = _fi_score
+        elif len(heritage_cv) > 3:
+            # 2026-12-14 audit: cv is read back from LAST run's output, so without a
+            # sourced reading c[3] kept the last live-derived score (Palestine 10 from
+            # a -44.6% reading that is no longer current). Back to the curated c[3].
+            cv[3] = heritage_cv[3]
 
         # v83 — SAME TREATMENT FOR c[0], THE HEAVIEST COMPONENT IN THE SCORE.
         #
@@ -829,6 +849,10 @@ def publish_displayed():
         "2030 projection was written against the embedded heritage score, which sits on a "
         "different scale from the current structural score; the pinned original is kept in "
         f"f2030_heritage. Re-based {rebased} rows at {at}.")
+    # _meta.generated_at stays the structural build time (pipeline_dag's input stamps and the consistency window key
+    # on it, and the structural build runs every cron run, so it is fresh). The displayed-score rewrite is dated
+    # separately: _meta.displayed_at here and fdrs_displayed_at on each row (validate_data and the page read those).
+    envelope["_meta"]["displayed_at"] = at
     OUT_PATH.write_text(json.dumps(envelope, indent=2, ensure_ascii=False))
     print(f"[OK] published displayed scores for {len(snapshot['scores'])} countries; "
           f"re-based f2030 for {rebased}")
@@ -1188,9 +1212,13 @@ def _load_food_inflation_overlay():
 def _legacy_field_meta(field, value):
     # v20.7: w/r/m heritage values are import-dependency %, not caloric shares.
     # Tag them with a distinct quality flag so the UI does NOT mis-display them as caloric.
+    # 2026-12-14 audit: the import-dependency number no longer sits in the caloric-share
+    # `value` slot (SGP showed 100/100/100 "caloric"). It moves to legacy_import_dependency_pct;
+    # value is null, which the panel shows as "not sourced".
     if field in {"w", "r", "m"}:
         return {
-            "value": value,
+            "value": None,
+            "legacy_import_dependency_pct": value,
             "source": LEGACY_SOURCE,
             "as_of": "2026-05",
             "method": (
@@ -1283,8 +1311,10 @@ def _fi_field_meta(payload):
         "source_url": None,
         "as_of": payload.get("as_of"),
         "method": method,
-        "quality_flag": "partial" if partial else "sourced",
-        "note": note,
+        "quality_flag": "outlier" if payload.get("outlier") else ("partial" if partial else "sourced"),
+        "note": (("OUTLIER. The newest reading lies outside the plausibility range in "
+                  "scripts/food_inflation.py; shown as published, flagged, and not used in the score. "
+                  + note) if payload.get("outlier") else note),
     }
 
 

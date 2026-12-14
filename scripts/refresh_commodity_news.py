@@ -85,6 +85,7 @@ from xml.etree import ElementTree as ET
 from _common import _has_existing_data, http_get, keep_last_good, write_json
 
 from _news_corridors import annotate, exposure_leaderboard, load_flows
+from _news_importance import LAST_SKIPPED as IMPORTANCE_SKIPPED, RULES_DOC, build_stories, public_story
 
 from _news_taxonomy import (
     COMMODITIES,
@@ -144,6 +145,8 @@ ITEM_KEYS = (
     # enclosure). Never a scraped og:image — see _feed_image().
     "image",
     "companies", "chokepoints", "disruption",
+    # v48 — the story this item leads (data.stories[].id). A string, not a score.
+    "story_id",
 )
 
 
@@ -181,12 +184,54 @@ def fetch_gdelt(commodity):
             continue
         # a.get("socialimage") and every other field are deliberately IGNORED.
         # Only headline, link, domain and timestamp are ever read.
+        # v48 — GDELT returns the ORIGINAL-language title and no English
+        # translation. Our classifier, gazetteer and dedup are English-only, so
+        # a non-English title cannot be attributed honestly: skipped, not
+        # machine-translated by us.
+        lang = (a.get("language") or "English").strip()
+        if lang.lower() != "english":
+            continue
         out.append({
             "title": title,
             "domain": (a.get("domain") or _domain_of(url)).lower(),
             "url": url,   # already allow-listed at parse time
             "published_at": _parse_gdelt_date(a.get("seendate")),
+            # Internal only (regional-outlet rule in _news_importance); popped
+            # before the item is stored.
+            "_gdelt_country": (a.get("sourcecountry") or "").strip() or None,
         })
+    return out
+
+
+# v48 — one extra GDELT call aimed at NATIONAL outlets in key producing and
+# importing countries, English-language only. This is the regional coverage the
+# trade press lacks: an Indian, Nigerian or Philippine paper reporting a local
+# crop or export event before the wires do.
+GDELT_REGIONAL_QUERY = (
+    '(wheat OR rice OR maize OR soybean OR fertilizer) '
+    '("export ban" OR drought OR flood OR locust) sourcelang:english'
+)
+# Measured 2026-12-14: an OR-group of sourcecountry: filters returned an empty
+# {} and a longer query returned "too short or too long", so the query stays
+# short and national coverage is read from each article's own sourcecountry
+# (the regional-outlet rule in _news_importance.py).
+
+
+def fetch_gdelt_regional():
+    params = {"query": GDELT_REGIONAL_QUERY, "mode": "ArtList", "format": "json",
+              "maxrecords": GDELT_MAXRECORDS, "timespan": "7d", "sort": "datedesc"}
+    r = http_get(GDELT_URL, params=params, timeout=45, retries=2, backoff=3)
+    payload = _parse_gdelt_body(r)
+    out = []
+    for a in payload.get("articles") or []:
+        if not isinstance(a, dict):
+            continue
+        title = (a.get("title") or "").strip(); url = (a.get("url") or "").strip()
+        if not title or not url or (a.get("language") or "English").strip().lower() != "english":
+            continue
+        out.append({"title": title, "domain": (a.get("domain") or _domain_of(url)).lower(), "url": url,
+                    "published_at": _parse_gdelt_date(a.get("seendate")),
+                    "_gdelt_country": (a.get("sourcecountry") or "").strip() or None})
     return out
 
 
@@ -557,6 +602,32 @@ def fetch_reliefweb_api(url):
     return out
 
 
+# 2026-12-14 — hosts that refuse hot-linking. www.agriland.ie answers image
+# requests with 403 + Cross-Origin-Resource-Policy: same-origin, which the
+# browser logs as net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin on every load.
+# (Its cdn.agriland.ie host serves the same files without that header.)
+IMAGE_HOTLINK_DENY = {"www.agriland.ie", "agriland.ie"}
+# A path that starts with a hostname ("https://www.agriland.ie/cdn.agriland.ie/
+# uploads/...") is a feed bug: the CDN URL was glued onto the site root.
+_HOST_IN_PATH = re.compile(r"^/[a-z0-9-]+\.[a-z.]+/", re.I)
+
+
+def _usable_feed_image(url):
+    """False for image URLs we know will not render: non-https, a hostname
+    inside the path, or a host on the hot-link deny list."""
+    try:
+        u = urlparse(url)
+    except Exception:
+        return False
+    if u.scheme != "https" or not u.netloc:
+        return False
+    if u.netloc.lower() in IMAGE_HOTLINK_DENY:
+        return False
+    if _HOST_IN_PATH.match(u.path or ""):
+        return False
+    return True
+
+
 def _feed_image(node):
     """Return a publisher-DECLARED image URL, or None.
 
@@ -577,6 +648,9 @@ def _feed_image(node):
         tag = child.tag.lower()
         if tag.endswith("}thumbnail") or tag.endswith("}content"):
             url = (child.get("url") or "").strip()
+            if url and not _usable_feed_image(url):
+                continue
+            url = (child.get("url") or "").strip()
             ctype = (child.get("type") or "").lower()
             medium = (child.get("medium") or "").lower()
             if url and (medium == "image" or ctype.startswith("image/")
@@ -584,7 +658,7 @@ def _feed_image(node):
                 return url
         if tag == "enclosure":
             url = (child.get("url") or "").strip()
-            if url and (child.get("type") or "").lower().startswith("image/"):
+            if url and _usable_feed_image(url) and (child.get("type") or "").lower().startswith("image/"):
                 return url
     return None
 
@@ -889,6 +963,19 @@ def main():
             label = "THROTTLED" if throttled else "FAILED"
             print(f"  [gdelt] {commodity}: {label} — {type(e).__name__}: {e}")
 
+    # --- v48 GDELT regional (national English-language outlets) -----------
+    try:
+        time.sleep(GDELT_SLEEP_S)
+        reg = fetch_gdelt_regional()
+        commodity_status["_gdelt:regional"] = "ok"
+        print(f"  [gdelt] regional: {len(reg)} raw English-language articles")
+        raw.extend((a, None, "gdelt") for a in reg)
+    except Exception as e:
+        msg = str(e)
+        throttled = isinstance(e, ThrottledError) or "429" in msg or "Too Many Requests" in msg
+        commodity_status["_gdelt:regional"] = "throttled" if throttled else "failed"
+        print(f"  [gdelt] regional: {'THROTTLED' if throttled else 'FAILED'} — {type(e).__name__}: {e}")
+
     # --- EC agriculture RSS, one unfiltered pull ---------------------------
     try:
         ec_items = fetch_ec_rss()
@@ -1012,16 +1099,31 @@ def main():
             # with a resolved country are eligible for the Disturbances board.
             "disruption": detect_disruption(_norm),
         }
+        if rawitem.get("_gdelt_country"):
+            item["_gdelt_country"] = rawitem["_gdelt_country"]   # internal, popped before write
         scored.append((rank_score(relevance, trust, published_at, now), key, item))
 
-    # --- Near-duplicate collapse -------------------------------------------
+    # --- v48 stories: cluster, classify, score (see _news_importance.py) ----
+    # Corridor attribution runs on EVERY candidate first, because clustering
+    # and the importance rules both need the countries and corridor tonnage.
+    # A story's lead headline becomes the stored item; the other outlets that
+    # carried it are listed on the story (headline + link only), which is what
+    # the near-duplicate collapse used to throw away.
     scored.sort(key=lambda t: t[0], reverse=True)
+    annotate([item for _, _, item in scored])
+    stories = build_stories([item for _, _, item in scored], now=now)
+    print(f"[INFO] {len(scored)} relevant headlines -> {len(stories)} stories")
+    key_of = {id(item): key for _, key, item in scored}
+
     kept = []
     kept_keys = []
-    for score, key, item in scored:
+    for st in stories:
+        item = st["_lead"]
+        key = key_of.get(id(item), 0)
         if any(_hamming(key, k) <= DEDUP_HAMMING for k in kept_keys):
             continue
         kept_keys.append(key)
+        item["story_id"] = st["id"]
         kept.append(item)
 
     # --- Per-commodity cap, then global cap --------------------------------
@@ -1074,6 +1176,14 @@ def main():
     # the page a feed reader could not produce, and it is why the page exists.
     annotated = annotate(capped)
     leaderboard = exposure_leaderboard(capped)
+    for item in capped:
+        item.pop("_gdelt_country", None)
+    _kept_ids = {item["story_id"] for item in capped}
+    public_stories = [public_story(st) for st in stories if st["id"] in _kept_ids]
+    _tiers = defaultdict(int)
+    for st in public_stories:
+        _tiers[st["tier"]] += 1
+    print(f"[INFO] stories stored: {len(public_stories)} ({dict(_tiers)})")
 
     # v46.2 — FEED ATTRITION MUST BE VISIBLE.
     # The per-feed results were recorded in commodity_status but nothing read
@@ -1119,6 +1229,12 @@ def main():
             "items": capped,
             "commodity_status": commodity_status,
             "exposure_leaderboard": leaderboard,
+            # v48 — one entry per story, ordered by importance score. Every
+            # point is explained in reasons[]; the rule table is importance_rules.
+            "stories": public_stories,
+            "importance_rules": RULES_DOC,
+            # agency files the importance rules skipped this run (unreadable, kept from an earlier run, or stale)
+            "importance_context_skipped": dict(IMPORTANCE_SKIPPED),
             "sources": (
                 [{"adapter": "publisher_rss", "url": url, "label": label, "tier": tier}
                  for label, url, tier in ALL_FEEDS]
@@ -1144,6 +1260,10 @@ def main():
             "URL where it publishes one (hot-linked, not copied); no article body, "
             "summary or snippet is stored. Relevance, publisher-trust and recency "
             "scores are internal ranking inputs and are deliberately not published. "
+            "IMPORTANCE (v48) is different: data.stories[] carries a score from the "
+            "written rule table in data.importance_rules, with every contributing "
+            "rule and its number listed in reasons[]; agency-confirmed means a "
+            "matching record in an agency feed, publisher claim means none. "
             "Sources are the publishers' own syndication feeds — no search-engine "
             "aggregator. No Google News: its feed terms forbid this use. No WTO: "
             "its robots.txt disallows all non-Google automated fetching."

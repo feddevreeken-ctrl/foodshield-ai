@@ -262,6 +262,20 @@ def point_result(pt, cal, times, fc, c) -> dict:
         hd = np.nansum(t >= thr, axis=1)
         ch = (ctmax >= thr).sum(axis=1)
         c90 = float(np.percentile(ch, 90))
+        # 2026-12-14 audit: where the hottest tenth of 1991-2020 had zero days at or above the threshold
+        # (p90 = 0), "more days than p90" means any single day, so one hot day in one run counted as extra
+        # heat (Malawi maize 31%). The comparison is undefined there: record it as degenerate and do not
+        # publish a share. Days count at or above (>=) the threshold, as everywhere in this file; a run
+        # counts as "above" when it has MORE days than p90 (>), which is what makes 10% the normal share.
+        if c90 < 1:
+            out["heat_status"] = "degenerate"
+            out["heat_degenerate"] = {
+                "threshold_c": thr, "history_days": {"mean": round(float(ch.mean()), 1), "p90": c90, "years": int(len(ch))},
+                "forecast_days": {"p50": float(np.median(hd)), "p90": int(np.percentile(hd, 90))},
+                "note": "1991-2020 p90 is below 1 day at or above the threshold; extra-heat share not computed.",
+            }
+            return out
+        out["heat_status"] = "ok"
         out["heat"] = {
             "threshold_c": thr,
             "forecast_days": {"p10": int(np.percentile(hd, 10)), "p50": float(np.median(hd)), "p90": int(np.percentile(hd, 90))},

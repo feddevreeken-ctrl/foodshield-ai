@@ -1,91 +1,193 @@
 {
   "_meta": {
-    "generated_at": "2026-11-29T23:38:09.301767+00:00",
-    "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-    "notes": "Year-on-year food price inflation from the World Bank Real-Time Food Prices index, distributed via HDX (CC BY 4.0). One row per country: the MEDIAN of inflation_food_price_index across that country's markets at that country's own latest reporting month — median, not mean, because market-level price series carry outliers a single blown-out market must not be allowed to set. Every row's as_of is a real date read from the source's DATES column. Coverage is 37 crisis-exposed countries (as_of 2026-08-01). This does NOT replace FAOSTAT globally — FAOSTAT still carries the other ~125 countries, and RTFP is simply the better source where it exists. RTFP is a market-basket price index, not a national CPI food component: it is measured where humanitarian monitoring runs, so it reflects the markets poor households actually buy in, and it is not directly comparable with a FAOSTAT consumer price index.",
+    "generated_at": "2026-12-14T18:54:49.702027+00:00",
+    "source": "World Bank Real-Time Food Prices (RTFP) via HDX; WFP market prices via HDX (median YoY) for 26 countries where its month is newer",
+    "notes": "Year-on-year food price inflation from the World Bank Real-Time Food Prices index, distributed via HDX (CC BY 4.0). One row per country: the MEDIAN of inflation_food_price_index across that country's markets at that country's own latest reporting month — median, not mean, because market-level price series carry outliers a single blown-out market must not be allowed to set. Every row's as_of is a real date read from the source's DATES column. Coverage is 37 crisis-exposed countries (as_of 2026-08-01). This does NOT replace FAOSTAT globally — FAOSTAT still carries the other ~125 countries, and RTFP is simply the better source where it exists. RTFP is a market-basket price index, not a national CPI food component: it is measured where humanitarian monitoring runs, so it reflects the markets poor households actually buy in, and it is not directly comparable with a FAOSTAT consumer price index. STALE UPSTREAM: HDX RTFP global_food_2026.csv has no observation newer than 2026-08-01 (135 days old). WFP SUBSTITUTION: for 26 countries (AFG, ARM, BDI, BFA, BGD, CAF, CMR, COD, ETH, GIN, IDN, IRQ, KEN, LBN, LBY, MLI, MMR, MRT, MWI, NER, NGA, SDN, SEN, SSD, TCD, UGA) the row is the WFP market prices via HDX (median YoY) value from data/wfp_prices.json because its month is newer than the RTFP month (row.source says which; row.rtfp_superseded keeps the RTFP reading it replaced). Method of those rows: median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model. confidence is null for them: WFP publishes no confidence score. The two methods differ and their values are not directly comparable. STALE ROWS: 11 countries (COG, GMB, GNB, GTM, HTI, LAO, LBR, LKA, MDG, MOZ, SOM) keep the stalled RTFP month; each carries stale: true and its own as_of.",
     "version": "v23",
-    "status": "ok"
+    "status": "partial",
+    "stale_rows": [
+      {
+        "iso3": "COG",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "GMB",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "GNB",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "GTM",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "HTI",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "LAO",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "LBR",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "LKA",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "MDG",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "MOZ",
+        "as_of": "2026-08-01"
+      },
+      {
+        "iso3": "SOM",
+        "as_of": "2026-08-01"
+      }
+    ]
   },
   "data": {
     "AFG": {
-      "food_inflation_pct": 4.0,
-      "markets": 41,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 6.9,
+      "markets": 34,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 337,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 4.0,
+        "as_of": "2026-08-01",
+        "markets": 41
+      }
     },
     "ARM": {
-      "food_inflation_pct": 3.6,
-      "markets": 14,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 0.3,
+      "markets": 11,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 330,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 3.6,
+        "as_of": "2026-08-01",
+        "markets": 14
+      }
     },
     "BDI": {
-      "food_inflation_pct": 5.8,
-      "markets": 75,
-      "as_of": "2026-08-01",
-      "confidence": 0.9,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 2.7,
+      "markets": 15,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 173,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 5.8,
+        "as_of": "2026-08-01",
+        "markets": 75
+      }
     },
     "BFA": {
-      "food_inflation_pct": -22.9,
-      "markets": 65,
-      "as_of": "2026-08-01",
-      "confidence": 0.99,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 1.5,
+      "markets": 62,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 366,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": -22.9,
+        "as_of": "2026-08-01",
+        "markets": 65
+      }
     },
     "BGD": {
-      "food_inflation_pct": 0.4,
-      "markets": 111,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 4.0,
+      "markets": 49,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 540,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 0.4,
+        "as_of": "2026-08-01",
+        "markets": 111
+      }
     },
     "CAF": {
-      "food_inflation_pct": 2.4,
-      "markets": 42,
-      "as_of": "2026-08-01",
-      "confidence": 0.89,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": -7.5,
+      "markets": 29,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 295,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 2.4,
+        "as_of": "2026-08-01",
+        "markets": 42
+      }
     },
     "CMR": {
-      "food_inflation_pct": 0.7,
-      "markets": 84,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": -1.3,
+      "markets": 22,
+      "as_of": "2026-09-15",
+      "confidence": null,
+      "n_series": 365,
+      "compared_with": "2025-09",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 0.7,
+        "as_of": "2026-08-01",
+        "markets": 84
+      }
     },
     "COD": {
-      "food_inflation_pct": 2.4,
-      "markets": 216,
-      "as_of": "2026-08-01",
-      "confidence": 0.93,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": -9.7,
+      "markets": 25,
+      "as_of": "2026-09-15",
+      "confidence": null,
+      "n_series": 221,
+      "compared_with": "2025-09",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 2.4,
+        "as_of": "2026-08-01",
+        "markets": 216
+      }
     },
     "COG": {
       "food_inflation_pct": -8.6,
@@ -95,27 +197,42 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "ETH": {
-      "food_inflation_pct": 38.9,
-      "markets": 130,
-      "as_of": "2026-08-01",
-      "confidence": 0.99,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 25.0,
+      "markets": 52,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 546,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 38.9,
+        "as_of": "2026-08-01",
+        "markets": 130
+      }
     },
     "GIN": {
-      "food_inflation_pct": 12.0,
-      "markets": 21,
-      "as_of": "2026-08-01",
-      "confidence": 0.95,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 6.9,
+      "markets": 12,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 240,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 12.0,
+        "as_of": "2026-08-01",
+        "markets": 21
+      }
     },
     "GMB": {
       "food_inflation_pct": 5.9,
@@ -125,7 +242,8 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "GNB": {
       "food_inflation_pct": 1.3,
@@ -135,7 +253,8 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "GTM": {
       "food_inflation_pct": -8.5,
@@ -145,7 +264,8 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "HTI": {
       "food_inflation_pct": -1.6,
@@ -155,37 +275,59 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "IDN": {
-      "food_inflation_pct": 4.7,
-      "markets": 223,
-      "as_of": "2026-08-01",
-      "confidence": 0.96,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 2.5,
+      "markets": 205,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 1615,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 4.7,
+        "as_of": "2026-08-01",
+        "markets": 223
+      }
     },
     "IRQ": {
-      "food_inflation_pct": 0.5,
-      "markets": 20,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 10.7,
+      "markets": 19,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 454,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 0.5,
+        "as_of": "2026-08-01",
+        "markets": 20
+      }
     },
     "KEN": {
-      "food_inflation_pct": 13.7,
-      "markets": 234,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 4.0,
+      "markets": 12,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 162,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 13.7,
+        "as_of": "2026-08-01",
+        "markets": 234
+      }
     },
     "LAO": {
       "food_inflation_pct": 7.1,
@@ -195,17 +337,25 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "LBN": {
-      "food_inflation_pct": 8.3,
-      "markets": 28,
-      "as_of": "2026-08-01",
-      "confidence": 0.99,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 6.3,
+      "markets": 8,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 152,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 8.3,
+        "as_of": "2026-08-01",
+        "markets": 28
+      }
     },
     "LBR": {
       "food_inflation_pct": 11.2,
@@ -215,17 +365,25 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "LBY": {
-      "food_inflation_pct": 9.2,
-      "markets": 42,
-      "as_of": "2026-08-01",
-      "confidence": 0.92,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 20.8,
+      "markets": 21,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 483,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 9.2,
+        "as_of": "2026-08-01",
+        "markets": 42
+      }
     },
     "LKA": {
       "food_inflation_pct": 3.0,
@@ -235,7 +393,8 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "MDG": {
       "food_inflation_pct": -1.0,
@@ -245,27 +404,42 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "MLI": {
-      "food_inflation_pct": -14.9,
-      "markets": 137,
-      "as_of": "2026-08-01",
-      "confidence": 0.98,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 4.3,
+      "markets": 74,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 512,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": -14.9,
+        "as_of": "2026-08-01",
+        "markets": 137
+      }
     },
     "MMR": {
-      "food_inflation_pct": 3.2,
-      "markets": 297,
-      "as_of": "2026-08-01",
-      "confidence": 0.91,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 27.1,
+      "markets": 50,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 316,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 3.2,
+        "as_of": "2026-08-01",
+        "markets": 297
+      }
     },
     "MOZ": {
       "food_inflation_pct": -2.2,
@@ -275,67 +449,110 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "MRT": {
-      "food_inflation_pct": 7.3,
-      "markets": 38,
-      "as_of": "2026-08-01",
-      "confidence": 0.98,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 11.1,
+      "markets": 8,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 70,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 7.3,
+        "as_of": "2026-08-01",
+        "markets": 38
+      }
     },
     "MWI": {
-      "food_inflation_pct": -21.9,
-      "markets": 130,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 0.0,
+      "markets": 92,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 1190,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": -21.9,
+        "as_of": "2026-08-01",
+        "markets": 130
+      }
     },
     "NER": {
-      "food_inflation_pct": -11.7,
-      "markets": 80,
-      "as_of": "2026-08-01",
-      "confidence": 0.99,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 2.6,
+      "markets": 53,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 375,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": -11.7,
+        "as_of": "2026-08-01",
+        "markets": 80
+      }
     },
     "NGA": {
-      "food_inflation_pct": 2.6,
-      "markets": 74,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 4.4,
+      "markets": 14,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 339,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 2.6,
+        "as_of": "2026-08-01",
+        "markets": 74
+      }
     },
     "SDN": {
-      "food_inflation_pct": 40.8,
-      "markets": 20,
-      "as_of": "2026-08-01",
-      "confidence": 0.93,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 198.7,
+      "markets": 14,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 165,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 40.8,
+        "as_of": "2026-08-01",
+        "markets": 20
+      }
     },
     "SEN": {
-      "food_inflation_pct": -3.9,
-      "markets": 68,
-      "as_of": "2026-08-01",
-      "confidence": 0.88,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 0.0,
+      "markets": 28,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 160,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": -3.9,
+        "as_of": "2026-08-01",
+        "markets": 68
+      }
     },
     "SOM": {
       "food_inflation_pct": 7.7,
@@ -345,37 +562,59 @@
       "method": "median of market-level year-on-year food price index inflation",
       "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
       "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "quality_flag": "sourced",
+      "stale": true
     },
     "SSD": {
-      "food_inflation_pct": 23.1,
-      "markets": 43,
-      "as_of": "2026-08-01",
-      "confidence": 0.96,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 42.9,
+      "markets": 26,
+      "as_of": "2026-11-15",
+      "confidence": null,
+      "n_series": 373,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 23.1,
+        "as_of": "2026-08-01",
+        "markets": 43
+      }
     },
     "TCD": {
-      "food_inflation_pct": 0.4,
-      "markets": 74,
-      "as_of": "2026-08-01",
-      "confidence": 0.98,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": -6.5,
+      "markets": 61,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 579,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 0.4,
+        "as_of": "2026-08-01",
+        "markets": 74
+      }
     },
     "UGA": {
-      "food_inflation_pct": 3.1,
-      "markets": 44,
-      "as_of": "2026-08-01",
-      "confidence": 0.97,
-      "method": "median of market-level year-on-year food price index inflation",
-      "source": "World Bank Real-Time Food Prices (RTFP) via HDX",
-      "source_url": "https://data.humdata.org/dataset/global-real-time-food-prices",
-      "quality_flag": "sourced"
+      "food_inflation_pct": 14.8,
+      "markets": 20,
+      "as_of": "2026-10-15",
+      "confidence": null,
+      "n_series": 185,
+      "compared_with": "2025-10",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
+      "rtfp_superseded": {
+        "food_inflation_pct": 3.1,
+        "as_of": "2026-08-01",
+        "markets": 44
+      }
     }
   }
 }

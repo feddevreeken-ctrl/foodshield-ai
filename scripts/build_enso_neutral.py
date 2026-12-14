@@ -63,6 +63,7 @@ from refresh_usda_psd import COMMODITY_TO_KEY, FAS_TO_ISO3, NAME_TO_ISO3, URLS  
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get("FOODSHIELD_CACHE") or Path.home() / ".cache" / "foodshield")
 SLOPE_POINTS = 15
+CAP_YEARS = 10   # 2026-12-14: ceiling on the extended trend, see trend()
 OVERLAP = 5
 PSD_ZIPS = {"grains_pulses": "psd_grains_pulses.zip", "oilseeds": "psd_oilseeds.zip"}
 SRC = {
@@ -118,8 +119,18 @@ def trend(years: list, vals: list) -> dict | None:
     sy, sv = np.array(ma_y[-SLOPE_POINTS:], float), np.array(ma_v[-SLOPE_POINTS:])
     slope = float(np.polyfit(sy, sv, 1)[0])
     edge5 = float(logy[-5:].mean())       # the model's edge window at the last year
+    # 2026-12-14: the centred MA cannot see the last 4 harvests, so a series that rose and then levelled off
+    # (Brazil rice: 4%/yr to 2020, flat at 6.6-6.9 t/ha since) was extended 7 years at the old slope, to 8.46 t/ha
+    # for 2027. Ceiling, same for every pair: the best log yield of the last CAP_YEARS harvests plus one standard
+    # deviation of those harvests around their own log-linear line. The trend may pass the best recent year by one
+    # ordinary year-to-year swing, not more.
+    yc, lc = np.array(years[-CAP_YEARS:], float), logy[-CAP_YEARS:]
+    cb, ca = np.polyfit(yc, lc, 1)
+    cap_sd = float(np.std(lc - (ca + cb * yc), ddof=1))
     return {"anchor_year": ma_y[-1], "anchor_log": ma_v[-1], "slope_log_per_yr": slope,
-            "alt_anchor_year": years[-1] - 2, "alt_anchor_log": edge5, "last_year": years[-1]}
+            "alt_anchor_year": years[-1] - 2, "alt_anchor_log": edge5, "last_year": years[-1],
+            "cap_log": float(lc.max()) + cap_sd, "cap_sd_log": cap_sd}
+
 
 
 def ratio(pairs_ab: list):
@@ -160,7 +171,9 @@ def main() -> int:
     write_json("enso_neutral.json", {
         "method": ("Neutral yield = the model's own trend: centred 9-year moving average of log yield (build_enso_model.detrend) "
                    f"at its last full window, extended by the OLS slope of that average over its last {SLOPE_POINTS} full-window points. "
-                   "No El Niño term. Sensitivity: the model's edge window (mean of the last 5 log yields) with the same slope."),
+                   "No El Niño term. Sensitivity: the model's edge window (mean of the last 5 log yields) with the same slope. "
+                   f"Ceiling (cap_log): the extended trend is held at the best log yield of the last {CAP_YEARS} harvests plus one "
+                   "standard deviation of those harvests around their own log-linear line."),
         "basis": ("FAOSTAT yield and area; for pairs with a checked USDA marketing-year mapping, ka and kp are the median "
                   f"USDA/FAOSTAT ratios over the last {OVERLAP} overlapping harvests."),
         "pairs": out,

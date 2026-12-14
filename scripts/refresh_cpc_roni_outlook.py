@@ -251,10 +251,16 @@ def main() -> int:
         row["k"] = f"CPC RONI outlook for {o['label']}"
         row["v"] = (f"median {_fmt(o['median'])} °C; 5th to 95th percentile {_fmt(o['p05'])} to "
                     f"{_fmt(o['p95'])} °C ({d.day} {d:%b %Y})")
+    # 2026-12-14 audit: both files were rewritten with their old _meta.generated_at, so freshness
+    # checks read new data as old. Stamp each when its content actually changes.
+    _now = datetime.now(timezone.utc).isoformat()
+    if json.dumps(strengths, indent=2, ensure_ascii=False) != s_path.read_text():
+        strengths.setdefault("_meta", {})["generated_at"] = _now
     s_path.write_text(json.dumps(strengths, indent=2, ensure_ascii=False))
     new_mech = json.dumps(mech, indent=2, ensure_ascii=False)
     if new_mech != m_path.read_text():
-        m_path.write_text(new_mech)
+        mech.setdefault("_meta", {})["generated_at"] = _now
+        m_path.write_text(json.dumps(mech, indent=2, ensure_ascii=False))
     for o in outlook:
         eq = o.get("oni_equiv") or {}
         print(f"  {o['label']:<14} median {o['median']:+.2f}  p05 {o['p05']:+.2f}  p95 {o['p95']:+.2f}  issued {o['issued']}"

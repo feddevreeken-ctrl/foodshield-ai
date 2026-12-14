@@ -62,6 +62,16 @@ jobs:
             [ $rc -eq 0 ] && extra+=("${pair##*:}")
             [ $rc -gt 1 ] && failed+=("${pair##*:}")
           done
+          # 2026-12-14: the FAOSTAT trade matrix (bilateral tonnes behind the atlas corridors, tm_staples and data/tm/).
+          # --if-changed is a HEAD request against FAOSTAT; the 420 MB bulk is downloaded and parsed only when FAOSTAT
+          # has published a new file (about once a year). Then the files derived from it, and the scenario replay that
+          # reads the atlas's wheat shares.
+          echo "== build_trade_matrix --if-changed"
+          timeout 2400 python scripts/build_trade_matrix.py --if-changed </dev/null || failed+=("build_trade_matrix")
+          for s in build_commodity_flows_live build_chokepoints_live backtest_scenarios; do
+            echo "== $s"
+            (cd scripts && timeout 900 python $s.py </dev/null) || failed+=("$s")
+          done
           for s in "${extra[@]}" build_enso_model build_enso_neutral build_enso_exposure build_enso_outlook build_enso_distribution \
                    build_enso_replacement build_enso_price_outlook build_enso_hindcast build_enso_portfolio_hindcast \
                    build_enso_replay build_access_thresholds build_enso_event_threads build_enso_changes; do

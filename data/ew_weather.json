@@ -1,0 +1,3274 @@
+{
+  "_meta": {
+    "generated_at": "2026-12-14T20:16:29.406844+00:00",
+    "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
+    "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
+    "version": "v23",
+    "status": "ok"
+  },
+  "data": {
+    "issued": "2026-12-14",
+    "horizon_to": "2027-01-28",
+    "rows": [
+      {
+        "id": "usa-corn",
+        "iso": "USA",
+        "crop": "corn",
+        "area": "Corn Belt (central Iowa)",
+        "lat": 41.9,
+        "lon": -93.6,
+        "calendar": {
+          "plant": [
+            4,
+            5
+          ],
+          "harvest": [
+            9,
+            10,
+            11
+          ],
+          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
+          "note": "Single Corn row; unambiguous."
+        },
+        "season": {
+          "start": "2027-04-01",
+          "end": "2027-11-30",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-04-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-06-01",
+              "to": "2027-08-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-09-01",
+              "to": "2027-11-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "usa-soy",
+        "iso": "USA",
+        "crop": "soybeans",
+        "area": "Corn Belt (central Illinois)",
+        "lat": 40.1,
+        "lon": -89.0,
+        "calendar": {
+          "plant": [
+            5,
+            6
+          ],
+          "harvest": [
+            9,
+            10
+          ],
+          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
+          "note": "Green band ~late Apr through Jun; orange Sep-Oct."
+        },
+        "season": {
+          "start": "2027-05-01",
+          "end": "2027-10-31",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-07-01",
+              "to": "2027-08-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-09-01",
+              "to": "2027-10-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "usa-wheat",
+        "iso": "USA",
+        "crop": "wheat",
+        "area": "Southern Plains winter wheat (central Kansas)",
+        "lat": 38.5,
+        "lon": -98.5,
+        "calendar": {
+          "plant": [
+            9,
+            10
+          ],
+          "harvest": [
+            7,
+            8
+          ],
+          "dormant": [
+            12,
+            1,
+            2
+          ],
+          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
+          "note": "Chose 'Wheat (Winter)' - winter wheat is ~70% of US wheat production. Orange left edge sits on the Jun/Jul gridline so harvest may start in Jun. 'Wheat (Spring)' plants Apr-May and harvests Aug-Sep."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-08-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-12-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-07-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.02,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 39.2,
+            "history_rain_mm_p20": 9.9,
+            "history_rain_mm_p50": 20.1,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.51,
+            "normal": 0.2,
+            "history_rain_mm_p80": 37.8
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 1.0,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 2.2,
+            "forecast_tmin_c_min_p50": -13.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "bra-soy-mt",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Mato Grosso",
+        "lat": -12.5,
+        "lon": -55.7,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.471,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 310.2,
+            "history_rain_mm_p20": 296.5,
+            "history_rain_mm_p50": 409.1,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.078,
+            "normal": 0.2,
+            "history_rain_mm_p80": 464.7
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": 2.6
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 21.5
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.346,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.0,
+            "history_p50": 0.476,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 235.6,
+            "from": "2026-10-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 390.6,
+            "share_years_drier": 0.1,
+            "share_years_wetter": 0.9,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "bra-soy-pr",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Parana (west)",
+        "lat": -24.5,
+        "lon": -53.0,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 508.0,
+            "history_rain_mm_p20": 171.2,
+            "history_rain_mm_p50": 247.3,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.961,
+            "normal": 0.2,
+            "history_rain_mm_p80": 315.8
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 0.0,
+            "history_days_p90": 5.0,
+            "history_days_mean": 1.9,
+            "model_minus_history_c": -1.8
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 17.8
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.497,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 1.0,
+            "history_p50": 0.412,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 712.7,
+            "from": "2026-10-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 379.1,
+            "share_years_drier": 1.0,
+            "share_years_wetter": 0.0,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "bra-soy-rs",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Rio Grande do Sul",
+        "lat": -28.3,
+        "lon": -53.5,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 543.4,
+            "history_rain_mm_p20": 152.4,
+            "history_rain_mm_p50": 224.1,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.98,
+            "normal": 0.2,
+            "history_rain_mm_p80": 318.2
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": -2.3
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 2.0,
+            "forecast_tmin_c_min_p50": 14.5
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.468,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.833,
+            "history_p50": 0.425,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 663.1,
+            "from": "2026-10-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 471.0,
+            "share_years_drier": 0.933,
+            "share_years_wetter": 0.067,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "bra-corn-mt",
+        "iso": "BRA",
+        "crop": "corn",
+        "area": "Mato Grosso safrinha maize",
+        "lat": -12.5,
+        "lon": -55.7,
+        "calendar": {
+          "plant": [
+            1,
+            2
+          ],
+          "harvest": [
+            6,
+            7,
+            8
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Chose 'Corn (Centre-South, Second)' = safrinha, which is now ~75% of Brazilian maize. 'Corn (Centre-South, First)' plants Oct-Dec and harvests Feb-Jul; 'Corn (North-East)' plants Mar-May and harvests Oct-Dec. First and second crop both fall in the Jan-Aug ONI bucket, so the choice is low-risk."
+        },
+        "season": {
+          "start": "2027-01-01",
+          "end": "2027-08-31",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-06-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2027-01-01",
+            "to": "2027-01-27",
+            "days": 27
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.333,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 222.0,
+            "history_rain_mm_p20": 183.5,
+            "history_rain_mm_p50": 246.5,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.157,
+            "normal": 0.2,
+            "history_rain_mm_p80": 304.8
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": 2.4
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 21.8
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.346,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.0,
+            "history_p50": 0.476,
+            "years": 30
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "bra-corn-pr",
+        "iso": "BRA",
+        "crop": "corn",
+        "area": "Parana safrinha maize (west)",
+        "lat": -24.5,
+        "lon": -53.0,
+        "calendar": {
+          "plant": [
+            1,
+            2
+          ],
+          "harvest": [
+            6,
+            7,
+            8
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Chose 'Corn (Centre-South, Second)' = safrinha, which is now ~75% of Brazilian maize. 'Corn (Centre-South, First)' plants Oct-Dec and harvests Feb-Jul; 'Corn (North-East)' plants Mar-May and harvests Oct-Dec. First and second crop both fall in the Jan-Aug ONI bucket, so the choice is low-risk."
+        },
+        "season": {
+          "start": "2027-01-01",
+          "end": "2027-08-31",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-06-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2027-01-01",
+            "to": "2027-01-27",
+            "days": 27
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.039,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 253.9,
+            "history_rain_mm_p20": 104.0,
+            "history_rain_mm_p50": 146.5,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.725,
+            "normal": 0.2,
+            "history_rain_mm_p80": 195.7
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 0.0,
+            "history_days_p90": 2.1000000000000014,
+            "history_days_mean": 1.0,
+            "model_minus_history_c": -1.7
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.3,
+            "forecast_tmin_c_min_p50": 18.6
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.497,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 1.0,
+            "history_p50": 0.412,
+            "years": 30
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "arg-corn",
+        "iso": "ARG",
+        "crop": "corn",
+        "area": "northern Buenos Aires and southern Santa Fe",
+        "lat": -33.9,
+        "lon": -60.6,
+        "calendar": {
+          "plant": [
+            9,
+            10,
+            11
+          ],
+          "harvest": [
+            4,
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210322082016id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/ssa_ar_calendar.png",
+          "note": "Orange left edge is at the Mar/Apr gridline; could be read as Mar-Jun. Grey (mid-season) covers Jan-Mar."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-12-01",
+              "to": "2027-03-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-04-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.118,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 234.4,
+            "history_rain_mm_p20": 113.3,
+            "history_rain_mm_p50": 168.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.353,
+            "normal": 0.2,
+            "history_rain_mm_p80": 263.5
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": -3.0
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.5,
+            "forecast_tmin_c_min_p50": 12.8
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.368,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.3,
+            "history_p50": 0.376,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 274.0,
+            "from": "2026-09-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 309.6,
+            "share_years_drier": 0.4,
+            "share_years_wetter": 0.6,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "arg-soy",
+        "iso": "ARG",
+        "crop": "soybeans",
+        "area": "southern Cordoba and Santa Fe",
+        "lat": -33.0,
+        "lon": -62.5,
+        "calendar": {
+          "plant": [
+            11,
+            12
+          ],
+          "harvest": [
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322082016id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/ssa_ar_calendar.png",
+          "note": "Chose 'Soybean (First)' row - first-crop soybeans dominate national production. 'Soybean (Second)' row plants Dec-Jan and harvests Apr-Jun."
+        },
+        "season": {
+          "start": "2026-11-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-03-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-04-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.157,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 219.3,
+            "history_rain_mm_p20": 143.7,
+            "history_rain_mm_p50": 174.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.314,
+            "normal": 0.2,
+            "history_rain_mm_p80": 259.0
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": -4.2
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.9,
+            "forecast_tmin_c_min_p50": 13.2
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.297,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.433,
+            "history_p50": 0.313,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 114.9,
+            "from": "2026-11-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 120.8,
+            "share_years_drier": 0.5,
+            "share_years_wetter": 0.5,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "arg-wheat",
+        "iso": "ARG",
+        "crop": "wheat",
+        "area": "south-west Buenos Aires",
+        "lat": -37.5,
+        "lon": -61.5,
+        "calendar": {
+          "plant": [
+            6,
+            7,
+            8
+          ],
+          "harvest": [
+            12,
+            1
+          ],
+          "source": "https://web.archive.org/web/20210322082016id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/ssa_ar_calendar.png",
+          "note": "Orange appears at the far right (Nov/Dec) AND as a small sliver in Jan, i.e. harvest wraps the year end. Bulk is Dec. Straddles the Aug/Sep ONI split only in the sense that Dec-Jan spans two calendar years - treat as Dec."
+        },
+        "season": {
+          "start": "2026-06-01",
+          "end": "2027-01-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-06-01",
+              "to": "2026-08-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-09-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-12-01",
+              "to": "2027-01-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.098,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 166.1,
+            "history_rain_mm_p20": 93.3,
+            "history_rain_mm_p50": 119.5,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.549,
+            "normal": 0.2,
+            "history_rain_mm_p80": 152.4
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 9.1
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.267,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.533,
+            "history_p50": 0.264,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 268.5,
+            "from": "2026-06-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 327.8,
+            "share_years_drier": 0.167,
+            "share_years_wetter": 0.833,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ukr-wheat",
+        "iso": "UKR",
+        "crop": "wheat",
+        "area": "central Ukraine (Kirovohrad)",
+        "lat": 48.5,
+        "lon": 32.3,
+        "calendar": {
+          "plant": [
+            9
+          ],
+          "harvest": [
+            7,
+            8
+          ],
+          "dormant": [
+            12,
+            1,
+            2
+          ],
+          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "source": "https://web.archive.org/web/20210321024352id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/umb_up_cenwest_calendar.png",
+          "note": "REGIONAL image, not national: 'Ukraine: Central-West (Western Forest-Steppe)' covering Kyiv, Zhitomir, Vinnytsia, Ternopil, Khmelnitskiy, Lviv, Rivne, Lutsk. Wheat (Winter) row; this chart's legend is Planting/Dormancy/Resume Tillering/Flowering/Harvest with no mid-season colour. Planting is a single narrow green block in Sep."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-08-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2026-09-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-10-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-12-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-07-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.176,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 53.0,
+            "history_rain_mm_p20": 28.9,
+            "history_rain_mm_p50": 46.9,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.176,
+            "normal": 0.2,
+            "history_rain_mm_p80": 79.3
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 1.0,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 4.3,
+            "forecast_tmin_c_min_p50": -12.6
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ukr-corn",
+        "iso": "UKR",
+        "crop": "corn",
+        "area": "central Ukraine (Poltava)",
+        "lat": 49.6,
+        "lon": 34.5,
+        "calendar": {
+          "plant": [
+            5
+          ],
+          "harvest": [
+            9,
+            10,
+            11
+          ],
+          "source": "https://web.archive.org/web/20210321024352id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/umb_up_cenwest_calendar.png",
+          "note": "REGIONAL image (Ukraine Central-West). Planting is a single narrow green block in May; flowering (red) in Jul."
+        },
+        "season": {
+          "start": "2027-05-01",
+          "end": "2027-11-30",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-05-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-06-01",
+              "to": "2027-08-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-09-01",
+              "to": "2027-11-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "rus-wheat",
+        "iso": "RUS",
+        "crop": "wheat",
+        "area": "Southern District (Krasnodar and Rostov)",
+        "lat": 46.3,
+        "lon": 40.0,
+        "calendar": {
+          "plant": [
+            9,
+            10
+          ],
+          "flower": [
+            5,
+            6
+          ],
+          "harvest": [
+            7
+          ],
+          "dormant": [
+            11,
+            12,
+            1,
+            2,
+            3
+          ],
+          "source": "https://web.archive.org/web/20210319175124id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/rs_rs_southern_calendar.png",
+          "note": "Winter wheat, Southern District: planting late Aug-Oct, dormancy Nov-Mar, flowering late May-mid Jun, harvest Jul."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-07-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-11-01",
+              "to": "2027-03-31"
+            },
+            {
+              "stage": "vegetative",
+              "from": "2027-04-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "flowering",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-07-01",
+              "to": "2027-07-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.235,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 50.7,
+            "history_rain_mm_p20": 38.0,
+            "history_rain_mm_p50": 71.6,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.098,
+            "normal": 0.2,
+            "history_rain_mm_p80": 97.9
+          },
+          "frost": {
+            "status": "ok",
+            "share": 1.0,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 1.6,
+            "forecast_tmin_c_min_p50": -11.8
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "fra-wheat",
+        "iso": "FRA",
+        "crop": "wheat",
+        "area": "Beauce and Centre",
+        "lat": 48.2,
+        "lon": 1.8,
+        "calendar": {
+          "plant": [
+            10,
+            11
+          ],
+          "harvest": [
+            7,
+            8
+          ],
+          "dormant": [
+            12,
+            1,
+            2
+          ],
+          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "source": "https://web.archive.org/web/20200717162333id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_fr_calendar.png",
+          "note": "Wheat (Winter), the only wheat row."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-08-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-12-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-07-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.059,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 100.3,
+            "history_rain_mm_p20": 59.7,
+            "history_rain_mm_p50": 90.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.294,
+            "normal": 0.2,
+            "history_rain_mm_p80": 119.2
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.902,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 2.9,
+            "forecast_tmin_c_min_p50": -3.4
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "rou-wheat",
+        "iso": "ROU",
+        "crop": "wheat",
+        "area": "Baragan plain",
+        "lat": 44.5,
+        "lon": 27.3,
+        "calendar": {
+          "plant": [
+            9,
+            10
+          ],
+          "harvest": [
+            7,
+            8
+          ],
+          "dormant": [
+            12,
+            1,
+            2
+          ],
+          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "source": "https://web.archive.org/web/20200718195333id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_ro_calendar.png",
+          "note": "Wheat (Winter), the only wheat row."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-08-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-12-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-07-01",
+              "to": "2027-08-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.333,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 40.3,
+            "history_rain_mm_p20": 28.2,
+            "history_rain_mm_p50": 50.5,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.235,
+            "normal": 0.2,
+            "history_rain_mm_p80": 71.8
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 1.0,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 3.6,
+            "forecast_tmin_c_min_p50": -5.5
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ind-wheat",
+        "iso": "IND",
+        "crop": "wheat",
+        "area": "Punjab",
+        "lat": 30.4,
+        "lon": 75.8,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321134433id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/sasia_in_calendar.png",
+          "note": "Only a Wheat (Rabi) row exists. Orange band Feb-Jun; bulk of the Indian wheat harvest is Mar-Apr."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-02-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.078,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 42.9,
+            "history_rain_mm_p20": 8.2,
+            "history_rain_mm_p50": 20.3,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.706,
+            "normal": 0.2,
+            "history_rain_mm_p80": 30.5
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.039,
+            "history_share_years": 0.069,
+            "model_minus_history_c": 0.4,
+            "forecast_tmin_c_min_p50": 3.9
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ind-wheat-mp",
+        "iso": "IND",
+        "crop": "wheat",
+        "area": "Madhya Pradesh",
+        "lat": 23.2,
+        "lon": 77.4,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321134433id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/sasia_in_calendar.png",
+          "note": "Only a Wheat (Rabi) row exists. Orange band Feb-Jun; bulk of the Indian wheat harvest is Mar-Apr."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-02-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.216,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 2.5,
+            "history_rain_mm_p20": 0.4,
+            "history_rain_mm_p50": 4.5,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.078,
+            "normal": 0.2,
+            "history_rain_mm_p80": 29.3
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 3.4,
+            "forecast_tmin_c_min_p50": 9.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ind-rice",
+        "iso": "IND",
+        "crop": "rice",
+        "area": "Uttar Pradesh kharif rice",
+        "lat": 26.8,
+        "lon": 81.0,
+        "calendar": {
+          "plant": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "harvest": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "source": "https://web.archive.org/web/20210321134433id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/sasia_in_calendar.png",
+          "note": "Chose Rice (Kharif) - kharif is ~85% of Indian rice. The green planting band is very wide (Feb-Aug) because it pools all of India; main sowing is Jun-Jul. A small orange sliver also appears in Jan, i.e. the kharif harvest tail runs Sep-Jan. Rice (Rabi) plants Dec-Jan and harvests Apr-May."
+        },
+        "season": {
+          "start": "2026-02-01",
+          "end": "2026-12-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-02-01",
+              "to": "2026-08-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-09-01",
+              "to": "2026-12-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2026-12-31",
+            "days": 18
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 2.3,
+            "history_rain_mm_p20": 0.0,
+            "history_rain_mm_p50": 0.1,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.431,
+            "normal": 0.2,
+            "history_rain_mm_p80": 4.5
+          },
+          "heat": {
+            "status": "degenerate",
+            "threshold_c": 33.0,
+            "history_p90_days": 0.0,
+            "forecast_days_p50": 0.0
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.6,
+            "forecast_tmin_c_min_p50": 7.9
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "tha-rice",
+        "iso": "THA",
+        "crop": "rice",
+        "area": "Central Plain",
+        "lat": 15.0,
+        "lon": 100.2,
+        "calendar": {
+          "plant": [
+            5,
+            6
+          ],
+          "harvest": [
+            11,
+            12
+          ],
+          "source": "https://web.archive.org/web/20210321130427id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/seasia_th_calendar.png",
+          "note": "Chose Rice (Wet) - the main wet-season crop, ~70%+ of Thai rice. Rice (Late Wet) plants Nov-Dec and harvests Feb-Mar. The Rice (Dry) row is drawn with an implausibly long orange band running roughly Mar-Nov and was not used."
+        },
+        "season": {
+          "start": "2026-05-01",
+          "end": "2026-12-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-05-01",
+              "to": "2026-06-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-07-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2026-12-31",
+            "days": 18
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 6.0,
+            "history_rain_mm_p20": 0.0,
+            "history_rain_mm_p50": 0.5,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.51,
+            "normal": 0.2,
+            "history_rain_mm_p80": 5.8
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 33.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 5.0,
+            "history_days_p90": 13.300000000000004,
+            "history_days_mean": 5.1,
+            "model_minus_history_c": 1.0
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 4.0,
+            "forecast_tmin_c_min_p50": 19.0
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.212,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.533,
+            "history_p50": 0.201,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 1082.4,
+            "from": "2026-05-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 1018.4,
+            "share_years_drier": 0.6,
+            "share_years_wetter": 0.4,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "vnm-rice",
+        "iso": "VNM",
+        "crop": "rice",
+        "area": "Mekong Delta",
+        "lat": 10.0,
+        "lon": 105.6,
+        "calendar": {
+          "plant": [
+            10
+          ],
+          "harvest": [
+            2
+          ],
+          "source": "https://web.archive.org/web/20210322175350id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/seasia_vm_calendar.png",
+          "note": "Image shows five rice rows and nothing else. Chose Rice (Early Spring) = the Dong Xuan winter-spring crop, the largest of Vietnam's rice seasons (~45% of production): green Oct only, grey Nov-Jan, orange Feb. Other rows: Rice (Late Spring) plant Feb-Mar / harvest May; Rice (Early Autumn) plant Feb-Mar / harvest Jun; Rice (Late Autumn) plant Jul-Aug / harvest Nov-Dec; Rice (Winter) plant Jun-Aug / harvest Nov-Dec. Note the seasons straddle the Jan-Aug vs Sep-Dec ONI split."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-02-28",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-11-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-02-01",
+              "to": "2027-02-28"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.118,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 27.9,
+            "history_rain_mm_p20": 15.7,
+            "history_rain_mm_p50": 27.0,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.137,
+            "normal": 0.2,
+            "history_rain_mm_p80": 54.7
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 33.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 8.0,
+            "history_days_p90": 22.2,
+            "history_days_mean": 9.2,
+            "model_minus_history_c": 0.8
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 2.6,
+            "forecast_tmin_c_min_p50": 22.2
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.404,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.433,
+            "history_p50": 0.421,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 329.8,
+            "from": "2026-10-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 431.5,
+            "share_years_drier": 0.1,
+            "share_years_wetter": 0.9,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "idn-rice",
+        "iso": "IDN",
+        "crop": "rice",
+        "area": "East Java",
+        "lat": -7.5,
+        "lon": 111.5,
+        "calendar": {
+          "plant": [
+            10,
+            11
+          ],
+          "harvest": [
+            2,
+            3
+          ],
+          "source": "https://web.archive.org/web/20210321154619id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/seasia_id_calendar.png",
+          "note": "Chose Rice (1st) - the main wet-season crop, which carries the Feb-Apr national harvest peak. Rice (2nd) plants Apr-May and harvests Jul-Aug; Rice (3rd) plants Aug-Sep and harvests Nov-Dec."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-03-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-12-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-02-01",
+              "to": "2027-03-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.039,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 576.8,
+            "history_rain_mm_p20": 319.7,
+            "history_rain_mm_p50": 431.5,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.647,
+            "normal": 0.2,
+            "history_rain_mm_p80": 531.5
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 33.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 0.0,
+            "history_days_p90": 2.1999999999999993,
+            "history_days_mean": 0.7,
+            "model_minus_history_c": 1.3
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 0.2,
+            "forecast_tmin_c_min_p50": 20.3
+          }
+        },
+        "observed": {
+          "latest_day": "2026-12-08",
+          "soil": {
+            "value": 0.306,
+            "unit": "m3/m3",
+            "from": "2026-12-02",
+            "to": "2026-12-08",
+            "share_years_drier": 0.233,
+            "history_p50": 0.357,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 256.1,
+            "from": "2026-10-01",
+            "to": "2026-12-08",
+            "history_p50_mm": 451.1,
+            "share_years_drier": 0.167,
+            "share_years_wetter": 0.833,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
+        },
+        "status": "ok"
+      },
+      {
+        "id": "idn-palm",
+        "iso": "IDN",
+        "crop": "palm_oil",
+        "area": "Riau, Sumatra",
+        "lat": 0.5,
+        "lon": 101.5,
+        "calendar": {
+          "perennial": true,
+          "note": "Oil palm is a perennial tree crop harvested all year; no season window."
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 465.7,
+            "history_rain_mm_p20": 208.2,
+            "history_rain_mm_p50": 308.4,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.843,
+            "normal": 0.2,
+            "history_rain_mm_p80": 393.9
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 0.9,
+            "forecast_tmin_c_min_p50": 22.9
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "mys-palm",
+        "iso": "MYS",
+        "crop": "palm_oil",
+        "area": "Johor, Peninsular Malaysia",
+        "lat": 2.0,
+        "lon": 103.3,
+        "calendar": {
+          "perennial": true,
+          "note": "Oil palm is a perennial tree crop harvested all year; no season window."
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 394.7,
+            "history_rain_mm_p20": 222.6,
+            "history_rain_mm_p50": 303.1,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.51,
+            "normal": 0.2,
+            "history_rain_mm_p80": 386.9
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": -0.1,
+            "forecast_tmin_c_min_p50": 21.9
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "aus-wheat-nsw",
+        "iso": "AUS",
+        "crop": "wheat",
+        "area": "central New South Wales",
+        "lat": -33.5,
+        "lon": 147.5,
+        "calendar": {
+          "plant": [
+            5,
+            6
+          ],
+          "harvest": [
+            11,
+            12
+          ],
+          "source": "https://web.archive.org/web/20210321093756id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_western_calendar.png",
+          "note": "USDA publishes Australia only as regional calendars; used Western Australia, the largest wheat state (~40-45% of national production). Other regions read for comparison: Southern Australia plants Apr-Jun and harvests Nov-Jan; NSW/Victoria plants Apr-Jun and harvests Dec-Jan; Queensland plants Apr-Jul and harvests Oct-Nov. All are in the Sep-Dec ONI bucket except the Jan tail. SA URL: https://web.archive.org/web/20210321061256id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_southern%20australia_calendar.png ; NSW/Vic URL: https://web.archive.org/web/20210321120510id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_nsw_victoria_calendar.png ; Qld URL: https://web.archive.org/web/20210321080522id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_queensland_calendar.png"
+        },
+        "season": {
+          "start": "2026-05-01",
+          "end": "2026-12-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-05-01",
+              "to": "2026-06-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-07-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2026-12-31",
+            "days": 18
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.157,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 19.1,
+            "history_rain_mm_p20": 5.7,
+            "history_rain_mm_p50": 15.5,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.196,
+            "normal": 0.2,
+            "history_rain_mm_p80": 38.0
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 4.9,
+            "forecast_tmin_c_min_p50": 16.1
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "aus-wheat-wa",
+        "iso": "AUS",
+        "crop": "wheat",
+        "area": "Western Australia wheatbelt",
+        "lat": -31.5,
+        "lon": 117.5,
+        "calendar": {
+          "plant": [
+            5,
+            6
+          ],
+          "harvest": [
+            11,
+            12
+          ],
+          "source": "https://web.archive.org/web/20210321093756id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_western_calendar.png",
+          "note": "USDA publishes Australia only as regional calendars; used Western Australia, the largest wheat state (~40-45% of national production). Other regions read for comparison: Southern Australia plants Apr-Jun and harvests Nov-Jan; NSW/Victoria plants Apr-Jun and harvests Dec-Jan; Queensland plants Apr-Jul and harvests Oct-Nov. All are in the Sep-Dec ONI bucket except the Jan tail. SA URL: https://web.archive.org/web/20210321061256id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_southern%20australia_calendar.png ; NSW/Vic URL: https://web.archive.org/web/20210321120510id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_nsw_victoria_calendar.png ; Qld URL: https://web.archive.org/web/20210321080522id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_queensland_calendar.png"
+        },
+        "season": {
+          "start": "2026-05-01",
+          "end": "2026-12-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-05-01",
+              "to": "2026-06-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-07-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2026-12-31",
+            "days": 18
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.098,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 8.1,
+            "history_rain_mm_p20": 0.5,
+            "history_rain_mm_p50": 3.8,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.333,
+            "normal": 0.2,
+            "history_rain_mm_p80": 12.5
+          },
+          "frost": {
+            "status": "withheld_bias",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 3.2,
+            "forecast_tmin_c_min_p50": 14.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "aus-sorghum",
+        "iso": "AUS",
+        "crop": "sorghum",
+        "area": "Darling Downs, Queensland",
+        "lat": -27.6,
+        "lon": 151.5,
+        "calendar": {
+          "plant": [
+            9,
+            10,
+            11,
+            12,
+            1
+          ],
+          "harvest": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321080522id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_queensland_calendar.png",
+          "note": "Queensland row - Queensland plus northern NSW is essentially all Australian sorghum. The NSW/Victoria calendar (https://web.archive.org/web/20210321120510id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/as_as_nsw_victoria_calendar.png) shows identical bar extents. Planting wraps the year end (green blocks in both Sep-Dec and Jan)."
+        },
+        "season": {
+          "start": "2026-09-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-09-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-02-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.137,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 107.5,
+            "history_rain_mm_p20": 59.5,
+            "history_rain_mm_p50": 94.0,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.314,
+            "normal": 0.2,
+            "history_rain_mm_p80": 143.8
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 33.0,
+            "model_minus_history_c": -2.3
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.3,
+            "forecast_tmin_c_min_p50": 15.2
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "zaf-corn",
+        "iso": "ZAF",
+        "crop": "corn",
+        "area": "Free State and North West maize belt",
+        "lat": -27.3,
+        "lon": 26.6,
+        "calendar": {
+          "plant": [
+            12,
+            1
+          ],
+          "harvest": [
+            6,
+            7
+          ],
+          "source": "https://web.archive.org/web/20210322014310id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/safrica_sf_calendar.png",
+          "note": "Chose Corn (West) row (Free State/North West, the larger share of national maize): plant Dec-Jan, harvest Jun-Jul (orange band is ~1 column wide centred on Jun, so Jul edge is uncertain). Corn (East) row plants Oct-Nov and harvests Apr-May. Both readings fall in the Jan-Aug ONI bucket."
+        },
+        "season": {
+          "start": "2026-12-01",
+          "end": "2027-07-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-12-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-02-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-06-01",
+              "to": "2027-07-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.02,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 152.8,
+            "history_rain_mm_p20": 77.9,
+            "history_rain_mm_p50": 126.7,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.176,
+            "normal": 0.2,
+            "history_rain_mm_p80": 207.3
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 3.0,
+            "history_days_p90": 14.599999999999994,
+            "history_days_mean": 7.3,
+            "model_minus_history_c": -1.0
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.5,
+            "forecast_tmin_c_min_p50": 14.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "zwe-corn",
+        "iso": "ZWE",
+        "crop": "corn",
+        "area": "Mashonaland West",
+        "lat": -17.4,
+        "lon": 30.2,
+        "calendar": {
+          "plant": [
+            11,
+            12
+          ],
+          "harvest": [
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321181149id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/safrica_zi_calendar.png",
+          "note": "Single maize row; unambiguous."
+        },
+        "season": {
+          "start": "2026-11-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.176,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 292.7,
+            "history_rain_mm_p20": 225.9,
+            "history_rain_mm_p50": 279.0,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.039,
+            "normal": 0.2,
+            "history_rain_mm_p80": 392.5
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 0.0,
+            "history_days_p90": 4.0,
+            "history_days_mean": 1.2,
+            "model_minus_history_c": -0.9
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 0.9,
+            "forecast_tmin_c_min_p50": 16.4
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "zmb-corn",
+        "iso": "ZMB",
+        "crop": "corn",
+        "area": "Central Province",
+        "lat": -14.5,
+        "lon": 28.5,
+        "calendar": {
+          "plant": [
+            11,
+            12
+          ],
+          "harvest": [
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321071259id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/safrica_za_calendar.png",
+          "note": "Orange band starts at the very end of Apr; read as May-Jun."
+        },
+        "season": {
+          "start": "2026-11-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.078,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 414.3,
+            "history_rain_mm_p20": 241.9,
+            "history_rain_mm_p50": 331.7,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.294,
+            "normal": 0.2,
+            "history_rain_mm_p80": 458.9
+          },
+          "heat": {
+            "status": "degenerate",
+            "threshold_c": 35.0,
+            "history_p90_days": 0.0,
+            "forecast_days_p50": 0.0
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.0,
+            "forecast_tmin_c_min_p50": 17.6
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "mwi-corn",
+        "iso": "MWI",
+        "crop": "corn",
+        "area": "Southern Region",
+        "lat": -15.6,
+        "lon": 35.0,
+        "calendar": {
+          "plant": [
+            10,
+            11
+          ],
+          "harvest": [
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210322011557id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/safrica_mi_calendar.png",
+          "note": "Orange band starts at the very end of Apr; read as May-Jun."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-12-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.275,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 320.7,
+            "history_rain_mm_p20": 267.7,
+            "history_rain_mm_p50": 381.6,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.039,
+            "normal": 0.2,
+            "history_rain_mm_p80": 533.0
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.039,
+            "normal": 0.1,
+            "forecast_days_p50": 0.0,
+            "history_days_p90": 3.1999999999999993,
+            "history_days_mean": 1.0,
+            "model_minus_history_c": -0.4
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 0.4,
+            "forecast_tmin_c_min_p50": 18.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "moz-corn",
+        "iso": "MOZ",
+        "crop": "corn",
+        "area": "Manica and Sofala",
+        "lat": -19.2,
+        "lon": 33.5,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            4,
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321072412id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/safrica_mz_calendar.png",
+          "note": "Orange left edge sits just before the Mar/Apr gridline, so harvest could be read as Mar-Jun."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-03-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-04-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.294,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 287.3,
+            "history_rain_mm_p20": 243.2,
+            "history_rain_mm_p50": 328.3,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.02,
+            "normal": 0.2,
+            "history_rain_mm_p80": 511.9
+          },
+          "heat": {
+            "status": "ok",
+            "threshold_c": 35.0,
+            "share": 0.0,
+            "normal": 0.1,
+            "forecast_days_p50": 1.0,
+            "history_days_p90": 14.0,
+            "history_days_mean": 5.1,
+            "model_minus_history_c": -0.7
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 0.3,
+            "forecast_tmin_c_min_p50": 16.0
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "ken-corn",
+        "iso": "KEN",
+        "crop": "corn",
+        "area": "Rift Valley (Uasin Gishu and Trans Nzoia)",
+        "lat": 0.8,
+        "lon": 35.1,
+        "calendar": {
+          "plant": [
+            3,
+            4,
+            5
+          ],
+          "harvest": [
+            10,
+            11,
+            12
+          ],
+          "source": "https://web.archive.org/web/20210320154413id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/eafrica_ke_calendar.png",
+          "note": "Chose Corn (Long Rain) - the long-rains crop is ~80% of Kenyan maize. Green band starts in late Mar. Corn (Short Rain) plants Oct-Nov and harvests Mar-Apr."
+        },
+        "season": {
+          "start": "2026-03-01",
+          "end": "2026-12-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-03-01",
+              "to": "2026-05-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-06-01",
+              "to": "2026-09-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2026-12-31",
+            "days": 18
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 32.1,
+            "history_rain_mm_p20": 6.2,
+            "history_rain_mm_p50": 21.6,
+            "years": 30
+          },
+          "wet": {
+            "share": 0.098,
+            "normal": 0.2,
+            "history_rain_mm_p80": 57.0
+          },
+          "heat": {
+            "status": "withheld_bias",
+            "threshold_c": 35.0,
+            "model_minus_history_c": 2.9
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.9,
+            "forecast_tmin_c_min_p50": 11.2
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "tza-corn",
+        "iso": "TZA",
+        "crop": "corn",
+        "area": "Southern Highlands",
+        "lat": -8.9,
+        "lon": 33.5,
+        "calendar": {
+          "plant": [
+            11,
+            12
+          ],
+          "harvest": [
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210321102045id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/eafrica_tz_calendar.png",
+          "note": "Five maize rows. Chose the Msimu (unimodal long-season) row - the southern highlands unimodal zone is the bulk of Tanzanian maize: plant Nov-Dec, harvest May-Jun. Other rows: Masika (bimodal) plants Mar and harvests Jul-Aug; Vuli plants Sep-Oct and harvests Jan-Feb. Row labels on this image are inconsistent ('Corn (Bimodal, Msimu)'), which is why the season, not the label, was used."
+        },
+        "season": {
+          "start": "2026-11-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-11-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.0,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 422.1,
+            "history_rain_mm_p20": 268.5,
+            "history_rain_mm_p50": 418.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.098,
+            "normal": 0.2,
+            "history_rain_mm_p80": 521.5
+          },
+          "heat": {
+            "status": "degenerate",
+            "threshold_c": 35.0,
+            "history_p90_days": 0.0,
+            "forecast_days_p50": 0.0
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.0,
+            "history_share_years": 0.0,
+            "model_minus_history_c": 1.7,
+            "forecast_tmin_c_min_p50": 13.7
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "eth-sorghum",
+        "iso": "ETH",
+        "crop": "sorghum",
+        "area": "central Rift and Oromia",
+        "lat": 8.0,
+        "lon": 39.0,
+        "calendar": {
+          "plant": [
+            3,
+            4,
+            5
+          ],
+          "harvest": [
+            10,
+            11
+          ],
+          "source": "https://web.archive.org/web/20210320011401id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/eafrica_et_calendar.png",
+          "note": "Sorghum (Meher). Same bar extents as the maize row."
+        },
+        "season": {
+          "start": "2027-03-01",
+          "end": "2027-11-30",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-06-01",
+              "to": "2027-09-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-10-01",
+              "to": "2027-11-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "nga-sorghum",
+        "iso": "NGA",
+        "crop": "sorghum",
+        "area": "Kano and Kaduna",
+        "lat": 11.5,
+        "lon": 8.0,
+        "calendar": {
+          "plant": [
+            5,
+            6,
+            7
+          ],
+          "harvest": [
+            9,
+            10,
+            11
+          ],
+          "source": "https://web.archive.org/web/20210319200641id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/wafrica_ni_calendar.png",
+          "note": "Single sorghum row; unambiguous."
+        },
+        "season": {
+          "start": "2027-05-01",
+          "end": "2027-11-30",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-05-01",
+              "to": "2027-07-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-08-01",
+              "to": "2027-08-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-09-01",
+              "to": "2027-11-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "nga-corn",
+        "iso": "NGA",
+        "crop": "corn",
+        "area": "Kaduna",
+        "lat": 10.5,
+        "lon": 7.4,
+        "calendar": {
+          "plant": [
+            5,
+            6
+          ],
+          "harvest": [
+            8,
+            9,
+            10
+          ],
+          "source": "https://web.archive.org/web/20210319200641id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/wafrica_ni_calendar.png",
+          "note": "WARNING - straddles the ONI split. Chose Corn (North, Main), the bulk of Nigerian maize; its orange band runs from Aug to just inside Oct, i.e. mostly Aug-Sep. Corn (South, Main) plants Mar-May and harvests Jun-Aug; Corn (Second) plants Aug-Sep and harvests Dec-Jan."
+        },
+        "season": {
+          "start": "2027-05-01",
+          "end": "2027-10-31",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-07-01",
+              "to": "2027-07-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-08-01",
+              "to": "2027-10-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "chn-corn",
+        "iso": "CHN",
+        "crop": "corn",
+        "area": "Northeast (Jilin)",
+        "lat": 44.0,
+        "lon": 125.0,
+        "calendar": {
+          "plant": [
+            5
+          ],
+          "harvest": [
+            10
+          ],
+          "source": "https://web.archive.org/web/20200506225154id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/che_ch_calendar.png",
+          "note": "Corn (Northeast, spring): planting late Apr-mid May, harvest late Sep-Oct."
+        },
+        "season": {
+          "start": "2027-05-01",
+          "end": "2027-10-31",
+          "in_season": false,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2027-05-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-06-01",
+              "to": "2027-09-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-10-01",
+              "to": "2027-10-31"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "out_of_season"
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "chn-wheat",
+        "iso": "CHN",
+        "crop": "wheat",
+        "area": "North China Plain (Henan)",
+        "lat": 34.5,
+        "lon": 114.5,
+        "calendar": {
+          "plant": [
+            10
+          ],
+          "harvest": [
+            6
+          ],
+          "dormant": [
+            12,
+            1,
+            2
+          ],
+          "source": "https://web.archive.org/web/20200506225154id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/che_ch_calendar.png",
+          "note": "Wheat (Winter): planting late Sep-Oct, harvest late May-mid Jun. Dec-Feb dormancy is FoodShield's rule for northern winter wheat, not on the chart."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-10-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            },
+            {
+              "stage": "dormant",
+              "from": "2026-12-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-06-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.059,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 17.5,
+            "history_rain_mm_p20": 3.4,
+            "history_rain_mm_p50": 8.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.333,
+            "normal": 0.2,
+            "history_rain_mm_p80": 25.2
+          },
+          "frost": {
+            "status": "ok",
+            "share": 1.0,
+            "history_share_years": 1.0,
+            "model_minus_history_c": 0.2,
+            "forecast_tmin_c_min_p50": -7.2
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      },
+      {
+        "id": "mar-wheat",
+        "iso": "MAR",
+        "crop": "wheat",
+        "area": "Chaouia",
+        "lat": 33.0,
+        "lon": -7.6,
+        "calendar": {
+          "plant": [
+            11,
+            12,
+            1
+          ],
+          "harvest": [
+            5,
+            6
+          ],
+          "source": "https://web.archive.org/web/20210320112200id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/na_mo_calendar.png",
+          "note": "Wheat (Winter). A narrow green sliver also sits at the far left (Jan), so planting wraps the year end."
+        },
+        "season": {
+          "start": "2026-11-01",
+          "end": "2027-06-30",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-11-01",
+              "to": "2027-01-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-02-01",
+              "to": "2027-04-30"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-05-01",
+              "to": "2027-06-30"
+            }
+          ]
+        },
+        "forecast": {
+          "status": "ok",
+          "window": {
+            "from": "2026-12-14",
+            "to": "2027-01-27",
+            "days": 45
+          },
+          "members": 51,
+          "dry": {
+            "share": 0.176,
+            "normal": 0.2,
+            "forecast_rain_mm_p50": 50.3,
+            "history_rain_mm_p20": 19.4,
+            "history_rain_mm_p50": 76.8,
+            "years": 29
+          },
+          "wet": {
+            "share": 0.059,
+            "normal": 0.2,
+            "history_rain_mm_p80": 131.4
+          },
+          "frost": {
+            "status": "ok",
+            "share": 0.294,
+            "history_share_years": 0.069,
+            "model_minus_history_c": -0.5,
+            "forecast_tmin_c_min_p50": 1.2
+          }
+        },
+        "observed": {
+          "status": "no_history",
+          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+        },
+        "status": "ok"
+      }
+    ],
+    "coverage": {
+      "forecast_ok": 40,
+      "observed_ok": 11,
+      "total": 40,
+      "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
+    }
+  }
+}

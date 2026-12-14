@@ -93,6 +93,14 @@ def main():
     if not best["latest_key"] or (datetime.now() - best["latest_key"]).days > MAX_AGE_DAYS:
         raise RuntimeError(f"newest FFPI month {series[-1]['month']} from {best['url']} is stale; check the CSV link on {PAGE_URL}")
 
+    # 2026-12-14: annual means of the nominal index for every complete calendar year in the CSV (from 1990), so the El
+    # Nino price panel's peak-year table (data/enso_econ.json, ffpi.series[].nominal) is refreshed from FAO's own file,
+    # revisions included, instead of being transcribed. FAO's real (deflated) index is not in this CSV.
+    by_year = {}
+    for r in series:
+        if re.fullmatch(r"\d{4}-\d{2}", r["month"]) and r.get("fpi") is not None:
+            by_year.setdefault(r["month"][:4], []).append(r["fpi"])
+    annual = {y: {"fpi": round(sum(v) / len(v), 1), "months": len(v)} for y, v in sorted(by_year.items()) if len(v) == 12}
     series = series[-24:]
     latest = series[-1]
     prev = series[-2] if len(series) > 1 else None
@@ -104,6 +112,7 @@ def main():
             else None
         ),
         "series": series,
+        "annual_nominal": annual,
     }
     write_json(
         "fao_ffpi.json",

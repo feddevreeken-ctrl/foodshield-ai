@@ -13,11 +13,11 @@ Data360 (database WB_CCKP, confirmed Jun 2026):
 Long format: one row per (REF_AREA, INDICATOR, TIME_PERIOD=year), OBS_VALUE.
 
 We derive, per country:
-    hist_temp_c         — mean temp over the 1991-2020 baseline (°C)
-    recent_temp_c       — mean temp over the most recent 10 available years (°C)
+    hist_temp_c         — mean temp over the 1991-2000 early baseline (°C; BASELINE_WINDOW, not the 1991-2020 normal)
+    recent_temp_c       — mean temp over RECENT_WINDOW, 2014-2024 (°C)
     warming_c           — recent_temp_c - hist_temp_c  (observed warming, °C)
-    hist_precip_mm      — mean annual precip 1991-2020 (mm)
-    recent_precip_mm    — mean annual precip, most recent 10 years (mm)
+    hist_precip_mm      — mean annual precip 1991-2000 (mm)
+    recent_precip_mm    — mean annual precip, 2014-2024 (mm)
     precip_change_pct   — % change recent vs baseline
 
 OUTPUT: data/cckp.json
@@ -142,8 +142,9 @@ def main():
         notes=(
             f"Observed per-country climate from WB Data360 (database WB_CCKP): mean "
             f"annual temperature (TAS, °C) and total annual precipitation (PR, mm), "
-            f"annual series. We report the 1991-2020 baseline mean, the most-recent-"
-            f"10-year mean, observed warming (°C), and precipitation change (%). "
+            f"annual series. We report the {BASELINE_WINDOW[0]}-{BASELINE_WINDOW[1]} early-baseline mean "
+            f"(not the 1991-2020 climate normal), the {RECENT_WINDOW[0]}-{RECENT_WINDOW[1]} mean, "
+            f"observed warming (°C), and precipitation change (%). "
             f"v24: switched from the cckpapi projection endpoints (which returned "
             f"empty) to the Data360 observed series — more reliable and observed, not "
             f"modeled. Covered {len(out)} countries."

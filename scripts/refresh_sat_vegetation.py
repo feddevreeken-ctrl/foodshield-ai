@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""refresh_sat_vegetation.py -- NOAA STAR Vegetation Health (VCI, TCI, VHI) over cropland, by country and province.
+
+Source: NOAA NESDIS STAR Global Vegetation Health Products, 4 km blended record (AVHRR 1981-2012, VIIRS since 2013),
+weekly. NOAA publishes its own area averages per country and per province (admin-1) over cropland only (its crop
+mask: cropland share > 0.3), as text, on the "VH Time Series by administrative regions" pages:
+    https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=<id or 0>&country=<ISO3>
+        &adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=<y>&year2=<y>
+    rows "year, week, SMN, SMT, VCI, TCI, VHI" (-1 = no data yet). Province ids come from
+    https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/getProvinceNames.php?country_code=<ISO3>
+Nothing here is recomputed from pixels: VCI, TCI and VHI are NOAA's numbers as published.
+
+Per series (countries: scripts/_sat_regions.countries(); rows: one province per early-warning or field-outlook row):
+  * latest week with data: NOAA year and week number. NOAA's weeks are 7-day composites counted from 1 January;
+    week_start / week_end are this site's reading of that number (days 7w-6 .. 7w of the year), not a NOAA field.
+  * vci, tci, vhi (0-100; NOAA: below 40 is vegetation stress).
+  * *_pct: percentile of this week's value among the same week of every earlier year NOAA has (1982 onward; the
+    record splices AVHRR and VIIRS in 2013). Mid-rank: 50 is a typical year, 10 drier/hotter than 9 years in 10.
+  * vci_weeks_below_p20: consecutive weeks, ending with the latest, with VCI under its own same-week 20th
+    percentile (the early-warning persistence rule reads it).
+  * trend_8w: VHI now minus VHI eight weeks earlier, and the least-squares slope of the last eight weeks (VHI points
+    per week). direction: FoodShield rule, "falling" below -0.5 a week, "rising" above +0.5, else "steady".
+  * drought_class from VHI, NOAA's classes: under 40 moderate, under 30 severe, under 20 extreme, else none.
+
+Cache: data/ref/sat_vhp_history.json.gz holds every series' full record; a run asks NOAA only for this year and last
+year (about 5 KB a series) and fetches a full record only for a series it has not seen.
+
+Output: data/sat_vegetation.json, {"regions": {row id: record}, "countries": {ISO3: record}, "admin1": {key: record}}.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
+import _sat_regions as R  # noqa: E402
+
+OUT = "sat_vegetation.json"
+BASE = "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/"
+TS_URL = (BASE + "get_TS_admin.php?provinceID={pid}&country={iso}&adminVHversion=GC_current&yearlyTag=Weekly"
+          "&type=Mean&TagCropland={mask}&year1={y1}&year2={y2}")
+NAMES_URL = BASE + "getProvinceNames.php?country_code={iso}"
+PAGE = BASE + "vh_adminMean.php?type=Province_Weekly_MeanPlot"
+FETCH_BUDGET_S = 240   # under safe_run's 300 s default step cap, leaving time to write
+CACHE = DATA_DIR / "ref" / "sat_vhp_history.json.gz"
+MAX_AGE_DAYS = 28        # newest week across all series older than this: NOAA's feed is frozen, keep the last good file
+ROW = re.compile(r"^\s*(\d{4}),\s*(\d+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),?\s*$")
+
+
+def week_dates(y: int, w: int) -> tuple[date, date]:
+    a = date(y, 1, 1) + timedelta(days=7 * (w - 1))
+    return a, a + timedelta(days=6)
+
+
+def parse(text: str) -> list[list]:
+    """[[year, week, vci, tci, vhi]] with None for NOAA's -1."""
+    out = []
+    for line in text.splitlines():
+        m = ROW.match(line.replace("<tt><pre>", "").replace("</pre></tt>", ""))
+        if m:
+            y, w = int(m.group(1)), int(m.group(2))
+            v = [float(m.group(i)) for i in (5, 6, 7)]
+            out.append([y, w] + [None if x < 0 else x for x in v])
+    return out
+
+
+def fold(s: str) -> str:
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
+
+
+def province_ids(iso: str) -> dict:
+    """{folded name: (id, NOAA name)} and {'#id': ...} for one country."""
+    r = http_get(NAMES_URL.format(iso=iso), timeout=60, headers={"Accept": "*/*"})
+    text = r.content.decode("latin-1")
+    out = {}
+    for pid, name in re.findall(r'"(\d+): ([^"]*)"', text):
+        out[fold(name)] = (int(pid), name)
+        out[f"#{pid}"] = (int(pid), name)
+    if not out:
+        raise RuntimeError(f"NOAA lists no provinces for {iso}")
+    return out
+
+
+def fetch_series(iso: str, pid: int, cached: dict | None, this_year: int) -> tuple[list, str]:
+    """(rows, mask). mask 'crop' (NOAA's cropland average) unless NOAA's cropland series for this unit is empty
+    over the whole record (no cropland pixel in its mask), then 'land' (all land in the unit), stated per record."""
+    cached = cached or {}
+    for mask in ([cached["mask"]] if cached.get("mask") else ["crop", "land"]):
+        old = cached.get("rows") if cached.get("mask") == mask else None
+        full = not old or min(r[0] for r in old) > 1990
+        y1 = 1982 if full else this_year - 1
+        r = http_get(TS_URL.format(pid=pid, iso=iso, y1=y1, y2=this_year, mask=mask), timeout=90,
+                     headers={"Accept": "*/*"})
+        new = parse(r.text)
+        if not new:
+            raise RuntimeError(f"no rows for {iso} province {pid}")
+        if "Mean data for" not in r.text:   # NOAA's heading says "cropland area only" for both masks; not a check
+            raise RuntimeError(f"{iso} province {pid}: not a NOAA VH mean series")
+        rows = {} if full else {(a[0], a[1]): a for a in old if a[0] < y1}
+        rows.update({(a[0], a[1]): a for a in new})
+        out = [rows[k] for k in sorted(rows)]
+        if any(a[4] is not None for a in out) or mask == "land":
+            return out, mask
+    return out, mask
+
+
+def pct_rank(v: float, hist: list[float]) -> float | None:
+    if v is None or len(hist) < 10:
+        return None
+    below = sum(h < v for h in hist) + 0.5 * sum(h == v for h in hist)
+    return round(100 * below / len(hist), 1)
+
+
+def summarise(series: list, iso: str, pid: int, label: str, mask: str = "crop") -> dict | None:
+    have = [r for r in series if r[4] is not None]
+    if not have:
+        return None
+    y, w, vci, tci, vhi = have[-1]
+    by_week = {}
+    for r in have:
+        by_week.setdefault(r[1], []).append(r)
+
+    def hist(i, week, year):
+        return [r[i] for r in by_week.get(week, []) if r[0] < year and r[i] is not None]
+
+    # persistence: consecutive weeks to the latest with VCI under its same-week 20th percentile
+    weeks_low = 0
+    for r in reversed(have):
+        h = hist(2, r[1], r[0])
+        if len(h) < 10 or r[2] is None:
+            break
+        p20 = sorted(h)[max(0, int(round(0.2 * (len(h) - 1))))]
+        if r[2] < p20:
+            weeks_low += 1
+        else:
+            break
+    last8 = have[-8:]
+    slope = None
+    if len(last8) == 8:
+        xs = list(range(8))
+        mx, my = 3.5, sum(r[4] for r in last8) / 8
+        slope = round(sum((x - mx) * (r[4] - my) for x, r in zip(xs, last8)) / sum((x - mx) ** 2 for x in xs), 2)
+    ago = [r for r in have if (r[0], r[1]) == ((y, w - 8) if w > 8 else (y - 1, w + 44))]
+    a, b = week_dates(y, w)
+    cls = "extreme" if vhi < 20 else "severe" if vhi < 30 else "moderate" if vhi < 40 else "none"
+    hv = hist(4, w, y)
+    return {
+        "level": "admin1" if pid else "country", "name": label, "iso": iso, "noaa_province_id": pid,
+        "year": y, "week": w, "week_start": a.isoformat(), "week_end": b.isoformat(), "as_of": b.isoformat(),
+        "vci": vci, "tci": tci, "vhi": vhi,
+        "vci_pct": pct_rank(vci, hist(2, w, y)), "tci_pct": pct_rank(tci, hist(3, w, y)), "vhi_pct": pct_rank(vhi, hv),
+        "n_years": len(hv), "years": f"{min(r[0] for r in have)}-{y - 1}",
+        "vci_weeks_below_p20": weeks_low,
+        "trend_8w": {"vhi_change": round(vhi - ago[0][4], 2) if ago else None, "slope_per_week": slope,
+                     "direction": None if slope is None else "falling" if slope < -0.5 else "rising" if slope > 0.5
+                     else "steady"},
+        "drought_class": cls,
+        "source_url": TS_URL.format(pid=pid, iso=iso, y1=1982, y2=y, mask=mask),
+        "mask": "cropland" if mask == "crop" else "all land (NOAA has no cropland pixels in this unit)",
+        "label": "observed (satellite)",
+    }
+
+
+def load_cache() -> dict:
+    try:
+        with gzip.open(CACHE, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {"series": {}}
+
+
+def save_cache(c: dict) -> None:
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_suffix(".tmp")
+    with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:   # mtime 0: unchanged data, unchanged bytes
+        gz.write(json.dumps(c, separators=(",", ":"), sort_keys=True).encode())
+    os.replace(tmp, CACHE)
+
+
+def main() -> None:
+    today = date.today()
+    rows = R.rows()
+    cache = load_cache()
+    notes, warn = [], []
+
+    # resolve each row's province once per country
+    want = {}   # key "ISO:pid" -> (iso, pid, label)
+    row_key = {}
+    for iso in R.countries():
+        want[f"{iso}:0"] = (iso, 0, iso)
+    names = {}
+    for iso in sorted({r["iso"] for r in rows}):
+        try:
+            names[iso] = province_ids(iso)
+        except Exception as e:  # noqa: BLE001
+            warn.append(f"{iso}: province list failed ({type(e).__name__}: {e}); its rows use the country series")
+    for r in rows:
+        nm = R.VHP_ADMIN1.get(r["id"])
+        hit = (names.get(r["iso"]) or {}).get(nm if (nm or "").startswith("#") else fold(nm or ""))
+        if hit and r["id"] in R.VHP_LABEL:
+            hit = (hit[0], R.VHP_LABEL[r["id"]])
+        if hit:
+            k = f"{r['iso']}:{hit[0]}"
+            want[k] = (r["iso"], hit[0], hit[1])
+            row_key[r["id"]] = k
+        else:
+            row_key[r["id"]] = f"{r['iso']}:0"
+            if nm:
+                warn.append(f"{r['id']}: NOAA lists no province '{nm}' for {r['iso']}; country series used")
+
+    # total deadline for the fetch phase: a queued job past it fails fast instead of starting another request
+    deadline = time.monotonic() + FETCH_BUDGET_S
+
+    def job(k):
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"fetch budget of {FETCH_BUDGET_S}s spent before this series started")
+        iso, pid, _ = want[k]
+        return k, fetch_series(iso, pid, cache["series"].get(k), today.year)
+
+    got, failed = {}, []
+    # not a with-block: its exit runs shutdown(wait=True), so a safe_run SIGALRM (BaseException) raised here would
+    # still wait for every queued job. On any BaseException cancel what has not started and re-raise.
+    ex = ThreadPoolExecutor(4)
+    try:
+        futs = {k: ex.submit(job, k) for k in want}
+        for k, f in futs.items():
+            try:
+                got[k] = f.result()[1]   # (rows, mask)
+            except Exception as e:  # noqa: BLE001
+                failed.append(f"{k}: {type(e).__name__}: {str(e)[:120]}")
+    except BaseException:
+        ex.shutdown(wait=False, cancel_futures=True)
+        raise
+    ex.shutdown(wait=True)
+    if len(got) < 0.5 * len(want):
+        keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {len(want)} series fetched ({failed[:3]})")
+    for k, s in got.items():
+        cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2]}
+    save_cache(cache)
+
+    recs = {}
+    for k in want:
+        e = cache["series"].get(k) or {}
+        if not e.get("rows"):
+            continue
+        rec = summarise(e["rows"], want[k][0], want[k][1], want[k][2], e.get("mask") or "crop")
+        if rec:
+            rec["fetched_this_run"] = k in got
+            recs[k] = rec
+    newest = max((date.fromisoformat(r["week_end"]) for r in recs.values()), default=None)
+    if newest is None or (today - newest).days > MAX_AGE_DAYS:
+        keep_last_good(OUT, f"NOAA STAR VH newest week ends {newest}; feed looks frozen")
+
+    countries = {k.split(":")[0]: v for k, v in recs.items() if k.endswith(":0")}
+    admin1 = {k: v for k, v in recs.items() if not k.endswith(":0")}
+    regions = {}
+    for r in rows:
+        k = row_key[r["id"]]
+        if k not in recs:
+            continue
+        regions[r["id"]] = dict(recs[k], id=r["id"], iso=r["iso"], crop=r["crop"], area=r["area"], lat=r["lat"],
+                                lon=r["lon"], series_key=k,
+                                match=("NOAA province holding the row's point" if not k.endswith(":0")
+                                       else "country cropland series (no NOAA province matched)"))
+    if failed:
+        notes.append(f"{len(failed)} series not refreshed this run (cached values kept where present): "
+                     + "; ".join(failed[:6]))
+    write_json(OUT, {
+        "regions": regions, "countries": countries, "admin1": admin1,
+        "schema": {
+            "regions": "row id (scripts/_sat_regions.rows(): early-warning ids plus field-outlook points) -> record",
+            "countries": "ISO3 -> NOAA cropland-averaged country record", "admin1": "'ISO3:NOAA province id' -> record",
+            "record": "year, week (NOAA), week_start/week_end/as_of (site's reading of the week number), vci, tci, "
+                      "vhi (0-100), vci_pct/tci_pct/vhi_pct (same-week percentile vs earlier years), n_years, "
+                      "vci_weeks_below_p20, trend_8w {vhi_change, slope_per_week, direction}, drought_class, "
+                      "source_url, label",
+        },
+        "drought_classes": {"moderate": "VHI < 40", "severe": "VHI < 30", "extreme": "VHI < 20",
+                            "basis": "NOAA STAR Vegetation Health classes (Kogan)"},
+        "label": "observed (satellite)",
+        "as_of": newest.isoformat(),
+        "warnings": warn,
+        "notes": notes + [
+            "NOAA STAR's own cropland averages (cropland share above 0.3) per country and per province; the site does "
+            "not recompute them.",
+            "VCI is vegetation greenness against its own 1982-onward range for the week, TCI the same for brightness "
+            "temperature (low = hot), VHI their average. Under 40 means stress.",
+            "Percentiles compare this week with the same week of every earlier year; the record joins AVHRR "
+            "(to 2012) and VIIRS (from 2013).",
+            "Outside the growing season the indices still move (snow, dormancy, harvested fields); read them with "
+            "the crop calendar.",
+            "Where NOAA's cropland mask holds no pixel of a unit, the unit's all-land average is shown and marked.",
+            "Week dates are the site's reading of NOAA's week number (7-day weeks counted from 1 January).",
+        ],
+    }, source=f"NOAA NESDIS STAR Global Vegetation Health, 4 km blended, cropland averages by admin region ({PAGE})",
+        notes="Observed satellite vegetation indices, weekly; NOAA's published area averages", status="ok")
+    print(f"[sat_vegetation] {len(countries)} countries, {len(admin1)} provinces, {len(regions)} rows, newest week "
+          f"ends {newest}; {len(failed)} series failed")
+    for w in warn:
+        print("[WARN]", w)
+
+
+if __name__ == "__main__":
+    main()

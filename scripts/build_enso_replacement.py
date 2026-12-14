@@ -194,13 +194,16 @@ def main() -> int:
             tm_cache[iso] = body(json.loads(p.read_text())) if p.exists() else None
         return tm_cache[iso]
 
-    def in_drought_region(iso, crop):
+    def drought_region(iso, crop):
         # 2026-10-05 court: test the region's own `crops` list (build_enso_outlook REGION_CROPS). Labels such as
         # "Brazil · Centre-West, North & Northeast" name no crop, so the label test kept Brazilian corn in the pool
         # and missed southern African sorghum and millet. The label test stays only for an outlook without the list.
-        return any(g.get("effect_direction", 0) < 0 and iso in (g.get("iso3") or [])
-                   and (crop in g["crops"] if g.get("crops") is not None else crop_match(crop, g.get("label")))
-                   for g in O.get("regions") or [])
+        return next((g for g in O.get("regions") or []
+                     if g.get("effect_direction", 0) < 0 and iso in (g.get("iso3") or [])
+                     and (crop in g["crops"] if g.get("crops") is not None else crop_match(crop, g.get("label")))), None)
+
+    def in_drought_region(iso, crop):
+        return drought_region(iso, crop) is not None
 
     def why_out(iso, crop, supplier):
         """Why an exporter cannot be counted on, or None. Same tests as the Harvests map."""
@@ -209,8 +212,12 @@ def main() -> int:
         if any(r["iso"] == iso and r["crop"] == crop and r.get("status") == "shown" and (r.get("change_pct_record") or 0) < 0
                for r in rows):
             return "its own harvest falls in the fit"
-        if in_drought_region(iso, crop):
-            return "in a published El Niño drought region for the crop"
+        g = drought_region(iso, crop)
+        if g is not None:
+            # 2026-12-14 audit: name the region, so a country-wide exclusion shows which part of the country carries it.
+            # Brazil's maize: the region is the Centre-West box (Mato Grosso, Goias, Mato Grosso do Sul, DF), the safrinha
+            # and export belt, with the Feb-Jun safrinha in its damage season; the wet south (Rio Grande do Sul) is not in it.
+            return "in a published El Niño drought region for the crop" + (f" ({g['label']})" if g.get("label") else "")
         for e in pubfx if isinstance(pubfx, list) else []:
             if e.get("iso") == iso and crop_match(crop, e.get("crop")):
                 hi = e.get("effect_high_pct")

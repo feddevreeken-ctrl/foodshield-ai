@@ -41,12 +41,14 @@ OUTPUT: data/rtfp.json
               "quality_flag": "sourced"} } }
 """
 import csv
+import json
+import os
 import re
 import statistics
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
-from _common import http_get, keep_last_good, write_json
+from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 CKAN_PACKAGE = ("https://data.humdata.org/api/3/action/package_show"
                 "?id=global-real-time-food-prices")
@@ -153,6 +155,7 @@ def _collect(url):
 def main():
     errors = []
     by_country = {}
+    stale_reason = None
     for url in _resource_urls()[:2]:  # newest year, then last year at rollover
         try:
             by_country = _collect(url)
@@ -179,10 +182,10 @@ def main():
             else:
                 rolled_over = False
             if (today - newest).days > 120 or rolled_over:
-                keep_last_good(
-                    "rtfp.json",
-                    f"HDX RTFP {url.rsplit('/', 1)[-1]} has no observation newer than "
-                    f"{newest.isoformat()} ({(today - newest).days} days old)")
+                # 2026-12-14 (later) — not raised here any more: WFP market prices (refresh_wfp_prices.py)
+                # may hold newer months for these countries. Raised below only if WFP replaces nothing.
+                stale_reason = (f"HDX RTFP {url.rsplit('/', 1)[-1]} has no observation newer than "
+                                f"{newest.isoformat()} ({(today - newest).days} days old)")
         if by_country:
             break
         errors.append(f"{url.rsplit('/', 1)[-1]}: parsed 0 countries")
@@ -254,9 +257,20 @@ def main():
     else:
         print("    all 8 reference countries match within 0.1pp\n")
 
+    replaced = _merge_wfp(out)
+    if stale_reason and not replaced:
+        keep_last_good("rtfp.json", stale_reason + "; WFP market prices had no newer month for any RTFP country")
+    # RTFP stale and WFP replaced only some rows: the rest still carry the stalled RTFP month. Mark each one
+    # (row.stale, its own as_of) and the file (_meta.status "partial", _meta.stale_rows) so no consumer reads
+    # them as a fresh reading. food_inflation.pick() demotes stale rows behind every fresh source.
+    stale_rows = sorted(i for i in out if i not in replaced) if stale_reason else []
+    for iso3 in stale_rows:
+        out[iso3]["stale"] = True
+    sources = SOURCE + (f"; {WFP_SOURCE} for {len(replaced)} countries where its month is newer" if replaced else "")
+
     write_json(
         "rtfp.json", out,
-        source=SOURCE,
+        source=sources,
         notes=(
             "Year-on-year food price inflation from the World Bank Real-Time Food "
             "Prices index, distributed via HDX (CC BY 4.0). One row per country: "
@@ -275,10 +289,81 @@ def main():
             "so it reflects the markets poor households actually buy in, and it "
             "is not directly comparable with a FAOSTAT consumer price index."
             + (f" Partial run: {'; '.join(errors)}" if errors else "")
+            + (f" STALE UPSTREAM: {stale_reason}." if stale_reason else "")
+            + (f" WFP SUBSTITUTION: for {len(replaced)} countries ({', '.join(sorted(replaced))}) the row is "
+               f"the {WFP_SOURCE} value from data/wfp_prices.json because its month is newer than the RTFP "
+               "month (row.source says which; row.rtfp_superseded keeps the RTFP reading it replaced). "
+               f"Method of those rows: {WFP_METHOD}. confidence is null for them: WFP publishes no "
+               "confidence score. The two methods differ and their values are not directly comparable."
+               if replaced else "")
+            + (f" STALE ROWS: {len(stale_rows)} countries ({', '.join(stale_rows)}) keep the stalled RTFP month; "
+               "each carries stale: true and its own as_of." if stale_rows else "")
         ),
-        status="ok",
+        status="partial" if stale_rows else "ok",
     )
+    if stale_rows:
+        _set_meta("rtfp.json", stale_rows=[{"iso3": i, "as_of": out[i]["as_of"]} for i in stale_rows])
     return 0
+
+
+def _set_meta(filename, **fields):
+    """Add fields to an already written file's _meta, atomically (temp file + os.replace)."""
+    path = DATA_DIR / filename
+    env = json.loads(path.read_text())
+    env["_meta"].update(fields)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(env, indent=2, ensure_ascii=False))
+    os.replace(tmp, path)
+
+
+WFP_SOURCE = "WFP market prices via HDX (median YoY)"
+WFP_METHOD = ("median year-on-year change of WFP-monitored retail prices across markets and staples; "
+              "not the World Bank RTFP model")
+WFP_MAX_AGE_DAYS = 120
+
+
+def _merge_wfp(out):
+    """Replace RTFP rows with the WFP market-price reading where WFP's month is newer. -> replaced isos.
+
+    Only countries RTFP already covers: this keeps the layer's country set and the FDRS source order
+    unchanged, it only stops a stalled RTFP month from standing in for a newer WFP one.
+    A missing, unreadable or empty wfp_prices.json changes nothing (RTFP rows stay as they are).
+    """
+    try:
+        wfp = (json.loads((DATA_DIR / "wfp_prices.json").read_text()) or {}).get("data") or {}
+    except (OSError, ValueError) as e:
+        print(f"  [warn] wfp_prices.json unreadable ({e}); RTFP rows kept as they are")
+        return []
+    today, replaced = date.today(), []
+    for iso3, row in out.items():
+        w = wfp.get(iso3) or {}
+        month, v = str(w.get("month") or ""), w.get("food_inflation_pct")
+        if not re.fullmatch(r"\d{4}-\d{2}", month) or not isinstance(v, (int, float)):
+            continue
+        if (today - date(int(month[:4]), int(month[5:7]), 15)).days > WFP_MAX_AGE_DAYS:
+            continue
+        if month >= today.strftime("%Y-%m"):
+            continue        # a month still in progress is partial and would date the row in the future
+        if month <= str(row.get("as_of") or "")[:7]:
+            continue        # RTFP is as new or newer: keep it
+        out[iso3] = {
+            "food_inflation_pct": v,
+            "markets": w.get("n_markets"),
+            "as_of": w.get("as_of") or f"{month}-15",
+            "confidence": None,
+            "n_series": w.get("n_series"),
+            "compared_with": w.get("compared_with"),
+            "method": WFP_METHOD,
+            "source": WFP_SOURCE,
+            "source_url": w.get("source_url") or "https://data.humdata.org/dataset/global-wfp-food-prices",
+            "quality_flag": "derived",
+            "rtfp_superseded": {"food_inflation_pct": row.get("food_inflation_pct"), "as_of": row.get("as_of"),
+                                "markets": row.get("markets")},
+        }
+        replaced.append(iso3)
+    if replaced:
+        print(f"  [ok] WFP market prices newer than RTFP for {len(replaced)} countries: {', '.join(sorted(replaced))}")
+    return replaced
 
 
 def _num(v):

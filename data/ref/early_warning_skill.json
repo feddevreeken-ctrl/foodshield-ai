@@ -1,0 +1,1166 @@
+{
+ "_meta": {
+  "generated_at": "2026-12-14T13:55:39.113646+00:00",
+  "reference": true,
+  "source": "NASA POWER daily point (PRECTOTCORR, T2M_MAX) 1981-2024; FAOSTAT QCL yields, detrended as build_enso_model.py",
+  "notes": "build_early_warning_skill.py - hand-run back-test for the early-warning table. Writes data/ref/early_warning_skill.json,\nwhich scripts/build_early_warning.py reads on every cron run.\n\nQuestion tested: in past seasons, when the weather at the row's grid point was in the driest fifth (or hottest fifth)\nof the record during the crop's mid-season (flowering and grain fill), did the country's yield come in below trend?\n\n  Weather: NASA POWER daily PRECTOTCORR and T2M_MAX at the row's point, 1981-2024 (one request per point).\n  Window: the mid-season, flowering and grain-fill months of refresh_ew_weather.season_for() for the season whose\n          harvest falls in year Y.\n  Yield: FAOSTAT QCL national yield, year = harvest year, detrended exactly as build_enso_model.py does\n         (log yield minus a 9-year centred moving average). Below trend = anomaly < 0.\n  Flag: the driest fifth of years in the window (rain total), or the fifth with most days at or above the crop's heat\n        limit (only when that fifth has at least one such day).\n\nThis tests the indicator with perfect knowledge of the weather, not the 46-day forecast's skill, and compares one grid\npoint with a national yield. Needs build_enso_model's FAOSTAT cache (34 MB).",
+  "review_days": 365,
+  "reviewed_at": "2026-12-14",
+  "next_review_due": "2027-12-14"
+ },
+ "rows": {
+  "usa-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -4.8,
+    "years": [
+     1985,
+     1988,
+     1997,
+     2003,
+     2012,
+     2013,
+     2017,
+     2020
+    ],
+    "p_chance": 0.076
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -5.2,
+    "years": [
+     1985,
+     1988,
+     1989,
+     2002,
+     2003,
+     2005,
+     2006,
+     2012
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 44% of all 39 seasons (mean -4.8% vs trend; 6 or more by chance: p = 0.08). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "usa-soy": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -6.5,
+    "years": [
+     1983,
+     1984,
+     1988,
+     1996,
+     2007,
+     2011,
+     2012,
+     2013
+    ],
+    "p_chance": 0.041
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": -5.3,
+    "years": [
+     1983,
+     1988,
+     1997,
+     2001,
+     2003,
+     2005,
+     2007,
+     2012
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 38% of all 39 seasons (mean -6.5% vs trend; 6 or more by chance: p = 0.04). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "usa-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": -1.2,
+    "years": [
+     1988,
+     1994,
+     1998,
+     2002,
+     2011,
+     2012,
+     2018,
+     2020
+    ],
+    "p_chance": 0.37
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 4 times, against 38% of all 39 seasons (mean -1.2% vs trend; 4 or more by chance: p = 0.37). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "bra-soy-mt": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": 0.7,
+    "years": [
+     1984,
+     2001,
+     2014,
+     2015,
+     2016,
+     2017,
+     2019,
+     2020
+    ],
+    "p_chance": 0.336
+   },
+   "heat": {
+    "flagged": 1,
+    "below_trend": 1,
+    "mean_yield_anomaly_pct": -5.0,
+    "years": [
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 49% of all 39 seasons (mean +0.7% vs trend; 5 or more by chance: p = 0.34). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "bra-soy-pr": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -6.7,
+    "years": [
+     1982,
+     1984,
+     1991,
+     1992,
+     2004,
+     2005,
+     2012,
+     2014
+    ],
+    "p_chance": 0.128
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -6.0,
+    "years": [
+     1985,
+     1986,
+     1988,
+     1991,
+     1992,
+     2005,
+     2012,
+     2013,
+     2014
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -6.7% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "bra-soy-rs": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -7.2,
+    "years": [
+     1982,
+     1991,
+     2004,
+     2005,
+     2006,
+     2012,
+     2013,
+     2020
+    ],
+    "p_chance": 0.128
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 8,
+    "mean_yield_anomaly_pct": -6.9,
+    "years": [
+     1986,
+     1991,
+     2000,
+     2005,
+     2012,
+     2013,
+     2014,
+     2019,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -7.2% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "bra-corn-mt": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 0.8,
+    "years": [
+     1993,
+     1999,
+     2007,
+     2009,
+     2014,
+     2015,
+     2016,
+     2019
+    ],
+    "p_chance": 0.755
+   },
+   "heat": {
+    "flagged": 2,
+    "below_trend": 1,
+    "mean_yield_anomaly_pct": -4.7,
+    "years": [
+     2015,
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 44% of all 39 seasons (mean +0.8% vs trend; 3 or more by chance: p = 0.76). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "bra-corn-pr": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -0.5,
+    "years": [
+     1982,
+     1997,
+     2000,
+     2006,
+     2011,
+     2012,
+     2018,
+     2020
+    ],
+    "p_chance": 0.234
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -0.6,
+    "years": [
+     1987,
+     1988,
+     2002,
+     2004,
+     2005,
+     2006,
+     2009,
+     2012,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 44% of all 39 seasons (mean -0.5% vs trend; 5 or more by chance: p = 0.23). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "arg-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -4.9,
+    "years": [
+     1983,
+     1985,
+     1994,
+     1996,
+     2004,
+     2009,
+     2016,
+     2018
+    ],
+    "p_chance": 0.336
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 8,
+    "mean_yield_anomaly_pct": -10.4,
+    "years": [
+     1983,
+     1987,
+     1989,
+     1996,
+     2000,
+     2009,
+     2012,
+     2014,
+     2018
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 49% of all 39 seasons (mean -4.9% vs trend; 5 or more by chance: p = 0.34). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "arg-soy": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -8.3,
+    "years": [
+     1985,
+     1989,
+     1992,
+     1994,
+     1997,
+     2000,
+     2013,
+     2018
+    ],
+    "p_chance": 0.007
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -12.8,
+    "years": [
+     1987,
+     1989,
+     1997,
+     2006,
+     2009,
+     2012,
+     2018,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 7 times, against 38% of all 39 seasons (mean -8.3% vs trend; 7 or more by chance: p = 0.01). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "arg-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 2,
+    "mean_yield_anomaly_pct": 2.9,
+    "years": [
+     1982,
+     1995,
+     2000,
+     2006,
+     2009,
+     2016,
+     2017,
+     2020
+    ],
+    "p_chance": 0.959
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 2 times, against 49% of all 39 seasons (mean +2.9% vs trend; 2 or more by chance: p = 0.96). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ukr-wheat": {
+   "status": "ok",
+   "years": "1992-2020",
+   "n_seasons": 29,
+   "base_rate_below_trend": 0.41,
+   "dry": {
+    "flagged": 6,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": -7.0,
+    "years": [
+     1994,
+     1996,
+     2007,
+     2009,
+     2012,
+     2019
+    ],
+    "p_chance": 0.484
+   },
+   "text": "In the 6 driest mid-season windows at this point (1992-2020), national yield came in below trend 3 times, against 41% of all 29 seasons (mean -7.0% vs trend; 3 or more by chance: p = 0.48). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ukr-corn": {
+   "status": "ok",
+   "years": "1992-2020",
+   "n_seasons": 29,
+   "base_rate_below_trend": 0.48,
+   "dry": {
+    "flagged": 6,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -9.8,
+    "years": [
+     1992,
+     1994,
+     1999,
+     2017,
+     2019,
+     2020
+    ],
+    "p_chance": 0.094
+   },
+   "heat": {
+    "flagged": 6,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -7.1,
+    "years": [
+     2001,
+     2002,
+     2007,
+     2010,
+     2012,
+     2017
+    ]
+   },
+   "text": "In the 6 driest mid-season windows at this point (1992-2020), national yield came in below trend 5 times, against 48% of all 29 seasons (mean -9.8% vs trend; 5 or more by chance: p = 0.09). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "rus-wheat": {
+   "status": "ok",
+   "years": "1992-2020",
+   "n_seasons": 29,
+   "base_rate_below_trend": 0.52,
+   "dry": {
+    "flagged": 6,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": -4.6,
+    "years": [
+     1998,
+     2003,
+     2007,
+     2014,
+     2018,
+     2019
+    ],
+    "p_chance": 0.377
+   },
+   "text": "In the 6 driest mid-season windows at this point (1992-2020), national yield came in below trend 4 times, against 52% of all 29 seasons (mean -4.6% vs trend; 4 or more by chance: p = 0.38). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "fra-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.46,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 1.0,
+    "years": [
+     1990,
+     1991,
+     1992,
+     1996,
+     2003,
+     2010,
+     2011,
+     2015
+    ],
+    "p_chance": 0.799
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 46% of all 39 seasons (mean +1.0% vs trend; 3 or more by chance: p = 0.80). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "rou-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -11.0,
+    "years": [
+     1983,
+     1986,
+     1990,
+     2000,
+     2001,
+     2002,
+     2003,
+     2007
+    ],
+    "p_chance": 0.128
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -11.0% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ind-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 0.9,
+    "years": [
+     1984,
+     1986,
+     1990,
+     1991,
+     1998,
+     2002,
+     2007,
+     2011
+    ],
+    "p_chance": 0.838
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 49% of all 39 seasons (mean +0.9% vs trend; 3 or more by chance: p = 0.84). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ind-wheat-mp": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 2,
+    "mean_yield_anomaly_pct": 1.7,
+    "years": [
+     1991,
+     1992,
+     1993,
+     2000,
+     2002,
+     2006,
+     2011,
+     2018
+    ],
+    "p_chance": 0.959
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 2 times, against 49% of all 39 seasons (mean +1.7% vs trend; 2 or more by chance: p = 0.96). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ind-rice": {
+   "status": "not back-tested",
+   "why": "only 0 seasons with both weather and yield"
+  },
+  "tha-rice": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 0.4,
+    "years": [
+     1982,
+     1984,
+     1987,
+     1991,
+     1993,
+     2001,
+     2004,
+     2007
+    ],
+    "p_chance": 0.652
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -1.8,
+    "years": [
+     1982,
+     1984,
+     1987,
+     1990,
+     1993,
+     2014,
+     2015,
+     2019
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 38% of all 39 seasons (mean +0.4% vs trend; 3 or more by chance: p = 0.65). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "vnm-rice": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.46,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 2.2,
+    "years": [
+     1983,
+     1984,
+     1985,
+     1988,
+     1989,
+     1992,
+     2005,
+     2007
+    ],
+    "p_chance": 0.799
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": 1.6,
+    "years": [
+     1983,
+     1985,
+     1986,
+     1988,
+     1989,
+     1990,
+     2005,
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 46% of all 39 seasons (mean +2.2% vs trend; 3 or more by chance: p = 0.80). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "idn-rice": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.41,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -0.6,
+    "years": [
+     1996,
+     1998,
+     2000,
+     2001,
+     2002,
+     2003,
+     2007,
+     2016
+    ],
+    "p_chance": 0.19
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -0.2,
+    "years": [
+     1983,
+     1990,
+     1998,
+     2001,
+     2007,
+     2010,
+     2016,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 41% of all 39 seasons (mean -0.6% vs trend; 5 or more by chance: p = 0.19). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "idn-palm": {
+   "status": "not back-tested",
+   "why": "no FAOSTAT yield series for this crop"
+  },
+  "mys-palm": {
+   "status": "not back-tested",
+   "why": "no FAOSTAT yield series for this crop"
+  },
+  "aus-wheat-nsw": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 8,
+    "mean_yield_anomaly_pct": -31.2,
+    "years": [
+     1982,
+     1994,
+     2002,
+     2006,
+     2007,
+     2009,
+     2018,
+     2019
+    ],
+    "p_chance": 0.0
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 8 times, against 38% of all 39 seasons (mean -31.2% vs trend; 8 or more by chance: p < 0.01). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "aus-wheat-wa": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": -2.0,
+    "years": [
+     1986,
+     1989,
+     1994,
+     2000,
+     2002,
+     2005,
+     2010,
+     2012
+    ],
+    "p_chance": 0.652
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 3 times, against 38% of all 39 seasons (mean -2.0% vs trend; 3 or more by chance: p = 0.65). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "aus-sorghum": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.49,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -10.4,
+    "years": [
+     1983,
+     1987,
+     1989,
+     2005,
+     2011,
+     2014,
+     2015,
+     2019
+    ],
+    "p_chance": 0.336
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -7.3,
+    "years": [
+     1983,
+     1998,
+     2002,
+     2005,
+     2006,
+     2016,
+     2017,
+     2019
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 49% of all 39 seasons (mean -10.4% vs trend; 5 or more by chance: p = 0.34). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "zaf-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -22.6,
+    "years": [
+     1983,
+     1984,
+     1986,
+     1992,
+     2002,
+     2007,
+     2012,
+     2015
+    ],
+    "p_chance": 0.234
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 8,
+    "mean_yield_anomaly_pct": -31.4,
+    "years": [
+     1983,
+     1984,
+     1992,
+     1995,
+     1999,
+     2007,
+     2015,
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 44% of all 39 seasons (mean -22.6% vs trend; 5 or more by chance: p = 0.23). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "zwe-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.38,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -30.4,
+    "years": [
+     1987,
+     1992,
+     1995,
+     1998,
+     2002,
+     2005,
+     2009,
+     2019
+    ],
+    "p_chance": 0.007
+   },
+   "heat": {
+    "flagged": 8,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -37.0,
+    "years": [
+     1983,
+     1987,
+     1992,
+     1995,
+     1998,
+     2002,
+     2003,
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 7 times, against 38% of all 39 seasons (mean -30.4% vs trend; 7 or more by chance: p = 0.01). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "zmb-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.51,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -11.1,
+    "years": [
+     1992,
+     1994,
+     1995,
+     1998,
+     2002,
+     2003,
+     2005,
+     2019
+    ],
+    "p_chance": 0.162
+   },
+   "heat": {
+    "flagged": 2,
+    "below_trend": 2,
+    "mean_yield_anomaly_pct": -37.2,
+    "years": [
+     1992,
+     1998
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 51% of all 39 seasons (mean -11.1% vs trend; 6 or more by chance: p = 0.16). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "mwi-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.41,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": -4.1,
+    "years": [
+     1983,
+     1992,
+     1993,
+     1994,
+     1998,
+     2000,
+     2005,
+     2010
+    ],
+    "p_chance": 0.43
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": -3.2,
+    "years": [
+     1982,
+     1992,
+     1994,
+     1998,
+     2000,
+     2010,
+     2012,
+     2014,
+     2016
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 4 times, against 41% of all 39 seasons (mean -4.1% vs trend; 4 or more by chance: p = 0.43). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "moz-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.46,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -10.8,
+    "years": [
+     1987,
+     1991,
+     1992,
+     1994,
+     1995,
+     2002,
+     2011,
+     2015
+    ],
+    "p_chance": 0.1
+   },
+   "heat": {
+    "flagged": 9,
+    "below_trend": 6,
+    "mean_yield_anomaly_pct": -10.7,
+    "years": [
+     1983,
+     1987,
+     1991,
+     1992,
+     1998,
+     2004,
+     2010,
+     2016,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 46% of all 39 seasons (mean -10.8% vs trend; 6 or more by chance: p = 0.10). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "ken-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.46,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -2.6,
+    "years": [
+     1987,
+     1990,
+     1997,
+     2002,
+     2004,
+     2005,
+     2006,
+     2009
+    ],
+    "p_chance": 0.283
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 46% of all 39 seasons (mean -2.6% vs trend; 5 or more by chance: p = 0.28). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "tza-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.46,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": 6.3,
+    "years": [
+     1992,
+     1998,
+     2000,
+     2001,
+     2002,
+     2003,
+     2005,
+     2010
+    ],
+    "p_chance": 0.55
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 4 times, against 46% of all 39 seasons (mean +6.3% vs trend; 4 or more by chance: p = 0.55). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "eth-sorghum": {
+   "status": "ok",
+   "years": "1993-2020",
+   "n_seasons": 28,
+   "base_rate_below_trend": 0.39,
+   "dry": {
+    "flagged": 6,
+    "below_trend": 3,
+    "mean_yield_anomaly_pct": -1.5,
+    "years": [
+     2001,
+     2002,
+     2003,
+     2004,
+     2005,
+     2011
+    ],
+    "p_chance": 0.441
+   },
+   "text": "In the 6 driest mid-season windows at this point (1993-2020), national yield came in below trend 3 times, against 39% of all 28 seasons (mean -1.5% vs trend; 3 or more by chance: p = 0.44). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "nga-sorghum": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.54,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 2,
+    "mean_yield_anomaly_pct": 3.8,
+    "years": [
+     1984,
+     1999,
+     2003,
+     2004,
+     2005,
+     2010,
+     2016,
+     2018
+    ],
+    "p_chance": 0.979
+   },
+   "heat": {
+    "flagged": 4,
+    "below_trend": 0,
+    "mean_yield_anomaly_pct": 5.0,
+    "years": [
+     1999,
+     2004,
+     2005,
+     2006
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 2 times, against 54% of all 39 seasons (mean +3.8% vs trend; 2 or more by chance: p = 0.98). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "nga-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.56,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 2,
+    "mean_yield_anomaly_pct": 6.5,
+    "years": [
+     1982,
+     1999,
+     2004,
+     2005,
+     2006,
+     2009,
+     2011,
+     2014
+    ],
+    "p_chance": 0.985
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 2 times, against 56% of all 39 seasons (mean +6.5% vs trend; 2 or more by chance: p = 0.98). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "chn-corn": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.51,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -2.3,
+    "years": [
+     1982,
+     2000,
+     2001,
+     2007,
+     2009,
+     2011,
+     2014,
+     2015
+    ],
+    "p_chance": 0.041
+   },
+   "heat": {
+    "flagged": 10,
+    "below_trend": 7,
+    "mean_yield_anomaly_pct": -1.9,
+    "years": [
+     1982,
+     1994,
+     1997,
+     1999,
+     2000,
+     2004,
+     2007,
+     2010,
+     2018,
+     2020
+    ]
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 7 times, against 51% of all 39 seasons (mean -2.3% vs trend; 7 or more by chance: p = 0.04). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "chn-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 4,
+    "mean_yield_anomaly_pct": 0.9,
+    "years": [
+     1984,
+     1986,
+     1989,
+     1996,
+     2000,
+     2001,
+     2011,
+     2019
+    ],
+    "p_chance": 0.49
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 4 times, against 44% of all 39 seasons (mean +0.9% vs trend; 4 or more by chance: p = 0.49). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  },
+  "mar-wheat": {
+   "status": "ok",
+   "years": "1982-2020",
+   "n_seasons": 39,
+   "base_rate_below_trend": 0.44,
+   "dry": {
+    "flagged": 8,
+    "below_trend": 5,
+    "mean_yield_anomaly_pct": -8.6,
+    "years": [
+     1985,
+     1998,
+     1999,
+     2000,
+     2001,
+     2005,
+     2008,
+     2019
+    ],
+    "p_chance": 0.234
+   },
+   "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 44% of all 39 seasons (mean -8.6% vs trend; 5 or more by chance: p = 0.23). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+  }
+ }
+}

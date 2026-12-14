@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 from xml.sax.saxutils import escape
 
 from _common import DATA_DIR, keep_last_good, write_json
+from build_daily_summary import _ipc_period_ended
 
 SITE = "https://www.foodshield.nl"
 CROP = {"corn": "maize"}
@@ -156,12 +157,32 @@ def build(today: date | None = None) -> dict:
     gd, _ = _load("gdacs.json")
     if isinstance(gd, dict):
         used.append("gdacs.json")
+        _pop = {}
+        _wb, _ = _load("worldbank_bulk.json")
+        for _iso, _row in (_wb or {}).items():
+            _rec = (_row or {}).get("SP.POP.TOTL") if isinstance(_row, dict) else None
+            if isinstance(_rec, dict) and isinstance(_rec.get("value"), (int, float)):
+                _pop[_iso.upper()] = _rec["value"]
         for eid, r in gd.items():
             lvl, typ = r.get("alert_level"), r.get("event_type")
             if not r.get("is_current") or not (lvl == "Red" or (typ == "DR" and lvl == "Orange")):
                 continue
+            # 2026-12-14 audit: GDACS pins multi-country events to the alphabetically
+            # first ISO3 ("Drought in Aruba +7 more"). Lead with the most populous
+            # affected countries (World Bank population) and list the rest by count.
+            aff = [a for a in (r.get("affected_iso3") or []) if a] or [r.get("iso3")]
+            if len(aff) > 1:
+                aff = sorted(aff, key=lambda a: -(_pop.get(a) or 0))
+                lead = aff[0]
+                names = ", ".join(name_of(a) for a in aff[:3])
+                rest = len(aff) - 3
+                label = r.get("event_type_label") or f"GDACS {typ}"
+                title = f"{label} in {names}" + (f" +{rest} more countries" if rest > 0 else "")
+                cname = name_of(lead)
+            else:
+                lead, title, cname = r.get("iso3"), r.get("title") or f"GDACS {typ} alert", name_of(r.get("iso3"), r)
             add(id=f"gdacs-{eid}-{r.get('episode_id')}", kind="observed", severity="high" if lvl == "Red" else "watch",
-                iso=r.get("iso3"), country=name_of(r.get("iso3"), r), title=r.get("title") or f"GDACS {typ} alert",
+                iso=lead, country=cname, affected_iso3=aff, title=title,
                 detail=f"GDACS {lvl} alert. {r.get('severity_text') or ''}".strip(), source="GDACS",
                 url=r.get("url") or "https://www.gdacs.org/", as_of=_day(r.get("to_date")))
 
@@ -170,6 +191,10 @@ def build(today: date | None = None) -> dict:
         used.append("ipc.json")
         for iso, r in ipc.items():
             if not isinstance(r, dict):
+                continue
+            # 2026-12-14 audit: PSE already aggregates Gaza (PSG) and the West Bank (PSW);
+            # and a projection whose period has ended is not a current crisis.
+            if iso in ("PSG", "PSW") or r.get("period_ended") or _ipc_period_ended(r.get("period"), today):
                 continue
             p5, p3 = int(r.get("phase5_count") or 0), r.get("phase3plus_pct")
             age = _age_days(r.get("analysis_date"), today)
@@ -219,6 +244,18 @@ def build(today: date | None = None) -> dict:
                 add(id=f"enso-{c.get('key')}-{_day(ch.get('now'))}", kind="el_nino", severity="watch", iso=None, country=None,
                     title=c.get("text"), detail=c.get("food_link") or "", source=c.get("source") or "FoodShield El Niño feeds",
                     url=f"{SITE}/elnino", as_of=_day(ch.get("now")))
+
+    # Early-warning table: one alert per Warning or Alert row; crop_stress alerts at a point the table rates are
+    # folded into that row instead of listed twice (scripts/build_early_warning.py feed_alerts / covered).
+    try:
+        import build_early_warning as _ew
+        ew_alerts, ew_keys = _ew.feed_alerts(today)
+        if ew_keys or ew_alerts:
+            alerts[:] = [a for a in alerts if not _ew.covered(a, ew_keys)] + ew_alerts
+            used.append("early_warning.json")
+    except (OSError, ValueError) as e:   # unreadable, kept or stale table: the rest of the feed stands without it
+        print(f"[WARN] alerts: early_warning.json skipped ({type(e).__name__}: {e})")
+        skipped["early_warning.json"] = f"{type(e).__name__}: {str(e)[:120]}"
 
     rank = {"high": 0, "watch": 1}
     alerts.sort(key=lambda a: a.get("as_of") or "", reverse=True)    # newest first within a severity

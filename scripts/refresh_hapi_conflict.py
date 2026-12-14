@@ -49,10 +49,11 @@ error. Verified against the live API on 2026-08-30.
      null, not 0. Naive summation raises; `or 0` coercion is the fix, and it is
      correct because null here means "not applicable", not "unknown".
 
-WINDOW. Buckets are calendar-monthly and the newest month is in progress (as of
-2026-08-30, August is 30/31 complete). We request start_date = today - 90 days;
-the API returns any bucket overlapping that date, so the window is the ~3
-calendar months touching the last 90 days rather than an exact 90-day slice.
+WINDOW. Buckets are calendar-monthly. Since the 2026-12-14 audit the window is the
+last three FULL calendar months: start_date = first day of the month three months
+back, and buckets starting in the current (in-progress) month are dropped. Before,
+today - 90 days touched four calendar months including the partial one, and
+window_end could sit in the future (2026-12-31 on 14 Dec). window_end is capped at today.
 window_start / window_end / months_covered are reported per country from its own
 rows so a consumer can see precisely what was counted.
 
@@ -76,7 +77,7 @@ import base64
 import json
 import math
 import time
-from datetime import date, timedelta
+from datetime import date
 
 from _common import DATA_DIR, http_get, keep_last_good, write_json
 
@@ -248,10 +249,18 @@ def _load_population():
     return out
 
 
-def _aggregate(rows):
-    """Sum rows to {iso3: {...}}. Rows are (area, event_type, month) tuples."""
+def _aggregate(rows, lo=None, hi=None):
+    """Sum rows to {iso3: {...}}. Rows are (area, event_type, month) tuples.
+
+    lo/hi (ISO dates): keep only buckets starting on or after lo and before hi, i.e. the
+    last three FULL calendar months (2026-12-14 audit: the in-progress month made "_90d"
+    four calendar months and pushed window_end into the future).
+    """
     out = {}
     for row in rows:
+        _s = (row.get("reference_period_start") or "")[:10]
+        if (lo and _s and _s < lo) or (hi and _s and _s >= hi):
+            continue
         iso3 = (row.get("location_code") or "").strip().upper()
         if len(iso3) != 3 or not iso3.isalpha():
             continue
@@ -274,14 +283,18 @@ def _aggregate(rows):
 
 def main():
     today = date.today()
-    start_date = (today - timedelta(days=WINDOW_DAYS)).isoformat()
+    # 2026-12-14 audit: last three FULL calendar months (~90 days), never the in-progress one.
+    cur_month = today.replace(day=1)
+    _y, _m = (cur_month.year, cur_month.month - 3) if cur_month.month > 3 else (cur_month.year - 1, cur_month.month + 9)
+    start_date = date(_y, _m, 1).isoformat()
+    end_before = cur_month.isoformat()
 
     population = _load_population()
     print(f"  [pop] population for {len(population)} countries")
     by_level = {}
     try:
         for level in ADMIN_LEVELS:
-            by_level[level] = _aggregate(_fetch_level(level, start_date))
+            by_level[level] = _aggregate(_fetch_level(level, start_date), lo=start_date, hi=end_before)
     except Exception as e:
         # Fail loudly and write nothing but the error. A stale or invented
         # conflict row is worse than an empty one: this feed exists to say
@@ -330,7 +343,7 @@ def main():
                 "intensity_score_pc": intensity_pc,
                 "population": int(pop) if pop else None,
                 "window_start": months[0][0],
-                "window_end": months[-1][1],
+                "window_end": min(months[-1][1], today.isoformat()),
                 "months_covered": len(months),
                 # Reported, never scored — see CONFLICT_EVENT_TYPES.
                 "demonstration_events_90d": int(c.get("demo_events") or 0),
@@ -367,10 +380,10 @@ def main():
         notes=(
             f"Rolling {WINDOW_DAYS}-day conflict events and fatalities per country, "
             f"from ACLED via the OCHA HDX HAPI conflict-events endpoint "
-            f"(start_date={start_date}). Buckets are calendar-monthly and the newest "
-            f"month is IN PROGRESS, so its counts will rise on the next refresh; the "
-            f"window is the calendar months overlapping the last {WINDOW_DAYS} days, "
-            f"not an exact 90-day slice. Admin levels partition the world — "
+            f"(start_date={start_date}). Buckets are calendar-monthly; the window is "
+            f"the last three FULL calendar months ({start_date} to before {end_before}), "
+            f"so the in-progress month is excluded and '_90d' means those ~90 days. "
+            f"Admin levels partition the world - "
             + " ".join(f"admin{k} {v} countries," for k, v in sorted(level_counts.items(), reverse=True))
             + f" total {len(out)} — and per country only the finest level with rows "
             f"is counted, never summed across levels. intensity_score = "

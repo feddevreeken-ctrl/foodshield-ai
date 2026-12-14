@@ -295,7 +295,7 @@ SOURCES = [
         "key": "enso_regions",
         "file": "enso_regions.json",
         "label": "Published ENSO teleconnection regions, curated and cited",
-        "cadence": "manual",
+        "cadence": "curated text, 30-day review; observed crop-belt rain sentence refreshed every 6h",
         "mode": "manual",
     },
     {
@@ -317,7 +317,7 @@ SOURCES = [
         "key": "enso_econ",
         "file": "enso_econ.json",
         "label": "ENSO and prices: record, models, disagreement, curated and cited",
-        "cadence": "manual",
+        "cadence": "curated text, 30-day review; FAO Food Price Index figures refreshed every 6h",
         "mode": "manual",
     },
     {
@@ -331,7 +331,7 @@ SOURCES = [
         "key": "trade_matrix",
         "file": "trade_matrix.json",
         "label": "FAOSTAT Detailed Trade Matrix: bilateral food trade in tonnes",
-        "cadence": "manual rebuild (build_trade_matrix.py); FAOSTAT updates yearly",
+        "cadence": "checked against FAOSTAT on the 1st and 16th (rebuild-models.yml), rebuilt when FAOSTAT publishes a new file (about yearly)",
         "mode": "manual",
     },
     {
@@ -436,10 +436,13 @@ SOURCES = [
     {
         "key": "commodity_flows",
         "file": "commodity_flows.json",
-        "label": "Trade Flow Atlas — curated bilateral corridors (static snapshot)",
-        "cadence": "manual / rebuilt by hand",
+        "label": "Trade Flow Atlas: curated corridors, with USDA PSD balances and FAOSTAT corridor values refreshed",
+        "cadence": "6h derived (balances, rankings, FAOSTAT corridors) / curated remainder",
         "mode": "manual",
     },
+    # 2026-12-14: standing_events.json, chokepoints.json, precedents.json and scenario_spec.json are not registered here yet:
+    # registering them moves source_manifest.summary.total_sources from 67 to 71, and index.html states the count in
+    # its head (lines 14, 24, 34, 50), which qa_checks holds to the manifest. Add the four rows with that copy change.
     {
         "key": "commodity_news",
         "file": "commodity_news.json",
@@ -706,7 +709,21 @@ def infer_status(spec, envelope, count, period):
     # reason: registering a snapshot is pointless if the page still can't see its age.
     if spec["key"] == "commodity_flows":
         cut = str(meta.get("generated_at") or "")[:10]
+        live = str(meta.get("live_refreshed_at") or "")[:10]
+        if live:
+            return "manual", (f"atlas cut by hand {cut}; balances and rankings (6 grains, USDA PSD) and FAOSTAT corridor "
+                              f"values refreshed {live}")
         return "manual", f"static atlas snapshot, rebuilt by hand{f' — cut {cut}' if cut else ''}"
+    if spec["key"] == "trade_matrix" and meta.get("checked_at"):
+        return "manual", (f"FAOSTAT bulk file of {meta.get('bulk_last_modified') or '?'}; last checked for a newer one "
+                          f"{str(meta['checked_at'])[:10]}")
+    # 2026-12-14 — legitimately static files (history, route geography, engine documentation, a retired upstream) carry
+    # _meta.reference + reviewed_at + next_review_due; say what they are and when they are next due, overdue included.
+    if meta.get("reference") is True:
+        due = str(meta.get("next_review_due") or "")
+        late = " (overdue)" if due and due < TODAY.isoformat() else ""
+        live = f"; measured part refreshed {str(meta['live_refreshed_at'])[:10]}" if meta.get("live_refreshed_at") else ""
+        return "manual", f"static reference, reviewed {meta.get('reviewed_at') or '?'}, next review {due or '?'}{late}{live}"
 
     # v43 — an EXPLICIT _meta.status from the refresh script wins over the
     # note-sniffing below. Inferring state by string-matching prose is how

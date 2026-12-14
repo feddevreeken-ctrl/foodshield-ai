@@ -33,6 +33,9 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
 BOM_RNINO = "https://www.bom.gov.au/clim_data/IDCK000072/rnino_3.4.txt"
 BOM_SOI = "https://www.bom.gov.au/clim_data/IDCKGSM000/soi.txt"
 IRI_URL = "https://iri.columbia.edu/our-expertise/climate/forecasts/enso/current/"
+# 2026-12-14: the iri.columbia.edu Quick Look froze at the October 2026 issue and points readers to the
+# CCSR/IRI forecast site below, where the November issue appeared. Both are read; the newer issue wins.
+IRI_NEW_URL = "https://forecast.ccsr.columbia.edu/forecasts/enso/forecast"
 WMO_THEME = "https://wmo.int/themes/el-nino-la-nina-phenomena"
 CG_BLOG = "https://www.climate.gov/news-features/department/enso-blog"
 
@@ -100,7 +103,7 @@ def bom_weekly() -> dict:
     }
 
 
-def iri_monthly() -> dict:
+def _iri_quick_look() -> dict:
     html = get(IRI_URL)
     text = strip_tags(html)
     m = re.search(r"(" + "|".join(MONTHS) + r")\s+(20\d\d)\s+Quick\s+Look", text, re.I)
@@ -128,6 +131,50 @@ def iri_monthly() -> dict:
         "published": pub.isoformat(),
         "url": IRI_URL,
     }
+
+
+def _iri_ccsr() -> dict:
+    """The CCSR/IRI forecast site. It names the issue month ("Issued November 2026") but no day; the page
+    states issues are "Released on or about the 19th of each month", and that stated day is used, read
+    from the page, with date_precision "month" on the item. Without the sentence the 1st stands in."""
+    text = strip_tags(get(IRI_NEW_URL))
+    m = re.search(r"Issued\s+(" + "|".join(MONTHS) + r")\s+(20\d\d)", text, re.I)
+    if not m:
+        raise RuntimeError("CCSR/IRI 'Issued <Month> <Year>' heading not found -- page shape changed")
+    month, year = m.group(1).lower(), int(m.group(2))
+    d = re.search(r"Released on or about the (\d{1,2})(?:st|nd|rd|th)", text, re.I)
+    day = int(d.group(1)) if d else 1
+    pub = datetime(year, MONTHS.index(month) + 1, day, tzinfo=timezone.utc)
+    return {
+        "agency": "IRI / Columbia",
+        "kind": "monthly",
+        "title": f"{month.capitalize()} {year} CCSR/IRI ENSO forecast",
+        "summary": ("The IRI/CPC plume and the consensus probabilistic forecast, issued monthly. "
+                    "This is the forecast the page's own outlook language is checked against."),
+        "published": pub.isoformat(),
+        "date_precision": "month",
+        "url": IRI_NEW_URL,
+    }
+
+
+def iri_monthly() -> dict:
+    got, errs = [], []
+    for fn in (_iri_ccsr, _iri_quick_look):
+        try:
+            got.append(fn())
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{fn.__name__}: {type(e).__name__}: {e}"[:120])
+    if not got:
+        raise RuntimeError("; ".join(errs))
+    # Newer issue wins; on the same month the old page's exact "Published:" day is kept.
+    best = dict(max(got, key=lambda r: (r["published"][:7], "date_precision" not in r)))
+    if errs:
+        # one of the two IRI pages failed: say which, so a legacy quick-look item is not read as the current product
+        best["source_errors"] = errs
+        if "date_precision" not in best and any(e.startswith("_iri_ccsr") for e in errs):
+            best["legacy_page_fallback"] = True
+            best["legacy_note"] = "the current IRI ENSO forecast page failed; this item is from the legacy quick-look page"
+    return best
 
 
 def wmo_news(limit: int = 3) -> list[dict]:

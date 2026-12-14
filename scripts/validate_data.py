@@ -53,6 +53,7 @@ EXPECTED_FILES = {
     'reliefweb_alerts.json':      ('soft',     'object'),
     'openaq.json':                ('soft',     'dict_or_empty'),  # API key gated
     'comtrade_staples.json':      ('soft',     'dict_or_empty'),
+    'wfp_prices.json':            ('soft',     'dict_or_empty'),  # WFP market prices (HDX), median YoY; merged into rtfp.json where newer
     # Reference / structural — must be populated
     'fao_ffpi.json':              ('critical', 'flexible'),
     'worldbank_wdi.json':         ('critical', 'dict_nonempty'),
@@ -137,7 +138,15 @@ EXPECTED_FILES = {
     'enso_distribution.json':     ('soft',     'dict_or_empty'),
     'enso_portfolio_hindcast.json': ('soft',   'dict_or_empty'),  # hand-run builder (scipy), committed
     'alerts.json':                ('soft',     'dict_or_empty'),  # cron: scripts/build_alerts.py (rule-based, after daily_summary)
+    'standing_events.json':       ('soft',     'standing_events'),  # cron: scripts/build_standing_events.py (rule-derived standing crises)
     'crop_stress.json':           ('soft',     'dict_or_empty'),  # cron: scripts/refresh_crop_stress.py (EC46 via Open-Meteo, ERA5 history cached in data/ref)
+    'ew_weather.json':            ('soft',     'ew_weather'),  # cron: scripts/refresh_ew_weather.py (EC46 via Open-Meteo, NASA POWER history cached in data/ref)
+    'market_briefs.json':         ('soft',     'market_briefs'),  # cron: scripts/build_market_briefs.py (rule-based briefs per crop and region)
+    'early_warning.json':         ('soft',     'early_warning'),  # cron: scripts/build_early_warning.py (rules over ew_weather, crop_stress, satellite, ENSO, policy, prices)
+    # Satellite crop signals (keyless, 6-hourly; histories cached in data/ref). SOFT: a failed step keeps the last good file.
+    'sat_vegetation.json':        ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_vegetation.py (NOAA STAR VH cropland averages)
+    'sat_rain.json':              ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_rain.py (CHIRPS v3 Early Estimates vs 1991-2020)
+    'sat_fires.json':             ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_fires.py (FIRMS VIIRS global 7-day CSVs)
     'enso_replay.json':           ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_replay.py (selection-safe vintage replay)
     'enso_outlook_contest.json':  ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_outlook_contest.py (Ocean hybrid contest), only if written
     'enso_situation.json':        ('soft',     'dict_or_empty'),
@@ -317,6 +326,14 @@ def _check_rain_weeks(data, meta):
                   f"{sum(1 for w in weeks if w.get('final'))} final")
 
 
+# Plausibility bound on weekly Nino-box SST anomalies (C). Nino 1+2 is a small coastal box
+# next to the Peruvian upwelling and swings far more than the central Pacific boxes; the old
+# flat 6 C bound flagged a real CPC reading of +6.4 (2026-12-14 audit). 8 C for nino12 keeps
+# headroom for strong coastal events while still catching unit or sign garbage (tenths, K);
+# the other boxes keep 6 C.
+_SST_ABS_MAX = {'nino12': 8.0}
+
+
 def _check_sst_weeks(data, meta):
     """refresh_sst_weeks.py: per week, a full OISST anomaly grid in tenths of a degree C and the Nino box means."""
     weeks, err = _weeks_chain(data, meta)
@@ -336,7 +353,7 @@ def _check_sst_weeks(data, meta):
         if not isinstance(w.get('days_averaged'), int) or not 6 <= w['days_averaged'] <= 7:
             return False, f"week to {w['end']}: {w.get('days_averaged')} days averaged"
         b = w.get('box_means_c') or {}
-        if any(not isinstance(b.get(k), (int, float)) or abs(b[k]) > 6 for k in ('nino34', 'nino12', 'nino3', 'nino4')):
+        if any(not isinstance(b.get(k), (int, float)) or abs(b[k]) > _SST_ABS_MAX.get(k, 6.0) for k in ('nino34', 'nino12', 'nino3', 'nino4')):
             return False, f"week to {w['end']}: Nino box means missing or implausible ({b})"
     last = weeks[-1]
     return True, (f"ok — {len(weeks)} weeks {weeks[0]['start']}..{last['end']}, newest nino34 "
@@ -368,7 +385,7 @@ def _check_sst_recent(data):
         if (e0 - s0).days != n_days - 1 or not need <= (b.get('days_averaged') or 0) <= n_days:
             return False, f"{key} runs {s0}..{e0} with {b.get('days_averaged')} days averaged"
         bm = b.get('box_means_c') or {}
-        if any(not isinstance(bm.get(k), (int, float)) or abs(bm[k]) > 6 for k in ('nino34', 'nino12', 'nino3', 'nino4')):
+        if any(not isinstance(bm.get(k), (int, float)) or abs(bm[k]) > _SST_ABS_MAX.get(k, 6.0) for k in ('nino34', 'nino12', 'nino3', 'nino4')):
             return False, f"{key}: Nino box means missing or implausible ({bm})"
         blocks.append(b)
         out.append(f"{key} {s0}..{e0} nino34 {bm['nino34']:+.2f} C")
@@ -505,6 +522,34 @@ def validate_one(filename, spec):
             return False, f"data is {type(data).__name__}, expected dict"
         if len(data) == 0:
             return False, f"data dict is empty (notes: {notes[:80] if notes else 'none'})"
+    elif shape in ('ew_weather', 'early_warning'):
+        # one row per refresh_ew_weather.EW_POINTS entry, each id once
+        from refresh_ew_weather import EW_POINTS
+        rows = data.get('rows') if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            return False, f"no rows ({notes[:60] if notes else 'no notes'})"
+        ids = [r.get('id') for r in rows if isinstance(r, dict)]
+        want = {pt[0] for pt in EW_POINTS}
+        if len(rows) != len(EW_POINTS) or set(ids) != want or len(set(ids)) != len(ids):
+            return False, f"{len(rows)} rows ({len(set(ids))} distinct ids), expected {len(EW_POINTS)} (EW_POINTS)"
+        if shape == 'early_warning':
+            levels = {'alert', 'warning', 'watch', 'none', 'no_data'}
+            bad = [r.get('id') for r in rows if r.get('level') not in levels]
+            if bad:
+                return False, f"rows with an unknown level: {bad[:5]}"
+            nd = sum(r.get('level') == 'no_data' for r in rows)
+            if nd > 0.2 * len(rows):
+                return False, f"{nd} of {len(rows)} rows have no data (more than 20%)"
+            return True, f"ok - {len(rows)} rows, {nd} no data, as of {data.get('as_of')}"
+        return True, f"ok - {len(rows)} rows, issued {data.get('issued')}, to {data.get('horizon_to')}"
+    elif shape == 'standing_events':
+        import build_standing_events as _se
+        if not isinstance(data, list) or not data:
+            return False, "no standing cards"
+        isos = [c.get('iso') for c in data if isinstance(c, dict)]
+        if len(isos) != len(data) or len(set(isos)) != len(isos) or len(data) > _se.MAX_CARDS:
+            return False, f"{len(data)} cards, {len(set(isos))} distinct countries (max {_se.MAX_CARDS})"
+        return True, f"ok - {len(data)} cards"
     elif shape == 'list_nonempty':
         if not isinstance(data, list):
             return False, f"data is {type(data).__name__}, expected list"
@@ -582,6 +627,16 @@ def validate_one(filename, spec):
         extra += f", SPI cells: {', '.join(spi_n)}" if spi_n else ", no SPI"
         return True, (f"ok — {(data.get('window') or {}).get('start')}..{(data.get('window') or {}).get('end')}, "
                       f"{len(valid)} cells, median {med:+d}%{extra}")
+    elif shape == 'market_briefs':
+        crops = (data or {}).get('crops') if isinstance(data, dict) else None
+        if not isinstance(crops, dict) or not crops:
+            return False, "no crop briefs"
+        bad = [k for k, c in crops.items() if not (c.get('price') or {}).get('as_of') or not (c.get('price') or {}).get('source')
+               or any(not d.get('source') or not d.get('as_of') or d.get('direction') not in ('upward', 'downward', 'watch')
+                      for d in c.get('drivers') or [])]
+        if bad:
+            return False, f"briefs without source/as_of or with an unknown driver direction: {bad}"
+        return True, f"ok — {len(crops)} crops, {len(data.get('regions') or [])} regions, as of {data.get('as_of')}"
     elif shape == 'enso_price_outlook':
         return _check_enso_price_outlook(p.read_text(), data)
     elif shape == 'enso_price_risk':
@@ -600,6 +655,27 @@ def validate_one(filename, spec):
         if not isinstance(data, dict) or not data:
             return False, f"no weekly archive yet ({notes[:60] if notes else 'no notes'})"
         return (_check_rain_weeks if shape == 'rain_weeks' else _check_sst_weeks)(data, env.get('_meta'))
+    elif shape == 'sat_regions':
+        # refresh_sat_vegetation / _rain / _fires: {"regions": {row id: record}}, every record dated and labelled
+        regs = data.get('regions') if isinstance(data, dict) else None
+        if not isinstance(regs, dict) or not regs:
+            return False, f"no satellite regions ({notes[:60] if notes else 'no notes'})"
+        import _sat_regions
+        want = {r['id'] for r in _sat_regions.rows()}
+        if set(regs) != want:
+            return False, (f"{len(regs)} regions, expected {len(want)} (_sat_regions.rows()); missing "
+                           f"{sorted(want - set(regs))[:5]}, extra {sorted(set(regs) - want)[:5]}")
+        bad = [k for k, r in regs.items() if not isinstance(r, dict) or not r.get('as_of') or not r.get('label')]
+        for k, r in regs.items():
+            for f in ('vci', 'tci', 'vhi'):
+                v = r.get(f) if isinstance(r, dict) else None
+                if v is not None and not (0 <= v <= 100):
+                    bad.append(f"{k}.{f}={v}")
+            n = r.get('count_7d') if isinstance(r, dict) else None
+            if n is not None and (not isinstance(n, int) or n < 0):
+                bad.append(f"{k}.count_7d={n}")
+        if bad:
+            return False, f"{len(bad)} bad satellite records: {bad[:4]}"
     elif shape == 'object':
         if data is None:
             return False, "data is null"
@@ -690,10 +766,10 @@ def main():
         else:
             soft_warnings.append((filename, msg))
 
-    print()
-    print(f"=== Summary: {ok_count}/{len(EXPECTED_FILES)} files OK, "
-          f"{len(critical_failures)} critical failures, "
-          f"{len(soft_warnings)} soft warnings ===")
+    # 2026-12-14 audit: the summary used to print here, before the content checks below
+    # appended more critical failures, so its count disagreed with the final verdict.
+    # It now prints once, after every check, just before the honesty gate.
+    _file_critical = len(critical_failures)
 
     # Hand-run builders (scipy, FAOSTAT bulks) are not on the cron, so they record a review date. Soft: a warning, never a stop.
     for msg in hand_run_overdue():
@@ -837,6 +913,13 @@ def main():
         print("!! country scores are flagged low/no-confidence in nowcast.json.")
         print("!! The site must not present these as confirmed live crisis data.")
         print("!" * 64)
+
+    print()
+    print(f"=== Summary: {ok_count}/{len(EXPECTED_FILES)} files OK, "
+          f"{len(critical_failures)} critical failures "
+          f"({_file_critical} file checks + {len(critical_failures) - _file_critical} content checks), "
+          f"{len(soft_warnings)} soft warnings, "
+          f"{len(honesty_failures)} honesty violations ===")
 
     # Honesty gate — blocks on ONE. Checked before the tolerant threshold so the
     # reason for a non-zero exit is never ambiguous in CI.
@@ -1071,7 +1154,9 @@ def validate_comtrade_unit_prices():
     print(f"  forecast-vintage skips: {forecast_skips}"
           + (" — check is DORMANT until PSD carries actuals or Comtrade year advances"
              if forecast_skips and not failures else ""))
-    print(f"  failures:              {len(failures)}")
+    _over = sum(1 for m in failures if 'over-counted' in m)
+    print(f"  outside band:          {len(failures)} "
+          f"({_over} over-counted = blocking, {len(failures) - _over} below band = warning)")
     return failures
 
 
@@ -1263,7 +1348,59 @@ NEWS_ITEM_ALLOWED_KEYS = {
     'image',
     # v46.2 — why a company/chokepoint-qualified item is present at all.
     'companies', 'chokepoints', 'disruption',
+    # v48 — id of the story this item leads (data.stories[]). A string.
+    'story_id',
 }
+# v48 — importance stories. The score is published HERE, on the story, because
+# it is a sum of named rules over sourced inputs and every point is listed in
+# reasons[] (rule, points, value, text). The item-level ban on renderable
+# scores above is unchanged.
+NEWS_STORY_KEYS = {
+    'id', 'lead_key', 'title', 'url', 'source', 'event_type', 'event_label',
+    'countries', 'place_iso', 'commodities', 'exposed', 'exposure_kt', 'chokepoint', 'first_seen', 'last_seen',
+    'n_sources', 'sources', 'confirmation', 'score', 'tier', 'reasons',
+}
+NEWS_STORY_TIERS = {'Major', 'Notable', 'Background'}
+NEWS_STORY_SOURCE_KEYS = {'source', 'url', 'title', 'published_at'}
+
+
+def _validate_news_stories(data):
+    out = []
+    stories = data.get('stories')
+    if stories is None:
+        return out
+    if not isinstance(stories, list):
+        return [f"data.stories is {type(stories).__name__}, expected list"]
+    if not data.get('importance_rules'):
+        out.append("data.stories present but data.importance_rules (the written rule table) is missing")
+    for i, st in enumerate(stories):
+        if not isinstance(st, dict):
+            out.append(f"stories[{i}] is not an object"); continue
+        extra = set(st) - NEWS_STORY_KEYS
+        if extra:
+            out.append(f"stories[{i}] carries disallowed key(s) {sorted(extra)}")
+        if st.get('tier') not in NEWS_STORY_TIERS:
+            out.append(f"stories[{i}].tier = {st.get('tier')!r}")
+        reasons = st.get('reasons')
+        if not isinstance(reasons, list) or not reasons:
+            out.append(f"stories[{i}] has no reasons[]: an unexplained score"); continue
+        total = 0.0
+        for r in reasons:
+            if not isinstance(r, dict) or not {'rule', 'points', 'value', 'text'} <= set(r):
+                out.append(f"stories[{i}] reason missing rule/points/value/text: {r!r}"); break
+            total += r['points']
+        if isinstance(st.get('score'), (int, float)) and abs(total - st['score']) > 0.25:
+            out.append(f"stories[{i}].score {st['score']} != sum of reasons {total:.1f}")
+        conf = st.get('confirmation') or {}
+        if conf.get('status') not in ('agency-confirmed', 'publisher claim'):
+            out.append(f"stories[{i}].confirmation.status = {conf.get('status')!r}")
+        if conf.get('status') == 'agency-confirmed' and not conf.get('records'):
+            out.append(f"stories[{i}] agency-confirmed with no agency record")
+        for s_ in st.get('sources') or []:
+            ex = set(s_) - NEWS_STORY_SOURCE_KEYS
+            if ex:
+                out.append(f"stories[{i}].sources carries disallowed key(s) {sorted(ex)}")
+    return out
 # Every item must assert it is a third-party claim, not measured data.
 NEWS_ALLOWED_QUALITY_FLAGS = {'claim'}
 
@@ -1289,7 +1426,7 @@ def validate_commodity_news():
     if not isinstance(items, list):
         return [f"data.items is {type(items).__name__}, expected list"]
 
-    failures = []
+    failures = _validate_news_stories(data)
     numeric_fields = 0
     for i, item in enumerate(items):
         if not isinstance(item, dict):
@@ -1426,21 +1563,33 @@ INTERPRETATION_CONTENT_TYPES = {
 }
 
 
+# 2026-12-14: hand-kept files with no machine source, stamped _meta.reference + reviewed_at + next_review_due. They are
+# legitimately static (history, route geography, engine documentation, a retired upstream); the stamp makes their age
+# visible and this warns once a review is due. Files named enso* are found by the prefix rule below.
+REFERENCE_FILES = {"precedents.json", "scenario_spec.json", "crop_calendars.json", "chokepoints.json"}
+
+
 def hand_run_overdue(today=None):
     """Files marked _meta.hand_run whose next_review_due has passed (or that have none). Soft warning text, one per file."""
     from datetime import date as _date
     today = (today or _date.today()).isoformat()
     out = []
     for path in sorted(DATA_DIR.glob("**/*.json")):
-        if path.name.startswith("enso") or path.parent.name == "ref":
+        if path.name.startswith("enso") or path.parent.name == "ref" or path.name in REFERENCE_FILES:
             try:
                 head = json.loads(path.read_text())
             except Exception:
                 continue
             m = (head.get("_meta") or {}) if isinstance(head, dict) else {}
-            if m.get("hand_run") is True:
+            if m.get("hand_run") is True or m.get("reference") is True:
                 due = m.get("next_review_due")
                 rel = path.relative_to(DATA_DIR)
+                if m.get("reference") is True and not m.get("hand_run"):
+                    if not due:
+                        out.append(f"{rel} is static reference and has no next_review_due")
+                    elif due < today:
+                        out.append(f"{rel} is static reference (reviewed {m.get('reviewed_at', '?')}) and its review was due {due}")
+                    continue
                 if not due:
                     out.append(f"{rel} is hand-run and has no next_review_due")
                 elif due < today:

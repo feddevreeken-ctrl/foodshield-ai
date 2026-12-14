@@ -33,6 +33,10 @@ import refresh_feeding_america
 import refresh_openmeteo
 import refresh_openmeteo_flood
 import refresh_crop_stress   # EC46 heat-day and dry-spell outlook at El Nino-exposed growing areas (Open-Meteo)
+import refresh_ew_weather    # early-warning weather at 40 growing areas: EC46 odds and frost vs NASA POWER 1991-2020; ERA5 soil and season rain
+import refresh_sat_vegetation  # NOAA STAR Vegetation Health, cropland averages per country and province (keyless)
+import refresh_sat_rain        # CHIRPS 30-day, 90-day and season-to-date rain vs 1991-2020 at the crop rows (keyless)
+import refresh_sat_fires       # NASA FIRMS VIIRS 7-day fire detections in boxes around the crop rows (keyless)
 import refresh_usgs_water
 import refresh_openaq
 import refresh_eurostat
@@ -67,6 +71,7 @@ import refresh_hapi_conflict
 import refresh_inform
 import refresh_portwatch
 import refresh_rtfp
+import refresh_wfp_prices   # WFP market prices (HDX) -> median YoY; refresh_rtfp uses it where newer than RTFP
 import refresh_wgi
 import refresh_lpi
 import refresh_hdi
@@ -105,6 +110,8 @@ import validate_fdrs
 import build_nowcast
 import build_source_manifest
 import build_daily_summary
+import build_early_warning   # region x crop early-warning table (rules over the feeds above; no network)
+import build_market_briefs   # 2026-12-14: rule-based market briefs per crop and region (Pink Sheet, USDA PSD bulk cached in data/ref)
 import build_alerts   # rule-based alert feed (data/alerts.json + Atom data/alerts.xml) over the feeds above
 import build_companies
 # Build-time AI interpretation per commodity. Consumes commodity_news.json, so it
@@ -113,6 +120,10 @@ import build_companies
 # writes a complete deterministic (zero-cost) output and exits 0.
 import build_news_interpretation
 import build_scenario_profiles
+import build_chokepoints_live        # 2026-12-14: PortWatch transits into chokepoints.json; FAOSTAT Black Sea shares into chokepoint_flows.json
+import build_commodity_flows_live    # 2026-12-14: atlas balances/rankings from USDA PSD, corridor values from the FAOSTAT trade matrix
+import build_standing_events         # 2026-12-14: rule-derived standing crises for the Disturbances board (replaces BASELINE_EVENTS)
+import build_enso_reference_numbers  # 2026-12-14: FAO FFPI and observed crop-belt rain refreshed inside enso_econ / enso_regions
 
 
 def _sst_composites():
@@ -134,13 +145,20 @@ STEPS = [
     ("Open-Meteo Weather",     refresh_openmeteo.main,          "openmeteo.json"),
     ("Open-Meteo Flood",       refresh_openmeteo_flood.main,    "openmeteo_flood.json"),
     ("Field weather outlook",  refresh_crop_stress.main,        "crop_stress.json"),
-    ("USGS Water",             refresh_usgs_water.main,         "usgs_water.json"),
+    ("Early-warning weather",  refresh_ew_weather.main,         "ew_weather.json"),
+    # Satellite crop signals at the same rows (scripts/_sat_regions.py), read by build_early_warning.py.
+    ("Satellite vegetation",   refresh_sat_vegetation.main,     "sat_vegetation.json"),  # NOAA STAR VHI/VCI/TCI
+    ("Satellite rain",         refresh_sat_rain.main,           "sat_rain.json"),        # CHIRPS 30d/90d/season
+    ("Satellite fires",        refresh_sat_fires.main,          "sat_fires.json"),       # FIRMS VIIRS 7-day
+    ("USGS Water",            refresh_usgs_water.main,         "usgs_water.json"),
     ("OpenAQ Air Quality",     refresh_openaq.main,             "openaq.json"),
     ("Eurostat food HICP",     refresh_eurostat.main,           "eurostat_food.json"),
     ("FAOSTAT food CPI",       refresh_faostat.main,            "faostat_food.json"),
     ("FAOSTAT FBS shares",     refresh_faostat_fbs.main,        "country_caloric_shares.json"),
     ("FAOSTAT net food trade", refresh_net_food_trade.main,     "net_food_trade.json"),
     ("USDA PSD",               refresh_usda_psd.main,           "usda_psd.json"),
+    # Derived, no network: needs this run's USDA PSD; the FAOSTAT matrix is checked twice a month by rebuild-models.yml.
+    ("Trade atlas live numbers", build_commodity_flows_live.main, "commodity_flows.json"),
     ("ND-GAIN climate",        refresh_ndgain.main,             "ndgain.json"),
     ("ENSO state (CPC)",       refresh_enso.main,               "enso.json"),
     ("ENSO indices",           refresh_enso_indices.main,       "enso_indices.json"),
@@ -161,10 +179,12 @@ STEPS = [
     ("GDACS hazard events",    refresh_gdacs.main,              "gdacs.json"),
     ("FAOSTAT prod index",     refresh_faostat_prodindex.main,  "faostat_prod_index.json"),
     ("HAPI conflict events",   refresh_hapi_conflict.main,      "hapi_conflict.json"),
+    ("WFP market prices",      refresh_wfp_prices.main,         "wfp_prices.json"),  # before RTFP: read by its merge
     ("WB RTFP food prices",    refresh_rtfp.main,               "rtfp.json"),
     ("IMF PortWatch straits",  refresh_portwatch.main,          "portwatch.json"),
     # v84 -- a year of daily transits for the lane chokepoints (same layer, own file).
     ("IMF PortWatch history",  refresh_portwatch.main_history,  "portwatch_history.json"),
+    ("Chokepoints (PortWatch join)", build_chokepoints_live.main, "chokepoints.json"),   # derived, no network
     ("INFORM risk index",      refresh_inform.main,             "inform_risk.json"),
     ("WB WGI governance",      refresh_wgi.main,                "wgi.json"),
     ("WB LPI logistics",       refresh_lpi.main,                "lpi.json"),
@@ -184,6 +204,8 @@ STEPS = [
     ("Price-risk band",        build_price_risk_band.main,      "enso_price_risk.json"),
     ("Price counterfactual",   build_enso_price_counterfactual.main, "enso_price_counterfactual.json"),  # movement not explained by season, currency or world prices
     ("FAO GIEWS CREA list",    refresh_giews_crea.main,         "giews_crea.json"),
+    # Derived, no network: needs IPC, FEWS, GIEWS, HAPI, ASAP, GDACS and FPMA, all above.
+    ("Standing crises",        build_standing_events.main,      "standing_events.json"),
     ("IMF food CPI",           refresh_imf_food_cpi.main,       "imf_food_cpi.json"),
     ("FX rates (v23)",         refresh_fx.main,                 "fx_rates.json"),
     # 2026-12-14: moved after FX rates and WB WDI bulk, its two inputs; first in the list it read the previous run's.
@@ -229,6 +251,8 @@ STEPS = [
     # Order follows scripts/pipeline_dag.py: exposure (model + PSD) -> outlook -> distribution -> replacement -> price outlook -> changes.
     # Hand-run, NOT here: build_enso_model / neutral (FAOSTAT + USDA bulks, scipy), hindcast, portfolio hindcast, access thresholds
     # (scipy), forecast skill (yearly IRI scrape). Each carries _meta.hand_run + next_review_due; validate_data warns when overdue.
+    # Before the outlook, which copies each region's `quantified` text: FFPI and observed crop-belt rain into the curated files.
+    ("El Niño curated numbers", build_enso_reference_numbers.main, "enso_regions.json"),
     ("El Niño exposure",       build_enso_exposure.main,        "enso_exposure.json"),
     ("El Niño outlook",        build_enso_outlook.main,         "enso_outlook.json"),
     # Needs numpy (lazy import: the step fails fast without it and the last good file stays). The FAOSTAT-derived pair
@@ -262,6 +286,8 @@ STEPS = [
     # the re-based f2030 — "Countries dataset" drops the displayed tier until then.
     ("FDRS snapshot",          snapshot_fdrs.main,              "fdrs_history.json"),
     ("Daily summary",          build_daily_summary.main,        "daily_summary.json"),
+    ("Early warning",          build_early_warning.main,        "early_warning.json"),  # before Alerts: they read its Warning/Alert rows
+    ("Market briefs",          build_market_briefs.main,        "market_briefs.json"),  # after Early warning (reads its Alert/Warning rows)
     ("Alerts",                 build_alerts.main,               "alerts.json"),
     ("Source manifest",        build_source_manifest.main,      "source_manifest.json"),
     ("Companies aggregate",    build_companies.main,            "companies.json"),
@@ -320,6 +346,11 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
                  "CPC observed rain": 450,  # CPC ~1-2 min + the CHIRPS fill's 150 s budget
                  "Price-risk band": 600,
                  "Field weather outlook": 420,
+                 "Early-warning weather": 420,  # EC46 in 4 requests + up to 40 short ERA5 calls; one new ERA5 history point (~200 s with pauses)
+                 "Satellite rain": 480,  # own 400 s read budget; normally one new pentad (~1 MB of byte ranges) or none
+                 # 2026-12-14 review: these four ran close to the 300 s default (many year files, NOAA provinces,
+                 # FIRMS satellites, PSD/Pink downloads in the briefs)
+                 "Market briefs": 600, "WFP market prices": 600, "Satellite vegetation": 600, "Satellite fires": 600,
                  # 2026-12-14 audit: CHIRPS gives each month its own 150 s budget, and the bulk FAOSTAT pulls run
                  # patient retries (15+30+60+120 s) that a 300 s cap cut off before the second attempt.
                  "Monthly rain": 600, "FAOSTAT net food trade": 600, "FAOSTAT food CPI": 600,  # forecast pull + at most one new ERA5 history point (~200 s with pauses)
