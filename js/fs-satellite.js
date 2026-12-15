@@ -45,8 +45,16 @@
              alpha: { '175,175,175': 0, '50,210,245': 0 },
              keyNote: 'Flood pixels are too small to see at world scale. The wave marks are current GDACS flood alerts: click one to zoom to its river basin.',
              swatches: [['rgb(255,255,0)', 'Recurring flood'], ['rgb(250,30,36)', 'Flood']] },
+    /* 2026-12-15 (owner: "show the water temp live on the satellite"): GHRSST MUR L4 daily anomaly vs the 2003-2014 mean.
+       L4 is gap-filled from several satellites and buoys, so the ocean has no cloud holes. The Nino 3.4 box is outlined. */
+    sst:   { id: 'GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'GHRSST_Sea_Surface_Temperature_Anomalies',
+             name: 'Sea temp', long: 'Sea-surface temperature anomaly, daily', basis: 'observed', basisText: 'Observed by satellite and buoys, gap-filled',
+             range: [-3, 3], ticks: [-3, -1.5, 0, 1.5, 3], nino34: true,
+             note: 'Sea surface on the date minus the 2003-2014 average for that month. Red is warmer than normal. The box marks Niño 3.4 (5°S-5°N, 170°W-120°W), the area NOAA uses to call El Niño.',
+             keyNote: 'Analysed foundation temperature (GHRSST MUR L4): satellites and buoys merged onto a 1 km grid each day, so there are no cloud gaps. One day behind.',
+             credit: 'GHRSST MUR L4 sea-surface temperature anomaly (JPL), via NASA GIBS', noReading: 'No colour: land, sea ice' },
   };
-  var OVERLAY_ORDER = ['ndvi', 'lst', 'soil', 'rain', 'fires', 'flood'];
+  var OVERLAY_ORDER = ['ndvi', 'lst', 'soil', 'rain', 'sst', 'fires', 'flood'];
   /* Ground layers. maxNative: deepest real tile level; max: how far the map may zoom on it. */
   var BASES = {
     s2:    { label: 'Sentinel-2 cloudless', short: 'Sentinel-2',
@@ -76,6 +84,7 @@
       '#sat-credits[hidden]{display:none;}#sat-credits ul{margin:6px 0 0;padding-left:16px;}#sat-credits li{margin-bottom:4px;}#sat-credits a{color:var(--accent);}' +
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
+      '.fssat-nino{color:#f2f2f2;font:600 11px/16px Geist,sans-serif;text-align:center;text-shadow:0 1px 2px #000;}' +
       '.fssat-gauge span{display:flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:rgba(10,22,38,.9);border:2px dashed var(--c);color:#9fd0ff;font:700 12px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-ax.is-ticks{display:block;position:relative;height:14px;}.fssat-ax.is-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}' +
@@ -219,7 +228,9 @@
     var m = map(); if (!m) return;
     if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
     S.overlay = OVERLAYS[key] ? key : null;
-    floodEvents();
+    floodEvents(); ninoBox();
+    /* Sea temp: bring the Pacific in, with Niño 3.4 clear of the left panel, unless it is already in view. */
+    if (S.overlay === 'sst' && !S.applying) m.flyToBounds([[-35, -200], [40, -60]], { duration: 0.8, paddingTopLeft: [320, 60] });
     renderPanel(); syncUrl(); refreshAttr(); flatGround();
     if (!S.overlay) return;
     var o = OVERLAYS[key], want = key;
@@ -276,12 +287,20 @@
         : L.tileLayer(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19 })));
     S.layers.data._fsKey = key;
     S.layers.data.addTo(m);
-    floodEvents();
+    floodEvents(); ninoBox();
     refreshAttr();
   }
   /* 2026-12-15 (owner: "floods also still look weird on the map"): the VIIRS flood product has no flood pixels left once
      GIBS shrinks it to world scale, so the layer looked empty. Current GDACS flood alerts are drawn as fixed-size marks
      (observed alerts, not modelled); a click zooms to zoom 6, where the flood pixels resolve. */
+  function ninoBox() {
+    var m = map(); if (!m) return;
+    if (S.ninoLayer) { m.removeLayer(S.ninoLayer); S.ninoLayer = null; }
+    if (S.mode !== 'satellite' || !S.overlay || !OVERLAYS[S.overlay].nino34) return;
+    S.ninoLayer = L.layerGroup([-360, 0, 360].map(function (sh) {
+      return L.rectangle([[-5, -170 + sh], [5, -120 + sh]], { pane: 'fsEw', color: '#f2f2f2', weight: 1.5, dashArray: '5 4', fill: false, interactive: false }); /* above the data pane */
+    }).concat([L.marker([5, -145], { pane: 'fsEw', interactive: false, icon: L.divIcon({ className: 'fssat-nino', iconSize: [80, 16], iconAnchor: [40, 20], html: 'Niño 3.4' }) })])).addTo(m);
+  }
   function floodEvents() {
     var m = map(); if (!m) return;
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
@@ -420,7 +439,7 @@
     var m = map(); if (!m) { S.pending = { mode: mode, opts: opts }; return; }
     mode = ({ satellite: 1, warning: 1 })[mode] ? mode : 'risk';
     opts = opts || {};
-    S.mode = mode; ensurePanes(m); floodEvents();
+    S.mode = mode; ensurePanes(m); floodEvents(); ninoBox();
     if (!m._fsClip) { m._fsClip = true; m.on('move zoomend resize viewreset', clipLabels); }
     /* Satellite and Early warning: the view stays between 75°S and 70°N (was 84°N: the band above 70°N is polar night and snow
        in winter, blank in every data layer), so the map never shows the empty band beyond the tile edge. Risk score keeps its own limits. */
