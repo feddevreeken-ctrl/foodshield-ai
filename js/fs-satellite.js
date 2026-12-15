@@ -76,7 +76,7 @@
       '#sat-credits[hidden]{display:none;}#sat-credits ul{margin:6px 0 0;padding-left:16px;}#sat-credits li{margin-bottom:4px;}#sat-credits a{color:var(--accent);}' +
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
-      '.fssat-gauge span{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.8);border:2px dashed var(--c);cursor:pointer;}' +
+      '.fssat-gauge span{display:flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:rgba(10,22,38,.9);border:2px dashed var(--c);color:#9fd0ff;font:700 12px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-ax.is-ticks{display:block;position:relative;height:14px;}.fssat-ax.is-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}' +
       '.fssat-ax.is-ticks span.is-first{transform:none;}.fssat-ax.is-ticks span.is-last{transform:translateX(-100%);}' +
@@ -311,9 +311,9 @@
         if (!isFinite(la) || !isFinite(lo)) return;
         var hi = !!g.flood_flag, up = typeof a === 'number' && a > 25 && (g.discharge_7d_m3s || 0) >= 20;
         nGauge++; if (hi) nHigh++;
-        var col = hi ? '#4aa3ff' : up ? '#8cc4f0' : '#8a9099';
+        var col = hi ? '#2f8cff' : up ? '#6fb6ff' : '#3d6f99'; /* all blue family: gauges must not read as crop dots */
         var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: hi ? 400 : 100,
-          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [14, 14], iconAnchor: [7, 7], html: '<span style="--c:' + col + '" aria-hidden="true"></span>' }) });
+          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [18, 18], iconAnchor: [9, 9], html: '<span style="--c:' + col + '" aria-hidden="true">≈</span>' }) });
         gm.bindTooltip('<b>' + esc(g.river || iso) + '</b><br>' + (typeof a === 'number' ? (a > 0 ? '+' : '') + a.toFixed(0) + '% ' : '') +
           '7-day flow vs its 30-day mean · ' + esc(String(g.discharge_7d_m3s)) + ' m³/s' + (hi ? '<br><b>High flow flag</b>' : '') +
           '<br>GloFAS model via Open-Meteo' + (g.data_date ? ' · ' + esc(g.data_date) : ''), { direction: 'top', offset: [0, -8] });
