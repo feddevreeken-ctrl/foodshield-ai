@@ -104,6 +104,16 @@ REGION_CROPS = {
 PRODUCTION_UNIT = {"sugarcane": "t of cane", "palm_oil": "t of fresh fruit bunches", "cotton": "t of seed cotton (unginned)",
                    "cassava": "t of fresh roots", "groundnuts": "t in shell", "coffee": "t of green coffee",
                    "cocoa": "t of cocoa beans", "beans": "t of dry beans"}
+# 2026-12-15 (owner: "more crops"): pairs with a published El Nino teleconnection that the model fits but whose El Nino
+# slope does not pass its family's q < 0.10. Declared here, not picked by result, and listed on the page as weak evidence
+# with their own q and n: never in the main table, never summed. The q threshold is not relaxed for any of them.
+WEAK_CANDIDATES = [
+    ("AUS", "wheat"), ("AUS", "barley"), ("IND", "rice"), ("IND", "wheat"), ("IND", "soybeans"), ("IND", "cotton"),
+    ("IND", "groundnuts"), ("IDN", "rice"), ("IDN", "corn"), ("PHL", "rice"), ("PHL", "corn"), ("VNM", "rice"),
+    ("ARG", "soybeans"), ("ARG", "corn"), ("ARG", "wheat"), ("USA", "corn"), ("USA", "soybeans"),
+    ("ETH", "corn"), ("ETH", "sorghum"), ("KEN", "corn"), ("KEN", "sorghum"), ("TZA", "corn"), ("TZA", "sorghum"),
+    ("MOZ", "corn"), ("MWI", "corn"), ("ZMB", "corn"), ("COL", "coffee"), ("CIV", "cocoa"), ("GHA", "cocoa"),
+]
 FOOD_WORDS = ("maize", "corn", "wheat", "rice", "soy", "sorghum", "millet", "crop", "harvest",
               "food", "grain", "drought", "famine", "hunger", "price", "palm", "sugar", "rain",
               "flood", "farm", "livestock", "cereal")
@@ -420,6 +430,7 @@ def main() -> int:
                     "crop_group": c.get("crop_group", "staple"), "q_family_size": c.get("q_family_size"),
                     "production_unit": PRODUCTION_UNIT.get(crop, "t"), "label": "modelled",
                     "q_value": c.get("q_value"), "p_nino": c.get("p_nino"), "q_nino": round(c.get("q_nino", 1), 4),
+                    "n_years": c.get("n_years"),
                     "status": status_of(iso, crop, c), "enso_specific": c.get("enso_specific", True),
                     # A harvest of the onset year is already in USDA's in-season
                     # estimate; the fit's share of it is shown as a percentage,
@@ -563,6 +574,35 @@ def main() -> int:
                 region_of.setdefault((iso, crop), r["label"])
     rows_all = [dict(f, region=region_of.get((f["iso"], f["crop"]))) for f in fitted_rows(sorted(model))]
 
+    # 2026-12-15: the weak-evidence list. Exploratory rows of the outlook (shown but not scored well, or sharing their
+    # signal with the IOD) plus the declared WEAK_CANDIDATES whose El Nino slope fails q < 0.10. Slope, its HAC SE, q and
+    # n are copied from the model as fitted; nothing here feeds a total.
+    weak, seen_w = [], set()
+    by_key = {(r["iso"], r["crop"]): r for r in rows_all}
+    for iso, crop in [(r["iso"], r["crop"]) for r in rows_all] + WEAK_CANDIDATES:
+        c, r = (model.get(iso) or {}).get(crop), by_key.get((iso, crop))
+        if (iso, crop) in seen_w or not isinstance(c, dict) or "yield_pct_per_oni_nino" not in c:
+            continue
+        tier = ((r or {}).get("model_quality") or {}).get("tier")
+        if r and r["status"] == "shown" and tier != "exploratory":
+            continue                                  # in the main table
+        if r and r["status"] not in ("shown", "shared_iod") and (iso, crop) not in WEAK_CANDIDATES:
+            continue                                  # joint-test-only rows stay in their own fold
+        seen_w.add((iso, crop))
+        qn = c.get("q_nino", 1)
+        if r and r["status"] == "shown":
+            why = "El Niño slope passes; past-winter test: " + ((r.get("model_quality") or {}).get("reason") or "not scored")
+        elif c.get("nino_signal") and c.get("enso_specific") is False:
+            why = "El Niño slope passes, but the signal is shared with the Indian Ocean Dipole"
+        else:
+            why = f"El Niño slope q {qn:.2f}, above the 0.10 cut"
+        weak.append({"iso": iso, "crop": crop, "crop_group": c.get("crop_group", "staple"), "tier": "exploratory",
+                     "slope_pct_per_oni": c["yield_pct_per_oni_nino"], "se_pct": c.get("se_nino_pct"),
+                     "p_nino": c.get("p_nino"), "q_nino": round(qn, 4), "q_family_size": c.get("q_family_size"),
+                     "n_years": c.get("n_years"), "year_from": c.get("year_from"), "year_to": c.get("year_to"),
+                     "declared_candidate": (iso, crop) in WEAK_CANDIDATES, "reason": why})
+    weak.sort(key=lambda w: (w["q_nino"], w["iso"], w["crop"]))
+
     # ── Who pays: a stated accounting, not a model ─────────────────────────
     # A producer's shortfall first cuts its exports (up to what it exports),
     # and those lost exports fall on its buyers in proportion to their Comtrade
@@ -678,6 +718,10 @@ def main() -> int:
         "regions": out_regions,
         "crops": sorted(by_crop.values(), key=lambda c: c["loss_kt_record"]),
         "rows_all": rows_all,
+        "weak_evidence": weak,
+        "weak_evidence_rule": ("Exploratory pairs: outlook rows that do not reach Supported or Moderate, and declared El Niño "
+                               "candidates whose El Niño slope fails q < 0.10 in its family. Listed with slope, q and n; never "
+                               "summed and never a headline figure."),
         "who_pays": chain, "who_pays_totals": who_pays_totals,
         "who_pays_case": "record",
         "who_pays_rule": f"At the fit's strongest winter (ONI {rec_oni:+.1f}). The shortfall is the fitted change on the ENSO-neutral baseline, not on USDA's figure. It cuts exports first, allocated to buyers by Comtrade value share, each capped at its usual imports (USDA) with the capped excess spread over the other named buyers; any remainder is extra import need. Priced at the latest World Bank price. Stocks shown, not subtracted.",

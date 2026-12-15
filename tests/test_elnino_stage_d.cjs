@@ -351,7 +351,8 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    assert.equal(l.options.color,'#8a8578');assert.equal(l.options.opacity,.8);assert.equal(l.options.weight,.8);
    assert.equal(l.options.fillColor,'#2b2e34');assert.equal(l.options.fillOpacity,1);
   });
-  assert.equal(outside.options.opacity,.18);assert.equal(outside.options.fillOpacity,.06);
+  /* 2026-12-15 (owner: satellite ground): unfilled land keeps its .06 fill; its border went .18 -> .4 to stay crisp on imagery. */
+  assert.equal(outside.options.opacity,.4);assert.equal(outside.options.fillOpacity,.06);
   assert.equal(api.rtfpColor(0),'#606268');assert.equal(api.rtfpColor(null),null);
   S.layerBase=oldBase;S.mode=oldMode;S.sel=oldSel;
  });

@@ -443,7 +443,9 @@ def main() -> int:
             const dirOf = iso => { const rs = shown.filter(r => r.iso === iso).sort((a, b) => ((a.crop_group === 'cash_root') - (b.crop_group === 'cash_root')) || Math.abs(b.change_kt_record || 0) - Math.abs(a.change_kt_record || 0) || Math.abs(b.change_pct_record) - Math.abs(a.change_pct_record)); return rs[0].change_pct_record < 0 ? 'fall' : 'rise'; };
             // 2026-10-05 court (C3): exploratory rows are not headline figures, so they get no callout.
             const rows = O.rows_all.filter(r => r.status === 'shown' && !(r.model_quality && r.model_quality.tier === 'exploratory') && !r.in_season && typeof r.change_kt_record === 'number' && Math.abs(r.change_kt_record) >= 150);
-            const calls = [...document.querySelectorAll('#enso-map .enso-hcall')], map = document.getElementById('enso-map').getBoundingClientRect(), boxes = calls.map(c => c.getBoundingClientRect());
+            // 2026-12-15 (coordinator: callouts on open water beside their country): a callout with no near spot at this width is
+            // hidden and stays in "Follow a harvest", so overlap and inside are measured over the callouts on show.
+            const calls = [...document.querySelectorAll('#enso-map .enso-hcall')], map = document.getElementById('enso-map').getBoundingClientRect(), boxes = calls.filter(c => getComputedStyle(c.closest('.enso-flab-b') || c).visibility !== 'hidden').map(c => c.getBoundingClientRect());
             const overlap = boxes.some((a, i) => boxes.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
             const inside = boxes.every(b => b.width > 0 && b.left >= map.left - 1 && b.right <= map.right + 1 && b.top >= map.top - 1 && b.bottom <= map.bottom + 1);
             const newest = Object.values(A).map(a => a.assessment_date).sort().at(-1);
@@ -456,7 +458,7 @@ def main() -> int:
             const cls = k => document.querySelectorAll('#enso-map path.enso-mod-' + k).length;
             return {mode: document.getElementById('enso-mode').value, isos: isos.length, fall: cls('fall'), rise: cls('rise'), wantFall: isos.filter(i => dirOf(i) === 'fall').length,
                     wantRise: isos.filter(i => dirOf(i) === 'rise').length, light: document.querySelectorAll('#enso-map path.enso-pub-fall, #enso-map path.enso-pub-rise, #enso-map path.enso-pub-mixed').length,
-                    calls: calls.length, want: rows.length, click: document.querySelectorAll('#enso-map .enso-flab.is-call').length, overlap, inside,
+                    calls: calls.length, shown: boxes.length, want: rows.length, click: document.querySelectorAll('#enso-map .enso-flab.is-call').length, overlap, inside,
                     plateNums: rows.every(r => calls.some(c => c.textContent.includes(fk(r.change_kt_record)) && c.textContent.includes(r.harvest.replace(/[\u2013\u2212]/g, '-')))),
                     lines: document.querySelectorAll('#enso-map path.enso-flow').length, pressed: document.querySelectorAll('#enso-map .enso-follow [aria-pressed="true"]').length,
                     tag: document.getElementById('enso-maptag').textContent, tagOni: ('ONI +' + wcOni.toFixed(1)), otherOni: wrap.includes('ONI +' + obs.toFixed(1)) && obs.toFixed(1) !== wcOni.toFixed(1),
@@ -470,19 +472,21 @@ def main() -> int:
               and marks["fall"] + marks["rise"] == marks["isos"] and marks["light"] > 0
               and marks["tagOni"] in marks["tag"] and not marks["otherOni"] and marks["onceInMap"] == 0, str({k: v for k, v in marks.items() if k not in ('now', 'tag')}))
         check("Harvests callouts: one clickable badge per 2027 harvest with the plate's numbers, none overlapping, all on the world view",
-              marks["calls"] == marks["want"] == marks["click"] and marks["plateNums"] and marks["oneLine"] and not marks["overlap"] and marks["inside"], str({k: marks[k] for k in ('calls', 'want', 'click', 'plateNums', 'overlap', 'inside')}))
+              marks["calls"] == marks["want"] == marks["click"] and marks["shown"] >= 3 and marks["plateNums"] and marks["oneLine"] and not marks["overlap"] and marks["inside"], str({k: marks[k] for k in ('calls', 'shown', 'want', 'click', 'plateNums', 'overlap', 'inside')}))
         page.set_viewport_size({'width': 1280, 'height': 800})
         page.locator('#enso-mapwrap [data-z="0"]').click()
         page.wait_for_timeout(1600)
         laptop = page.evaluate("""() => {
-            const calls = [...document.querySelectorAll('#enso-map .enso-hcall')], map = document.getElementById('enso-map').getBoundingClientRect(), boxes = calls.map(c => c.getBoundingClientRect());
+            // 2026-12-15 (coordinator: callouts on open water beside their country): a callout with no near spot at this width is
+            // hidden and stays in "Follow a harvest", so overlap and inside are measured over the callouts on show.
+            const calls = [...document.querySelectorAll('#enso-map .enso-hcall')], map = document.getElementById('enso-map').getBoundingClientRect(), boxes = calls.filter(c => getComputedStyle(c.closest('.enso-flab-b') || c).visibility !== 'hidden').map(c => c.getBoundingClientRect());
             const overlap = boxes.some((a, i) => boxes.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
-            return {n: calls.length, overlap, inside: boxes.every(b => b.width > 0 && b.left >= map.left - 1 && b.right <= map.right + 1 && b.top >= map.top - 1 && b.bottom <= map.bottom + 1)};
+            return {n: calls.length, shown: boxes.length, overlap, inside: boxes.every(b => b.width > 0 && b.left >= map.left - 1 && b.right <= map.right + 1 && b.top >= map.top - 1 && b.bottom <= map.bottom + 1)};
         }""")
         page.set_viewport_size({'width': 1440, 'height': 1000})
         page.locator('#enso-mapwrap [data-z="0"]').click()
         page.wait_for_timeout(900)
-        check("Harvests callouts also clear each other and stay on the map at 1280 by 800", laptop["n"] == marks["want"] and not laptop["overlap"] and laptop["inside"], str(laptop))
+        check("Harvests callouts also clear each other and stay on the map at 1280 by 800", laptop["n"] == marks["want"] and laptop["shown"] >= 2 and not laptop["overlap"] and laptop["inside"], str(laptop))
         check("Harvests draws no flow lines and follows no harvest until a click", marks["lines"] == 0 and marks["pressed"] == 0, str((marks["lines"], marks["pressed"])))
         check("Harvests NOW: a dated ASAP sentence computed from the file, an icon per export measure in force and per harvest under way, outlines off",
               all(t in marks["now"] for t in marks["wantNow"]) and marks["nowMarks"] == marks["wantMarks"] > 0 and marks["asapOff"], str((marks["now"], marks["nowMarks"], marks["wantMarks"])))
@@ -513,8 +517,9 @@ def main() -> int:
                     once: t.filter(e => /no other usual supplier/.test(e.textContent)).length, onCall: t.filter(e => /no other usual supplier/.test(e.textContent) && e.classList.contains('is-on')).length,
                     supp: !!document.querySelector('#enso-map .enso-follow [data-supp]')};
         }""")
+        # 2026-12-15: callouts with no open water near their country are hidden, so at least three on show, not all.
         check("a callout click zooms in and draws dashed supply-at-risk arrows to each named buyer with tonnes, and no other lines",
-              clicked["before"] == clicked["all"] > 1 and clicked["zoomed"] < clicked["all"] and len(clicked["pressed"]) == 1
+              clicked["all"] >= clicked["before"] >= 3 and clicked["zoomed"] < clicked["all"] and len(clicked["pressed"]) == 1
               and clicked["lost"] == clicked["want"] and clicked["arcs"] == clicked["lost"] and clicked["dashed"] and clicked["labelled"] and clicked["turn"] == 0 and clicked["supp"], str(clicked))
         check("Harvests says 'no other usual supplier' once, on the producer callout, not under each buyer",
               clicked["once"] == 1 and clicked["onCall"] == 1, str((clicked["once"], clicked["onCall"])))
@@ -542,7 +547,8 @@ def main() -> int:
             const seen = [...document.querySelectorAll('#enso-map .enso-hcall')].filter(c => { const r = c.getBoundingClientRect(); return r.width > 0 && getComputedStyle(c.closest('.enso-flab-b') || c).visibility !== 'hidden' && r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1; }).length;
             return {seen, all: document.querySelectorAll('#enso-map .enso-hcall').length, lines: document.querySelectorAll('#enso-map path.enso-flow').length, pressed: document.querySelectorAll('#enso-map .enso-follow [aria-pressed="true"]').length};
         }""")
-        check("Reset returns to the world view with every callout on screen and no lines", reset["seen"] == reset["all"] > 1 and reset["lines"] == 0 and reset["pressed"] == 0, str(reset))
+        # 2026-12-15: every callout that fits beside its country, the same set as before the click (hidden ones stay in the chooser).
+        check("Reset returns to the world view with every callout on screen and no lines", reset["seen"] == clicked["before"] > 1 and reset["lines"] == 0 and reset["pressed"] == 0, str(reset))
         rise = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             // owner verdict 2026-12-14 (new crops): exploratory rows (Brazil sugarcane) get no story chip, so the rising harvest is a headline one.
@@ -1575,7 +1581,8 @@ def main() -> int:
         check("Harvests answer prints neutral, USDA and forecast percentiles with one record-winter tick per row", page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
-            const eligible = D.pairs.filter(p => !O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop).in_season);
+            // 2026-12-15 (owner: "more crops"): exploratory rows moved to the weak-evidence fold; the table is Supported and Moderate only.
+            const eligible = D.pairs.filter(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return !r.in_season && r.model_quality.tier !== 'exploratory'; });
             const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a).toLocaleString('en-US') + ' kt'; };
             // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
             const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
@@ -2424,7 +2431,8 @@ def main() -> int:
                 // 2026-09-30 verdict: every country carries a one-line "name +x%" label; where 17 labels cannot fit without
                 // covering one another, only the moves of 10% or more (five at most) are labelled and names wait for hover.
                 const big = Object.values(lead).filter(v => Math.abs(v) >= 10).length, n = document.querySelectorAll('#enso-map .enso-pchip').length;
-                return good && seen.size === tele.size && shaded >= 10 && circles === 0 && pane.style.zIndex === '210'
+                // 2026-12-15 (owner: satellite ground): graticule pane 210 -> 385, above the now opaque sea raster, still under the fills.
+                return good && seen.size === tele.size && shaded >= 10 && circles === 0 && pane.style.zIndex === '385'
                     && pane.querySelectorAll('.enso-grat-lab').length === 3
                     && (n === tele.size || n === Math.min(5, big));
             }"""))
@@ -2872,10 +2880,33 @@ def main() -> int:
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             const keys = [...document.querySelectorAll('.enso-hv-row[data-k]')].map(r => r.dataset.k);
-            const eligible = D.pairs.filter(p => !O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop).in_season);
+            // 2026-12-15 (owner: "more crops"): exploratory rows moved to the weak-evidence fold; the table is Supported and Moderate only.
+            const eligible = D.pairs.filter(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return !r.in_season && r.model_quality.tier !== 'exploratory'; });
             return keys.length === eligible.length && eligible.every(p => keys.includes(p.key))
                 && eligible.every(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return r && r.q_nino < 0.10; });
         }"""))
+        # 2026-12-15 (owner: "make sure the harvest part of el nino is improved with more crops and links to the satellite data"):
+        # exploratory pairs sit in a closed weak-evidence fold with tier, q and n, never in the table; every table row with a
+        # satellite area carries chips linking to /?tab=map&sat_q=<region id>; the map has the Sentinel-2 ground and its credit.
+        weak = page.evaluate("""async () => {
+            const O = (await (await fetch('data/enso_outlook.json')).json()).data;
+            const V = (await (await fetch('data/sat_vegetation.json')).json()).data.regions;
+            const fold = document.querySelector('#enso-outlook details.enso-hv-weak'); if (!fold || fold.open) return 'fold';
+            const li = [...fold.querySelectorAll('li[data-w]')];
+            const weakOk = li.length === O.weak_evidence.length && O.weak_evidence.every(w => w.tier === 'exploratory' && w.q_nino >= 0 && w.n_years > 0)
+                && li.every(l => l.querySelector('.enso-mq.is-exploratory') && /q \d\.\d\d of \d+ · n \d+/.test(l.textContent));
+            const rows = [...document.querySelectorAll('.enso-hv-row[data-k]')], keys = rows.map(r => r.dataset.k);
+            const apart = O.weak_evidence.every(w => !keys.includes(w.iso + '/' + w.crop));
+            const chipsOk = rows.every(r => { const [iso, crop] = r.dataset.k.split('/'); const has = Object.values(V).some(v => v.iso === iso && v.crop === crop);
+                const a = r.querySelector('.enso-hv-sat a[data-ensosat]'); return has ? !!a && /^\/\?tab=map&sat_q=[a-z0-9-]+$/.test(a.getAttribute('href')) && !!V[a.dataset.ensosat] : !a; });
+            const dashed = rows.every(r => !r.querySelector('.enso-hv-sat') || getComputedStyle(r.querySelector('.enso-hv-sat-mod')).borderTopStyle === 'dashed');
+            const img = document.querySelector('#enso-map .leaflet-ensoImagery-pane img.leaflet-tile');
+            const credit = document.getElementById('enso-img-credit');
+            const ok = weakOk && apart && chipsOk && dashed && !!img && /s2cloudless-2024/.test(img.src) && !!credit
+                && /Sentinel-2 cloudless 2024 by EOX/.test(credit.textContent) && /CC BY-NC-SA 4\.0/.test(credit.textContent);
+            return ok ? true : JSON.stringify({weakOk, apart, chipsOk, dashed, img: !!img, credit: !!credit});
+        }""")
+        check("Harvests weak-evidence fold, satellite chips linking to the map report, Sentinel-2 ground with credit", weak is True, str(weak))
         check("published direction and coverage distinctions share one closed fold", page.evaluate("""() => {
             const fold = document.querySelector('#enso-pubfx > details.enso-pubfx-fold');
             return !!fold && !fold.open && fold.querySelector(':scope > summary').textContent.includes('Regions where published studies expect an effect, direction only')

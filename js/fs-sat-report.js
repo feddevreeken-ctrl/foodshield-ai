@@ -40,6 +40,7 @@
     '.fsr-c i,.ew-satc i{width:9px;height:9px;background:var(--c);border:1px solid rgba(0,0,0,.35);flex:none;}' +
     '.fsr-c.is-none{color:var(--t-meta);}' +
     '.ew-satcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}' +
+    'a.ew-satc{text-decoration:none;cursor:pointer;}a.ew-satc:hover{border-color:var(--accent);}.ew-satc small{color:var(--t3);font-size:10px;}' +
     '.ew-drv span.ew-satcs{display:flex;}.ew-drv span.ew-satc{display:inline-flex;font-size:10.5px;}' +
     '.fsr-lv{display:inline-block;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent);border:1px solid var(--c);}' +
     '.fsr-ew{margin-bottom:8px;}.fsr-n{margin-bottom:6px;}.fsr-ul{margin:0;padding-left:16px;}.fsr-ul li{margin-bottom:4px;}' +
@@ -478,13 +479,29 @@
       '<div class="fsr-ksw">' + cl.map(function (c) { return '<span><i style="background:' + esc(c.colour) + '"></i>' + esc(c.label) + '</span>'; }).join('') + '</div>' +
 '</div>';
   }
-  window.FSSatReport = { open: open, close: close, keyHtml: keyHtml, chips: function (r) {
-    var s = (r && r.satellite) || {}, out = [];
+  /* Open Map > Satellite with a report: a region id or iso:XXX (2026-12-15). Real hrefs (?tab=global&mode=satellite&sat_q=...) keep
+     open-in-new-tab working; a plain click is routed here so the page does not reload. */
+  var satHref = function (q) { return '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q); };
+  function go(q) {
+    if (!q || !/^[A-Za-z0-9:_-]{2,40}$/.test(q)) return;
+    if (typeof showTab === 'function') showTab('global');
+    var run = function () { var m = map(); if (m) m.invalidateSize(); if (FSSat.mode !== 'satellite') FSSat.setMode('satellite'); open(q); };
+    if (map() && window.FSSat) setTimeout(run, 60); else setTimeout(function () { go(q); }, 250);
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-satgo]');
+    if (!t || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault(); ev.stopPropagation(); go(t.getAttribute('data-satgo'));
+  }, true);
+  /* The readings of one early-warning row as chips; each chip opens the row's report on the satellite map. opts.dates adds the as-of day. */
+  function chips(r, opts) {
+    var s = (r && r.satellite) || {}, out = [], q = r && r.id;
     [['vhi', 'VHI'], ['spi', 'Rain'], ['fires', 'Fires']].forEach(function (k) {
       var x = s[k[0]]; if (!x || !x.class_label) return;
-      out.push('<span class="ew-satc" style="--c:' + esc(x.colour || '#888') + '" title="' + esc((x.meaning || '') + ' Source: ' + (x.source || '') + ', as of ' + fmt(x.data_date)) + '"><i></i>' + k[1] + ': ' + esc(x.class_label) + '</span>');
+      out.push('<a class="ew-satc" href="' + (q ? esc(satHref(q)) : '#') + '"' + (q ? ' data-satgo="' + esc(q) + '"' : '') + ' style="--c:' + esc(x.colour || '#888') + '" title="' + esc((x.meaning || '') + ' Source: ' + (x.source || '') + ', as of ' + fmt(x.data_date) + '. Open the satellite report.') + '"><i></i>' + k[1] + ': ' + esc(x.class_label) + (opts && opts.dates && x.data_date ? ' <small>' + esc(fmtShort(x.data_date)) + '</small>' : '') + '</a>');
     });
     return out.length ? '<span class="ew-satcs">' + out.join('') + '</span>' : '';
-  } };
+  }
+  window.FSSatReport = { open: open, close: close, keyHtml: keyHtml, go: go, href: satHref, chips: chips };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

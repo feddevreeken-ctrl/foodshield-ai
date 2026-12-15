@@ -10608,6 +10608,14 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino #enso-map .leaflet-tooltip { background:rgba(11,16,23,.97); color:var(--t1); border:1px solid var(--grid); border-radius:0; box-shadow:none; padding:8px 10px; white-space:normal; width:max-content; max-width:300px; overflow-wrap:break-word; font:12px/1.45 'Geist',sans-serif; }
 /* 2026-09-28 audit: the map's panes (z-index 400-700) stacked over the sticky lens switcher; the map is its own stacking context now. */
 #tab-elnino #enso-map { isolation:isolate; }
+/* 2026-12-15 (owner: "use the satellite images for the maps for the el nino"): Sentinel-2 ground, darkened about 30% so
+   fills and text hold; land fills go 82% opaque over it (main map Risk mode uses .85). */
+#tab-elnino #enso-map .leaflet-ensoImagery-pane { filter:brightness(.68) saturate(.85); }
+#tab-elnino #enso-map .leaflet-overlay-pane { opacity:.82; }
+#tab-elnino .enso-img-credit { padding:4px 10px 0; text-align:right; font:var(--enso-fs-meta, 11px)/1.5 'Geist',sans-serif; color:var(--t3); }
+#tab-elnino .enso-img-credit a { color:inherit; text-underline-offset:2px; }
+/* Text drawn straight on the map (labels, callout captions) carries a dark halo so it holds on bright desert imagery. */
+#tab-elnino #enso-map .leaflet-marker-pane, #tab-elnino #enso-map .leaflet-ensoGraticule-pane { text-shadow:0 0 2px #0b1017, 0 0 3px #0b1017, 0 0 6px rgba(11,16,23,.8); }
 #tab-elnino #enso-map .leaflet-tooltip::before { display:none; }
 #tab-elnino .leaflet-tooltip.enso-corridor-tip b { display:block; margin-bottom:3px; }
 #tab-elnino .enso-country-list { display:flex; flex-wrap:wrap; gap:6px 8px; margin:10px 0 0; }
@@ -11605,6 +11613,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-hcall-bar { display:block; height:3px; margin:4px 0 0 14px; background:#c9773a; }
 #tab-elnino .enso-hcall.is-up .enso-hcall-bar { background:#4f9fa8; }
 #tab-elnino .enso-hcall-s { display:block; margin:4px 0 0 14px; font-weight:400; font-size:11px; color:var(--t2); }
+#tab-elnino .enso-hcall-s.enso-hcall-when { margin-top:1px; color:var(--t3); }
 #tab-elnino .enso-hcall-n { width:max-content; max-width:230px; white-space:normal; overflow-wrap:break-word; }
 #tab-elnino .enso-farrow { pointer-events:none; }
 #tab-elnino .enso-farrow svg { display:block; overflow:visible; }
@@ -13338,6 +13347,25 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-lede-fold > ul { margin:6px 0 0; }
 #tab-elnino .enso-hv-grid .enso-hv-sub { display:block; padding:14px 0 6px; border-top:1px solid var(--grid); }
 #tab-elnino .enso-hv-grid .enso-hv-sub > span { font:var(--enso-t-label); color:var(--t2); }
+/* 2026-12-15 (owner: "links to the satellite data"): modelled (dashed) against observed now (solid chips) per harvest row. */
+#tab-elnino .enso-hv-row > .enso-hv-sat { grid-column:1 / -1; max-width:none; margin:-4px 0 0; font:12px/1.5 'Geist',sans-serif; color:var(--t3); display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+#tab-elnino .enso-hv-sat-mod { color:var(--t2); padding:0 5px; border:1px dashed var(--b3); }
+#tab-elnino .enso-satnow { display:inline-flex; align-items:center; gap:5px; padding:0 6px; border:1px solid var(--b3); color:var(--t1); text-decoration:none; font:12px/1.5 'Geist',sans-serif; white-space:nowrap; }
+#tab-elnino .enso-satnow:hover, #tab-elnino .enso-satnow:focus-visible { border-color:var(--t2); background:var(--bg3); }
+#tab-elnino .enso-satnow i { width:8px; height:8px; flex:none; border:1px solid #f2efe6; box-sizing:border-box; }
+#tab-elnino .enso-satnow.is-rain i { transform:rotate(45deg); }
+#tab-elnino .enso-hv-row > .enso-hv-sat small { display:inline; font:11px/1.4 'Geist Mono',monospace; color:var(--t3); }
+#tab-elnino .enso-hv-n { display:block; margin-top:3px; font:11px/1.4 'Geist Mono',monospace; color:var(--t3); }
+#tab-elnino .enso-hv-weak { margin-top:12px; }
+#tab-elnino .enso-hv-weak-lede { margin:6px 0; font:12px/1.45 'Geist',sans-serif; color:var(--t3); max-width:80ch; }
+#tab-elnino .enso-hv-weak-list { list-style:none; margin:6px 0; padding:0; }
+#tab-elnino .enso-hv-weak .enso-hv-weak-list li { margin:0; min-height:0; display:grid; grid-template-columns:96px minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.4fr) minmax(0,1fr); gap:10px; align-items:center; padding:3px 0; border-top:1px solid var(--b1); font:12.5px/1.5 'Geist',sans-serif; color:var(--t2); }
+#tab-elnino .enso-hv-weak .enso-hv-weak-list li button { background:none; border:0; padding:0; color:var(--t1); font:inherit; text-decoration:underline; text-decoration-color:var(--t3); text-underline-offset:3px; cursor:pointer; }
+#tab-elnino .enso-hv-weak-list small { font:11px/1.4 'Geist Mono',monospace; color:var(--t3); }
+#tab-elnino .enso-hv-weak-list .enso-hv-weak-why { font:11.5px/1.4 'Geist',sans-serif; }
+#tab-elnino .enso-hv-weak-list .enso-satnow { font-size:11px; line-height:1.4; }
+@media(min-width:701px){ #tab-elnino .enso-hv-weak .enso-hv-weak-list li button { min-height:24px; } }
+@media(max-width:900px){ #tab-elnino .enso-hv-weak .enso-hv-weak-list li { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2px 10px; } #tab-elnino .enso-satnow { white-space:normal; } }
 #tab-elnino .enso-hv-cashnote { margin:8px 0 0; font:var(--enso-t-legend, 400 12px/1.45 'Geist',sans-serif); color:var(--t3); max-width:80ch; }
 #tab-elnino .enso-gatun-fit .enso-hw-t { font-size:13px; }  /* 2026-12-14: viewBox 1300 at ~1110 px wide, so 13 units read at 11 px (type floor) */
 #tab-elnino .enso-gatun-fit .enso-gx-pulse { opacity:.45; }  /* 2026-12-14: static halo; the tab keeps no @keyframes (stage B rule) */
@@ -32637,13 +32665,13 @@ function ctrNowCrop(c, M) {
     const tl = (typeof _ewTimeline === 'function') ? _ewTimeline(r, M.ewAsOf) : '';
     return `<div class="cn-ew"><div class="cn-ew-h"><span class="ew-chip is-${_escFeed(r.level)}">${_cnLevel(r.level)}</span>${fsCropLink(r.crop, r.crop_label || r.crop)}<small>${_escFeed(r.area)} · ${_escFeed(r.stage_now || 'no calendar')}</small></div>${tl}
       <div class="cn-ew-b"><div><span class="cn-k">Observed now</span>${obs.join('<br>') || 'no satellite reading for this row'}</div>
-      <div><span class="cn-k">What fired</span>${fired.length ? fired.map(i => `${_escFeed(i.label)}: ${_escFeed(i.value_text)}`).join('<br>') + `<br>${_escFeed(_cnBasis(fired[0].basis))}, as of ${_escFeed(_cnDate(fired[0].as_of))}` : 'no indicator fired'}</div></div></div>`;
+      <div><span class="cn-k">What fired</span>${fired.length ? fired.map(i => `${_escFeed(i.label)}: ${_escFeed(i.value_text)}`).join('<br>') + `<br>${_escFeed(_cnBasis(fired[0].basis))}, as of ${_escFeed(_cnDate(fired[0].as_of))}` : 'no indicator fired'}</div></div>${window.FSSatReport ? FSSatReport.chips(r, { dates: true }) : ''}</div>`;
   };
   const tbl = (list) => `<div class="cn-ews">${list.map(trow).join('')}</div>`;
   const tblHtml = rows.length ? tbl(rows.slice(0, 3)) + (rows.length > 3 ? `<details class="ctr-more"><summary>${rows.length - 3} more growing area${rows.length - 3 === 1 ? '' : 's'}</summary><div class="ctr-more-body">${tbl(rows.slice(3))}</div></details>` : '') : '';
   const kept = M.ewKept ? ` The early-warning table was kept from an earlier run because its inputs failed at the last refresh.` : '';
   return h + lead + bul + tblHtml
-    + `<p class="ctr-note" style="margin-top:12px"><button type="button" class="ctr-link" onclick="showTab('warning')">All growing areas in Early warning</button></p>`
+    + `<p class="ctr-note" style="margin-top:12px"><button type="button" class="ctr-link" onclick="showTab('warning')">All growing areas in Early warning</button>${window.FSSatReport ? `<a class="ctr-link" href="?tab=global&amp;mode=satellite&amp;sat_q=${encodeURIComponent('iso:' + c.iso)}" data-satgo="${_escFeed('iso:' + c.iso)}">Open satellite report</a>` : ''}</p>`
     + _cnProv('observed', `Satellite and gauge readings: NOAA STAR vegetation health${sv ? ' (' + _escFeed(_cnDate(sv.as_of)) + ')' : ''}, CHIRPS rain${sr ? ' (' + _escFeed(_cnDate(sr.as_of)) + ')' : ''}, NASA FIRMS fires. ${M.ewMine.length ? ' Warning levels are written rules over observed readings and a 46-day ECMWF forecast (the forecast part is modelled), as of ' + _escFeed(_cnDate(M.ewAsOf)) + '.' + kept : ''}`);
 }
 function _cnBasis(b) { return ({ observed: 'observed', satellite: 'satellite, observed', forecast: 'forecast, modelled', modelled: 'fitted model', published: 'published', policy: 'policy', market: 'market' })[b] || String(b || ''); }
@@ -46331,6 +46359,9 @@ function showCommodityDetail(key) {
           if (top >= c.height || bottom <= 0 || bottom <= top || x1 >= c.width || x2 <= 0) continue;
           ctx.drawImage(this._raster, 0, i, w, 1, x1, top, x2 - x1, bottom - top);
         }
+        /* 2026-12-15: the sea layer sits on Sentinel-2 imagery now, so it paints an opaque sea tone under its own
+           colours; the coastline cut below then clears land, where the imagery shows. */
+        if (o.backdrop) { ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = o.backdrop; ctx.fillRect(0, 0, c.width, c.height); ctx.restore(); }
         /* A 2-degree cell spills 200 km over the coast, so the field is cut at the coastline the map draws:
            the land out of the sea layer, the sea out of the rain layer (one path, so every country stays). */
         /* 2026-10-05 performance audit: projecting every coastline vertex on every draw cost about 3.5 s on a
@@ -46424,7 +46455,7 @@ function showCommodityDetail(key) {
     var col = a.map(function (x, i) { return Math.round(x + (b[i] - x) * f); }), sm = 0.1 * Math.min(1, st / 0.08) + 0.78 * Math.pow(st, 0.75);
     return 'rgba(' + col.join(',') + ',' + sm.toFixed(3) + ')';
   }
-  var SSTLayer = gridLayer({ pane: 'ensoSST', z: 380, cls: 'enso-sst-canvas', keep: 'sea', min: -5, max: 5, res: 0.01, scale: 10, sub: 6, color: sstColor,
+  var SSTLayer = gridLayer({ pane: 'ensoSST', z: 380, cls: 'enso-sst-canvas', keep: 'sea', backdrop: '#0b1017', min: -5, max: 5, res: 0.01, scale: 10, sub: 6, color: sstColor,
     /* The Explore tab paints the same layer class on its own map: it always shows this week. */
     grid: function (map) { return map === S.map ? sstGrid() : S.sst; } });
   /* 2026-09-28 (owner: "make wetter on 7 day and more drought be an overlay on 30 day with darker color"): on the 7-day
@@ -47640,6 +47671,36 @@ function showCommodityDetail(key) {
   function mqTag(f) {
     var q = f.model_quality; if (!q || !q.tier) return '';
     return '<span class="enso-mq is-' + esc(q.tier) + '" title="' + esc(q.tier + ': ' + (q.reason || '')) + '">' + esc(q.tier) + '</span>';
+  }
+  /* 2026-12-15 (owner: "links to the satellite data"): the observed satellite reading for a harvest row, matched on the
+     area's own iso and crop in data/sat_vegetation.json and sat_rain.json (the most stressed area when a crop has several).
+     Every chip opens the main map's satellite report for that area: /?tab=map&sat_q=<region id>. The page never classifies. */
+  function satArea(iso, crop) {
+    var V = (S.satveg && S.satveg.regions) || {}, R = (S.satrain && S.satrain.regions) || {};
+    var vs = Object.keys(V).map(function (k) { return V[k]; }).filter(function (r) { return r && r.iso === iso && r.crop === crop && r.id && typeof r.vhi === 'number' && r.class_label; })
+      .sort(function (a, b) { return a.vhi - b.vhi; });
+    return vs.length ? { id: vs[0].id, veg: vs[0], rain: R[vs[0].id] || null } : null;
+  }
+  function satHref(id) { return '/?tab=map&sat_q=' + encodeURIComponent(id); }
+  function satDay(d) { return isoText(d || '').replace(/ \d{4}$/, ''); }
+  function satChip(id, label, colour, title, rain) {
+    return '<a class="enso-satnow' + (rain ? ' is-rain' : '') + '" href="' + esc(satHref(id)) + '" data-ensosat="' + esc(id) + '" title="' + esc(title) + '"><i style="background:' + esc(colour || '#888') + '"></i>' + esc(label) + '</a>';
+  }
+  /* One line under a harvest row: the modelled change (dashed) against the observed reading now (solid chips). */
+  function satLine(iso, crop, pctTxt) {
+    var a = satArea(iso, crop); if (!a) return '';
+    var v = a.veg, r = a.rain, src = ' Opens the satellite report on the main map.';
+    var vChip = satChip(a.id, 'vegetation now: ' + v.class_label + ' (as of ' + satDay(v.data_date || v.as_of) + ')', v.colour, (v.meaning || v.area || '') + ' NOAA STAR VHI ' + Math.round(v.vhi) + ', week to ' + isoText(v.data_date || v.as_of) + '.' + src);
+    var rChip = r && r.class_label ? satChip(a.id, 'rain: ' + r.class_label, r.colour, (r.meaning || '') + ' CHIRPS v3 30-day SPI' + (typeof r.spi_30d === 'number' ? ' ' + num(r.spi_30d, 1) : '') + ', to ' + isoText(r.data_date || r.as_of) + '.' + src, true) : '';
+    return '<p class="enso-hv-sat"><span class="enso-hv-sat-mod">Modelled El Niño change ' + esc(pctTxt) + '</span> vs ' + vChip + (rChip ? ' ' + rChip : '') +
+      '</p>';
+  }
+  function satGo(id) {
+    if (!window.FSSat || !FSSat.setMode || !window.FSSatReport || typeof showTab !== 'function') return false;
+    showTab('global'); FSSat.setMode('satellite'); FSSatReport.open(id); return true;
+  }
+  function bindSatLinks(root) {
+    (root || document).querySelectorAll('[data-ensosat]').forEach(function (a) { a.onclick = function (ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; if (satGo(a.getAttribute('data-ensosat'))) ev.preventDefault(); }; });
   }
   /* The tier rule and the scores behind it, for the method fold. Every number is read from the two data files. */
   function modelQualityNote(O) {
@@ -51368,6 +51429,8 @@ function showCommodityDetail(key) {
       var ha = asapFor(iso);
       if (rows27.length || outSign(iso)) parts.push('<span style="color:#5b9b8a">now · ' + (ha ? 'JRC ASAP ' + esc(isoText(ha.assessment_date)) + ': ' + esc(ha.hotspot_label) : 'not assessed by JRC ASAP') + '</span>');
       harvestLiveMeasures().filter(function (m) { return m.iso === iso; }).forEach(function (m) { parts.push('<span style="color:#5b9b8a">now · ' + esc(String(m.commodity).toLowerCase()) + ' ' + esc(m.measure) + ' in force</span>'); });
+      /* 2026-12-15: satellite now for each fitted crop; in the click card the chip opens the satellite report. */
+      rows27.forEach(function (r) { var sa = satArea(iso, r.crop); if (sa) parts.push('<span style="color:#5b9b8a">now · ' + esc(cropName(r.crop)) + ' ' + satChip(sa.id, 'vegetation: ' + sa.veg.class_label, sa.veg.colour, 'NOAA STAR VHI ' + Math.round(sa.veg.vhi) + ', week to ' + isoText(sa.veg.data_date || sa.veg.as_of) + '. Opens the satellite report on the main map.') + ' (as of ' + esc(satDay(sa.veg.data_date || sa.veg.as_of)) + ')</span>'); });
       if (!rows27.length && !outSign(iso)) parts.push('<span style="color:#8b8980">No fitted or published harvest effect here.</span>');
       return parts.join('<br>');
     }
@@ -51424,8 +51487,9 @@ function showCommodityDetail(key) {
       var fig = veg ? 'VHI ' + Math.round(r.vhi) + ', week to ' + when + ' · NOAA STAR vegetation health, 4 km cropland' : '30-day SPI ' + (r.d30 && typeof r.d30.spi === 'number' ? num(r.d30.spi, 1) : 'n/a') + ', to ' + when + ' · CHIRPS v3, satellite and gauge';
       var m = L.marker([r.lat, r.lon], { keyboard: false, ensoSource: 'sat', icon: L.divIcon({ className: 'enso-sat-mark' + (veg ? '' : ' is-rain') + (off ? ' is-off' : '') + (r.class === 'near_normal' ? ' is-quiet' : ''), iconSize: [11, 11], iconAnchor: [5.5 - 12 * k, 5.5],
         html: '<i style="background:' + esc(r.colour) + '"></i>' }) });
-      m.bindTooltip('<b>' + esc(nameFor(r.iso)) + ' ' + esc(cropName(r.crop)) + '</b> · ' + esc(r.class_label || r.class) + '<br>' + esc(r.meaning || r.area || '') + '<br><small>Observed · ' + esc(fig) + '</small>', { direction: 'top', opacity: .96, offset: [0, -4] });
-      m.on('click', function () { if (typeof selectCountry === 'function') selectCountry(r.iso, { fly: false }); });
+      m.bindTooltip('<b>' + esc(nameFor(r.iso)) + ' ' + esc(cropName(r.crop)) + '</b> · ' + esc(r.class_label || r.class) + '<br>' + esc(r.meaning || r.area || '') + '<br><small>Observed · ' + esc(fig) + '</small><br><small>Click: satellite report on the main map</small>', { direction: 'top', opacity: .96, offset: [0, -4] });
+      /* 2026-12-15 (owner: "links to the satellite data"): a mark opens that area's satellite report, as the row chips do. */
+      m.on('click', function () { if (!r.id || !satGo(r.id)) { if (typeof selectCountry === 'function') selectCountry(r.iso, { fly: false }); } });
       S.satPins.push(m); m.addTo(S.map);
     });
   }
@@ -51720,8 +51784,8 @@ function showCommodityDetail(key) {
         ['fall', 'rise', 'mixed'].forEach(function (k) { path.classList.toggle('enso-pub-' + k, hvPub === k); });
       }
       var style = col
-        ? { fillColor: col, fillOpacity: 1, color: LAND_TONE, opacity: .18, weight: .5, dashArray: null }
-        : { fillColor: LAND_TONE, fillOpacity: .06, color: LAND_TONE, opacity: .18, weight: .5, dashArray: null };
+        ? { fillColor: col, fillOpacity: 1, color: LAND_TONE, opacity: .4, weight: .5, dashArray: null }   /* 2026-12-15: borders .18 -> .4 on imagery */
+        : { fillColor: LAND_TONE, fillOpacity: .06, color: LAND_TONE, opacity: .4, weight: .5, dashArray: null };
       if (S.mode === 'rtfp' && (S.isoIndex[iso] || []).length) { style.color = '#8a8578'; style.opacity = .8; style.weight = .8; }
       /* Published-only hatching needs a visible fill for its pattern to show. */
       if (pubOnly && outSign(iso)) { style.fillOpacity = 1; style.color = '#a9a597'; style.opacity = .6; style.weight = .7; }
@@ -52529,9 +52593,23 @@ function showCommodityDetail(key) {
       placeRaf = requestAnimationFrame(function () { placeRaf = null; placeChokepointLabels(); placeFollowLabels(); });
     });
 
+    /* 2026-12-15 (owner: "use the satellite images for the maps for the el nino"): the main map's Sentinel-2 cloudless
+       ground (js/fs-satellite.js BASES.s2) under every lens, in its own pane beneath the graticule and the fills, darkened
+       by CSS so fills, labels and pins hold. On Ocean the sea raster paints its own backdrop, so imagery shows on land only. */
+    S.map.createPane('ensoImagery');
+    S.map.getPane('ensoImagery').style.zIndex = 150;
+    S.map.getPane('ensoImagery').style.pointerEvents = 'none';
+    if (typeof L.tileLayer === 'function') S.imagery = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',
+      { pane: 'ensoImagery', maxNativeZoom: 14, maxZoom: 19, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }).addTo(S.map);
+    /* The credit sits on its own line right under the map, so no lens's key or callout box covers it. */
+    if (!document.getElementById('enso-img-credit')) { var ic = document.createElement('div'); ic.id = 'enso-img-credit'; ic.className = 'enso-img-credit';
+      ic.innerHTML = 'Ground: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2024 by EOX</a> (CC BY-NC-SA 4.0), darkened.';
+      var after = host.closest('.enso-map-body') || host;  /* outside the map-body grid, so the side ranking keeps its column */
+      if (after.parentNode) after.parentNode.insertBefore(ic, after.nextSibling); }
+
     // Reference furniture sits below SST and country fills in its own pane.
     S.map.createPane('ensoGraticule');
-    S.map.getPane('ensoGraticule').style.zIndex = 210;
+    S.map.getPane('ensoGraticule').style.zIndex = 385;  /* 2026-12-15: 210 -> 385, above the now opaque sea raster (380), still under rain (395) and fills (400) */
     S.map.getPane('ensoGraticule').style.pointerEvents = 'none';
 
     S.map.createPane('ensoRegions');
@@ -52539,7 +52617,7 @@ function showCommodityDetail(key) {
     S.map.getPane('ensoRegions').style.pointerEvents = 'none';
 
     S.layerBase = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-      style: function () { return { fillColor: LAND_TONE, fillOpacity: .06, color: LAND_TONE, opacity: .18, weight: .5 }; },
+      style: function () { return { fillColor: LAND_TONE, fillOpacity: .06, color: LAND_TONE, opacity: .4, weight: .5 }; },  /* 2026-12-15: .18 -> .4, a crisp thin light border on imagery */
       onEachFeature: function (f, lyr) {
         var iso = isoOf(f), p = f.properties || {};
         lyr.on('click', function () { selectCountry(iso); });
@@ -52612,6 +52690,7 @@ function showCommodityDetail(key) {
            button scrolled to nothing; it now opens Harvests first. */
         var away = S.sub === 'ensowater' || S.sub === 'ensomoney';
         card.innerHTML = tooltipFor(iso, nameFor(iso)) + '<div class="enso-selcard-btns"><button type="button" onclick="' + (away ? 'if(typeof showTab===\'function\')showTab(\'ensoharvest\');setTimeout(function(){' : '') + 'var d=document.getElementById(\'' + tgt + '\');if(d)d.scrollIntoView({behavior:matchMedia(\'(prefers-reduced-motion: reduce)\').matches?\'auto\':\'smooth\',block:\'start\'})' + (away ? '},90)' : '') + '">' + (S.sub === 'ensolive' ? 'In the list ↓' : away ? 'On Harvests →' : 'Full detail ↓') + '</button><button type="button" aria-label="Clear the selection" onclick="this.closest(\'.enso-selcard\').remove()">×</button></div>';
+        bindSatLinks(card);  /* 2026-12-15: satellite chips in the card open the main map's report */
   }
 
   function syncCountrySelect() {
@@ -53476,7 +53555,9 @@ function showCommodityDetail(key) {
          not repeated under each of their labels. */
       var gap = function (rec) { return fl && on && mode === 'compensate' ? Object.keys(fl.ends).filter(function (i) { var e = fl.ends[i]; return e.kind === 'buyer' && e.none && (e.matrix === false) === rec; }).map(nameFor).join(', ') : ''; };
       var gapNo = gap(false), gapRec = gap(true);
-      label(at, '<span class="enso-hcall-t">' + tri(fall) + esc(nameFor(s.iso)) + ' ' + esc(cropName(s.crop)) + ' <b>' + fmtMt(s.kt) + '</b>' + esc((s.unit || '').replace(/^ of (fresh )?/, ' ')) + ' · ' + esc(s.harvest) + '</span>' +
+      /* 2026-12-15: two short lines (name and tonnes; unit and months) so the callout fits the open water beside its country. */
+      label(at, '<span class="enso-hcall-t">' + tri(fall) + esc(nameFor(s.iso)) + ' ' + esc(cropName(s.crop)) + ' <b>' + fmtMt(s.kt) + '</b></span>' +
+        '<span class="enso-hcall-s enso-hcall-when">' + esc(((s.unit || '').replace(/^ of (fresh )?/, '') ? (s.unit || '').replace(/^ of (fresh )?/, '') + ' · ' : '') + s.harvest) + '</span>' +
         (s.cash ? '' : '<i class="enso-hcall-bar" style="width:' + Math.max(3, Math.round(80 * Math.abs(s.kt) / maxKt)) + 'px"></i>') + (sub ? '<span class="enso-hcall-s enso-hcall-n">' + sub + '</span>' : '') +
         (gapNo ? '<span class="enso-hcall-s enso-hcall-n">' + esc(gapNo) + ': no other usual supplier outside the shortfall</span>' : '') +
         (gapRec ? '<span class="enso-hcall-s enso-hcall-n">' + esc(gapRec) + ': no import record</span>' : ''),
@@ -53544,6 +53625,74 @@ function showCommodityDetail(key) {
     S.shiftLayers.forEach(function (l) { l.addTo(S.map); });
     placeFollowLabels();
   }
+  /* 2026-12-15 (coordinator: callouts sat far from their country, leaders crossing other land): a harvest callout goes
+     on open water beside its own country, from a short list of sea points per country in order of preference. Callouts
+     that share a sea stack there. The leader stays under a quarter of the map width and never crosses another fitted
+     country; a callout with no such spot at this width is hidden (the harvest stays in "Follow a harvest"). */
+  var HCALL_WATER = {
+    USA: [[30, -134], [36, -60], [24, -92]], ZAF: [[-38, 38], [-44, 25], [-40, 15], [-31, 55]], ZWE: [[-24, 60], [-10, 62], [-40, 50], [-33, 55]],
+    MYS: [[-5, 88], [5, 110], [-12, 95], [14, 128]], THA: [[3, 86], [12, 113], [-15, 82], [16, 130]], BRA: [[-12, -27], [-30, -40], [3, -40]],
+    IDN: [[-14, 112], [-11, 125]], IND: [[13, 68], [13, 88]], ARG: [[-43, -55], [-36, -48]], AUS: [[-39, 118], [-40, 148]],
+    MOZ: [[-22, 46], [-19, 58]], MWI: [[-19, 58], [-22, 46]], ZMB: [[-19, 58], [-22, 46]], PHL: [[13, 130], [14, 116]],
+    VNM: [[12, 112], [16, 113]], MAR: [[33, -16]], EGY: [[33, 30]], IRN: [[26, 58]], PAK: [[22, 64]], URY: [[-37, -52]]
+  };
+  /* Every country's projected rings, with the fitted (hatched) ones flagged. */
+  function hcallFitted() {
+    var out = [];
+    if (!S.layerBase || typeof hv27Dir !== 'function') return out;
+    S.layerBase.eachLayer(function (lyr) { var iso = isoOf(lyr.feature); if (iso && lyr._parts && lyr._parts.length && lyr._pxBounds) out.push({ iso: iso, lyr: lyr, b: lyr._pxBounds, fit: !!hv27Dir(iso) }); });
+    return out;
+  }
+  /* Container point inside a fitted country other than `iso` (ray cast on Leaflet's own projected rings); with
+     anyLand, inside any country at all. */
+  function hcallHits(fitted, pt, iso, anyLand) {
+    var lp = S.map.containerPointToLayerPoint(pt);
+    return fitted.some(function (f) {
+      if (anyLand ? false : (f.iso === iso || !f.fit)) return false;
+      if (lp.x < f.b.min.x || lp.x > f.b.max.x || lp.y < f.b.min.y || lp.y > f.b.max.y) return false;
+      var inside = false;
+      f.lyr._parts.forEach(function (ring) {
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          var a = ring[i], b = ring[j];
+          if (((a.y > lp.y) !== (b.y > lp.y)) && (lp.x < (b.x - a.x) * (lp.y - a.y) / (b.y - a.y) + a.x)) inside = !inside;
+        }
+      });
+      return inside;
+    });
+  }
+  function placeHcall(l, el, icon, p0, w, h, W, H, obst, ov, fitted) {
+    if (!w || !h) return false;  /* phones keep callouts off the map (the chooser lists them); no leader either */
+    var iso = l._iso, seas = (HCALL_WATER[iso] || []).map(function (ll) { return S.map.latLngToContainerPoint(ll); }), best = null;
+    var cap = W * 0.25, lead = function (r) { var tx = Math.max(r.left, Math.min(p0.x, r.right)), ty = Math.max(r.top, Math.min(p0.y, r.bottom)); return { x: tx, y: ty, d: Math.hypot(tx - p0.x, ty - p0.y) }; };
+    /* Every box position within the leader cap, on a 12 by 8 px grid: cheap tests first, polygon tests last. */
+    for (var dx = -cap - w; dx <= cap; dx += 12) for (var dy = -cap - h; dy <= cap; dy += 8) {
+      var r = { left: p0.x + dx, top: p0.y + dy, right: p0.x + dx + w, bottom: p0.y + dy + h };
+      if (r.left < 6 || r.top < 6 || r.right > W - 6 || r.bottom > H - 6) continue;
+      var L0 = lead(r); if (L0.d > cap) continue;
+      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, sea = Infinity;
+      seas.forEach(function (q) { sea = Math.min(sea, Math.hypot(q.x - cx, q.y - cy)); });
+      var score = L0.d + sea * .6;
+      if (best && score >= best.score) continue;
+      var hard = 0; for (var oi = 0; oi < obst.length && !hard; oi++) hard = ov(r, obst[oi]);
+      if (hard) continue;
+      /* Open water: at most 3 of 15 grid points of the box over any land; each costs as much as 30 px of leader. */
+      var land = 0; for (var gx = 0; gx < 5 && land <= 3; gx++) for (var gy = 0; gy < 3; gy++) if (hcallHits(fitted, L.point(r.left + (gx + .5) * w / 5, r.top + (gy + .5) * h / 3), iso, true)) land++;
+      if (land > 3) continue;
+      score += land * 30;
+      if (best && score >= best.score) continue;
+      /* Neither the box nor its leader may touch another fitted country. */
+      var probe = [];
+      for (var gx0 = 0; gx0 <= 4; gx0++) for (var gy0 = 0; gy0 <= 2; gy0++) probe.push([r.left + gx0 * w / 4, r.top + gy0 * h / 2]);
+      for (var s = 1; s < 10; s++) probe.push([p0.x + (L0.x - p0.x) * s / 10, p0.y + (L0.y - p0.y) * s / 10]);
+      if (probe.some(function (pt) { return hcallHits(fitted, L.point(pt[0], pt[1]), iso); })) continue;
+      best = { score: score, r: r, L: L0 };
+    }
+    if (!best) { el.style.visibility = 'hidden'; el.style.transform = ''; return false; }
+    el.style.transform = 'translate(' + Math.round(best.r.left - p0.x) + 'px,' + Math.round(best.r.top - p0.y) + 'px)';
+    obst.push({ left: best.r.left - 3, top: best.r.top - 3, right: best.r.right + 3, bottom: best.r.bottom + 3 });
+    if (best.L.d > 4 && icon.insertAdjacentHTML) icon.insertAdjacentHTML('beforeend', '<svg class="enso-leader" aria-hidden="true"><line x1="0" y1="0" x2="' + (best.L.x - p0.x).toFixed(1) + '" y2="' + (best.L.y - p0.y).toFixed(1) + '" stroke="#b4b0a4" stroke-width="1"/></svg>');
+    return true;
+  }
   /* Labels in pixels: each tries 16 directions on five rings around its point, clear of the map's tools, the chooser,
      the graticule and lane labels, every line end and the labels placed before it; the chosen harvest first. */
   function placeFollowLabels() {
@@ -53575,11 +53724,17 @@ function showCommodityDetail(key) {
       var lls = l.getLatLngs(); if (lls.length && Array.isArray(lls[0])) lls = [].concat.apply([], lls);
       lls.forEach(function (ll, i) { if (i % 2) return; var q = S.map.latLngToContainerPoint(ll); soft.push({ left: q.x - 3, top: q.y - 3, right: q.x + 3, bottom: q.y + 3 }); });
     });
+    var fitted = hcallFitted();
     items.sort(function (a, b) { return a._flab - b._flab; }).forEach(function (l) {
       var icon = l._icon, el = icon.querySelector && icon.querySelector('.enso-flab-b'); if (!el || !el.style) return;
       var old = icon.querySelector('.enso-leader'); if (old && old.parentNode) old.parentNode.removeChild(old);
       el.style.transform = '';
       var w = el.offsetWidth, h = el.offsetHeight, p0 = S.map.latLngToContainerPoint(l.getLatLng()), p = p0, best = null;
+      if (l._iso && el.classList.contains('enso-hcall') && HCALL_WATER[l._iso]) {
+        el.style.visibility = '';
+        if (p0.x < 0 || p0.y < 0 || p0.x > W || p0.y > H) { el.style.visibility = 'hidden'; return; }
+        placeHcall(l, el, icon, p0, w, h, W, H, obst, ov, fitted); return;
+      }
       /* An end off the map is labelled where its line comes in. */
       if (!l._arc && (p0.x < 0 || p0.y < 0 || p0.x > W || p0.y > H)) { el.style.visibility = 'hidden'; return; }
       if (l._arc && (p0.x < 0 || p0.y < 0 || p0.x > W || p0.y > H)) {
@@ -56338,6 +56493,9 @@ function showCommodityDetail(key) {
     var tier = { supported: 0, moderate: 1, exploratory: 2 };
     var rows = D.pairs.map(function (p) { var f = rowOf(p), b = typeof f.neutral_kt === 'number' ? f.neutral_kt : p.production_kt; return { p: p, f: f, b: b, medKt: typeof b === 'number' ? b * p.change_pct.p50 / 100 : null }; })
       .filter(function (x) { return !x.f.in_season; }).sort(function (a, b) { var ta = tier[mqTier(a.f)] == null ? 1 : tier[mqTier(a.f)], tb = tier[mqTier(b.f)] == null ? 1 : tier[mqTier(b.f)]; return ta - tb || (isCashRoot(a.p) - isCashRoot(b.p)) || Math.abs(b.medKt || 0) - Math.abs(a.medKt || 0); });  /* 2026-12-14: cash crops after grain within a tier, never ranked by tonnes against it */
+    /* 2026-12-15 (owner: "more crops"): the main table holds Supported and Moderate rows only; exploratory rows move to the
+       weak-evidence fold (O.weak_evidence), listed with slope, q and n and never summed. */
+    rows = rows.filter(function (x) { return mqTier(x.f) !== 'exploratory'; });
     if (!rows.length) { el.innerHTML = ''; return; }
     var capValue = function (cp) { return typeof cp === 'number' ? cp : cp && typeof cp.p50 === 'number' ? cp.p50 : cp && typeof cp.median === 'number' ? cp.median : null; };
     var vals = [0]; rows.forEach(function (x) { var c = x.p.change_pct; vals.push(c.p05, c.p95); if (typeof x.f.change_pct_record === 'number') vals.push(x.f.change_pct_record); var cp = capValue(x.p.change_pct_capped != null ? x.p.change_pct_capped : x.f.change_pct_capped); if (cp != null) vals.push(cp); });
@@ -56370,8 +56528,22 @@ function showCommodityDetail(key) {
           (typeof rec === 'number' ? '<i class="enso-hv-record" style="left:' + pc(rec) + '" title="Fixed winter, ONI ' + esc(num(T.record_oni, 1)) + ': ' + esc(pct(rec)) + '"></i>' : '') +
           (cap != null ? '<i class="enso-hv-capped" style="left:' + pc(cap) + '" title="if the response stops at ONI ' + esc(num(T.record_oni, 1)) + ': ' + esc(pct(cap)) + '"></i>' : '') + '</div>' +
           '<div class="enso-hv-val"><b>' + pct(c.p50) + '</b> · ' + lvl(x.medKt) + esc(unitTail(x.p)) + ' · 50% ' + pct(c.p25) + ' to ' + pct(c.p75) + ' · 90% ' + pct(c.p05) + ' to ' + pct(c.p95) + '</div>' + tercLine(f) + '</div>' +
-        '<div class="enso-hv-quality" role="cell">' + mqTag(f) + '</div></div>';
+        '<div class="enso-hv-quality" role="cell">' + mqTag(f) + (f.n_years ? '<small class="enso-hv-n" title="harvest years in the fit">n ' + f.n_years + '</small>' : '') + '</div>' +
+        satLine(p.iso, p.crop, pct(c.p50)) + '</div>';
     };
+    /* 2026-12-15: the weak-evidence fold. One line per pair from O.weak_evidence: tier chip, El Niño slope per 1°C of ONI
+       with its HAC SE, q in its own family, and n. No tonnes, no bars, not in any total. */
+    var W = O.weak_evidence || [];
+    var weakHTML = W.length ? '<details class="enso-evidence-note enso-hv-weak"><summary>Weak evidence: ' + W.length + ' more crop pairs, not in the table or any total</summary>' +
+      '<p class="enso-hv-weak-lede">Fitted the same way, but the El Niño slope fails the q &lt; 0.10 test, shares its signal with the Indian Ocean Dipole, or failed the past-winter test. Read them as leads, not numbers.</p>' +
+      '<ul class="enso-hv-weak-list">' + W.map(function (w) {
+        var sa = satArea(w.iso, w.crop), v = sa && sa.veg;
+        return '<li data-w="' + esc(w.iso + '/' + w.crop) + '"><span><span class="enso-mq is-exploratory" title="' + esc('exploratory: ' + w.reason) + '">exploratory</span></span>' +
+          '<span><button type="button" data-map-country="' + esc(w.iso) + '">' + esc(nameFor(w.iso)) + '</button> ' + esc(crop(w.crop)) + '</span>' +
+          '<span><b>' + (w.slope_pct_per_oni > 0 ? '+' : '') + num(w.slope_pct_per_oni, 1).replace(/^\+/, '') + '% per 1°C</b>' + (typeof w.se_pct === 'number' ? ' <small>± ' + num(w.se_pct, 1).replace(/^\+/, '') + '</small>' : '') + '</span>' +
+          '<small title="' + esc(w.reason) + '">q ' + w.q_nino.toFixed(2) + ' of ' + (w.q_family_size || '?') + ' · n ' + w.n_years + (w.reason.indexOf('Dipole') > 0 ? ' · shared with IOD' : w.reason.indexOf('past-winter') > 0 ? ' · past-winter test failed' : '') + '</small><span>' +
+          (v ? satChip(sa.id, 'now: ' + v.class_label, v.colour, (v.meaning || '') + ' NOAA STAR VHI, week to ' + isoText(v.data_date || v.as_of) + '. Opens the satellite report on the main map.') : '') + '</span></li>';
+      }).join('') + '</ul><p class="enso-hv-weak-lede">' + esc(O.weak_evidence_rule || '') + '</p></details>' : '';
     /* 2026-12-14 (new crops): cash and tree crops after the grain rows, under their own heading; tonnes stay in their own
        unit (fresh fruit bunches, cane), and the test family is disclosed in one line from the outlook file. */
     var cashR = rows.filter(function (x) { return isCashRoot(x.p); });
@@ -56407,7 +56579,8 @@ function showCommodityDetail(key) {
     ]) + '</details>';
     el.innerHTML = '<figure class="enso-plate enso-outlook-plate enso-hv-answer is-modelled" data-kind="modelled">' +
       plateHead('2027 harvests if NOAA’s forecast verifies', 'NOAA CPC RONI outlook · FoodShield historical crop fit · neutral baseline and USDA shown separately', stamp(metaDate('dist')), 'modelled') +
-      '<div class="plate-body">' + lead + '<div class="enso-hv-key"><span><i class="med"></i>median</span><span><i class="r50"></i>50% range</span><span><i class="r90"></i>90% range</span><span><i class="rec"></i>fixed winter at ONI ' + num(T.record_oni, 1) + '</span><span><i class="extra"></i>extrapolation: no fitted winter here</span></div><div class="enso-hv-grid" role="table">' + head + rows.filter(function (x) { return !isCashRoot(x.p); }).map(rowHTML).join('') + cashHTML + axis + '</div>' + cashNote + '</div>' + method + '</figure>';
+      '<div class="plate-body">' + lead + '<div class="enso-hv-key"><span><i class="med"></i>median</span><span><i class="r50"></i>50% range</span><span><i class="r90"></i>90% range</span><span><i class="rec"></i>fixed winter at ONI ' + num(T.record_oni, 1) + '</span><span><i class="extra"></i>extrapolation: no fitted winter here</span></div><div class="enso-hv-grid" role="table">' + head + rows.filter(function (x) { return !isCashRoot(x.p); }).map(rowHTML).join('') + cashHTML + axis + '</div>' + cashNote + weakHTML + '</div>' + method + '</figure>';
+    bindSatLinks(el);
     el.querySelectorAll('[data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
     var cb = el.querySelector('.enso-hv-cashbtn'), cg = el.querySelector('.enso-hv-grid');
     if (cb && cg) { if (S.hvCashOpen) { cg.classList.add('is-cash-open'); cb.setAttribute('aria-expanded', 'true'); cb.textContent = 'Hide rows'; }
