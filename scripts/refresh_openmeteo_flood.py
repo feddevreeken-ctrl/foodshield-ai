@@ -90,9 +90,12 @@ def main():
             anom = round((d7 - d30) / d30 * 100, 1) if d30 > 0 else None
             out[iso3] = {
                 "river": river,
+                "lat": lat,   # gauge point, so the satellite map can draw it (2026-12-15)
+                "lon": lon,
+                "data_date": (r.json().get("daily") or {}).get("time", [None])[-2] if len(d) > 1 else None,
                 "discharge_7d_m3s": round(d7, 1),
                 "discharge_anomaly_pct": anom,
-                "flood_flag": bool(anom is not None and anom > 75),
+                "flood_flag": bool(anom is not None and anom > 75 and d7 >= 20),  # 2026-12-15: a dry-bed river (0.0 m3/s at +329%) is not a flood
             }
         except Exception as e:
             print(f"  [warn] {iso3}/{river} skipped: {e}")
@@ -109,7 +112,7 @@ def main():
         source="Open-Meteo Flood API (flood-api.open-meteo.com/v1/flood)",
         notes=(
             "River discharge anomalies for 30 flood-exposed countries. "
-            "flood_flag = 7d mean discharge >+75% vs 30d baseline."
+            "flood_flag = 7d mean discharge >+75% vs 30d baseline and at least 20 m3/s."
         ),
     )
 

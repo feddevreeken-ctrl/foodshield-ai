@@ -68,7 +68,7 @@
     var st = document.createElement('style'); st.id = 'fs-satellite-styles-2';
     st.textContent = /* 2026-12-15 (owner: "same with vegetation on top"): a hidden ground left a hard dark band where NDVI has no reading (snow,
        polar night). The ground now stays, in dim greyscale, so land reads as background and only data is in colour. */
-      '#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane{filter:grayscale(1) brightness(.42) contrast(.95);}' +
+      '#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane{filter:saturate(.45) brightness(.62);}' /* 2026-12-15 (owner: top looked cut off): muted real colour, not near-black, so land without a reading still reads as land */ +
       '#map-canvas.fs-sat-flat #map{background:#26282c !important;}' +
       '.fssat-srcbtn{background:none;border:0;padding:0 2px;color:var(--accent);font:inherit;cursor:pointer;}' +
       '.fssat-srcbtn:focus-visible{outline:2px solid var(--accent);}' +
@@ -76,6 +76,7 @@
       '#sat-credits[hidden]{display:none;}#sat-credits ul{margin:6px 0 0;padding-left:16px;}#sat-credits li{margin-bottom:4px;}#sat-credits a{color:var(--accent);}' +
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
+      '.fssat-gauge span{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.8);border:2px dashed var(--c);cursor:pointer;}' +
       '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-ax.is-ticks{display:block;position:relative;height:14px;}.fssat-ax.is-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}' +
       '.fssat-ax.is-ticks span.is-first{transform:none;}.fssat-ax.is-ticks span.is-last{transform:translateX(-100%);}' +
@@ -192,7 +193,7 @@
         var g = BASES.s2;
         S.layers.base = L.layerGroup([
           L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }),
-          dropTile(url, Object.assign(opt, { zIndex: 2, bounds: L.latLngBounds([[-60, -720], [85, 720]]) /* Antarctic sea ice left a cut rectangle; the composite covers it */, px: function (rr, gg, bb) { return rr <= 8 && gg <= 8 && bb <= 8 ? 0 : 1; } }))
+          dropTile(url, Object.assign(opt, { zIndex: 2, feather: 48, bounds: L.latLngBounds([[-60, -720], [85, 720]]) /* Antarctic sea ice left a cut rectangle; the composite covers it */, px: function (rr, gg, bb) { var mx = Math.max(rr, gg, bb); return mx <= 8 ? 0 : mx >= 56 ? 1 : (mx - 8) / 48; } /* 2026-12-15: twilight fades into the composite instead of a hard cut */ }))
         ]).addTo(m);
       } else S.layers.base = L.tileLayer(url, opt).addTo(m);
       refreshAttr();
@@ -233,7 +234,7 @@
   /* A tile layer that scales the alpha of tile pixels by colour on a canvas: options.px(r, g, b) returns 0 (clear) to 1 (keep). */
   var DropTile = null;
   function dropTile(url, opts) { DropTile = DropTile || L.TileLayer.extend({ createTile: function (coords, done) {
-    var c = document.createElement('canvas'), sz = this.getTileSize(), img = new Image(), px = this.options.px;
+    var c = document.createElement('canvas'), sz = this.getTileSize(), img = new Image(), px = this.options.px, fe = this.options.feather | 0;
     c.width = sz.x; c.height = sz.y; img.crossOrigin = 'anonymous';
     img.onload = function () {
       try { var x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); var d = x.getImageData(0, 0, c.width, c.height), p = d.data, last = -1, a = 1;
@@ -241,6 +242,11 @@
           var k = p[i] * 65536 + p[i + 1] * 256 + p[i + 2]; if (k !== last) { last = k; a = px(p[i], p[i + 1], p[i + 2]); }
           if (a !== 1) p[i + 3] = Math.round(p[i + 3] * a);
         }
+        /* feather: below a cleared run (polar night cut by NASA's sun-angle limit, a straight edge), alpha ramps up over
+           this many pixels, so the composite under it blends in instead of meeting it at a hard line. */
+        var W = c.width, H = c.height;
+        if (fe) for (var cx = 0; cx < W; cx++) { var run = fe, gap = 0; for (var cy = 0; cy < H; cy++) { var q = (cy * W + cx) * 4;
+          if (p[q + 3] === 0) { if (++gap >= 24) run = 0; continue; } gap = 0; if (run < fe) /* only after a long cleared run: thin swath gaps must not drip */ { p[q + 3] = Math.round(p[q + 3] * (run + 1) / (fe + 1)); run++; } } }
         x.putImageData(d, 0, 0); } catch (e) {}
       done(null, c);
     };
@@ -280,8 +286,10 @@
     var m = map(); if (!m) return;
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
-    (S.gdacs ? Promise.resolve(S.gdacs) : fetch('data/gdacs.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) { S.gdacs = j; return j; })).then(function (j) {
+    var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
+    Promise.all([S.gdacs ? S.gdacs : get('gdacs.json').then(function (j) { S.gdacs = j; return j; }),
+      S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function () { S.glofas = { data: {} }; return S.glofas; })])
+      .then(function (both) { var j = both[0];
       if (S.overlay !== 'flood' || S.mode !== 'satellite' || S.floodLayer) return;
       var ev = (j && j.data) || {}, marks = [];
       Object.keys(ev).forEach(function (k) {
@@ -295,10 +303,28 @@
         mk.on('click', function () { m.flyTo([lat, lng], Math.max(m.getZoom(), 6), { duration: 0.8 }); });
         marks.push(mk);
       });
+      /* 2026-12-15 (owner: "floods still dont show"): the 30 GloFAS river gauges are drawn too, fixed size, dashed ring
+         because GloFAS discharge is modelled. Blue = 7-day flow well above its 30-day mean, grey = normal or falling. */
+      var gz = (S.glofas && S.glofas.data) || {}, nGauge = 0, nHigh = 0;
+      Object.keys(gz).forEach(function (iso) {
+        var g = gz[iso] || {}, la = +g.lat, lo = +g.lon, a = g.discharge_anomaly_pct;
+        if (!isFinite(la) || !isFinite(lo)) return;
+        var hi = !!g.flood_flag, up = typeof a === 'number' && a > 25 && (g.discharge_7d_m3s || 0) >= 20;
+        nGauge++; if (hi) nHigh++;
+        var col = hi ? '#4aa3ff' : up ? '#8cc4f0' : '#8a9099';
+        var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: hi ? 400 : 100,
+          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [14, 14], iconAnchor: [7, 7], html: '<span style="--c:' + col + '" aria-hidden="true"></span>' }) });
+        gm.bindTooltip('<b>' + esc(g.river || iso) + '</b><br>' + (typeof a === 'number' ? (a > 0 ? '+' : '') + a.toFixed(0) + '% ' : '') +
+          '7-day flow vs its 30-day mean · ' + esc(String(g.discharge_7d_m3s)) + ' m³/s' + (hi ? '<br><b>High flow flag</b>' : '') +
+          '<br>GloFAS model via Open-Meteo' + (g.data_date ? ' · ' + esc(g.data_date) : ''), { direction: 'top', offset: [0, -8] });
+        gm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
+        marks.push(gm);
+      });
       S.floodLayer = L.layerGroup(marks).addTo(m);
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
-      OVERLAYS.flood.keyNote = marks.length ? 'Flood pixels are too small to see at world scale. The wave marks are current GDACS flood alerts: click one to zoom to its river basin.'
-        : 'No GDACS flood alert is current' + (gd ? ' (as of ' + gd.slice(0, 10) + ')' : '') + ', and flood pixels are too small to see at world scale. Zoom in to a river basin to see any flood water.';
+      var nAlert = marks.length - nGauge;
+      OVERLAYS.flood.keyNote = (nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (wave marks).' : 'No GDACS flood alert is current' + (gd ? ' (as of ' + gd.slice(0, 10) + ')' : '') + '.') +
+        ' Dashed rings are ' + nGauge + ' river gauges (GloFAS model): ' + (nHigh ? nHigh + ' with high flow' : 'none with high flow') + '. Flood pixels show from about zoom 6: click a mark to fly there.';
       renderKey();
     }).catch(function (e) { S.floodErr = String(e.message || e); renderKey(); });
   }
@@ -460,7 +486,9 @@
   /* 75°S to 70°N, widened to hold the view as it is: a view taller than the bounds would be re-centred (and its zoom snapped). */
   function limitBounds() {
     var m = map(), vb = m.getBounds();
-    m.setMaxBounds(L.latLngBounds([[Math.max(-84, Math.min(-75, vb.getSouth())), -720], [Math.min(84, Math.max(70, vb.getNorth())), 720]]));
+    /* 2026-12-15 (owner: "i cant scroll up on the map to the top"): the 70°N lock is gone; the reader can pan to the Web
+       Mercator edge. Only the band past the tile edge (85°) and Antarctica below 80°S are kept off. */
+    m.setMaxBounds(L.latLngBounds([[-80, -720], [85, 720]])); void vb;
   }
   function syncUrl() {
     if (S.applying || typeof updateURL !== 'function') return;
@@ -492,7 +520,7 @@
   var UNIT_GLOSS = { 'm³/m³': 'water volume per volume of soil', '°C': 'ground surface, not air', 'mm/hr': 'millimetres of rain per hour' };
   function noReadingHtml(key) {
     var o = OVERLAYS[key]; if (!o.noReading) return '';
-    return '<div class="fssat-sw fssat-nr"><span><i style="background:' + (S.imgUnder ? 'transparent' : 'linear-gradient(135deg,#3a3c40,#2a2c30)') + '"></i>' + esc(o.noReading) + (S.imgUnder ? ' (imagery shows through)' : ' (grey ground shows through)') + '</span></div>';
+    return '<div class="fssat-sw fssat-nr"><span><i style="background:' + (S.imgUnder ? 'transparent' : 'linear-gradient(135deg,#3a3c40,#2a2c30)') + '"></i>' + esc(o.noReading) + (S.imgUnder ? ' (imagery shows through)' : ' (muted ground shows through)') + '</span></div>';
   }
   function legendHtml(key) {
     var kn = OVERLAYS[key].keyNote;
@@ -600,7 +628,7 @@
       if (isFinite(low)) rects.push({ l: -50, t: Math.max(low, bar.b), r: mc.width + 50, b: mc.height + 50 });
     } else {
       /* A data layer on: no place or sea names north of 65°N, where the layer is blank in winter and only ocean names are left. */
-      if (S.mode === 'satellite' && S.overlay) { var yN = m.latLngToContainerPoint([65, 0]).y; if (yN > -20) rects.push({ l: -50, t: -50, r: mc.width + 50, b: yN }); }
+      /* 2026-12-15: the band that hid every name north of 65°N went with the 70°N lock; the greyscale ground shows the land there. */
       rects.forEach(function (x) { if (x.l < 30) x.l = -50; if (x.t < 30) x.t = -50; if (x.r > mc.width - 30) x.r = mc.width + 50; if (x.b > mc.height - 30) x.b = mc.height + 50; });
       /* Top-down: a card that overlaps an earlier hole starts where that hole ends. */
       rects.sort(function (a, b) { return a.t - b.t; });
@@ -641,7 +669,7 @@
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
         body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div>' +
-          '<div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show the ground in dim grey"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
+          '<div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show the ground in muted colour"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
           '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
         about.push(esc(o.basisText) + '. ' + esc(o.note) + ' Colour key and date: bottom left of the map.');
         about.push('Imagery under data off: pixels without a reading show as flat grey, so a gap is not mistaken for ground.');
