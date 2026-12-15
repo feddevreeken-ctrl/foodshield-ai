@@ -2002,7 +2002,9 @@ def main() -> int:
               and '°C' in page.locator('.enso-sst-readout').inner_text())
         land = page.evaluate("""() => {
             const m = window._stageHMap, box = m.getContainer().getBoundingClientRect();
-            const p = m.latLngToContainerPoint([0,20]); return {x:box.left+p.x,y:box.top+p.y};
+            /* 2026-12-15 (owner brief: Ocean framed on the Pacific, 160°E to about 0°): central Africa left the frame, so
+               the land probe is the Amazon (5°S, 60°W), inside the CPC rain grid. */
+            const p = m.latLngToContainerPoint([-5,-60]); return {x:box.left+p.x,y:box.top+p.y};
         }""")
         page.mouse.move(land['x'],land['y'])
         # 2026-09-28 (owner: "it should show rain that there is this week"): over land the readout quotes the last
@@ -2927,9 +2929,41 @@ def main() -> int:
             return !!fold && !fold.open && fold.querySelector(':scope > summary').textContent.includes('Regions where published studies expect an effect, direction only')
                 && /Not modelled/.test(fold.textContent) && /No detected relationship/.test(fold.textContent);
         }"""))
+        # 2026-12-15 (owner: "be able to click like for example siera leonne -> cocoa production"): the country and crop
+        # lookup lists every main-table and weak-evidence pair (O.drill), its country picker reaches every country, and the
+        # deep link ?tab=elnino&sub=ensoharvest&h=ISO-crop opens that crop page with history, tier, harvest months and buyers.
+        drill = page.evaluate("""async () => {
+            const O = (await (await fetch('data/enso_outlook.json')).json()).data, D = O.drill || [];
+            const main = O.rows_all.filter(r => r.status === 'shown' && r.model_quality.tier !== 'exploratory').map(r => r.iso + '/' + r.crop);
+            const want = main.concat(O.weak_evidence.map(w => w.iso + '/' + w.crop)), have = D.map(d => d.iso + '/' + d.crop);
+            const sel = [...document.querySelectorAll('#enso-hvdrill select[data-hvd="iso"] option')].map(o => o.value).filter(Boolean);
+            const isos = [...new Set(D.map(d => d.iso))];
+            const weakLabelled = D.filter(d => d.where === 'weak').every(d => d.tier === 'exploratory');
+            const pick = D.find(d => d.where === 'weak' && d.crop === 'cocoa') || D.find(d => d.where === 'weak') || D[0];
+            return {ok: want.every(k => have.includes(k)) && isos.every(i => sel.includes(i)) && sel.length === isos.length && weakLabelled,
+                    key: pick ? pick.iso + '-' + pick.crop : null, weak: pick && pick.where === 'weak'};
+        }""")
+        p2 = page.context.browser.new_page()
+        try:
+            p2.set_viewport_size({"width": 1440, "height": 900})
+            p2.goto(f"{base}/index.html?tab=elnino&sub=ensoharvest&h={drill['key']}", wait_until="networkidle")
+            p2.wait_for_selector('#enso-hvdrill .enso-hvd-page', timeout=25_000)
+            dl = p2.evaluate("""(key) => {
+                const pg = document.querySelector('#enso-hvdrill .enso-hvd-page');
+                return {key: pg.dataset.hv === key, active: !!document.querySelector('#subview-ensoharvest.active'),
+                        line: !!pg.querySelector('svg .enso-hvd-line'), cal: pg.querySelectorAll('.enso-hvd-cal i.on').length > 0,
+                        tag: (pg.querySelector('.enso-mq') || {}).textContent || '', buyers: /Who buys it/.test(pg.textContent),
+                        url: new URLSearchParams(location.search).get('h') === key || location.search.includes('h=' + key)};
+            }""", drill['key'])
+        finally:
+            p2.close()
+        check("Harvests lookup reaches every listed pair and country; ?h=ISO-crop deep link opens its crop page, weak evidence labelled",
+              drill["ok"] and all(dl[k] for k in ("key", "active", "line", "cal", "buyers", "url"))
+              and (dl["tag"] == "weak evidence" if drill["weak"] else bool(dl["tag"])), str({**drill, **dl}))
         # 2026-09-24: the list uses the outlook's own predicate, an El Niño slope
         # that passes on its own (shared-IOD and La Niña-only pairs are out).
         # 2026-10-02: the country chooser under the answer plate is deleted; the old count-of-chips check is now an assertion that it is gone.
+        # 2026-12-15: the owner asked for a country -> crop lookup; it lives in #enso-hvdrill with its own classes, so this check still holds.
         check("the harvest country list is gone from Harvests", page.locator('#enso-land-head, .enso-country-list, .enso-chip.enso-land-card').count() == 0)
         # 2026-10-01 consolidation audit: one short lede, three bullets, one visible range key, then folded evidence.
         audit = page.evaluate("""async () => {

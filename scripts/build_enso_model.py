@@ -113,6 +113,8 @@ ITEMS = {
     "Sugar cane": "sugarcane", "Coffee, green": "coffee", "Cocoa beans": "cocoa", "Oil palm fruit": "palm_oil",
     "Groundnuts, excluding shelled": "groundnuts", "Cassava, fresh": "cassava", "Beans, dry": "beans",
     "Seed cotton, unginned": "cotton",
+    # 2026-12-15 (owner: "look at the cocoa too and all regions ... add more commodities"): tea, in FAOSTAT's fresh-leaf unit.
+    "Tea leaves": "tea",
 }
 FAO_ITEM = {v: k for k, v in ITEMS.items()}
 # Two Benjamini-Hochberg families, declared before the 2026-12-14 fit: the staple grains and soybeans the model was built
@@ -123,6 +125,27 @@ STAPLES = {"corn", "wheat", "rice", "sorghum", "millet", "barley", "soybeans"}
 
 def crop_group(crop: str) -> str:
     return "staple" if crop in STAPLES else "cash_root"
+
+
+# 2026-12-15 (owner: "for el nino look at the cocoa too and all regions ... add more commodities"): the pairs that gained a
+# sourced calendar that day form their own Benjamini-Hochberg family, declared here before the fit and in the same way as
+# the 2026-12-14 cash-root family, so adding them cannot change which earlier pairs pass. The q cut (0.10) is unchanged.
+# crop_group still sets units and grouping on the page (Sahel sorghum stays a grain; cocoa, coffee, cane, tea are cash crops).
+BATCH_2026_12_15 = {
+    ("SLE", "cocoa"), ("BRA", "cocoa"),
+    ("BRA", "coffee"), ("VNM", "coffee"), ("ETH", "coffee"), ("IDN", "coffee"),
+    ("IND", "sugarcane"), ("THA", "sugarcane"), ("AUS", "sugarcane"),
+    ("KEN", "tea"), ("LKA", "tea"), ("IND", "tea"),
+    ("NER", "groundnuts"), ("MLI", "groundnuts"), ("BFA", "groundnuts"), ("TCD", "groundnuts"), ("NGA", "groundnuts"),
+    ("SDN", "groundnuts"),
+    ("SEN", "sorghum"), ("NER", "sorghum"), ("MLI", "sorghum"), ("BFA", "sorghum"), ("TCD", "sorghum"), ("SDN", "sorghum"),
+}
+FAMILY_LABEL = {"staple": "staple grains and soybeans", "cash_root": "cash and root crops (2026-12-14)",
+                "batch_2026_12_15": "crops added 2026-12-15"}
+
+
+def q_family(iso3: str, crop: str) -> str:
+    return "batch_2026_12_15" if (iso3, crop) in BATCH_2026_12_15 else crop_group(crop)
 
 MIN_YEARS = 30
 P_GATE = 0.10
@@ -256,6 +279,11 @@ def shift_for(cal_entry: dict) -> int | None:
     return 0 if first <= 8 else 1
 
 
+# 2026-12-15: FAOSTAT areas the shared FBS map leaves out, needed for the declared Sahel pairs. Sudan (276) starts in 2012,
+# so its pairs stay too thin to fit; it is not spliced onto "Sudan (former)".
+EXTRA_AREA = {133: "MLI", 39: "TCD", 276: "SDN"}
+
+
 def load_faostat() -> dict:
     """iso3 -> crop -> year -> {yield, prod, area, official}. Year = harvest year."""
     blob = _cache("faostat_qcl.zip", FAOSTAT_URL)
@@ -271,7 +299,7 @@ def load_faostat() -> dict:
             key = field.get(row["Element"])
             if not key:
                 continue
-            iso3 = FAO_AREA_TO_ISO3.get(int(row["Area Code"])) if row["Area Code"].isdigit() else None
+            iso3 = (FAO_AREA_TO_ISO3.get(int(row["Area Code"])) or EXTRA_AREA.get(int(row["Area Code"]))) if row["Area Code"].isdigit() else None
             if not iso3:
                 continue
             try:
@@ -405,8 +433,11 @@ def main() -> int:
             adj = fit(ay, anom, djf, shift, dmi=dmi)
             recent = [series[y] for y in sorted(series)[-10:] if series[y].get("prod")]
             official = [series[y].get("official") for y in years]
+            # 2026-12-15: the observed record the crop page draws (FAOSTAT production, t in FAOSTAT's unit), from 1990.
+            hist = [[y, round(series[y]["prod"])] for y in sorted(series) if y >= 1990 and series[y].get("prod")]
             results.setdefault(iso3, {})[crop] = {
-                "crop_group": crop_group(crop), "faostat_item": FAO_ITEM[crop],
+                "crop_group": crop_group(crop), "q_family": q_family(iso3, crop), "faostat_item": FAO_ITEM[crop],
+                "production_history": hist,
                 "calendar_source": cal.get("source"),
                 "n_years": base["n"], "year_from": min(ay), "year_to": max(ay),
                 "alignment": "djf_same_year" if shift == 0 else "djf_next_year",
@@ -434,15 +465,15 @@ def main() -> int:
     # joint test (signal), the El Nino slope alone and the La Nina slope alone.
     pairs = [(i, c) for i, cs in results.items() for c in cs]
     q_of, qn_of, qa_of, fam = {}, {}, {}, {}
-    for g in ("staple", "cash_root"):
-        gp = [k for k in pairs if crop_group(k[1]) == g]
+    for g in FAMILY_LABEL:
+        gp = [k for k in pairs if q_family(*k) == g]
         if not gp:
             continue
         q_of.update(bh_q({k: results[k[0]][k[1]]["_p"] for k in gp}))
         qn_of.update(bh_q({k: results[k[0]][k[1]]["_pn"] for k in gp}))
         qa_of.update(bh_q({k: results[k[0]][k[1]]["_pa"] for k in gp}))
         fam.update({k: len(gp) for k in gp})
-    fam_size = {g: sum(1 for k in pairs if crop_group(k[1]) == g) for g in ("staple", "cash_root")}
+    fam_size = {g: sum(1 for k in pairs if q_family(*k) == g) for g in FAMILY_LABEL}
     n_nino = n_nina = 0
     for i, cs in results.items():
         for c, e in cs.items():
@@ -491,7 +522,9 @@ def main() -> int:
                    "'staple') and the cash and root crops added that day (crop_group 'cash_root': sugar cane, coffee, "
                    "cocoa, oil palm fruit, groundnuts, cassava, dry beans, seed cotton); each pair's q is within its own "
                    "family (q_family_size). Perennial and ratoon crops carry no sowing months, so their alignment is set "
-                   "by the harvest months alone; a crop harvested all year aligns with DJF(Y)."),
+                   "by the harvest months alone; a crop harvested all year aligns with DJF(Y). "
+                   "Since 2026-12-15 a third family, declared before that fit: the pairs that gained a sourced calendar that day "
+                   "(cocoa, coffee, sugar cane, tea, Sahel groundnuts and sorghum; q_family 'batch_2026_12_15')."),
         "sources": {"enso": ONI_URL, "iod": DMI_URL, "yields": FAOSTAT_URL,
                     "terciles_phase_index": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt (cache data/ref/cpc_roni_ascii.txt.gz)"},
         "terciles_method": ("Anderson et al. 2024, Nat Commun 15:7262. For each fitted pair: how many harvests fell in the "
@@ -507,9 +540,10 @@ def main() -> int:
                     "crop calendar, which is the honest constraint. Absence of a reported "
                     "effect means no detectable signal, not zero effect. ENSO shifts the odds "
                     "of a yield outcome; it does not determine any single country-season."),
-        "families": fam_size,
+        "families": fam_size, "family_labels": FAMILY_LABEL,
         "counts": {"pairs_fitted": n_fit, "pairs_fitted_staple": fam_size["staple"],
-                   "pairs_fitted_cash_root": fam_size["cash_root"], "pairs_with_signal": n_sig,
+                   "pairs_fitted_cash_root": fam_size["cash_root"], "pairs_fitted_batch_2026_12_15": fam_size["batch_2026_12_15"],
+                   "pairs_with_signal": n_sig,
                    "pairs_with_el_nino_signal": n_nino, "pairs_with_la_nina_signal": n_nina,
                    "pairs_too_thin": n_thin, "pairs_without_calendar": n_nocal},
     }, "data": results}

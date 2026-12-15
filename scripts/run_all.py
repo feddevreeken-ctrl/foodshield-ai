@@ -227,6 +227,12 @@ STEPS = [
     ("El Niño event threads",  build_enso_event_threads.main,   "enso_event_threads.json"),   # after GDACS, ReliefWeb, news and auto marks
     ("CPC strength odds",      refresh_cpc_strengths.main,      "enso_strengths.json"),
     ("CPC RONI outlook",       refresh_cpc_roni_outlook.main,   "enso_strengths.json"),
+    # 2026-12-15: the three shipping feeds (small JSON/CSV reads, seconds each) run ahead of the heavy rain steps. The
+    # 15 Dec 01:10 refresh committed no gauges, ports or freight while the rain files grew by ~240k lines, so the
+    # Shipping lens showed 14 Dec levels; placed after the rain they are the first to fall to the run budget.
+    ("Shipping gauges",        refresh_shipping_gauges.main,    "enso_gauges.json"),
+    ("Import ports",           refresh_import_ports.main,       "enso_ports.json"),
+    ("Grain freight (USDA)",   refresh_enso_freight.main,       "enso_freight.json"),
     # Observed rain now: 30 CPC daily files (~55 MB of Range requests, ~1 min) against the
     # committed 1991-2020 normal in data/ref, plus the CHIRPS fill for cells CPC leaves blank
     # (three 66 MB CHC files, capped at chirps_rain_fill.BUDGET_S; on its failure the CPC layers
@@ -244,9 +250,6 @@ STEPS = [
     # check of ONI, ERSST and PREC/L re-stamps the file; a completed winter or a revision rebuilds it (~1 min).
     ("Past El Niño composites", _sst_composites,                "sst_composites.json"),
     ("NMME seasonal outlook",  refresh_seasonal_outlook.main,   "seasonal_outlook.json"),
-    ("Shipping gauges",        refresh_shipping_gauges.main,    "enso_gauges.json"),
-    ("Import ports",           refresh_import_ports.main,       "enso_ports.json"),
-    ("Grain freight (USDA)",   refresh_enso_freight.main,       "enso_freight.json"),
     # Derived, no network: reads the feeds above and the fitted model, so it runs after them.
     # Order follows scripts/pipeline_dag.py: exposure (model + PSD) -> outlook -> distribution -> replacement -> price outlook -> changes.
     # Hand-run, NOT here: build_enso_model / neutral (FAOSTAT + USDA bulks, scipy), hindcast, portfolio hindcast, access thresholds

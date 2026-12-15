@@ -43,8 +43,8 @@
                 tile by tile, so both showed up as blocks with straight edges (over the sea too). Both are cleared; the legend is
                 written out here for the two classes that stay. */
              alpha: { '175,175,175': 0, '50,210,245': 0 },
-             keyNote: 'Flood pixels are too small to see at world scale. The wave marks are current GDACS flood alerts: click one to zoom to its river basin.',
-             swatches: [['rgb(255,255,0)', 'Recurring flood'], ['rgb(250,30,36)', 'Flood']] },
+             keyNote: 'Reading river points and flood alerts…',
+             swatches: [['rgb(250,30,36)', 'Flood water, last 3 days'], ['rgb(255,255,0)', 'Recurring flood (floods most years)']] },
     /* 2026-12-15 (owner: "show the water temp live on the satellite"): GHRSST MUR L4 daily anomaly vs the 2003-2014 mean.
        L4 is gap-filled from several satellites and buoys, so the ocean has no cloud holes. The Nino 3.4 box is outlined. */
     sst:   { id: 'GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'GHRSST_Sea_Surface_Temperature_Anomalies',
@@ -85,11 +85,27 @@
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
       '.fssat-nino{color:#f2f2f2;font:600 11px/16px Geist,sans-serif;text-align:center;text-shadow:0 1px 2px #000;}' +
-      '.fssat-gauge span{display:flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:rgba(10,22,38,.9);border:2px dashed var(--c);color:#9fd0ff;font:700 12px/1 Geist,sans-serif;cursor:pointer;}' +
+      '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2px solid #0b0d10;cursor:pointer;}' +
+      '.fssat-gauge span.is-flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0d10;}.fssat-gauge:focus-visible{outline:2px solid var(--accent);border-radius:50%;}' +
+      '.fssat-gtipw{padding:8px 10px;}.fssat-gtip{font:11px/1.45 Geist,sans-serif;min-width:180px;}.fssat-gtip b{font-weight:600;}' +
+      '.fssat-gtip-a{font:600 15px/1.2 "Geist Mono",monospace;margin:3px 0 4px;}.fssat-gtip-a span{font:400 10.5px Geist,sans-serif;color:var(--t2);}' +
+      '.fssat-gtip-x{display:flex;justify-content:space-between;font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin:1px 0 4px;}.fssat-gtip-s{font-size:10px;color:var(--t-meta);margin-top:3px;}' +
+      '.fssat-spark{display:block;overflow:visible;}' +
+      '.fssat-gkey{margin-top:9px;}.fssat-gkey-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--t2);}' +
+      '.fssat-gkey-r{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;margin-top:6px;}.fssat-gkey-r i{width:11px;height:11px;border-radius:50%;border:2px solid #0b0d10;box-sizing:border-box;}' +
+      '.fssat-gkey-r i.is-flag{background:#2f62d0;box-shadow:0 0 0 2px #fff;}' +
+      '.fssat-gkey-l{display:grid;grid-template-columns:repeat(6,1fr);font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin-top:3px;text-align:center;}' +
       '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-ax.is-ticks{display:block;position:relative;height:14px;}.fssat-ax.is-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}' +
       '.fssat-ax.is-ticks span.is-first{transform:none;}.fssat-ax.is-ticks span.is-last{transform:translateX(-100%);}' +
-      '.fssat-north{margin:8px 0 0;}a.fssat-link{display:inline-block;text-decoration:none;margin-top:9px;}';
+      '.fssat-north{margin:8px 0 0;}a.fssat-link{display:inline-block;text-decoration:none;margin-top:9px;}' +
+      '.fssat-mbtn{display:flex;align-items:center;gap:6px;margin-top:8px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 11.5px/1 Geist,sans-serif;padding:7px 10px;border-radius:3px;cursor:pointer;min-height:30px;}' +
+      '.fssat-mbtn::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s;}' +
+      '.fssat-mbtn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px);}.fssat-mbtn:hover{background:var(--accent-bg);}' +
+      '.fssat-means{margin-top:8px;padding:9px 10px;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;font-size:11.5px;line-height:1.5;color:var(--t2);}' +
+      '.fssat-means[hidden]{display:none;}.fssat-mn-l{margin:0;color:var(--t1);font-size:12px;}.fssat-means ul{margin:6px 0 0;padding-left:15px;}.fssat-means li{margin-top:4px;}.fssat-means li b{color:var(--t1);font-weight:500;}' +
+      '.fssat-means .fssat-more{margin-top:8px;}' +
+      '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn{display:none;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
     document.head.appendChild(st);
   })();
   var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
@@ -232,6 +248,7 @@
     /* Sea temp: bring the Pacific in, with Niño 3.4 clear of the left panel, unless it is already in view. */
     if (S.overlay === 'sst' && !S.applying) m.flyToBounds([[-35, -200], [40, -60]], { duration: 0.8, paddingTopLeft: [320, 60] });
     renderPanel(); syncUrl(); refreshAttr(); flatGround();
+    try { document.dispatchEvent(new CustomEvent('fssat:layer', { detail: S.overlay })); } catch (e) {}  /* the right rail (fs-sat-rail.js) follows the layer */
     if (!S.overlay) return;
     var o = OVERLAYS[key], want = key;
     Promise.all([loadDates(key, o), loadLegend(key, o)]).then(function (r) {
@@ -265,6 +282,61 @@
     img.src = this.getTileUrl(coords);
     return c;
   } }); return new DropTile(url, opts); }
+  /* 2026-12-15 (owner: "the flood overlay on map should be more visual"): GIBS thins the 375 m flood pixels as it builds the
+     world-scale tiles (one 13 Dec tile: 34 flood pixels at zoom 3, 155 in its four zoom-4 children, 640 at zoom 5), so real
+     flood water vanished below zoom 6. Below zoom 6 each tile is built from its four children one level deeper, any flood
+     pixel in a 2x2 block wins (flood over recurring flood), and the result is grown by 1-2 px so it reads at world scale. That
+     is 4 tile requests per drawn tile instead of 1 (about 100 at zoom 3-5 on a 1440 px page); from zoom 6 the native tile is
+     drawn as it comes, true size. Only the two flood classes are kept: grey "insufficient data" and cyan normal water go. */
+  var FLOOD_CLS = { 16326180: 2, 16776960: 1 };  /* rgb(250,30,36) flood, rgb(255,255,0) recurring flood */
+  var FLOOD_RGB = [null, [255, 255, 0], [250, 30, 36]];
+  var FloodTile = null;
+  function floodTile(url, opts) {
+    FloodTile = FloodTile || L.TileLayer.extend({ createTile: function (coords, done) {
+      var c = document.createElement('canvas'), z = coords.z, deep = z < 6, k = deep ? 2 : 1, W = 256 * k;
+      c.width = 256; c.height = 256;
+      var src = document.createElement('canvas'); src.width = W; src.height = W;
+      var sx = src.getContext('2d'), left = k * k, ok = 0;
+      var tpl = this._url;
+      var fin = function () {
+        if (--left > 0) return;
+        if (!ok) { done(new Error('flood tile'), c); return; }
+        try {
+          var p = sx.getImageData(0, 0, W, W).data, cls = new Uint8Array(65536), i, x, y;
+          for (y = 0; y < 256; y++) for (x = 0; x < 256; x++) {
+            var best = 0;
+            for (var dy = 0; dy < k; dy++) for (var dx = 0; dx < k; dx++) {
+              var q = ((y * k + dy) * W + x * k + dx) * 4; if (!p[q + 3]) continue;
+              var v = FLOOD_CLS[p[q] * 65536 + p[q + 1] * 256 + p[q + 2]] || 0; if (v > best) best = v;
+            }
+            cls[y * 256 + x] = best;
+          }
+          /* Flood water grows by 2 px at zoom 3 and below, 1 px at 4-5; recurring flood (context, not this week's water) by
+             1 px at zoom 3 and below only, and is drawn at 65% so new flood water stands out. */
+          var rr = [0, deep && z <= 3 ? 1 : 0, !deep ? 0 : z <= 3 ? 2 : 1], out = cls;
+          if (deep) {
+            out = new Uint8Array(65536);
+            for (y = 0; y < 256; y++) for (x = 0; x < 256; x++) {
+              var v0 = cls[y * 256 + x]; if (!v0) continue; var r = rr[v0];
+              for (var yy = Math.max(0, y - r); yy <= Math.min(255, y + r); yy++) for (var xx = Math.max(0, x - r); xx <= Math.min(255, x + r); xx++) if (out[yy * 256 + xx] < v0) out[yy * 256 + xx] = v0;
+            }
+          }
+          var cx = c.getContext('2d'), img = cx.createImageData(256, 256), d = img.data;
+          for (i = 0; i < 65536; i++) { var cl = out[i]; if (!cl) continue; var rgb = FLOOD_RGB[cl]; d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = cl === 2 ? 255 : 166; }
+          cx.putImageData(img, 0, 0);
+        } catch (e) {}
+        done(null, c);
+      };
+      for (var dy = 0; dy < k; dy++) for (var dx = 0; dx < k; dx++) (function (dx, dy) {
+        var im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = function () { ok++; sx.drawImage(im, dx * 256, dy * 256, 256, 256); fin(); };
+        im.onerror = fin;
+        im.src = tpl.replace('{z}', z + (deep ? 1 : 0)).replace('{y}', coords.y * k + dy).replace('{x}', coords.x * k + dx);
+      })(dx, dy);
+      return c;
+    } });
+    return new FloodTile(url, opts);
+  }
   /* The pixel rule for a layer, or null when its tiles are drawn as they come. */
   function pixelRule(key, o) {
     if (o.alpha) { var m = {}; Object.keys(o.alpha).forEach(function (k) { var c = k.split(',').map(Number); m[c[0] * 65536 + c[1] * 256 + c[2]] = o.alpha[k]; }); return function (r, g, b) { var a = m[r * 65536 + g * 256 + b]; return a == null ? 1 : a; }; }
@@ -281,7 +353,8 @@
     if (S.layers.data) m.removeLayer(S.layers.data);
     var common = { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS' };
     if (o.south != null) common.bounds = L.latLngBounds([[o.south, -720], [85, 720]]);
-    S.layers.data = o.wms
+    S.layers.data = key === 'flood' ? floodTile(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: 9, maxZoom: 19 }))
+      : o.wms
       ? L.tileLayer.wms(GIBS + '/wms/epsg3857/best/wms.cgi', Object.assign(common, { layers: o.id, format: 'image/png', transparent: true, version: '1.1.1', uppercase: true, TIME: d, maxZoom: 19 }))
       : (pixelRule(key, o) ? dropTile(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19, px: pixelRule(key, o) }))
         : L.tileLayer(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19 })));
@@ -301,49 +374,82 @@
       return L.rectangle([[-5, -170 + sh], [5, -120 + sh]], { pane: 'fsEw', color: '#f2f2f2', weight: 1.5, dashArray: '5 4', fill: false, interactive: false }); /* above the data pane */
     }).concat([L.marker([5, -145], { pane: 'fsEw', interactive: false, icon: L.divIcon({ className: 'fssat-nino', iconSize: [80, 16], iconAnchor: [40, 20], html: 'Niño 3.4' }) })])).addTo(m);
   }
+  /* 2026-12-15 (owner: "the flood overlay on map should be more visual and better"): river gauges are fixed-size dots on a
+     diverging ramp, brown (flow below its 30-day mean) through grey (normal) to blue (above); a high-flow flag gets a white
+     ring. Hover shows the 30-day series. GloFAS is a river model, so every gauge says "GloFAS model". */
+  /* Diverging, grey midpoint; adjacent steps checked with the dataviz validator against the dark map (normal-vision and CVD
+     separation pass, contrast >= 3:1). */
+  var GAUGE_BINS = [[-50, '#8f5a26', 'Far below normal (under -50%)'], [-15, '#d08a45', 'Below normal'], [15, '#c4c6ca', 'Near normal (within 15%)'],
+                    [75, '#62a6ff', 'Above normal'], [Infinity, '#2f62d0', 'High (over +75%)']];
+  function gaugeCol(a) { if (typeof a !== 'number' || !isFinite(a)) return '#6b6e74'; for (var i = 0; i < GAUGE_BINS.length; i++) if (a <= GAUGE_BINS[i][0]) return GAUGE_BINS[i][1]; return GAUGE_BINS[4][1]; }
+  /* A 30-day sparkline: grey for the first 23 days, the gauge colour for the last 7 (the window the % compares), dashed
+     line at the 30-day mean. Inline SVG, no scale: it shows shape, the numbers sit beside it. */
+  function spark(s, w, h, col) {
+    s = (s || []).filter(function (v) { return typeof v === 'number' && isFinite(v); }); var n = s.length; if (n < 8) return '';
+    var lo = Math.min.apply(null, s), hi = Math.max.apply(null, s), r = hi - lo || 1, mean = s.reduce(function (a, b) { return a + b; }, 0) / n;
+    var X = function (i) { return (2 + i * (w - 5) / (n - 1)).toFixed(1); }, Y = function (v) { return (h - 2 - (v - lo) / r * (h - 4)).toFixed(1); };
+    var p = s.map(function (v, i) { return X(i) + ',' + Y(v); });
+    return '<svg class="fssat-spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+      '<line x1="1" x2="' + (w - 1) + '" y1="' + Y(mean) + '" y2="' + Y(mean) + '" stroke="#80848b" stroke-width="1" stroke-dasharray="2 2"/>' +
+      '<polyline points="' + p.slice(0, n - 6).join(' ') + '" fill="none" stroke="#9a9da3" stroke-width="1.25" stroke-linejoin="round"/>' +
+      '<polyline points="' + p.slice(n - 7).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="' + X(n - 1) + '" cy="' + Y(s[n - 1]) + '" r="2.2" fill="' + col + '"/></svg>';
+  }
+  /* A river point whose 30-day mean is under 20 m³/s sits on a side channel, not the named river (2026-12-15: Yangtze at
+     Wuhan read 12 m³/s before the points were re-snapped): it is not drawn, and the key counts it. */
+  function gaugeOk(g) {
+    var m = g && g.discharge_30d_m3s != null ? g.discharge_30d_m3s : null, s = (g && g.series) || [];
+    if (m == null && s.length) m = s.reduce(function (a, b) { return a + (+b || 0); }, 0) / s.length;
+    return !(g && g.off_channel) && m != null && m >= 20;
+  }
+  function gaugeTip(g, iso) {
+    var a = g.discharge_anomaly_pct, col = gaugeCol(a), num = function (v) { return Math.round(v).toLocaleString('en-GB'); };
+    return '<div class="fssat-gtip"><b>' + esc(g.river || iso) + '</b>' +
+      '<div class="fssat-gtip-a" style="color:' + col + '">' + (typeof a === 'number' ? (a > 0 ? '+' : '') + Math.round(a) + '%' : 'n/a') + '<span> 7-day mean vs 30-day mean</span></div>' +
+      spark(g.series, 180, 40, col) + '<div class="fssat-gtip-x"><span>30 days</span><span>' + esc(g.data_date ? fmtDate(g.data_date) : '') + '</span></div>' +
+      '<div>' + num(g.discharge_7d_m3s) + ' m³/s, 7-day mean' + (g.flood_flag ? ' · <b>high-flow flag</b>' : '') + '</div>' +
+      '<div class="fssat-gtip-s">GloFAS model via Open-Meteo, not a gauge reading · click to fly there</div></div>';
+  }
   function floodEvents() {
     var m = map(); if (!m) return;
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
-    Promise.all([S.gdacs ? S.gdacs : get('gdacs.json').then(function (j) { S.gdacs = j; return j; }),
-      S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function () { S.glofas = { data: {} }; return S.glofas; })])
+    Promise.all([S.gdacs ? S.gdacs : get('gdacs.json').then(function (j) { S.gdacs = j; return j; }).catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
+      S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function (e) { S.glofasErr = String(e.message || e); return { data: {} }; })])
       .then(function (both) { var j = both[0];
       if (S.overlay !== 'flood' || S.mode !== 'satellite' || S.floodLayer) return;
-      var ev = (j && j.data) || {}, marks = [];
+      var ev = (j && j.data) || {}, marks = [], nAlert = 0;
       Object.keys(ev).forEach(function (k) {
         var e = ev[k] || {}, lat = +e.lat, lng = +e.lng;
-        if (e.event_type !== 'FL' || String(e.is_current) !== 'True' || !isFinite(lat) || !isFinite(lng)) return;
-        var lvl = String(e.alert_level || '').toLowerCase(), col = lvl === 'red' ? '#e0483b' : lvl === 'orange' ? '#e8913a' : '#5fb3d9';
-        var mk = L.marker([lat, lng], { keyboard: true, zIndexOffset: 500,
+        /* is_current is a JSON boolean (gdacs.json); the old String(...) === 'True' test never matched, so no alert drew. */
+        if (e.event_type !== 'FL' || !(e.is_current === true || e.is_current === 'True') || !isFinite(lat) || !isFinite(lng)) return;
+        var lvl = String(e.alert_level || '').toLowerCase(), col = lvl === 'red' ? '#e0483b' : '#e8913a';
+        var mk = L.marker([lat, lng], { keyboard: true, zIndexOffset: 600, title: 'GDACS ' + (e.alert_level || '') + ' flood alert: ' + (e.title || ''),
           icon: L.divIcon({ className: 'fssat-flood', iconSize: [22, 22], iconAnchor: [11, 11], html: '<span style="--c:' + col + '" aria-hidden="true">≈</span>' }) });
         mk.bindTooltip('<b>' + esc(e.title || 'Flood') + '</b><br>GDACS ' + esc(e.alert_level || '') + ' alert · ' + esc(e.from_date || '') + ' to ' + esc(e.to_date || '') +
-          '<br>Click to zoom to the flood pixels', { direction: 'top', offset: [0, -10] });
+          '<br>Click to zoom to the flood pixels', { direction: 'top', offset: [0, -10], className: 'fssat-tip' });
         mk.on('click', function () { m.flyTo([lat, lng], Math.max(m.getZoom(), 6), { duration: 0.8 }); });
-        marks.push(mk);
+        marks.push(mk); nAlert++;
       });
-      /* 2026-12-15 (owner: "floods still dont show"): the 30 GloFAS river gauges are drawn too, fixed size, dashed ring
-         because GloFAS discharge is modelled. Blue = 7-day flow well above its 30-day mean, grey = normal or falling. */
-      var gz = (S.glofas && S.glofas.data) || {}, nGauge = 0, nHigh = 0;
+      var gz = (S.glofas && S.glofas.data) || {}, nGauge = 0, nHigh = 0, nLow = 0;
       Object.keys(gz).forEach(function (iso) {
-        var g = gz[iso] || {}, la = +g.lat, lo = +g.lon, a = g.discharge_anomaly_pct;
+        var g = gz[iso] || {}, la = +g.lat, lo = +g.lon;
         if (!isFinite(la) || !isFinite(lo)) return;
-        var hi = !!g.flood_flag, up = typeof a === 'number' && a > 25 && (g.discharge_7d_m3s || 0) >= 20;
-        nGauge++; if (hi) nHigh++;
-        var col = hi ? '#2f8cff' : up ? '#6fb6ff' : '#3d6f99'; /* all blue family: gauges must not read as crop dots */
-        var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: hi ? 400 : 100,
-          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [18, 18], iconAnchor: [9, 9], html: '<span style="--c:' + col + '" aria-hidden="true">≈</span>' }) });
-        gm.bindTooltip('<b>' + esc(g.river || iso) + '</b><br>' + (typeof a === 'number' ? (a > 0 ? '+' : '') + a.toFixed(0) + '% ' : '') +
-          '7-day flow vs its 30-day mean · ' + esc(String(g.discharge_7d_m3s)) + ' m³/s' + (hi ? '<br><b>High flow flag</b>' : '') +
-          '<br>GloFAS model via Open-Meteo' + (g.data_date ? ' · ' + esc(g.data_date) : ''), { direction: 'top', offset: [0, -8] });
+        if (!gaugeOk(g)) { nLow++; return; }
+        nGauge++; if (g.flood_flag) nHigh++;
+        var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: g.flood_flag ? 400 : 100, title: (g.river || iso) + ', GloFAS model',
+          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [16, 16], iconAnchor: [8, 8], html: '<span class="' + (g.flood_flag ? 'is-flag' : '') + '" style="--c:' + gaugeCol(g.discharge_anomaly_pct) + '" aria-hidden="true"></span>' }) });
+        gm.bindTooltip(gaugeTip(g, iso), { direction: 'top', offset: [0, -8], className: 'fssat-tip fssat-gtipw' });
         gm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
         marks.push(gm);
       });
       S.floodLayer = L.layerGroup(marks).addTo(m);
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
-      var nAlert = marks.length - nGauge;
-      OVERLAYS.flood.keyNote = (nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (wave marks).' : 'No GDACS flood alert is current' + (gd ? ' (as of ' + gd.slice(0, 10) + ')' : '') + '.') +
-        ' Dashed rings are ' + nGauge + ' river gauges (GloFAS model): ' + (nHigh ? nHigh + ' with high flow' : 'none with high flow') + '. Flood pixels show from about zoom 6: click a mark to fly there.';
+      S.floodNote = (S.gdacsErr ? 'GDACS alert feed unavailable. ' : nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (≈ marks). ' : 'No GDACS flood alert is current' + (gd ? ' (' + gd.slice(0, 10) + ')' : '') + '. ') +
+        (S.glofasErr ? 'River gauge feed unavailable. ' : nGauge + ' river points, modelled: ' + (nHigh ? nHigh + ' flagged high.' : 'none flagged high.') + ' ') +
+        (nLow ? nLow + ' point' + (nLow > 1 ? 's' : '') + ' under 20 m³/s not drawn (off the main channel). ' : '') +
+        'Small flood patches are enlarged below zoom 6 so they show; zoom in for true size.';
       renderKey();
     }).catch(function (e) { S.floodErr = String(e.message || e); renderKey(); });
   }
@@ -542,8 +648,14 @@
     return '<div class="fssat-sw fssat-nr"><span><i style="background:' + (S.imgUnder ? 'transparent' : 'linear-gradient(135deg,#3a3c40,#2a2c30)') + '"></i>' + esc(o.noReading) + (S.imgUnder ? ' (imagery shows through)' : ' (muted ground shows through)') + '</span></div>';
   }
   function legendHtml(key) {
-    var kn = OVERLAYS[key].keyNote;
-    return legendCore(key) + noReadingHtml(key) + (kn ? '<p class="fssat-note fssat-north">' + esc(kn) + '</p>' : '') + northNote(key);
+    var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
+    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + noReadingHtml(key) + (kn ? '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>' : '') + northNote(key);
+  }
+  /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
+  function gaugeKey() {
+    return '<div class="fssat-gkey"><div class="fssat-gkey-h">River flow, 7 days vs 30 <span class="fssat-basis is-modelled">Modelled</span></div><div class="fssat-gkey-r">' +
+      GAUGE_BINS.map(function (b) { return '<i style="background:' + b[1] + '" title="' + esc(b[2]) + '"></i>'; }).join('') +
+      '<i class="is-flag" title="High-flow flag: over +75% and at least 20 m³/s"></i></div><div class="fssat-gkey-l"><span style="grid-column:1">lower</span><span style="grid-column:3">normal</span><span style="grid-column:5">higher</span><span style="grid-column:6">flag</span></div></div>';
   }
   /* 2026-12-15 (owner: the top of the map looked broken): in northern winter nothing reads north of about 60°N. Said once, in the key. */
   var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -684,7 +796,7 @@
         (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '') + '</div>';
       body += '<div class="fssat-sec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
         OVERLAY_ORDER.map(function (k) { return '<button type="button" role="radio" data-fslayer="' + k + '" aria-checked="' + (S.overlay === k) + '">' + esc(OVERLAYS[k].name) + '</button>'; }).join('') +
-        '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">None</button></div>';
+        '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">None</button></div>@@MEANS@@';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
         body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div>' +
@@ -715,7 +827,15 @@
     if (S.mode === 'satellite') {
       about.push('Dots: covered crop regions in their NOAA VHI class colour; the 2° box around each shows from zoom 4 or on hover. Click a dot or any country for its report.');
       about.push('Risk score: the modelled FoodShield score by country, drawn over the imagery at the opacity set here.');
-      body += '<details class="fssat-more"><summary>How to read it</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details>';
+      /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
+         what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
+         it" fold is merged in as "Source and method", so nothing is said twice. */
+      var mm = window.FSSatRail && FSSatRail.ready() ? FSSatRail.means(S.overlay) : null;
+      body = body.split('@@MEANS@@').join('<button type="button" class="fssat-mbtn" data-fsmeans aria-expanded="' + !!S.means + '" aria-controls="fssat-means">What this means</button>' +
+        '<div id="fssat-means" class="fssat-means"' + (S.means ? '' : ' hidden') + '>' +
+        (mm ? '<p class="fssat-mn-l">' + esc(mm.lede) + '</p><ul>' + [mm.now, mm.next].filter(Boolean).map(function (t) { var i = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, i)) + '</b> ' + esc(t.slice(i + 2)) + '</li>'; }).join('') + '</ul>'
+            : '<p class="fssat-mn-l">Reading the crop-region files…</p>') +
+        '<details class="fssat-more"><summary>Source and method</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details></div>');
     } else body += '<div class="fssat-note">Modelled FoodShield score by country, over the imagery.</div>';
     body += '</div>';
     el.innerHTML = '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + (S.mode === 'satellite' ? 'Satellite' + (S.overlay ? ' · ' + esc(OVERLAYS[S.overlay].name) : '') : 'Early warning') +
@@ -747,6 +867,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.fssat-srcbtn'), function (b) { b.setAttribute('aria-expanded', String(!cr.hidden)); });
       return;
     }
+    var mb = ev.target.closest && ev.target.closest('[data-fsmeans]');
+    if (mb) { S.means = !S.means; mb.setAttribute('aria-expanded', String(S.means)); var mp = document.getElementById('fssat-means'); if (mp) mp.hidden = !S.means; layout(); return; }
     var t = ev.target.closest && ev.target.closest('[data-fsmode],[data-fsbase],[data-fslayer],[data-fsstep],[data-fsnewest],[data-ew-open]');
     if (!t) return;
     if (t.hasAttribute('data-ew-open')) { ev.preventDefault(); var id = t.getAttribute('data-ew-open'); if (id) openEwRow(id); else if (typeof showTab === 'function') showTab('warning'); return; }
@@ -817,7 +939,9 @@
       S.applying = false; syncUrl();
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
-  window.FSSat = { setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, sync: syncUrl, defaultDate: defaultDate, get mode() { return S.mode; }, overlays: OVERLAYS, bases: BASES,
+  window.FSSat = { setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
+                   get mode() { return S.mode; }, get overlay() { return S.overlay; }, setLayer: function (k) { if (S.mode === 'satellite') { setOverlay(k || null); renderState(); } },
+                   spark: spark, gaugeCol: gaugeCol, gaugeOk: gaugeOk, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {
                      var o = OVERLAYS[key]; return GIBS + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + encodeURIComponent(o.id) +
                        '&STYLES=&CRS=EPSG:4326&BBOX=-60,-180,85,180&WIDTH=360&HEIGHT=145&FORMAT=image/png&TRANSPARENT=true&TIME=' + encodeURIComponent(d); } };

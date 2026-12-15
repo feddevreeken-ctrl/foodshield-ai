@@ -103,7 +103,7 @@ REGION_CROPS = {
 # FAOSTAT's unit for each crop's production, so a row never reads as grain tonnes when it is cane or fresh roots.
 PRODUCTION_UNIT = {"sugarcane": "t of cane", "palm_oil": "t of fresh fruit bunches", "cotton": "t of seed cotton (unginned)",
                    "cassava": "t of fresh roots", "groundnuts": "t in shell", "coffee": "t of green coffee",
-                   "cocoa": "t of cocoa beans", "beans": "t of dry beans"}
+                   "cocoa": "t of cocoa beans", "beans": "t of dry beans", "tea": "t of tea leaves"}
 # 2026-12-15 (owner: "more crops"): pairs with a published El Nino teleconnection that the model fits but whose El Nino
 # slope does not pass its family's q < 0.10. Declared here, not picked by result, and listed on the page as weak evidence
 # with their own q and n: never in the main table, never summed. The q threshold is not relaxed for any of them.
@@ -113,7 +113,20 @@ WEAK_CANDIDATES = [
     ("ARG", "soybeans"), ("ARG", "corn"), ("ARG", "wheat"), ("USA", "corn"), ("USA", "soybeans"),
     ("ETH", "corn"), ("ETH", "sorghum"), ("KEN", "corn"), ("KEN", "sorghum"), ("TZA", "corn"), ("TZA", "sorghum"),
     ("MOZ", "corn"), ("MWI", "corn"), ("ZMB", "corn"), ("COL", "coffee"), ("CIV", "cocoa"), ("GHA", "cocoa"),
+    # 2026-12-15 (owner: "for el nino look at the cocoa too and all regions ... add more commodities"): every pair the owner
+    # listed that the model fits. Declared before the refit; a pair that passes q < 0.10 and its past-winter test moves to
+    # the main table on its own, the rest are listed here. Pairs with no sourced calendar are not fitted and not listed.
+    ("NGA", "cocoa"), ("CMR", "cocoa"), ("SLE", "cocoa"), ("ECU", "cocoa"), ("IDN", "cocoa"), ("BRA", "cocoa"),
+    ("BRA", "coffee"), ("VNM", "coffee"), ("ETH", "coffee"), ("IDN", "coffee"),
+    ("IND", "sugarcane"), ("THA", "sugarcane"), ("AUS", "sugarcane"), ("BRA", "soybeans"), ("THA", "rice"),
+    ("MEX", "corn"), ("SEN", "groundnuts"), ("NER", "groundnuts"), ("MLI", "groundnuts"), ("BFA", "groundnuts"),
+    ("TCD", "groundnuts"), ("NGA", "groundnuts"), ("SDN", "groundnuts"), ("SEN", "sorghum"), ("NER", "sorghum"),
+    ("MLI", "sorghum"), ("BFA", "sorghum"), ("TCD", "sorghum"), ("NGA", "sorghum"), ("SDN", "sorghum"),
+    ("KEN", "tea"), ("LKA", "tea"), ("IND", "tea"),
 ]
+# Comtrade key per crop for the "who buys it" trace on the crop page (comtrade_exports.json); cane is traded as sugar.
+BUYER_KEY = {"corn": "maize", "wheat": "wheat", "rice": "rice", "soybeans": "soybeans", "palm_oil": "palm_oil",
+             "sugarcane": "sugar", "coffee": "coffee", "cocoa": "cocoa"}
 FOOD_WORDS = ("maize", "corn", "wheat", "rice", "soy", "sorghum", "millet", "crop", "harvest",
               "food", "grain", "drought", "famine", "hunger", "price", "palm", "sugar", "rain",
               "flood", "farm", "livestock", "cereal")
@@ -599,9 +612,52 @@ def main() -> int:
         weak.append({"iso": iso, "crop": crop, "crop_group": c.get("crop_group", "staple"), "tier": "exploratory",
                      "slope_pct_per_oni": c["yield_pct_per_oni_nino"], "se_pct": c.get("se_nino_pct"),
                      "p_nino": c.get("p_nino"), "q_nino": round(qn, 4), "q_family_size": c.get("q_family_size"),
-                     "n_years": c.get("n_years"), "year_from": c.get("year_from"), "year_to": c.get("year_to"),
+                     "q_family": c.get("q_family") or c.get("crop_group", "staple"), "n_years": c.get("n_years"), "year_from": c.get("year_from"), "year_to": c.get("year_to"),
                      "declared_candidate": (iso, crop) in WEAK_CANDIDATES, "reason": why})
     weak.sort(key=lambda w: (w["q_nino"], w["iso"], w["crop"]))
+
+    # 2026-12-15 (owner: "be able to click like for example siera leonne -> cocoa production"): one entry per fitted pair
+    # the page lists (main table, in-season or weak evidence), for the country -> crop drill-down. Production history is
+    # FAOSTAT as fitted (enso_model.json); buyers are Comtrade export shares by value, no tonnes are allocated here.
+    comtrade_year_d = comtrade_year_of(load("comtrade_exports.json"))
+    weak_keys = {(w["iso"], w["crop"]) for w in weak}
+    drill = []
+    strong_djf = sorted(h["year"] for h in enso["history"] if h.get("season") == "DJF" and h["anom"] >= 1.5)
+    for (iso, crop) in sorted({(r["iso"], r["crop"]) for r in rows_all if r["status"] == "shown"} | weak_keys):
+        c, r = (model.get(iso) or {}).get(crop) or {}, by_key.get((iso, crop))
+        tier = ((r or {}).get("model_quality") or {}).get("tier") or "exploratory"
+        if r and r["status"] == "shown" and tier != "exploratory":
+            where = "in_season" if r["in_season"] else "main"
+        else:
+            where, tier = "weak", "exploratory"
+        cal_e = (cal.get(iso) or {}).get(crop) or {}
+        dest = ((exports_dest.get(iso) or {}).get(BUYER_KEY.get(crop, "")) or {}).get("top_destinations") or []
+        w = next((x for x in weak if x["iso"] == iso and x["crop"] == crop), None)
+        e = {"iso": iso, "crop": crop, "crop_group": c.get("crop_group", "staple"), "where": where, "tier": tier,
+             "q_family": c.get("q_family") or c.get("crop_group", "staple"), "q_family_size": c.get("q_family_size"),
+             "slope_pct_per_oni": c.get("yield_pct_per_oni_nino"), "se_pct": c.get("se_nino_pct"),
+             "q_nino": round(c.get("q_nino", 1), 4), "n_years": c.get("n_years"),
+             "year_from": c.get("year_from"), "year_to": c.get("year_to"), "alignment": c.get("alignment"),
+             "harvest_months": cal_e.get("harvest") or [], "calendar_source": cal_e.get("source"),
+             "calendar_label": cal_e.get("source_label") or ("USDA/FAO-GIEWS crop calendar" if cal_e else None),
+             "production_unit": PRODUCTION_UNIT.get(crop, "t"),
+             "production_history": c.get("production_history") or [],
+             # Harvests that grew through a strong El Nino winter (DJF ONI +1.5 or more), by the pair's own alignment.
+             "strong_nino_harvests": [y - (1 if c.get("alignment") == "djf_next_year" else 0) for y in strong_djf],
+             "reason": (w or {}).get("reason") or ((r or {}).get("model_quality") or {}).get("reason"),
+             "buyers": [{"iso": d["iso3"], "share_pct": d["share_pct"]} for d in dest
+                        if isinstance(d.get("share_pct"), (int, float)) and d["share_pct"] > 0][:5],
+             "buyers_basis": (f"UN Comtrade {comtrade_year_d or ''} export shares by value, "
+                              f"{BUYER_KEY[crop].replace('_', ' ')}").replace("  ", " ") if dest else None}
+        if r:
+            e.update({"harvest": r.get("harvest"), "change_pct_record": r.get("change_pct_record"),
+                      "change_pct_record_90": r.get("change_pct_record_90"), "change_pct_observed": r.get("change_pct_observed"),
+                      "change_kt_record": r.get("change_kt_record"), "neutral_kt": r.get("neutral_kt"),
+                      "terciles": ((r.get("tercile_outlook") or {}).get("counts") or {}).get("el_nino_strong")})
+        else:
+            tc = ((c.get("terciles") or {}).get("counts") or {}).get("el_nino_strong")
+            e["terciles"] = tc
+        drill.append(e)
 
     # ── Who pays: a stated accounting, not a model ─────────────────────────
     # A producer's shortfall first cuts its exports (up to what it exports),
@@ -713,12 +769,16 @@ def main() -> int:
         "q_nino_family_cash_root": n_fitted_cash,
         "q_nino_rule": ("A row is shown only when its El Niño slope passes Benjamini–Hochberg control on its own: "
                         + (f"q < 0.10 across all {n_fitted} fitted grain and soybean pairs" if n_fitted else "q < 0.10 across all fitted pairs")
-                        + (f"; sugar cane, coffee, cocoa, oil palm, groundnuts, cassava, dry beans and cotton are tested as their own family of {n_fitted_cash} pairs." if n_fitted_cash else ".")),
+                        + (f"; sugar cane, coffee, cocoa, oil palm, groundnuts, cassava, dry beans and cotton are tested as their own family of {n_fitted_cash} pairs" if n_fitted_cash else "")
+                        + (f"; the {_counts.get('pairs_fitted_batch_2026_12_15')} pairs added on 2026-12-15 (more cocoa, coffee, sugar cane, tea, Sahel groundnuts and sorghum) form a third family, declared before their fit." if _counts.get("pairs_fitted_batch_2026_12_15") else ".")),
         "model_quality_rule": TIER_RULE,
         "regions": out_regions,
         "crops": sorted(by_crop.values(), key=lambda c: c["loss_kt_record"]),
         "rows_all": rows_all,
         "weak_evidence": weak,
+        "drill": drill,
+        "q_families": {k: {"size": v, "label": ((model_doc.get("_meta") or {}).get("family_labels") or {}).get(k, k)}
+                       for k, v, in ((model_doc.get("_meta") or {}).get("families") or {}).items()},
         "weak_evidence_rule": ("Exploratory pairs: outlook rows that do not reach Supported or Moderate, and declared El Niño "
                                "candidates whose El Niño slope fails q < 0.10 in its family. Listed with slope, q and n; never "
                                "summed and never a headline figure."),

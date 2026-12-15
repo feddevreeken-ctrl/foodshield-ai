@@ -436,6 +436,9 @@
     var t = 0;
     m.on('mousemove', function (ev) {
       if (!window.FSSat || FSSat.mode !== 'satellite' || Date.now() - t < 120) return; t = Date.now();
+      /* Over a map mark (river point, flood alert): its own tooltip speaks, not the country line (2026-12-15). */
+      var tg = ev.originalEvent && ev.originalEvent.target;
+      if (tg && tg.closest && tg.closest('.leaflet-marker-icon')) { if (R.hover) { m.removeLayer(R.hover); R.hover = null; } return; }
       var inBox = R.boxes && D.rows.some(function (r) { return Math.abs(ev.latlng.lat - r.lat) <= 1 && Math.abs(ev.latlng.lng - r.lon) <= 1; });
       var iso = inBox ? null : isoAt(ev.latlng), cv = iso && (D.veg.countries || {})[iso];
       if (!iso) { if (R.hover) { m.removeLayer(R.hover); R.hover = null; } return; }
@@ -502,6 +505,8 @@
     });
     return out.length ? '<span class="ew-satcs">' + out.join('') + '</span>' : '';
   }
-  window.FSSatReport = { open: open, close: close, keyHtml: keyHtml, go: go, href: satHref, chips: chips };
+  /* data(): the loaded files, for the satellite rail (js/fs-sat-rail.js), so they are fetched once (2026-12-15). */
+  window.FSSatReport = { open: open, close: close, keyHtml: keyHtml, go: go, href: satHref, chips: chips,
+                         data: function () { return load().then(load2).then(function () { return D; }); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
