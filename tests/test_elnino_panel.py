@@ -2372,8 +2372,8 @@ def main() -> int:
                 # chips compare with one past El Niño, picked by a 2023-24 / 2015-16 switch.
                 ('ensomoney', ['Staple prices', 'Grain imports', 'Since MarchWho paysYear on year', '2023-242015-16']),
                 ('elnino', []),  # 2026-09-29 round 2 (owner: "remove Sea-surface"): one layer, no chip
-                ('ensoharvest', ['2027 harvests', 'Crop warnings now']),
-                ('ensolive', ['Rain pattern', 'Hotspots', 'IPC', 'Hazards', 'Headlines', 'Elsewhere', 'Responses'])):
+                ('ensoharvest', ['2027 harvests', 'Crop warnings now', 'Satellite now']),  # 2026-12-15 (owner: "overlay important satellite data"): NOAA VHI chip; source in its legend row
+                ('ensolive', ['Rain pattern', 'Hotspots', 'IPC', 'Hazards', 'Headlines', 'Elsewhere', 'Responses', 'Rain now'])):  # 2026-12-15: CHIRPS SPI chip, short label so the row fits one line at 1280
                 page.evaluate('tab => showTab(tab)', tab)
                 page.wait_for_timeout(150)
                 # Zoom sits on the map (2026-09-23; search removed 2026-09-30 round 3), so the header is

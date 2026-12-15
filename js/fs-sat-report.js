@@ -47,13 +47,24 @@
     '.fsr-l{margin-top:6px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 11px Geist,sans-serif;padding:6px 9px;border-radius:3px;cursor:pointer;}' +
     '.fsr-note{border-left:3px solid var(--accent);padding:6px 9px;background:var(--bg1);margin:8px 0;}' +
     '.fsr-e{color:var(--t-meta);margin:0;}.fsr-t{margin:0 0 3px;}.fsr-foot{font-size:10.5px;color:var(--t-meta);margin:8px 0 0;}' +
-    '.fsr-key{margin-top:8px;border-top:1px solid var(--b1);padding-top:7px;}.fsr-key .fssat-kh span{text-transform:none;letter-spacing:0;color:var(--t-meta);}' +
-    '.fsr-ksw{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:6px;font-size:10.5px;color:var(--t2);}.fsr-ksw i{display:inline-block;width:11px;height:9px;border:2px solid;margin-right:6px;vertical-align:-1px;}' +
+    '.fsr-key{margin-top:7px;border-top:1px solid var(--b1);padding-top:6px;}.fsr-key .fssat-kh span{text-transform:none;letter-spacing:0;color:var(--t-meta);}' +
+    '.fsr-ksw{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--t2);}.fsr-ksw i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0d10;box-shadow:0 0 0 1px rgba(255,255,255,.25);margin-right:6px;vertical-align:0;}' +
+    '#sat-report{overflow-x:hidden;overscroll-behavior:contain;}.fsr-body{overflow-wrap:anywhere;}' +
+    '.fsr-lede{margin:8px 0 4px;font-size:12.5px;line-height:1.5;}.fsr-lb{margin:0 0 4px;color:var(--t2);}' +
+    '.fsr-rv{font:10.5px/1.45 "Geist Mono",monospace;color:var(--t2);margin-top:4px;}.fsr-rv a{color:var(--accent);}.fsr-row{padding:6px 0;border-top:1px dashed var(--b1);}.fsr-sec h4+.fsr-row,.fsr-row.is-all{border-top:0;}' +
+    '.fsr-rt{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;}.fsr-rt b{font-weight:500;}' +
+    '.fsr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;}' +
+    '.fsr-src{font-size:10.5px;line-height:1.45;color:var(--t-meta);margin-top:6px;}' +
+    '.fsr-odds{position:relative;display:flex;height:8px;margin-top:6px;border-radius:1px;overflow:visible;background:var(--bg1);}' +
+    '.fsr-odds span{height:100%;}.fsr-odds .is-d{background:#c98a3e;}.fsr-odds .is-m{background:#4a4f57;}.fsr-odds .is-w{background:#4f8fc6;}' +
+    '.fsr-odds i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--t1);opacity:.7;}' +
+    '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:10px/1.4 "Geist Mono",monospace;color:var(--t2);margin-top:2px;}' +
+    '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
     '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
     '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:9.5px;}' +
     '#sat-report{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = CSS; document.head.appendChild(st); })();
-  var D = { p: null, fail: {}, kept: {}, veg: {}, rain: {}, fires: {}, ew: {}, eww: {}, cc: {}, news: [], gdacs: [], rows: [], idx: [] };
+  var D = { p: null, p2: null, meta: {}, cal: {}, calMeta: {}, mkt: {}, enso: {}, fail: {}, kept: {}, veg: {}, rain: {}, fires: {}, ew: {}, eww: {}, cc: {}, news: [], gdacs: [], rows: [], idx: [] };
   var R = { layer: null, open: null, last: 0, timer: 0, hover: null };
 
   /* A feed that failed, or that its collector kept from an earlier run (_meta.kept_last_good), is recorded and shown as
@@ -61,7 +72,7 @@
   function get(p) {
     var n = p.replace(/^data\//, '').replace(/\.json$/, '');
     return fetch(p).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }).then(function (j) {
-      var m = (j && j._meta) || {};
+      var m = (j && j._meta) || {}; D.meta[n] = m;
       if (m.kept_last_good) D.kept[n] = { from: m.generated_at, reason: m.kept_last_good.reason || 'collector failed' };
       return (j && j.data) || j || {};
     }).catch(function (e) { D.fail[n] = String((e && e.message) || e); return {}; });
@@ -73,7 +84,7 @@
     if (D.p) return D.p;
     D.p = Promise.all(['sat_vegetation', 'sat_rain', 'sat_fires', 'early_warning', 'ew_weather', 'countries', 'commodity_news', 'gdacs'].map(function (n) { return get('data/' + n + '.json'); })).then(function (r) {
       D.veg = r[0]; D.rain = r[1]; D.fires = r[2]; D.ew = r[3];
-      (r[4].rows || []).forEach(function (x) { D.eww[x.id] = x; });
+      (r[4].rows || []).forEach(function (x) { D.eww[x.id] = x; }); D.ewwIssued = r[4].issued;
       D.cc = (r[5].countries) || {};
       D.news = Array.isArray(r[6].stories) ? r[6].stories : [];
       D.gdacs = Object.keys(r[7] || {}).map(function (k) { return r[7][k]; }).filter(function (e) { return e && e.is_current && isFinite(e.lat) && isFinite(e.lng); });
@@ -82,6 +93,14 @@
       buildIndex();
     });
     return D.p;
+  }
+  /* Context for the reports, fetched on the first report only (crop calendars, market briefs, El Niño outlook). */
+  function load2() {
+    if (D.p2) return D.p2;
+    D.p2 = Promise.all(['crop_calendars', 'market_briefs', 'enso_outlook'].map(function (n) { return get('data/' + n + '.json'); })).then(function (r) {
+      D.cal = r[0]; D.calMeta = D.meta.crop_calendars || {}; D.mkt = r[1]; D.enso = r[2]; D.ensoAt = (D.meta.enso_outlook || {}).generated_at;
+    });
+    return D.p2;
   }
   function cname(iso) {
     var r = (D.ew.rows || []).filter(function (x) { return x.iso === iso; })[0];
@@ -112,104 +131,176 @@
   }
 
   /* ---------- readings ---------- */
+  /* 2026-12-15 (owner: "improve the country reports"): built for a grain buyer. A lead line, then what the satellites
+     say per covered region (worst first), crops in season, early warning with the 46-day odds, trade and price context,
+     news. Every figure carries its source and date; a feed that did not load says so. */
   function rec(file, id) { return ((D[file] || {}).regions || {})[id] || null; }
-  function chip(r, fallback) {
-    if (!r || !r.class_label) return '<span class="fsr-c is-none">' + esc(fallback || 'no reading') + '</span>';
-    return '<span class="fsr-c" style="--c:' + esc(r.colour || '#888') + '"><i></i>' + esc(r.class_label) + '</span>';
+  function chip(r, fallback, pre) {
+    if (!r || !r.class_label) return '<span class="fsr-c is-none">' + esc((pre ? pre + ': ' : '') + (fallback || 'no reading')) + '</span>';
+    return '<span class="fsr-c" style="--c:' + esc(r.colour || '#888') + '"' + (r.data_date ? ' title="as of ' + esc(fmt(r.data_date)) + '"' : '') + '><i></i>' + esc((pre ? pre + ': ' : '') + r.class_label) + '</span>';
   }
-  function readings(id) {
-    var v = rec('veg', id), r = rec('rain', id), f = rec('fires', id), out = [];
-    if (v) out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Vegetation health</b>' + chip(v) + '</div><div class="fsr-rv">' + (v.vhi != null ? 'VHI ' + Math.round(v.vhi) : 'VHI no reading') +
-      (v.vhi_pct_1991_2020 != null ? ' · percentile ' + Math.round(v.vhi_pct_1991_2020) + ' for the week (1991-2020)' : '') +
-      (v.trend ? ' · ' + esc(v.trend) + (v.change_4w != null ? ' (' + (v.change_4w > 0 ? '+' : '') + Math.round(v.change_4w) + ' in 4 weeks)' : '') : '') +
-      '</div><div class="fsr-m">' + esc(v.meaning || '') + '</div><div class="fsr-s">NOAA STAR VHI, week to ' + esc(fmt(v.data_date || v.week_end)) + ' · <a href="' + esc(v.source_url || '#') + '" target="_blank" rel="noopener">as of ' + esc(fmt(v.data_date || v.week_end)) + '</a></div></div>');
-    else out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Vegetation health</b>' + chip(null, D.fail.sat_vegetation ? 'feed unavailable' : 'no reading') + '</div></div>');
-    if (r) out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Rain, last 30 days</b>' + chip(r.class ? r : null) + '</div><div class="fsr-rv">' +
-      (r.spi_30d != null ? 'SPI ' + (r.spi_30d > 0 ? '+' : '') + r.spi_30d.toFixed(1) : 'SPI: no reading') + (r.trend ? ' · ' + (r.trend === 'steady' ? 'about the same as 15 days earlier' : esc(r.trend) + ' than 15 days earlier') : '') +
-      (r.season_pct_of_normal != null ? ' · season so far ' + r.season_pct_of_normal + '% of normal' : '') +
-      '</div><div class="fsr-m">' + esc(r.meaning || '') + '</div><div class="fsr-s">CHIRPS, 2.5° cell · <a href="' + esc(r.source_url || '#') + '" target="_blank" rel="noopener">as of ' + esc(fmt(r.data_date || r.to)) + '</a></div></div>');
-    if (f) out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Fires, 7 days</b>' + chip(f) + '</div><div class="fsr-rv">' + (function (n) { return n == null ? 'no reading' : n + (n === 1 ? ' detection' : ' detections'); })((f.days_7 || {}).count != null ? f.days_7.count : f.count_7d) +
-      (f.last_year_7d != null ? ' · ' + f.last_year_7d + ' in the same week last year' : ' · no baseline yet' + (f.class_reason ? ' (' + esc(f.class_reason) + ')' : '')) + (f.prev_7d != null ? ' · ' + f.prev_7d + ' the week before' : '') +
-      '</div><div class="fsr-s">NASA FIRMS VIIRS, 2° box, approximate · as of ' + esc(fmt(f.data_date || f.to)) + '</div></div>');
-    if (!r) out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Rain, last 30 days</b>' + chip(null, D.fail.sat_rain ? 'feed unavailable' : 'no reading') + '</div></div>');
-    if (!f) out.push('<div class="fsr-rd"><div class="fsr-rh"><b>Fires, 7 days</b>' + chip(null, D.fail.sat_fires ? 'feed unavailable' : 'no reading') + '</div></div>');
-    return out.join('') + feedLine('sat_vegetation', 'Vegetation feed') + feedLine('sat_rain', 'Rain feed') + feedLine('sat_fires', 'Fire feed');
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  /* Worst first: lower = worse. Drought classes lead; rain extremes either way; a jump in fires next. */
+  var RANK = { v: { exceptional: 0, extreme: 1, severe: 2, moderate: 3, stressed: 4, normal: 6, favorable: 7 },
+               r: { extremely_dry: 1, extremely_wet: 1, severely_dry: 2, very_wet: 3, moderately_dry: 4, moderately_wet: 5, near_normal: 7 },
+               f: { much_higher: 3, higher: 5 } };
+  function worst(id) {
+    var c = [['v', rec('veg', id)], ['r', rec('rain', id)], ['f', rec('fires', id)]].filter(function (p) { return p[1]; }).map(function (p) {
+      var k = RANK[p[0]][p[1].class]; return { k: k == null ? 8 : k, m: p[1].meaning || '', l: ({ v: 'VHI ', r: 'rain ', f: 'fires ' })[p[0]] + (p[1].class_label || 'no reading'), d: p[1].data_date }; }).sort(function (a, b) { return a.k - b.k; });
+    return { k: c.length ? c[0].k : 9, l: c.length ? c[0].l : '', d: c.length ? c[0].d : '', m: (c.filter(function (x) { return x.m; })[0] || {}).m || '' };
   }
-  function ewRows(filter) { return (D.ew.rows || []).filter(filter); }
-  function ewHtml(rows) {
-    if (!rows.length) return emptyOr('early_warning', 'No early-warning row here.');
-    return rows.map(function (r) {
-      var lv = LV[r.level] || LV.none;
-      return '<div class="fsr-ew"><span class="fsr-lv" style="--c:' + lv[1] + '">' + lv[0] + '</span> <b>' + esc(r.crop_label || cropName(r.crop)) + ', ' + esc(r.area) + '</b>' +
-        '<div class="fsr-s">stage now: ' + esc(r.stage_now || 'n/a') + (r.why && r.why.length ? ' · ' + esc(r.why.join('; ')) : '') + '</div>' +
-        '<button type="button" class="fsr-l" data-ew-open="' + esc(r.id) + '">Open in the Early warning table</button></div>';
-    }).join('');
+  var srcVeg = function () { return 'VHI: NOAA STAR, week to ' + fmt(D.veg.data_date); }, srcRain = function () { return 'Rain: CHIRPS SPI, 30 days to ' + fmt(D.rain.data_date); },
+      srcFire = function () { return 'Fires: NASA FIRMS VIIRS, 7 days to ' + fmt(D.fires.data_date); };
+  /* The focus region of a region report also shows its numbers, each linked to its source. */
+  function detail(id) {
+    var v = rec('veg', id), r = rec('rain', id), f = rec('fires', id), out = [], a = function (u, t) { return /^https?:/.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + t + '</a>' : t; };
+    if (v && v.vhi != null) out.push(a(v.source_url, 'VHI ' + Math.round(v.vhi)) + (v.vhi_pct_1991_2020 != null ? ', percentile ' + Math.round(v.vhi_pct_1991_2020) + ' for the week (1991-2020)' : '') + (v.change_4w != null ? ', ' + (v.change_4w > 0 ? '+' : '') + Math.round(v.change_4w) + ' in 4 weeks' : ''));
+    if (r && r.spi_30d != null) out.push(a(r.source_url, 'SPI ' + (r.spi_30d > 0 ? '+' : '') + r.spi_30d.toFixed(1)) + (r.season_pct_of_normal != null ? ', season so far ' + r.season_pct_of_normal + '% of normal' : ''));
+    var n = f && ((f.days_7 || {}).count != null ? f.days_7.count : f.count_7d);
+    if (n != null) out.push(n + (n === 1 ? ' fire detection' : ' fire detections') + (f.last_year_7d != null ? ' (' + f.last_year_7d + ' same week last year)' : ''));
+    return out.length ? '<div class="fsr-rv">' + out.join(' · ') + '</div>' : '';
   }
+  function regionRow(x, focus) {
+    var w = worst(x.id);
+    return '<div class="fsr-row"><div class="fsr-rt"><button type="button" class="fsr-go" data-satq="' + esc(x.id) + '">' + esc(x.area) + '</button><span class="fsr-s">' + esc(cropName(x.crop)) + '</span></div>' +
+      '<div class="fsr-chips">' + chip(rec('veg', x.id), D.fail.sat_vegetation ? 'feed unavailable' : '', 'VHI') + chip(rec('rain', x.id), D.fail.sat_rain ? 'feed unavailable' : '', 'Rain') + chip(rec('fires', x.id), D.fail.sat_fires ? 'feed unavailable' : '', 'Fires') + '</div>' +
+      (focus ? detail(x.id) : '') + (w.m ? '<div class="fsr-m">' + esc(w.m) + '</div>' : '') + '</div>';
+  }
+  function satNow(iso, focus) {
+    var cv = (D.veg.countries || {})[iso], regs = D.rows.filter(function (x) { return x.iso === iso; });
+    regs.sort(function (a, b) { return (focus && a.id === focus ? -1 : 0) - (focus && b.id === focus ? -1 : 0) || worst(a.id).k - worst(b.id).k || String(a.area).localeCompare(String(b.area)); });
+    var out = cv ? '<div class="fsr-row is-all"><div class="fsr-rt"><b>All cropland</b><span class="fsr-s">country average</span></div><div class="fsr-chips">' + chip(cv, '', 'VHI') +
+      (cv.vhi != null ? '<span class="fsr-s">VHI ' + Math.round(cv.vhi) + (cv.vhi_pct_1991_2020 != null ? ', percentile ' + Math.round(cv.vhi_pct_1991_2020) + ' for the week' : '') + '</span>' : '') + '</div></div>'
+      : (D.fail.sat_vegetation ? '<p class="fsr-e">Vegetation feed unavailable.</p>' : '<p class="fsr-e">NOAA publishes no cropland VHI series we read for this country.</p>');
+    out += regs.length ? regs.map(function (x) { return regionRow(x, x.id === focus); }).join('') : '<p class="fsr-e">No covered crop region in this country.</p>';
+    return out + '<div class="fsr-src">' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '. Classes: NOAA drought classes, WMO SPI classes, FoodShield fire rule.</div>' +
+      feedLine('sat_vegetation', 'Vegetation feed') + feedLine('sat_rain', 'Rain feed') + feedLine('sat_fires', 'Fire feed');
+  }
+  /* Stage from the USDA IPAD calendar months: harvest, planting, growing (between them) or out of season. */
+  function stageOf(cal, m) {
+    var P = cal.plant || [], H = cal.harvest || [];
+    if (H.indexOf(m) >= 0) return P.indexOf(m) >= 0 ? 'planting and harvest' : 'harvest';
+    if (P.indexOf(m) >= 0) return 'planting';
+    if (cal.perennial) return 'between harvests';
+    for (var i = 1; i < 12; i++) { var n = (m + i - 1) % 12 + 1; if (H.indexOf(n) >= 0) return 'growing'; if (P.indexOf(n) >= 0) return null; }
+    return null;
+  }
+  function cropsHtml(iso, only) {
+    if (D.fail.crop_calendars) return { html: '<p class="fsr-e">Crop calendar feed unavailable.</p>', crops: [] };
+    var cal = (D.cal || {})[iso]; if (!cal) return { html: '<p class="fsr-e">No USDA crop calendar for this country in our data.</p>', crops: [] };
+    var now = new Date(), m = now.getUTCMonth() + 1, on = [], off = [];
+    Object.keys(cal).filter(function (c) { return !only || only.indexOf(c) >= 0; }).forEach(function (c) { var st = stageOf(cal[c], m); (st ? on : off).push({ c: c, st: st }); });
+    var share = function (c) {
+      var rs = (D.ew.rows || []).filter(function (r) { return r.iso === iso && r.crop === c && r.production_share != null; });
+      if (!rs.length) return '';
+      var lap = rs.some(function (a, i) { return rs.some(function (b, j) { return j > i && Math.abs(a.lat - b.lat) < 2 && Math.abs(a.lon - b.lon) < 2; }); });
+      var t = rs.reduce(function (s, r) { return s + r.production_share; }, 0), mx = Math.max.apply(null, rs.map(function (r) { return r.production_share; }));
+      var pc = function (v) { return (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1)) + '%'; };
+      return ' · covered box' + (rs.length > 1 ? 'es' : '') + ': ' + (lap ? 'at least ' + pc(mx) : pc(t)) + ' of harvested area';
+    };
+    var html = on.length ? '<ul class="fsr-ul">' + on.map(function (x) { return '<li>' + (typeof fsCropLink === 'function' ? fsCropLink(x.c, cropName(x.c)) : esc(cropName(x.c))) + ': <b>' + esc(x.st) + '</b><span class="fsr-s">' + esc(share(x.c)) + '</span></li>'; }).join('') + '</ul>'
+      : '<p class="fsr-e">No calendar crop is in season in ' + MON[m - 1] + '.</p>';
+    if (off.length) html += '<div class="fsr-s">Out of season in ' + MON[m - 1] + ': ' + esc(off.map(function (x) { return cropName(x.c); }).join(', ')) + '</div>';
+    html += '<div class="fsr-src">Stage: USDA IPAD crop calendar months, reviewed ' + esc(fmt(D.calMeta.reviewed_at)) + ', read for ' + MON[m - 1] + ' ' + now.getUTCFullYear() + '. Area share: MIRCA2000 harvested area (about 2000) inside the 2° box, area not production.</div>';
+    return { html: html, crops: on.map(function (x) { return x.c; }) };
+  }
+  var LVORD = { alert: 0, warning: 1, watch: 2, none: 3, no_data: 4 }, lvo = function (l) { return LVORD[l] == null ? 3 : LVORD[l]; };
   function oddsHtml(id) {
     var w = D.eww[id], f = w && w.forecast;
-    if (!f || f.status !== 'ok') return emptyOr('ew_weather', 'No 46-day forecast for this point.');
-    var pc = function (x) { return Math.round(x * 100) + '%'; }, parts = [];
-    if (f.dry) parts.push('dry: ' + pc(f.dry.share) + ' of runs in the driest fifth (normal 20%)');
-    if (f.wet) parts.push('wet: ' + pc(f.wet.share) + ' in the wettest fifth (normal 20%)');
-    if (f.heat && f.heat.status === 'ok') parts.push('heat: ' + pc(f.heat.share) + ' of runs (normal 10%)');
-    return '<p class="fsr-t">' + esc(parts.join(' · ')) + '</p><div class="fsr-s">ECMWF EC46, 51 runs, ' + esc(fmtShort(f.window.from)) + ' to ' + esc(fmtShort(f.window.to)) + ' (modelled)</div>';
+    if (D.fail.ew_weather) return '<div class="fsr-s">46-day odds: forecast feed unavailable.</div>';
+    if (!f || f.status !== 'ok' || !f.dry || !f.wet) return '<div class="fsr-s">46-day odds: ' + esc(!f ? 'no forecast for this point' : f.status === 'out_of_season' ? 'not run, crop out of season' : 'not available (' + String(f.status || 'no rain odds').replace(/_/g, ' ') + ')') + '.</div>';
+    var d = Math.round(f.dry.share * 100), wt = Math.round(f.wet.share * 100), mid = Math.max(0, 100 - d - wt);
+    var lab = '46-day rain odds: ' + d + '% of runs in the driest fifth, ' + wt + '% in the wettest fifth; normal 20% each';
+    return '<div class="fsr-odds" role="img" aria-label="' + esc(lab) + '"><span class="is-d" style="width:' + d + '%"></span><span class="is-m" style="width:' + mid + '%"></span><span class="is-w" style="width:' + wt + '%"></span><i style="left:20%"></i><i style="left:80%"></i></div>' +
+      '<div class="fsr-oddsl"><span>Dry ' + d + '%</span><span>' + esc(fmtShort(f.window.from)) + ' - ' + esc(fmtShort(f.window.to)) + '</span><span>Wet ' + wt + '%</span></div>' +
+      (f.heat && f.heat.status === 'ok' ? '<div class="fsr-s">Heat: ' + Math.round(f.heat.share * 100) + '% of runs (normal 10%)</div>' : '');
   }
-  function countryHtml(iso) {
-    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
-    var cc = c.crop_condition || null, ccv = cc && (cc.value != null ? cc.value : null);
-    return '<p class="fsr-t">FoodShield risk score ' + (v != null ? '<b>' + esc(v) + '</b>/100' : 'n/a') + ' (modelled)' +
-      (ccv != null ? ' · crop-condition term ' + esc(Math.round(ccv)) + '/100' : ' · no crop-condition term') + '</p>' +
-      '<div class="fsr-s">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, cname(iso) + ' country page') : esc(cname(iso))) + '</div>';
+  function ewHtml(rows) {
+    if (!rows.length) return emptyOr('early_warning', 'No early-warning row in this country.');
+    rows = rows.slice().sort(function (a, b) { return lvo(a.level) - lvo(b.level); });
+    return rows.map(function (r) {
+      var lv = LV[r.level] || LV.none;
+      return '<div class="fsr-ew"><div class="fsr-rt"><span class="fsr-lv" style="--c:' + lv[1] + '">' + lv[0] + '</span><b>' + esc(r.crop_label || cropName(r.crop)) + ', ' + esc(r.area) + '</b></div>' +
+        '<div class="fsr-s">Stage now: ' + esc(r.stage_now || 'n/a') + '</div>' + (r.why && r.why.length ? '<div class="fsr-m">' + esc(r.why.join('; ')) + '</div>' : '') + oddsHtml(r.id) +
+        '<button type="button" class="fsr-go fsr-sm" data-ew-open="' + esc(r.id) + '">Open the row</button></div>';
+    }).join('') + '<div class="fsr-src">Levels: FoodShield written rules on observed and forecast indicators, as of ' + esc(fmt(D.ew.as_of)) + '. Odds: ECMWF EC46 (51 runs) via Open-Meteo against ERA5 1991-2020, issued ' + esc(fmt(D.ewwIssued)) + ', modelled. Bar: driest fifth, middle, wettest fifth; ticks at the normal 20%.</div>';
+  }
+  var MKT = { wheat: 'wheat', maize: 'maize', corn: 'maize', rice: 'rice', soybeans: 'soybeans', 'palm oil': 'palm_oil', palm_oil: 'palm_oil', sugar: 'sugar', coffee: 'coffee', cocoa: 'cocoa', 'soybean oil': 'soybean_oil' };
+  function ctxHtml(iso, crops) {
+    var c = D.cc[iso] || {}, out = [], src = [];
+    var list = function (f, lab) {
+      if (!f || !Array.isArray(f.value) || !f.value.length) return;
+      out.push('<li>' + lab + ': ' + esc(f.value.slice(0, 4).join(', ')) + ' <span class="fsr-s">(' + esc(f.source || 'source n/a') + (f.as_of && String(f.source || '').indexOf(f.as_of) < 0 ? ', ' + esc(f.as_of) : '') + (f.quality_flag ? ', ' + esc(f.quality_flag) : '') + ')</span></li>');
+    };
+    if (D.fail.countries) out.push('<li class="fsr-e">Country file unavailable.</li>');
+    list(c.imports, 'Top imports by value'); list(c.exports, 'Top exports by value');
+    if (c.import_dep && c.import_dep.value != null) out.push('<li>Cereal import dependency: <b>' + esc(Math.round(c.import_dep.value)) + '%</b> <span class="fsr-s">(FAOSTAT food balance, ' + esc(c.import_dep.as_of || 'n/a') + ')</span></li>');
+    var lead = ((c.imports && c.imports.value) || []).concat(crops || []).map(function (x) { return MKT[String(x).toLowerCase()]; }).filter(function (k) { return k && D.mkt.crops && D.mkt.crops[k]; })[0];
+    if (D.fail.market_briefs) out.push('<li class="fsr-e">Market brief feed unavailable.</li>');
+    else if (lead) {
+      var p = D.mkt.crops[lead].price || {};
+      if (p.percentile_10y != null) out.push('<li>' + esc(D.mkt.crops[lead].label || lead) + ' price (' + esc(p.series) + ', ' + esc(p.value) + ' ' + esc(p.unit) + '): <b>' + esc(p.percentile_10y) + 'th percentile</b> of the last 10 years <span class="fsr-s">(' + esc(p.source || 'World Bank Pink Sheet') + ', ' + esc(p.month) + ')</span></li>');
+    }
+    if (D.fail.enso_outlook) out.push('<li class="fsr-e">El Niño outlook feed unavailable.</li>');
+    else {
+      (D.enso.regions || []).filter(function (r) { return (r.iso3 || []).indexOf(iso) >= 0; }).forEach(function (r) {
+        out.push('<li>El Niño region ' + esc(r.label) + ': usually ' + esc(r.rain || r.sign) + ' (' + esc(r.confidence) + ' confidence)</li>');
+      });
+      var fit = (D.enso.rows_all || []).filter(function (r) { return r.iso === iso && r.status === 'shown'; }).map(function (r) { return cropName(r.crop) + (r.harvest ? ' (' + r.harvest + ')' : ''); });
+      if (fit.length) out.push('<li>El Niño yield response fitted for: ' + esc(fit.join(', ')) + '</li>');
+      if (out.length && /El Niño/.test(out.join(''))) src.push('El Niño: FoodShield outlook, pattern-consistent, not attributed, built ' + fmt(D.ensoAt));
+    }
+    return out.length ? '<ul class="fsr-ul">' + out.join('') + '</ul>' + (src.length ? '<div class="fsr-src">' + esc(src.join(' · ')) + '</div>' : '') : '<p class="fsr-e">No trade or price context for this country.</p>';
   }
   var km = function (a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); };
   function newsHtml(iso, lat, lon) {
-    var st = D.news.filter(function (s) { return s.place_iso === iso || (s.countries || []).indexOf(iso) >= 0; }).slice(0, 3);
-    var gd = D.gdacs.filter(function (e) { return (e.affected_iso3 || [e.iso3]).indexOf(iso) >= 0 || (lat != null && km(lat, lon, e.lat, e.lng) < 500); }).slice(0, 3);
-    var down = (D.fail.commodity_news ? 'news' : '') + (D.fail.commodity_news && D.fail.gdacs ? ' and ' : '') + (D.fail.gdacs ? 'disaster alerts' : '');
-    if (!st.length && !gd.length) return down ? '<p class="fsr-e">' + esc(down) + ' feed unavailable.</p>' : '<p class="fsr-e">No linked news or current disaster alert.</p>';
-    return (down ? '<p class="fsr-e">' + esc(down) + ' feed unavailable.</p>' : '') + st.map(function (s) { return '<div class="fsr-n"><a href="' + esc(/^https?:/.test(s.url || '') ? s.url : '#') + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><div class="fsr-s">' + esc(s.source || '') + ' · ' + esc(fmtShort(s.last_seen || s.first_seen)) + '</div></div>'; }).join('') +
-      gd.map(function (e) { return '<div class="fsr-n"><a href="' + esc(e.url || '#') + '" target="_blank" rel="noopener">' + esc(e.title) + '</a><div class="fsr-s">GDACS ' + esc(e.alert_level || '') + ' · ' + esc(e.severity_text || '') + '</div></div>'; }).join('');
+    var st = D.news.filter(function (s) { return s.place_iso === iso || (s.countries || []).indexOf(iso) >= 0; }).map(function (s) { return { d: s.last_seen || s.first_seen, t: s.title, u: s.url, s: s.source }; });
+    var gd = D.gdacs.filter(function (e) { return (e.affected_iso3 || [e.iso3]).indexOf(iso) >= 0 || (lat != null && km(lat, lon, e.lat, e.lng) < 500); }).map(function (e) { return { d: e.date_modified || e.from_date, t: e.title, u: e.url, s: 'GDACS ' + (e.alert_level || '') + ' alert' }; });
+    var all = st.concat(gd).sort(function (a, b) { return String(b.d || '').localeCompare(String(a.d || '')); }).slice(0, 3);
+    var down = [D.fail.commodity_news ? 'news' : '', D.fail.gdacs ? 'disaster alerts' : ''].filter(Boolean).join(' and ');
+    if (!all.length) return '<p class="fsr-e">' + (down ? esc(down) + ' feed unavailable.' : 'No linked news or current disaster alert.') + '</p>';
+    return (down ? '<p class="fsr-e">' + esc(down) + ' feed unavailable.</p>' : '') + all.map(function (n) { return '<div class="fsr-n"><a href="' + esc(/^https?:/.test(n.u || '') ? n.u : '#') + '" target="_blank" rel="noopener">' + esc(n.t) + '</a><div class="fsr-s">' + esc(n.s || '') + ' · ' + esc(fmt(n.d)) + '</div></div>'; }).join('');
   }
   function sec(h, body) { return '<section class="fsr-sec"><h4>' + esc(h) + '</h4>' + body + '</section>'; }
-
+  function lead(iso, focus) {
+    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
+    var band = v != null && typeof riskLabel === 'function' ? (riskLabel(+v) || (+v > 88 ? 'Severe' : '')) : '';
+    var cc = c.crop_condition, ccv = cc && cc.value != null ? Math.round(cc.value) : null;
+    var line = '<p class="fsr-lede"><b>' + esc(cname(iso)) + '</b>: FDRS ' + (v != null ? '<b>' + esc(v) + '</b>/100' + (band ? ', ' + esc(band) : '') : 'n/a') + ' <span class="fsr-s">(modelled, as of ' + esc(fmt(c.fdrs_displayed_at)) + ')</span>. ' +
+      (ccv != null ? 'Crop-condition term <b>' + ccv + '</b>/100 <span class="fsr-s">(as of ' + esc(fmt(cc.as_of)) + ')</span>.' : '<span class="fsr-s">No crop-condition term: no covered early-warning region.</span>') + '</p>';
+    var regs = D.rows.filter(function (x) { return x.iso === iso; }), ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), b = [];
+    if (regs.length && regs.every(function (x) { return rec('veg', x.id) && worst(x.id).k >= 6; })) b.push('Satellites: no drought, rain or fire flag in the ' + regs.length + ' covered region' + (regs.length > 1 ? 's' : '') + ' (VHI week to ' + esc(fmtShort(D.veg.data_date)) + ')');
+    else if (regs.length) { var w = regs.slice().sort(function (a, b2) { return worst(a.id).k - worst(b2.id).k; })[0], ww = worst(w.id); b.push('Worst satellite reading: ' + esc(w.area) + ', ' + esc(cropName(w.crop)) + (ww.l ? ': ' + esc(ww.l) + (ww.d ? ' (' + esc(fmtShort(ww.d)) + ')' : '') : '')); }
+    if (ews.length) { var top = ews.slice().sort(function (a, b2) { return lvo(a.level) - lvo(b2.level); })[0], n = ews.filter(function (x) { return x.level === top.level; }).length; b.push('Highest early-warning level: ' + esc((LV[top.level] || LV.none)[0]) + (n > 1 ? ' (' + n + ' rows)' : '') + ', as of ' + esc(fmtShort(D.ew.as_of))); }
+    return line + (b.length ? '<ul class="fsr-ul fsr-lb">' + b.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : '');
+  }
+  function foot(iso, crops) {
+    var cl = typeof fsCropLink === 'function' ? crops.filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return fsCropLink(c, cropName(c)); }).filter(function (h) { return /<a /.test(h); }) : [];
+    return '<p class="fsr-foot">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Country & Flows: ' + cname(iso)) : '') + (cl.length ? ' · Crop pages: ' + cl.join(', ') : '') +
+      ' · <button type="button" class="fsr-go" data-ew-open="">Early warning</button></p>';
+  }
   /* ---------- reports ---------- */
+  function report(iso, focus) {
+    var ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), regCrops = D.rows.filter(function (x) { return x.iso === iso; }).map(function (x) { return x.crop; });
+    var cr = cropsHtml(iso);
+    return { cr: cr, html: lead(iso, focus) + sec('What satellites say now', satNow(iso, focus)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
+      sec('Trade and price context', ctxHtml(iso, cr.crops.concat(regCrops))) + sec('News', newsHtml(iso, null, null)) + foot(iso, cr.crops.concat(regCrops)) };
+  }
   function regionReport(id, note) {
     var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return countryReport(id);
-    var here = D.rows.filter(function (x) { return x.series_key === r.series_key || km(r.lat, r.lon, x.lat, x.lon) < 150; });
-    var crops = here.map(function (x) { var rr = rec('rain', x.id) || {}; return '<li>' + (typeof fsCropLink === 'function' ? fsCropLink(x.crop, cropName(x.crop)) : esc(cropName(x.crop))) + ': ' + esc(x.stage || rr.stage || 'n/a') + ' <span class="fsr-s">(' + esc(x.area) + ')</span></li>'; }).join('');
-    var rows = ewRows(function (x) { return here.some(function (h) { return h.id === x.id; }); });
-    show(fold(r.area).indexOf(fold(cropName(r.crop))) >= 0 ? r.area : r.area + ' · ' + cropName(r.crop), cname(r.iso) + (r.name && r.name !== r.area ? ' · NOAA unit: ' + r.name : ''), 'r:' + id,
-      (note ? '<p class="fsr-note">' + note + '</p>' : '') +
-      sec('Satellite readings', readings(id)) +
-      sec('Crops here and their stage now', '<ul class="fsr-ul">' + crops + '</ul>') +
-      sec('Early warning', ewHtml(rows)) +
-      sec('Next 46 days, forecast odds', oddsHtml(id)) +
-      sec('Country', countryHtml(r.iso)) +
-      sec('News and disaster alerts', newsHtml(r.iso, r.lat, r.lon)) +
-      '<p class="fsr-foot">Region = NOAA province or 2.5° rain cell or 2° fire box around ' + r.lat + ', ' + r.lon + ', not a field outline. Classes and rules: the <b>classes</b> block of each data/sat_*.json.</p>',
-      [r.lat, r.lon], 6);
+    show(fold(r.area).indexOf(fold(cropName(r.crop))) >= 0 ? r.area : r.area + ' · ' + cropName(r.crop), cname(r.iso) + (r.name && r.name !== r.area ? ' · NOAA unit: ' + r.name : '') + ' · region report', 'r:' + id,
+      (note ? '<p class="fsr-note">' + note + '</p>' : '') + report(r.iso, id).html +
+      '<p class="fsr-foot">Region = NOAA province, 2.5° rain cell or 2° fire box around ' + r.lat + ', ' + r.lon + ', not a field outline.</p>', [r.lat, r.lon], 6);
   }
   function countryReport(key) {
-    var iso = String(key).replace(/^iso:/, ''), cv = (D.veg.countries || {})[iso];
-    var regs = D.rows.filter(function (x) { return x.iso === iso; });
-    var list = regs.length ? '<ul class="fsr-ul">' + regs.map(function (x) {
-      return '<li><button type="button" class="fsr-go" data-satq="' + esc(x.id) + '">' + esc(x.area) + ' · ' + esc(cropName(x.crop)) + '</button> ' + chip(x) + ' ' + chip(rec('rain', x.id)) + '</li>'; }).join('') + '</ul>'
-      : (D.fail.sat_vegetation ? '<p class="fsr-e">Vegetation feed unavailable.</p>' : '<p class="fsr-e">No covered crop region in this country. Country-level vegetation health only.</p>');
-    var vh = cv ? '<div class="fsr-rd"><div class="fsr-rh"><b>Vegetation health, all cropland</b>' + chip(cv) + '</div><div class="fsr-rv">' + (cv.vhi != null ? 'VHI ' + Math.round(cv.vhi) : 'VHI no reading') +
-      (cv.vhi_pct_1991_2020 != null ? ' · percentile ' + Math.round(cv.vhi_pct_1991_2020) + ' for the week (1991-2020)' : '') + (cv.trend ? ' · ' + esc(cv.trend) : '') + '</div><div class="fsr-m">' + esc(cv.meaning || '') +
-      '</div><div class="fsr-s">NOAA STAR, country cropland average · as of ' + esc(fmt(cv.data_date || cv.week_end)) + '</div></div>' : (D.fail.sat_vegetation ? '<p class="fsr-e">Vegetation feed unavailable.</p>' : '<p class="fsr-e">NOAA publishes no cropland series we read for this country.</p>');
-    var crops = {}; regs.forEach(function (x) { crops[x.crop] = (crops[x.crop] || []).concat(x.stage || 'n/a'); });
-    var cropsHtml = Object.keys(crops).length ? '<ul class="fsr-ul">' + Object.keys(crops).map(function (c) { return '<li>' + (typeof fsCropLink === 'function' ? fsCropLink(c, cropName(c)) : esc(cropName(c))) + ': ' + esc(crops[c].filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ')) + '</li>'; }).join('') + '</ul>' : '';
-    var lat = regs[0] ? regs[0].lat : null, lon = regs[0] ? regs[0].lon : null;
-    show(cname(iso), 'Country report', 'iso:' + iso,
-      sec('Vegetation health', vh) + sec('Covered crop regions', list) + (cropsHtml ? sec('Crops and their stage now', cropsHtml) : '') +
-      sec('Early warning', ewHtml(ewRows(function (x) { return x.iso === iso; }))) + sec('Country', countryHtml(iso)) + sec('News and disaster alerts', newsHtml(iso, null, null)),
-      null, null);
+    var iso = String(key).replace(/^iso:/, '');
+    show(cname(iso), 'Country report · click a region row for its point', 'iso:' + iso, report(iso).html, null, null);
   }
   function cropReport(key) {
     var c = key.replace(/^crop:/, ''), regs = D.rows.filter(function (x) { return x.crop === c; });
-    show(cropName(c), regs.length + ' covered regions', 'crop:' + c,
-      sec('Regions', '<ul class="fsr-ul">' + regs.map(function (x) { return '<li><button type="button" class="fsr-go" data-satq="' + esc(x.id) + '">' + esc(x.area) + ', ' + esc(cname(x.iso)) + '</button> ' + chip(x) + ' ' + chip(rec('rain', x.id)) + '</li>'; }).join('') + '</ul>') +
+    regs.sort(function (a, b) { return worst(a.id).k - worst(b.id).k; });
+    show(cropName(c), regs.length + ' covered regions, worst first', 'crop:' + c,
+      sec('What satellites say now', regs.map(function (x) { return regionRow(x).replace('<span class="fsr-s">' + esc(cropName(x.crop)) + '</span>', '<span class="fsr-s">' + esc(cname(x.iso)) + '</span>'); }).join('') + '<div class="fsr-src">' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '.</div>') +
       '<p class="fsr-foot">' + (typeof fsCropLink === 'function' ? fsCropLink(c, cropName(c) + ' commodity page') : '') + '</p>', null, null);
   }
   function placeReport(p) {
@@ -220,7 +311,7 @@
     if (m) m.flyTo([p.lat, p.lon], 6, { duration: 0.6 });
   }
   function open(q) {
-    return load().then(function () {
+    return load().then(load2).then(function () {
       if (!q) return;
       if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(q);
     });
@@ -239,12 +330,12 @@
     el.innerHTML = '<div class="fsr-head"><div><h3>' + esc(title) + '</h3><div class="fsr-sub">' + esc(sub) + '</div></div>' +
       '<button type="button" class="fsr-x" data-satclose aria-label="Close report">×</button></div><div class="fsr-body">' + body +
       '<button type="button" class="fsr-l" data-satshare>Copy link to this report</button></div>';
-    el.hidden = false; el.scrollTop = 0;
+    el.hidden = false; el.scrollTop = 0; if (window.FSSat && FSSat.layout) FSSat.layout();
     setUrl(R.open);
     var m = map(); if (m && center) m.flyTo(center, Math.max(zoom || 6, Math.min(m.getZoom(), 7)), { duration: 0.6 });
     highlight();
   }
-  function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } R.open = null; setUrl(null); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
+  function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
   function setUrl(q) {
     try { var u = new URL(location.href); if (q) u.searchParams.set('sat_q', q); else u.searchParams.delete('sat_q'); history.replaceState(history.state, '', u); } catch (e) {}
   }
@@ -298,26 +389,30 @@
   }
 
   /* ---------- map layer: outlines, hover, click ---------- */
+  /* 2026-12-15 (owner: the 2° squares read as rendering glitches): below zoom 4 each covered region is a small dot in its
+     VHI class colour, fixed size; its 2° box shows on hover and while its report is open. From zoom 4 the boxes draw. */
+  var BOX_Z = 4;
   function drawLayer() {
     var m = map(); if (!m) return;
     if (!m.getPane('fsSatReport')) { var p = m.createPane('fsSatReport'); p.style.zIndex = 646; }
     if (R.layer) { m.removeLayer(R.layer); R.layer = null; }
     if (!window.FSSat || FSSat.mode !== 'satellite') return;
-    var g = L.layerGroup();
+    var g = L.layerGroup(), boxes = m.getZoom() >= BOX_Z; R.boxes = boxes; R.byId = {};
     D.rows.forEach(function (r) {
-      var rect = L.rectangle([[r.lat - 1, r.lon - 1], [r.lat + 1, r.lon + 1]], { pane: 'fsSatReport', bubblingMouseEvents: false, color: r.colour || '#ddd', weight: 1, opacity: 0.9, fill: true, fillOpacity: 0, keyboard: false });
-      rect._fsId = r.id;
-      rect.bindTooltip(esc(r.area + ' · ' + cropName(r.crop) + ' · VHI ' + (r.class_label || 'no reading') + ' · as of ' + fmtShort(r.data_date)), { sticky: true, className: 'fssat-tip' });
-      rect.on('mouseover', function () { rect.setStyle({ weight: 2.5, fillOpacity: 0.12, fillColor: r.colour || '#ddd' }); });
-      rect.on('mouseout', function () { if (R.open !== r.id) rect.setStyle({ weight: 1, fillOpacity: 0 }); });
-      rect.on('click', function () { regionReport(r.id); });
-      g.addLayer(rect);
+      var col = r.colour || '#ddd', tip = esc(r.area + ' · ' + cropName(r.crop) + ' · VHI ' + (r.class_label || 'no reading') + ' · as of ' + fmtShort(r.data_date));
+      var rect = L.rectangle([[r.lat - 1, r.lon - 1], [r.lat + 1, r.lon + 1]], { pane: 'fsSatReport', bubblingMouseEvents: false, color: col, weight: 1, opacity: boxes ? 0.9 : 0, fill: true, fillOpacity: 0, fillColor: col, interactive: boxes, keyboard: false });
+      rect._fsId = r.id; R.byId[r.id] = rect; g.addLayer(rect);
+      var on = function () { rect.setStyle({ opacity: 0.9, weight: 2.5, fillOpacity: 0.12 }); }, off = function () { if (R.open !== r.id) rect.setStyle({ opacity: boxes ? 0.9 : 0, weight: 1, fillOpacity: 0 }); };
+      var hit = boxes ? rect : L.circleMarker([r.lat, r.lon], { pane: 'fsSatReport', radius: 4, color: '#0b0d10', weight: 1.5, fillColor: col, fillOpacity: 1, bubblingMouseEvents: false });
+      hit.bindTooltip(tip, { sticky: boxes, direction: 'top', className: 'fssat-tip' });
+      hit.on('mouseover', on); hit.on('mouseout', off); hit.on('click', function () { regionReport(r.id); });
+      if (!boxes) g.addLayer(hit);
     });
     R.layer = g.addTo(m); highlight();
   }
   function highlight() {
-    if (!R.layer) return;
-    R.layer.eachLayer(function (l) { var on = l._fsId === R.open; l.setStyle({ weight: on ? 3 : 1, fillOpacity: on ? 0.12 : 0 }); });
+    if (!R.layer || !R.byId) return;
+    Object.keys(R.byId).forEach(function (id) { var on = id === R.open; R.byId[id].setStyle({ weight: on ? 2.5 : 1, fillOpacity: on ? 0.12 : 0, opacity: on || R.boxes ? 0.9 : 0 }); });
   }
   function isoAt(latlng) {
     var fs = (window.Globe && Globe.state && Globe.state.features) || [], x = latlng.lng, y = latlng.lat;
@@ -340,7 +435,7 @@
     var t = 0;
     m.on('mousemove', function (ev) {
       if (!window.FSSat || FSSat.mode !== 'satellite' || Date.now() - t < 120) return; t = Date.now();
-      var inBox = D.rows.some(function (r) { return Math.abs(ev.latlng.lat - r.lat) <= 1 && Math.abs(ev.latlng.lng - r.lon) <= 1; });
+      var inBox = R.boxes && D.rows.some(function (r) { return Math.abs(ev.latlng.lat - r.lat) <= 1 && Math.abs(ev.latlng.lng - r.lon) <= 1; });
       var iso = inBox ? null : isoAt(ev.latlng), cv = iso && (D.veg.countries || {})[iso];
       if (!iso) { if (R.hover) { m.removeLayer(R.hover); R.hover = null; } return; }
       var txt = cname(iso) + (cv ? ' · VHI ' + (cv.class_label || 'no reading') + ' · as of ' + fmtShort(cv.data_date) : (D.fail.sat_vegetation ? ' · vegetation feed unavailable' : ' · no country VHI'));
@@ -348,6 +443,7 @@
       R.hover.setLatLng(ev.latlng).setContent(esc(txt)); if (!m.hasLayer(R.hover)) R.hover.addTo(m);
     });
     m.on('mouseout', function () { if (R.hover) { m.removeLayer(R.hover); R.hover = null; } });
+    m.on('zoomend', function () { if (window.FSSat && FSSat.mode === 'satellite' && (m.getZoom() >= BOX_Z) !== R.boxes) drawLayer(); });
   }
 
   /* ---------- wiring ---------- */
@@ -379,8 +475,8 @@
   function keyHtml() {
     var cl = ((D.veg.classes || {}).classes) || []; if (!cl.length) return D.fail.sat_vegetation ? '<div class="fsr-key"><div class="fssat-kh"><b>Crop regions</b><span>vegetation feed unavailable</span></div></div>' : '';
     return '<div class="fsr-key"><div class="fssat-kh"><b>Crop regions</b><span>NOAA VHI class · as of ' + esc(fmtShort(D.veg.data_date || D.veg.as_of)) + (D.kept.sat_vegetation ? ' · ' + esc(feedNote('sat_vegetation')) : '') + '</span></div>' +
-      '<div class="fsr-ksw">' + cl.map(function (c) { return '<span><i style="border-color:' + esc(c.colour) + '"></i>' + esc(c.label) + '</span>'; }).join('') + '</div>' +
-      '<p class="fssat-note">Thin outline = 2° around a covered region. Click it, or any country, for a report with what the readings mean.</p></div>';
+      '<div class="fsr-ksw">' + cl.map(function (c) { return '<span><i style="background:' + esc(c.colour) + '"></i>' + esc(c.label) + '</span>'; }).join('') + '</div>' +
+'</div>';
   }
   window.FSSatReport = { open: open, close: close, keyHtml: keyHtml, chips: function (r) {
     var s = (r && r.satellite) || {}, out = [];

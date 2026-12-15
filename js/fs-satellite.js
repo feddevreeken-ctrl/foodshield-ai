@@ -35,7 +35,10 @@
     flood: { id: 'VIIRS_Combined_Flood_2-Day', tms: 'GoogleMapsCompatible_Level9', ext: 'png', cm: 'MODIS_Flood',
              name: 'Floods', long: 'Flood and surface water, 2-day', basis: 'observed', basisText: 'Observed by satellite',
              note: 'Water seen over the two days ending on the date, against normal water. Cloud and terrain shadow can read as water.',
-             credit: 'VIIRS NOAA-20 + NOAA-21 combined flood, 2-day, via NASA GIBS', noReading: 'No colour: no flood water seen, or cloud' },
+             credit: 'VIIRS NOAA-20 + NOAA-21 combined flood, 2-day, via NASA GIBS', noReading: 'No colour: no flood water seen, cloud, or too few clear views',
+             /* GIBS paints "insufficient data" as grey 175,175,175 in 10° product tiles, which read as broken map tiles;
+                those pixels are cleared so they show as the same flat no-reading ground as every other layer. */
+             drop: [175, 175, 175], dropLabel: 'Insufficient Data' },
   };
   var OVERLAY_ORDER = ['ndvi', 'lst', 'soil', 'rain', 'fires', 'flood'];
   /* Ground layers. maxNative: deepest real tile level; max: how far the map may zoom on it. */
@@ -95,7 +98,7 @@
       var m = /<Domain>([^<]*)<\/Domain>/.exec(x), list = expand(m && m[1]).slice(-120);
       if (!list.length) throw new Error('no dates');
       S.dates[key] = list; return list;
-    }).catch(function (e) { S.dates[key] = []; S.dates[key].failed = String(e.message || e); return S.dates[key]; });
+    }).catch(function (e) { var f = []; f.failed = String(e.message || e); return f; });  /* 2026-12-15: a failed lookup is not cached; the next switch retries */
   }
   /* Daily swath layers (true colour, LST, fires, floods) fill in as the satellites pass, so a file dated today (UTC) is
      partial: the default is the newest complete day. Composites that end yesterday keep their newest date. */
@@ -118,7 +121,7 @@
       if (type === 'classification' || ents.length <= 8) {
         var le = Array.prototype.slice.call((leg || cm).getElementsByTagName('LegendEntry'));
         var shown = ents.map(function (e) { return e.getAttribute('rgb'); });
-        S.legends[key] = { swatches: le.filter(function (e) { return shown.indexOf(e.getAttribute('rgb')) >= 0; }).map(function (e) { return [rgb(e), e.getAttribute('tooltip')]; }) };
+        S.legends[key] = { swatches: le.filter(function (e) { return shown.indexOf(e.getAttribute('rgb')) >= 0 && e.getAttribute('tooltip') !== o.dropLabel; }).map(function (e) { return [rgb(e), e.getAttribute('tooltip')]; }) };
         return S.legends[key];
       }
       var num = function (e, hi) { var v = /\[?\s*([-+0-9.eINF]+)\s*,\s*([-+0-9.eINF]+)/.exec(e.getAttribute('value') || ''); return v ? parseFloat(v[hi ? 2 : 1]) : NaN; };
@@ -150,8 +153,14 @@
   function setBase(key) {
     var m = map(); if (!m) return;
     var b = BASES[key] || BASES.s2; S.base = BASES[key] ? key : 's2';
-    if (S.layers.base) { m.removeLayer(S.layers.base); S.layers.base = null; }
+    /* 2026-12-15 (owner: "the switch to sentinel, nasa daily, streets is buggy and sometimes doesnt render"):
+       - a token per switch, so a late NASA-daily date lookup cannot add a second base after the reader moved on;
+       - make() always removes whatever base is on the map first (two quick clicks used to leave an orphan layer);
+       - the old base stays until the new one exists, so the map is never blank while dates load. */
+    var tok = S.baseTok = (S.baseTok || 0) + 1;
     var make = function (url) {
+      if (tok !== S.baseTok) return;
+      if (S.layers.base) { m.removeLayer(S.layers.base); S.layers.base = null; }
       S.layers.base = L.tileLayer(url, { pane: 'fsSatBase', maxNativeZoom: b.maxNative, maxZoom: 19, attribution: b.attribution,
                                          crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }).addTo(m);
       refreshAttr();
@@ -159,7 +168,7 @@
     m.setMaxZoom(b.max);
     if (b.gibs) {
       loadDates('daily', { id: b.gibs, tms: b.tms }).then(function (list) {
-        if (S.base !== 'daily' || S.mode === 'risk') return;
+        if (tok !== S.baseTok || S.base !== 'daily' || S.mode === 'risk') return;
         var d = S.date.daily && list.indexOf(S.date.daily) >= 0 ? S.date.daily : defaultDate('daily', list) || iso(new Date(Date.now() - 864e5));
         S.date.daily = d; make(gibsUrl(b, d)); renderPanel(); syncUrl();
       });
@@ -188,6 +197,21 @@
       drawOverlay(); renderPanel(); syncUrl();
     });
   }
+  /* A tile layer that clears one colour (options.drop, RGB) from each tile on a canvas. */
+  var DropTile = null;
+  function dropTile(url, opts) { DropTile = DropTile || L.TileLayer.extend({ createTile: function (coords, done) {
+    var c = document.createElement('canvas'), sz = this.getTileSize(), img = new Image(), drop = this.options.drop;
+    c.width = sz.x; c.height = sz.y; img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try { var x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); var d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (var i = 0; i < p.length; i += 4) if (Math.abs(p[i] - drop[0]) < 3 && Math.abs(p[i + 1] - drop[1]) < 3 && Math.abs(p[i + 2] - drop[2]) < 3) p[i + 3] = 0;
+        x.putImageData(d, 0, 0); } catch (e) {}
+      done(null, c);
+    };
+    img.onerror = function (e) { done(e, c); };
+    img.src = this.getTileUrl(coords);
+    return c;
+  } }); return new DropTile(url, opts); }
   function drawOverlay() {
     var m = map(), key = S.overlay, o = OVERLAYS[key]; if (!m || !o) return;
     var d = S.date[key]; if (!d) return;
@@ -198,7 +222,8 @@
     var common = { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS' };
     S.layers.data = o.wms
       ? L.tileLayer.wms(GIBS + '/wms/epsg3857/best/wms.cgi', Object.assign(common, { layers: o.id, format: 'image/png', transparent: true, version: '1.1.1', uppercase: true, TIME: d, maxZoom: 19 }))
-      : L.tileLayer(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19 }));
+      : (o.drop ? dropTile(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19, drop: o.drop }))
+        : L.tileLayer(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19 })));
     S.layers.data._fsKey = key;
     S.layers.data.addTo(m);
     refreshAttr();
@@ -295,6 +320,11 @@
     mode = ({ satellite: 1, warning: 1 })[mode] ? mode : 'risk';
     opts = opts || {};
     S.mode = mode; ensurePanes(m);
+    if (!m._fsClip) { m._fsClip = true; m.on('move zoomend resize viewreset', clipLabels); }
+    /* Satellite and Early warning: the view stays between 70°S and 84°N, where every ground and GIBS layer has tiles,
+       so the map never shows the empty band beyond the Web Mercator tile edge. Risk score keeps its own limits. */
+    m.options.maxBoundsViscosity = mode === 'risk' ? 0 : 1;
+    m.setMaxBounds(mode === 'risk' ? null : L.latLngBounds([[-70, -720], [84, 720]]));
     var cv = canvas(); if (cv) { cv.classList.remove('fs-mode-risk', 'fs-mode-satellite', 'fs-mode-warning'); cv.classList.add('fs-mode-' + mode); cv.classList.toggle('fs-score-off', S.score === 0); }
     if (!S.zoom) S.zoom = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' });
     if (mode === 'risk') {
@@ -302,7 +332,7 @@
       S.layers.base = S.layers.data = null;
       /* 2026-12-14 (owner): the risk score is drawn as colour over the same Sentinel-2 ground as Satellite mode. The fills
          go semi-transparent through the overlay pane (CSS .fs-risk-sat); the dark vector ground and hillshade are hidden. */
-      var g = BASES.s2;
+      var g = BASES.s2; S.baseTok = (S.baseTok || 0) + 1;  /* a pending NASA-daily switch must not land on the risk map */
       S.layers.base = L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution,
                                            crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }).addTo(m);
       if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
@@ -330,7 +360,7 @@
     renderToggle(); renderPanel(); syncUrl(); refreshAttr();
     try { document.dispatchEvent(new CustomEvent('fssat:mode', { detail: mode })); } catch (e) {}
     if (typeof renderExploreMapState === 'function') renderExploreMapState();
-    setTimeout(function () { m.invalidateSize(); }, 60);
+    setTimeout(function () { m.invalidateSize(); if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
   }
   function syncUrl() {
     if (S.applying || typeof updateURL !== 'function') return;
@@ -373,8 +403,9 @@
     if (lg.failed) return '<p class="fssat-note">Legend not available: the GIBS colour map did not load.</p>';
     if (!lg.ramp) return '<p class="fssat-note">Loading legend…</p>';
     var u = lg.units || '', gloss = UNIT_GLOSS[u] || (key === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
-    return '<div class="fssat-ramp" style="background:' + lg.ramp + '"></div><div class="fssat-ax"><span>' + esc(lg.lo) + '</span><span>' + esc(lg.mid) + '</span><span>' + esc(lg.hi) + (u ? '<em class="fssat-u">' + esc(u) + '</em>' : '') + '</span></div>' +
-      (gloss || lg.log ? '<div class="fssat-units">' + (u ? '<b>' + esc(u) + '</b> ' : '') + esc(gloss) + (lg.log ? (gloss ? '; ' : '') + 'steps widen with the value' : '') + '</div>' : '');
+    var unitsT = (u ? u + ': ' : '') + gloss + (lg.log ? (gloss ? '; ' : '') + 'steps widen with the value' : '');
+    /* 2026-12-15: the units gloss sits on the ramp's title and in the panel's "How to read it", not as its own line. */
+    return '<div class="fssat-ramp" style="background:' + lg.ramp + '"' + (unitsT ? ' title="' + esc(unitsT) + '"' : '') + '></div><div class="fssat-ax"><span>' + esc(lg.lo) + '</span><span>' + esc(lg.mid) + '</span><span>' + esc(lg.hi) + (u ? '<em class="fssat-u">' + esc(u) + '</em>' : '') + '</span></div>';
   }
   function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
   function dateHtml(key) {
@@ -386,9 +417,9 @@
     return '<div class="fssat-date"><button type="button" data-fsstep="-1" data-fskey="' + key + '" aria-label="Earlier date"' + (i === 0 ? ' disabled' : '') + '>‹</button>' +
       '<input type="range" min="0" max="' + last + '" value="' + i + '" data-fsdate="' + key + '" aria-label="Date" aria-valuetext="' + esc(fmtDate(d)) + '">' +
       '<button type="button" data-fsstep="1" data-fskey="' + key + '" aria-label="Later date"' + (i === last ? ' disabled' : '') + '>›</button></div>' +
-      '<div class="fssat-asof"><span class="fssat-asof-d">As of <b>' + esc(fmtDate(d)) + '</b>' + (tag ? ' · ' + tag : '') + '</span>' +
+      '<div class="fssat-asof" title="' + list.length + ' dates, ' + esc(fmtDate(list[0])) + ' - ' + esc(fmtDate(list[last])) + ', NASA GIBS"><span class="fssat-asof-d">As of <b>' + esc(fmtDate(d)) + '</b>' + (tag ? ' · ' + tag : '') + ' · GIBS</span>' +
       (behind ? '<button type="button" class="fssat-newest" data-fsnewest="' + key + '">' + behind + ' d behind · show ' + esc(fmtDate(newest)) + '</button>' : '') +
-      '<span class="fssat-asof-n">' + list.length + ' dates, ' + esc(fmtDate(list[0])) + ' - ' + esc(fmtDate(list[last])) + ' · GIBS</span></div>';
+      '</div>';
   }
   /* Key: the layer's colour ramp with units and its date stepper, docked bottom-left of the map where the risk legend
      sits in Risk score mode. The control panel above it keeps the choices. */
@@ -415,17 +446,61 @@
     var key = document.getElementById('sat-key'), panel = document.getElementById('sat-panel');
     var br = cv.querySelector('.leaflet-bottom.leaflet-right'), attr = cv.querySelector('.leaflet-control-attribution');
     var c = cv.getBoundingClientRect(), phone = window.matchMedia('(max-width:600px)').matches;
-    var keyOn = key && !key.hidden && S.mode !== 'risk', k = keyOn ? key.getBoundingClientRect() : null;
-    if (panel) {
-      panel.style.maxHeight = '';
-      if (!phone && !panel.hidden) { var top = panel.getBoundingClientRect().top - c.top; var floor = (k ? k.top - c.top : c.height - 36) - 10; panel.style.maxHeight = Math.max(120, floor - top) + 'px'; }
+    var keyOn = key && !key.hidden && S.mode !== 'risk', k = null;
+    if (key) { key.style.top = ''; key.style.bottom = ''; }
+    if (panel) panel.style.maxHeight = '';
+    /* 2026-12-15 (owner): panel and key are one column. The key sits 8 px under the panel while both fit; when they do
+       not, the key docks at the bottom and the panel scrolls above it. */
+    if (panel && !phone && !panel.hidden) {
+      var top = panel.getBoundingClientRect().top - c.top, ph = panel.getBoundingClientRect().height, avail = c.height - 30;
+      var kh = keyOn ? key.getBoundingClientRect().height : 0;
+      if (!keyOn) panel.style.maxHeight = Math.max(120, avail - top) + 'px';
+      else if (top + ph + 8 + kh <= avail) { key.style.top = Math.round(top + ph + 8) + 'px'; key.style.bottom = 'auto'; }
+      else panel.style.maxHeight = Math.max(120, avail - kh - 8 - top) + 'px';
     }
-    if (key && phone && panel && !panel.hidden) { var sum = panel.querySelector('summary'); key.style.bottom = (8 + (sum ? sum.getBoundingClientRect().height + 2 : 40) + 8) + 'px'; }
-    else if (key) key.style.bottom = '';
+    if (keyOn) k = key.getBoundingClientRect();
+    if (key && phone && panel && !panel.hidden) { var sum = panel.querySelector('summary'); key.style.bottom = (8 + (sum ? sum.getBoundingClientRect().height + 2 : 40) + 8) + 'px'; k = keyOn ? key.getBoundingClientRect() : null; }
     if (br) {
       br.style.bottom = phone && keyOn ? Math.round(c.bottom - k.top + 6) + 'px' : (phone && panel && !panel.hidden ? '60px' : '');
     }
     if (attr) attr.style.maxWidth = !phone && k ? Math.max(160, Math.round(c.right - k.right - 40)) + 'px' : '';
+    clipLabels();
+  }
+  /* 2026-12-15 (owner: "bugs ... on the top"): the place-name tiles are clipped out from under the floating controls (view
+     switch, panel, key, report, zoom and credits), so no name runs under a control and no fragment peeks out of the gutter
+     between a card and the map edge. The holes are built so they never overlap: an even-odd path would show an overlap. */
+  function clipLabels() {
+    var m = map(), pane = m && m.getPane('fsSatLabels'); if (!pane) return;
+    if (S.mode === 'risk') { pane.style.clipPath = ''; return; }
+    var mc = m.getContainer().getBoundingClientRect(), phone = window.matchMedia('(max-width:600px)').matches, pad = 6, rects = [];
+    ['map-mode', 'sat-panel', 'sat-key', 'sat-report'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el || el.hidden) return;
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      rects.push({ l: r.left - mc.left - pad, t: r.top - mc.top - pad, r: r.right - mc.left + pad, b: r.bottom - mc.top + pad });
+    });
+    Array.prototype.forEach.call(m.getContainer().querySelectorAll('.leaflet-bottom.leaflet-right .leaflet-control'), function (el) {
+      var r = el.getBoundingClientRect(); if (r.width && r.height) rects.push({ l: r.left - mc.left - pad, t: r.top - mc.top - pad, r: r.right - mc.left + pad, b: r.bottom - mc.top + pad });
+    });
+    if (phone && rects.length) {
+      /* Phone: the bar across the top and one band across the bottom (panel, key and report stack there). */
+      var bar = rects[0], low = rects.slice(1).reduce(function (a, x) { return Math.min(a, x.t); }, Infinity);
+      rects = [{ l: -50, t: -50, r: mc.width + 50, b: bar.b }];
+      if (isFinite(low)) rects.push({ l: -50, t: Math.max(low, bar.b), r: mc.width + 50, b: mc.height + 50 });
+    } else {
+      rects.forEach(function (x) { if (x.l < 30) x.l = -50; if (x.t < 30) x.t = -50; if (x.r > mc.width - 30) x.r = mc.width + 50; if (x.b > mc.height - 30) x.b = mc.height + 50; });
+      /* Top-down: a card that overlaps an earlier hole starts where that hole ends. */
+      rects.sort(function (a, b) { return a.t - b.t; });
+      var done = [];
+      rects.forEach(function (x) {
+        done.forEach(function (d) { if (x.l < d.r && x.r > d.l && x.t < d.b) x.t = Math.max(x.t, d.b); });
+        if (x.b > x.t) done.push(x);
+      });
+      rects = done;
+    }
+    var o = m.containerPointToLayerPoint([0, 0]), f = function (v) { return Math.round(v * 10) / 10; };
+    var d = 'M' + f(o.x - 1e4) + ' ' + f(o.y - 1e4) + 'H' + f(o.x + 1e4) + 'V' + f(o.y + 1e4) + 'H' + f(o.x - 1e4) + 'Z';
+    rects.forEach(function (x) { d += 'M' + f(o.x + x.l) + ' ' + f(o.y + x.t) + 'H' + f(o.x + x.r) + 'V' + f(o.y + x.b) + 'H' + f(o.x + x.l) + 'Z'; });
+    pane.style.clipPath = "path(evenodd, '" + d + "')";
   }
   window.addEventListener('resize', function () { clearTimeout(layout._t); layout._t = setTimeout(layout, 120); });
   function renderPanel() {
@@ -438,9 +513,12 @@
     var baseMenu = '<div class="fssat-bases" role="radiogroup" aria-label="Ground layer">' + Object.keys(BASES).filter(function (k) { return S.mode === 'satellite' || k !== 'osm'; }).map(function (k) {
       return '<button type="button" role="radio" data-fsbase="' + k + '" aria-checked="' + (S.base === k) + '">' + esc(BASES[k].short) + '</button>'; }).join('') + '</div>';
     var b = BASES[S.base], baseNote = S.base === 's2' ? b.asOf + ', 10 m pixels to zoom 14' : S.base === 'daily' ? '' : 'Street map, zoom to 19';
-    var body = '';
+    var body = '', about = [];
     if (S.mode === 'satellite') {
-      body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu + (baseNote ? '<div class="fssat-note">' + esc(baseNote) + '</div>' : '') +
+      /* 2026-12-15 (owner: panel too tall, label clipped at 1280x800): the choices stay, the descriptions move into one
+         "How to read it" fold at the end of the panel. */
+      if (baseNote) about.push('Ground: ' + esc(b.label) + ', ' + esc(baseNote) + '.');
+      body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu +
         (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
         (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '') + '</div>';
       body += '<div class="fssat-sec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
@@ -448,13 +526,16 @@
         '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">None</button></div>';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
-        body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div><span class="fssat-basis is-' + o.basis + '">' + esc(o.basisText) + '</span>' +
-          '<div class="fssat-note">Colour key and date: bottom left of the map.</div>' +
-          '<label class="fssat-chk"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under the data (off: gaps read as no reading)</label>' +
-          '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label>' +
-          '<details class="fssat-more"><summary>How to read it</summary><p>' + esc(o.note) + '</p><p>Source: ' + esc(o.credit) + '. Layer <code>' + esc(o.id) + '</code>.</p></details></div>';
+        body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div>' +
+          '<div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show as flat grey"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
+          '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
+        about.push(esc(o.basisText) + '. ' + esc(o.note) + ' Colour key and date: bottom left of the map.');
+        about.push('Imagery under data off: pixels without a reading show as flat grey, so a gap is not mistaken for ground.');
+        about.push('Source: ' + esc(o.credit) + '. Layer <code>' + esc(o.id) + '</code>.');
+        var lgd = S.legends[S.overlay] || {}, ug = UNIT_GLOSS[lgd.units] || (S.overlay === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
+        if (ug || lgd.log) about.push('Units: ' + esc((lgd.units ? lgd.units + ', ' : '') + ug + (lgd.log ? (ug ? '; ' : '') + 'the colour steps widen with the value' : '')) + '.');
       }
-      body += '</div>';
+      /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     } else {
       var ew = S.ew;
       body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu + '<div class="fssat-note">Imagery dimmed so the regions read first.</div></div>';
@@ -469,11 +550,17 @@
           '<button type="button" class="fssat-link" data-ew-open="">Open the Early warning table</button></div>';
       }
     }
-    body += '<div class="fssat-sec"><label class="fssat-sl">Risk score overlay <input type="range" min="0" max="100" step="10" value="' + Math.round(S.score * 100) + '" data-fsscore aria-label="Risk score overlay opacity"><output>' + Math.round(S.score * 100) + '%</output></label>' +
-      '<div class="fssat-note">Modelled FoodShield score by country, over the imagery.</div></div>';
+    body += (S.mode === 'satellite' ? '' : '<div class="fssat-sec">') + '<label class="fssat-sl">Risk score <input type="range" min="0" max="100" step="10" value="' + Math.round(S.score * 100) + '" data-fsscore aria-label="Risk score overlay opacity"><output>' + Math.round(S.score * 100) + '%</output></label>';
+    if (S.mode === 'satellite') {
+      about.push('Dots: covered crop regions in their NOAA VHI class colour; the 2° box around each shows from zoom 4 or on hover. Click a dot or any country for its report.');
+      about.push('Risk score: the modelled FoodShield score by country, drawn over the imagery at the opacity set here.');
+      body += '<details class="fssat-more"><summary>How to read it</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details>';
+    } else body += '<div class="fssat-note">Modelled FoodShield score by country, over the imagery.</div>';
+    body += '</div>';
     el.innerHTML = '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + (S.mode === 'satellite' ? 'Satellite' + (S.overlay ? ' · ' + esc(OVERLAYS[S.overlay].name) : '') : 'Early warning') +
       '</summary><div class="fssat-body">' + body + '</div></details>';
     el.querySelector('details').addEventListener('toggle', function () { S.open = this.open; layout(); });
+    Array.prototype.forEach.call(el.querySelectorAll('.fssat-more'), function (d) { d.addEventListener('toggle', layout); });
     renderKey();
   }
   function renderState() {
@@ -504,7 +591,7 @@
     if (t.hasAttribute('data-ew-open')) { ev.preventDefault(); var id = t.getAttribute('data-ew-open'); if (id) openEwRow(id); else if (typeof showTab === 'function') showTab('warning'); return; }
     if (!document.getElementById('map-canvas') || !document.getElementById('map-canvas').contains(t)) return;
     if (t.hasAttribute('data-fsmode')) setMode(t.getAttribute('data-fsmode'));
-    else if (t.hasAttribute('data-fsbase')) { setBase(t.getAttribute('data-fsbase')); renderPanel(); syncUrl(); renderState(); }
+    else if (t.hasAttribute('data-fsbase')) { if (S.overlay) S.imgUnder = true; /* 2026-12-15: a picked ground is shown under the data layer (the flat grey hid it, so the switch looked broken) */ setBase(t.getAttribute('data-fsbase')); flatGround(); renderPanel(); syncUrl(); renderState(); }
     else if (t.hasAttribute('data-fslayer')) { setOverlay(t.getAttribute('data-fslayer') || null); renderState(); }
     else if (t.hasAttribute('data-fsstep')) step(t.getAttribute('data-fskey'), +t.getAttribute('data-fsstep'));
     else if (t.hasAttribute('data-fsnewest')) { var nk = t.getAttribute('data-fsnewest'), nd = defaultDate(nk, S.dates[nk] || []); if (nd) pickDate(nk, nd); }
@@ -569,7 +656,7 @@
       S.applying = false; syncUrl();
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
-  window.FSSat = { setMode: setMode, renderState: renderState, renderKey: renderKey, sync: syncUrl, defaultDate: defaultDate, get mode() { return S.mode; }, overlays: OVERLAYS, bases: BASES,
+  window.FSSat = { setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, sync: syncUrl, defaultDate: defaultDate, get mode() { return S.mode; }, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {
                      var o = OVERLAYS[key]; return GIBS + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + encodeURIComponent(o.id) +
                        '&STYLES=&CRS=EPSG:4326&BBOX=-60,-180,85,180&WIDTH=360&HEIGHT=145&FORMAT=image/png&TRANSPARENT=true&TIME=' + encodeURIComponent(d); } };
