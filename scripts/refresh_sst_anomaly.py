@@ -27,8 +27,11 @@ Honesty notes carried in the payload:
 """
 from __future__ import annotations
 
+import re
 import sys
-from datetime import datetime, timedelta, timezone
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -37,7 +40,130 @@ from _common import http_get, write_json  # noqa: E402
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap"
 DATASETS = (("ncdcOisst21NrtAgg_LonPM180", "OISST v2.1 near-real-time (preliminary)"),
             ("ncdcOisst21Agg_LonPM180", "OISST v2.1 final"))
-UA = {"User-Agent": "FoodShield-AI data refresh (github.com/feddevreeken-ctrl/foodshield-ai)"}
+# 2026-12-15: CoastWatch answered the CI runner with 403 (it answers a desktop fine). A plain, polite UA, and a
+# fallback to the same product at its source: NCEI's daily OISST v2.1 files, subset server-side through NCEI's
+# THREDDS OPeNDAP (ASCII, no netCDF library needed). Same 0.25-degree grid, same anom variable and 1971-2000 base,
+# same one-cell-in-eight sampling (lat index 20:8:700 = 84.875S..85.125N, lon index 0:8:1432 = the ERDDAP
+# -179.875..178.125 columns after wrapping 0..360 to -180..180). Probed 2026-12-15: no other public ERDDAP serves
+# ncdcOisst21*Agg (upwell.pfeg 302-redirects to CoastWatch; NCEI, PacIOOS, NEFSC, PolarWatch, APDRC return 404),
+# and PSL's sst.day.anom files use a 1991-2020 base, so they are not the same numbers and are not used.
+UA = {"User-Agent": "Mozilla/5.0 (compatible; FoodShield-AI open-data refresh; +https://www.foodshield.nl)"}
+NCEI_LIST = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr"
+NCEI_DODS = "https://www.ncei.noaa.gov/thredds/dodsC/OisstBase/NetCDF/V2.1/AVHRR"
+NCEI_SUBSET = "anom%5B0%5D%5B0%5D%5B20:8:700%5D%5B0:8:1432%5D,lat%5B20:8:700%5D,lon%5B0:8:1432%5D"
+# Which host served each dataset in this process ({dataset: "coastwatch-erddap" | "ncei-thredds"}) and why a
+# fallback was taken; refresh_sst_months/weeks write it into _meta.served_by.
+SERVED: dict = {}
+ERDDAP_ERRORS: list = []
+_ERDDAP_DOWN = False   # after one refusal, later calls in this process go straight to NCEI (no repeated 403s)
+_NCEI_INDEX: dict = {}
+
+
+def served_meta() -> dict:
+    return {"hosts": dict(SERVED), "erddap_errors": ERDDAP_ERRORS[:3]}
+
+
+def _erddap_failed(e: Exception) -> None:
+    global _ERDDAP_DOWN
+    _ERDDAP_DOWN = True
+    ERDDAP_ERRORS.append(f"{type(e).__name__}: {str(e)[:200]}")
+    print(f"[WARN] CoastWatch ERDDAP unavailable ({type(e).__name__}); using NCEI THREDDS for OISST")
+
+
+def _ncei_index(yyyymm: str) -> dict:
+    """{date: {"final": fname|None, "prelim": fname|None}} from NCEI's directory listing for one month."""
+    if yyyymm not in _NCEI_INDEX:
+        try:
+            html = http_get(f"{NCEI_LIST}/{yyyymm}/", timeout=60, headers=UA, retries=3).text
+        except RuntimeError as e:
+            if "404 Client Error" in str(e):   # a month not started yet (the status line, not a 404 inside a URL)
+                _NCEI_INDEX[yyyymm] = {}
+                return {}
+            raise
+        out: dict = {}
+        for name, ymd, pre in set(re.findall(r"(oisst-avhrr-v02r01\.(\d{8})(_preliminary)?\.nc)", html)):
+            d = date(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:]))
+            out.setdefault(d, {"final": None, "prelim": None})["prelim" if pre else "final"] = name
+        _NCEI_INDEX[yyyymm] = out
+    return _NCEI_INDEX[yyyymm]
+
+
+def _ncei_file(ds: str, d: date) -> str | None:
+    f = _ncei_index(f"{d.year}{d.month:02d}").get(d) or {}
+    if ds.startswith("ncdcOisst21Nrt"):
+        return f.get("final") or f.get("prelim")   # the final file is the same field, checked; NRT takes either
+    return f.get("final")
+
+
+def _ncei_last(ds: str) -> datetime:
+    today = datetime.now(timezone.utc).date()
+    y, m = today.year, today.month
+    for _ in range(3):
+        days = [d for d in _ncei_index(f"{y}{m:02d}") if _ncei_file(ds, d)]
+        if days:
+            d = max(days)
+            return datetime(d.year, d.month, d.day, 12, tzinfo=timezone.utc)
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    raise RuntimeError(f"NCEI lists no {ds} file in the last three months")
+
+
+def _ncei_day(fname: str, d: date) -> list:
+    url = f"{NCEI_DODS}/{d.year}{d.month:02d}/{fname}.ascii?{NCEI_SUBSET}"
+    txt = http_get(url, timeout=120, headers=UA, retries=3).text
+    body = txt.split("---------------------------------------------", 1)[-1]
+    vals, lats, lons, in_anom = [], None, None, False
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith("anom.anom["):   # header; the rows follow as "[t][z][lat], v, v, ..."
+            in_anom = True
+        elif line.startswith("anom."):      # the grid's map vectors repeat the lat/lon read below
+            in_anom = False
+        elif in_anom and line.startswith("["):
+            vals.append([int(v) for v in line.split(",")[1:]])
+        elif lats is None and line.startswith("lat["):
+            lats = "next"
+        elif lats == "next":
+            lats = [float(v) for v in line.split(",")]
+        elif lons is None and line.startswith("lon["):
+            lons = "next"
+        elif lons == "next":
+            lons = [float(v) for v in line.split(",")]
+    if not isinstance(lats, list) or not isinstance(lons, list) or len(vals) != len(lats) \
+            or any(len(r) != len(lons) for r in vals):
+        raise RuntimeError(f"NCEI {fname}: unexpected OPeNDAP ASCII layout ({len(vals)} rows)")
+    t = f"{d.isoformat()}T12:00:00Z"
+    lons = [round(x - 360.0, 3) if x > 180.0 else x for x in lons]
+    return [{"time": t, "zlev": 0.0, "latitude": la, "longitude": lo,
+             "anom": None if v == -999 else round(v * 0.01, 2)}
+            for la, row in zip(lats, vals) for lo, v in zip(lons, row)]
+
+
+def _ncei_fetch(ds: str, t0: datetime, t1: datetime, deadline: float | None = None) -> list:
+    """Daily fields t0..t1 from NCEI, four days at a time. deadline = time.monotonic() value after which no new day is
+    started. Raises when fewer than min(days asked, DAYS) - 1 days were read: a short week is not a week."""
+    days, d = [], t0.date()
+    while d <= t1.date():
+        f = _ncei_file(ds, d)
+        if f:
+            days.append((f, d))
+        d += timedelta(days=1)
+    asked = (t1.date() - t0.date()).days + 1
+    need = max(1, min(asked, DAYS) - 1)
+
+    def one(fd):
+        if deadline is not None and time.monotonic() > deadline:
+            raise TimeoutError("NCEI deadline reached")
+        return _ncei_day(*fd)
+    rows, got = [], 0
+    if days:
+        with ThreadPoolExecutor(4) as ex:
+            for part in ex.map(one, days):
+                rows.extend(part)
+                got += 1
+    if got < need:
+        raise RuntimeError(f"NCEI {ds}: {got} of {asked} days {t0.date()}..{t1.date()} read, need at least {need}")
+    return rows
+
 
 STEP = 8                 # 0.25 deg * 8 = 2 deg
 # Full Web Mercator extent (Leaflet clips at 85.05 degrees): the first grid
@@ -54,19 +180,32 @@ BOXES = {"nino12": (-10, 0, -90, -80), "nino3": (-5, 5, -150, -90),
 
 
 def _last_time(ds: str) -> datetime:
-    url = f"{ERDDAP}/{ds}.json?time%5B(last)%5D"
-    j = http_get(url, timeout=90, headers=UA, retries=2).json()
-    t = j["table"]["rows"][0][0]
-    return datetime.fromisoformat(t.replace("Z", "+00:00"))
+    if not _ERDDAP_DOWN:
+        try:
+            url = f"{ERDDAP}/{ds}.json?time%5B(last)%5D"
+            j = http_get(url, timeout=90, headers=UA, retries=2).json()
+            t = j["table"]["rows"][0][0]
+            return datetime.fromisoformat(t.replace("Z", "+00:00"))
+        except Exception as e:  # noqa: BLE001
+            _erddap_failed(e)
+    return _ncei_last(ds)
 
 
-def _fetch(ds: str, t0: datetime, t1: datetime) -> list:
-    q = (f"anom%5B({t0.strftime('%Y-%m-%dT%H:%M:%SZ')}):1:({t1.strftime('%Y-%m-%dT%H:%M:%SZ')})%5D"
-         f"%5B(0.0)%5D%5B({LAT0}):{STEP}:({LAT1})%5D%5B({LON0}):{STEP}:({LON1})%5D")
-    url = f"{ERDDAP}/{ds}.json?{q}"
-    j = http_get(url, timeout=300, headers=UA, retries=2).json()
-    cols = j["table"]["columnNames"]
-    return [dict(zip(cols, r)) for r in j["table"]["rows"]]
+def _fetch(ds: str, t0: datetime, t1: datetime, deadline: float | None = None) -> list:
+    if not _ERDDAP_DOWN:
+        q = (f"anom%5B({t0.strftime('%Y-%m-%dT%H:%M:%SZ')}):1:({t1.strftime('%Y-%m-%dT%H:%M:%SZ')})%5D"
+             f"%5B(0.0)%5D%5B({LAT0}):{STEP}:({LAT1})%5D%5B({LON0}):{STEP}:({LON1})%5D")
+        url = f"{ERDDAP}/{ds}.json?{q}"
+        try:
+            j = http_get(url, timeout=300, headers=UA, retries=2).json()
+            cols = j["table"]["columnNames"]
+            SERVED[ds] = "coastwatch-erddap"
+            return [dict(zip(cols, r)) for r in j["table"]["rows"]]
+        except Exception as e:  # noqa: BLE001
+            _erddap_failed(e)
+    rows = _ncei_fetch(ds, t0, t1, deadline)
+    SERVED[ds] = "ncei-thredds"
+    return rows
 
 
 def build() -> dict:
@@ -81,6 +220,9 @@ def build() -> dict:
             rows = _fetch(ds, t0, t1)
             if len(rows) < 1000:
                 raise RuntimeError(f"only {len(rows)} cells returned")
+            got = len({r["time"][:10] for r in rows})
+            if got < DAYS - 1:   # a week averaged from fewer than 6 days is not the week the page says it is
+                raise RuntimeError(f"only {got} of {DAYS} days returned")
             break
         except Exception as e:  # noqa: BLE001
             errors.append(f"{ds}: {type(e).__name__}: {e}")
@@ -123,7 +265,7 @@ def build() -> dict:
     vals = [g for g in grid if g is not None]
     return {
         "dataset": ds, "product": label,
-        "source_url": f"{ERDDAP}/{ds}.html",
+        "source_url": f"{ERDDAP}/{ds}.html" if SERVED.get(ds) != "ncei-thredds" else f"{NCEI_LIST}/",
         "time_start": t0.date().isoformat(), "time_end": t1.date().isoformat(),
         "days_averaged": len(days),
         "preliminary": ds.startswith("ncdcOisst21Nrt"),
@@ -146,7 +288,8 @@ def build() -> dict:
 
 def main() -> int:
     payload = build()
-    write_json("sst_anomaly.json", payload, source="NOAA NCEI OISST v2.1 via CoastWatch ERDDAP",
+    via = "NCEI THREDDS" if SERVED.get(payload["dataset"]) == "ncei-thredds" else "CoastWatch ERDDAP"
+    write_json("sst_anomaly.json", payload, source=f"NOAA NCEI OISST v2.1 via {via}", meta={"served_by": served_meta()},
                notes=("Seven-day mean sea-surface temperature anomaly on a 2-degree grid, "
                       "84.9S-84.9N (the Web Mercator extent), for the El Nino map. Anomaly base is OISST's 1971-2000 "
                       "climatology; do not read box means as the ONI."),

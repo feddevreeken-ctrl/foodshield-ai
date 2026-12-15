@@ -43,6 +43,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
 import _sat_regions as R  # noqa: E402
+import _sat_interpret as I  # noqa: E402
 
 OUT = "sat_vegetation.json"
 BASE = "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/"
@@ -150,9 +151,13 @@ def summarise(series: list, iso: str, pid: int, label: str, mask: str = "crop") 
         mx, my = 3.5, sum(r[4] for r in last8) / 8
         slope = round(sum((x - mx) * (r[4] - my) for x, r in zip(xs, last8)) / sum((x - mx) ** 2 for x in xs), 2)
     ago = [r for r in have if (r[0], r[1]) == ((y, w - 8) if w > 8 else (y - 1, w + 44))]
+    ago4 = [r for r in have if (r[0], r[1]) == ((y, w - 4) if w > 4 else (y - 1, w + 48))]
     a, b = week_dates(y, w)
     cls = "extreme" if vhi < 20 else "severe" if vhi < 30 else "moderate" if vhi < 40 else "none"
     hv = hist(4, w, y)
+    hv_norm = [r[4] for r in by_week.get(w, []) if 1991 <= r[0] <= 2020 and r[4] is not None]
+    ch4 = round(vhi - ago4[0][4], 2) if ago4 else None
+    vc = I.vhi_class(vhi)
     return {
         "level": "admin1" if pid else "country", "name": label, "iso": iso, "noaa_province_id": pid,
         "year": y, "week": w, "week_start": a.isoformat(), "week_end": b.isoformat(), "as_of": b.isoformat(),
@@ -164,6 +169,10 @@ def summarise(series: list, iso: str, pid: int, label: str, mask: str = "crop") 
                      "direction": None if slope is None else "falling" if slope < -0.5 else "rising" if slope > 0.5
                      else "steady"},
         "drought_class": cls,
+        "drought_class_basis": "legacy field (VHI < 40 / 30 / 20); the published classes are class / class_label",
+        "class": vc["class"], "class_label": vc["class_label"], "colour": vc["colour"],
+        "vhi_pct_1991_2020": pct_rank(vhi, hv_norm), "change_4w": ch4, "trend": I.vhi_trend(ch4),
+        "data_date": b.isoformat(),
         "source_url": TS_URL.format(pid=pid, iso=iso, y1=1982, y2=y, mask=mask),
         "mask": "cropland" if mask == "crop" else "all land (NOAA has no cropland pixels in this unit)",
         "label": "observed (satellite)",
@@ -271,6 +280,19 @@ def main() -> None:
                                 lon=r["lon"], series_key=k,
                                 match=("NOAA province holding the row's point" if not k.endswith(":0")
                                        else "country cropland series (no NOAA province matched)"))
+        rr = regions[r["id"]]
+        rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+        rr["meaning"] = I.meaning_vhi(r["area"], r["crop"], rr["stage"],
+                                      rr, rr.get("vhi_pct_1991_2020"), rr["trend"])
+    try:
+        inf = json.loads((DATA_DIR / "inform_risk.json").read_text())
+        inf = inf.get("data", inf)
+    except (OSError, ValueError):
+        inf = {}
+    for iso, rec in countries.items():
+        rec["country_name"] = ((inf.get(iso) or {}).get("country") if isinstance(inf, dict) else None) or iso
+    for rec in list(countries.values()) + list(admin1.values()):
+        rec["meaning"] = I.meaning_vhi(rec.get("country_name") or rec["name"], None, None, rec, rec.get("vhi_pct_1991_2020"), rec["trend"])
     if failed:
         notes.append(f"{len(failed)} series not refreshed this run (cached values kept where present): "
                      + "; ".join(failed[:6]))
@@ -285,7 +307,9 @@ def main() -> None:
                       "source_url, label",
         },
         "drought_classes": {"moderate": "VHI < 40", "severe": "VHI < 30", "extreme": "VHI < 20",
-                            "basis": "NOAA STAR Vegetation Health classes (Kogan)"},
+                            "basis": "legacy drought_class field only; the published rule is in classes"},
+        "classes": I.RULES["vhi"],
+        "data_date": newest.isoformat(),
         "label": "observed (satellite)",
         "as_of": newest.isoformat(),
         "warnings": warn,

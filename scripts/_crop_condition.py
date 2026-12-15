@@ -6,7 +6,8 @@ Generic over whatever rows data/early_warning.json carries (no row list here). F
 
   points    none 0, watch 1, warning 2, alert 3 (no_data and unknown levels: row left out)
   ew_row    100 * points / 3
-  sat_row   clip(2 * (50 - VHI percentile), 0, 100) from sat_vegetation.json regions[row id], only when the
+  sat_row   clip(2 * (50 - VHI percentile), 0, 100) from sat_vegetation.json regions[row id] (percentile for the
+            same week in 1991-2020, vhi_pct_1991_2020; the all-years vhi_pct where that is missing), only when the
             file passes load_input's age limit and the record's as_of is at most SAT_RECORD_MAX_DAYS old;
             otherwise no satellite term for that row (never a 0)
   row weight  the row's share of its crop in the country, as early_warning.json gives it in production_share
@@ -42,7 +43,7 @@ SOURCE = ("FoodShield early-warning table (data/early_warning.json) + NOAA STAR 
 METHOD_TEMPLATE = ("Rows of the early-warning table for this country: level points none 0, watch 1, warning 2, "
           "alert 3, scaled 0-100; weighted by each region's share of national {basis} of its crop "
           "(equal weights within a crop where a share is missing); crops averaged with equal weight. "
-          "Satellite term: 2 x (50 - VHI percentile), clipped 0-100, only for VHI readings at most "
+          "Satellite term: 2 x (50 - VHI percentile for the same week in 1991-2020), clipped 0-100, only for VHI readings at most "
           f"{SAT_RECORD_MAX_DAYS} days old. crop_condition = {EW_SHARE} x early warning + "
           f"{SAT_SHARE} x satellite (early warning alone without a fresh satellite reading).")
 
@@ -106,7 +107,11 @@ def compute(now=None):
             continue
         pts = LEVEL_POINTS[level]
         rec = sat_regions.get(r.get("id")) if r.get("id") else None
-        vhi_pct = _num((rec or {}).get("vhi_pct"))
+        # same-week rank against 1991-2020, the base the early-warning VHI class rule uses (scripts/_sat_interpret.py);
+        # the older all-years rank only where a record lacks it
+        vhi_pct = _num((rec or {}).get("vhi_pct_1991_2020"))
+        if vhi_pct is None:
+            vhi_pct = _num((rec or {}).get("vhi_pct"))
         age = _age_days((rec or {}).get("as_of"), today) if rec else None
         sat_row = None
         if vhi_pct is not None and age is not None and 0 <= age <= SAT_RECORD_MAX_DAYS:

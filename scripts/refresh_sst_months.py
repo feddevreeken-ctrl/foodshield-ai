@@ -211,10 +211,11 @@ def build() -> dict:
 
 def main() -> int:
     payload = build()
-    path = write_json("sst_months.json", payload, source="NOAA NCEI OISST v2.1 via CoastWatch ERDDAP",
+    via = "NCEI THREDDS" if "ncei-thredds" in W.SERVED.values() else "CoastWatch ERDDAP"
+    path = write_json("sst_months.json", payload, source=f"NOAA NCEI OISST v2.1 via {via}", meta={"served_by": W.served_meta()},
+                      compact=True,
                       notes="Monthly mean sea-surface temperature anomaly for the last complete months, El Nino Ocean map.",
                       status="ok")
-    path.write_text(json.dumps(json.loads(path.read_text()), ensure_ascii=False, separators=(",", ":")))
     for x in payload["months"]:
         print(f"[OK] {x['month']} {x['product']} days {x['days_averaged']} nino34 {x['box_means_c'].get('nino34')} nino12 {x['box_means_c'].get('nino12')}")
     for key in ("last30", "last14"):

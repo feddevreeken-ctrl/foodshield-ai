@@ -1462,10 +1462,12 @@ def main() -> int:
         # 2026-10-01 consolidation: held-out performance remains a separate closed fold immediately below the one answer plate.
         page.evaluate("showTab('ensoharvest')")
         page.wait_for_selector('#subview-ensoharvest.active .enso-rp-plate', state='attached')
-        check("Harvests keeps held-out performance in an open fold under the answer", page.evaluate("""() => {
+        # 2026-12-15 (owner: "el nino tabs need major improving", round 2): the answer plate states the track record in one
+        # line, so the replay fold is closed by default to shorten Harvests.
+        check("Harvests keeps held-out performance in a closed fold under the answer", page.evaluate("""() => {
             const answer = document.getElementById('enso-outlook'), hind = document.getElementById('enso-hindcast');
             const fold = hind && hind.querySelector(':scope > details.enso-fold-plate');
-            return !!answer.querySelector('.enso-hv-answer') && !!fold && fold.open
+            return !!answer.querySelector('.enso-hv-answer') && !!fold && !fold.open
                 && fold.querySelector(':scope > summary').textContent.includes('How the model has performed')
                 && answer.nextElementSibling === hind;
         }"""))
@@ -1632,7 +1634,8 @@ def main() -> int:
             const mt = k => { const a = Math.abs(k); return a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a) + ' kt'; };
             const rows = [...pl.querySelectorAll('tbody tr')];
             const plume = sc.filter(e => e.enso_input.kind === 'iri_plume_september').length;
-            return !!fold && fold.open && pl.querySelectorAll('svg.enso-rp-chart g[data-winter]').length === sc.length && fold.querySelector(':scope > summary').textContent.includes('direction right ' + right + ' of ' + sc.length + ' winters')
+            // 2026-12-15 (owner: "el nino tabs need major improving", round 2): the replay fold is closed by default and its summary reads "direction right in N of M past winters".
+            return !!fold && !fold.open && pl.querySelectorAll('svg.enso-rp-chart g[data-winter]').length === sc.length && fold.querySelector(':scope > summary').textContent.includes('direction right in ' + right + ' of ' + sc.length + ' past winters')
                 && rows.length === sc.length && rows.filter(r => r.classList.contains('is-hit')).length === right
                 && rows.every((r, i) => { const e = sc.slice().sort((a, b) => b.djf_year - a.djf_year)[i]; return r.textContent.includes(e.said.issued) && r.textContent.includes(mt(e.predicted_kt)) && r.textContent.includes(mt(e.actual_kt)) && r.textContent.includes(e.said.top3[0].pair.split('/')[0]); })
                 && t.includes('Direction right in ' + right + ' of ' + sc.length + ' winters') && t.includes(mt(P.mae_kt) + ' against ' + mt(P.mae_yardstick_kt))
@@ -2907,7 +2910,8 @@ def main() -> int:
         check("2027 plate: short lede, at most three bullets and one range key",
               audit["lede"] and audit["bullets"] and audit["key"], str(audit))
         check("no per-country fold remains; the calendar is open with the outlook's pairs first",
-              audit["noCoefPlate"] and audit["calOpen"] and audit["calH"] <= 520, str(audit))
+              # 2026-12-15 (round 2 leftover: basis tag on the calendar): the "2027 change at ONI +2.5" tag adds one key line, so 520 -> 545.
+              audit["noCoefPlate"] and audit["calOpen"] and audit["calH"] <= 545, str(audit))
         # The Reported tab figure is WFP's projection from enso_situation.json, not a static descriptor.
         _wfp_added = _pjson.load(open(ROOT / 'data' / 'enso_situation.json'))['data']['wfp_projection']['added_m']
         check("the Reported tab prints WFP's live projection",

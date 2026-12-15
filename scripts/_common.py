@@ -104,11 +104,12 @@ def keep_last_good(filename, reason):
 
 def _stamp_kept(filename, reason):
     """Write _meta.kept_last_good onto an existing data file, atomically (a step alarm mid-write must not truncate the
-    last good file). Never raises: an unreadable or non-dict file is left exactly as it is."""
+    last good file). Never raises: an unreadable or non-dict file is left exactly as it is, and a [WARN] says so."""
     path = DATA_DIR / filename
     try:
         env = json.loads(path.read_text())
         if not isinstance(env, dict):
+            print(f"[WARN] _stamp_kept {filename}: not a JSON object, kept_last_good not stamped (reason: {str(reason)[:200]})")
             return
         meta = env.setdefault("_meta", {})
         meta["kept_last_good"] = {"since": (meta.get("kept_last_good") or {}).get("since") or datetime.now(timezone.utc).isoformat(),
@@ -116,8 +117,9 @@ def _stamp_kept(filename, reason):
         tmp = path.with_suffix(path.suffix + ".tmp")
         tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
         os.replace(tmp, path)
-    except (OSError, ValueError, AttributeError):
-        pass
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"[WARN] _stamp_kept {filename}: kept_last_good not stamped ({type(e).__name__}: {str(e)[:160]}); "
+              f"reason: {str(reason)[:200]}")
 
 
 def load_input(name, max_age_days=None, *, now=None):
@@ -159,12 +161,15 @@ def load_input(name, max_age_days=None, *, now=None):
     return data, meta, None
 
 
-def write_json(filename, payload, *, source=None, notes=None, status=None):
+def write_json(filename, payload, *, source=None, notes=None, status=None, meta=None, compact=False):
     """Write JSON to data/<filename> with a standard envelope.
 
     status: optional machine-readable _meta.status (e.g. 'ok',
             'insufficient_ground_truth') so downstream consumers can
             distinguish an honest skip from a real result without parsing notes.
+    meta:   optional extra _meta fields (e.g. {"served_by": ...}); never overrides the standard keys.
+    compact: write without indentation (big grids).
+    2026-12-15: the write is atomic (temp file + os.replace), so a step alarm mid-write cannot truncate the file.
     """
     out = {
         "_meta": {
@@ -177,8 +182,13 @@ def write_json(filename, payload, *, source=None, notes=None, status=None):
     }
     if status:
         out["_meta"]["status"] = status
+    for k, v in (meta or {}).items():
+        out["_meta"].setdefault(k, v)
     path = DATA_DIR / filename
-    path.write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) if compact
+                   else json.dumps(out, indent=2, ensure_ascii=False))
+    os.replace(tmp, path)
     print(f"[OK] wrote {path} ({len(json.dumps(payload))} bytes payload)")
     return path
 

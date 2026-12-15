@@ -15,47 +15,60 @@
     ndvi:  { id: 'VIIRS_NOAA20_NDVI_8Day', tms: 'GoogleMapsCompatible_Level8', ext: 'png', cm: 'MODIS_NDVI',
              name: 'Vegetation', long: 'Vegetation greenness (NDVI)', basis: 'observed', basisText: 'Observed by satellite',
              note: 'Rolling 8-day composite ending on the date. Greener means more live vegetation; clouds and snow leave gaps.',
-             credit: 'VIIRS NOAA-20 NDVI, rolling 8-day, via NASA GIBS' },
+             credit: 'VIIRS NOAA-20 NDVI, rolling 8-day, via NASA GIBS', noReading: 'No reading: snow, cloud or polar night' },
     lst:   { id: 'MODIS_Aqua_Land_Surface_Temp_Day', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'MODIS_Land_Surface_Temp',
              name: 'Heat', long: 'Land surface temperature, day', basis: 'observed', basisText: 'Observed by satellite', kelvin: true,
              note: 'Temperature of the ground surface at the early-afternoon overpass, not air temperature. Clouds leave gaps.',
-             credit: 'MODIS Aqua land surface temperature (day), via NASA GIBS' },
+             credit: 'MODIS Aqua land surface temperature (day), via NASA GIBS', noReading: 'No reading: cloud, or no daytime pass (polar night)' },
     soil:  { id: 'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'SMAP_Analyzed_Soil_Moisture',
              name: 'Soil moisture', long: 'Root-zone soil moisture, 0-100 cm', basis: 'modelled', basisText: 'Modelled from satellite data',
              note: 'NASA land model with SMAP satellite readings assimilated (SMAP Level 4), 12:00 UTC. A model value, not a direct reading.',
-             credit: 'SMAP L4 analysed root-zone soil moisture, via NASA GIBS' },
+             credit: 'SMAP L4 analysed root-zone soil moisture, via NASA GIBS', noReading: 'No reading: outside the model land mask (ice, open water)' },
     rain:  { id: 'IMERG_Precipitation_Rate', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'GPM_Precipitation_Rate',
              name: 'Rain', long: 'Rain rate, daily', basis: 'observed', basisText: 'Satellite estimate',
              note: 'GPM IMERG rain estimate merged from several satellites, shown as a rate in mm per hour. Light rain below 0.1 mm/h is not drawn.',
-             credit: 'GPM IMERG precipitation rate, via NASA GIBS' },
+             credit: 'GPM IMERG precipitation rate, via NASA GIBS', noReading: 'No colour: no rain, or under 0.1 mm/h' },
     fires: { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', wms: true, name: 'Fires', long: 'Active fires and hot spots',
              basis: 'observed', basisText: 'Observed by satellite', swatches: [['#ef2727', 'Fire or thermal anomaly, 375 m pixel']],
              note: 'Hot spots detected on the date, day and night passes. Includes crop-residue burning and gas flares, so a dot is not a wildfire by itself.',
-             credit: 'VIIRS NOAA-20 thermal anomalies 375 m (FIRMS), via NASA GIBS' },
+             credit: 'VIIRS NOAA-20 thermal anomalies 375 m (FIRMS), via NASA GIBS', noReading: 'No dot: no fire seen (cloud also hides fires)' },
     flood: { id: 'VIIRS_Combined_Flood_2-Day', tms: 'GoogleMapsCompatible_Level9', ext: 'png', cm: 'MODIS_Flood',
              name: 'Floods', long: 'Flood and surface water, 2-day', basis: 'observed', basisText: 'Observed by satellite',
              note: 'Water seen over the two days ending on the date, against normal water. Cloud and terrain shadow can read as water.',
-             credit: 'VIIRS NOAA-20 + NOAA-21 combined flood, 2-day, via NASA GIBS' },
+             credit: 'VIIRS NOAA-20 + NOAA-21 combined flood, 2-day, via NASA GIBS', noReading: 'No colour: no flood water seen, or cloud' },
   };
   var OVERLAY_ORDER = ['ndvi', 'lst', 'soil', 'rain', 'fires', 'flood'];
   /* Ground layers. maxNative: deepest real tile level; max: how far the map may zoom on it. */
   var BASES = {
     s2:    { label: 'Sentinel-2 cloudless', short: 'Sentinel-2',
              url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', maxNative: 14, max: 17,
-             attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless by EOX</a> - Contains modified Copernicus Sentinel data 2024 (CC BY-NC-SA 4.0)',
+             attribution: 'EOX', credit: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless by EOX</a> - Contains modified Copernicus Sentinel data 2024 (CC BY-NC-SA 4.0)',
              asOf: '2024 cloud-free composite' },
     daily: { label: 'NASA daily true colour', short: 'NASA daily', gibs: 'VIIRS_NOAA20_CorrectedReflectance_TrueColor',
-             tms: 'GoogleMapsCompatible_Level9', ext: 'jpeg', maxNative: 9, max: 12, attribution: GIBS_CREDIT + ' - VIIRS NOAA-20 corrected reflectance' },
+             tms: 'GoogleMapsCompatible_Level9', ext: 'jpeg', maxNative: 9, max: 12, attribution: 'NASA GIBS', credit: GIBS_CREDIT + ' - VIIRS NOAA-20 corrected reflectance' },
     osm:   { label: 'OpenStreetMap streets', short: 'Streets', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxNative: 19, max: 19,
-             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' },
+             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors', credit: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)' },
   };
   var LABELS = { url: 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-                 attribution: 'Labels: Esri World Boundaries and Places' };
+                 attribution: 'Esri', credit: 'Labels: Esri World Boundaries and Places' };
   var LEVELS = { alert: { c: '#c44b3c', t: 'Alert' }, warning: { c: '#d27a3e', t: 'Warning' }, watch: { c: '#c9a957', t: 'Watch' }, none: { c: '#8a887e', t: 'No flag' }, no_data: { c: '#6b6b6b', t: 'No data' } };
   var RISK_MAX = 6;
 
+  /* 2026-12-15: flat ground under data layers, the Sources popover, the no-reading swatch. */
+  (function () {
+    var st = document.createElement('style'); st.id = 'fs-satellite-styles-2';
+    st.textContent = '#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane{visibility:hidden;}' +
+      '#map-canvas.fs-sat-flat #map{background:#26282c !important;}' +
+      '.fssat-srcbtn{background:none;border:0;padding:0 2px;color:var(--accent);font:inherit;cursor:pointer;}' +
+      '.fssat-srcbtn:focus-visible{outline:2px solid var(--accent);}' +
+      '#sat-credits{position:absolute;right:18px;bottom:66px;z-index:1001;width:320px;max-width:calc(100% - 36px);box-sizing:border-box;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:9px 12px;font:11px/1.5 Geist,sans-serif;color:var(--t2);box-shadow:var(--shadow-md);}' +
+      '#sat-credits[hidden]{display:none;}#sat-credits ul{margin:6px 0 0;padding-left:16px;}#sat-credits li{margin-bottom:4px;}#sat-credits a{color:var(--accent);}' +
+      '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
+      '.fssat-nr{margin-top:6px;}';
+    document.head.appendChild(st);
+  })();
   var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
-            layers: {}, legends: {}, ew: null, ewLayer: null, ewErr: null, open: null };
+            layers: {}, legends: {}, ew: null, ewLayer: null, ewErr: null, open: null, imgUnder: false };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var iso = function (d) { return d.toISOString().slice(0, 10); };
   var fmtDate = function (s) { var d = new Date(s + 'T00:00:00Z'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
@@ -164,7 +177,7 @@
     var m = map(); if (!m) return;
     if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
     S.overlay = OVERLAYS[key] ? key : null;
-    renderPanel(); syncUrl(); refreshAttr();
+    renderPanel(); syncUrl(); refreshAttr(); flatGround();
     if (!S.overlay) return;
     var o = OVERLAYS[key], want = key;
     Promise.all([loadDates(key, o), loadLegend(key, o)]).then(function (r) {
@@ -182,7 +195,7 @@
        and asks GIBS for tiles like .../2.5/2/4.png, which answer HTTP 400. */
     if (S.layers.data && S.layers.data._fsKey === key && o.wms) { S.layers.data.setParams({ TIME: d }); S.layers.data.setOpacity(S.opacity); return; }
     if (S.layers.data) m.removeLayer(S.layers.data);
-    var common = { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, attribution: GIBS_CREDIT + ' - ' + o.credit };
+    var common = { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS' };
     S.layers.data = o.wms
       ? L.tileLayer.wms(GIBS + '/wms/epsg3857/best/wms.cgi', Object.assign(common, { layers: o.id, format: 'image/png', transparent: true, version: '1.1.1', uppercase: true, TIME: d, maxZoom: 19 }))
       : L.tileLayer(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: +o.tms.replace(/\D+/g, ''), maxZoom: 19 }));
@@ -255,8 +268,27 @@
     attrT = setTimeout(function () {
       var m = map(); if (!m) return;
       if (S.attr) { try { m.removeControl(S.attr); } catch (e) {} S.attr = null; }
-      S.attr = L.control.attribution({ prefix: false, position: 'bottomright' }).addTo(m);
+      /* 2026-12-15 (owner): one short line on the map; the full credits and licences sit one click away. */
+      S.attr = L.control.attribution({ prefix: '<button type="button" class="fssat-srcbtn" data-fssrc aria-expanded="false" aria-controls="sat-credits">Sources ⓘ</button>', position: 'bottomright' }).addTo(m);
+      var cr = document.getElementById('sat-credits'); if (cr && !cr.hidden) cr.innerHTML = creditsHtml();
+      flatGround();
     }, 0);
+  }
+  /* Full credits for the layers on the map now (CC BY-NC-SA for Sentinel-2 cloudless needs the full line). */
+  function creditsHtml() {
+    var out = [];
+    if (S.mode === 'risk' || S.base === 's2' || !BASES[S.base]) out.push(BASES.s2.credit);
+    else out.push(BASES[S.base].credit);
+    if (S.mode !== 'risk' && S.labels && S.base !== 'osm') out.push(LABELS.credit);
+    if (S.mode === 'satellite' && S.overlay) out.push(GIBS_CREDIT + ' - ' + OVERLAYS[S.overlay].credit);
+    if (S.mode === 'satellite') out.push('Region readings: NOAA STAR Vegetation Health, CHIRPS (Climate Hazards Center, UCSB), NASA FIRMS. Place search: &copy; OpenStreetMap contributors via Nominatim.');
+    return '<div class="fssat-kh"><b>Sources and licences</b><button type="button" class="fssat-x" data-fssrc aria-label="Close sources">×</button></div><ul>' + out.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  }
+  /* 2026-12-15 (owner): with a data layer on, a flat ground goes under it so missing pixels read as "no reading"
+     instead of showing the true-colour imagery through. Imagery stays for the plain view and the risk fills. */
+  function flatGround() {
+    var cv = canvas(); if (!cv) return;
+    cv.classList.toggle('fs-sat-flat', S.mode === 'satellite' && !!S.overlay && !S.imgUnder);
   }
   function setMode(mode, opts) {
     var m = map(); if (!m) { S.pending = { mode: mode, opts: opts }; return; }
@@ -296,6 +328,7 @@
       }
     }
     renderToggle(); renderPanel(); syncUrl(); refreshAttr();
+    try { document.dispatchEvent(new CustomEvent('fssat:mode', { detail: mode })); } catch (e) {}
     if (typeof renderExploreMapState === 'function') renderExploreMapState();
     setTimeout(function () { m.invalidateSize(); }, 60);
   }
@@ -327,7 +360,14 @@
   }
   /* Units in full beside the ramp, with what they mean. */
   var UNIT_GLOSS = { 'm³/m³': 'water volume per volume of soil', '°C': 'ground surface, not air', 'mm/hr': 'millimetres of rain per hour' };
+  function noReadingHtml(key) {
+    var o = OVERLAYS[key]; if (!o.noReading) return '';
+    return '<div class="fssat-sw fssat-nr"><span><i style="background:' + (S.imgUnder ? 'transparent' : '#26282c') + '"></i>' + esc(o.noReading) + (S.imgUnder ? ' (imagery shows through)' : '') + '</span></div>';
+  }
   function legendHtml(key) {
+    return legendCore(key) + noReadingHtml(key);
+  }
+  function legendCore(key) {
     var o = OVERLAYS[key], lg = S.legends[key] || {};
     if (o.swatches || lg.swatches) return '<div class="fssat-sw">' + (o.swatches || lg.swatches).map(function (s) { return '<span><i style="background:' + s[0] + '"></i>' + esc(s[1]) + '</span>'; }).join('') + '</div>';
     if (lg.failed) return '<p class="fssat-note">Legend not available: the GIBS colour map did not load.</p>';
@@ -361,9 +401,11 @@
       var o = OVERLAYS[S.overlay];
       html = '<div class="fssat-kh"><b>' + esc(o.name) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
         legendHtml(S.overlay) + dateHtml(S.overlay);
-    } else if (S.mode === 'satellite' && S.base === 'daily') {
+    }
+    if (S.mode === 'satellite' && !S.overlay && S.base === 'daily') {
       html = '<div class="fssat-kh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily');
     }
+    if (S.mode === 'satellite' && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();
     el.hidden = !html; el.innerHTML = html;
     layout();
   }
@@ -408,6 +450,7 @@
         var o = OVERLAYS[S.overlay];
         body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div><span class="fssat-basis is-' + o.basis + '">' + esc(o.basisText) + '</span>' +
           '<div class="fssat-note">Colour key and date: bottom left of the map.</div>' +
+          '<label class="fssat-chk"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under the data (off: gaps read as no reading)</label>' +
           '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label>' +
           '<details class="fssat-more"><summary>How to read it</summary><p>' + esc(o.note) + '</p><p>Source: ' + esc(o.credit) + '. Layer <code>' + esc(o.id) + '</code>.</p></details></div>';
       }
@@ -446,6 +489,16 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (ev) {
+    var sb = ev.target.closest && ev.target.closest('[data-fssrc]');
+    if (sb) {
+      ev.preventDefault();
+      var cv0 = canvas(), cr = document.getElementById('sat-credits');
+      if (!cr && cv0) { cr = document.createElement('div'); cr.id = 'sat-credits'; cr.setAttribute('role', 'dialog'); cr.setAttribute('aria-label', 'Map sources and licences'); cr.hidden = true; cv0.appendChild(cr); }
+      if (!cr) return;
+      cr.hidden = !cr.hidden; if (!cr.hidden) cr.innerHTML = creditsHtml();
+      Array.prototype.forEach.call(document.querySelectorAll('.fssat-srcbtn'), function (b) { b.setAttribute('aria-expanded', String(!cr.hidden)); });
+      return;
+    }
     var t = ev.target.closest && ev.target.closest('[data-fsmode],[data-fsbase],[data-fslayer],[data-fsstep],[data-fsnewest],[data-ew-open]');
     if (!t) return;
     if (t.hasAttribute('data-ew-open')) { ev.preventDefault(); var id = t.getAttribute('data-ew-open'); if (id) openEwRow(id); else if (typeof showTab === 'function') showTab('warning'); return; }
@@ -484,6 +537,7 @@
   });
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (t.hasAttribute && t.hasAttribute('data-fslabels')) { S.labels = t.checked; setLabels(); }
+    if (t.hasAttribute && t.hasAttribute('data-fsimg')) { S.imgUnder = t.checked; flatGround(); renderKey(); }
   });
   /* Arrow keys move between the segments of a radio group. */
   document.addEventListener('keydown', function (ev) {
@@ -515,7 +569,7 @@
       S.applying = false; syncUrl();
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
-  window.FSSat = { setMode: setMode, renderState: renderState, sync: syncUrl, defaultDate: defaultDate, get mode() { return S.mode; }, overlays: OVERLAYS, bases: BASES,
+  window.FSSat = { setMode: setMode, renderState: renderState, renderKey: renderKey, sync: syncUrl, defaultDate: defaultDate, get mode() { return S.mode; }, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {
                      var o = OVERLAYS[key]; return GIBS + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + encodeURIComponent(o.id) +
                        '&STYLES=&CRS=EPSG:4326&BBOX=-60,-180,85,180&WIDTH=360&HEIGHT=145&FORMAT=image/png&TRANSPARENT=true&TIME=' + encodeURIComponent(d); } };

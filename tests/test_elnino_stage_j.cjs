@@ -21,7 +21,7 @@ S.oniLive=S.enso.latest.anom;S.showSST=S.showRegions=S.showLanes=S.showAlerts=fa
 let passed=0;function test(name,fn){fn();passed++;console.log('ok',name);}
 test('hero leads with the sourced CPC outlook and separates RONI from ONI',()=>{
  const out=api.oceanHeading()+S.statusShort,cpc=S.bulletins.bulletins.find(b=>b.agency==='NOAA CPC');
- assert(cpc.summary.includes('very strong'));const roniV=Math.abs(S.indices.indices.find(r=>r.key==='roni').value),cls=roniV<0.5?'neutral':roniV<1?'weak El Niño':roniV<1.5?'moderate El Niño':roniV<2?'strong El Niño':'very strong El Niño';assert(out.includes('<h2>The ocean: '+cls+' on RONI, '),'heading is built from the RONI class');
+ assert(cpc.summary.includes('very strong'));const roniV=Math.abs(S.indices.indices.find(r=>r.key==='roni').value),cls=roniV<0.5?'neutral':roniV<1?'weak El Niño':roniV<1.5?'moderate El Niño':roniV<2?'strong El Niño':'very strong El Niño';/* 2026-12-15 (round 2 copy pass): the heading drops the "The ocean:" scaffold and starts with the class. */assert(out.includes('<h2>'+cls.charAt(0).toUpperCase()+cls.slice(1)+' on RONI; '),'heading is built from the RONI class');
  for(const text of ['RONI','ONI','more than 90%'])assert(out.includes(text));
  assert(!out.includes('ONI band is'));assert(out.includes('The east runs hottest'));
 });

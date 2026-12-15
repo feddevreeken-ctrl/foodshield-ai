@@ -346,11 +346,11 @@ OPTIONAL_OUTPUTS = {"commodity_interpretation.json", "commodity_article_notes.js
 # file. 2700s covers the observed worst case (~55 rate-limited calls × up to
 # 3 × 30s backoff) with headroom; all other steps keep the 900s default.
 STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article notes": 900,  # ~55 model calls at 6 s spacing
-                 "CPC observed rain": 450,  # CPC ~1-2 min + the CHIRPS fill's 150 s budget
+                 "CPC observed rain": 450,  # CPC ~30 s (4 parallel Range requests, 2026-12-15) + the CHIRPS fill's 150 s budget
                  "Price-risk band": 600,
-                 "Field weather outlook": 420,
-                 "Early-warning weather": 600,  # EC46 in 6 requests + up to 56 short ERA5 calls (own 300 s budget); one new ERA5 history point (~200 s with pauses); 2026-12-14: 40 -> 56 rows
-                 "Satellite rain": 480,  # own 400 s read budget; normally one new pentad (~1 MB of byte ranges) or none
+                 "Field weather outlook": 420,  # 2026-12-15: ERA5 season-to-date batched (3 requests, ~15 s locally), own 300 s deadline
+                 "Early-warning weather": 600,  # EC46 in 6 requests + batched ERA5 recent data; one new ERA5 history point (~200 s with pauses) only when 330 s of its own 420 s deadline remain; 2026-12-14: 40 -> 56 rows
+                 "Satellite rain": 600,  # own 540 s read budget (2026-12-15: 20 pentads a run for backfills); normally one new pentad or none
                  # 2026-12-14 review: these four ran close to the 300 s default (many year files, NOAA provinces,
                  # FIRMS satellites, PSD/Pink downloads in the briefs)
                  "Market briefs": 600, "WFP market prices": 600, "Satellite vegetation": 600, "Satellite fires": 600,

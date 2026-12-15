@@ -13,10 +13,16 @@ poles). APPROXIMATE: a box, not a cropland mask, so it also counts forest, savan
 Detections from the two satellites overlap (same fires seen twice); they are never added together. Headline count =
 NOAA-20, else NOAA-21 (else Suomi-NPP) when the files before fail (the record says which).
 
-Baseline: FIRMS has no keyless archive. This feed keeps its own daily counts per region and satellite in
-data/ref/sat_fires_daily.json.gz (each day the largest count any run saw; a rolling file loses its oldest hours).
-"prev_7d" (the seven days before the file's window) appears once those days are stored, "last_year_7d" (same dates a
-year earlier) after a year; until then they are null and the record says why.
+Baseline: the feed keeps its own daily counts per region and satellite in data/ref/sat_fires_daily.json.gz (each day
+the largest count any run saw; a rolling file loses its oldest hours). "prev_7d" (the seven days before) appears once
+those days are stored. "last_year_7d" (the same days 52 weeks earlier) comes from FIRMS's keyless yearly country files
+for NOAA-20 VIIRS (https://firms.modaps.eosdis.nasa.gov/data/country/viirs-jpss1/<year>/viirs-jpss1_<year>_<Country>.csv,
+sorted by date): a run finds the dates it needs with small byte-range probes and reads only those days, about five
+weeks at a time, then stores them in the same daily cache. Counted only for the row's own country file, so a box that
+crosses a border (any part on another country's land, tested against data/geo/ne_50m_admin_0_countries.geojson) gets
+no last-year figure: class "no_baseline" with the reason "box crosses a border". No stored 7-day count: class
+"no_reading". Read only while the
+headline satellite is NOAA-20 (the yearly files are NOAA-20).
 
 Output: data/sat_fires.json {"regions": {row id: record}, "countries": {ISO3: record}}.
 """
@@ -28,12 +34,15 @@ import io
 import json
 import os
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
 import _sat_regions as R  # noqa: E402
+import _sat_interpret as I  # noqa: E402
 
 OUT = "sat_fires.json"
 BASE = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/"
@@ -111,19 +120,199 @@ def load_cache() -> tuple[dict, str | None]:
 
 def history_start(c: dict, sat: str) -> str | None:
     """First date stored for this satellite (after pruning): the real start of the comparison history."""
-    ds = [d for h in (c.get(sat) or {}).values() for d in h]
+    ds = [d for h in (c.get(sat) or {}).values() for d in h if d >= (date.today() - timedelta(days=60)).isoformat()]
     return min(ds) if ds else None
 
 
 def save_cache(c: dict, today: date) -> None:
     cut = (today - timedelta(days=KEEP_DAYS)).isoformat()
-    for sat in c.values():
+    for name, sat in c.items():
+        if name == "archive_cover":
+            continue
         for key in sat:
             sat[key] = {d: n for d, n in sat[key].items() if d >= cut}
     tmp = CACHE.with_suffix(".tmp")
     with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:   # mtime 0: unchanged data, unchanged bytes
         gz.write(json.dumps(c, separators=(",", ":"), sort_keys=True).encode())
     os.replace(tmp, CACHE)
+
+
+ARCHIVE = "https://firms.modaps.eosdis.nasa.gov/data/country/viirs-jpss1/{y}/viirs-jpss1_{y}_{name}.csv"
+ARCHIVE_NAME = {"USA": "United_States", "BRA": "Brazil", "ARG": "Argentina", "UKR": "Ukraine", "RUS": "Russian_Federation",
+                "FRA": "France", "ROU": "Romania", "IND": "India", "THA": "Thailand", "VNM": "Vietnam", "IDN": "Indonesia",
+                "MYS": "Malaysia", "AUS": "Australia", "ZAF": "South_Africa", "ZWE": "Zimbabwe", "ZMB": "Zambia",
+                "MWI": "Malawi", "MOZ": "Mozambique", "KEN": "Kenya", "TZA": "Tanzania", "ETH": "Ethiopia",
+                "NGA": "Nigeria", "CHN": "China", "MAR": "Morocco", "COL": "Colombia", "CIV": "Cote_d_Ivoire",
+                "GHA": "Ghana", "SEN": "Senegal", "NER": "Niger", "PAK": "Pakistan"}
+ARCHIVE_BUDGET_S = 240      # the step cap is 600 s; the 28 MB 7-day file takes about a minute
+ARCHIVE_SPAN_DAYS = 35      # one archive read covers this many days of last year, so most runs read nothing
+PROBE = 4096
+
+
+def _probe_date(url: str, off: int, size: int) -> str | None:
+    """acq_date of the first whole line starting after byte off (None past the end)."""
+    if off >= size:
+        return None
+    r = http_get(url, timeout=40, headers={"Range": f"bytes={off}-{min(size, off + PROBE) - 1}", "Accept": "*/*"},
+                 retries=3, backoff=3)
+    txt = r.content.decode("utf-8", "replace")
+    lines = txt.split("\n")
+    for ln in (lines[1:] if off else lines[1:]):   # off 0: line 0 is the header; else line 0 is a partial line
+        f = ln.split(",")
+        if len(f) > 6 and len(f[5]) == 10:
+            return f[5]
+    return None
+
+
+def _offset_of(url: str, size: int, day: str) -> int:
+    """Smallest probe offset whose first whole line has acq_date >= day (binary search, file sorted by date)."""
+    lo, hi = 0, size
+    while hi - lo > PROBE:
+        mid = (lo + hi) // 2
+        d = _probe_date(url, mid, size)
+        if d is None or d >= day:
+            hi = mid
+        else:
+            lo = mid
+    return lo
+
+
+def archive_counts(iso: str, rows_iso: list, d_from: date, d_to: date) -> dict:
+    """{row id or 'iso:ISO': {date: n}} from FIRMS's yearly NOAA-20 country file, every day d_from..d_to (one year)."""
+    url = ARCHIVE.format(y=d_from.year, name=ARCHIVE_NAME[iso])
+    import requests
+    h = requests.head(url, timeout=40, headers={"User-Agent": "FoodShield data refresh"})
+    if h.status_code != 200:
+        raise RuntimeError(f"{url}: HTTP {h.status_code}")
+    size = int(h.headers["Content-Length"])
+    last = _probe_date(url, max(0, size - PROBE), size) or ""   # date of a line near the end of the file
+    a = _offset_of(url, size, d_from.isoformat())
+    b = _offset_of(url, size, (d_to + timedelta(days=1)).isoformat())
+    b = min(size, b + 2 * PROBE)
+    r = http_get(url, timeout=120, headers={"Range": f"bytes={a}-{b - 1}", "Accept": "*/*"}, retries=3, backoff=3)
+    days = [(d_from + timedelta(days=i)).isoformat() for i in range((d_to - d_from).days + 1)]
+    out = {rr["id"]: {d: 0 for d in days} for rr in rows_iso}
+    out["iso:" + iso] = {d: 0 for d in days}
+    lo, hi = days[0], days[-1]
+    seen_lo = seen_hi = False
+    for ln in r.content.decode("utf-8", "replace").split("\n")[1:]:
+        f = ln.split(",")
+        if len(f) < 10 or len(f[5]) != 10:
+            continue
+        d = f[5]
+        if d < lo:
+            continue
+        seen_lo = True
+        if d > hi:
+            seen_hi = True
+            break
+        if f[9].strip().lower() not in OK_CONF:
+            continue
+        try:
+            la, lo_ = float(f[0]), float(f[1])
+        except ValueError:
+            continue
+        hit = False
+        for rr in rows_iso:
+            if abs(la - rr["lat"]) <= HALF and abs(lo_ - rr["lon"]) <= HALF:
+                out[rr["id"]][d] += 1
+                hit = True
+        if hit:
+            out["iso:" + iso][d] += 1
+    if not seen_lo:
+        raise RuntimeError(f"{url}: no rows on or after {lo} in the byte range read")
+    # the zeros above are real only when the file reaches the last day: a row after hi, or a tail probe at or after it.
+    # Otherwise the file stops early and the missing days are unread, not quiet: leave the range uncached.
+    if not seen_hi and last < d_to.isoformat():
+        raise RuntimeError(f"{url} ends {last or 'unknown'}, before {d_to}: days after it are not read, not zero")
+    return out
+
+
+def fill_last_year(cache: dict, rows: list, need_days: list[str]) -> tuple[list[str], list[str]]:
+    """Read last year's NOAA-20 daily counts into cache['N20'] for the countries whose stored days do not cover
+    need_days. -> (countries read, errors)."""
+    cov = cache.setdefault("archive_cover", {})
+    d0 = date.fromisoformat(need_days[0])
+    span_to = d0 + timedelta(days=ARCHIVE_SPAN_DAYS - 1)
+    if span_to.year != d0.year:
+        span_to = date(d0.year, 12, 31)
+    todo = [iso for iso in sorted({r["iso"] for r in rows})
+            if iso in ARCHIVE_NAME and not all(d in cov.get(iso, []) for d in need_days)]
+    deadline = time.monotonic() + ARCHIVE_BUDGET_S
+    read, errs = [], []
+
+    def job(iso):
+        if time.monotonic() > deadline:
+            raise TimeoutError("archive budget spent; next run")
+        return iso, archive_counts(iso, [r for r in rows if r["iso"] == iso], d0, span_to)
+    ex = ThreadPoolExecutor(4)
+    try:
+        futs = [ex.submit(job, iso) for iso in todo]
+        for f in futs:
+            try:
+                iso, got = f.result()
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"{type(e).__name__}: {str(e)[:140]}")
+                continue
+            n20 = cache.setdefault("N20", {})
+            for key, byday in got.items():
+                h = n20.setdefault(key, {})
+                for d, n in byday.items():
+                    h[d] = max(h.get(d, 0), n)
+            cov[iso] = sorted(set(cov.get(iso, [])) | set(next(iter(got.values()))))
+            read.append(iso)
+    except BaseException:
+        ex.shutdown(wait=False, cancel_futures=True)
+        raise
+    ex.shutdown(wait=True)
+    keep = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
+    for iso in cov:
+        cov[iso] = [d for d in cov[iso] if d >= keep]
+    return read, errs
+
+
+GEO = DATA_DIR / "geo" / "ne_50m_admin_0_countries.geojson"
+_LAND = None
+
+
+def _land() -> list:
+    """[(ADM0_A3, (w, s, e, n), [rings])] from the Natural Earth country polygons (outer rings; holes are ignored)."""
+    global _LAND
+    if _LAND is None:
+        out = []
+        for f in json.loads(GEO.read_text())["features"]:
+            g = f["geometry"]
+            polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+            rings = [p[0] for p in polys]
+            xs = [x for ring in rings for x, _ in ring]
+            ys = [y for ring in rings for _, y in ring]
+            out.append((f["properties"]["ADM0_A3"], (min(xs), min(ys), max(xs), max(ys)), rings))
+        _LAND = out
+    return _LAND
+
+
+def _in_ring(x: float, y: float, ring: list) -> bool:
+    inside, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi, xj, yj = ring[i][0], ring[i][1], ring[j][0], ring[j][1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def box_crosses_border(r: dict) -> bool:
+    """True when any part of the region's box lies on another country's land (0.1 degree sample grid). The yearly
+    country files hold only the row's own country, so such a box cannot be compared with last year."""
+    others = [(b, rings) for iso, b, rings in _land() if iso != r["iso"]]
+    n = int(round(2 * HALF / 0.1))
+    for i in range(n + 1):
+        for j in range(n + 1):
+            y, x = r["lat"] - HALF + i * 0.1, r["lon"] - HALF + j * 0.1
+            for (w, s_, e, n_), rings in others:
+                if w <= x <= e and s_ <= y <= n_ and any(_in_ring(x, y, ring) for ring in rings):
+                    return True
+    return False
 
 
 def window_sum(hist: dict, days: list[str]):
@@ -156,6 +345,9 @@ def main() -> None:
     if not dates or (today - date.fromisoformat(dates[-1])).days > 3:
         keep_last_good(OUT, f"FIRMS newest detection date {dates[-1] if dates else None}: feed looks frozen")
 
+    cross = {r["id"]: box_crosses_border(r) for r in rows}   # {row id: its box holds another country's land}
+    for iso in {r["iso"] for r in rows}:
+        cross["iso:" + iso] = any(cross[r["id"]] for r in rows if r["iso"] == iso)
     cache, cache_note = load_cache()
     for sat, (per, high, per_iso, ds, n_rows, url) in res.items():
         cs = cache.setdefault(sat, {})
@@ -167,20 +359,33 @@ def main() -> None:
             h = cs.setdefault("iso:" + iso, {})
             for d in ds:
                 h[d] = max(h.get(d, 0), per_iso.get(iso, {}).get(d, 0))
-    save_cache(cache, today)
-
     d1 = date.fromisoformat(dates[-1])
     # comparisons on whole UTC days from the stored history: the file's newest date is still filling
     cur = [(d1 - timedelta(days=i)).isoformat() for i in range(7, 0, -1)]
     prev = [(d1 - timedelta(days=i)).isoformat() for i in range(14, 7, -1)]
     ly = [(date.fromisoformat(d) - timedelta(days=364)).isoformat() for d in cur]
-    why = ("no keyless FIRMS archive; this feed stores its own daily counts from "
-           f"{history_start(cache, head) or dates[0]}, so the prior-week "
-           "comparison appears once those seven days are stored and the same-dates-last-year one after a year")
+    arch_read, arch_err = [], []
+    if head == "N20":
+        if ly[0][:4] != ly[-1][:4]:   # a window across 1 January: two yearly files
+            arch_read, arch_err = fill_last_year(cache, rows, [d for d in ly if d[:4] == ly[0][:4]])
+            r2, e2 = fill_last_year(cache, rows, [d for d in ly if d[:4] == ly[-1][:4]])
+            arch_read, arch_err = arch_read + r2, arch_err + e2
+        else:
+            arch_read, arch_err = fill_last_year(cache, rows, ly)
+        print(f"[sat_fires] last-year archive: {len(arch_read)} countries read, {len(arch_err)} failed {arch_err[:2]}")
+    save_cache(cache, today)
+    nrt_start = min((d for k, h in (cache.get(head) or {}).items() for d in h if d >= (today - timedelta(days=60)).isoformat()),
+                    default=dates[0])
+    why = (f"this feed stores its own daily counts from {nrt_start}, so the prior-week comparison appears once those "
+           "seven days are stored; last year comes from FIRMS's yearly NOAA-20 country file and is missing where that "
+           "file was not read or does not reach these dates")
 
     def rec_for(key, cnt, hi, extra):
         hist = cache[head].get(key, {})
         c7, p7, l7 = window_sum(hist, cur), window_sum(hist, prev), window_sum(hist, ly)
+        border = cross.get(key, False)
+        if border:   # 7-day count spans both sides of the border, last year's file holds one side: no comparison
+            l7 = None
         out = dict(extra, count_7d=cnt, satellite=SAT_NAME[head], window={"from": dates[0], "to": dates[-1]},
                    to=dates[-1], as_of=dates[-1],
                    days_7={"from": cur[0], "to": cur[-1], "count": c7},
@@ -191,6 +396,22 @@ def main() -> None:
             out["count_7d_high_conf"] = hi
         if p7 is None or l7 is None:
             out["baseline_note"] = why
+        if l7 is not None:
+            out["last_year_source"] = "FIRMS yearly country file, NOAA-20 VIIRS, row's own country only"
+        cls = I.fire_class(c7, l7)
+        if c7 is None:
+            cls["class_reason"] = f"no stored daily count for every day of {cur[0]}..{cur[-1]}"
+        elif border:
+            cls["class_reason"] = "box crosses a border"
+            out["baseline_note"] = "box crosses a border: the 7-day count includes the neighbour, last year's file does not"
+        elif l7 is None:
+            cls["class_reason"] = "last year's days not stored"
+        out.update(cls)
+        out["change_vs_last_year_pct"] = round(100 * (c7 - l7) / l7) if l7 and c7 is not None else None
+        out["trend"] = I.fire_trend(c7, p7)
+        out["data_date"] = cur[-1]
+        if extra.get("area"):
+            out["meaning"] = I.meaning_fire(extra["area"], extra.get("crop"), c7 if c7 is not None else cnt, l7, cls)
         for sat in res:
             if sat != head:
                 out[f"count_7d_{sat.lower()}"] = sum(cache[sat].get(key, {}).get(d, 0) for d in res[sat][3])
@@ -214,6 +435,10 @@ def main() -> None:
         "files": {sat: {"url": FILES[sat], "rows": res[sat][4], "dates": [res[sat][3][0], res[sat][3][-1]]}
                   for sat in res},
         "files_failed": errs,
+        "last_year_archive": {"read_this_run": arch_read, "errors": arch_err,
+                              "covered": {k: [v[0], v[-1]] for k, v in (cache.get("archive_cover") or {}).items() if v}},
+        "classes": I.RULES["fires"],
+        "data_date": cur[-1],
         **({"cache_note": cache_note} if cache_note else {}),
         "label": "observed (satellite)", "approximate": True, "as_of": dates[-1],
         "schema": {

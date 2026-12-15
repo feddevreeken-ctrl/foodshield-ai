@@ -124,7 +124,7 @@ def build(standalone: bool = False) -> tuple[dict, dict]:
             weeks[s.isoformat()] = {
                 "start": (s - timedelta(days=6)).isoformat(), "end": s.isoformat(), "days_averaged": ndays,
                 "dataset": ds, "product": LABEL.get(ds, ds), "preliminary": ds.startswith("ncdcOisst21Nrt"),
-                "final": (run_day - s).days >= FINAL_AFTER, "computed": run_day.isoformat(),
+                "final": (run_day - s).days >= FINAL_AFTER and ndays == 7, "computed": run_day.isoformat(),
                 "range_c": [min(vals) / 10.0, max(vals) / 10.0],
                 "box_means_c": M._boxes(g["lats"], g["lons"], anom), "anom": anom}
             fresh.append(s.isoformat())
@@ -161,12 +161,13 @@ def build(standalone: bool = False) -> tuple[dict, dict]:
 def main(standalone: bool = False) -> int:
     t0 = time.monotonic()
     payload, diag = build(standalone)
-    path = write_json("sst_weeks.json", payload, source="NOAA NCEI OISST v2.1 via CoastWatch ERDDAP",
+    via = "NCEI THREDDS" if "ncei-thredds" in W.SERVED.values() else "CoastWatch ERDDAP"
+    path = write_json("sst_weeks.json", payload, source=f"NOAA NCEI OISST v2.1 via {via}", meta={"served_by": W.served_meta()},
+                      compact=True,
                       notes=("Weekly (Monday-Sunday) mean sea-surface temperature anomaly on a 2-degree grid, a rolling "
                              "archive of up to 12 weeks for the El Nino Ocean map. Base is OISST's 1971-2000 "
                              "climatology; do not read box means as the ONI."),
                       status="ok")
-    path.write_text(json.dumps(json.loads(path.read_text()), ensure_ascii=False, separators=(",", ":")))
     print(f"[OK] sea weeks: {len(payload['weeks'])} kept, recomputed {diag['fresh'] or 'none'} | "
           f"{path.stat().st_size / 1e3:.0f} KB | {time.monotonic() - t0:.0f} s")
     for w in payload["weeks"]:

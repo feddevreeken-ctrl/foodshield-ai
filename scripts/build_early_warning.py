@@ -28,6 +28,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 
 from _common import DATA_DIR, keep_last_good, load_input, write_json
+import _sat_interpret as I
 
 OUT = "early_warning.json"
 SITE = "https://www.foodshield.nl"
@@ -40,11 +41,17 @@ RULES = """Indicators fire on these thresholds:
   season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet
   season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)
   root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet
-  satellite        VHI below 30 or TCI below 25 (NOAA STAR) in a week where VHI is at or below its 20th or TCI at or below
-                   its 10th percentile; VCI below its 20th percentile for 3 or more weeks; CHIRPS rain in the driest or
-                   wettest 10% of 1991-2020 (last 30 days out of season); in season, where CHIRPS gives no percentile for
-                   the season length, season rain 40% or more below normal (dry) or 60% or more above (wet) after 6 or
-                   more pentads (counted once with the ERA5 season rain)
+  satellite VHI   NOAA STAR class moderate drought or worse (VHI < 36), strong at severe or worse (VHI < 26), in a week
+                   where VHI is at or below its 20th percentile for that week in 1991-2020. Classes: NOAA STAR VH
+                   (exceptional 0-5, extreme 6-15, severe 16-25, moderate 26-35, stressed under 40, favorable over 60)
+  satellite TCI    TCI below 25 in a week where TCI is at or below its 10th percentile (unusual canopy heat; same NOAA
+                   product as VHI: counted once with it, never strong)
+  satellite VCI    VCI below its 20th percentile for 3 or more weeks (same NOAA product as VHI: counted once with it)
+  satellite rain   CHIRPS 30-day SPI, WMO SPI classes: moderately dry (<= -1) or wet (>= +1) fires, severely dry
+                   (<= -1.5) or very wet (>= +1.5) is strong; also fires (not strong) when season rain so far is 40% or
+                   more below normal (dry) or 60% or more above (wet) after 6 or more pentads, where CHIRPS has no
+                   season-length SPI (counted once with the ERA5 season rain)
+  satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level
   El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI
   policy           an export measure on record as official, with no end date passed, on this crop from this country
   market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year
@@ -54,9 +61,12 @@ Each weather indicator counts only when the crop stage it falls in is sensitive 
   year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite
 Levels:
   Alert    a forecast and an observed (or satellite) indicator fire in the same direction at a sensitive stage;
-           or two strong indicators fire at sensitive stages; or VCI below p20 for 3+ weeks with forecast dry >= 40%
-  Warning  one strong indicator at a sensitive stage; or two indicators at sensitive stages; or one indicator plus the
-           El Niño model pointing to a loss; or VHI < 30 or TCI < 25 at flowering, mid-season or grain fill
+           or two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at
+           sensitive stages; or two strong indicators fire at sensitive stages; or VCI below p20 for 3+ weeks with
+           forecast dry >= 40%
+  Warning  one strong indicator at a sensitive stage (so VHI severe or worse at flowering, mid-season, grain fill or
+           year-round, or 30-day SPI <= -1.5 in season); or two indicators at sensitive stages; or one indicator plus
+           the El Niño model pointing to a loss
   Watch    any one indicator at a sensitive stage; or a weather indicator outside a sensitive stage; or the El Niño
            model pointing to a loss within the next season; or a policy or market indicator
            (out of season and dormant rows list their readings but do not rise on weather alone)
@@ -313,31 +323,58 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
 SEASON_DRY_ANOM, SEASON_WET_ANOM, SEASON_MIN_PENTADS = -40, 60, 6   # CHIRPS in-season fallback (no percentile)
 
 
+VHI_FIRE = {"moderate", "severe", "extreme", "exceptional"}     # NOAA drought classes (scripts/_sat_interpret.py)
+VHI_STRONG = {"severe", "extreme", "exceptional"}
+VHI_PCT_MAX = 20     # and the week must be unusual: VHI at or below its 20th percentile for the week (1991-2020)
+TCI_MAX, TCI_PCT_MAX = 25, 10   # thermal condition: the pre-2026-12-15 rule, kept as its own indicator
+SPI_FIRE, SPI_STRONG = 1.0, 1.5   # WMO SPI classes: moderately dry / wet at |SPI| >= 1, severely dry / very wet at >= 1.5
+
+
+def _sat_extra(rec, data_date, evidence, **kw):
+    return dict({"observed": True, "data_date": data_date, "class": rec.get("class"), "class_label": rec.get("class_label"),
+                 "colour": rec.get("colour"), "trend": rec.get("trend"), "meaning": rec.get("meaning"), "evidence": evidence}, **kw)
+
+
 def satellite_indicators(row, sats, today):
     inds = []
     stage_now = stage_at(row, today)
     veg, vmeta = sats.get("sat_vegetation") or (None, {})
     rec = _sat_record(veg, row)
     if rec:
-        vhi, tci, vci = _num(rec, "vhi", "VHI"), _num(rec, "tci", "TCI"), _num(rec, "vci", "VCI")
+        vhi, vci = _num(rec, "vhi", "VHI"), _num(rec, "vci", "VCI")
         vci_p = _num(rec, "vci_pct", "vci_percentile", "vci_pctile")
         weeks = _num(rec, "vci_weeks_below_p20", "weeks_below_p20", "vci_low_weeks")
-        as_of = str(rec.get("as_of") or rec.get("week_end") or rec.get("date") or vmeta.get("generated_at", ""))[:10]
+        as_of = str(rec.get("data_date") or rec.get("week_end") or rec.get("as_of") or "")[:10]
         ok = "veg" in SENS.get(stage_now or "", set())
-        if vhi is not None or tci is not None:
-            pct = _num(rec, "vhi_pct", "vhi_percentile")
-            tpct = _num(rec, "tci_pct", "tci_percentile")
-            # absolute VHI/TCI cut-offs sit below them most weeks in hot tropical cropland, so where the feed gives the
-            # same-week rank, the reading must also be unusual: VHI at or below its 20th or TCI at or below its 10th percentile
-            unusual = (pct is None and tpct is None) or (pct is not None and pct <= 20) or (tpct is not None and tpct <= 10)
-            fired = ((vhi is not None and vhi < 30) or (tci is not None and tci < 25)) and unusual
-            inds.append(_ind("sat_vhi", "Vegetation health (VHI/TCI)", "satellite", "veg",
-                             ", ".join(x for x in [f"VHI {vhi:.0f}" if vhi is not None else "", f"TCI {tci:.0f}" if tci is not None else ""] if x),
-                             fired=fired, percentile=("; ".join(x for x in [f"VHI percentile {pct:.0f}" if pct is not None else "", f"TCI percentile {tpct:.0f}" if tpct is not None else ""] if x)
-                                         + f" for the same week ({rec.get('years') or 'history'})") if (pct is not None or tpct is not None) else None,
+        if vhi is not None:
+            if not rec.get("class"):
+                rec = dict(rec, **(I.vhi_class(vhi) or {}))
+            pct = _num(rec, "vhi_pct_1991_2020", "vhi_pct")
+            cls = rec.get("class")
+            unusual = pct is None or pct <= VHI_PCT_MAX
+            fired = cls in VHI_FIRE and unusual
+            strong = cls in VHI_STRONG and unusual
+            ch4 = _num(rec, "change_4w")
+            inds.append(_ind("sat_vhi", "Vegetation health (VHI)", "satellite", "veg",
+                             f"VHI {vhi:.0f}: {rec.get('class_label')}" + (f", {ch4:+.0f} in 4 weeks ({rec.get('trend')})" if ch4 is not None else ""),
+                             fired=fired, strong=strong,
+                             percentile=(f"percentile {pct:.0f} for the same week in 1991-2020" if pct is not None else None),
                              lead="now", source="NOAA STAR Vegetation Health (satellite, observed)",
-                             url="https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/", as_of=as_of,
-                             threshold="VHI < 30 or TCI < 25, and VHI <= p20 or TCI <= p10 for the week", stage_ok=ok, extra={"critical_stage": stage_now in CRITICAL}))
+                             url=rec.get("source_url") or "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/", as_of=as_of,
+                             threshold=f"NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile {VHI_PCT_MAX} for the week",
+                             stage_ok=ok, extra=_sat_extra(rec, as_of, "vhp", critical_stage=stage_now in CRITICAL)))
+        tci, tpct = _num(rec, "tci", "TCI"), _num(rec, "tci_pct", "tci_percentile")
+        if tci is not None:
+            # NOAA's thermal condition on its own: unusual heat on the canopy that VHI (the mean of VCI and TCI) can hide
+            # when the vegetation is still green. Same NOAA product as VHI, so one piece of evidence with it; never strong.
+            t_fired = tci < TCI_MAX and (tpct is None or tpct <= TCI_PCT_MAX)
+            inds.append(_ind("sat_tci", "Thermal condition (TCI)", "satellite", "veg",
+                             f"TCI {tci:.0f}" + (" (NOAA thermal stress, TCI under 40)" if tci < 40 else ""),
+                             fired=t_fired, percentile=(f"percentile {tpct:.0f} for the same week ({rec.get('years') or 'record'})" if tpct is not None else None),
+                             lead="now", source="NOAA STAR Vegetation Health (satellite, observed)",
+                             url=rec.get("source_url") or "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/", as_of=as_of,
+                             threshold=f"TCI < {TCI_MAX} and at or below percentile {TCI_PCT_MAX} for the week", stage_ok=ok,
+                             extra={"observed": True, "data_date": as_of, "evidence": "vhp"}))
         if vci is not None or vci_p is not None:
             persist = vci_p is not None and vci_p < 20 and (weeks or 0) >= 3
             inds.append(_ind("sat_vci", "Vegetation condition (VCI)", "satellite", "veg",
@@ -345,41 +382,82 @@ def satellite_indicators(row, sats, today):
                              fired=persist, percentile=(f"percentile {vci_p:.0f} for the same week" if vci_p is not None else None),
                              lead="now", source="NOAA STAR Vegetation Health (satellite, observed)",
                              url="https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/", as_of=as_of,
-                             threshold="below the 20th percentile for 3+ weeks", stage_ok=ok, extra={"persist": persist}))
+                             threshold="below the 20th percentile for 3+ weeks", stage_ok=ok,
+                             extra={"persist": persist, "observed": True, "data_date": as_of, "evidence": "vhp"}))
     rain, rmeta = sats.get("sat_rain") or (None, {})
     rec = _sat_record(rain, row)
     if rec:
-        p = _num(rec, "season_pct", "season_percentile", "std_pct", "percentile")
-        anom = _num(rec, "season_anom_pct", "season_anomaly_pct", "anom_pct", "anomaly_pct")
-        a30 = _num(rec, "d30_anom_pct", "anom_30d_pct", "anomaly_30d_pct")
-        as_of = str(rec.get("to") or rec.get("as_of") or rec.get("date") or rmeta.get("generated_at", ""))[:10]
-        basis_txt = "season"
-        if p is None and anom is None:   # out of season: the last 30 days
-            p, anom, a30, basis_txt = _num(rec, "d30_pct"), _num(rec, "d30_anom_pct"), None, "last 30 days"
-        if p is not None or anom is not None:
-            dry, wetc = p is not None and p <= 10, p is not None and p >= 90
-            pentads = (rec.get("season") or {}).get("pentads") if basis_txt == "season" else None
-            if p is None and anom is not None and isinstance(pentads, (int, float)) and pentads >= SEASON_MIN_PENTADS:
-                # no season-length percentile (sat_rain has no fit for it): fall back to the anomaly cut-offs in RULES
+        as_of = str(rec.get("data_date") or rec.get("to") or rec.get("as_of") or "")[:10]
+        spi = _num(rec, "spi_30d") if rec.get("spi_30d") is not None else _num(rec.get("d30") or {}, "spi")
+        pon = _num(rec, "season_pct_of_normal")
+        season_txt = f"; season so far {pon:.0f}% of normal" if pon is not None else ""
+        anom = _num(rec, "season_anom_pct")
+        pentads = (rec.get("season") or {}).get("pentads")
+        season_ok = anom is not None and isinstance(pentads, (int, float)) and pentads >= SEASON_MIN_PENTADS
+        if spi is not None:
+            if not rec.get("class"):
+                rec = dict(rec, **(I.spi_class(spi) or {}))
+            # 30-day SPI (WMO classes) or, over the whole season so far, the CHIRPS deficit/excess rule (no SPI fit
+            # exists for season lengths); the direction is the one that fires, SPI first
+            s_dry, s_wet = season_ok and anom <= SEASON_DRY_ANOM, season_ok and anom >= SEASON_WET_ANOM
+            wetc = spi >= SPI_FIRE or (spi > -SPI_FIRE and s_wet)
+            fam = "wet" if wetc else "dry"
+            fired = abs(spi) >= SPI_FIRE or (s_wet if wetc else s_dry)
+            if not fired:   # nothing fired: the side is the sign of the SPI, not a default
+                fam = "wet" if spi >= 0 else "dry"
+            inds.append(_ind("sat_rain", "Satellite rain (CHIRPS)", "satellite", fam,
+                             f"30-day SPI {spi:+.1f}: {rec.get('class_label')}{season_txt}",
+                             fired=fired, strong=abs(spi) >= SPI_STRONG and (spi < 0) == (fam == "dry"),
+                             percentile=(f"percentile {rec['d30_pct']:.0f} of 1991-2020" if isinstance(rec.get("d30_pct"), (int, float)) else None),
+                             lead="last 30 days", source="CHIRPS (satellite and gauge, observed)",
+                             url=rec.get("source_url") or "https://www.chc.ucsb.edu/data/chirps", as_of=as_of,
+                             threshold=f"30-day SPI <= -{SPI_FIRE:g} or >= +{SPI_FIRE:g} (WMO moderately dry/wet; strong at {SPI_STRONG:g}), or season {SEASON_DRY_ANOM}% / {SEASON_WET_ANOM:+d}% vs normal after {SEASON_MIN_PENTADS}+ pentads",
+                             near=(-spi if spi < 0 else spi, SPI_FIRE),
+                             stage_ok=fam in SENS.get(stage_now or "", set()),
+                             extra=_sat_extra(rec, as_of, "season_rain", season_pct_of_normal=pon)))
+        else:
+            if season_ok:
                 dry, wetc = anom <= SEASON_DRY_ANOM, anom >= SEASON_WET_ANOM
-            inds.append(_ind("sat_rain", "Satellite rain (CHIRPS)", "satellite", "wet" if wetc else "dry",
-                             ", ".join(x for x in [f"{basis_txt} {anom:+.0f}% vs normal" if anom is not None else "",
-                                                    f"last 30 days {a30:+.0f}%" if a30 is not None else ""] if x) or "season rain",
-                             fired=dry or wetc, percentile=(f"percentile {p:.0f} of 1991-2020 ({basis_txt})" if p is not None else None), lead="now",
-                             source="CHIRPS (satellite and gauge, observed)", url="https://www.chc.ucsb.edu/data/chirps", as_of=as_of,
-                             threshold=("driest or wettest 10% of 1991-2020" if p is not None or basis_txt != "season"
-                                        else f"season {SEASON_DRY_ANOM}% or {SEASON_WET_ANOM:+d}% vs normal after {SEASON_MIN_PENTADS}+ pentads"),
-                             stage_ok=("wet" if wetc else "dry") in SENS.get(stage_now or "", set()),
-                             extra={"evidence": "season_rain"}))
+                fam = "wet" if wetc else "dry"
+                inds.append(_ind("sat_rain", "Satellite rain, season (CHIRPS)", "satellite", fam,
+                                 f"season {anom:+.0f}% vs normal (no 30-day SPI this run)", fired=dry or wetc, lead="season to date",
+                                 source="CHIRPS (satellite and gauge, observed)", url="https://www.chc.ucsb.edu/data/chirps", as_of=as_of,
+                                 threshold=f"season {SEASON_DRY_ANOM}% or {SEASON_WET_ANOM:+d}% vs normal after {SEASON_MIN_PENTADS}+ pentads",
+                                 stage_ok=fam in SENS.get(stage_now or "", set()),
+                                 extra=_sat_extra(rec, as_of, "season_rain", season_pct_of_normal=pon)))
+            else:   # no SPI and no usable season: say so, never leave the row looking calm on rain
+                why_not = ("no season-to-date reading" if anom is None else
+                           f"season has {pentads if isinstance(pentads, (int, float)) else 'no'} pentads, under the {SEASON_MIN_PENTADS} needed")
+                inds.append(_ind("sat_rain", "Satellite rain (CHIRPS)", "satellite", "dry",
+                                 f"not computed: no 30-day SPI and {why_not}", lead="last 30 days",
+                                 source="CHIRPS (satellite and gauge, observed)", url=rec.get("source_url") or "https://www.chc.ucsb.edu/data/chirps",
+                                 as_of=as_of, threshold="30-day SPI or a season-to-date deficit/excess", stage_ok=None,
+                                 extra={"observed": True, "data_date": as_of, "evidence": "season_rain", "computable": False}))
     fires, fmeta = sats.get("sat_fires") or (None, {})
     rec = _sat_record(fires, row)
     if rec:
-        n = _num(rec, "count_7d", "detections_7d", "n_7d", "count")
+        n = _num(rec.get("days_7") or {}, "count")
+        n = n if n is not None else _num(rec, "count_7d")
+        ly = _num(rec, "last_year_7d")
         if n is not None:
-            inds.append(_ind("sat_fires", "Fire detections, 7 days", "satellite", "context", f"{n:.0f} VIIRS detections",
+            as_of = str(rec.get("data_date") or rec.get("to") or "")[:10]
+            inds.append(_ind("sat_fires", "Fire detections, 7 days", "satellite", "context",
+                             f"{n:.0f} VIIRS detections" + (f", {ly:.0f} in the same week last year" if ly is not None else "; no baseline yet"),
                              lead="last 7 days", source="NASA FIRMS VIIRS (satellite, observed)", url="https://firms.modaps.eosdis.nasa.gov/",
-                             as_of=str(rec.get("to") or rec.get("as_of") or fmeta.get("generated_at", ""))[:10], stage_ok=False))
+                             as_of=as_of, stage_ok=False, threshold="context only: fires do not set the level",
+                             extra=_sat_extra(rec, as_of, "fires", last_year_7d=ly)))
     return inds
+
+
+def satellite_summary(inds):
+    """Compact per-row block for the page chips: VHI class, SPI class, fires vs last year."""
+    out = {}
+    for key, name in (("sat_vhi", "vhi"), ("sat_rain", "spi"), ("sat_fires", "fires")):
+        i = next((x for x in inds if x["key"] == key), None)
+        if i:
+            out[name] = {k: i.get(k) for k in ("class", "class_label", "colour", "trend", "meaning", "data_date", "value_text",
+                                               "source", "url", "fired", "strong")}
+    return out
 
 
 def other_indicators(row, eo, tr, pink, wfp, today):
@@ -463,8 +541,16 @@ def decide(row, inds, today):
     strong = [i for i in rel if i["strong"]]
     vci_p = next((i for i in rel if i.get("persist")), None)
     fc_dry = next((i for i in inds if i["key"] == "fc_dry" and i["fired"]), None)
+    sat_ok = [i for i in inds if i["fired"] and i["stage_ok"] and i["basis"] == "satellite"]
+    sat_pair = next(((a, b) for a in sat_ok for b in sat_ok
+                     if a.get("evidence") != b.get("evidence") and fam(a) == fam(b)), None)
     if pair:
         level, why = "alert", [f"forecast and observed agree ({fam(pair[0])}): {pair[0]['label']} and {pair[1]['label']}"]
+    elif sat_pair:
+        level, why = "alert", [f"two independent satellite signals agree ({fam(sat_pair[0])}): {sat_pair[0]['label']} and {sat_pair[1]['label']}"]
+        for i in sat_pair:
+            if i not in rel:
+                rel.append(i)
     elif len(strong) >= 2:
         level, why = "alert", ["two strong indicators at sensitive stages"]
     elif vci_p and fc_dry:
@@ -475,8 +561,6 @@ def decide(row, inds, today):
         level, why = "warning", ["two indicators at sensitive stages"]
     elif rel and enso and fam(rel[0]) == "dry":
         level, why = "warning", ["one indicator plus the El Niño model pointing to a loss"]
-    elif any(i["key"] == "sat_vhi" and i.get("critical_stage") for i in rel):
-        level, why = "warning", ["VHI < 30 or TCI < 25 at a critical stage"]
     elif rel:
         level, why = "watch", [f"{rel[0]['label'].lower()} at a sensitive stage"]
     elif off and growing:
@@ -499,7 +583,10 @@ def what_changes(level, inds, drivers):
                       key=lambda i: i["near"][1] - i["near"][0])[:2]
         for i in near:
             now, thr = i["near"]
-            if i["key"] in ("obs_rain", "soil"):
+            if i["key"] == "sat_rain":
+                sign = "+" if i["direction"] == "wet" else "-"
+                lines.append(f"{up} if the 30-day CHIRPS SPI reaches {sign}{thr:g} (now {i['value_text'].split(':')[0].split()[-1]})")
+            elif i["key"] in ("obs_rain", "soil"):
                 lines.append(f"{up} if {i['label'].lower()} falls into the driest 10% of 1991-2020 (now {i['percentile_text']})")
             else:
                 lines.append(f"{up} if {i['label'].lower()} reaches {round(thr * 100)}% (now {round(now * 100)}%)")
@@ -612,6 +699,10 @@ def build(today: date | None = None) -> dict:
             row["missing_inputs"] = missing
             if level == "none":   # no reading is not the same as nothing fired
                 level, why, drivers = "no_data", ["no weather or satellite reading for this row"], []
+        nc = [i for i in inds if i["key"] == "sat_rain" and str(i.get("value_text") or "").startswith("not computed")]
+        if nc:   # a rain reading that could not be computed is listed even when other readings exist
+            row["missing_inputs"] = list(row.get("missing_inputs") or []) + [f"sat_rain: {nc[0]['value_text'][14:]}"]
+        row["satellite"] = satellite_summary(inds)
         row.update(level=level, why=why, drivers=[i["key"] for i in drivers], indicators=inds,
                    what_would_change=(what_changes(level, inds, drivers) if level != "no_data"
                                       else ["No level can be set until a weather or satellite reading returns"]),
@@ -664,7 +755,7 @@ def feed_alerts(today: date | None = None) -> tuple[list[dict], set[str]]:
                            commodity=r["crop_label"], title=f"{r['level'].title()}: {r['crop_label']} in {r['area']}, {r.get('country') or r['iso']} ("
                                  + (r['stage_now'] if r['stage_now'] != 'out of season' else 'next: ' + ', then '.join(r.get('stages_next_6w') or ['out of season'])) + ")",
                            detail=(detail + ". Rule: " + "; ".join(r["why"]) + ".")[:600],
-                           source="FoodShield early warning (EC46, ERA5, NASA POWER, rules in data/early_warning.json)",
+                           source="FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
                            url=f"{SITE}/#ew-{r['id']}", as_of=data["as_of"]))
     # keep only keys of rows the table rates (any level), so crop_stress alerts for them fold into the row
     return alerts, keys

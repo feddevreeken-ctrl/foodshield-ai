@@ -14,17 +14,52 @@
     return EW.p;
   }
 
+  /* ---------- satellite readings by crop region (classes written by the collectors, scripts/_sat_interpret.py) ---------- */
+  var FLAG = { vhi: { moderate: 1, severe: 1, extreme: 1, exceptional: 1 }, spi: { moderately_dry: 1, severely_dry: 1, extremely_dry: 1, moderately_wet: 1, very_wet: 1, extremely_wet: 1 }, fires: { much_higher: 1 } };
+  var NAME = { vhi: 'Vegetation health (NOAA VHI)', spi: 'Rain, last 30 days (CHIRPS SPI)', fires: 'Fires vs the same week last year (FIRMS)' };
+  function readingsHtml(d) {
+    if (!d) return '';
+    var rows = d.rows.filter(function (r) { return r.satellite; });
+    if (!rows.length) return '';
+    var cols = ['vhi', 'spi', 'fires'].map(function (k) {
+      var have = rows.filter(function (r) { var x = r.satellite[k]; return x && x.class_label && x['class'] !== 'no_reading'; }), counts = {}, colour = {}, dates = {};
+      var noRead = rows.length - have.length;
+      have.forEach(function (r) { var x = r.satellite[k]; counts[x.class_label] = (counts[x.class_label] || 0) + 1; colour[x.class_label] = x.colour; if (x.data_date) dates[x.data_date] = 1; });
+      var flagged = have.filter(function (r) { return FLAG[k][r.satellite[k]['class']]; });
+      var asof = Object.keys(dates).sort().pop();
+      var tally = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (l) { return '<span class="ew-satc" style="--c:' + esc(colour[l] || '#888') + '"><i></i>' + esc(l) + ' ' + counts[l] + '</span>'; }).join('') + (noRead ? '<span class="ew-satc is-none"><i></i>no reading ' + noRead + '</span>' : '');
+      var list = flagged.slice(0, 6).map(function (r) { return '<li><a href="#ew-' + esc(r.id) + '" data-ew-row="' + esc(r.id) + '">' + esc(r.crop_label + ', ' + r.area) + '</a>: ' + esc(r.satellite[k].meaning || r.satellite[k].class_label) + '</li>'; }).join('');
+      return '<div class="ew-sat-col"><div class="ew-sat-ct">' + esc(NAME[k]) + '</div><div class="ew-sat-asof">' + (have.length ? 'as of ' + esc(asof ? fmtDate(asof) : 'n/a') + ', ' + have.length + ' regions' : 'no readings') + '</div>' +
+        '<div class="ew-satcs">' + tally + '</div>' + (list ? '<ul class="ew-sat-ul">' + list + (flagged.length > 6 ? '<li>' + (flagged.length - 6) + ' more in the table</li>' : '') + '</ul>' : (have.length ? '<p class="ew-sat-d">No region in a flagged class.</p>' : '<p class="ew-sat-d">No readings.</p>')) + '</div>';
+    }).join('');
+    return '<div class="ew-sat-h"><b>Satellite readings by crop region</b><span>Observed. Classes from NOAA (VHI) and the WMO SPI guide; fires against last year. Open a row for its chips.</span></div><div class="ew-sat-cols">' + cols + '</div>';
+  }
+  (function () {
+    var st = document.createElement('style'); st.id = 'fs-warning-sat-styles';
+    st.textContent = '.ew-sat-read:empty{display:none;}.ew-sat-read{margin-bottom:16px;}.ew-sat-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}' +
+      '.ew-sat-col{background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:9px 10px;}.ew-sat-ct{font-size:12.5px;font-weight:500;color:var(--t1);}' +
+      '.ew-sat-ul{margin:7px 0 0;padding-left:16px;font-size:11.5px;line-height:1.45;color:var(--t2);}.ew-sat-ul li{margin-bottom:4px;}.ew-sat-ul a{color:var(--accent);}' +
+      '@media (max-width:900px){.ew-sat-cols{grid-template-columns:1fr;}}';
+    document.head.appendChild(st);
+  })();
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('[data-ew-row]'); if (!a) return;
+    ev.preventDefault(); var row = document.getElementById('ew-' + a.getAttribute('data-ew-row'));
+    if (row) { var sum = row.querySelector('[data-ewopen]'); if (sum && !row.classList.contains('is-open')) sum.click(); var r2 = document.getElementById('ew-' + a.getAttribute('data-ew-row')); if (r2) r2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
+
   /* ---------- satellite snapshot strip ---------- */
   var STRIP = ['ndvi', 'rain', 'soil', 'lst', 'fires'];
   function renderStrip() {
     var el = document.getElementById('ew-sat-strip'); if (!el || !window.FSSat) return;
     var O = FSSat.overlays;
-    el.innerHTML = '<div class="ew-sat-h"><b>Satellite snapshot</b><span>Newest NASA GIBS image of each layer, whole world. Open one on the map to zoom into a growing area.</span></div>' +
+    el.innerHTML = '<div class="ew-sat-read" aria-live="polite"></div>' + '<div class="ew-sat-h"><b>Satellite snapshot</b><span>Newest NASA GIBS image of each layer, whole world. Open one on the map to zoom into a growing area.</span></div>' +
       '<div class="ew-sat-row">' + STRIP.map(function (k) {
         return '<a class="ew-sat-card" data-ew-sat="' + k + '" href="/?tab=global&amp;mode=satellite&amp;layer=' + k + '"><span class="ew-sat-img"><span class="ew-sat-wait">Reading dates…</span></span>' +
           '<span class="ew-sat-t">' + esc(O[k].name) + '<i class="fssat-basis is-' + O[k].basis + '">' + esc(O[k].basisText) + '</i></span><span class="ew-sat-d">' + esc(O[k].long) + '</span>' +
           '<span class="ew-sat-asof"></span><span class="ew-sat-go">Open on map</span></a>';
       }).join('') + '</div><p class="ew-sat-src">Source: NASA GIBS (VIIRS, MODIS, SMAP, GPM IMERG). Imagery is not a forecast; the levels above come from the table\'s rules, not from these pictures.</p>';
+    loadEw().then(function (d) { var box = el.querySelector('.ew-sat-read'); if (box) box.innerHTML = readingsHtml(d); });
     STRIP.forEach(function (k) {
       FSSat.loadDates(k, O[k]).then(function (list) {
         var card = el.querySelector('[data-ew-sat="' + k + '"]'); if (!card) return;

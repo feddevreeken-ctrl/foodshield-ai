@@ -45,13 +45,19 @@ from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
 import _sat_regions as R  # noqa: E402
 import chirps_rain_fill as F  # noqa: E402
 import spi as SPI  # noqa: E402
+import _sat_interpret as I  # noqa: E402
 
 OUT = "sat_rain.json"
 CACHE = DATA_DIR / "ref" / "sat_rain_pentads.json.gz"
 ARID_MM_DAY = 0.5
-BUDGET_S = int(os.environ.get("FOODSHIELD_SAT_RAIN_BUDGET", "400"))  # reads stop after this; pentads not yet cached leave season totals null this run
+# 2026-12-15: a single-pentad read of the 54 cells takes about 20-25 s (17 sequential multi-range requests). The old
+# 400 s budget with a 200 s reserve per read let a run read about 8 pentads; a backfill of 60 took 8 runs (2 days).
+# Now 540 s (step cap 600 in run_all.STEP_TIMEOUTS) with a 75 s reserve (one read plus a 5 + 25 s back-off), up to
+# 20 pentads a run, still one file at a time with a 2 s pause between files (CHC answers bursts with 429).
+BUDGET_S = int(os.environ.get("FOODSHIELD_SAT_RAIN_BUDGET", "540"))  # reads stop after this; pentads not yet cached leave season totals null this run
+READ_RESERVE_S = 75
 RANGES_PER_REQ = 200     # byte ranges per multi-range request (keeps the Range header under ~6 KB)
-MAX_NEW_PENTADS = 8      # single pentads read per run (steady state needs one; a backfill spreads over runs)
+MAX_NEW_PENTADS = int(os.environ.get("FOODSHIELD_SAT_RAIN_MAX_PENTADS", "20"))   # single pentads read per run
 KEEP_PENTADS = 80        # cache length (the longest season is under a year)
 
 
@@ -247,6 +253,7 @@ def main() -> None:
         cal, s = seasons[r["id"]]
         if s and s["in_season"] and cell[r["id"]] is not None and s["start"] <= end:
             need.update(_pentads(pentad_of(s["start"]), (y, p)))
+    need.update(F._back(y, p, 9))   # every cell: the 30-day SPI three pentads back, for the trend
     todo = sorted(q for q in need if any(str(k) not in pc["pentads"].get(f"{q[0]}_{q[1]}", {}) for k in cells))
     print(f"[sat_rain] newest pentad {y} p{p} (ends {end}); {len(cells)} cells; {len(todo)} single pentads to read")
 
@@ -254,8 +261,8 @@ def main() -> None:
         return q, read_cells(F.EE_TIF.format(n=1, y=q[0], p=q[1]), cells)
     missing = []
     for n_read, q in enumerate(reversed(todo)):   # newest first; one file at a time (CHC rate-limits bursts)
-        if F._deadline[0] - time.monotonic() < 200 or n_read >= MAX_NEW_PENTADS:   # a pentad read can take ~3 min of retries
-            missing.append(f"{len(todo) - len(missing)} left for later runs: read budget spent")
+        if F._deadline[0] - time.monotonic() < READ_RESERVE_S or n_read >= MAX_NEW_PENTADS:
+            missing.append(f"{len(todo) - n_read} left for later runs: read budget spent")
             break
         try:
             q, got = fetch(q)
@@ -267,6 +274,7 @@ def main() -> None:
             if part:
                 missing.append(f"{q[0]} p{q[1]}: {len(part)} cells with partial pixel coverage, retried next run")
             save_cache(pc)   # per pentad: a step alarm keeps the progress
+            time.sleep(2)
         except Exception as e:  # noqa: BLE001
             missing.append(str(e)[-120:])
     save_cache(pc)
@@ -301,6 +309,9 @@ def main() -> None:
                         z = SPI.spi_chirps(mm, nd, fits[k], m["zero_mm"], m["n_years"])
                         b["spi"] = round(z, 2)
                         b["pct"] = round(100 * SPI._ND.cdf(z), 1)
+                        hist_spi = pc.setdefault("spi_hist", {}).setdefault(str(k), {})
+                        hist_spi[f"{y}_{p}"] = b["spi"]
+                        b["spi_3p_earlier"] = _spi_earlier(pc, norm, k, y, p, m)
                 except (OSError, ValueError, KeyError) as e:
                     print(f"[WARN] SPI not read: {e}")
                     b["spi_error"] = f"{type(e).__name__}: {str(e)[:150]}"
@@ -329,8 +340,33 @@ def main() -> None:
         rec["d90_anom_pct"] = (rec.get("d90") or {}).get("anom_pct")
         rec["season_anom_pct"] = (rec.get("season") or {}).get("anom_pct")
         rec["season_pct"] = None
+        sea = rec.get("season") or {}
+        rec["season_pct_of_normal"] = (round(100 * sea["mm"] / sea["normal_mm"]) if sea.get("normal_mm")
+                                       and sea["normal_mm"] / sea["days"] >= ARID_MM_DAY else None)
+        d30 = rec.get("d30") or {}
+        rec["spi_30d"] = d30.get("spi")
+        rec["data_date"] = end.isoformat()
+        sc = I.spi_class(rec["spi_30d"])
+        prev = d30.get("spi_3p_earlier")
+        rec["spi_change_3p"] = round(rec["spi_30d"] - prev, 2) if sc and prev is not None else None
+        rec["trend"] = I.spi_trend(rec["spi_change_3p"])
+        rec["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+        if sc:
+            rec.update(sc)
+            rec["meaning"] = I.meaning_spi(r["area"], r["crop"], rec["stage"], sc, rec["season_pct_of_normal"])
+        else:
+            rec.update({"class": None, "class_label": "no reading", "colour": None,
+                        "meaning": (f"No 30-day SPI for {r['area']}: the 1991-2020 CHIRPS fit has no parameters for this "
+                                    "cell and window (usually a dry-season month with too few rainy years)"
+                                    if not rec.get("d30_error") else f"No 30-day CHIRPS reading for {r['area']} this run")
+                        + (f"; last 30 days {rec['d30']['mm']:g} mm against a {rec['d30']['normal_mm']:g} mm normal."
+                           if (rec.get("d30") or {}).get("normal_mm") is not None else ".")})
         rec["source_url"] = F.EE_TIF.format(n=6, y=y, p=p)
         regions[r["id"]] = rec
+    for kk, h in (pc.get("spi_hist") or {}).items():   # keep a year of 30-day SPI per cell
+        for key in sorted(h, key=lambda t: tuple(map(int, t.split("_"))))[:-73]:
+            del h[key]
+    save_cache(pc)
     if missing:
         print(f"[WARN] {len(missing)} single pentads not read: {missing[:3]}")
     write_json(OUT, {
@@ -342,6 +378,8 @@ def main() -> None:
         **({"cache_note": cache_note} if cache_note else {}),
         "label": "observed (satellite and gauge)",
         "as_of": end.isoformat(),
+        "data_date": end.isoformat(),
+        "classes": I.RULES["spi"],
         "schema": {
             "regions": "row id (scripts/_sat_regions.rows()) -> record",
             "record": "cell {index, center_lat, center_lon, size_deg, land_pixels}; d30 / d90 / season blocks "
@@ -364,6 +402,24 @@ def main() -> None:
         ],
     }, source=f"CHIRPS v3.0 via CHC Early Estimates ({F.EE}/), normal: CHIRPS v3.0 final pentads 1991-2020",
         notes="Observed rain (satellite and gauge) against the 1991-2020 normal of the same product", status="ok")
+
+
+def _spi_earlier(pc: dict, norm: dict, k: int, y: int, p: int, m: dict):
+    """30-day SPI of the six pentads ending three pentads before (y, p) for cell k: the stored value when an earlier
+    run computed it, else rebuilt from cached single-pentad totals; None when neither is there."""
+    w = F._back(y, p, 9)
+    y0, p0 = w[5]
+    hit = ((pc.get("spi_hist") or {}).get(str(k)) or {}).get(f"{y0}_{p0}")
+    if hit is not None:
+        return hit
+    vals = [(pc["pentads"].get(f"{a}_{b}") or {}).get(str(k)) for a, b in w[:6]]
+    if any(v is None for v in vals):
+        return None
+    fits, _ = SPI.chirps_fits((F.LAT0, F.LON0, F.STEP, F.NLAT, F.NLON), "p6", p0 - 1)
+    if k not in fits:
+        return None
+    nd = sum((F.pentad_dates(*x)[1] - F.pentad_dates(*x)[0]).days + 1 for x in w[:6])
+    return round(SPI.spi_chirps(sum(vals), nd, fits[k], m["zero_mm"], m["n_years"]), 2)
 
 
 def _pentads(a: tuple[int, int], b: tuple[int, int]) -> list[tuple[int, int]]:

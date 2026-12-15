@@ -178,6 +178,20 @@ def season_start(cal: dict, today: date) -> date | None:
     return date(y, plant[0], 1)
 
 
+def _observed_from(dl: dict, start: date, where: str) -> dict | None:
+    """Season-to-date series from `start` out of an ERA5 daily block (which may begin earlier). None when too short."""
+    t, tx, pr = dl.get("time") or [], dl.get("temperature_2m_max") or [], dl.get("precipitation_sum") or []
+    if not (len(t) == len(tx) == len(pr)):
+        raise RuntimeError(f"ERA5 season-to-date arrays misaligned at {where}")
+    i0 = next((i for i, x in enumerate(t) if x >= start.isoformat()), len(t))
+    t, tx, pr = t[i0:], tx[i0:], pr[i0:]
+    while t and (tx[-1] is None or pr[-1] is None):   # trailing days not yet in ERA5
+        t, tx, pr = t[:-1], tx[:-1], pr[:-1]
+    if len(t) < 14 or any(v is None for v in tx + pr):
+        return None
+    return {"time": t, "tmax": tx, "rain": pr}
+
+
 def fetch_observed(lat: float, lon: float, start: date, end: date) -> dict | None:
     """ERA5 daily Tmax and rain from season start to `end` (ERA5 runs about five days behind). None when too short."""
     if (end - start).days < 14:
@@ -185,15 +199,70 @@ def fetch_observed(lat: float, lon: float, start: date, end: date) -> dict | Non
     r = http_get(ARCHIVE_URL, params={"latitude": lat, "longitude": lon, "start_date": start.isoformat(),
                                       "end_date": end.isoformat(), "daily": "temperature_2m_max,precipitation_sum"},
                  timeout=60, backoff=30)
-    dl = r.json().get("daily") or {}
-    t, tx, pr = dl.get("time") or [], dl.get("temperature_2m_max") or [], dl.get("precipitation_sum") or []
-    if not (len(t) == len(tx) == len(pr)):
-        raise RuntimeError(f"ERA5 season-to-date arrays misaligned at {lat},{lon}")
-    while t and (tx[-1] is None or pr[-1] is None):   # trailing days not yet in ERA5
-        t, tx, pr = t[:-1], tx[:-1], pr[:-1]
-    if len(t) < 14 or any(v is None for v in tx + pr):
-        return None
-    return {"time": t, "tmax": tx, "rain": pr}
+    return _observed_from(r.json().get("daily") or {}, start, f"{lat},{lon}")
+
+
+OBS_CHUNK = 10        # points per batched ERA5 request (Open-Meteo takes comma-separated latitude/longitude lists)
+
+
+def fetch_observed_batch(wants: list[tuple[float, float, date]], end: date, deadline: float) -> dict:
+    """{(lat, lon, start): series dict, None (too short) or an Exception} for every wanted point, from batched ERA5
+    requests: one per OBS_CHUNK distinct points, each from the earliest start among them, sliced per point after.
+    2026-12-15: replaces one request per point (17 requests with 2 s pauses; under Open-Meteo 429s each retried
+    point cost 30 s or more, and the 15 Dec run hit the step's 420 s cap). Past `deadline` (time.monotonic())
+    the points not yet fetched get a TimeoutError instead of a request."""
+    out: dict = {}
+    pts = sorted({(la, lo) for la, lo, _ in wants})
+    first = {}
+    for la, lo, st in wants:
+        first[(la, lo)] = min(st, first.get((la, lo), st))
+    waited_429 = False
+    for k in range(0, len(pts), OBS_CHUNK):
+        chunk = pts[k:k + OBS_CHUNK]
+        mine = [w for w in wants if (w[0], w[1]) in chunk]
+        start = min(first[p] for p in chunk)
+        left = deadline - time.monotonic()
+        try:
+            if left < 20:
+                raise TimeoutError("season-to-date time budget spent; next run")
+            if (end - start).days < 14:
+                for w in mine:
+                    out[w] = None
+                continue
+            while True:
+                try:
+                    r = http_get(ARCHIVE_URL, params={"latitude": ",".join(str(p[0]) for p in chunk),
+                                                      "longitude": ",".join(str(p[1]) for p in chunk),
+                                                      "start_date": start.isoformat(), "end_date": end.isoformat(),
+                                                      "daily": "temperature_2m_max,precipitation_sum"},
+                                 timeout=min(90, max(10, left - 5)), retries=2, backoff=20)
+                    break
+                except RuntimeError as e:
+                    left = deadline - time.monotonic()
+                    if "429 Client Error" in str(e) and not waited_429 and left > 60 + 30:
+                        waited_429 = True   # quota hit: one explicit 60 s wait, then the same chunk again
+                        print("[WARN] crop_stress: Open-Meteo 429, waiting 60 s once")
+                        time.sleep(60)
+                        left = deadline - time.monotonic()
+                        continue
+                    raise
+            body = r.json()
+            body = body if isinstance(body, list) else [body]
+            if len(body) != len(chunk):
+                raise RuntimeError(f"ERA5 returned {len(body)} points for {len(chunk)} requested")
+            blocks = {p: (b.get("daily") or {}) for p, b in zip(chunk, body)}
+            for w in mine:
+                try:
+                    out[w] = None if (end - w[2]).days < 14 else _observed_from(blocks[(w[0], w[1])], w[2],
+                                                                                 f"{w[0]},{w[1]}")
+                except Exception as e:  # noqa: BLE001
+                    out[w] = e
+        except Exception as e:  # noqa: BLE001 - recorded per point; the forecast still stands
+            for w in mine:
+                out[w] = e
+        if k + OBS_CHUNK < len(pts):
+            time.sleep(2)
+    return out
 
 
 def observed_result(crop: str, obs: dict, c: dict) -> dict | None:
@@ -286,13 +355,28 @@ def point_result(pt, cal, times, fc, c) -> dict:
     return out
 
 
+# 2026-12-15: a monotonic budget inside run_all's 420 s cap. The season-to-date ERA5 requests stop at
+# OBS_DEADLINE_S from the start of main(), so the file is always written (points past it carry observed_error)
+# instead of the step being killed and the whole forecast kept stale.
+OBS_DEADLINE_S = 300
+
+
 def main(max_new: int | None = 1) -> int:
+    t0 = time.monotonic()
     try:
         times, fc = fetch_forecast()
         clim = load_clim(max_new)
     except Exception as e:  # noqa: BLE001 - any upstream failure keeps the last good file and says why
         keep_last_good(OUT, f"Open-Meteo request failed: {type(e).__name__}: {str(e)[:160]}")
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
+    today = date.today()
+    wants = []
+    for pt in POINTS:
+        cal = (cals.get(pt[0]) or {}).get(pt[1])
+        st = season_start(cal, today) if cal and clim.get(f"{pt[3]},{pt[4]}") is not None else None
+        if st is not None:
+            wants.append((pt[3], pt[4], st))
+    observed = fetch_observed_batch(wants, today - timedelta(days=5), t0 + OBS_DEADLINE_S) if wants else {}
     points = []
     for pt, f in zip(POINTS, fc):
         cal = (cals.get(pt[0]) or {}).get(pt[1])
@@ -305,17 +389,18 @@ def main(max_new: int | None = 1) -> int:
                            "note": "ERA5 history for this point is still being downloaded (a few points per run)."})
             continue
         res = point_result(pt, cal, times, f, c)
-        start = season_start(cal, date.today())
+        start = season_start(cal, today)
         if start is not None:
             try:
-                obs = fetch_observed(pt[3], pt[4], start, date.today() - timedelta(days=5))
+                obs = observed.get((pt[3], pt[4], start))
+                if isinstance(obs, Exception):
+                    raise obs
                 so = observed_result(pt[1], obs, c) if obs else None
                 if so:
                     res["observed"] = so
             except Exception as e:  # noqa: BLE001 - the forecast still stands; the gap is recorded on the point
                 res["observed_error"] = f"{type(e).__name__}: {str(e)[:120]}"
                 print(f"  [WARN] season-to-date ERA5 for {pt[0]} {pt[1]}: {res['observed_error']}")
-            time.sleep(2)
         points.append(res)
     ok = [p for p in points if p.get("status") == "ok"]
     tally: dict[str, int] = {}

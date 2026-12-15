@@ -666,6 +666,13 @@ def validate_one(filename, spec):
             return False, (f"{len(regs)} regions, expected {len(want)} (_sat_regions.rows()); missing "
                            f"{sorted(want - set(regs))[:5]}, extra {sorted(set(regs) - want)[:5]}")
         bad = [k for k, r in regs.items() if not isinstance(r, dict) or not r.get('as_of') or not r.get('label')]
+        # 2026-12-15: every row is interpreted by the collector (scripts/_sat_interpret.py): data date, class label,
+        # plain meaning; and the file ships its rule table with references
+        if not (isinstance(data.get('classes'), dict) and data['classes'].get('reference') and data.get('data_date')):
+            bad.append("file lacks classes{reference} or data_date")
+        for k, r in regs.items():
+            if isinstance(r, dict) and not (r.get('data_date') and r.get('class_label') and r.get('meaning') and 'trend' in r):
+                bad.append(f"{k}: missing data_date/class_label/meaning/trend")
         for k, r in regs.items():
             for f in ('vci', 'tci', 'vhi'):
                 v = r.get(f) if isinstance(r, dict) else None

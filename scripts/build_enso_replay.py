@@ -281,7 +281,7 @@ def main() -> int:
                "selected_pairs_per_winter": {winter_label(w): sum(1 for r in base[w]["records"] if r["selected"]) for w in allw},
                "brier_selected_pairs": R.brier(sel_items),
                "with_observed_oni": R.score_winters(obs_cells),
-               "coverage_note": "coverage = winters scored / El Nino winters; 1965-66, 1972-73 and 1982-83 have fewer than 23 earlier yield years, which the page's neutral trend needs."}
+               "coverage_note": "coverage = winters scored / El Nino winters; these winters have fewer than the 23 earlier yield years the page's neutral trend needs."}
 
     pf = json.load(open(os.path.join(DATA, "enso_portfolio_hindcast.json"), encoding="utf-8"))["data"]
     pf_by = {e["winter"]: e for e in pf["events"] if e.get("scored")}

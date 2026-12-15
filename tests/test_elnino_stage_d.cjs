@@ -323,8 +323,11 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    assert.equal(key.includes('diamond: observed, measured at the chokepoint'),view==='ensowater');assert(!key.includes('Ring size'));
    assert.equal(key.includes('thin double line: published schematic corridor through named ports'),view==='ensowater');  /* owner verdict 2026-12-14 (El Niño redesign, line grammar): dashes mean modelled, so the published corridor is a thin double line */
    if(view==='ensowater'){const LC=S.corridors.corridors.filter(c=>S.lanes.lanes.some(l=>l.id===c.lane&&l.phase===c.phase&&l.phase==='el_nino'));assert.equal(S.corridorLines.filter(l=>S.map.hasLayer(l)).length,LC.length);assert.equal(S.corridorLabels.length,0);for(const c of LC){assert(legend.querySelector('details').textContent.includes(c.basis.replace(/[\u2013\u2212]/g,'-').replace(/'/g,'&#39;')));}}
-   assert.equal(key.includes('Does it fit the usual pattern?'),view==='ensolive');
-   if(view==='ensolive')for(const label of ['usually drier in El Niño years','usually wetter','a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(key.includes(label),label+' | '+key.slice(0,600));
+   /* 2026-12-15 (owner: "el nino tabs need major improving", round 2: Reported legend of 3 rows or fewer): the pattern filter and
+      the colour key moved into the key's fold, so they are read from the whole legend; the rain rows stay in the visible key. */
+   assert.equal(legend.textContent.includes('Does it fit the usual pattern?'),view==='ensolive');
+   if(view==='ensolive'){for(const label of ['usually drier in El Niño years','usually wetter'])assert(key.includes(label),label+' | '+key.slice(0,600));
+     for(const label of ['a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(legend.textContent.includes(label),label);}
    if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name.replace(/[\u2013\u2212]/g,'-')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */
    /* 2026-09-26: staple prices (FAO GIEWS FPMA) over El Niño's published harvest effect, with the tab's verdict rings. */

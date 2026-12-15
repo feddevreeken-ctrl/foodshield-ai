@@ -107,6 +107,7 @@ import json
 import re
 import struct
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -384,7 +385,10 @@ def build() -> tuple[dict, dict]:
                            "this week")
 
     norm, normal_from = _normal(days)  # no fallback base: see the module docstring
-    per = {d: _cell_day(_cpc_day(d), norm[d]) for d in days}
+    # 2026-12-15: four Range requests at a time, as refresh_rain_weeks.py already does (30 sequential days took ~100 s
+    # of the step; the 15 Dec run had only the run budget's 30 s left when this step started).
+    with ThreadPoolExecutor(4) as ex:
+        per = {d: _cell_day(obs, norm[d]) for d, obs in zip(days, ex.map(_cpc_day, days))}
     del norm
     c30, c7, dropped, ungauged, gauges = _windows(per, days, wdays)
     _, c14, _, _, _ = _windows(per, days, ddays)  # the week's rules on 14 days: same 30-day test, own gauge test
@@ -508,10 +512,9 @@ def main() -> int:
                       notes=("Observed rain on land over the last 30 and 7 days as a percent change against "
                              "1991-2020 for the same calendar days, on the El Nino Ocean map's 2.5-degree land "
                              "grid (same grid as sst_composites.json rain_grid). Gauge analysis, not a model."),
-                      status="ok")
-    # Three 7,488-cell grids at write_json's indent=2 are several hundred KB. Same
-    # envelope, no whitespace (as build_sst_composites does).
-    path.write_text(json.dumps(json.loads(path.read_text()), ensure_ascii=False, separators=(",", ":")))
+                      status="ok", compact=True)
+    # Three 7,488-cell grids at write_json's indent=2 are several hundred KB: compact=True writes the same
+    # envelope without whitespace (as build_sst_composites does), atomically.
     w, wk = payload["window"], payload["week"]
     d14 = payload["d14"]
     print(f"[OK] CPC rain {w['start']}..{w['end']} ({w['days']} days), 14 days {d14['start']}..{d14['end']}, week "

@@ -397,9 +397,11 @@ def forecast_block(crop: str, days: list[date], fc: dict, c: dict, season, peren
     return out
 
 
-def load_era5(points, max_new: int | None) -> dict:
+def load_era5(points, max_new: int | None, deadline: float | None = None) -> dict:
     """'lat,lon' -> ERA5 1991-2020 daily rain and 0-100 cm soil moisture (Open-Meteo archive, models=era5), cached;
-    at most max_new new points per run; points south of 15N first (in season in Dec-Mar)."""
+    at most max_new new points per run; points south of 15N first (in season in Dec-Mar). A new point is started
+    only with BACKFILL_NEED_S left before `deadline` (time.monotonic()), and a chunk only with 90 s left, so the
+    backfill can never push the step past run_all's cap (a point cut short is not saved; the next run redoes it)."""
     clim = {}
     if ERA5_PATH.exists():
         try:
@@ -415,6 +417,9 @@ def load_era5(points, max_new: int | None) -> dict:
             order.append(k)
     order.sort(key=lambda k: float(k.split(",")[0]) > 15)
     for n, key in enumerate(order[:max_new] if max_new is not None else order):
+        if deadline is not None and deadline - time.monotonic() < BACKFILL_NEED_S:
+            print(f"  ERA5 history backfill for {key} left to a later run (time budget)")
+            break
         if n:
             time.sleep(70)
         la, lo = key.split(",")
@@ -422,6 +427,8 @@ def load_era5(points, max_new: int | None) -> dict:
         for k, y0 in enumerate(range(CLIM_YEARS[0], CLIM_YEARS[1] + 1, 10)):
             if k:
                 time.sleep(65)
+            if deadline is not None and deadline - time.monotonic() < 90:
+                raise TimeoutError(f"time budget spent during the ERA5 history backfill for {key}; next run")
             r = http_get(ARCHIVE_URL, params={"latitude": la, "longitude": lo, "start_date": f"{y0}-01-01",
                                               "end_date": f"{min(y0 + 9, CLIM_YEARS[1])}-12-31", "models": "era5",
                                               "daily": ",".join(ERA5_VARS)}, timeout=120, backoff=30)
@@ -440,6 +447,65 @@ def load_era5(points, max_new: int | None) -> dict:
         os.replace(tmp, ERA5_PATH)
         print(f"  ERA5 history cached for {key}")
     return clim
+
+
+RECENT_CHUNK = 10   # points per batched ERA5 recent request (comma-separated latitude/longitude lists)
+
+
+def era5_recent_batch(wants: list[tuple[float, float, date]], end: date, deadline: float) -> dict:
+    """{(lat, lon, start): {"time", "rain", "soil"} or an Exception}. Points are grouped by start date (so no request
+    asks for more days than its rows need, which keeps Open-Meteo's per-location weight as before) and sent
+    RECENT_CHUNK at a time. 2026-12-15: replaces one request per point (56 requests with 1.5 s pauses inside a 300 s
+    sub-budget; the 15 Dec run was killed at its step cap). Past `deadline` the rest get a TimeoutError."""
+    out: dict = {}
+    by_start: dict = {}
+    for la, lo, st in wants:
+        by_start.setdefault(st, [])
+        if (la, lo) not in by_start[st]:
+            by_start[st].append((la, lo))
+    jobs = [(st, pts[k:k + RECENT_CHUNK]) for st, pts in sorted(by_start.items())
+            for k in range(0, len(pts), RECENT_CHUNK)]
+    waited_429 = False
+    for n, (st, chunk) in enumerate(jobs):
+        left = deadline - time.monotonic()
+        try:
+            if left < 20:
+                raise TimeoutError(f"ERA5 recent-data time budget spent; next run")
+            if n:
+                time.sleep(2)
+            while True:
+                try:
+                    r = http_get(ARCHIVE_URL, params={"latitude": ",".join(str(p[0]) for p in chunk),
+                                                      "longitude": ",".join(str(p[1]) for p in chunk),
+                                                      "start_date": st.isoformat(), "end_date": end.isoformat(),
+                                                      "models": "era5", "daily": ",".join(ERA5_VARS)},
+                                 timeout=min(90, max(10, left - 5)), retries=2, backoff=20)
+                    break
+                except RuntimeError as e:
+                    left = deadline - time.monotonic()
+                    if "429 Client Error" in str(e) and not waited_429 and left > 60 + 30:
+                        waited_429 = True   # quota hit: one explicit 60 s wait, then the same chunk again
+                        print("[WARN] ew_weather: Open-Meteo 429, waiting 60 s once")
+                        time.sleep(60)
+                        left = deadline - time.monotonic()
+                        continue
+                    raise
+            body = r.json()
+            body = body if isinstance(body, list) else [body]
+            if len(body) != len(chunk):
+                raise RuntimeError(f"ERA5 returned {len(body)} points for {len(chunk)} requested")
+            for (la, lo), b in zip(chunk, body):
+                dl = b.get("daily") or {}
+                t = dl.get("time") or []
+                if any(len(dl.get(v) or []) != len(t) for v in ERA5_VARS):
+                    out[(la, lo, st)] = RuntimeError(f"ERA5 recent arrays misaligned at {la},{lo}")
+                else:
+                    out[(la, lo, st)] = {"time": t, "rain": dl["precipitation_sum"],
+                                         "soil": dl["soil_moisture_0_to_100cm_mean"]}
+        except Exception as e:  # noqa: BLE001 - recorded on the rows; the forecast still stands
+            for la, lo in chunk:
+                out[(la, lo, st)] = e
+    return out
 
 
 def era5_recent(lat: float, lon: float, start: date, end: date) -> dict:
@@ -502,11 +568,18 @@ def observed_block(season, perennial: bool, recent: dict, c: dict) -> dict:
     return out
 
 
-RECENT_BUDGET_S = 300    # wall-clock cap on the ERA5 recent-data loop; rows past it carry observed status error
+# 2026-12-15: one monotonic deadline for the whole step, well inside run_all's 600 s cap. The ERA5 history backfill
+# (~200 s a point) starts only with BACKFILL_NEED_S to spare; the batched recent requests stop at the deadline and
+# their rows carry observed status error, so a slow Open-Meteo day writes a partial-but-valid file (the floors below
+# still apply) instead of being killed.
+STEP_DEADLINE_S = 420
+BACKFILL_NEED_S = 330
 FORECAST_FLOOR = 0.8     # share of rows whose forecast block was computed (ok or out of season) needed to publish
 
 
 def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> int:
+    t0 = time.monotonic()
+    deadline = t0 + STEP_DEADLINE_S
     today = date.today()
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     try:
@@ -516,16 +589,27 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
         keep_last_good(OUT, f"EC46 or POWER request failed: {type(e).__name__}: {str(e)[:160]}")
     days = [date.fromisoformat(x) for x in times]
     try:
-        era5 = load_era5(EW_POINTS, max_new_era5)
+        era5 = load_era5(EW_POINTS, max_new_era5, deadline)
     except Exception as e:  # noqa: BLE001 - observed readings wait for the next run; the forecast stands
         print(f"[WARN] ERA5 history download stopped: {type(e).__name__}: {str(e)[:160]}")
         era5 = {}
         if ERA5_PATH.exists():
             with gzip.open(ERA5_PATH, "rt", encoding="utf-8") as fh:
                 era5 = json.load(fh)
-    recent_cache: dict = {}
+    def _start(pt) -> date:
+        cal = calendar_for(cals, pt[1], pt[2], pt[4])
+        season = season_for(cal, today) if cal else None
+        start = today - timedelta(days=20)
+        if cal and cal.get("perennial"):
+            start = today - timedelta(days=100)
+        elif season and season["in_season"]:
+            start = min(start, season["start"])
+        return start
+
+    wants = [(pt[4], pt[5], _start(pt)) for pt in EW_POINTS
+             if f"{pt[4]},{pt[5]}" in clim and f"{pt[4]},{pt[5]}" in era5]
+    recent_cache = era5_recent_batch(wants, today, deadline) if wants else {}
     rows, errors = [], 0
-    recent_deadline = time.monotonic() + RECENT_BUDGET_S
     for pt, f in zip(EW_POINTS, fc):
         pid, iso, crop, area, lat, lon = pt
         cal = calendar_for(cals, iso, crop, lat)
@@ -556,12 +640,12 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
                 start = min(start, season["start"])
             rkey = (lat, lon, start)   # two crops on one point can need different start dates
             try:
-                if rkey not in recent_cache:
-                    if time.monotonic() > recent_deadline:
-                        raise TimeoutError(f"ERA5 recent-data budget of {RECENT_BUDGET_S}s spent; next run")
-                    recent_cache[rkey] = era5_recent(lat, lon, start, today)
-                    time.sleep(1.5)
-                row["observed"] = observed_block(season, perennial, recent_cache[rkey], e5)
+                rec = recent_cache.get(rkey)
+                if rec is None:
+                    raise RuntimeError("no batched ERA5 recent data for this point")
+                if isinstance(rec, Exception):
+                    raise rec
+                row["observed"] = observed_block(season, perennial, rec, e5)
             except Exception as e:  # noqa: BLE001 - the forecast still stands; the gap is recorded on the row
                 errors += 1
                 row["observed"] = {"status": "error", "error": f"{type(e).__name__}: {str(e)[:120]}"}

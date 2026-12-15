@@ -28,7 +28,7 @@
     fire: '<path d="M12 3c1 3.5 5 5.2 5 10a5 5 0 0 1-10 0c0-2.6 1.4-3.6 2-5.4.9 1.1 1.4 2 2.6 2.3C11.7 7.6 12.4 5.4 12 3z"/><path d="M12 14.5c.6 1 1.6 1.4 1.6 2.6a1.6 1.6 0 0 1-3.2 0c0-.9.6-1.4 1.6-2.6z"/>',
   };
   var SEV = { critical: 4, high: 3, medium: 2, low: 1 };
-  var S = { group: null, events: [], extras: [], extrasLoaded: false, legendOpen: null, zoomHook: false, retry: 0 };
+  var S = { group: null, events: [], extras: [], extrasLoaded: false, extrasFailed: [], legendOpen: null, zoomHook: false, retry: 0 };
 
   function mapObj() { return window.Globe && Globe.state && Globe.state.map; }
   function types() {
@@ -97,7 +97,11 @@
           detail: 'Satellite hot spots in a box around the crop region (' + (g.satellite || 'VIIRS') + '). Includes crop-residue burning, so a count is not crop loss by itself.',
           date: g.as_of || (g.window && g.window.to) || null, source: 'NASA FIRMS', url: safeUrl(g.source_url) || 'https://firms.modaps.eosdis.nasa.gov/', live: true, extra: true });
       });
-      S.extras = out; S.extrasLoaded = true;
+      S.extras = out;
+      /* A feed that failed (null) is named in the legend and the next open asks again; extrasLoaded stays false then. */
+      S.extrasFailed = ['early warning', 'conflict', 'fires'].filter(function (n, i) { return !r[i]; });
+      S.extrasLoaded = !S.extrasFailed.length;
+      if (!S.extrasLoaded) S.extrasLoading = null;
       if (S.group && S.events) draw();
       return out;
     });
@@ -200,6 +204,7 @@
       '<div class="fsd-chips" role="group" aria-label="Filter disturbances by type">' + chips + '</div>' +
       '<ul class="fsd-key"><li><i class="fsd-k-live"></i>live feed</li><li><i class="fsd-k-ctx"></i>context or headline</li><li><i class="fsd-k-n">3</i>merged</li></ul>' +
       '<div class="fsd-age" aria-label="Age fades a marker"><span style="opacity:1">7 d</span><span style="opacity:.85">30 d</span><span style="opacity:.6">90 d</span><span style="opacity:.45">older</span></div>' +
+      (S.extrasFailed.length ? '<p class="fsd-src">Some layers unavailable (' + esc(S.extrasFailed.join(', ')) + '); they load again the next time this map opens.</p>' : '') +
       '<p class="fsd-src">Click a marker for each source, its date and a link.</p></details>';
     el.classList.add('open');
     el.querySelector('details').addEventListener('toggle', function () { S.legendOpen = this.open; });
