@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-15T09:31:19.776835+00:00",
+    "generated_at": "2026-12-15T17:57:56.776226+00:00",
     "source": "FoodShield rule-based alerts over its own feeds (see data.rules)",
     "notes": "Deterministic. One written rule per alert; every alert carries its feed's source and date. No LLM.",
     "version": "v23",
@@ -56,7 +56,7 @@
         "country": "Brazil",
         "commodity": "soybeans",
         "title": "Alert: soybeans in Parana (west), Brazil (planting)",
-        "detail": "Forecast excess rain: 88% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Season rain so far: 731.9 mm since the first planting month (normal 395.8 mm) (0 of 30 years wetter in 1991-2020 (ERA5)); Root-zone soil moisture: 0.497 m3/m3 at 0-100 cm, 2026-12-03 to 2026-12-09 (normal 0.413) (1 of 30 years wetter on the same week in 1991-2020 (ERA5)). Rule: forecast and observed agree (wet): Forecast excess rain and Season rain so far.",
+        "detail": "Forecast excess rain: 88% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Vegetation condition (VCI): VCI 31, 5 weeks below p20 (percentile 5 for the same week); Satellite rain (CHIRPS): 30-day SPI +2.2: extremely wet; season so far 196% of normal (percentile 99 of 1991-2020). Rule: forecast and observed agree (wet): Forecast excess rain and Satellite rain (CHIRPS).",
         "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
         "url": "https://www.foodshield.nl/#ew-bra-soy-pr",
         "as_of": "2026-12-15"
@@ -159,7 +159,7 @@
         "iso": "HTI",
         "country": "Haiti",
         "title": "Risk score rising: Haiti",
-        "detail": "Nowcast adjustment +17.7 points against the structural baseline.",
+        "detail": "Nowcast adjustment +14.7 points against the structural baseline.",
         "source": "FoodShield nowcast composite",
         "url": "https://www.foodshield.nl/",
         "as_of": "2026-12-15",
@@ -185,9 +185,22 @@
         "iso": "COD",
         "country": "Congo DR",
         "title": "Risk score rising: Congo DR",
-        "detail": "Nowcast adjustment +12.3 points against the structural baseline.",
+        "detail": "Nowcast adjustment +13.3 points against the structural baseline.",
         "source": "FoodShield nowcast composite",
         "url": "https://www.foodshield.nl/",
+        "as_of": "2026-12-15",
+        "commodity": null
+      },
+      {
+        "id": "enso-confirm-2026-12-15",
+        "kind": "el_nino",
+        "severity": "watch",
+        "iso": null,
+        "country": null,
+        "title": "Argentina & SE South America · soy and maize: expected wetter pattern now \"showing up\" in observed 30-day rain (was \"not yet\")",
+        "detail": "observed rain is the test of whether El Niño's usual effect is arriving",
+        "source": "NOAA CPC gauge rain, SPI",
+        "url": "https://www.foodshield.nl/elnino",
         "as_of": "2026-12-15",
         "commodity": null
       },
@@ -228,19 +241,6 @@
         "detail": "Forecast excess rain: 63% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)). Rule: strong forecast excess rain at a sensitive stage.",
         "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
         "url": "https://www.foodshield.nl/#ew-bra-corn-pr",
-        "as_of": "2026-12-15"
-      },
-      {
-        "id": "ew-bra-soy-mt-2026-12-15",
-        "kind": "observed",
-        "severity": "watch",
-        "iso": "BRA",
-        "country": "Brazil",
-        "commodity": "soybeans",
-        "title": "Warning: soybeans in Mato Grosso, Brazil (planting)",
-        "detail": "Hot days so far: 12 days at or above 35 C (mean 2.2) (0 of 30 years hotter in 1991-2020 (ERA5)); Root-zone soil moisture: 0.351 m3/m3 at 0-100 cm, 2026-12-03 to 2026-12-09 (normal 0.477) (1 of 30 years drier on the same week in 1991-2020 (ERA5)). Rule: strong root-zone soil moisture at a sensitive stage.",
-        "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
-        "url": "https://www.foodshield.nl/#ew-bra-soy-mt",
         "as_of": "2026-12-15"
       },
       {
@@ -354,7 +354,7 @@
         "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1733804 km2",
         "source": "GDACS",
         "url": "https://www.gdacs.org/report.aspx?eventid=1023877&episodeid=16&eventtype=DR",
-        "as_of": "2026-12-12",
+        "as_of": "2026-12-13",
         "commodity": null
       },
       {
@@ -397,7 +397,7 @@
         "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1253858 km2",
         "source": "GDACS",
         "url": "https://www.gdacs.org/report.aspx?eventid=1018332&episodeid=29&eventtype=DR",
-        "as_of": "2026-12-12",
+        "as_of": "2026-12-13",
         "commodity": null
       },
       {
@@ -422,7 +422,7 @@
         "detail": "GDACS Orange alert. Medium impact for agricultural drought in 667282 km2",
         "source": "GDACS",
         "url": "https://www.gdacs.org/report.aspx?eventid=1027449&episodeid=16&eventtype=DR",
-        "as_of": "2026-12-12",
+        "as_of": "2026-12-13",
         "commodity": null
       },
       {
@@ -453,7 +453,7 @@
         "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1394167 km2",
         "source": "GDACS",
         "url": "https://www.gdacs.org/report.aspx?eventid=1027450&episodeid=15&eventtype=DR",
-        "as_of": "2026-12-12",
+        "as_of": "2026-12-13",
         "commodity": null
       },
       {
