@@ -370,8 +370,13 @@ def main() -> int:
 
     # All shown grain and soybean pairs in tonnes (kt, at the page's baseline): the portfolio the page adds up. Cash and
     # root crops (crop_group 'cash_root': cane, fresh roots, fruit bunches) keep their own per-crop rows but are not added.
+    # 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"): the total sums only the pairs the page's main
+    # table shows, so it can be read off that table: staple, harvest still ahead (not in_season) and model-quality tier
+    # supported or moderate. Exploratory pairs (BRA rice now) sit in the weak-evidence list and are never added.
+    tier_of = {f"{r['iso']}/{r['crop']}": ((r.get("model_quality") or {}).get("tier")) for r in shown}
     tps = [p for p in pairs if isinstance(p["production_kt"], (int, float))
-           and model[p["iso"]][p["crop"]].get("crop_group", "staple") == "staple"]
+           and model[p["iso"]][p["crop"]].get("crop_group", "staple") == "staple"
+           and not p.get("in_season") and tier_of.get(p["key"]) in ("supported", "moderate")]
     tw = np.array([p["production_kt"] for p in tps], float)
     def total_kt(draws):
         t = sum(tw[i] * draws[(p["iso"], p["crop"])] / 100 for i, p in enumerate(tps))

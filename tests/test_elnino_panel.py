@@ -2885,6 +2885,21 @@ def main() -> int:
             return keys.length === eligible.length && eligible.every(p => keys.includes(p.key))
                 && eligible.every(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return r && r.q_nino < 0.10; });
         }"""))
+        # 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"): the distribution total sums exactly the
+        # grain rows of the main table (no exploratory BRA rice, no in-season or cash rows); the lede prints it; the answer
+        # opens the lens and the map follows the track-record fold.
+        tot = page.evaluate("""async () => {
+            const D = (await (await fetch('data/enso_distribution.json')).json()).data;
+            const grain = [...document.querySelectorAll('#enso-outlook .enso-hv-row[data-k]:not(.is-cash)')].map(r => r.dataset.k).sort().join(',');
+            const pairs = D.total.pairs.slice().sort().join(',');
+            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a) + ' kt'); };
+            const lede = document.querySelector('.enso-outlook-plate .enso-ol-lede').textContent;
+            const pn = document.getElementById('subview-ensoharvest'), kids = [...pn.children];
+            const order = kids[0] && kids[0].id === 'enso-outlook' || (kids[0] && kids[0].id === 'enso-dist' && kids[1] && kids[1].id === 'enso-outlook');
+            const mapAfter = document.getElementById('enso-hindcast').nextElementSibling === pn.querySelector(':scope > .enso-mapgrid');
+            return {ok: grain === pairs && lede.includes(fk(D.total.change_kt.p50)) && order && mapAfter, grain, pairs, order, mapAfter};
+        }""")
+        check("Harvests total sums only the main table's grain rows, printed in the lede; the answer leads and the map follows", tot["ok"], str(tot))
         # 2026-12-15 (owner: "make sure the harvest part of el nino is improved with more crops and links to the satellite data"):
         # exploratory pairs sit in a closed weak-evidence fold with tier, q and n, never in the table; every table row with a
         # satellite area carries chips linking to /?tab=map&sat_q=<region id>; the map has the Sentinel-2 ground and its credit.

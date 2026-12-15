@@ -13695,6 +13695,42 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 /* Prices: the benchmark method line inside the market fold. */
 #tab-elnino .enso-cf-note { margin:0 0 10px; font:400 13px/1.5 'Geist',sans-serif; color:var(--t2); max-width:80ch; }
 </style>
+<style id="enso-harvest-lead-2026-12-15">
+/* Harvests lead (2026-12-15, owner: "the harvest el nino tab needs to be highly better"). The ranked range chart opens the
+   lens, so the first laptop screen says which harvests El Nino hits, by how much and when, how sure (tier, track record)
+   and what the crops look like now (satellite chips). The map follows it at full width: beside the chart, with the page's
+   right rail, rows grew to 125 px and the map to 440 px wide, too small for its callouts. One row per harvest here. */
+#tab-elnino .enso-hv-head > .enso-hv-h-sat { display:none; }
+/* Phone: the tercile line spans the row instead of squeezing into the first column. */
+@media (max-width:700px) { #tab-elnino .enso-hv-row .enso-hv-terc { grid-column:1 / -1; } }
+@media (min-width:1100px) {
+  #tab-elnino #subview-ensoharvest .enso-hv-row { grid-template-columns:136px 108px 80px minmax(0,1fr) 150px 92px; gap:0 12px; padding:6px 0; align-items:start; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-who { font-size:13.5px; line-height:1.3; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-who button { min-height:0; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-who small { margin-top:2px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-amt:nth-child(2) small { display:none; }
+  #tab-elnino #subview-ensoharvest .enso-hv-key b { font-weight:500; color:var(--t2); }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-forecast { grid-column:4; grid-row:1; }
+  #tab-elnino #subview-ensoharvest .enso-hv-track { height:26px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-r90 { top:12px; } #tab-elnino #subview-ensoharvest .enso-hv-r50 { top:7px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-med { top:2px; } #tab-elnino #subview-ensoharvest .enso-hv-record { top:0; height:26px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-capped { top:4px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-val { margin-top:3px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-terc { margin-top:1px; font:11px/1.35 'Geist',sans-serif; color:var(--t3); }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-sat { grid-column:5; grid-row:1; margin:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size:0; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-sat > * { font-size:11.5px; line-height:1.35; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-sat > .enso-hv-sat-mod { display:none; }
+  #tab-elnino #subview-ensoharvest .enso-hv-row > .enso-hv-quality { grid-column:6; grid-row:1; }
+  #tab-elnino #subview-ensoharvest .enso-hv-head { padding:0 0 6px; }
+  #tab-elnino #subview-ensoharvest .enso-hv-head > :nth-child(5) { grid-column:6; grid-row:1; }
+  #tab-elnino #subview-ensoharvest .enso-hv-head > .enso-hv-h-sat { display:block; grid-column:5; grid-row:1; }
+  #tab-elnino #subview-ensoharvest .enso-hv-axisrow > .enso-hv-axis { grid-column:4; grid-row:1; }
+  #tab-elnino #subview-ensoharvest .enso-hv-axisrow > :nth-child(5) { grid-column:5; }
+  #tab-elnino #subview-ensoharvest .enso-hv-grid { margin-top:8px; }
+  #tab-elnino #subview-ensoharvest .enso-ol-lede { font-size:17px; line-height:1.4; }
+  #tab-elnino #subview-ensoharvest .enso-ol-lead .enso-bullets { margin-top:6px; }
+}
+</style>
 </head>
 <body>
 
@@ -47633,7 +47669,11 @@ function showCommodityDetail(key) {
       if (!grid || !sv) return;
 
       /* Ocean is the landing view: the sea-surface map opens it, the strength odds follow. */
-      /* The map leads every lens. */
+      /* The map leads every lens but Harvests. 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"):
+         Harvests opens on the ranked answer (which harvests, how much, when, how sure, crops now) and its track-record
+         fold; the map follows them. */
+      var after = S.sub === 'ensoharvest' ? document.getElementById('enso-hindcast') : null;
+      if (after && after.parentElement === sv) { if (after.nextElementSibling !== grid) { after.after(grid); resizeEnsoMap(); } return; }
       { if (sv.firstElementChild !== grid) { sv.insertBefore(grid, sv.firstElementChild); resizeEnsoMap(); } return; }
     } catch (e) {}
   }
@@ -47690,7 +47730,8 @@ function showCommodityDetail(key) {
   function satLine(iso, crop, pctTxt) {
     var a = satArea(iso, crop); if (!a) return '';
     var v = a.veg, r = a.rain, src = ' Opens the satellite report on the main map.';
-    var vChip = satChip(a.id, 'vegetation now: ' + v.class_label + ' (as of ' + satDay(v.data_date || v.as_of) + ')', v.colour, (v.meaning || v.area || '') + ' NOAA STAR VHI ' + Math.round(v.vhi) + ', week to ' + isoText(v.data_date || v.as_of) + '.' + src);
+    /* 2026-12-15 (harvest lead chart): short chip text, so the chips fit the table's "Satellite now" column. */
+    var vChip = satChip(a.id, 'crops: ' + v.class_label + ', ' + satDay(v.data_date || v.as_of), v.colour, (v.meaning || v.area || '') + ' NOAA STAR VHI ' + Math.round(v.vhi) + ', week to ' + isoText(v.data_date || v.as_of) + '.' + src);
     var rChip = r && r.class_label ? satChip(a.id, 'rain: ' + r.class_label, r.colour, (r.meaning || '') + ' CHIRPS v3 30-day SPI' + (typeof r.spi_30d === 'number' ? ' ' + num(r.spi_30d, 1) : '') + ', to ' + isoText(r.data_date || r.as_of) + '.' + src, true) : '';
     return '<p class="enso-hv-sat"><span class="enso-hv-sat-mod">Modelled El Niño change ' + esc(pctTxt) + '</span> vs ' + vChip + (rChip ? ' ' + rChip : '') +
       '</p>';
@@ -56114,7 +56155,8 @@ function showCommodityDetail(key) {
       elnino: ['.enso-mapgrid', '#enso-pacific', '#enso-strengths', '.enso-oni-plate', '#enso-next12', '#enso-agencies', '#subview-ensomech'],
       /* r2 2026-12-15 (brief: "move up the forecast table the grain-importer analyst needs"): the forecast answer and its
          track record follow the map; the trace, the season so far and the absorb chart come after. */
-      ensoharvest: ['.enso-mapgrid', '#enso-outlook', '#enso-hindcast', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-pubfx', '#enso-calendar'],
+      /* 2026-12-15: the answer and its track record lead; the map follows (placeMap does the same). */
+      ensoharvest: ['#enso-outlook', '#enso-hindcast', '.enso-mapgrid', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-pubfx', '#enso-calendar'],
       ensowater: ['.enso-mapgrid', '#enso-water'],
       ensomoney: ['.enso-mapgrid', '#enso-priceanalog', '#enso-whopays', '#enso-pricewatch', '#enso-money', '#enso-people'],
       ensolive: ['.enso-mapgrid', '#enso-live-lead', '#enso-live', '#enso-live-pastneed']
@@ -56236,6 +56278,8 @@ function showCommodityDetail(key) {
       if (plate.id === 'enso-mapwrap') label = 'Map · ' + label;
       items.push({ el: plate, label: label.length > 72 ? label.slice(0, 70).trim() + '…' : label });
     });
+    /* 2026-12-15: reading order is document order (Harvests opens on its answer, the map follows). */
+    items.sort(function (a, b) { return a.el.compareDocumentPosition && a.el.compareDocumentPosition(b.el) & 2 ? 1 : -1; });
     S._opItems = items;
     nav.innerHTML = '<div class="op-h"><b>On this page</b><span>' + esc(lensName) + '</span></div><div class="op-prog"><i></i></div><ol>' +
       items.map(function (it, i) { return '<li><button type="button" data-op="' + i + '">' + esc(it.label) + '</button></li>'; }).join('') + '</ol>' +
@@ -56555,21 +56599,25 @@ function showCommodityDetail(key) {
       cashR.map(function (x) { return rowHTML(x).replace('class="enso-hv-row', 'class="enso-hv-row is-cash'); }).join('') : '';
     var cashNote = (function () { if (!cashR.length) return ''; var qs = cashR.map(function (x) { return x.f.q_nino; }).filter(function (q) { return typeof q === 'number'; }), q = qs.length ? Math.max.apply(null, qs) : null;
       return '<p class="enso-hv-cashnote">Tested as a separate group of ' + (O.q_nino_family_cash_root || (cashR[0].f.q_family_size || '')) + ' cash and root crops' + (q != null ? ' (q ' + q.toFixed(3) + ')' : '') + '; pooled with grains they sit at the 0.10 cut.</p>'; })();
-    var head = '<div class="enso-hv-row enso-hv-head" role="row"><span role="columnheader">Harvest</span><span role="columnheader">Neutral baseline</span><span role="columnheader">USDA now</span><span role="columnheader">Forecast-implied change</span><span role="columnheader">Quality</span></div>';
+    var head = '<div class="enso-hv-row enso-hv-head" role="row"><span role="columnheader">Harvest</span><span role="columnheader">Neutral baseline</span><span role="columnheader">USDA now</span><span role="columnheader">Forecast-implied change</span><span role="columnheader">Evidence tier</span><span role="columnheader" class="enso-hv-h-sat">Satellite now</span></div>';
     var axis = '<div class="enso-hv-row enso-hv-axisrow" aria-hidden="true"><span></span><span></span><span></span><div class="enso-hv-axis">' + ticks.map(function (v) { return '<b style="left:' + pc(v) + '">' + (v ? num(v, 0) + '%' : '0') + '</b>'; }).join('') + '</div><span></span></div>';
     var capped = rows.some(function (x) { return capValue(x.p.change_pct_capped != null ? x.p.change_pct_capped : x.f.change_pct_capped) != null; });
     var inSeason = D.pairs.filter(function (p) { return rowOf(p).in_season; }).map(function (p) { return esc(nameFor(p.iso) + ' ' + crop(p.crop) + ', ' + (p.harvest || '')); });
     var trust = (function () { try { var K = replayCounts(), P = S.replay.summary.portfolio, k = function (v) { return fmtKt(Math.abs(v)).replace(/^\+/, ''); };
-      return K.n ? '<b>Track record:</b> direction right in ' + K.right + ' of ' + K.n + ' past winters replayed with only what was known each September. Size: average error ' + k(P.mae_kt) + ' against ' + k(P.mae_yardstick_kt) + ' for assuming no effect, so tonnes are scenario arithmetic, not a forecast. Beyond ONI ' + num(T.record_oni, 1) + ' the response is extrapolated.' : ''; } catch (e) { return ''; } })();
-    /* r2 2026-12-15 copy pass: the lede is the finding (largest grain loss at the median), not a note on how to read. */
+      return K.n ? '<b>Track record:</b> direction right in ' + K.right + ' of ' + K.n + ' past winters replayed with only what was known each September; tonnes miss by ' + k(P.mae_kt) + ' on average against ' + k(P.mae_yardstick_kt) + ' for assuming no effect.' : ''; } catch (e) { return ''; } })();
+    /* r2 2026-12-15 copy pass: the lede is the finding (largest grain loss at the median), not a note on how to read.
+       2026-12-15 (owner: "the harvest el nino tab needs to be highly better"): the lede also prints the distribution's own
+       net total, which build_enso_distribution.py now sums over exactly the grain rows of this table (never cash crops,
+       in-season or exploratory pairs); it is shown only when its pair list matches the rows on screen. */
     var big = rows.filter(function (x) { return !isCashRoot(x.p) && typeof x.medKt === 'number'; }).sort(function (a, b) { return a.medKt - b.medKt; })[0];
-    var leadTxt = big && big.medKt < 0 ? '<b>' + esc(nameFor(big.p.iso) + ' ' + crop(big.p.crop)) + ': ' + pct(big.p.change_pct.p50) + ', ' + lvl(big.medKt) + '</b>, the largest grain loss (90% range ' + pct(big.p.change_pct.p05) + ' to ' + pct(big.p.change_pct.p95) + ').'
+    var grainKeys = rows.filter(function (x) { return !isCashRoot(x.p); }).map(function (x) { return x.p.key; }).sort().join(','), TT = D.total;
+    var totTxt = TT && TT.change_kt && (TT.pairs || []).slice().sort().join(',') === grainKeys ? ' Net across the ' + TT.pairs.length + ' grain rows: <b>' + fmtKt(TT.change_kt.p50) + '</b> (90% range ' + fmtKt(TT.change_kt.p05) + ' to ' + fmtKt(TT.change_kt.p95) + ').' : '';
+    var leadTxt = big && big.medKt < 0 ? '<b>' + esc(nameFor(big.p.iso) + ' ' + crop(big.p.crop)) + ': ' + pct(big.p.change_pct.p50) + ', ' + lvl(big.medKt) + '</b>, the largest grain loss.' + totTxt
       : 'Each bar is one harvest’s range of outcomes under NOAA’s odds.';
-    var lead = '<div class="enso-ol-lead"><p class="enso-ol-lede"><span class="enso-basis">median of NOAA odds</span> ' + leadTxt + '</p>' + bulletList([trust,
-      '<b>' + above + '% of simulated winters exceed ONI ' + num(T.record_oni, 1) + '</b>, the strongest winter used to fit the crop relationships. The shaded part is beyond past winters.',
-      'Bars show the middle half and the middle 90% of simulated outcomes; tonnes apply each percentage to a normal year’s harvest (the trend, without El Niño). USDA sits beside it, not under it.' + (capped ? ' The thin capped tick shows the result if the response stops at ONI ' + num(T.record_oni, 1) + '.' : '')
-    ]) + '</div>';
+    var lead = '<div class="enso-ol-lead"><p class="enso-ol-lede"><span class="enso-basis">median of NOAA odds</span> ' + leadTxt + '</p>' + bulletList([trust]) + '</div>';
     var method = '<details class="enso-evidence-note"><summary>Ranges, baseline and coverage</summary>' + bulletList([
+      'Bars show the middle half and the middle 90% of simulated outcomes; tonnes apply each percentage to a normal year’s harvest (the trend, without El Niño). USDA sits beside it, not under it.' + (capped ? ' The thin capped tick shows the result if the response stops at ONI ' + num(T.record_oni, 1) + '.' : ''),
+      'The net total adds the grain rows draw by draw, so its range is not the sum of the rows’ ranges. Cash and tree crops keep their own units and are never added.',
       'The draws combine NOAA CPC’s December-February RONI outlook, the RONI-to-ONI bridge, crop-slope uncertainty and year-to-year yield noise.',
       'The neutral baseline is trend yield × harvested area with no El Niño term. USDA remains a separate current estimate.',
       inSeason.length ? 'Left out: ' + inSeason.join('; ') + '. The harvest is already in USDA’s in-season estimate.' : '',
@@ -56579,12 +56627,12 @@ function showCommodityDetail(key) {
     ]) + '</details>';
     el.innerHTML = '<figure class="enso-plate enso-outlook-plate enso-hv-answer is-modelled" data-kind="modelled">' +
       plateHead('2027 harvests if NOAA’s forecast verifies', 'NOAA CPC RONI outlook · FoodShield historical crop fit · neutral baseline and USDA shown separately', stamp(metaDate('dist')), 'modelled') +
-      '<div class="plate-body">' + lead + '<div class="enso-hv-key"><span><i class="med"></i>median</span><span><i class="r50"></i>50% range</span><span><i class="r90"></i>90% range</span><span><i class="rec"></i>fixed winter at ONI ' + num(T.record_oni, 1) + '</span><span><i class="extra"></i>extrapolation: no fitted winter here</span></div><div class="enso-hv-grid" role="table">' + head + rows.filter(function (x) { return !isCashRoot(x.p); }).map(rowHTML).join('') + cashHTML + axis + '</div>' + cashNote + weakHTML + '</div>' + method + '</figure>';
+      '<div class="plate-body">' + lead + '<div class="enso-hv-key"><span><i class="med"></i>median</span><span><i class="r50"></i>50% range</span><span><i class="r90"></i>90% range</span><span><i class="rec"></i>fixed winter at ONI ' + num(T.record_oni, 1) + '</span><span><i class="extra"></i>extrapolation: no fitted winter here; <b>' + above + '% of simulated winters exceed ONI ' + num(T.record_oni, 1) + '</b>, the strongest winter in the fit</span></div><div class="enso-hv-grid" role="table">' + head + rows.filter(function (x) { return !isCashRoot(x.p); }).map(rowHTML).join('') + axis + cashHTML + (cashR.length ? axis.replace('enso-hv-axisrow', 'enso-hv-axisrow is-cash') : '') + '</div>' + cashNote + weakHTML + '</div>' + method + '</figure>';
     bindSatLinks(el);
     el.querySelectorAll('[data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
     var cb = el.querySelector('.enso-hv-cashbtn'), cg = el.querySelector('.enso-hv-grid');
     if (cb && cg) { if (S.hvCashOpen) { cg.classList.add('is-cash-open'); cb.setAttribute('aria-expanded', 'true'); cb.textContent = 'Hide rows'; }
-      cb.onclick = function () { S.hvCashOpen = !cg.classList.contains('is-cash-open'); cg.classList.toggle('is-cash-open', S.hvCashOpen); cb.setAttribute('aria-expanded', String(S.hvCashOpen)); cb.textContent = S.hvCashOpen ? 'Hide rows' : 'Show ' + el.querySelectorAll('.enso-hv-row.is-cash').length + ' rows'; }; }
+      cb.onclick = function () { S.hvCashOpen = !cg.classList.contains('is-cash-open'); cg.classList.toggle('is-cash-open', S.hvCashOpen); cb.setAttribute('aria-expanded', String(S.hvCashOpen)); cb.textContent = S.hvCashOpen ? 'Hide rows' : 'Show ' + el.querySelectorAll('.enso-hv-row.is-cash[data-k]').length + ' rows'; }; }
   }
 
   /* One country ledger now owns the trade consequence, possible replacement and access context. */
