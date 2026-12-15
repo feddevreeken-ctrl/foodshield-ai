@@ -80,7 +80,31 @@ EXTRA_CAL = {
                        "note": "Wheat (Winter): planting late Sep-Oct, harvest late May-mid Jun. Dec-Feb dormancy is FoodShield's rule for northern winter wheat, not on the chart."},
     ("IDN", "palm_oil"): {"perennial": True, "note": "Oil palm is a perennial tree crop harvested all year; no season window."},
     ("MYS", "palm_oil"): {"perennial": True, "note": "Oil palm is a perennial tree crop harvested all year; no season window."},
+    # 2026-12-14 (owner: "add more crop data throughout"). Cotton, groundnut and millet rows read from the same archived
+    # USDA FAS/IPAD charts (Senegal and Niger charts archived 2024-03-29). Coffee, cocoa and sugarcane have no row on
+    # any IPAD chart; they are tree or ratoon crops standing in the field all year, so they take the year-round rule
+    # (FoodShield rule, as for oil palm) and carry no season window.
+    ("IND", "cotton"): {"plant": [4, 5, 6, 7], "harvest": [9, 10, 11, 12],
+                        "source": _IPAD.format(ts="20210321134433", name="sasia_in"),
+                        "note": "Cotton (Kharif), India-wide chart: planting Apr-Jul, mid-season Aug, harvest Sep-Dec. The chart is national, not Gujarat's own."},
+    ("USA", "cotton"): {"plant": [4, 5], "harvest": [10, 11, 12],
+                        "source": _IPAD.format(ts="20210319163943", name="us_us"),
+                        "note": "Cotton, US-wide chart: planting Apr-May, mid-season Jun-Sep, harvest Oct-Dec. The chart is national, not the Texas High Plains' own."},
+    ("SEN", "groundnuts"): {"plant": [6, 7], "harvest": [11, 12, 1, 2],
+                            "source": _IPAD.format(ts="20240329133547", name="wafrica_sg"),
+                            "note": "Peanut: planting Jun-Jul, mid-season Aug-Oct, harvest Nov to Feb of the next year."},
+    ("NER", "millet"): {"plant": [6, 7], "harvest": [9, 10],
+                        "source": _IPAD.format(ts="20240329133552", name="wafrica_ng"),
+                        "note": "Millet: planting mid Jun-mid Jul, mid-season Jul-Aug, harvest Sep-Oct."},
 }
+_YEAR_ROUND = {
+    "coffee": "Coffee is a perennial tree crop; no USDA FAS/IPAD chart has a coffee row. FoodShield applies the year-round rule (dry, soil, satellite), as for oil palm; no season window.",
+    "cocoa": "Cocoa is a perennial tree crop; no USDA FAS/IPAD chart has a cocoa row. FoodShield applies the year-round rule (dry, soil, satellite), as for oil palm; no season window.",
+    "sugarcane": "Sugarcane stands in the field 12-18 months and is ratooned; no USDA FAS/IPAD chart has a sugarcane row. FoodShield applies the year-round rule (dry, soil, satellite); no season window.",
+}
+for _iso, _crop in (("VNM", "coffee"), ("BRA", "coffee"), ("COL", "coffee"), ("ETH", "coffee"), ("CIV", "cocoa"),
+                    ("GHA", "cocoa"), ("IND", "sugarcane"), ("THA", "sugarcane"), ("BRA", "sugarcane")):
+    EXTRA_CAL[(_iso, _crop)] = {"perennial": True, "note": _YEAR_ROUND[_crop]}
 
 # Northern-hemisphere winter cereals in crop_calendars.json: Dec-Feb is treated as dormancy (FoodShield rule, stated
 # on the page). Only for crops sown Aug-Dec and harvested the next summer, at points 34N or further north.
@@ -129,6 +153,24 @@ EW_POINTS = [
     ("chn-corn", "CHN", "corn", "Northeast (Jilin)", 44.0, 125.0),
     ("chn-wheat", "CHN", "wheat", "North China Plain (Henan)", 34.5, 114.5),
     ("mar-wheat", "MAR", "wheat", "Chaouia", 33.0, -7.6),
+    # 2026-12-14 (owner: "add more crop data throughout"): coffee, cocoa, sugarcane, cotton, Sahel crops, Sabah palm
+    # oil and Pakistan's Punjab wheat. One point inside each main producing area.
+    ("vnm-coffee", "VNM", "coffee", "Central Highlands (Dak Lak)", 12.7, 108.1),
+    ("bra-coffee", "BRA", "coffee", "south Minas Gerais", -21.5, -45.4),
+    ("col-coffee", "COL", "coffee", "Eje Cafetero (Caldas)", 5.0, -75.6),
+    ("eth-coffee", "ETH", "coffee", "south-west Oromia (Jimma)", 7.7, 36.8),
+    ("civ-cocoa", "CIV", "cocoa", "south-west cocoa belt (Soubre)", 5.8, -6.6),
+    ("gha-cocoa", "GHA", "cocoa", "Ashanti cocoa belt", 6.4, -1.9),
+    ("ind-sugar-mh", "IND", "sugarcane", "western Maharashtra (Satara and Sangli)", 17.7, 74.5),
+    ("ind-sugar-up", "IND", "sugarcane", "western Uttar Pradesh (Muzaffarnagar)", 29.5, 77.7),
+    ("tha-sugar", "THA", "sugarcane", "Northeast (Khon Kaen)", 16.4, 102.8),
+    ("bra-sugar", "BRA", "sugarcane", "Sao Paulo (Ribeirao Preto)", -21.2, -47.8),
+    ("mys-palm-sabah", "MYS", "palm_oil", "eastern Sabah (Kinabatangan)", 5.2, 117.9),
+    ("ind-cotton", "IND", "cotton", "Gujarat (Saurashtra)", 22.3, 70.8),
+    ("usa-cotton", "USA", "cotton", "Texas High Plains (Lubbock)", 33.6, -101.9),
+    ("pak-wheat", "PAK", "wheat", "Punjab (Faisalabad)", 31.4, 73.1),
+    ("sen-groundnuts", "SEN", "groundnuts", "Groundnut Basin (Kaolack)", 14.0, -15.8),
+    ("ner-millet", "NER", "millet", "Maradi", 13.5, 7.1),
 ]
 
 

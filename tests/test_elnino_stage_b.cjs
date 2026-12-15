@@ -83,7 +83,8 @@ test('shipping opens with the lane board (linked rows, the rest folded), then Pa
  for (const id of ['amazon','rhine','mississippi']) { const row=out.match(new RegExp('data-board-lane="'+id+'"[\\s\\S]*?(?=data-board-lane=|</figure>)'))[0]; assert(row.includes('2026'),id+' has a dated September observation'); }
  assert(out.includes('Booking slots a day')&&out.includes('class="enso-pan-strip"')&&out.includes('The dated advisories'));assert(out.includes('Advisories and operating context'));/* The month strip is a rolling window: its first label is a month of last year, whichever month today is. */assert(new RegExp('[A-Z][a-z]{2} '+(new Date().getUTCFullYear()-1)).test(out));assert(out.includes('Sep 2026'));
  assert.equal((out.match(/data-lane=/g)||[]).length,S.lanes.lanes.length);
- for(const l of S.lanes.lanes){if(l.counter_evidence) assert(out.includes(l.counter_evidence.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')));}
+ /* 2026-12-15: the page prints plain hyphens (owner rule), so en/em dashes in the lane record compare as '-'. */
+ for(const l of S.lanes.lanes){if(l.counter_evidence) assert(out.includes(l.counter_evidence.replace(/[\u2013\u2014]/g,'-').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')));}
 });
 test('Panama slot ladder lists every dated slot advisory',()=>{
  api.renderWater();const out=nodes['enso-water'].innerHTML,p=S.lanes.lanes.find(l=>l.id==='panama');

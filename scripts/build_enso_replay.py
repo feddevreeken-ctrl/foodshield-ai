@@ -196,6 +196,9 @@ def main() -> int:
     oni, cals, faostat, dmi = M.load_oni(), M.load_calendars(), M.load_faostat(), M.load_dmi()
     skill = json.load(open(os.path.join(DATA, "enso_forecast_skill.json"), encoding="utf-8"))["data"]
     inputs = Inputs(oni, load_jja(), load_nino(), skill)
+    # Grain and soybean pairs only (build_enso_model.crop_group): the replay's selection and summed tonnes are the grain
+    # portfolio; the cash and root crops added 2026-12-14 are a separate test family with tonnes in other units.
+    faostat = {iso: {c: v for c, v in cs.items() if M.crop_group(c) == "staple"} for iso, cs in faostat.items()}
     panel = R.Panel(faostat, cals)
     outlook = json.load(open(os.path.join(DATA, "enso_outlook.json"), encoding="utf-8"))["data"]["rows_all"]
     shown = {(r["iso"], r["crop"]) for r in outlook if r["status"] == "shown"}

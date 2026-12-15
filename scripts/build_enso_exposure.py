@@ -106,6 +106,9 @@ def main() -> int:
     out: dict = {}
     for iso3, commodities in model["data"].items():
         psd_c = psd.get(iso3, {})
+        # Grain and soybean pairs only: cane, fresh roots and fruit bunches would swamp the production-weighted share
+        # (build_enso_model.crop_group, 2026-12-14). Those crops are reported per pair in enso_outlook.json instead.
+        commodities = {k: e for k, e in commodities.items() if e.get("crop_group", "staple") == "staple"}
 
         # Denominator: ALL production we know about, modelled or not.
         total_prod = sum(e.get("mean_production_kt") or 0.0 for e in commodities.values())
@@ -210,7 +213,8 @@ def main() -> int:
         for k, v in out.items() if v["coverage"] > 0
     )
     shared_list = lambda key: ", ".join(f"{iso} {c}" for iso in sorted(out) for c in out[iso][key]) or "none"
-    n_fitted = (model.get("_meta") or {}).get("counts", {}).get("pairs_fitted")
+    _cn = (model.get("_meta") or {}).get("counts", {})
+    n_fitted = _cn.get("pairs_fitted_staple") or _cn.get("pairs_fitted")
     payload = {
         "_meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(),

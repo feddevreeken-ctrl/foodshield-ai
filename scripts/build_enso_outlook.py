@@ -91,7 +91,7 @@ REGION_CROPS = {
     "southern_africa_maize": {"corn", "sorghum", "millet"},
     "australia_wheat": {"wheat", "barley", "sorghum"},
     "india_monsoon": {"rice", "millet", "soybeans", "sorghum", "wheat"},
-    "indonesia_rice": {"rice"}, "philippines_rice": {"rice"}, "sea_palm_oil": set(),
+    "indonesia_rice": {"rice"}, "philippines_rice": {"rice"}, "sea_palm_oil": {"palm_oil"},
     "argentina_soy_maize": {"corn", "soybeans", "wheat", "rice"},
     # 2026-10-05 court: Brazil's wheat, rice and barley grow in the south (Parana, Rio Grande do Sul), where El Nino
     # usually brings more rain, not in the Centre-West drought region; data/enso_regions.json pair_regions already
@@ -100,6 +100,10 @@ REGION_CROPS = {
     "us_southern_plains": {"wheat", "sorghum"}, "us_corn_belt": {"corn", "soybeans"},
     "central_america_dry_corridor": {"corn", "rice", "sorghum", "beans"},
 }
+# FAOSTAT's unit for each crop's production, so a row never reads as grain tonnes when it is cane or fresh roots.
+PRODUCTION_UNIT = {"sugarcane": "t of cane", "palm_oil": "t of fresh fruit bunches", "cotton": "t of seed cotton (unginned)",
+                   "cassava": "t of fresh roots", "groundnuts": "t in shell", "coffee": "t of green coffee",
+                   "cocoa": "t of cocoa beans", "beans": "t of dry beans"}
 FOOD_WORDS = ("maize", "corn", "wheat", "rice", "soy", "sorghum", "millet", "crop", "harvest",
               "food", "grain", "drought", "famine", "hunger", "price", "palm", "sugar", "rain",
               "flood", "farm", "livestock", "cereal")
@@ -293,7 +297,9 @@ def main() -> int:
     enso = body(load("enso.json"))
     model_doc = load("enso_model.json")
     model = body(model_doc)
-    n_fitted = ((model_doc.get("_meta") or {}).get("counts") or {}).get("pairs_fitted")
+    _counts = (model_doc.get("_meta") or {}).get("counts") or {}
+    n_fitted = _counts.get("pairs_fitted_staple") or _counts.get("pairs_fitted")
+    n_fitted_cash = _counts.get("pairs_fitted_cash_root")
     regions = body(load("enso_regions.json"))["regions"]
     cal = body(load("crop_calendars.json"))
     psd = body(load("usda_psd.json"))
@@ -409,6 +415,10 @@ def main() -> int:
                 in_season = hyear < jan_year
                 row = {
                     "iso": iso, "crop": crop, "slope_pct_per_oni": slope,
+                    # 'staple' or 'cash_root' (build_enso_model.crop_group): cash and root crops are tested in their own
+                    # Benjamini-Hochberg family and their tonnes are never added to grain tonnes.
+                    "crop_group": c.get("crop_group", "staple"), "q_family_size": c.get("q_family_size"),
+                    "production_unit": PRODUCTION_UNIT.get(crop, "t"), "label": "modelled",
                     "q_value": c.get("q_value"), "p_nino": c.get("p_nino"), "q_nino": round(c.get("q_nino", 1), 4),
                     "status": status_of(iso, crop, c), "enso_specific": c.get("enso_specific", True),
                     # A harvest of the onset year is already in USDA's in-season
@@ -565,7 +575,8 @@ def main() -> int:
     for reg in out_regions:
         for f in reg["fitted"]:
             key = (f["iso"], f["crop"])
-            if key in seen_chain or not f["in_region"] or f["status"] != "shown" or f["in_season"]:
+            if (key in seen_chain or not f["in_region"] or f["status"] != "shown" or f["in_season"]
+                    or f.get("crop_group", "staple") != "staple"):   # who pays is a grain-trade accounting
                 continue
             loss = -(f["change_kt_record"] or 0)
             if loss < 150:
@@ -637,7 +648,9 @@ def main() -> int:
             if key in seen or f["status"] != "shown" or f["in_season"]:
                 continue
             seen.add(key)
-            c = by_crop.setdefault(f["crop"], {"crop": f["crop"], "loss_kt_record": 0, "gain_kt_record": 0, "countries": []})
+            c = by_crop.setdefault(f["crop"], {"crop": f["crop"], "crop_group": f.get("crop_group", "staple"),
+                                               "production_unit": f.get("production_unit", "t"),
+                                               "loss_kt_record": 0, "gain_kt_record": 0, "countries": []})
             kt = f["change_kt_record"] or 0
             c["loss_kt_record" if kt < 0 else "gain_kt_record"] += kt
             c["countries"].append({"iso": f["iso"], "change_kt_record": kt, "harvest": f["harvest"]})
@@ -657,8 +670,10 @@ def main() -> int:
         "honesty": honesty_line(jan_year, record),
         # The El Niño test's family, stated once for the page: every fitted pair, not the joint-test survivors.
         "q_nino_family": n_fitted,
+        "q_nino_family_cash_root": n_fitted_cash,
         "q_nino_rule": ("A row is shown only when its El Niño slope passes Benjamini–Hochberg control on its own: "
-                        + (f"q < 0.10 across all {n_fitted} fitted pairs." if n_fitted else "q < 0.10 across all fitted pairs.")),
+                        + (f"q < 0.10 across all {n_fitted} fitted grain and soybean pairs" if n_fitted else "q < 0.10 across all fitted pairs")
+                        + (f"; sugar cane, coffee, cocoa, oil palm, groundnuts, cassava, dry beans and cotton are tested as their own family of {n_fitted_cash} pairs." if n_fitted_cash else ".")),
         "model_quality_rule": TIER_RULE,
         "regions": out_regions,
         "crops": sorted(by_crop.values(), key=lambda c: c["loss_kt_record"]),

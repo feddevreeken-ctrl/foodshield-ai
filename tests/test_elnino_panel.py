@@ -172,7 +172,7 @@ def main() -> int:
                 return tabs.length === 5 && tabs.every(t => t.querySelector('.enso-view-desc')?.textContent)
                     && tabs.every(t => t.title && /[.] · /.test(t.title))
                     && Math.max(...widths) - Math.min(...widths) < 1
-                    && el.getBoundingClientRect().height === 40
+                    && el.getBoundingClientRect().height === 52  /* owner verdict 2026-12-14 (lens nav): two lines, caption never truncated */
                     && getComputedStyle(el.querySelector('[aria-selected="true"]')).borderTopColor === 'rgb(201, 119, 58)';
               }"""))
         # Like the other content tabs, .content-page alone scrolls; #main is clipped.
@@ -435,10 +435,12 @@ def main() -> int:
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const A = (await (await fetch('data/asap.json')).json()).data;
             const R = (await (await fetch('data/trade_restrictions.json')).json()).data;
-            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return a >= 1000 ? g + (a / 1000).toFixed(1) + ' Mt' : g + Math.round(a) + ' kt'; };
+            // owner verdict 2026-12-14: one unit per callout list, Mt with one decimal (was kt below 1 Mt).
+            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a / 1000).toFixed(1) + ' Mt'; };
             const shown = O.rows_all.filter(r => r.status === 'shown' && typeof r.change_pct_record === 'number');
             const isos = [...new Set(shown.map(r => r.iso))];
-            const dirOf = iso => { const rs = shown.filter(r => r.iso === iso).sort((a, b) => Math.abs(b.change_kt_record || 0) - Math.abs(a.change_kt_record || 0) || Math.abs(b.change_pct_record) - Math.abs(a.change_pct_record)); return rs[0].change_pct_record < 0 ? 'fall' : 'rise'; };
+            // owner verdict 2026-12-14 (new crops): cash and root crops are counted in their own unit, so grain rows rank first by tonnes.
+            const dirOf = iso => { const rs = shown.filter(r => r.iso === iso).sort((a, b) => ((a.crop_group === 'cash_root') - (b.crop_group === 'cash_root')) || Math.abs(b.change_kt_record || 0) - Math.abs(a.change_kt_record || 0) || Math.abs(b.change_pct_record) - Math.abs(a.change_pct_record)); return rs[0].change_pct_record < 0 ? 'fall' : 'rise'; };
             // 2026-10-05 court (C3): exploratory rows are not headline figures, so they get no callout.
             const rows = O.rows_all.filter(r => r.status === 'shown' && !(r.model_quality && r.model_quality.tier === 'exploratory') && !r.in_season && typeof r.change_kt_record === 'number' && Math.abs(r.change_kt_record) >= 150);
             const calls = [...document.querySelectorAll('#enso-map .enso-hcall')], map = document.getElementById('enso-map').getBoundingClientRect(), boxes = calls.map(c => c.getBoundingClientRect());
@@ -543,7 +545,8 @@ def main() -> int:
         check("Reset returns to the world view with every callout on screen and no lines", reset["seen"] == reset["all"] > 1 and reset["lines"] == 0 and reset["pressed"] == 0, str(reset))
         rise = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
-            const up = O.rows_all.filter(r => r.status === 'shown' && !r.in_season && r.change_kt_record >= 150)[0];
+            // owner verdict 2026-12-14 (new crops): exploratory rows (Brazil sugarcane) get no story chip, so the rising harvest is a headline one.
+            const up = O.rows_all.filter(r => r.status === 'shown' && !r.in_season && r.change_kt_record >= 150 && !(r.model_quality && r.model_quality.tier === 'exploratory'))[0];
             document.querySelector(`#enso-map .enso-follow [data-story="${up.iso}/${up.crop}"]`).click();
             await new Promise(r => setTimeout(r, 1300));
             const on = (document.querySelector('#enso-map .enso-hcall.is-on') || {}).textContent || '';
@@ -753,7 +756,7 @@ def main() -> int:
                     const side = document.querySelector('.pac-read').getBoundingClientRect();
                     const card = document.querySelector('.pac-stepcard').getBoundingClientRect();
                     return stack.height <= 620 && side.left >= stack.right && card.left >= stack.right && card.height > 0
-                        && document.getElementById('enso-view-nav').getBoundingClientRect().height === 40;
+                        && document.getElementById('enso-view-nav').getBoundingClientRect().height === 52;  /* owner verdict 2026-12-14 (lens nav): two-line bar */
                   }"""))
             # 2026-09-29 round 2 (owner: "this takes too much space", "try condense", "the top explanation cuts of the bottom"):
             # the explainer is a full-width row above the figure, the readout column ends before the figure does, the play
@@ -892,7 +895,8 @@ def main() -> int:
         page.wait_for_timeout(1500)
         check("crossing back to a laptop width redraws the Shipping figures side by side", page.evaluate("""() => {
             const pan = document.querySelector('.enso-pan-since'), fit = document.querySelector('.enso-gatun-fit');
-            return !pan.classList.contains('is-stacked') && pan.viewBox.baseVal.width === 960 && !document.querySelector('.enso-gfit-stack') && fit.viewBox.baseVal.width === 1210;
+            // owner verdict 2026-12-14: the Gatún figure gained a live season panel between the section and the fit (viewBox 1210 -> 1300).
+            return !pan.classList.contains('is-stacked') && pan.viewBox.baseVal.width === 960 && !document.querySelector('.enso-gfit-stack') && fit.viewBox.baseVal.width === 1300;
         }"""))
         page.set_viewport_size({"width": 390, "height": 844})
         open_panel(page, base, "elnino")
@@ -957,7 +961,9 @@ def main() -> int:
                 legend = page.locator('#enso-legend').text_content()
                 tag = page.locator('#enso-maptag').text_content()
                 check("staple legend states sizes, the harvest encoding and the countries without a series",
-                      all(t in legend for t in ('Staple price, year on year', 'Blue falling', 'ochre to red rising', 'Dashed outline'))
+                      # owner verdict 2026-12-14 (colour grammar): ochre is harm-only, so the ramp is blue/grey/red; the
+                      # stale reading is a light solid outline because dashes mean modelled.
+                      all(t in legend for t in ('Staple price, year on year', 'Blue falling', 'red rising', 'Light outline'))
                       and ('No staple series' in legend) == bool(counts[2]), str(counts))
                 check("staple map tag counts the countries with a series from the data", tag.startswith(f"{counts[0]} of {counts[1]} El Niño countries have staple prices"), tag)
                 page.click('[data-pview="since"]'); page.wait_for_timeout(300)
@@ -1051,7 +1057,9 @@ def main() -> int:
         band = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data, W = (await (await fetch('data/enso_situation.json')).json()).data.wfp_projection, f = document.getElementById('enso-foodband');
             if (!f || f.hidden) return null;
-            const first = O.rows_all.filter(r => r.status === 'shown' && r.change_kt_record < 0).sort((a, b) => a.change_kt_record - b.change_kt_record)[0];
+            // owner verdict 2026-12-14 (El Niño redesign): the Harvests cell ranks grain only; palm-oil fruit bunches
+            // (crop_group cash_root) are not ranked against grain tonnes, and non-headline rows are skipped.
+            const first = O.rows_all.filter(r => r.status === 'shown' && r.headline !== false && r.crop_group !== 'cash_root' && r.change_kt_record < 0).sort((a, b) => a.change_kt_record - b.change_kt_record)[0];
             const tabs = [...document.querySelectorAll('#enso-view-nav [role="tab"]')], figures = tabs.map(t => t.querySelector('.enso-view-desc').textContent.trim());
             const fold = f.querySelector(':scope > details.enso-fs-more'), only = [...f.children].every(x => x.id === 'enso-status-home' || x.id === 'enso-trace' || x === fold);  /* 2026-10-01: the trace line (one shock through the five views) leads the frame */
             return { all: f.textContent, pct: Math.round(first.change_pct_record), wfp: W.added_m + ' m', figures,
@@ -1335,12 +1343,14 @@ def main() -> int:
             return {story: document.querySelectorAll('#enso-map .enso-follow:not([hidden]) [data-story], #enso-map path.enso-flow, #enso-map .enso-hcall').length,
                     bands: document.querySelectorAll('#enso-map path.enso-xtrade').length, toggle: document.querySelectorAll('[data-sview]').length,
                     lines: lines.length, want: elNino.length, elNinoOnly: L.filter(l => l.phase === 'la_nina').every(l => !label(l.id)) && L.filter(l => l.phase === 'none').every(l => !label(l.id)),
-                    constant: lines.every(p => p.getAttribute('stroke-width') === '1.7' && p.getAttribute('stroke-dasharray') === '6 4'),
+                    // owner verdict 2026-12-14 (El Niño redesign, line grammar): dashed means modelled only; a schematic corridor is a thin double line (3 px stroke, 1 px core).
+                    constant: lines.every(p => p.getAttribute('stroke-width') === '3' && !p.getAttribute('stroke-dasharray')),
                     weakMuted: lines.every(p => { const c = C.find(x => x.id === p.dataset.corridor), ln = L.find(l => l.id === c.lane); return p.getAttribute('stroke') === (ln.attribution === 'weak' ? '#b39d8a' : '#e0673c'); }),
                     stub: [...document.querySelectorAll('.enso-stub-lab')].some(e => e.textContent === 'to Asia and the Pacific coast of South America'),
                     panama: text('panama').includes('Outlook') && text('panama').includes(cite) && text('panama').includes('Volume via Panama this season not measured')
                         && text('panama').includes('Buyers can reroute; the cost shows up here') && text('panama').includes('$' + F.latest.value.toFixed(2)) && text('panama').includes('Gulf minus Pacific NW'),
-                    gauges: text('panama').includes('Gatún ' + G.gatun.latest.value.toFixed(1) + ' ft') && text('panama').includes('(' + day(G.gatun.latest.date) + ')')
+                    /* owner verdict 2026-12-14: one Now format on the Shipping lens, two decimals */
+                    gauges: text('panama').includes('Gatún ' + G.gatun.latest.value.toFixed(2) + ' ft') && text('panama').includes('(' + day(G.gatun.latest.date) + ')')
                         && (G.manaus ? text('amazon').includes('Manaus ' + G.manaus.latest.value.toFixed(2) + ' m') && text('amazon').includes('(' + day(G.manaus.latest.date) + ')') : !/Manaus \\d/.test(text('amazon'))),  /* 2026-10-01: when the ANA service is down the feed lists manaus under unavailable; the page must then print no Manaus reading */
                     pairs: elNino.every(c => text(c.lane).includes('Outlook') && text(c.lane).includes('Now')),
                     stateOk: ((pan.live_2026 || {}).steps || []).some(x => (x.booking_from || x.effective) <= today) ? state('panama') === 'restricted now' : state('panama').length > 3,
@@ -1397,7 +1407,8 @@ def main() -> int:
             if (!O || !since || !fit || pm.length < 24) return false;
             const D = O.distribution, t = fit.textContent;
             const sonar = fit.querySelector('.enso-gatun-sonar'), st = sonar ? sonar.textContent : '';
-            return !!sonar && st.includes('Now ' + g.latest.value.toFixed(1) + ' ft') && st.includes('median ' + D.p50.toFixed(1) + ' ft') && st.includes('Record low ' + D.record_ft.toFixed(1) + ' ft')
+            // owner verdict 2026-12-14: "Now" prints two decimals across the lens (was toFixed(1)).
+            return !!sonar && st.includes('Now ' + g.latest.value.toFixed(2) + ' ft') && st.includes('median ' + D.p50.toFixed(1) + ' ft') && st.includes('Record low ' + D.record_ft.toFixed(1) + ' ft')
                 && fit.querySelector('.enso-gatun-fit').closest('details') === null
                 && fit.dataset.kind === 'modelled' && getComputedStyle(fit).borderTopStyle === 'dashed'
                 && D.p10 <= D.p50 && D.p50 <= D.p90 && O.loo_rmse_ft < O.loo_rmse_average_ft && O.n_seasons >= 40
@@ -1564,12 +1575,14 @@ def main() -> int:
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             const eligible = D.pairs.filter(p => !O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop).in_season);
             const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a).toLocaleString('en-US') + ' kt'; };
-            const n0 = v => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0) + '%';
+            // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
+            const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
             const dom = [...document.querySelectorAll('.enso-hv-row[data-k]')];
             const rowsOk = dom.length === eligible.length && dom.every(d => {
                 const p = D.pairs.find(x => x.key === d.dataset.k), r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop);
                 const lab = d.querySelector('.enso-hv-track').getAttribute('aria-label');
-                return r && d.textContent.includes(unit(r.neutral_kt)) && d.textContent.includes(unit(r.usda_kt))
+                // owner verdict 2026-12-14 (new crops): palm fruit and cane have no USDA series; the cell then says so.
+                return r && d.textContent.includes(unit(r.neutral_kt)) && (r.usda_kt == null ? d.textContent.includes('no current figure') : d.textContent.includes(unit(r.usda_kt)))
                     && d.textContent.includes(n0(p.change_pct.p50)) && lab.includes(n0(p.change_pct.p05)) && lab.includes(n0(p.change_pct.p95))
                     && d.querySelectorAll('.enso-hv-record').length === 1;
             });
@@ -1649,8 +1662,11 @@ def main() -> int:
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const plate = document.querySelector('.enso-hv-answer'); if (!plate) return false;
             const rows = [...plate.querySelectorAll('.enso-hv-row[data-k]')];
-            const n0 = v => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0) + '%';
-            return rows.length >= 5 && rows.length <= 8 && rows.every(r => {
+            // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
+            const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
+            // owner verdict 2026-12-14 (new crops): the 5-8 bound is for grain rows; cash and tree crops sit in their own folded group.
+            const grainN = rows.filter(r => !r.classList.contains('is-cash')).length;
+            return grainN >= 5 && grainN <= 8 && rows.every(r => {
                 const p = D.pairs.find(q => q.key === r.dataset.k); if (!p) return false;
                 const o = O.rows_all.find(q => q.iso === p.iso && q.crop === p.crop), c = p.change_pct;
                 const cp = p.change_pct_capped != null ? p.change_pct_capped : o.change_pct_capped;
@@ -1964,10 +1980,13 @@ def main() -> int:
         page.locator('#enso-map').scroll_into_view_if_needed()
         pacific = page.evaluate("""() => {
             const m = window._stageHMap, box = m.getContainer().getBoundingClientRect();
-            const p = m.latLngToContainerPoint([0,-150]);
+            /* 2026-12-15: the redesigned Ocean view puts 150°W 34 px from the map's left edge at zoom 2; hover the
+               central Pacific (120°W), still inside the Niño belt, so the probe is not on the edge strip. */
+            const p = m.latLngToContainerPoint([0,-120]);
             return {x:box.left+p.x,y:box.top+p.y};
         }""")
-        page.mouse.move(pacific['x'], pacific['y'])
+        page.mouse.move(pacific['x'] + 20, pacific['y'] + 20)
+        page.mouse.move(pacific['x'], pacific['y'], steps=4)
         check("Ocean sea-cell hover follows the cursor and shows an anomaly",
               page.locator('.enso-sst-readout').is_visible()
               and '°C' in page.locator('.enso-sst-readout').inner_text())
@@ -2158,15 +2177,17 @@ def main() -> int:
         }""".replace("LINKEDC", str(linked_corridors)).replace("LINKED", str(linked_lanes))))
 
         print("\nStage I shipping marks and measurements")
-        check("Stage I corridor polylines are dashed and lane polylines remain solid", page.evaluate("""() => {
+        # owner verdict 2026-12-14 (El Niño redesign, line grammar): dashes mean modelled, so a published corridor is a
+        # thin double line (3 px stroke, undashed, with a 1 px dark core) instead of the 6 4 dash.
+        check("Stage I corridor polylines are double lines and lane polylines remain solid", page.evaluate("""() => {
             const corridors = [], lanes = [];
             _stageHMap.eachLayer(l => {
                 if (l.options.className === 'enso-corridor') corridors.push(l);
                 if (l.options.className === 'enso-lane') lanes.push(l);
             });
             // The supplied lanes have no line geometry; Stage D exercises solid lane fixtures.
-            return corridors.length === LINKEDC && corridors.every(l => l.options.dashArray === '6 4'
-                && l.getElement().getAttribute('stroke-dasharray') === '6 4')
+            return corridors.length === LINKEDC && corridors.every(l => !l.options.dashArray && l.options.weight === 3
+                && !l.getElement().hasAttribute('stroke-dasharray') && l._core && _stageHMap.hasLayer(l._core))
                 && lanes.every(l => !l.options.dashArray && !l.getElement().hasAttribute('stroke-dasharray'));
         }""".replace("LINKEDC", str(linked_corridors)).replace("LINKED", str(linked_lanes))))
         visible_key = page.locator('#enso-legend').text_content()  # 2026-09-27: meanings sit in the key's fold
@@ -2176,12 +2197,13 @@ def main() -> int:
         # mark is the diamond. 2026-09-29 (owner: no size-scaled circles on maps): the ring is gone.
         check("Stage I visible key distinguishes observed transits from published schematic corridors",
               'diamond: observed, measured at the chokepoint' in visible_key and 'Ring size' not in visible_key
-              and 'dashed: published schematic corridor through named ports' in visible_key)
+              and 'thin double line: published schematic corridor through named ports' in visible_key)  # owner verdict 2026-12-14 (line grammar)
         # 2026-09-30: Shipping opens on the world view with the El Niño-side corridors drawn (no bands, no harvest story).
         check("Stage I Shipping opens on the world view: every El Niño lane on screen, the corridors drawn, no bands", page.evaluate("""() => {
             const box = document.getElementById('enso-map').getBoundingClientRect();
-            const pins = [...document.querySelectorAll('.enso-choke')];
-            return pins.length === LINKED && pins.every(p => { const r = p.getBoundingClientRect(); return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom; })
+            /* owner verdict 2026-12-14: Suez and Bab el-Mandeb context pins (.enso-choke-ctx, no ENSO link) sit beside the linked lanes; count the linked ones, keep every pin on screen. */
+            const all = [...document.querySelectorAll('.enso-choke')], pins = all.filter(p => !p.classList.contains('enso-choke-ctx'));
+            return pins.length === LINKED && all.every(p => { const r = p.getBoundingClientRect(); return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom; })
                 && document.querySelectorAll('#enso-map path.enso-corridor').length > 0 && !document.querySelector('#enso-map path.enso-xtrade') && !document.querySelector('#enso-map path.enso-flow');
         }""".replace("LINKED", str(linked_lanes))))
         check("Stage I magnitude joins each lane to PortWatch and names missing values", page.evaluate("""async () => {
@@ -2231,7 +2253,7 @@ def main() -> int:
                 const ink = tier === 2 ? '#b39d8a' : {el_nino: '#e0673c', la_nina: '#5b9bd0'}[ln.phase];
                 return line && line.tabIndex === 0 && line.getAttribute('aria-label').includes(c.name.replace(/[\u2013\u2212]/g, '-'))
                     && line.getAttribute('stroke') === ink
-                    && Number(line.getAttribute('stroke-width')) === 1.7
+                    && Number(line.getAttribute('stroke-width')) === 3  /* owner verdict 2026-12-14 (line grammar): thin double line, 3 px with a 1 px core */
                     && Number(line.getAttribute('stroke-opacity')) === [0, .95, .8][tier]
                     && document.querySelector('#enso-legend details').textContent.includes(c.name.replace(/[\u2013\u2212]/g, '-'));
             });
@@ -2382,16 +2404,17 @@ def main() -> int:
                 const P = (await (await fetch('data/enso_price_outlook.json')).json()).data;
                 const tele = new Set(P.rows.map(r => r.iso3)), seen = new Set();
                 const lead = {}; P.rows.forEach(r => { const v = r.aftermath.now && r.aftermath.now.pct; if (typeof v === 'number' && (lead[r.iso3] == null || Math.abs(v) > Math.abs(lead[r.iso3]))) lead[r.iso3] = v; });
-                const cls = v => { const B = [-10, -3, 3, 10, 20, 30]; for (let i = 0; i < B.length; i++) if (v < B[i]) return i; return B.length; };
+                // owner verdict 2026-12-14 (colour grammar): a symmetric diverging ramp, three equal steps each side of a grey ±3%.
+                const cls = v => { const B = [-20, -10, -3, 3, 10, 20]; for (let i = 0; i < B.length; i++) if (v < B[i]) return i; return B.length; };
                 let good = true;
                 _stageHMap.eachLayer(l => {
                     const p = l.feature && l.feature.properties, iso = p && (p.ISO_A3 || p.ADM0_A3 || p.iso_a3 || p.id);
                     if (!iso) return;
                     if (tele.has(iso) && l.options.fillColor) { seen.add(iso); good = good && l.options.opacity >= .6 && l.options.weight >= .7
-                        && l.options.fillColor === ['#3f6f9c', '#8fb1cf', '#77797d', '#d9b27c', '#dd8a45', '#cc5a2e', '#9e2f1c'][cls(lead[iso])]; }
+                        && l.options.fillColor === ['#2f5a88', '#5d8fbf', '#a9c6e3', '#8a8c90', '#e8b0a4', '#d8695a', '#a8322a'][cls(lead[iso])]; }
                 });
                 // 2026-09-27 (map research): a signed seven-class choropleth replaces the circles.
-                const classes = ['#3f6f9c', '#8fb1cf', '#77797d', '#d9b27c', '#dd8a45', '#cc5a2e', '#9e2f1c'];
+                const classes = ['#2f5a88', '#5d8fbf', '#a9c6e3', '#8a8c90', '#e8b0a4', '#d8695a', '#a8322a'];
                 let shaded = 0, circles = 0; _stageHMap.eachLayer(l => { if (l.feature && classes.includes(l.options.fillColor)) shaded++; if (l instanceof L.CircleMarker && !l.feature && l.options.radius >= 4) circles++; });
                 const pane = _stageHMap.getPane('ensoGraticule');
                 // 2026-09-29 round 2: text labels became one chip per country (no size encoding); every country fits.
@@ -2868,7 +2891,8 @@ def main() -> int:
             const key = document.querySelector('.enso-outlook-plate .enso-hv-key');
             const cal = document.querySelector('#enso-calendar .enso-cal');
             const visible = () => [...cal.querySelectorAll('.cal-row:not(.cal-head)')].filter(r => r.firstElementChild.getBoundingClientRect().height > 0).length;
-            const calRows = [...cal.querySelectorAll('.cal-row:not(.cal-head)')].filter(r => shown.some(o => o.iso === r.dataset.iso && o.crop === r.dataset.crop)).length;
+            // owner verdict 2026-12-14 (new crops): the short calendar lists the grain pairs; cash and tree crops wait behind "All pairs".
+            const calRows = [...cal.querySelectorAll('.cal-row:not(.cal-head)')].filter(r => shown.some(o => o.crop_group !== 'cash_root' && o.iso === r.dataset.iso && o.crop === r.dataset.crop)).length;
             const shortRows = visible(), plateH = document.querySelector('#enso-calendar .enso-cal-plate').getBoundingClientRect().height;
             const btn = document.querySelector('#enso-calendar .enso-cal-all'); btn.click();
             const allRows = [...document.querySelectorAll('#enso-calendar .cal-row:not(.cal-head)')].filter(r => r.firstElementChild.getBoundingClientRect().height > 0).length;

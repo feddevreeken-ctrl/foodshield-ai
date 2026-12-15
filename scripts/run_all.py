@@ -33,7 +33,7 @@ import refresh_feeding_america
 import refresh_openmeteo
 import refresh_openmeteo_flood
 import refresh_crop_stress   # EC46 heat-day and dry-spell outlook at El Nino-exposed growing areas (Open-Meteo)
-import refresh_ew_weather    # early-warning weather at 40 growing areas: EC46 odds and frost vs NASA POWER 1991-2020; ERA5 soil and season rain
+import refresh_ew_weather    # early-warning weather at 56 growing areas: EC46 odds and frost vs NASA POWER 1991-2020; ERA5 soil and season rain
 import refresh_sat_vegetation  # NOAA STAR Vegetation Health, cropland averages per country and province (keyless)
 import refresh_sat_rain        # CHIRPS 30-day, 90-day and season-to-date rain vs 1991-2020 at the crop rows (keyless)
 import refresh_sat_fires       # NASA FIRMS VIIRS 7-day fire detections in boxes around the crop rows (keyless)
@@ -262,6 +262,10 @@ STEPS = [
     ("El Niño price outlook",  build_enso_price_outlook.main,   "enso_price_outlook.json"),
     # Derived, no network: must run after every El Niño step above (it snapshots their outputs). Also appends data/enso_snapshots.json.
     ("El Niño what changed",   build_enso_changes.main,         "enso_changes.json"),
+    # 2026-12-14: Early warning moved up from after "Daily summary": "Countries dataset" reads its rows (and the
+    # satellite files above) for crop condition now, which feeds the displayed score. All its inputs run above.
+    # Still before Market briefs and Alerts, which read its Warning/Alert rows.
+    ("Early warning",          build_early_warning.main,        "early_warning.json"),
     ("Countries dataset",      build_countries_dataset.main,    "countries.json"),
     # v23 — re-verify trade fields (suppliers/supPct/imports/exports) from the
     # Comtrade pulls, patching countries.json AFTER it's built. Must run after
@@ -286,7 +290,6 @@ STEPS = [
     # the re-based f2030 — "Countries dataset" drops the displayed tier until then.
     ("FDRS snapshot",          snapshot_fdrs.main,              "fdrs_history.json"),
     ("Daily summary",          build_daily_summary.main,        "daily_summary.json"),
-    ("Early warning",          build_early_warning.main,        "early_warning.json"),  # before Alerts: they read its Warning/Alert rows
     ("Market briefs",          build_market_briefs.main,        "market_briefs.json"),  # after Early warning (reads its Alert/Warning rows)
     ("Alerts",                 build_alerts.main,               "alerts.json"),
     ("Source manifest",        build_source_manifest.main,      "source_manifest.json"),
@@ -346,7 +349,7 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
                  "CPC observed rain": 450,  # CPC ~1-2 min + the CHIRPS fill's 150 s budget
                  "Price-risk band": 600,
                  "Field weather outlook": 420,
-                 "Early-warning weather": 420,  # EC46 in 4 requests + up to 40 short ERA5 calls; one new ERA5 history point (~200 s with pauses)
+                 "Early-warning weather": 600,  # EC46 in 6 requests + up to 56 short ERA5 calls (own 300 s budget); one new ERA5 history point (~200 s with pauses); 2026-12-14: 40 -> 56 rows
                  "Satellite rain": 480,  # own 400 s read budget; normally one new pentad (~1 MB of byte ranges) or none
                  # 2026-12-14 review: these four ran close to the 300 s default (many year files, NOAA provinces,
                  # FIRMS satellites, PSD/Pink downloads in the briefs)

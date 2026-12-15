@@ -50,7 +50,8 @@ RULES = """Indicators fire on these thresholds:
   market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year
 Each weather indicator counts only when the crop stage it falls in is sensitive to it:
   planting: dry, wet, frost, soil | vegetative: dry, frost, soil | mid-season and flowering: dry, heat, frost, soil, satellite
-  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none | year-round (oil palm): dry, soil, satellite
+  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none
+  year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite
 Levels:
   Alert    a forecast and an observed (or satellite) indicator fire in the same direction at a sensitive stage;
            or two strong indicators fire at sensitive stages; or VCI below p20 for 3+ weeks with forecast dry >= 40%
@@ -75,17 +76,25 @@ SENS = {
 CRITICAL = {"mid-season", "flowering", "grain fill", "year-round"}
 FAMILY = {"dry": "dry", "soil_dry": "dry", "veg": "dry", "wet": "wet", "soil_wet": "wet", "heat": "heat", "frost": "frost"}
 CROP_LABEL = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "sorghum": "sorghum",
-              "palm_oil": "palm oil"}
-PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil", "sorghum": "maize"}
-WFP_WORD = {"corn": "maize", "wheat": "wheat", "rice": "rice", "sorghum": "sorghum", "soybeans": "soy", "palm_oil": "palm"}
+              "palm_oil": "palm oil", "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugarcane", "cotton": "cotton",
+              "groundnuts": "groundnuts", "millet": "millet"}
+# world benchmark per crop (worldbank_pink_sheet.json series); sugarcane is read against raw sugar. Cotton, groundnuts
+# and millet have no series in that file, so their rows carry no world-price indicator.
+PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil", "sorghum": "maize",
+        "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar"}
+WFP_WORD = {"corn": "maize", "wheat": "wheat", "rice": "rice", "sorghum": "sorghum", "soybeans": "soy", "palm_oil": "palm",
+            "sugarcane": "sugar", "groundnuts": "groundnut", "millet": "millet"}
 REGION = {"USA": "Americas", "BRA": "Americas", "ARG": "Americas", "UKR": "Europe and Black Sea", "RUS": "Europe and Black Sea",
           "FRA": "Europe and Black Sea", "ROU": "Europe and Black Sea", "IND": "South Asia", "THA": "Southeast Asia",
           "VNM": "Southeast Asia", "IDN": "Southeast Asia", "MYS": "Southeast Asia", "AUS": "Australia",
           "ZAF": "Southern Africa", "ZWE": "Southern Africa", "ZMB": "Southern Africa", "MWI": "Southern Africa",
           "MOZ": "Southern Africa", "KEN": "East Africa", "TZA": "East Africa", "ETH": "East Africa", "NGA": "West Africa",
-          "CHN": "East Asia", "MAR": "North Africa"}
-NAMES = {"USA": "United States", "RUS": "Russia", "VNM": "Viet Nam", "TZA": "Tanzania"}
-POLICY_WORD = {"corn": "maize", "wheat": "wheat", "rice": "rice", "palm_oil": "palm", "soybeans": "soy", "sorghum": "sorghum"}
+          "CHN": "East Asia", "MAR": "North Africa", "COL": "Americas", "CIV": "West Africa", "GHA": "West Africa",
+          "SEN": "West Africa", "NER": "West Africa", "PAK": "South Asia"}
+NAMES = {"USA": "United States", "RUS": "Russia", "VNM": "Viet Nam", "TZA": "Tanzania", "CIV": "Cote d'Ivoire"}
+POLICY_WORD = {"corn": "maize", "wheat": "wheat", "rice": "rice", "palm_oil": "palm", "soybeans": "soy", "sorghum": "sorghum",
+               "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar", "cotton": "cotton", "groundnuts": "groundnut",
+               "millet": "millet"}
 
 
 def _load(name: str):
@@ -555,6 +564,9 @@ def build(today: date | None = None) -> dict:
     wfp, _ = _opt("wfp_prices.json", OTHER_MAX_AGE_DAYS["wfp_prices.json"])
     sats = {n: _opt(f"{n}.json", SAT_MAX_AGE_DAYS) for n in ("sat_vegetation", "sat_rain", "sat_fires")}
     skill, _ = _load("ref/early_warning_skill.json")
+    # each row's share of its country's harvested area of the crop (MIRCA2000, scripts/build_ew_area_share.py)
+    shares, _ = _load("ref/ew_area_share.json")
+    shares = shares if isinstance(shares, dict) else {}
     inform, _ = _load("inform_risk.json")
     name_of = lambda iso: NAMES.get(iso) or ((inform or {}).get(iso) or {}).get("country") or iso
     skill_rows = (skill or {}).get("rows") or {} if isinstance(skill, dict) else {}
@@ -563,6 +575,14 @@ def build(today: date | None = None) -> dict:
     for r in ew["rows"]:
         row = {k: r.get(k) for k in ("id", "iso", "crop", "area", "lat", "lon", "calendar", "season")}
         row["crop_label"] = CROP_LABEL.get(r["crop"], r["crop"])
+        # weight for the crop-condition score (scripts/_crop_condition.py): fraction 0-1 of the country's crop. The only
+        # cited per-area source in the repo is a harvested-AREA share (MIRCA2000, about 2000), labelled as such; a row
+        # without one gets null and says why.
+        sh = ((shares.get("rows") or {}).get(r["id"]) or {}).get("share")
+        row["production_share"] = sh if isinstance(sh, (int, float)) else None
+        row["production_share_source"] = (shares.get("source") if row["production_share"] is not None else
+                                          "none: no cited share for this row (data/ref/ew_area_share.json lacks it; run scripts/build_ew_area_share.py)")
+        row["production_share_basis"] = "harvested area, MIRCA2000 (about 2000), inside the 2-degree box" if row["production_share"] is not None else None
         row["country"], row["region"] = name_of(r["iso"]), REGION.get(r["iso"], "Other")
         # for the map: the point and a 2-degree box around it (an approximate marker area, not the region outline)
         row["geo"] = {"lat": r["lat"], "lon": r["lon"], "bbox": [r["lon"] - 1, r["lat"] - 1, r["lon"] + 1, r["lat"] + 1],

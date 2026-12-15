@@ -128,6 +128,9 @@ REGIONS = [
 _EU = {"AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA",
        "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"}
 _PSD_SRC = "USDA PSD bulk file"
+# staples in the import-bill total (the note in _region_row names them); the oils, cotton and groundnuts added
+# 2026-12-14 still show their trade rows but stay out of the bill so the total keeps its meaning
+BILL_CROPS = {"wheat", "maize", "rice", "soybeans", "palm_oil", "soybean_oil", "sugar"}
 
 
 def _med(xs):
@@ -174,7 +177,7 @@ def _region_row(rid, name, kind, isos, crops, psd, ew_rows, restr, names, tms, f
              "imports_kt": imp, "exports_kt": exp,
              "export_share_pct": round(100 * exp / b["balance"]["exports"], 1) if b["balance"]["exports"] else None,
              "source": _PSD_SRC, "as_of": b["balance"]["as_of"]}
-        if ago_t is not None and imp and ck != "coffee":
+        if ago_t is not None and imp and ck in BILL_CROPS:
             t["bill_now_usd_m"] = round(imp * now_t / 1000, 1)
             t["bill_change_usd_m"] = round(imp * (now_t - ago_t) / 1000, 1)
             t["price_basis"] = f"{b['price']['series']}, {b['price']['month']} vs a year earlier"

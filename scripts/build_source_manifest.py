@@ -531,6 +531,65 @@ SOURCES = [
     },
     # v90 — "nasa_firms" retired: MAP_KEY rejected since 2026-08-03 (0 rows) and
     # nothing on the site reads it. Wildfire is a declared coverage gap, not a feed.
+    # 2026-12-14 — the early-warning stack (Watch group): four upstream fetchers and
+    # the two rule builds that read them. All run in run_all.py on the 6-hourly cron,
+    # so they are pipelines the site depends on and belong in the health count.
+    {
+        "key": "ew_weather",
+        "file": "ew_weather.json",
+        "label": "Early-warning weather (ECMWF EC46 via Open-Meteo, NASA POWER, ERA5)",
+        "cadence": "6h",
+        "mode": "live",
+    },
+    {
+        "key": "crop_stress",
+        "file": "crop_stress.json",
+        "label": "Field weather outlook: EC46 heat days and dry spells at growing areas",
+        "cadence": "6h",
+        "mode": "forecast",
+    },
+    {
+        "key": "sat_rain",
+        "file": "sat_rain.json",
+        "label": "Satellite rain at crop regions (CHIRPS v3)",
+        "cadence": "6h fetch / pentad upstream",
+        "mode": "live",
+    },
+    {
+        "key": "sat_fires",
+        "file": "sat_fires.json",
+        "label": "Satellite fires at crop regions (NASA FIRMS VIIRS, 7 days)",
+        "cadence": "6h",
+        "mode": "live",
+    },
+    {
+        "key": "sat_vegetation",
+        "file": "sat_vegetation.json",
+        "label": "Satellite vegetation health at crop regions (NOAA STAR VHI)",
+        "cadence": "6h fetch / weekly upstream",
+        "mode": "live",
+    },
+    {
+        "key": "wfp_prices",
+        "file": "wfp_prices.json",
+        "label": "WFP market prices via HDX",
+        "cadence": "6h fetch / monthly upstream",
+        "mode": "market",
+    },
+    {
+        "key": "early_warning",
+        "file": "early_warning.json",
+        "label": "Early-warning table: region x crop levels by rule over the feeds above",
+        "cadence": "6-hourly, from the feeds above",
+        "mode": "live",
+    },
+    {
+        "key": "market_briefs",
+        "file": "market_briefs.json",
+        "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",
+        "cadence": "6-hourly, from the feeds above",
+        "mode": "market",
+    },
 ]
 
 # Data-vintage freshness. A file regenerated today can still carry months-old
@@ -619,6 +678,15 @@ def payload_count(key, payload):
             len((v or {}).get("flows") or [])
             for v in (payload.get("commodities") or {}).values()
         )
+    # Early-warning stack: count the rows/regions/crops, not the payload's keys.
+    if key in ("ew_weather", "early_warning"):
+        return len(payload.get("rows") or [])
+    if key == "crop_stress":
+        return len(payload.get("points") or [])
+    if key in ("sat_rain", "sat_fires", "sat_vegetation"):
+        return len(payload.get("regions") or {})
+    if key == "market_briefs":
+        return len(payload.get("crops") or {})
     # Ignore internal underscore-prefixed keys (e.g. fx_rates' _ccy_history rolling
     # store) so they don't inflate the per-source country count on the Data Status page.
     return len([k for k in payload if not str(k).startswith("_")])

@@ -86,7 +86,8 @@ test('Shipping draws the El Niño-side corridors at one width, the weak link mut
   /* 2026-09-30 court: constant width (nothing scaled); tier 1 = moderate/strong link in the phase ink, tier 2 = weak in a muted ink. */
   const tier=lane.phase==='none'?3:lane.attribution==='weak'?2:1, ink={el_nino:'#e0673c',la_nina:'#5b9bd0',none:'#7b8491'}[lane.phase];
   assert.equal(c.phase,lane.phase);assert.equal(line.options.color,tier===2?'#b39d8a':ink);
-  assert.equal(line.options.weight,1.7);assert.equal(line.options.opacity,[0,.95,.8][tier]);assert.equal(line.options.dashArray,'6 4');
+  /* owner verdict 2026-12-14 (El Niño redesign, line grammar): dashed means modelled only; corridors are a thin double line (3 px, undashed, with a 1 px core). */
+  assert.equal(line.options.weight,3);assert.equal(line.options.opacity,[0,.95,.8][tier]);assert.equal(line.options.dashArray,null);
   for(const text of [c.name,c.basis,'schematic corridor through named waypoints, not vessel tracks',...c.commodities,...c.sources])assert(line.tooltip.includes(text.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')));
  });
  const old=S.corridorLines.concat(S.corridorEdges);old.forEach(l=>l.addTo(S.map));api.drawLanes();
@@ -218,7 +219,8 @@ test('Shipping keeps one callout per chokepoint pairing Outlook with Now, with n
 });
 test('lens defaults fit the lane belt and tropical price countries without animation',()=>{
  const sub=S.sub;
- for(const [view,bounds] of [['ensowater',[[-45,-135],[62,150]]],['ensomoney',[[-40,-100],[40,155]]]]){
+ /* owner verdict 2026-12-14 (El Niño redesign): each lens opens on its data bounds; Shipping stops at 50°N (no empty Europe), Harvests and Reported fit their crop and impact belts. */
+ for(const [view,bounds] of [['ensowater',[[-42,-135],[50,150]]],['ensomoney',[[-40,-100],[40,155]]],['ensoharvest',[[-47,-130],[58,160]]],['ensolive',[[-42,-120],[40,162]]]]){
   S.sub=view;api.fitMapView();assert.deepEqual(S.map.bounds,bounds);assert.equal(S.map.fitOptions.animate,false);
  }
  S.sub=sub;
@@ -319,7 +321,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    assert.equal(key.includes('a published link, moderate or strong'),view==='ensowater');
    /* The solid-line swatch keyed a mark the map never draws: no lane in enso_lanes.json carries a geometry, so S.laneLines is always empty. The observed mark is the diamond and its ring. */
    assert.equal(key.includes('diamond: observed, measured at the chokepoint'),view==='ensowater');assert(!key.includes('Ring size'));
-   assert.equal(key.includes('dashed: published schematic corridor through named ports'),view==='ensowater');
+   assert.equal(key.includes('thin double line: published schematic corridor through named ports'),view==='ensowater');  /* owner verdict 2026-12-14 (El Niño redesign, line grammar): dashes mean modelled, so the published corridor is a thin double line */
    if(view==='ensowater'){const LC=S.corridors.corridors.filter(c=>S.lanes.lanes.some(l=>l.id===c.lane&&l.phase===c.phase&&l.phase==='el_nino'));assert.equal(S.corridorLines.filter(l=>S.map.hasLayer(l)).length,LC.length);assert.equal(S.corridorLabels.length,0);for(const c of LC){assert(legend.querySelector('details').textContent.includes(c.basis.replace(/[\u2013\u2212]/g,'-').replace(/'/g,'&#39;')));}}
    assert.equal(key.includes('Does it fit the usual pattern?'),view==='ensolive');
    if(view==='ensolive')for(const label of ['usually drier in El Niño years','usually wetter','a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(key.includes(label),label+' | '+key.slice(0,600));
@@ -327,7 +329,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */
    /* 2026-09-26: staple prices (FAO GIEWS FPMA) over El Niño's published harvest effect, with the tab's verdict rings. */
    /* 2026-09-27 (map research): prices are a signed seven-class choropleth; the verdict and the harvest hatching are the second view. */
-   if(view==='ensomoney')for(const label of ['Staple price, year on year','Blue falling','ochre to red rising','Dashed outline','No staple series'])assert(key.includes(label),label);
+   if(view==='ensomoney')for(const label of ['Staple price, year on year','Blue falling','red rising','Light outline','No staple series'])assert(key.includes(label),label);  /* owner verdict 2026-12-14 (El Niño redesign, colour grammar): ochre is harm-only, so the price ramp is blue/grey/red; the stale reading is a light solid outline because dashes mean modelled */
    if(cycle||view!=='elnino')assert.equal(node('scroller').scrollTop,0);
   });
  }

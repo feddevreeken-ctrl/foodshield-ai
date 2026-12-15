@@ -42,6 +42,12 @@ PSD_CROPS = {
     "soybean_oil": ("oilseeds",      "4232000", "Domestic Consumption", 1.0),
     "sugar":       ("sugar",         "0612000", "Total Disappearance", 1.0),
     "coffee":      ("coffee",        "0711100", "Domestic Consumption", 0.06),  # 1000 60-kg bags -> 1000 t
+    # 2026-12-14 (owner: "add more crop data throughout"); codes and attributes checked against the bulk files that day
+    "cotton":        ("cotton",   "2631000", "Domestic Use", 0.21772),   # 1000 480-lb bales -> 1000 t (480 lb = 217.72 kg)
+    "groundnuts":    ("oilseeds", "2221000", "Domestic Consumption", 1.0),
+    "rapeseed_oil":  ("oilseeds", "4239100", "Domestic Consumption", 1.0),
+    "sunflower_oil": ("oilseeds", "4236000", "Domestic Consumption", 1.0),
+    "groundnut_oil": ("oilseeds", "4234000", "Domestic Consumption", 1.0),
 }
 ATTRS = {"Production": "production", "Exports": "exports", "Imports": "imports", "Ending Stocks": "ending_stocks"}
 
@@ -152,10 +158,10 @@ def psd_world():
                                     "reused_cache": True, "note": f"USDA PSD HEAD failed ({e}); last parsed bulk reused"}
         raise
     no_lm = sorted(g for g, v in lm.items() if not _vintage(v))
-    if no_lm and cache:   # without Last-Modified there is no telling whether the file changed: keep the parsed bulk
+    if no_lm and cache and set(PSD_CROPS) <= set(cache.get("crops") or {}):   # without Last-Modified there is no telling whether the file changed: keep the parsed bulk
         return cache["crops"], {"vintage": cache["vintage"], "last_modified": cache["last_modified"], "reused_cache": True,
                                 "note": f"USDA PSD sent no usable Last-Modified for {', '.join(no_lm)}; last parsed bulk reused"}
-    if cache and cache.get("last_modified") == lm:
+    if cache and cache.get("last_modified") == lm and set(PSD_CROPS) <= set(cache.get("crops") or {}):
         return cache["crops"], {"vintage": cache["vintage"], "last_modified": lm, "reused_cache": True, "note": None}
     try:
         zips = {g: http_get(PSD_BASE.format(g), headers=PSD_HEADERS, timeout=180, retries=3).content for g in groups}
@@ -203,6 +209,9 @@ PINK_LABELS = {  # series key -> workbook column label (case and trailing ** ign
     "soybeans": "soybeans", "palm_oil": "palm oil", "soybean_oil": "soybean oil", "sunflower_oil": "sunflower oil",
     "sugar": "sugar, world", "coffee": "coffee, arabica", "coffee_robusta": "coffee, robusta", "cocoa": "cocoa",
     "urea": "urea", "dap": "dap", "potash": "potassium chloride",
+    # 2026-12-14. Barley and sorghum are NOT here: their Pink Sheet columns stop at 2020-08 (checked 2026-12-14).
+    "cotton": "cotton, a index", "tea": "tea, avg 3 auctions", "rapeseed_oil": "rapeseed oil",
+    "groundnut_oil": "groundnut oil", "groundnuts": "groundnuts",
 }
 PINK_MONTHS = 133  # 11 years + 1 month: a 10-year window plus the 12-month change at its start
 

@@ -60,6 +60,9 @@ STRUCTURAL_FIELDS = [
     # Pinned original 2030 projection + the score it was authored against; f2030
     # itself is re-based onto the current structural score in publish_displayed().
     "f2030_heritage",
+    # 2026-12-14 -- crop condition now (early warning + satellite), 0-100; js/fdrs.js folds it into
+    # Climate (c[4]). Rebuilt every run by scripts/_crop_condition.py; absent = not covered.
+    "crop_condition",
 ]
 
 # FDRS v2 weight vector (Option B, 9 components — see FDRS_V2_IMPLEMENTATION_SPEC §2).
@@ -98,6 +101,10 @@ FIELD_DESCRIPTIONS = {
     "exportDests": "Structural export-destination ranking used by the dashboard.",
     "suppliers": "Structural top supplier countries used by the dashboard.",
     "supPct": "Supplier concentration share weights paired with suppliers[].",
+    "crop_condition": ("Crop condition now, 0-100 (early-warning levels + NOAA VHI percentile at the country's "
+                       "early-warning rows). js/fdrs.js adds it to Climate (c[4]) at display time: "
+                       "climate + crop x (100 - climate) / 100. "
+                       "Absent where the country has no early-warning row."),
 }
 
 LEGACY_SOURCE = "FoodShield embedded country dataset"
@@ -767,6 +774,16 @@ def main():
     print(f"[v2] recomputed FDRS for {v2_applied} countries; "
           f"Economic Access sourced(>=3/4): {ea_sourced}; Grain Buffer sourced: {gb_sourced}")
 
+    # Crop condition now: recomputed from this run's early-warning and satellite files, never carried
+    # over from last run's countries.json (a stale "now" reading must drop out, not linger).
+    from _crop_condition import compute as _crop_condition
+    cc_rows, cc_summary = _crop_condition()
+    for iso, row in countries.items():
+        row.pop("crop_condition", None)
+        if iso in cc_rows:
+            row["crop_condition"] = cc_rows[iso]
+    print(f"[crop condition] {cc_summary}")
+
     trade_changes = normalize_trade_surface(countries)
 
     ordered = {}
@@ -795,6 +812,7 @@ def main():
             "countries": len(ordered),
             "fbs_countries": len(caloric_shares),
             "net_trade_countries": len(net_trade),
+            "crop_condition_countries": len([i for i in cc_rows if i in ordered]),
         },
         "notes": [
             "Caloric shares (w/r/m) come from FAOSTAT FBS; net food trade from FAOSTAT TCL.",

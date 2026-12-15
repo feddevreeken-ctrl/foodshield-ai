@@ -330,6 +330,7 @@ def main() -> int:
         share_above = float(np.mean(above))
         pairs.append({
             "key": f"{iso}/{crop}", "iso": iso, "crop": crop, "harvest": r.get("harvest"),
+            "crop_group": m.get("crop_group", "staple"), "production_unit": r.get("production_unit", "t"),
             "harvest_year": r.get("harvest_year"), "in_season": r.get("in_season"),
             "production_kt": r.get("production_kt"), "production_basis": r.get("production_basis"),
             "slope_pct_per_oni": m["yield_pct_per_oni_nino"], "slope_se_pct": m["se_nino_pct"],
@@ -362,12 +363,15 @@ def main() -> int:
             continue
         w = np.array([p["production_kt"] for p in ps], float)
         crops[crop] = {"pairs": [p["key"] for p in ps], "production_kt": float(w.sum()),
+                       "crop_group": ps[0]["crop_group"], "production_unit": ps[0]["production_unit"],
                        "change_pct": pct_summary(aggregate(pct_draws, ps, w)),
                        "change_pct_independent": pct_summary(aggregate(ind_draws, ps, w)),
                        "change_pct_capped": pct_summary(aggregate(cap_draws, ps, w))}
 
-    # All shown pairs in tonnes (kt, at the page's baseline): the portfolio the page adds up.
-    tps = [p for p in pairs if isinstance(p["production_kt"], (int, float))]
+    # All shown grain and soybean pairs in tonnes (kt, at the page's baseline): the portfolio the page adds up. Cash and
+    # root crops (crop_group 'cash_root': cane, fresh roots, fruit bunches) keep their own per-crop rows but are not added.
+    tps = [p for p in pairs if isinstance(p["production_kt"], (int, float))
+           and model[p["iso"]][p["crop"]].get("crop_group", "staple") == "staple"]
     tw = np.array([p["production_kt"] for p in tps], float)
     def total_kt(draws):
         t = sum(tw[i] * draws[(p["iso"], p["crop"])] / 100 for i, p in enumerate(tps))

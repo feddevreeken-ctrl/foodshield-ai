@@ -38,9 +38,16 @@ VHP_ADMIN1 = {
     "moz-corn": "Manica", "ken-corn": "Rift Valley", "tza-corn": "Mbeya", "eth-sorghum": "Oromia",
     "nga-sorghum": "Kaduna", "nga-corn": "Kaduna", "chn-corn": "Jilin", "chn-wheat": "Henan",
     "mar-wheat": "Chaouia - Ouardigha",
+    # 2026-12-14 rows (NOAA province lists checked the same day)
+    "vnm-coffee": "#8",   # NOAA's Vietnam unit 8 is Tay Nguyen, the Central Highlands (name not ASCII)
+    "bra-coffee": "Minas Gerais", "col-coffee": "Caldas", "eth-coffee": "Oromia", "civ-cocoa": "Bas-Sassandra",
+    "gha-cocoa": "Ashanti", "ind-sugar-mh": "Maharashtra", "ind-sugar-up": "Uttar Pradesh", "tha-sugar": "Khon Kaen",
+    "bra-sugar": "São Paulo", "mys-palm-sabah": "Sabah", "ind-cotton": "Gujarat", "usa-cotton": "Texas",
+    "pak-wheat": "Punjab", "sen-groundnuts": "Kaolack", "ner-millet": "Maradi",
 }
 
-VHP_LABEL = {"vnm-rice": "Mekong River Delta"}   # NOAA's own spelling of unit 3 is not ASCII-clean
+VHP_LABEL = {"vnm-rice": "Mekong River Delta",   # NOAA's own spelling of unit 3 is not ASCII-clean
+             "vnm-coffee": "Central Highlands"}
 
 # Country-level cropland series beyond the rows' own countries: main grain exporters and importers, and the
 # countries with the largest food-insecure populations.

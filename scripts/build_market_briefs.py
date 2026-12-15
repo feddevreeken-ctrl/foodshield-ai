@@ -29,12 +29,22 @@ CROPS = {
     "soybeans":    dict(label="Soybeans", pink="soybeans", psd="soybeans", ew="soybeans", restr=("soybean",), enso="soybeans", tm="soybeans", tms="soybeans", fert=False),
     "palm_oil":    dict(label="Palm oil", pink="palm_oil", psd="palm_oil", ew="palm_oil", restr=("palm",), enso=None, tm="palmoil", tms="palmoil", fert=False),
     "soybean_oil": dict(label="Soybean oil", pink="soybean_oil", psd="soybean_oil", ew=None, restr=("soybean oil", "vegetable oil"), enso=None, tm="vegoils", tms="vegoils", fert=False),
-    "sugar":       dict(label="Sugar", pink="sugar", psd="sugar", ew=None, restr=("sugar",), enso=None, tm="sugar", tms="sugar", fert=False),
-    "coffee":      dict(label="Coffee", pink="coffee", psd="coffee", ew=None, restr=("coffee",), enso=None, tm="coffee", tms=None, fert=False),
-    "cocoa":       dict(label="Cocoa", pink="cocoa", psd=None, ew=None, restr=("cocoa",), enso=None, tm="cocoa", tms=None, fert=False),
+    "sugar":       dict(label="Sugar", pink="sugar", psd="sugar", ew="sugarcane", restr=("sugar",), enso=None, tm="sugar", tms="sugar", fert=False),
+    "coffee":      dict(label="Coffee", pink="coffee", psd="coffee", ew="coffee", restr=("coffee",), enso=None, tm="coffee", tms=None, fert=False),
+    "cocoa":       dict(label="Cocoa", pink="cocoa", psd=None, ew="cocoa", restr=("cocoa",), enso=None, tm="cocoa", tms=None, fert=False),
+    # 2026-12-14 (owner: "add more crop data throughout"): every crop with a live Pink Sheet series. Barley and sorghum
+    # are left out: their Pink Sheet columns end in 2020-08. Orange is left out: USDA PSD covers selected countries only
+    # and FAOSTAT's trade matrix here has citrus, not orange, so there is no honest exporter base.
+    "coffee_robusta": dict(label="Robusta coffee", pink="coffee_robusta", psd="coffee", ew="coffee", restr=("coffee",), enso=None, tm="coffee", tms=None, fert=False),
+    "tea":         dict(label="Tea", pink="tea", psd=None, ew=None, restr=("tea",), enso=None, tm="tea", tms=None, fert=False),
+    "cotton":      dict(label="Cotton", pink="cotton", psd="cotton", ew="cotton", restr=("cotton",), enso=None, tm=None, tms=None, fert=False),
+    "groundnuts":  dict(label="Groundnuts", pink="groundnuts", psd="groundnuts", ew="groundnuts", restr=("groundnut", "peanut"), enso=None, tm="groundnuts", tms=None, fert=False),
+    "rapeseed_oil": dict(label="Rapeseed oil", pink="rapeseed_oil", psd="rapeseed_oil", ew=None, restr=("rapeseed", "canola", "vegetable oil"), enso=None, tm="vegoils", tms=None, fert=False),
+    "sunflower_oil": dict(label="Sunflower oil", pink="sunflower_oil", psd="sunflower_oil", ew=None, restr=("sunflower", "vegetable oil"), enso=None, tm="vegoils", tms=None, fert=False),
+    "groundnut_oil": dict(label="Groundnut oil", pink="groundnut_oil", psd="groundnut_oil", ew=None, restr=("groundnut oil", "peanut oil", "vegetable oil"), enso=None, tm="vegoils", tms=None, fert=False),
 }
 N_CROPS = len(CROPS)
-MIN_OK_CROPS = N_CROPS - 2   # floor: more than two crops failing is an input problem, not a quiet gap
+MIN_OK_CROPS = N_CROPS - 4   # floor (12 of 16): more than four crops failing is an input problem, not a quiet gap
 # inputs whose absence must show as "unavailable" on the page, not as "none": file -> blocks it feeds
 REQUIRED = {
     "early_warning.json": "early-warning Alerts and Warnings",
@@ -144,7 +154,9 @@ def balance_block(psd, snaps, crop_key, vintage):
         "source": PSD_SRC, "as_of": vintage,
     }
     if crop_key == "coffee":
-        out["basis"] += " Converted from 60-kg bags."
+        out["basis"] += " Converted from 60-kg bags; one balance for Arabica and Robusta together."
+    if crop_key == "cotton":
+        out["basis"] += " Converted from 480-lb bales."
     rows = (snaps.get("crops") or {}).get(crop_key) or []
     older = [r for r in rows if r["vintage"] < vintage and str(cur) in r["years"]]
     if older and stu(now) is not None and stu(older[-1]["years"][str(cur)]) is not None:

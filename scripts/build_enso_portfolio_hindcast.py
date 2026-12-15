@@ -123,6 +123,8 @@ def _all_pair_records(oni, cal, panel, shown, region_of):
     try:
         for iso in panel:
             for crop, series in panel[iso].items():
+                if M.crop_group(crop) != "staple":      # the variant tests are about the grain portfolio
+                    continue
                 yrs = sorted(y for y, v in series.items() if v.get("yield"))
                 shift = M.shift_for((cal.get(iso) or {}).get(crop, {}))
                 if shift is None or len(yrs) < 20:
@@ -304,6 +306,7 @@ def main() -> int:
             prev = series.get(hy - 1, {}).get("prod")
             by_w[w].append({
                 "iso": iso, "crop": crop, "region": region_of[(iso, crop)], "harvest_year": int(hy),
+                "group": M.crop_group(crop),
                 "e0": e0, "prod": prod, "prev": prev,
                 "act_t": prod - e0, "pred_t": e0 * (math.exp(enso) - 1),
                 "lo_t": e0 * (math.exp(pred - Z * sd - base) - 1), "hi_t": e0 * (math.exp(pred + Z * sd - base) - 1),
@@ -313,9 +316,15 @@ def main() -> int:
     events, g_cells, crop_cells, reg_cells = [], [], defaultdict(list), defaultdict(list)
     rank_rows = []
     for w in winters:
-        items = by_w.get(w, [])
+        # Every scored pair keeps its own per-pair score (by_pair, the outlook's tiers), but the summed portfolio, its
+        # regions and its country ranking are grain and soybean tonnes only: cane or fresh-root tonnes would swamp them.
+        all_items = by_w.get(w, [])
+        items = [i for i in all_items if i["group"] == "staple"]
         ev = {"winter": winter_label(w), "djf_year": w, "djf_oni": round(float(oni[w]), 2),
               "pairs_scored": len(items), "pairs_abstained": len(abstain.get(w, []))}
+        if len(all_items) > len(items):
+            ev["pairs_cash_root"] = [{"pair": f"{i['iso']}/{i['crop']}", "predicted_kt": round(i["pred_t"] / 1e3),
+                                      "actual_kt": round(i["act_t"] / 1e3)} for i in all_items if i["group"] != "staple"]
         if not items:
             ev["scored"] = False
             events.append(ev)
@@ -362,7 +371,7 @@ def main() -> int:
     # Per-pair forward scores in tonnes: the basis of the model_quality tiers in build_enso_outlook.py.
     pair_cells = defaultdict(list)
     for e in events:
-        for p in e.get("pairs", []):
+        for p in e.get("pairs", []) + e.get("pairs_cash_root", []):
             pair_cells[p["pair"]].append((p["predicted_kt"], p["actual_kt"]))
     by_pair = {k: {"events": len(v), "sign_right": sum((p < 0) == (a < 0) for p, a in v),
                    "beats_yardstick": sum(abs(p - a) < abs(a) for p, a in v),

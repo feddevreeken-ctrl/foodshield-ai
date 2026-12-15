@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "generated_at": "2026-12-14T11:26:06.134282+00:00",
+  "generated_at": "2026-12-14T22:33:05.687250+00:00",
   "version": "v2",
   "builder": "scripts/build_enso_portfolio_hindcast.py (hand-run, needs numpy and scipy; output committed)",
   "source": "FAOSTAT QCL production and yield (https://bulks-faostat.fao.org/production/, fetched 2026-09-30, open licence CC BY-NC-SA 3.0 IGO); NOAA CPC ONI (oni.ascii.txt); pairs as shown in enso_outlook.json; per-pair fit as in enso_hindcast.json",
@@ -12,8 +12,11 @@
   "leakage": "Leakage that remains: (1) the pairs were chosen on the full 1961-2024 record, and that selection is not re-run inside each winter, so the pairs the model keeps are ones that fitted the past (model_tests re-runs the selection inside each winter: variants A3 and A4); (2) the winter's observed ONI is used, where a forecaster would have had a forecast of it; (3) crop calendars and the two-slope form were fixed with the full record in view; (4) FAOSTAT values are the current revision, not what was published then. This is a conditional hindcast, not a vintage forecast. Seven pairs only; most early winters are not scored because a pair needs 15 earlier harvests.",
   "caveat": "No winter reached ONI +2.5 before 2015-16, so the size of a very strong winter is barely tested. Few events and pairs: read the counts, not the percentages.",
   "pairs_used": [
+   "BRA/sugarcane",
+   "MYS/palm_oil",
    "ZAF/corn",
    "USA/wheat",
+   "THA/palm_oil",
    "BRA/rice",
    "ZWE/corn",
    "ZWE/sorghum",
@@ -21,8 +24,8 @@
    "BRA/barley"
   ],
   "inputs": {
-   "enso_outlook.json": "2026-12-14T11:25:26.201151+00:00",
-   "enso_hindcast.json": "2026-12-14T11:25:52.325001+00:00"
+   "enso_outlook.json": "2026-12-14T22:32:22.737217+00:00",
+   "enso_hindcast.json": "2026-12-14T22:32:50.878597+00:00"
   },
   "hand_run": true,
   "hand_run_why": "scipy and the FAOSTAT QCL bulk",
@@ -35,7 +38,7 @@
     "djf_year": 1966,
     "djf_oni": 1.24,
     "pairs_scored": 0,
-    "pairs_abstained": 6,
+    "pairs_abstained": 9,
     "scored": false
    },
    {
@@ -43,7 +46,7 @@
     "djf_year": 1973,
     "djf_oni": 1.55,
     "pairs_scored": 0,
-    "pairs_abstained": 7,
+    "pairs_abstained": 10,
     "scored": false
    },
    {
@@ -52,6 +55,23 @@
     "djf_oni": 2.14,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": -6806,
+      "actual_kt": 16932
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -2043,
+      "actual_kt": -2324
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -7,
+      "actual_kt": -108
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -268,6 +288,23 @@
     "djf_oni": 1.18,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 4625,
+      "actual_kt": -5172
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -950,
+      "actual_kt": -2391
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -30,
+      "actual_kt": -51
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -484,6 +521,23 @@
     "djf_oni": 1.54,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 5168,
+      "actual_kt": -5023
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -2546,
+      "actual_kt": -6304
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -96,
+      "actual_kt": -23
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -700,6 +754,23 @@
     "djf_oni": 2.22,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 6106,
+      "actual_kt": 1073
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -5355,
+      "actual_kt": -8158
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -323,
+      "actual_kt": -672
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -916,6 +987,23 @@
     "djf_oni": 1.47,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 8641,
+      "actual_kt": -8534
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -5832,
+      "actual_kt": -8546
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -649,
+      "actual_kt": -1786
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -1132,6 +1220,23 @@
     "djf_oni": 2.5,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 27672,
+      "actual_kt": -48754
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -11995,
+      "actual_kt": -11415
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -1882,
+      "actual_kt": -1336
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -1348,6 +1453,23 @@
     "djf_oni": 1.84,
     "pairs_scored": 7,
     "pairs_abstained": 0,
+    "pairs_cash_root": [
+     {
+      "pair": "BRA/sugarcane",
+      "predicted_kt": 10822,
+      "actual_kt": -23315
+     },
+     {
+      "pair": "MYS/palm_oil",
+      "predicted_kt": -7341,
+      "actual_kt": 3462
+     },
+     {
+      "pair": "THA/palm_oil",
+      "predicted_kt": -1685,
+      "actual_kt": -1422
+     }
+    ],
     "scored": true,
     "global": {
      "pairs": 7,
@@ -1762,6 +1884,36 @@
     "false_alarms": 2,
     "predicted_falls": 7,
     "beats_yardstick_mae": true
+   },
+   "BRA/sugarcane": {
+    "events": 7,
+    "sign_right": 1,
+    "beats_yardstick": 0,
+    "mae_kt": 25214,
+    "mae_yardstick_kt": 15543,
+    "false_alarms": 1,
+    "predicted_falls": 1,
+    "beats_yardstick_mae": false
+   },
+   "MYS/palm_oil": {
+    "events": 7,
+    "sign_right": 6,
+    "beats_yardstick": 6,
+    "mae_kt": 3197,
+    "mae_yardstick_kt": 6086,
+    "false_alarms": 1,
+    "predicted_falls": 7,
+    "beats_yardstick_mae": true
+   },
+   "THA/palm_oil": {
+    "events": 7,
+    "sign_right": 7,
+    "beats_yardstick": 6,
+    "mae_kt": 356,
+    "mae_yardstick_kt": 771,
+    "false_alarms": 0,
+    "predicted_falls": 7,
+    "beats_yardstick_mae": true
    }
   },
   "model_tests": {
@@ -1787,9 +1939,9 @@
      "winters": 7,
      "mean_pairs": 7.0,
      "sign_right": 4,
-     "mae_kt": 4149,
+     "mae_kt": 4147,
      "mae_yardstick_kt": 3881,
-     "bias_kt": -1015,
+     "bias_kt": -1003,
      "beats_yardstick": 3,
      "false_alarms": 1,
      "predicted_falls": 3
@@ -1800,9 +1952,9 @@
      "winters": 7,
      "mean_pairs": 7.0,
      "sign_right": 4,
-     "mae_kt": 4780,
+     "mae_kt": 4792,
      "mae_yardstick_kt": 3881,
-     "bias_kt": -3752,
+     "bias_kt": -3766,
      "beats_yardstick": 3,
      "false_alarms": 3,
      "predicted_falls": 7
@@ -1837,9 +1989,9 @@
      "winters": 6,
      "mean_pairs": 8.2,
      "sign_right": 3,
-     "mae_kt": 4239,
+     "mae_kt": 4234,
      "mae_yardstick_kt": 2198,
-     "bias_kt": -365,
+     "bias_kt": -352,
      "beats_yardstick": 2,
      "false_alarms": 1,
      "predicted_falls": 3
@@ -1885,11 +2037,11 @@
      "id": "A7",
      "label": "All calendared pairs, no gate, slopes shrunk toward zero",
      "winters": 7,
-     "mean_pairs": 138.9,
+     "mean_pairs": 140.9,
      "sign_right": 3,
-     "mae_kt": 42792,
-     "mae_yardstick_kt": 33629,
-     "bias_kt": 41667,
+     "mae_kt": 42820,
+     "mae_yardstick_kt": 33822,
+     "bias_kt": 40722,
      "beats_yardstick": 2,
      "false_alarms": 0,
      "predicted_falls": 0
@@ -1898,11 +2050,11 @@
      "id": "A8",
      "label": "All calendared pairs, no gate, unshrunk",
      "winters": 7,
-     "mean_pairs": 138.9,
+     "mean_pairs": 140.9,
      "sign_right": 3,
-     "mae_kt": 41995,
-     "mae_yardstick_kt": 33629,
-     "bias_kt": 41222,
+     "mae_kt": 42769,
+     "mae_yardstick_kt": 33822,
+     "bias_kt": 40297,
      "beats_yardstick": 2,
      "false_alarms": 0,
      "predicted_falls": 0
@@ -1934,10 +2086,10 @@
    ],
    "pair_level": {
     "all_pair_winters": {
-     "pair_winters": 972,
-     "sign_right": 461,
-     "beats_yardstick": 380,
-     "false_alarms": 254
+     "pair_winters": 986,
+     "sign_right": 469,
+     "beats_yardstick": 388,
+     "false_alarms": 258
     },
     "outlook_pairs": {
      "pair_winters": 49,
@@ -1978,6 +2130,24 @@
      "area_pct_per_oni": -1.7,
      "p_yield": 0.039,
      "p_area": 0.564
+    },
+    "BRA/sugarcane": {
+     "yield_pct_per_oni": 0.4,
+     "area_pct_per_oni": 1.2,
+     "p_yield": 0.664,
+     "p_area": 0.574
+    },
+    "MYS/palm_oil": {
+     "yield_pct_per_oni": -5.3,
+     "area_pct_per_oni": -0.9,
+     "p_yield": 0.002,
+     "p_area": 0.842
+    },
+    "THA/palm_oil": {
+     "yield_pct_per_oni": -6.3,
+     "area_pct_per_oni": -4.8,
+     "p_yield": 0.003,
+     "p_area": 0.519
     },
     "USA/wheat": {
      "yield_pct_per_oni": 3.9,

@@ -1,22 +1,22 @@
 {
   "_meta": {
-    "generated_at": "2026-12-14T20:18:53.076484+00:00",
+    "generated_at": "2026-12-14T22:37:27.295048+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
       "worldbank_pink_sheet.json": "2026-12-13T07:07:28.843895+00:00",
-      "early_warning.json": "2026-12-14T20:18:50.023527+00:00",
+      "early_warning.json": "2026-12-14T22:37:02.589622+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-14T13:49:58.898596+00:00",
+      "enso_outlook.json": "2026-12-14T22:33:06.145415+00:00",
       "trade_matrix.json": "2026-09-26T11:18:26.440672+00:00",
       "tm_staples.json": "2026-09-26T11:18:26.298548+00:00",
       "fx_rates.json": "2026-12-13T07:30:48.475889+00:00",
       "fpma_prices.json": "2026-12-13T07:29:24.744064+00:00",
       "rtfp.json": "2026-12-14T18:54:49.702027+00:00",
-      "enso_price_outlook.json": "2026-12-14T13:50:17.155446+00:00",
-      "data/ref/market_psd_world.json": "2026-12-14T13:42:34+00:00"
+      "enso_price_outlook.json": "2026-12-14T22:33:46.272751+00:00",
+      "data/ref/market_psd_world.json": "2026-12-14T22:37:26+00:00"
     }
   },
   "data": {
@@ -30,7 +30,14 @@
       "soybean_oil",
       "sugar",
       "coffee",
-      "cocoa"
+      "cocoa",
+      "coffee_robusta",
+      "tea",
+      "cotton",
+      "groundnuts",
+      "rapeseed_oil",
+      "sunflower_oil",
+      "groundnut_oil"
     ],
     "crops": {
       "wheat": {
@@ -662,14 +669,36 @@
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
-          "rows": [],
+          "rows": [
+            {
+              "iso": "AUS",
+              "name": "Australia",
+              "exports_kt": 24500.0,
+              "share_pct": 11.8,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "aus-wheat-wa",
+                  "area": "Western Australia wheatbelt",
+                  "rated_areas": 2,
+                  "text": "Warning in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-14"
+                }
+              ]
+            }
+          ],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
-              "origins": [],
-              "exports_kt": 0,
-              "share_pct": 0.0
+              "origins": [
+                "Australia"
+              ],
+              "exports_kt": 24500.0,
+              "share_pct": 11.8
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -699,8 +728,8 @@
               "as_of": "2026-12-14"
             }
           ],
-          "volume_kt": 0,
-          "share_pct": 0.0,
+          "volume_kt": 24500.0,
+          "share_pct": 11.8,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
@@ -760,6 +789,15 @@
         },
         "drivers": [
           {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Australia (11.8% of world exports): warning in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
+            "number": 11.8,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-14",
+            "basis": "rules over observed and forecast weather"
+          },
+          {
             "rule": "el_nino_gain",
             "direction": "downward",
             "evidence": "United States (9.8% of world exports): El Niño model: +6,397 kt (11.7%), harvest Jul-Aug 2027",
@@ -770,10 +808,10 @@
           }
         ],
         "balance_of_drivers": {
-          "upward": 0,
+          "upward": 1,
           "downward": 1,
           "watch": 0,
-          "text": "0 upward, 1 downward",
+          "text": "1 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Wheat (Wheat, US SRW) averaged $239.4/t in Nov 2026, 60th percentile of the last 10 years and 6.3% above a year earlier. USDA puts 2026/27 world stocks at 34.3% of use, above the 5-year average of 34.2%."
@@ -1435,8 +1473,8 @@
               "flags": [
                 {
                   "type": "el_nino",
-                  "text": "El Niño model: -6,985 kt (-40.9%), harvest Jun-Jul 2027",
-                  "change_kt": -6985.0,
+                  "text": "El Niño model: -6,403 kt (-40.9%), harvest Jun-Jul 2027",
+                  "change_kt": -6403.0,
                   "tier": "moderate",
                   "basis": "modelled (FoodShield El Niño harvest model)",
                   "source": "FoodShield El Niño harvest model",
@@ -1599,8 +1637,8 @@
           {
             "rule": "el_nino_loss",
             "direction": "upward",
-            "evidence": "South Africa (1.1% of world exports): El Niño model: -6,985 kt (-40.9%), harvest Jun-Jul 2027",
-            "number": -6985.0,
+            "evidence": "South Africa (1.1% of world exports): El Niño model: -6,403 kt (-40.9%), harvest Jun-Jul 2027",
+            "number": -6403.0,
             "source": "FoodShield El Niño harvest model",
             "as_of": "2026-12-14",
             "basis": "modelled"
@@ -3805,11 +3843,22 @@
               "flags": [
                 {
                   "type": "early_warning",
+                  "level": "alert",
+                  "id": "mys-palm-sabah",
+                  "area": "eastern Sabah (Kinabatangan)",
+                  "rated_areas": 2,
+                  "text": "Alert in eastern Sabah (Kinabatangan); 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-14"
+                },
+                {
+                  "type": "early_warning",
                   "level": "warning",
                   "id": "mys-palm",
                   "area": "Johor, Peninsular Malaysia",
-                  "rated_areas": 1,
-                  "text": "Warning in Johor, Peninsular Malaysia; the only rated area, one point, not area-weighted",
+                  "rated_areas": 2,
+                  "text": "Warning in Johor, Peninsular Malaysia; 1 of 2 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
                   "as_of": "2026-12-14"
@@ -3899,7 +3948,7 @@
           {
             "rule": "exporter_warning",
             "direction": "upward",
-            "evidence": "Malaysia (37.0% of world exports): warning in Johor, Peninsular Malaysia; 1 of 1 rated areas, one point per area, not area-weighted",
+            "evidence": "Malaysia (37.0% of world exports): alert and warning in eastern Sabah (Kinabatangan), Johor, Peninsular Malaysia; 2 of 2 rated areas, one point per area, not area-weighted",
             "number": 37.0,
             "source": "FoodShield early warning",
             "as_of": "2026-12-14",
@@ -5892,7 +5941,7 @@
               "production": 11380.0
             }
           ],
-          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 60-kg bags.",
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 60-kg bags; one balance for Arabica and Robusta together.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-07-22",
           "revision": null,
@@ -6563,13 +6612,13 @@
             },
             {
               "iso": "BEL",
-              "name": "BEL",
+              "name": "Belgium-Luxembourg",
               "exports_kt": 176.1,
               "share_pct": 4.8
             },
             {
               "iso": "NLD",
-              "name": "NLD",
+              "name": "Netherlands",
               "exports_kt": 169.9,
               "share_pct": 4.7
             },
@@ -6578,6 +6627,1367 @@
               "name": "Peru",
               "exports_kt": 108.4,
               "share_pct": 3.0
+            }
+          ],
+          "basis": "FAOSTAT 2024 trade, 12 largest exporters (HHI is a lower bound)",
+          "source": "FAOSTAT detailed trade matrix",
+          "as_of": "2024"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [
+            {
+              "iso": "CIV",
+              "name": "Cote d'Ivoire",
+              "exports_kt": 1238.4,
+              "share_pct": 34.0,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "civ-cocoa",
+                  "area": "south-west cocoa belt (Soubre)",
+                  "rated_areas": 1,
+                  "text": "Warning in south-west cocoa belt (Soubre); the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-14"
+                }
+              ]
+            },
+            {
+              "iso": "GHA",
+              "name": "Ghana",
+              "exports_kt": 320.2,
+              "share_pct": 8.8,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "gha-cocoa",
+                  "area": "Ashanti cocoa belt",
+                  "rated_areas": 1,
+                  "text": "Warning in Ashanti cocoa belt; the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-14"
+                }
+              ]
+            }
+          ],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [
+                "Cote d'Ivoire",
+                "Ghana"
+              ],
+              "exports_kt": 1558.6,
+              "share_pct": 42.9
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 1558.6,
+          "share_pct": 42.9,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "FAOSTAT detailed trade matrix",
+          "as_of": "2024"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Cote d'Ivoire (34.0% of world exports): warning in south-west cocoa belt (Soubre); 1 of 1 rated areas, one point per area, not area-weighted",
+            "number": 34.0,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-14",
+            "basis": "rules over observed and forecast weather"
+          },
+          {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Ghana (8.8% of world exports): warning in Ashanti cocoa belt; 1 of 1 rated areas, one point per area, not area-weighted",
+            "number": 8.8,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-14",
+            "basis": "rules over observed and forecast weather"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 2,
+          "downward": 0,
+          "watch": 0,
+          "text": "2 upward, 0 downward",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Cocoa averaged $5.34/kg in Nov 2026, 78th percentile of the last 10 years and 4.8% below a year earlier."
+      },
+      "coffee_robusta": {
+        "key": "coffee_robusta",
+        "label": "Robusta coffee",
+        "price": {
+          "series": "Coffee, Robusta",
+          "unit": "$/kg",
+          "month": "2026-11",
+          "value": 3.32,
+          "change_1m_pct": -8.5,
+          "change_3m_pct": -16.6,
+          "change_12m_pct": -30.0,
+          "value_12m_ago": 4.74,
+          "percentile_10y": 72,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 1.41,
+          "max_10y": 5.81,
+          "p10_10y": 1.561,
+          "p50_10y": 2.29,
+          "p90_10y": 4.73,
+          "history": [
+            [
+              "2016-12",
+              2.25
+            ],
+            [
+              "2017-01",
+              2.39
+            ],
+            [
+              "2017-02",
+              2.35
+            ],
+            [
+              "2017-03",
+              2.35
+            ],
+            [
+              "2017-04",
+              2.28
+            ],
+            [
+              "2017-05",
+              2.17
+            ],
+            [
+              "2017-06",
+              2.25
+            ],
+            [
+              "2017-07",
+              2.31
+            ],
+            [
+              "2017-08",
+              2.3
+            ],
+            [
+              "2017-09",
+              2.19
+            ],
+            [
+              "2017-10",
+              2.17
+            ],
+            [
+              "2017-11",
+              2.01
+            ],
+            [
+              "2017-12",
+              1.93
+            ],
+            [
+              "2018-01",
+              1.95
+            ],
+            [
+              "2018-02",
+              1.97
+            ],
+            [
+              "2018-03",
+              1.94
+            ],
+            [
+              "2018-04",
+              1.95
+            ],
+            [
+              "2018-05",
+              1.96
+            ],
+            [
+              "2018-06",
+              1.9
+            ],
+            [
+              "2018-07",
+              1.86
+            ],
+            [
+              "2018-08",
+              1.78
+            ],
+            [
+              "2018-09",
+              1.69
+            ],
+            [
+              "2018-10",
+              1.88
+            ],
+            [
+              "2018-11",
+              1.84
+            ],
+            [
+              "2018-12",
+              1.71
+            ],
+            [
+              "2019-01",
+              1.72
+            ],
+            [
+              "2019-02",
+              1.73
+            ],
+            [
+              "2019-03",
+              1.7
+            ],
+            [
+              "2019-04",
+              1.62
+            ],
+            [
+              "2019-05",
+              1.57
+            ],
+            [
+              "2019-06",
+              1.63
+            ],
+            [
+              "2019-07",
+              1.63
+            ],
+            [
+              "2019-08",
+              1.56
+            ],
+            [
+              "2019-09",
+              1.56
+            ],
+            [
+              "2019-10",
+              1.51
+            ],
+            [
+              "2019-11",
+              1.62
+            ],
+            [
+              "2019-12",
+              1.61
+            ],
+            [
+              "2020-01",
+              1.56
+            ],
+            [
+              "2020-02",
+              1.5
+            ],
+            [
+              "2020-03",
+              1.49
+            ],
+            [
+              "2020-04",
+              1.41
+            ],
+            [
+              "2020-05",
+              1.42
+            ],
+            [
+              "2020-06",
+              1.42
+            ],
+            [
+              "2020-07",
+              1.49
+            ],
+            [
+              "2020-08",
+              1.6
+            ],
+            [
+              "2020-09",
+              1.6
+            ],
+            [
+              "2020-10",
+              1.51
+            ],
+            [
+              "2020-11",
+              1.6
+            ],
+            [
+              "2020-12",
+              1.59
+            ],
+            [
+              "2021-01",
+              1.56
+            ],
+            [
+              "2021-02",
+              1.62
+            ],
+            [
+              "2021-03",
+              1.63
+            ],
+            [
+              "2021-04",
+              1.64
+            ],
+            [
+              "2021-05",
+              1.76
+            ],
+            [
+              "2021-06",
+              1.87
+            ],
+            [
+              "2021-07",
+              2.08
+            ],
+            [
+              "2021-08",
+              2.1
+            ],
+            [
+              "2021-09",
+              2.31
+            ],
+            [
+              "2021-10",
+              2.32
+            ],
+            [
+              "2021-11",
+              2.41
+            ],
+            [
+              "2021-12",
+              2.48
+            ],
+            [
+              "2022-01",
+              2.43
+            ],
+            [
+              "2022-02",
+              2.41
+            ],
+            [
+              "2022-03",
+              2.29
+            ],
+            [
+              "2022-04",
+              2.29
+            ],
+            [
+              "2022-05",
+              2.27
+            ],
+            [
+              "2022-06",
+              2.29
+            ],
+            [
+              "2022-07",
+              2.21
+            ],
+            [
+              "2022-08",
+              2.42
+            ],
+            [
+              "2022-09",
+              2.46
+            ],
+            [
+              "2022-10",
+              2.27
+            ],
+            [
+              "2022-11",
+              2.04
+            ],
+            [
+              "2022-12",
+              2.05
+            ],
+            [
+              "2023-01",
+              2.12
+            ],
+            [
+              "2023-02",
+              2.29
+            ],
+            [
+              "2023-03",
+              2.35
+            ],
+            [
+              "2023-04",
+              2.55
+            ],
+            [
+              "2023-05",
+              2.7
+            ],
+            [
+              "2023-06",
+              2.91
+            ],
+            [
+              "2023-07",
+              2.81
+            ],
+            [
+              "2023-08",
+              2.75
+            ],
+            [
+              "2023-09",
+              2.73
+            ],
+            [
+              "2023-10",
+              2.62
+            ],
+            [
+              "2023-11",
+              2.7
+            ],
+            [
+              "2023-12",
+              2.99
+            ],
+            [
+              "2024-01",
+              3.26
+            ],
+            [
+              "2024-02",
+              3.38
+            ],
+            [
+              "2024-03",
+              3.66
+            ],
+            [
+              "2024-04",
+              4.23
+            ],
+            [
+              "2024-05",
+              4.04
+            ],
+            [
+              "2024-06",
+              4.5
+            ],
+            [
+              "2024-07",
+              4.73
+            ],
+            [
+              "2024-08",
+              4.73
+            ],
+            [
+              "2024-09",
+              5.33
+            ],
+            [
+              "2024-10",
+              4.89
+            ],
+            [
+              "2024-11",
+              4.98
+            ],
+            [
+              "2024-12",
+              5.22
+            ],
+            [
+              "2025-01",
+              5.41
+            ],
+            [
+              "2025-02",
+              5.81
+            ],
+            [
+              "2025-03",
+              5.69
+            ],
+            [
+              "2025-04",
+              5.43
+            ],
+            [
+              "2025-05",
+              5.24
+            ],
+            [
+              "2025-06",
+              4.33
+            ],
+            [
+              "2025-07",
+              3.69
+            ],
+            [
+              "2025-08",
+              4.39
+            ],
+            [
+              "2025-09",
+              4.66
+            ],
+            [
+              "2025-10",
+              4.74
+            ],
+            [
+              "2025-11",
+              4.74
+            ],
+            [
+              "2025-12",
+              4.2
+            ],
+            [
+              "2026-01",
+              4.24
+            ],
+            [
+              "2026-02",
+              3.96
+            ],
+            [
+              "2026-03",
+              3.9
+            ],
+            [
+              "2026-04",
+              3.63
+            ],
+            [
+              "2026-05",
+              3.67
+            ],
+            [
+              "2026-06",
+              3.73
+            ],
+            [
+              "2026-07",
+              4.07
+            ],
+            [
+              "2026-08",
+              3.98
+            ],
+            [
+              "2026-09",
+              3.69
+            ],
+            [
+              "2026-10",
+              3.63
+            ],
+            [
+              "2026-11",
+              3.32
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 72,
+            "max_10y_in_today_dollars": 6.128,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 11380.0,
+          "consumption": 10784.2,
+          "ending_stocks": 1577.0,
+          "exports": 9532.4,
+          "stocks_to_use_pct": 14.6,
+          "stocks_to_use_5y_avg_pct": 15.2,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 19.0,
+              "production": 9902.6
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 16.0,
+              "production": 9871.7
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 14.1,
+              "production": 10160.1
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 12.8,
+              "production": 10609.0
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 14.0,
+              "production": 10729.8
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 14.6,
+              "production": 11380.0
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 60-kg bags; one balance for Arabica and Robusta together.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-07-22",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 57.5,
+          "hhi": 1489,
+          "world_exports_kt": 9532.4,
+          "top": [
+            {
+              "iso": "BRA",
+              "name": "Brazil",
+              "exports_kt": 2944.2,
+              "share_pct": 30.9
+            },
+            {
+              "iso": "VNM",
+              "name": "Vietnam",
+              "exports_kt": 1737.0,
+              "share_pct": 18.2
+            },
+            {
+              "iso": "COL",
+              "name": "Colombia",
+              "exports_kt": 804.0,
+              "share_pct": 8.4
+            },
+            {
+              "iso": "IDN",
+              "name": "Indonesia",
+              "exports_kt": 483.0,
+              "share_pct": 5.1
+            },
+            {
+              "iso": "ETH",
+              "name": "Ethiopia",
+              "exports_kt": 427.8,
+              "share_pct": 4.5
+            },
+            {
+              "iso": "UGA",
+              "name": "Uganda",
+              "exports_kt": 409.8,
+              "share_pct": 4.3
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 373.1,
+              "share_pct": 3.9
+            },
+            {
+              "iso": "EU",
+              "name": "European Union",
+              "exports_kt": 342.0,
+              "share_pct": 3.6
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-07-22"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-07-22"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "surplus",
+            "direction": "downward",
+            "evidence": "Production 11.4 Mt against use 10.8 Mt in 2026/27",
+            "number": 5.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-07-22",
+            "basis": "USDA estimate"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 0,
+          "downward": 1,
+          "watch": 0,
+          "text": "0 upward, 1 downward",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Robusta coffee (Coffee, Robusta) averaged $3.32/kg in Nov 2026, 72nd percentile of the last 10 years and 30.0% below a year earlier. USDA puts 2026/27 world stocks at 14.6% of use, below the 5-year average of 15.2%."
+      },
+      "tea": {
+        "key": "tea",
+        "label": "Tea",
+        "price": {
+          "series": "Tea, avg 3 auctions",
+          "unit": "$/kg",
+          "month": "2026-11",
+          "value": 2.93,
+          "change_1m_pct": 1.7,
+          "change_3m_pct": 0.7,
+          "change_12m_pct": -2.0,
+          "value_12m_ago": 2.99,
+          "percentile_10y": 59,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 2.13,
+          "max_10y": 3.37,
+          "p10_10y": 2.56,
+          "p50_10y": 2.845,
+          "p90_10y": 3.229,
+          "history": [
+            [
+              "2016-12",
+              2.98
+            ],
+            [
+              "2017-01",
+              3.04
+            ],
+            [
+              "2017-02",
+              2.96
+            ],
+            [
+              "2017-03",
+              2.87
+            ],
+            [
+              "2017-04",
+              3.03
+            ],
+            [
+              "2017-05",
+              3.2
+            ],
+            [
+              "2017-06",
+              3.24
+            ],
+            [
+              "2017-07",
+              3.23
+            ],
+            [
+              "2017-08",
+              3.26
+            ],
+            [
+              "2017-09",
+              3.28
+            ],
+            [
+              "2017-10",
+              3.29
+            ],
+            [
+              "2017-11",
+              3.23
+            ],
+            [
+              "2017-12",
+              3.13
+            ],
+            [
+              "2018-01",
+              3.1
+            ],
+            [
+              "2018-02",
+              3.0
+            ],
+            [
+              "2018-03",
+              2.84
+            ],
+            [
+              "2018-04",
+              2.95
+            ],
+            [
+              "2018-05",
+              3.02
+            ],
+            [
+              "2018-06",
+              2.87
+            ],
+            [
+              "2018-07",
+              2.89
+            ],
+            [
+              "2018-08",
+              2.77
+            ],
+            [
+              "2018-09",
+              2.67
+            ],
+            [
+              "2018-10",
+              2.74
+            ],
+            [
+              "2018-11",
+              2.7
+            ],
+            [
+              "2018-12",
+              2.62
+            ],
+            [
+              "2019-01",
+              2.54
+            ],
+            [
+              "2019-02",
+              2.38
+            ],
+            [
+              "2019-03",
+              2.38
+            ],
+            [
+              "2019-04",
+              2.65
+            ],
+            [
+              "2019-05",
+              2.73
+            ],
+            [
+              "2019-06",
+              2.56
+            ],
+            [
+              "2019-07",
+              2.58
+            ],
+            [
+              "2019-08",
+              2.63
+            ],
+            [
+              "2019-09",
+              2.54
+            ],
+            [
+              "2019-10",
+              2.58
+            ],
+            [
+              "2019-11",
+              2.61
+            ],
+            [
+              "2019-12",
+              2.57
+            ],
+            [
+              "2020-01",
+              2.51
+            ],
+            [
+              "2020-02",
+              2.36
+            ],
+            [
+              "2020-03",
+              2.13
+            ],
+            [
+              "2020-04",
+              2.36
+            ],
+            [
+              "2020-05",
+              2.51
+            ],
+            [
+              "2020-06",
+              2.84
+            ],
+            [
+              "2020-07",
+              3.04
+            ],
+            [
+              "2020-08",
+              3.15
+            ],
+            [
+              "2020-09",
+              3.08
+            ],
+            [
+              "2020-10",
+              3.0
+            ],
+            [
+              "2020-11",
+              2.78
+            ],
+            [
+              "2020-12",
+              2.65
+            ],
+            [
+              "2021-01",
+              2.68
+            ],
+            [
+              "2021-02",
+              2.56
+            ],
+            [
+              "2021-03",
+              2.43
+            ],
+            [
+              "2021-04",
+              2.67
+            ],
+            [
+              "2021-05",
+              2.71
+            ],
+            [
+              "2021-06",
+              2.7
+            ],
+            [
+              "2021-07",
+              2.65
+            ],
+            [
+              "2021-08",
+              2.72
+            ],
+            [
+              "2021-09",
+              2.73
+            ],
+            [
+              "2021-10",
+              2.78
+            ],
+            [
+              "2021-11",
+              2.83
+            ],
+            [
+              "2021-12",
+              2.82
+            ],
+            [
+              "2022-01",
+              2.86
+            ],
+            [
+              "2022-02",
+              2.79
+            ],
+            [
+              "2022-03",
+              2.61
+            ],
+            [
+              "2022-04",
+              3.24
+            ],
+            [
+              "2022-05",
+              2.99
+            ],
+            [
+              "2022-06",
+              2.96
+            ],
+            [
+              "2022-07",
+              3.31
+            ],
+            [
+              "2022-08",
+              3.37
+            ],
+            [
+              "2022-09",
+              3.33
+            ],
+            [
+              "2022-10",
+              3.15
+            ],
+            [
+              "2022-11",
+              3.05
+            ],
+            [
+              "2022-12",
+              2.95
+            ],
+            [
+              "2023-01",
+              2.77
+            ],
+            [
+              "2023-02",
+              2.7
+            ],
+            [
+              "2023-03",
+              2.69
+            ],
+            [
+              "2023-04",
+              2.96
+            ],
+            [
+              "2023-05",
+              2.71
+            ],
+            [
+              "2023-06",
+              2.69
+            ],
+            [
+              "2023-07",
+              2.47
+            ],
+            [
+              "2023-08",
+              2.83
+            ],
+            [
+              "2023-09",
+              2.85
+            ],
+            [
+              "2023-10",
+              2.76
+            ],
+            [
+              "2023-11",
+              2.74
+            ],
+            [
+              "2023-12",
+              2.71
+            ],
+            [
+              "2024-01",
+              2.66
+            ],
+            [
+              "2024-02",
+              2.71
+            ],
+            [
+              "2024-03",
+              2.69
+            ],
+            [
+              "2024-04",
+              3.03
+            ],
+            [
+              "2024-05",
+              3.2
+            ],
+            [
+              "2024-06",
+              3.22
+            ],
+            [
+              "2024-07",
+              3.3
+            ],
+            [
+              "2024-08",
+              3.22
+            ],
+            [
+              "2024-09",
+              3.27
+            ],
+            [
+              "2024-10",
+              3.15
+            ],
+            [
+              "2024-11",
+              3.09
+            ],
+            [
+              "2024-12",
+              2.96
+            ],
+            [
+              "2025-01",
+              2.78
+            ],
+            [
+              "2025-02",
+              2.69
+            ],
+            [
+              "2025-03",
+              2.69
+            ],
+            [
+              "2025-04",
+              2.91
+            ],
+            [
+              "2025-05",
+              3.02
+            ],
+            [
+              "2025-06",
+              2.99
+            ],
+            [
+              "2025-07",
+              3.02
+            ],
+            [
+              "2025-08",
+              3.04
+            ],
+            [
+              "2025-09",
+              2.94
+            ],
+            [
+              "2025-10",
+              3.01
+            ],
+            [
+              "2025-11",
+              2.99
+            ],
+            [
+              "2025-12",
+              2.88
+            ],
+            [
+              "2026-01",
+              2.73
+            ],
+            [
+              "2026-02",
+              2.7
+            ],
+            [
+              "2026-03",
+              2.69
+            ],
+            [
+              "2026-04",
+              2.83
+            ],
+            [
+              "2026-05",
+              3.0
+            ],
+            [
+              "2026-06",
+              2.97
+            ],
+            [
+              "2026-07",
+              2.98
+            ],
+            [
+              "2026-08",
+              2.91
+            ],
+            [
+              "2026-09",
+              2.86
+            ],
+            [
+              "2026-10",
+              2.88
+            ],
+            [
+              "2026-11",
+              2.93
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 11,
+            "max_10y_in_today_dollars": 4.498,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": null,
+        "concentration": {
+          "top3_share_pct": 56.7,
+          "hhi": 1334,
+          "world_exports_kt": 1937.2,
+          "top": [
+            {
+              "iso": "KEN",
+              "name": "Kenya",
+              "exports_kt": 466.7,
+              "share_pct": 24.1
+            },
+            {
+              "iso": "CHN",
+              "name": "China",
+              "exports_kt": 381.6,
+              "share_pct": 19.7
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 249.8,
+              "share_pct": 12.9
+            },
+            {
+              "iso": "LKA",
+              "name": "Sri Lanka",
+              "exports_kt": 236.8,
+              "share_pct": 12.2
+            },
+            {
+              "iso": "VNM",
+              "name": "Viet Nam",
+              "exports_kt": 74.0,
+              "share_pct": 3.8
+            },
+            {
+              "iso": "ARG",
+              "name": "Argentina",
+              "exports_kt": 67.5,
+              "share_pct": 3.5
+            },
+            {
+              "iso": "UGA",
+              "name": "Uganda",
+              "exports_kt": 65.2,
+              "share_pct": 3.4
+            },
+            {
+              "iso": "MWI",
+              "name": "Malawi",
+              "exports_kt": 36.2,
+              "share_pct": 1.9
             }
           ],
           "basis": "FAOSTAT 2024 trade, 12 largest exporters (HHI is a lower bound)",
@@ -6627,7 +8037,3502 @@
           "text": "0 upward, 0 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
-        "headline": "Cocoa averaged $5.34/kg in Nov 2026, 78th percentile of the last 10 years and 4.8% below a year earlier."
+        "headline": "Tea (Tea, avg 3 auctions) averaged $2.93/kg in Nov 2026, 59th percentile of the last 10 years and 2.0% below a year earlier."
+      },
+      "cotton": {
+        "key": "cotton",
+        "label": "Cotton",
+        "price": {
+          "series": "Cotton, A Index",
+          "unit": "$/kg",
+          "month": "2026-11",
+          "value": 1.99,
+          "change_1m_pct": -0.5,
+          "change_3m_pct": -5.7,
+          "change_12m_pct": 19.9,
+          "value_12m_ago": 1.66,
+          "percentile_10y": 60,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 1.4,
+          "max_10y": 3.61,
+          "p10_10y": 1.631,
+          "p50_10y": 1.91,
+          "p90_10y": 2.56,
+          "history": [
+            [
+              "2016-12",
+              1.75
+            ],
+            [
+              "2017-01",
+              1.82
+            ],
+            [
+              "2017-02",
+              1.88
+            ],
+            [
+              "2017-03",
+              1.91
+            ],
+            [
+              "2017-04",
+              1.92
+            ],
+            [
+              "2017-05",
+              1.95
+            ],
+            [
+              "2017-06",
+              1.87
+            ],
+            [
+              "2017-07",
+              1.85
+            ],
+            [
+              "2017-08",
+              1.75
+            ],
+            [
+              "2017-09",
+              1.78
+            ],
+            [
+              "2017-10",
+              1.73
+            ],
+            [
+              "2017-11",
+              1.77
+            ],
+            [
+              "2017-12",
+              1.88
+            ],
+            [
+              "2018-01",
+              2.01
+            ],
+            [
+              "2018-02",
+              1.95
+            ],
+            [
+              "2018-03",
+              2.03
+            ],
+            [
+              "2018-04",
+              2.03
+            ],
+            [
+              "2018-05",
+              2.08
+            ],
+            [
+              "2018-06",
+              2.15
+            ],
+            [
+              "2018-07",
+              2.12
+            ],
+            [
+              "2018-08",
+              2.08
+            ],
+            [
+              "2018-09",
+              1.99
+            ],
+            [
+              "2018-10",
+              1.91
+            ],
+            [
+              "2018-11",
+              1.91
+            ],
+            [
+              "2018-12",
+              1.9
+            ],
+            [
+              "2019-01",
+              1.82
+            ],
+            [
+              "2019-02",
+              1.79
+            ],
+            [
+              "2019-03",
+              1.85
+            ],
+            [
+              "2019-04",
+              1.92
+            ],
+            [
+              "2019-05",
+              1.77
+            ],
+            [
+              "2019-06",
+              1.71
+            ],
+            [
+              "2019-07",
+              1.67
+            ],
+            [
+              "2019-08",
+              1.56
+            ],
+            [
+              "2019-09",
+              1.57
+            ],
+            [
+              "2019-10",
+              1.63
+            ],
+            [
+              "2019-11",
+              1.65
+            ],
+            [
+              "2019-12",
+              1.67
+            ],
+            [
+              "2020-01",
+              1.74
+            ],
+            [
+              "2020-02",
+              1.69
+            ],
+            [
+              "2020-03",
+              1.49
+            ],
+            [
+              "2020-04",
+              1.4
+            ],
+            [
+              "2020-05",
+              1.45
+            ],
+            [
+              "2020-06",
+              1.49
+            ],
+            [
+              "2020-07",
+              1.51
+            ],
+            [
+              "2020-08",
+              1.54
+            ],
+            [
+              "2020-09",
+              1.56
+            ],
+            [
+              "2020-10",
+              1.65
+            ],
+            [
+              "2020-11",
+              1.71
+            ],
+            [
+              "2020-12",
+              1.79
+            ],
+            [
+              "2021-01",
+              1.92
+            ],
+            [
+              "2021-02",
+              2.05
+            ],
+            [
+              "2021-03",
+              2.02
+            ],
+            [
+              "2021-04",
+              2.0
+            ],
+            [
+              "2021-05",
+              2.0
+            ],
+            [
+              "2021-06",
+              2.08
+            ],
+            [
+              "2021-07",
+              2.15
+            ],
+            [
+              "2021-08",
+              2.23
+            ],
+            [
+              "2021-09",
+              2.29
+            ],
+            [
+              "2021-10",
+              2.59
+            ],
+            [
+              "2021-11",
+              2.79
+            ],
+            [
+              "2021-12",
+              2.65
+            ],
+            [
+              "2022-01",
+              2.91
+            ],
+            [
+              "2022-02",
+              3.05
+            ],
+            [
+              "2022-03",
+              3.11
+            ],
+            [
+              "2022-04",
+              3.42
+            ],
+            [
+              "2022-05",
+              3.61
+            ],
+            [
+              "2022-06",
+              3.4
+            ],
+            [
+              "2022-07",
+              2.89
+            ],
+            [
+              "2022-08",
+              2.74
+            ],
+            [
+              "2022-09",
+              2.59
+            ],
+            [
+              "2022-10",
+              2.2
+            ],
+            [
+              "2022-11",
+              2.23
+            ],
+            [
+              "2022-12",
+              2.22
+            ],
+            [
+              "2023-01",
+              2.21
+            ],
+            [
+              "2023-02",
+              2.19
+            ],
+            [
+              "2023-03",
+              2.1
+            ],
+            [
+              "2023-04",
+              2.1
+            ],
+            [
+              "2023-05",
+              2.07
+            ],
+            [
+              "2023-06",
+              2.04
+            ],
+            [
+              "2023-07",
+              2.05
+            ],
+            [
+              "2023-08",
+              2.11
+            ],
+            [
+              "2023-09",
+              2.16
+            ],
+            [
+              "2023-10",
+              2.11
+            ],
+            [
+              "2023-11",
+              1.99
+            ],
+            [
+              "2023-12",
+              2.0
+            ],
+            [
+              "2024-01",
+              2.03
+            ],
+            [
+              "2024-02",
+              2.2
+            ],
+            [
+              "2024-03",
+              2.2
+            ],
+            [
+              "2024-04",
+              1.99
+            ],
+            [
+              "2024-05",
+              1.91
+            ],
+            [
+              "2024-06",
+              1.83
+            ],
+            [
+              "2024-07",
+              1.79
+            ],
+            [
+              "2024-08",
+              1.76
+            ],
+            [
+              "2024-09",
+              1.82
+            ],
+            [
+              "2024-10",
+              1.84
+            ],
+            [
+              "2024-11",
+              1.8
+            ],
+            [
+              "2024-12",
+              1.76
+            ],
+            [
+              "2025-01",
+              1.72
+            ],
+            [
+              "2025-02",
+              1.72
+            ],
+            [
+              "2025-03",
+              1.71
+            ],
+            [
+              "2025-04",
+              1.73
+            ],
+            [
+              "2025-05",
+              1.72
+            ],
+            [
+              "2025-06",
+              1.73
+            ],
+            [
+              "2025-07",
+              1.74
+            ],
+            [
+              "2025-08",
+              1.73
+            ],
+            [
+              "2025-09",
+              1.72
+            ],
+            [
+              "2025-10",
+              1.68
+            ],
+            [
+              "2025-11",
+              1.66
+            ],
+            [
+              "2025-12",
+              1.63
+            ],
+            [
+              "2026-01",
+              1.64
+            ],
+            [
+              "2026-02",
+              1.63
+            ],
+            [
+              "2026-03",
+              1.7
+            ],
+            [
+              "2026-04",
+              1.9
+            ],
+            [
+              "2026-05",
+              2.03
+            ],
+            [
+              "2026-06",
+              1.9
+            ],
+            [
+              "2026-07",
+              1.96
+            ],
+            [
+              "2026-08",
+              2.11
+            ],
+            [
+              "2026-09",
+              2.1
+            ],
+            [
+              "2026-10",
+              2.0
+            ],
+            [
+              "2026-11",
+              1.99
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 25,
+            "max_10y_in_today_dollars": 4.179,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 25233.5,
+          "consumption": 26756.9,
+          "ending_stocks": 14744.7,
+          "exports": 9894.1,
+          "stocks_to_use_pct": 55.1,
+          "stocks_to_use_5y_avg_pct": 63.5,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 61.5,
+              "production": 24886.3
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 67.3,
+              "production": 25243.1
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 64.1,
+              "production": 24473.9
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 63.1,
+              "production": 26024.7
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 61.4,
+              "production": 26520.3
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 55.1,
+              "production": 25233.5
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 480-lb bales.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 73.7,
+          "hhi": 2210,
+          "world_exports_kt": 9894.1,
+          "top": [
+            {
+              "iso": "BRA",
+              "name": "Brazil",
+              "exports_kt": 3592.4,
+              "share_pct": 36.3
+            },
+            {
+              "iso": "USA",
+              "name": "United States",
+              "exports_kt": 2721.5,
+              "share_pct": 27.5
+            },
+            {
+              "iso": "AUS",
+              "name": "Australia",
+              "exports_kt": 979.7,
+              "share_pct": 9.9
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 326.6,
+              "share_pct": 3.3
+            },
+            {
+              "iso": "BEN",
+              "name": "Benin",
+              "exports_kt": 250.4,
+              "share_pct": 2.5
+            },
+            {
+              "iso": "GRC",
+              "name": "Greece",
+              "exports_kt": 206.8,
+              "share_pct": 2.1
+            },
+            {
+              "iso": "CIV",
+              "name": "Cote d'Ivoire",
+              "exports_kt": 168.7,
+              "share_pct": 1.7
+            },
+            {
+              "iso": "MLI",
+              "name": "Mali",
+              "exports_kt": 152.4,
+              "share_pct": 1.5
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "stu_low",
+            "direction": "upward",
+            "evidence": "World stocks-to-use 55.1% in 2026/27 against a 5-year average of 63.5%",
+            "number": 55.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "deficit",
+            "direction": "upward",
+            "evidence": "Use 26.8 Mt against production 25.2 Mt in 2026/27",
+            "number": -5.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "concentrated",
+            "direction": "watch",
+            "evidence": "Top 3: Brazil 36.3%, United States 27.5%, Australia 9.9%",
+            "number": 73.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "observed"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 2,
+          "downward": 0,
+          "watch": 1,
+          "text": "2 upward, 0 downward, 1 to watch",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Cotton (Cotton, A Index) averaged $1.99/kg in Nov 2026, 60th percentile of the last 10 years and 19.9% above a year earlier. USDA puts 2026/27 world stocks at 55.1% of use, below the 5-year average of 63.5%."
+      },
+      "groundnuts": {
+        "key": "groundnuts",
+        "label": "Groundnuts",
+        "price": {
+          "series": "Groundnuts",
+          "unit": "$/mt",
+          "month": "2026-11",
+          "value": 1638.0,
+          "change_1m_pct": 2.4,
+          "change_3m_pct": 9.2,
+          "change_12m_pct": 36.5,
+          "value_12m_ago": 1200.0,
+          "percentile_10y": 65,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 1160.0,
+          "max_10y": 2056.0,
+          "p10_10y": 1235.3,
+          "p50_10y": 1531.0,
+          "p90_10y": 1959.0,
+          "history": [
+            [
+              "2016-12",
+              1600.0
+            ],
+            [
+              "2017-01",
+              1644.0
+            ],
+            [
+              "2017-02",
+              1654.0
+            ],
+            [
+              "2017-03",
+              1641.0
+            ],
+            [
+              "2017-04",
+              1600.0
+            ],
+            [
+              "2017-05",
+              1593.0
+            ],
+            [
+              "2017-06",
+              1592.0
+            ],
+            [
+              "2017-07",
+              1486.0
+            ],
+            [
+              "2017-08",
+              1433.0
+            ],
+            [
+              "2017-09",
+              1382.0
+            ],
+            [
+              "2017-10",
+              1325.0
+            ],
+            [
+              "2017-11",
+              1260.0
+            ],
+            [
+              "2017-12",
+              1231.0
+            ],
+            [
+              "2018-01",
+              1180.0
+            ],
+            [
+              "2018-02",
+              1160.0
+            ],
+            [
+              "2018-03",
+              1227.0
+            ],
+            [
+              "2018-04",
+              1380.0
+            ],
+            [
+              "2018-05",
+              1450.0
+            ],
+            [
+              "2018-06",
+              1503.0
+            ],
+            [
+              "2018-07",
+              1451.0
+            ],
+            [
+              "2018-08",
+              1405.0
+            ],
+            [
+              "2018-09",
+              1380.0
+            ],
+            [
+              "2018-10",
+              1265.0
+            ],
+            [
+              "2018-11",
+              1224.0
+            ],
+            [
+              "2018-12",
+              1213.0
+            ],
+            [
+              "2019-01",
+              1235.0
+            ],
+            [
+              "2019-02",
+              1368.0
+            ],
+            [
+              "2019-03",
+              1383.0
+            ],
+            [
+              "2019-04",
+              1319.0
+            ],
+            [
+              "2019-05",
+              1313.0
+            ],
+            [
+              "2019-06",
+              1315.0
+            ],
+            [
+              "2019-07",
+              1260.0
+            ],
+            [
+              "2019-08",
+              1252.0
+            ],
+            [
+              "2019-09",
+              1321.0
+            ],
+            [
+              "2019-10",
+              1359.0
+            ],
+            [
+              "2019-11",
+              1400.0
+            ],
+            [
+              "2019-12",
+              1529.0
+            ],
+            [
+              "2020-01",
+              1672.0
+            ],
+            [
+              "2020-02",
+              1719.0
+            ],
+            [
+              "2020-03",
+              1868.0
+            ],
+            [
+              "2020-04",
+              2050.0
+            ],
+            [
+              "2020-05",
+              2050.0
+            ],
+            [
+              "2020-06",
+              2050.0
+            ],
+            [
+              "2020-07",
+              1985.0
+            ],
+            [
+              "2020-08",
+              1930.0
+            ],
+            [
+              "2020-09",
+              1664.0
+            ],
+            [
+              "2020-10",
+              1533.0
+            ],
+            [
+              "2020-11",
+              1607.0
+            ],
+            [
+              "2020-12",
+              1938.0
+            ],
+            [
+              "2021-01",
+              1893.0
+            ],
+            [
+              "2021-02",
+              1875.0
+            ],
+            [
+              "2021-03",
+              1623.0
+            ],
+            [
+              "2021-04",
+              1427.0
+            ],
+            [
+              "2021-05",
+              1450.0
+            ],
+            [
+              "2021-06",
+              1450.0
+            ],
+            [
+              "2021-07",
+              1457.0
+            ],
+            [
+              "2021-08",
+              1443.0
+            ],
+            [
+              "2021-09",
+              1476.0
+            ],
+            [
+              "2021-10",
+              1539.0
+            ],
+            [
+              "2021-11",
+              1552.0
+            ],
+            [
+              "2021-12",
+              1475.0
+            ],
+            [
+              "2022-01",
+              1480.0
+            ],
+            [
+              "2022-02",
+              1496.0
+            ],
+            [
+              "2022-03",
+              1491.0
+            ],
+            [
+              "2022-04",
+              1444.0
+            ],
+            [
+              "2022-05",
+              1483.0
+            ],
+            [
+              "2022-06",
+              1607.0
+            ],
+            [
+              "2022-07",
+              1621.0
+            ],
+            [
+              "2022-08",
+              1625.0
+            ],
+            [
+              "2022-09",
+              1642.0
+            ],
+            [
+              "2022-10",
+              1619.0
+            ],
+            [
+              "2022-11",
+              1639.0
+            ],
+            [
+              "2022-12",
+              1670.0
+            ],
+            [
+              "2023-01",
+              1681.0
+            ],
+            [
+              "2023-02",
+              1750.0
+            ],
+            [
+              "2023-03",
+              1750.0
+            ],
+            [
+              "2023-04",
+              1738.0
+            ],
+            [
+              "2023-05",
+              1773.0
+            ],
+            [
+              "2023-06",
+              1850.0
+            ],
+            [
+              "2023-07",
+              1960.0
+            ],
+            [
+              "2023-08",
+              2000.0
+            ],
+            [
+              "2023-09",
+              2050.0
+            ],
+            [
+              "2023-10",
+              2050.0
+            ],
+            [
+              "2023-11",
+              2050.0
+            ],
+            [
+              "2023-12",
+              2050.0
+            ],
+            [
+              "2024-01",
+              2056.0
+            ],
+            [
+              "2024-02",
+              2025.0
+            ],
+            [
+              "2024-03",
+              1950.0
+            ],
+            [
+              "2024-04",
+              1850.0
+            ],
+            [
+              "2024-05",
+              1800.0
+            ],
+            [
+              "2024-06",
+              1813.0
+            ],
+            [
+              "2024-07",
+              1840.0
+            ],
+            [
+              "2024-08",
+              1688.0
+            ],
+            [
+              "2024-09",
+              1525.0
+            ],
+            [
+              "2024-10",
+              1575.0
+            ],
+            [
+              "2024-11",
+              1700.0
+            ],
+            [
+              "2024-12",
+              1700.0
+            ],
+            [
+              "2025-01",
+              1688.0
+            ],
+            [
+              "2025-02",
+              1650.0
+            ],
+            [
+              "2025-03",
+              1550.0
+            ],
+            [
+              "2025-04",
+              1375.0
+            ],
+            [
+              "2025-05",
+              1313.0
+            ],
+            [
+              "2025-06",
+              1300.0
+            ],
+            [
+              "2025-07",
+              1250.0
+            ],
+            [
+              "2025-08",
+              1250.0
+            ],
+            [
+              "2025-09",
+              1235.0
+            ],
+            [
+              "2025-10",
+              1200.0
+            ],
+            [
+              "2025-11",
+              1200.0
+            ],
+            [
+              "2025-12",
+              1200.0
+            ],
+            [
+              "2026-01",
+              1206.0
+            ],
+            [
+              "2026-02",
+              1238.0
+            ],
+            [
+              "2026-03",
+              1250.0
+            ],
+            [
+              "2026-04",
+              1250.0
+            ],
+            [
+              "2026-05",
+              1250.0
+            ],
+            [
+              "2026-06",
+              1250.0
+            ],
+            [
+              "2026-07",
+              1250.0
+            ],
+            [
+              "2026-08",
+              1500.0
+            ],
+            [
+              "2026-09",
+              1563.0
+            ],
+            [
+              "2026-10",
+              1600.0
+            ],
+            [
+              "2026-11",
+              1638.0
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 21,
+            "max_10y_in_today_dollars": 2702.292,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 49993.0,
+          "consumption": 50214.0,
+          "ending_stocks": 3999.0,
+          "exports": 4599.0,
+          "stocks_to_use_pct": 8.0,
+          "stocks_to_use_5y_avg_pct": 8.6,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 9.5,
+              "production": 52176.0
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 8.6,
+              "production": 49814.0
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 7.6,
+              "production": 50003.0
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 7.8,
+              "production": 51848.0
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 9.4,
+              "production": 51219.0
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 8.0,
+              "production": 49993.0
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 60.7,
+          "hhi": 1563,
+          "world_exports_kt": 4599.0,
+          "top": [
+            {
+              "iso": "ARG",
+              "name": "Argentina",
+              "exports_kt": 1100.0,
+              "share_pct": 23.9
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 1050.0,
+              "share_pct": 22.8
+            },
+            {
+              "iso": "USA",
+              "name": "United States",
+              "exports_kt": 646.0,
+              "share_pct": 14.0
+            },
+            {
+              "iso": "BRA",
+              "name": "Brazil",
+              "exports_kt": 520.0,
+              "share_pct": 11.3
+            },
+            {
+              "iso": "CHN",
+              "name": "China",
+              "exports_kt": 500.0,
+              "share_pct": 10.9
+            },
+            {
+              "iso": "SDN",
+              "name": "Sudan",
+              "exports_kt": 150.0,
+              "share_pct": 3.3
+            },
+            {
+              "iso": "MMR",
+              "name": "Burma",
+              "exports_kt": 140.0,
+              "share_pct": 3.0
+            },
+            {
+              "iso": "NIC",
+              "name": "Nicaragua",
+              "exports_kt": 90.0,
+              "share_pct": 2.0
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [
+            {
+              "iso": "SEN",
+              "name": "Senegal",
+              "exports_kt": 50.0,
+              "share_pct": 1.1,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "sen-groundnuts",
+                  "area": "Groundnut Basin (Kaolack)",
+                  "rated_areas": 1,
+                  "text": "Warning in Groundnut Basin (Kaolack); the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-14"
+                }
+              ]
+            }
+          ],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [
+                "Senegal"
+              ],
+              "exports_kt": 50.0,
+              "share_pct": 1.1
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 50.0,
+          "share_pct": 1.1,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "stu_low",
+            "direction": "upward",
+            "evidence": "World stocks-to-use 8.0% in 2026/27 against a 5-year average of 8.6%",
+            "number": 8.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "deficit",
+            "direction": "upward",
+            "evidence": "Use 50.2 Mt against production 50.0 Mt in 2026/27",
+            "number": -0.4,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "concentrated",
+            "direction": "watch",
+            "evidence": "Top 3: Argentina 23.9%, India 22.8%, United States 14.0%",
+            "number": 60.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "observed"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 2,
+          "downward": 0,
+          "watch": 1,
+          "text": "2 upward, 0 downward, 1 to watch",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Groundnuts averaged $1,638.0/t in Nov 2026, 65th percentile of the last 10 years and 36.5% above a year earlier. USDA puts 2026/27 world stocks at 8.0% of use, below the 5-year average of 8.6%."
+      },
+      "rapeseed_oil": {
+        "key": "rapeseed_oil",
+        "label": "Rapeseed oil",
+        "price": {
+          "series": "Rapeseed oil",
+          "unit": "$/mt",
+          "month": "2026-11",
+          "value": 1433.0,
+          "change_1m_pct": 0.8,
+          "change_3m_pct": -2.8,
+          "change_12m_pct": 13.8,
+          "value_12m_ago": 1259.0,
+          "percentile_10y": 83,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 759.0,
+          "max_10y": 2266.0,
+          "p10_10y": 827.3,
+          "p50_10y": 1063.5,
+          "p90_10y": 1619.2,
+          "history": [
+            [
+              "2016-12",
+              930.0
+            ],
+            [
+              "2017-01",
+              891.0
+            ],
+            [
+              "2017-02",
+              874.0
+            ],
+            [
+              "2017-03",
+              847.0
+            ],
+            [
+              "2017-04",
+              839.0
+            ],
+            [
+              "2017-05",
+              842.0
+            ],
+            [
+              "2017-06",
+              847.0
+            ],
+            [
+              "2017-07",
+              906.0
+            ],
+            [
+              "2017-08",
+              875.0
+            ],
+            [
+              "2017-09",
+              873.0
+            ],
+            [
+              "2017-10",
+              897.0
+            ],
+            [
+              "2017-11",
+              963.0
+            ],
+            [
+              "2017-12",
+              902.0
+            ],
+            [
+              "2018-01",
+              848.0
+            ],
+            [
+              "2018-02",
+              827.0
+            ],
+            [
+              "2018-03",
+              800.0
+            ],
+            [
+              "2018-04",
+              793.0
+            ],
+            [
+              "2018-05",
+              811.0
+            ],
+            [
+              "2018-06",
+              838.0
+            ],
+            [
+              "2018-07",
+              849.0
+            ],
+            [
+              "2018-08",
+              854.0
+            ],
+            [
+              "2018-09",
+              821.0
+            ],
+            [
+              "2018-10",
+              850.0
+            ],
+            [
+              "2018-11",
+              840.0
+            ],
+            [
+              "2018-12",
+              827.0
+            ],
+            [
+              "2019-01",
+              860.0
+            ],
+            [
+              "2019-02",
+              830.0
+            ],
+            [
+              "2019-03",
+              809.0
+            ],
+            [
+              "2019-04",
+              806.0
+            ],
+            [
+              "2019-05",
+              816.0
+            ],
+            [
+              "2019-06",
+              840.0
+            ],
+            [
+              "2019-07",
+              845.0
+            ],
+            [
+              "2019-08",
+              877.0
+            ],
+            [
+              "2019-09",
+              903.0
+            ],
+            [
+              "2019-10",
+              909.0
+            ],
+            [
+              "2019-11",
+              891.0
+            ],
+            [
+              "2019-12",
+              901.0
+            ],
+            [
+              "2020-01",
+              945.0
+            ],
+            [
+              "2020-02",
+              902.0
+            ],
+            [
+              "2020-03",
+              797.0
+            ],
+            [
+              "2020-04",
+              759.0
+            ],
+            [
+              "2020-05",
+              800.0
+            ],
+            [
+              "2020-06",
+              851.0
+            ],
+            [
+              "2020-07",
+              890.0
+            ],
+            [
+              "2020-08",
+              922.0
+            ],
+            [
+              "2020-09",
+              938.0
+            ],
+            [
+              "2020-10",
+              928.0
+            ],
+            [
+              "2020-11",
+              1048.0
+            ],
+            [
+              "2020-12",
+              1098.0
+            ],
+            [
+              "2021-01",
+              1141.0
+            ],
+            [
+              "2021-02",
+              1272.0
+            ],
+            [
+              "2021-03",
+              1322.0
+            ],
+            [
+              "2021-04",
+              1312.0
+            ],
+            [
+              "2021-05",
+              1531.0
+            ],
+            [
+              "2021-06",
+              1528.0
+            ],
+            [
+              "2021-07",
+              1410.0
+            ],
+            [
+              "2021-08",
+              1519.0
+            ],
+            [
+              "2021-09",
+              1629.0
+            ],
+            [
+              "2021-10",
+              1795.0
+            ],
+            [
+              "2021-11",
+              1825.0
+            ],
+            [
+              "2021-12",
+              1743.0
+            ],
+            [
+              "2022-01",
+              1865.0
+            ],
+            [
+              "2022-02",
+              1744.0
+            ],
+            [
+              "2022-03",
+              2162.0
+            ],
+            [
+              "2022-04",
+              2266.0
+            ],
+            [
+              "2022-05",
+              2218.0
+            ],
+            [
+              "2022-06",
+              2001.0
+            ],
+            [
+              "2022-07",
+              1737.0
+            ],
+            [
+              "2022-08",
+              1639.0
+            ],
+            [
+              "2022-09",
+              1402.0
+            ],
+            [
+              "2022-10",
+              1408.0
+            ],
+            [
+              "2022-11",
+              1378.0
+            ],
+            [
+              "2022-12",
+              1260.0
+            ],
+            [
+              "2023-01",
+              1224.0
+            ],
+            [
+              "2023-02",
+              1189.0
+            ],
+            [
+              "2023-03",
+              1054.0
+            ],
+            [
+              "2023-04",
+              1026.0
+            ],
+            [
+              "2023-05",
+              967.0
+            ],
+            [
+              "2023-06",
+              991.0
+            ],
+            [
+              "2023-07",
+              1108.0
+            ],
+            [
+              "2023-08",
+              1067.0
+            ],
+            [
+              "2023-09",
+              1047.0
+            ],
+            [
+              "2023-10",
+              1060.0
+            ],
+            [
+              "2023-11",
+              1039.0
+            ],
+            [
+              "2023-12",
+              1010.0
+            ],
+            [
+              "2024-01",
+              972.0
+            ],
+            [
+              "2024-02",
+              963.0
+            ],
+            [
+              "2024-03",
+              1029.0
+            ],
+            [
+              "2024-04",
+              1059.0
+            ],
+            [
+              "2024-05",
+              1104.0
+            ],
+            [
+              "2024-06",
+              1099.0
+            ],
+            [
+              "2024-07",
+              1118.0
+            ],
+            [
+              "2024-08",
+              1080.0
+            ],
+            [
+              "2024-09",
+              1083.0
+            ],
+            [
+              "2024-10",
+              1142.0
+            ],
+            [
+              "2024-11",
+              1243.0
+            ],
+            [
+              "2024-12",
+              1181.0
+            ],
+            [
+              "2025-01",
+              1149.0
+            ],
+            [
+              "2025-02",
+              1159.0
+            ],
+            [
+              "2025-03",
+              1193.0
+            ],
+            [
+              "2025-04",
+              1256.0
+            ],
+            [
+              "2025-05",
+              1241.0
+            ],
+            [
+              "2025-06",
+              1252.0
+            ],
+            [
+              "2025-07",
+              1202.0
+            ],
+            [
+              "2025-08",
+              1213.0
+            ],
+            [
+              "2025-09",
+              1268.0
+            ],
+            [
+              "2025-10",
+              1264.0
+            ],
+            [
+              "2025-11",
+              1259.0
+            ],
+            [
+              "2025-12",
+              1258.0
+            ],
+            [
+              "2026-01",
+              1223.0
+            ],
+            [
+              "2026-02",
+              1275.0
+            ],
+            [
+              "2026-03",
+              1304.0
+            ],
+            [
+              "2026-04",
+              1345.0
+            ],
+            [
+              "2026-05",
+              1488.0
+            ],
+            [
+              "2026-06",
+              1522.0
+            ],
+            [
+              "2026-07",
+              1488.0
+            ],
+            [
+              "2026-08",
+              1474.0
+            ],
+            [
+              "2026-09",
+              1442.0
+            ],
+            [
+              "2026-10",
+              1422.0
+            ],
+            [
+              "2026-11",
+              1433.0
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 76,
+            "max_10y_in_today_dollars": 2647.919,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 38210.0,
+          "consumption": 37662.0,
+          "ending_stocks": 3741.0,
+          "exports": 8860.0,
+          "stocks_to_use_pct": 9.9,
+          "stocks_to_use_5y_avg_pct": 9.7,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 8.4,
+              "production": 29145.0
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 10.5,
+              "production": 33247.0
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 10.1,
+              "production": 34386.0
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 9.7,
+              "production": 34281.0
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 10.0,
+              "production": 36608.0
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 9.9,
+              "production": 38210.0
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 72.2,
+          "hhi": 2545,
+          "world_exports_kt": 8860.0,
+          "top": [
+            {
+              "iso": "CAN",
+              "name": "Canada",
+              "exports_kt": 3900.0,
+              "share_pct": 44.0
+            },
+            {
+              "iso": "RUS",
+              "name": "Russia",
+              "exports_kt": 1800.0,
+              "share_pct": 20.3
+            },
+            {
+              "iso": "UKR",
+              "name": "Ukraine",
+              "exports_kt": 700.0,
+              "share_pct": 7.9
+            },
+            {
+              "iso": "EU",
+              "name": "European Union",
+              "exports_kt": 600.0,
+              "share_pct": 6.8
+            },
+            {
+              "iso": "BLR",
+              "name": "Belarus",
+              "exports_kt": 590.0,
+              "share_pct": 6.7
+            },
+            {
+              "iso": "ARE",
+              "name": "United Arab Emirates",
+              "exports_kt": 450.0,
+              "share_pct": 5.1
+            },
+            {
+              "iso": "AUS",
+              "name": "Australia",
+              "exports_kt": 300.0,
+              "share_pct": 3.4
+            },
+            {
+              "iso": "KAZ",
+              "name": "Kazakhstan",
+              "exports_kt": 140.0,
+              "share_pct": 1.6
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "concentrated",
+            "direction": "watch",
+            "evidence": "Top 3: Canada 44.0%, Russia 20.3%, Ukraine 7.9%",
+            "number": 72.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "observed"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 0,
+          "downward": 0,
+          "watch": 1,
+          "text": "0 upward, 0 downward, 1 to watch",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Rapeseed oil averaged $1,433.0/t in Nov 2026, 83rd percentile of the last 10 years and 13.8% above a year earlier. USDA puts 2026/27 world stocks at 9.9% of use, above the 5-year average of 9.7%."
+      },
+      "sunflower_oil": {
+        "key": "sunflower_oil",
+        "label": "Sunflower oil",
+        "price": {
+          "series": "Sunflower oil",
+          "unit": "$/mt",
+          "month": "2026-11",
+          "value": 1463.0,
+          "change_1m_pct": 2.5,
+          "change_3m_pct": -1.4,
+          "change_12m_pct": 7.6,
+          "value_12m_ago": 1360.0,
+          "percentile_10y": 87,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 688.0,
+          "max_10y": 2361.0,
+          "p10_10y": 734.4,
+          "p50_10y": 1037.0,
+          "p90_10y": 1496.9,
+          "history": [
+            [
+              "2016-12",
+              873.0
+            ],
+            [
+              "2017-01",
+              873.0
+            ],
+            [
+              "2017-02",
+              873.0
+            ],
+            [
+              "2017-03",
+              835.0
+            ],
+            [
+              "2017-04",
+              798.0
+            ],
+            [
+              "2017-05",
+              795.0
+            ],
+            [
+              "2017-06",
+              794.0
+            ],
+            [
+              "2017-07",
+              793.0
+            ],
+            [
+              "2017-08",
+              816.0
+            ],
+            [
+              "2017-09",
+              822.0
+            ],
+            [
+              "2017-10",
+              805.0
+            ],
+            [
+              "2017-11",
+              810.0
+            ],
+            [
+              "2017-12",
+              801.0
+            ],
+            [
+              "2018-01",
+              799.0
+            ],
+            [
+              "2018-02",
+              806.0
+            ],
+            [
+              "2018-03",
+              801.0
+            ],
+            [
+              "2018-04",
+              799.0
+            ],
+            [
+              "2018-05",
+              801.0
+            ],
+            [
+              "2018-06",
+              775.0
+            ],
+            [
+              "2018-07",
+              780.0
+            ],
+            [
+              "2018-08",
+              763.0
+            ],
+            [
+              "2018-09",
+              734.0
+            ],
+            [
+              "2018-10",
+              718.0
+            ],
+            [
+              "2018-11",
+              706.0
+            ],
+            [
+              "2018-12",
+              703.0
+            ],
+            [
+              "2019-01",
+              688.0
+            ],
+            [
+              "2019-02",
+              700.0
+            ],
+            [
+              "2019-03",
+              712.0
+            ],
+            [
+              "2019-04",
+              713.0
+            ],
+            [
+              "2019-05",
+              722.0
+            ],
+            [
+              "2019-06",
+              725.0
+            ],
+            [
+              "2019-07",
+              754.0
+            ],
+            [
+              "2019-08",
+              776.0
+            ],
+            [
+              "2019-09",
+              776.0
+            ],
+            [
+              "2019-10",
+              776.0
+            ],
+            [
+              "2019-11",
+              776.0
+            ],
+            [
+              "2019-12",
+              776.0
+            ],
+            [
+              "2020-01",
+              807.0
+            ],
+            [
+              "2020-02",
+              823.0
+            ],
+            [
+              "2020-03",
+              730.0
+            ],
+            [
+              "2020-04",
+              732.0
+            ],
+            [
+              "2020-05",
+              738.0
+            ],
+            [
+              "2020-06",
+              788.0
+            ],
+            [
+              "2020-07",
+              833.0
+            ],
+            [
+              "2020-08",
+              877.0
+            ],
+            [
+              "2020-09",
+              982.0
+            ],
+            [
+              "2020-10",
+              981.0
+            ],
+            [
+              "2020-11",
+              1109.0
+            ],
+            [
+              "2020-12",
+              1170.0
+            ],
+            [
+              "2021-01",
+              1276.0
+            ],
+            [
+              "2021-02",
+              1363.0
+            ],
+            [
+              "2021-03",
+              1611.0
+            ],
+            [
+              "2021-04",
+              1573.0
+            ],
+            [
+              "2021-05",
+              1585.0
+            ],
+            [
+              "2021-06",
+              1297.0
+            ],
+            [
+              "2021-07",
+              1282.0
+            ],
+            [
+              "2021-08",
+              1356.0
+            ],
+            [
+              "2021-09",
+              1310.0
+            ],
+            [
+              "2021-10",
+              1421.0
+            ],
+            [
+              "2021-11",
+              1416.0
+            ],
+            [
+              "2021-12",
+              1362.0
+            ],
+            [
+              "2022-01",
+              1412.0
+            ],
+            [
+              "2022-02",
+              1499.0
+            ],
+            [
+              "2022-03",
+              2361.0
+            ],
+            [
+              "2022-04",
+              2276.0
+            ],
+            [
+              "2022-05",
+              2079.0
+            ],
+            [
+              "2022-06",
+              1885.0
+            ],
+            [
+              "2022-07",
+              1557.0
+            ],
+            [
+              "2022-08",
+              1496.0
+            ],
+            [
+              "2022-09",
+              1305.0
+            ],
+            [
+              "2022-10",
+              1359.0
+            ],
+            [
+              "2022-11",
+              1347.0
+            ],
+            [
+              "2022-12",
+              1234.0
+            ],
+            [
+              "2023-01",
+              1218.0
+            ],
+            [
+              "2023-02",
+              1159.0
+            ],
+            [
+              "2023-03",
+              1075.0
+            ],
+            [
+              "2023-04",
+              1035.0
+            ],
+            [
+              "2023-05",
+              962.0
+            ],
+            [
+              "2023-06",
+              911.0
+            ],
+            [
+              "2023-07",
+              1039.0
+            ],
+            [
+              "2023-08",
+              989.0
+            ],
+            [
+              "2023-09",
+              895.0
+            ],
+            [
+              "2023-10",
+              910.0
+            ],
+            [
+              "2023-11",
+              944.0
+            ],
+            [
+              "2023-12",
+              944.0
+            ],
+            [
+              "2024-01",
+              943.0
+            ],
+            [
+              "2024-02",
+              925.0
+            ],
+            [
+              "2024-03",
+              951.0
+            ],
+            [
+              "2024-04",
+              971.0
+            ],
+            [
+              "2024-05",
+              1006.0
+            ],
+            [
+              "2024-06",
+              1043.0
+            ],
+            [
+              "2024-07",
+              1069.0
+            ],
+            [
+              "2024-08",
+              1049.0
+            ],
+            [
+              "2024-09",
+              1068.0
+            ],
+            [
+              "2024-10",
+              1206.0
+            ],
+            [
+              "2024-11",
+              1267.0
+            ],
+            [
+              "2024-12",
+              1223.0
+            ],
+            [
+              "2025-01",
+              1207.0
+            ],
+            [
+              "2025-02",
+              1220.0
+            ],
+            [
+              "2025-03",
+              1233.0
+            ],
+            [
+              "2025-04",
+              1225.0
+            ],
+            [
+              "2025-05",
+              1208.0
+            ],
+            [
+              "2025-06",
+              1196.0
+            ],
+            [
+              "2025-07",
+              1214.0
+            ],
+            [
+              "2025-08",
+              1274.0
+            ],
+            [
+              "2025-09",
+              1312.0
+            ],
+            [
+              "2025-10",
+              1363.0
+            ],
+            [
+              "2025-11",
+              1360.0
+            ],
+            [
+              "2025-12",
+              1352.0
+            ],
+            [
+              "2026-01",
+              1441.0
+            ],
+            [
+              "2026-02",
+              1445.0
+            ],
+            [
+              "2026-03",
+              1465.0
+            ],
+            [
+              "2026-04",
+              1485.0
+            ],
+            [
+              "2026-05",
+              1503.0
+            ],
+            [
+              "2026-06",
+              1508.0
+            ],
+            [
+              "2026-07",
+              1497.0
+            ],
+            [
+              "2026-08",
+              1484.0
+            ],
+            [
+              "2026-09",
+              1393.0
+            ],
+            [
+              "2026-10",
+              1428.0
+            ],
+            [
+              "2026-11",
+              1463.0
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 73,
+            "max_10y_in_today_dollars": 2767.437,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 23155.0,
+          "consumption": 21451.0,
+          "ending_stocks": 2628.0,
+          "exports": 15023.0,
+          "stocks_to_use_pct": 12.3,
+          "stocks_to_use_5y_avg_pct": 14.5,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 15.8,
+              "production": 19679.0
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 16.5,
+              "production": 21712.0
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 13.7,
+              "production": 22119.0
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 13.6,
+              "production": 20442.0
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 12.9,
+              "production": 21148.0
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 12.3,
+              "production": 23155.0
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 74.6,
+          "hhi": 2176,
+          "world_exports_kt": 15023.0,
+          "top": [
+            {
+              "iso": "RUS",
+              "name": "Russia",
+              "exports_kt": 4650.0,
+              "share_pct": 31.0
+            },
+            {
+              "iso": "UKR",
+              "name": "Ukraine",
+              "exports_kt": 4500.0,
+              "share_pct": 30.0
+            },
+            {
+              "iso": "ARG",
+              "name": "Argentina",
+              "exports_kt": 2050.0,
+              "share_pct": 13.6
+            },
+            {
+              "iso": "TUR",
+              "name": "Turkey",
+              "exports_kt": 1100.0,
+              "share_pct": 7.3
+            },
+            {
+              "iso": "KAZ",
+              "name": "Kazakhstan",
+              "exports_kt": 950.0,
+              "share_pct": 6.3
+            },
+            {
+              "iso": "EU",
+              "name": "European Union",
+              "exports_kt": 850.0,
+              "share_pct": 5.7
+            },
+            {
+              "iso": "MDA",
+              "name": "Moldova",
+              "exports_kt": 160.0,
+              "share_pct": 1.1
+            },
+            {
+              "iso": "BOL",
+              "name": "Bolivia",
+              "exports_kt": 145.0,
+              "share_pct": 1.0
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "stu_low",
+            "direction": "upward",
+            "evidence": "World stocks-to-use 12.3% in 2026/27 against a 5-year average of 14.5%",
+            "number": 12.3,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "surplus",
+            "direction": "downward",
+            "evidence": "Production 23.2 Mt against use 21.5 Mt in 2026/27",
+            "number": 7.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "concentrated",
+            "direction": "watch",
+            "evidence": "Top 3: Russia 31.0%, Ukraine 30.0%, Argentina 13.6%",
+            "number": 74.6,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "observed"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 1,
+          "downward": 1,
+          "watch": 1,
+          "text": "1 upward, 1 downward, 1 to watch",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Sunflower oil averaged $1,463.0/t in Nov 2026, 87th percentile of the last 10 years and 7.6% above a year earlier. USDA puts 2026/27 world stocks at 12.3% of use, below the 5-year average of 14.5%."
+      },
+      "groundnut_oil": {
+        "key": "groundnut_oil",
+        "label": "Groundnut oil",
+        "price": {
+          "series": "Groundnut oil",
+          "unit": "$/mt",
+          "month": "2026-11",
+          "value": 1848.0,
+          "change_1m_pct": -0.1,
+          "change_3m_pct": 0.8,
+          "change_12m_pct": 10.1,
+          "value_12m_ago": 1678.0,
+          "percentile_10y": 61,
+          "n_months": 120,
+          "window": [
+            "2016-12",
+            "2026-11"
+          ],
+          "min_10y": 1360.0,
+          "max_10y": 2490.0,
+          "p10_10y": 1405.8,
+          "p50_10y": 1742.0,
+          "p90_10y": 2146.0,
+          "history": [
+            [
+              "2016-12",
+              1439.0
+            ],
+            [
+              "2017-01",
+              1428.0
+            ],
+            [
+              "2017-02",
+              1360.0
+            ],
+            [
+              "2017-03",
+              1399.0
+            ],
+            [
+              "2017-04",
+              1421.0
+            ],
+            [
+              "2017-05",
+              1453.0
+            ],
+            [
+              "2017-06",
+              1463.0
+            ],
+            [
+              "2017-07",
+              1497.0
+            ],
+            [
+              "2017-08",
+              1510.0
+            ],
+            [
+              "2017-09",
+              1505.0
+            ],
+            [
+              "2017-10",
+              1481.0
+            ],
+            [
+              "2017-11",
+              1502.0
+            ],
+            [
+              "2017-12",
+              1510.0
+            ],
+            [
+              "2018-01",
+              1433.0
+            ],
+            [
+              "2018-02",
+              1433.0
+            ],
+            [
+              "2018-03",
+              1436.0
+            ],
+            [
+              "2018-04",
+              1444.0
+            ],
+            [
+              "2018-05",
+              1444.0
+            ],
+            [
+              "2018-06",
+              1462.0
+            ],
+            [
+              "2018-07",
+              1477.0
+            ],
+            [
+              "2018-08",
+              1477.0
+            ],
+            [
+              "2018-09",
+              1442.0
+            ],
+            [
+              "2018-10",
+              1432.0
+            ],
+            [
+              "2018-11",
+              1438.0
+            ],
+            [
+              "2018-12",
+              1435.0
+            ],
+            [
+              "2019-01",
+              1380.0
+            ],
+            [
+              "2019-02",
+              1370.0
+            ],
+            [
+              "2019-03",
+              1370.0
+            ],
+            [
+              "2019-04",
+              1378.0
+            ],
+            [
+              "2019-05",
+              1393.0
+            ],
+            [
+              "2019-06",
+              1392.0
+            ],
+            [
+              "2019-07",
+              1438.0
+            ],
+            [
+              "2019-08",
+              1458.0
+            ],
+            [
+              "2019-09",
+              1458.0
+            ],
+            [
+              "2019-10",
+              1459.0
+            ],
+            [
+              "2019-11",
+              1388.0
+            ],
+            [
+              "2019-12",
+              1405.0
+            ],
+            [
+              "2020-01",
+              1371.0
+            ],
+            [
+              "2020-02",
+              1393.0
+            ],
+            [
+              "2020-03",
+              1413.0
+            ],
+            [
+              "2020-04",
+              1527.0
+            ],
+            [
+              "2020-05",
+              1588.0
+            ],
+            [
+              "2020-06",
+              1713.0
+            ],
+            [
+              "2020-07",
+              1877.0
+            ],
+            [
+              "2020-08",
+              1877.0
+            ],
+            [
+              "2020-09",
+              1881.0
+            ],
+            [
+              "2020-10",
+              1878.0
+            ],
+            [
+              "2020-11",
+              1879.0
+            ],
+            [
+              "2020-12",
+              1977.0
+            ],
+            [
+              "2021-01",
+              1989.0
+            ],
+            [
+              "2021-02",
+              1993.0
+            ],
+            [
+              "2021-03",
+              2006.0
+            ],
+            [
+              "2021-04",
+              2021.0
+            ],
+            [
+              "2021-05",
+              2072.0
+            ],
+            [
+              "2021-06",
+              2079.0
+            ],
+            [
+              "2021-07",
+              2092.0
+            ],
+            [
+              "2021-08",
+              2102.0
+            ],
+            [
+              "2021-09",
+              2109.0
+            ],
+            [
+              "2021-10",
+              2134.0
+            ],
+            [
+              "2021-11",
+              2150.0
+            ],
+            [
+              "2021-12",
+              2154.0
+            ],
+            [
+              "2022-01",
+              2490.0
+            ],
+            [
+              "2022-02",
+              2473.0
+            ],
+            [
+              "2022-03",
+              2153.0
+            ],
+            [
+              "2022-04",
+              2145.0
+            ],
+            [
+              "2022-05",
+              2146.0
+            ],
+            [
+              "2022-06",
+              2146.0
+            ],
+            [
+              "2022-07",
+              2146.0
+            ],
+            [
+              "2022-08",
+              2146.0
+            ],
+            [
+              "2022-09",
+              2146.0
+            ],
+            [
+              "2022-10",
+              2146.0
+            ],
+            [
+              "2022-11",
+              2146.0
+            ],
+            [
+              "2022-12",
+              2146.0
+            ],
+            [
+              "2023-01",
+              1971.0
+            ],
+            [
+              "2023-02",
+              2043.0
+            ],
+            [
+              "2023-03",
+              2100.0
+            ],
+            [
+              "2023-04",
+              2088.0
+            ],
+            [
+              "2023-05",
+              2017.0
+            ],
+            [
+              "2023-06",
+              1971.0
+            ],
+            [
+              "2023-07",
+              2159.0
+            ],
+            [
+              "2023-08",
+              2174.0
+            ],
+            [
+              "2023-09",
+              2106.0
+            ],
+            [
+              "2023-10",
+              1954.0
+            ],
+            [
+              "2023-11",
+              1892.0
+            ],
+            [
+              "2023-12",
+              1940.0
+            ],
+            [
+              "2024-01",
+              1896.0
+            ],
+            [
+              "2024-02",
+              1809.0
+            ],
+            [
+              "2024-03",
+              1822.0
+            ],
+            [
+              "2024-04",
+              1820.0
+            ],
+            [
+              "2024-05",
+              1838.0
+            ],
+            [
+              "2024-06",
+              1810.0
+            ],
+            [
+              "2024-07",
+              1851.0
+            ],
+            [
+              "2024-08",
+              1758.0
+            ],
+            [
+              "2024-09",
+              1771.0
+            ],
+            [
+              "2024-10",
+              1750.0
+            ],
+            [
+              "2024-11",
+              1734.0
+            ],
+            [
+              "2024-12",
+              1688.0
+            ],
+            [
+              "2025-01",
+              1661.0
+            ],
+            [
+              "2025-02",
+              1664.0
+            ],
+            [
+              "2025-03",
+              1676.0
+            ],
+            [
+              "2025-04",
+              1679.0
+            ],
+            [
+              "2025-05",
+              1687.0
+            ],
+            [
+              "2025-06",
+              1697.0
+            ],
+            [
+              "2025-07",
+              1727.0
+            ],
+            [
+              "2025-08",
+              1665.0
+            ],
+            [
+              "2025-09",
+              1610.0
+            ],
+            [
+              "2025-10",
+              1628.0
+            ],
+            [
+              "2025-11",
+              1678.0
+            ],
+            [
+              "2025-12",
+              1621.0
+            ],
+            [
+              "2026-01",
+              1723.0
+            ],
+            [
+              "2026-02",
+              1800.0
+            ],
+            [
+              "2026-03",
+              1682.0
+            ],
+            [
+              "2026-04",
+              1906.0
+            ],
+            [
+              "2026-05",
+              1831.0
+            ],
+            [
+              "2026-06",
+              1790.0
+            ],
+            [
+              "2026-07",
+              1691.0
+            ],
+            [
+              "2026-08",
+              1833.0
+            ],
+            [
+              "2026-09",
+              1860.0
+            ],
+            [
+              "2026-10",
+              1850.0
+            ],
+            [
+              "2026-11",
+              1848.0
+            ]
+          ],
+          "basis": "nominal US dollars",
+          "source": "World Bank Pink Sheet, monthly",
+          "as_of": "2026-11",
+          "real": {
+            "percentile_10y": 24,
+            "max_10y_in_today_dollars": 2971.647,
+            "note": "Deflated by US CPI (FRED CPIAUCSL, latest 2026-11) to 2026-11 dollars."
+          }
+        },
+        "balance": {
+          "marketing_year": "2026/27",
+          "my": 2026,
+          "unit": "1000 t",
+          "production": 6338.0,
+          "consumption": 6274.0,
+          "ending_stocks": 421.0,
+          "exports": 440.0,
+          "stocks_to_use_pct": 6.7,
+          "stocks_to_use_5y_avg_pct": 6.0,
+          "years_in_avg": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26"
+          ],
+          "history": [
+            {
+              "my": "2021/22",
+              "stocks_to_use_pct": 5.7,
+              "production": 6418.0
+            },
+            {
+              "my": "2022/23",
+              "stocks_to_use_pct": 6.3,
+              "production": 6200.0
+            },
+            {
+              "my": "2023/24",
+              "stocks_to_use_pct": 5.5,
+              "production": 5996.0
+            },
+            {
+              "my": "2024/25",
+              "stocks_to_use_pct": 6.0,
+              "production": 6308.0
+            },
+            {
+              "my": "2025/26",
+              "stocks_to_use_pct": 6.6,
+              "production": 6285.0
+            },
+            {
+              "my": "2026/27",
+              "stocks_to_use_pct": 6.7,
+              "production": 6338.0
+            }
+          ],
+          "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10",
+          "revision": null,
+          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+        },
+        "concentration": {
+          "top3_share_pct": 80.6,
+          "hhi": 2526,
+          "world_exports_kt": 440.0,
+          "top": [
+            {
+              "iso": "BRA",
+              "name": "Brazil",
+              "exports_kt": 180.0,
+              "share_pct": 40.9
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 100.0,
+              "share_pct": 22.7
+            },
+            {
+              "iso": "ARG",
+              "name": "Argentina",
+              "exports_kt": 75.0,
+              "share_pct": 17.0
+            },
+            {
+              "iso": "MLI",
+              "name": "Mali",
+              "exports_kt": 19.0,
+              "share_pct": 4.3
+            },
+            {
+              "iso": "NIC",
+              "name": "Nicaragua",
+              "exports_kt": 13.0,
+              "share_pct": 3.0
+            },
+            {
+              "iso": "CHN",
+              "name": "China",
+              "exports_kt": 10.0,
+              "share_pct": 2.3
+            },
+            {
+              "iso": "SEN",
+              "name": "Senegal",
+              "exports_kt": 10.0,
+              "share_pct": 2.3
+            },
+            {
+              "iso": "VNM",
+              "name": "Vietnam",
+              "exports_kt": 10.0,
+              "share_pct": 2.3
+            }
+          ],
+          "basis": "USDA 2026/27 exports, all countries",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "flagged": {
+          "label": "Exports from origins with an active flag",
+          "rows": [],
+          "by_type": {
+            "early_warning": {
+              "label": "Weather Alert or Warning",
+              "basis": "rules over observed and forecast weather",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "el_nino": {
+              "label": "El Niño model loss",
+              "basis": "modelled",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            },
+            "restriction": {
+              "label": "Export measure in force",
+              "basis": "policy on record",
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
+            }
+          },
+          "enso_gains": [],
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "source": "USDA PSD bulk file",
+          "as_of": "2026-12-10"
+        },
+        "restrictions": [],
+        "inputs": null,
+        "drivers": [
+          {
+            "rule": "stu_high",
+            "direction": "downward",
+            "evidence": "World stocks-to-use 6.7% in 2026/27 against a 5-year average of 6.0%",
+            "number": 6.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "USDA estimate"
+          },
+          {
+            "rule": "concentrated",
+            "direction": "watch",
+            "evidence": "Top 3: Brazil 40.9%, India 22.7%, Argentina 17.0%",
+            "number": 80.6,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10",
+            "basis": "observed"
+          }
+        ],
+        "balance_of_drivers": {
+          "upward": 0,
+          "downward": 1,
+          "watch": 1,
+          "text": "0 upward, 1 downward, 1 to watch",
+          "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
+        },
+        "headline": "Groundnut oil averaged $1,848.0/t in Nov 2026, 61st percentile of the last 10 years and 10.1% above a year earlier. USDA puts 2026/27 world stocks at 6.7% of use, above the 5-year average of 6.0%."
       }
     },
     "regions": [
@@ -6684,7 +11589,7 @@
             "bill_now_usd_m": 10591.1,
             "bill_change_usd_m": 628.2,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 8.1,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -6786,6 +11691,56 @@
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 372.6,
+            "exports_kt": 87.1,
+            "export_share_pct": 0.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 21.0,
+            "exports_kt": 40.0,
+            "export_share_pct": 0.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 36.0,
+            "exports_kt": 450.0,
+            "export_share_pct": 5.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 2930.0,
+            "exports_kt": 80.0,
+            "export_share_pct": 0.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 4712.6,
@@ -7069,6 +12024,56 @@
             "export_share_pct": 0.9,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 799.5,
+            "export_share_pct": 8.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 32.0,
+            "exports_kt": 80.0,
+            "export_share_pct": 1.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 1.0,
+            "exports_kt": 32.0,
+            "export_share_pct": 7.3,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 2317.3,
@@ -7201,15 +12206,40 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 0,
+          "warning": 3,
           "watch": 0,
-          "rows": [],
+          "rows": [
+            {
+              "id": "civ-cocoa",
+              "iso": "CIV",
+              "country": "Cote d'Ivoire",
+              "crop": "cocoa",
+              "area": "south-west cocoa belt (Soubre)",
+              "level": "warning"
+            },
+            {
+              "id": "gha-cocoa",
+              "iso": "GHA",
+              "country": "Ghana",
+              "crop": "cocoa",
+              "area": "Ashanti cocoa belt",
+              "level": "warning"
+            },
+            {
+              "id": "sen-groundnuts",
+              "iso": "SEN",
+              "country": "Senegal",
+              "crop": "groundnuts",
+              "area": "Groundnut Basin (Kaolack)",
+              "level": "warning"
+            }
+          ],
           "source": "FoodShield early warning",
-          "as_of": null
+          "as_of": "2026-12-14"
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $2,317 m higher than at prices a year ago (this year's USDA volumes); median currency 4.8% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $2,317 m higher than at prices a year ago (this year's USDA volumes); median currency 4.8% weaker against the dollar; 3 growing areas at Alert or Warning."
       },
       {
         "id": "east_africa",
@@ -7254,7 +12284,7 @@
             "bill_now_usd_m": 2729.2,
             "bill_change_usd_m": 161.9,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 1.9,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -7353,6 +12383,56 @@
             "export_share_pct": 10.6,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 7.2,
+            "exports_kt": 93.6,
+            "export_share_pct": 0.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 10.0,
+            "exports_kt": 168.0,
+            "export_share_pct": 3.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 1.0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 5.0,
+            "export_share_pct": 1.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 1087.8,
@@ -7512,7 +12592,7 @@
             "bill_now_usd_m": 1460.3,
             "bill_change_usd_m": 86.6,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 14.6,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -7614,6 +12694,56 @@
             "export_share_pct": 0.1,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 30.4,
+            "exports_kt": 100.1,
+            "export_share_pct": 1.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 72.0,
+            "exports_kt": 77.0,
+            "export_share_pct": 1.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 1.0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 100.0,
+            "exports_kt": 70.0,
+            "export_share_pct": 0.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 912.0,
@@ -7781,7 +12911,7 @@
           {
             "iso": "ZAF",
             "crop": "corn",
-            "change_kt": -6985.0,
+            "change_kt": -6403.0,
             "harvest": "Jun-Jul 2027",
             "tier": "moderate",
             "basis": "modelled"
@@ -7846,7 +12976,7 @@
             "bill_now_usd_m": 3435.4,
             "bill_change_usd_m": 203.8,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 2.1,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -7948,6 +13078,56 @@
             "export_share_pct": 3.9,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 3549.1,
+            "exports_kt": 419.1,
+            "export_share_pct": 4.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 72.0,
+            "exports_kt": 1050.0,
+            "export_share_pct": 22.8,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 90.0,
+            "exports_kt": 15.0,
+            "export_share_pct": 0.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 3500.0,
+            "exports_kt": 60.0,
+            "export_share_pct": 0.4,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 100.0,
+            "export_share_pct": 22.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 4488.6,
@@ -8023,14 +13203,22 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 3,
+          "watch": 5,
           "rows": [
             {
-              "id": "ind-rice",
+              "id": "ind-sugar-mh",
               "iso": "IND",
               "country": "India",
-              "crop": "rice",
-              "area": "Uttar Pradesh kharif rice",
+              "crop": "sugarcane",
+              "area": "western Maharashtra (Satara and Sangli)",
+              "level": "watch"
+            },
+            {
+              "id": "ind-sugar-up",
+              "iso": "IND",
+              "country": "India",
+              "crop": "sugarcane",
+              "area": "western Uttar Pradesh (Muzaffarnagar)",
               "level": "watch"
             },
             {
@@ -8047,6 +13235,14 @@
               "country": "India",
               "crop": "wheat",
               "area": "Madhya Pradesh",
+              "level": "watch"
+            },
+            {
+              "id": "pak-wheat",
+              "iso": "PAK",
+              "country": "Pakistan",
+              "crop": "wheat",
+              "area": "Punjab (Faisalabad)",
               "level": "watch"
             }
           ],
@@ -8094,7 +13290,7 @@
             "bill_now_usd_m": 7708.7,
             "bill_change_usd_m": 457.2,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 27.9,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -8196,6 +13392,56 @@
             "export_share_pct": 25.5,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 2530.4,
+            "exports_kt": 15.3,
+            "export_share_pct": 0.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 1066.0,
+            "exports_kt": 206.0,
+            "export_share_pct": 4.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 65.0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 5.0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 14.0,
+            "exports_kt": 11.0,
+            "export_share_pct": 2.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 4048.3,
@@ -8271,10 +13517,18 @@
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 0,
+          "alert": 1,
           "warning": 3,
           "watch": 1,
           "rows": [
+            {
+              "id": "mys-palm-sabah",
+              "iso": "MYS",
+              "country": "Malaysia",
+              "crop": "palm oil",
+              "area": "eastern Sabah (Kinabatangan)",
+              "level": "alert"
+            },
             {
               "id": "idn-palm",
               "iso": "IDN",
@@ -8322,8 +13576,25 @@
             "url": "https://en.antaranews.com/news/418648/indonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift"
           }
         ],
-        "el_nino": [],
-        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.6% weaker against the dollar; 3 growing areas at Alert or Warning."
+        "el_nino": [
+          {
+            "iso": "MYS",
+            "crop": "palm_oil",
+            "change_kt": -9246.0,
+            "harvest": "Jan-Dec 2027",
+            "tier": "supported",
+            "basis": "modelled"
+          },
+          {
+            "iso": "THA",
+            "crop": "palm_oil",
+            "change_kt": -2168.0,
+            "harvest": "Jan-Dec 2027",
+            "tier": "supported",
+            "basis": "modelled"
+          }
+        ],
+        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.6% weaker against the dollar; 4 growing areas at Alert or Warning."
       },
       {
         "id": "latin_america",
@@ -8482,6 +13753,56 @@
             "export_share_pct": 51.9,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 406.0,
+            "exports_kt": 3756.4,
+            "export_share_pct": 38.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 270.0,
+            "exports_kt": 1740.0,
+            "export_share_pct": 37.8,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 377.0,
+            "exports_kt": 51.0,
+            "export_share_pct": 0.6,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 386.0,
+            "exports_kt": 2250.0,
+            "export_share_pct": 15.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 1.0,
+            "exports_kt": 268.0,
+            "export_share_pct": 60.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "import_bill_change_usd_m": 3443.3,
@@ -8629,7 +13950,7 @@
         "warnings": {
           "alert": 1,
           "warning": 3,
-          "watch": 3,
+          "watch": 6,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -8686,6 +14007,30 @@
               "crop": "wheat",
               "area": "south-west Buenos Aires",
               "level": "watch"
+            },
+            {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
+              "level": "watch"
+            },
+            {
+              "id": "col-coffee",
+              "iso": "COL",
+              "country": "Colombia",
+              "crop": "coffee",
+              "area": "Eje Cafetero (Caldas)",
+              "level": "watch"
             }
           ],
           "source": "FoodShield early warning",
@@ -8693,6 +14038,14 @@
         },
         "restrictions": [],
         "el_nino": [
+          {
+            "iso": "BRA",
+            "crop": "sugarcane",
+            "change_kt": 21257.0,
+            "harvest": "Apr-Nov 2027",
+            "tier": "exploratory",
+            "basis": "modelled"
+          },
           {
             "iso": "BRA",
             "crop": "rice",
@@ -8819,6 +14172,56 @@
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 20.0,
+            "exports_kt": 88.2,
+            "export_share_pct": 0.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 200.0,
+            "exports_kt": 10.0,
+            "export_share_pct": 0.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 151.0,
+            "exports_kt": 2640.0,
+            "export_share_pct": 29.8,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 101.0,
+            "exports_kt": 10100.0,
+            "export_share_pct": 67.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -8875,7 +14278,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Ships 27.8% of world wheat exports and 11.0% of world maize exports; no growing area at Alert or Warning."
+        "headline": "Ships 67.2% of world sunflower oil exports and 29.8% of world rapeseed oil exports; no growing area at Alert or Warning."
       },
       {
         "id": "north_america",
@@ -8990,6 +14393,56 @@
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 1.3,
+            "exports_kt": 2721.5,
+            "export_share_pct": 27.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 233.0,
+            "exports_kt": 656.0,
+            "export_share_pct": 14.3,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 3780.0,
+            "exports_kt": 3960.0,
+            "export_share_pct": 44.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 232.0,
+            "exports_kt": 22.0,
+            "export_share_pct": 0.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 23.0,
+            "exports_kt": 5.0,
+            "export_share_pct": 1.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -9031,7 +14484,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 40.8% of world maize exports and 27.5% of world soybeans exports; no growing area at Alert or Warning."
+        "headline": "Ships 44.7% of world rapeseed oil exports and 40.8% of world maize exports; no growing area at Alert or Warning."
       },
       {
         "id": "south_america",
@@ -9147,6 +14600,56 @@
             "export_share_pct": 30.9,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 2.2,
+            "exports_kt": 3733.9,
+            "export_share_pct": 37.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 5.0,
+            "exports_kt": 1620.0,
+            "export_share_pct": 35.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 2.0,
+            "exports_kt": 45.0,
+            "export_share_pct": 0.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 45.0,
+            "exports_kt": 2052.0,
+            "export_share_pct": 13.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 255.0,
+            "export_share_pct": 58.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -9204,7 +14707,7 @@
         "warnings": {
           "alert": 1,
           "warning": 3,
-          "watch": 3,
+          "watch": 5,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -9261,6 +14764,22 @@
               "crop": "wheat",
               "area": "south-west Buenos Aires",
               "level": "watch"
+            },
+            {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
+              "level": "watch"
             }
           ],
           "source": "FoodShield early warning",
@@ -9268,6 +14787,14 @@
         },
         "restrictions": [],
         "el_nino": [
+          {
+            "iso": "BRA",
+            "crop": "sugarcane",
+            "change_kt": 21257.0,
+            "harvest": "Apr-Nov 2027",
+            "tier": "exploratory",
+            "basis": "modelled"
+          },
           {
             "iso": "BRA",
             "crop": "rice",
@@ -9288,33 +14815,33 @@
         ],
         "country_names": {
           "AUT": "AUT",
-          "BEL": "BEL",
-          "BGR": "BGR",
+          "BEL": "Belgium-Luxembourg",
+          "BGR": "Bulgaria",
           "CYP": "CYP",
-          "CZE": "CZE",
-          "DEU": "DEU",
-          "DNK": "DNK",
-          "ESP": "ESP",
-          "EST": "EST",
+          "CZE": "Czech Republic",
+          "DEU": "Germany",
+          "DNK": "Denmark",
+          "ESP": "Spain",
+          "EST": "Estonia",
           "EU": "European Union",
           "FIN": "FIN",
           "FRA": "France",
-          "GRC": "GRC",
+          "GRC": "Greece",
           "HRV": "HRV",
-          "HUN": "HUN",
-          "IRL": "IRL",
-          "ITA": "ITA",
-          "LTU": "LTU",
+          "HUN": "Hungary",
+          "IRL": "Ireland",
+          "ITA": "Italy",
+          "LTU": "Lithuania",
           "LUX": "LUX",
-          "LVA": "LVA",
+          "LVA": "Latvia",
           "MLT": "MLT",
-          "NLD": "NLD",
-          "POL": "POL",
-          "PRT": "PRT",
+          "NLD": "Netherlands",
+          "POL": "Poland",
+          "PRT": "Portugal",
           "ROU": "Romania",
-          "SVK": "SVK",
-          "SVN": "SVN",
-          "SWE": "SWE"
+          "SVK": "Slovakia",
+          "SVN": "Slovenia",
+          "SWE": "Sweden"
         },
         "trade": [
           {
@@ -9417,6 +14944,56 @@
             "export_share_pct": 3.6,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 935.0,
+            "exports_kt": 45.0,
+            "export_share_pct": 1.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 550.0,
+            "exports_kt": 600.0,
+            "export_share_pct": 6.8,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 2600.0,
+            "exports_kt": 850.0,
+            "export_share_pct": 5.7,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 60.0,
+            "exports_kt": 6.0,
+            "export_share_pct": 1.4,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -9616,7 +15193,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Ships 15.6% of world wheat exports and 5.3% of world soybean oil exports; no growing area at Alert or Warning."
+        "headline": "Ships 15.6% of world wheat exports and 6.8% of world rapeseed oil exports; no growing area at Alert or Warning."
       },
       {
         "id": "oceania",
@@ -9729,6 +15306,56 @@
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 0.2,
+            "exports_kt": 979.7,
+            "export_share_pct": 9.9,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 45.0,
+            "exports_kt": 1.0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 300.0,
+            "export_share_pct": 3.4,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 65.0,
+            "exports_kt": 1.0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 0,
+            "exports_kt": 0,
+            "export_share_pct": 0.0,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -9753,7 +15380,7 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 0,
+          "warning": 1,
           "watch": 0,
           "rows": [
             {
@@ -9763,6 +15390,14 @@
               "crop": "sorghum",
               "area": "Darling Downs, Queensland",
               "level": "alert"
+            },
+            {
+              "id": "aus-wheat-wa",
+              "iso": "AUS",
+              "country": "Australia",
+              "crop": "wheat",
+              "area": "Western Australia wheatbelt",
+              "level": "warning"
             }
           ],
           "source": "FoodShield early warning",
@@ -9770,7 +15405,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Ships 11.8% of world wheat exports and 5.7% of world sugar exports; 1 growing area at Alert or Warning."
+        "headline": "Ships 11.8% of world wheat exports and 9.9% of world cotton exports; 2 growing areas at Alert or Warning."
       },
       {
         "id": "asia_exporters",
@@ -9893,6 +15528,56 @@
             "export_share_pct": 29.2,
             "source": "USDA PSD bulk file",
             "as_of": "2026-07-22"
+          },
+          {
+            "crop": "cotton",
+            "label": "Cotton",
+            "marketing_year": "2026/27",
+            "imports_kt": 4506.9,
+            "exports_kt": 348.4,
+            "export_share_pct": 3.5,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnuts",
+            "label": "Groundnuts",
+            "marketing_year": "2026/27",
+            "imports_kt": 952.0,
+            "exports_kt": 1116.0,
+            "export_share_pct": 24.3,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "rapeseed_oil",
+            "label": "Rapeseed oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 155.0,
+            "exports_kt": 10.0,
+            "export_share_pct": 0.1,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "sunflower_oil",
+            "label": "Sunflower oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 3500.0,
+            "exports_kt": 60.0,
+            "export_share_pct": 0.4,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
+          },
+          {
+            "crop": "groundnut_oil",
+            "label": "Groundnut oil",
+            "marketing_year": "2026/27",
+            "imports_kt": 14.0,
+            "exports_kt": 111.0,
+            "export_share_pct": 25.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-10"
           }
         ],
         "fx": {
@@ -9957,10 +15642,18 @@
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 0,
+          "alert": 1,
           "warning": 3,
-          "watch": 4,
+          "watch": 6,
           "rows": [
+            {
+              "id": "mys-palm-sabah",
+              "iso": "MYS",
+              "country": "Malaysia",
+              "crop": "palm oil",
+              "area": "eastern Sabah (Kinabatangan)",
+              "level": "alert"
+            },
             {
               "id": "idn-palm",
               "iso": "IDN",
@@ -9986,11 +15679,19 @@
               "level": "warning"
             },
             {
-              "id": "ind-rice",
+              "id": "ind-sugar-mh",
               "iso": "IND",
               "country": "India",
-              "crop": "rice",
-              "area": "Uttar Pradesh kharif rice",
+              "crop": "sugarcane",
+              "area": "western Maharashtra (Satara and Sangli)",
+              "level": "watch"
+            },
+            {
+              "id": "ind-sugar-up",
+              "iso": "IND",
+              "country": "India",
+              "crop": "sugarcane",
+              "area": "western Uttar Pradesh (Muzaffarnagar)",
               "level": "watch"
             },
             {
@@ -10007,6 +15708,14 @@
               "country": "India",
               "crop": "wheat",
               "area": "Madhya Pradesh",
+              "level": "watch"
+            },
+            {
+              "id": "pak-wheat",
+              "iso": "PAK",
+              "country": "Pakistan",
+              "crop": "wheat",
+              "area": "Punjab (Faisalabad)",
               "level": "watch"
             },
             {
@@ -10032,8 +15741,25 @@
             "url": "https://en.antaranews.com/news/418648/indonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift"
           }
         ],
-        "el_nino": [],
-        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 3 growing areas at Alert or Warning."
+        "el_nino": [
+          {
+            "iso": "MYS",
+            "crop": "palm_oil",
+            "change_kt": -9246.0,
+            "harvest": "Jan-Dec 2027",
+            "tier": "supported",
+            "basis": "modelled"
+          },
+          {
+            "iso": "THA",
+            "crop": "palm_oil",
+            "change_kt": -2168.0,
+            "harvest": "Jan-Dec 2027",
+            "tier": "supported",
+            "basis": "modelled"
+          }
+        ],
+        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 4 growing areas at Alert or Warning."
       }
     ],
     "rules": [
@@ -10120,18 +15846,19 @@
     "psd": {
       "vintage_by_group": {
         "coffee": "Wed, 22 Jul 2026 19:02:11 GMT",
+        "cotton": "Thu, 10 Dec 2026 16:43:53 GMT",
         "grains_pulses": "Thu, 10 Dec 2026 16:44:04 GMT",
         "oilseeds": "Thu, 10 Dec 2026 16:44:21 GMT",
         "sugar": "Tue, 17 Nov 2026 20:02:06 GMT"
       },
-      "reused_cache": true,
+      "reused_cache": false,
       "note": null,
       "snapshots_started": "2026-12-10"
     },
     "pink": {
       "workbook_updated_on": "December 02, 2026",
-      "fetched_at": "2026-12-14T13:42:38+00:00",
-      "reused_cache": true,
+      "fetched_at": "2026-12-14T22:37:27+00:00",
+      "reused_cache": false,
       "note": null
     },
     "cpi": {

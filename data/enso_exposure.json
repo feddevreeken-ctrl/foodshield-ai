@@ -8,8 +8,8 @@
    "Fitted on yield. Where ENSO transmits through AREA harvested instead -- Indonesian and Philippine rice are the documented cases -- this model is blind by construction and reports no signal.",
    "National aggregates can cancel real sub-national effects. El Nino wets Ethiopia's Oct-Dec Deyr rains while drying the JJAS kiremt that supplies most of its food."
   ],
-  "countries": 35,
-  "generated_at": "2026-12-14T11:25:25.184677+00:00",
+  "countries": 37,
+  "generated_at": "2026-12-14T22:32:21.739102+00:00",
   "index": "ONI (CPC oni.ascii.txt, ERSSTv6 lineage)",
   "index_note": "Scenario levels are ONI as published in CPC's oni.ascii.txt, the series the coefficients were fit on. CPC's OFFICIAL index is now RONI and BoM uses relative Nino3.4; the same July 2026 ocean reads +1.4 (CPC relative), +2.03 (IRI traditional) and +2.20 (BoM relative). Do not compare these levels against a number from another index.",
   "maturity": {
@@ -20,7 +20,7 @@
    "portfolio_total": "conditionally_backtested_not_vintage",
    "production_2027": "scenario_not_forecast"
   },
-  "method": "Per country, the production-weighted sum of fitted per-commodity yield changes, exp(b·ONI) − 1, at each ONI level. El Niño levels use the El Niño slope of pairs whose El Niño slope passes on its own (nino_signal); La Niña levels use the La Niña slope of pairs whose La Niña slope passes on its own (nina_signal). Both are Benjamini-Hochberg q < 0.10 across all 146 fitted pairs, and pairs that are not ENSO-specific against the Indian Ocean Dipole are kept apart. The denominator covers all commodities with production, so the percentage is deliberately diluted by unmodelled output; `coverage` (El Niño side) and `coverage_la_nina` report how much of production is actually characterised.",
+  "method": "Per country, the production-weighted sum of fitted per-commodity yield changes, exp(b·ONI) − 1, at each ONI level. El Niño levels use the El Niño slope of pairs whose El Niño slope passes on its own (nino_signal); La Niña levels use the La Niña slope of pairs whose La Niña slope passes on its own (nina_signal). Both are Benjamini-Hochberg q < 0.10 across all 148 fitted pairs, and pairs that are not ENSO-specific against the Indian Ocean Dipole are kept apart. The denominator covers all commodities with production, so the percentage is deliberately diluted by unmodelled output; `coverage` (El Niño side) and `coverage_la_nina` report how much of production is actually characterised.",
   "production_ready": false,
   "ready_when": "Stays false. Read maturity instead: portfolio_total is conditionally_backtested_not_vintage (enso_portfolio_hindcast.json, enso_replay.json), not a vintage forecast. The non-ENSO-specific pairs are already excluded.",
   "scenario_levels": {
@@ -37,7 +37,7 @@
   "version": "v1",
   "why_no_price": "No world price is modelled. World agricultural prices rose in only one of six El Nino episodes 1980-2014; the record 2015-16 event coincided with the FAO Food Price Index at a seven-year low in the month the ONI peaked; and both modern price spikes peaked under La Nina. Ubilava (2017) finds wheat prices FALL after El Nino. The defensible ENSO impact is physical availability, which needs no elasticity assumption.",
   "inputs": {
-   "enso_model.json": "2026-12-14T11:13:55.595198+00:00",
+   "enso_model.json": "2026-12-14T22:31:34.073762+00:00",
    "usda_psd.json": "2026-12-13T07:19:16.746051+00:00"
   }
  },
@@ -270,6 +270,78 @@
     "rice",
     "sorghum",
     "wheat"
+   ]
+  },
+  "BGD": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 56345.0,
+   "total_production_kt": 55780.3,
+   "unmodelled_commodities": [
+    "rice"
    ]
   },
   "BOL": {
@@ -1988,6 +2060,78 @@
     "barley",
     "corn",
     "wheat"
+   ]
+  },
+  "PRY": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 7590.0,
+   "total_production_kt": 9614.2,
+   "unmodelled_commodities": [
+    "soybeans"
    ]
   },
   "ROU": {

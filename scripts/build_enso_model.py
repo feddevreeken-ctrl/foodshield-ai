@@ -107,7 +107,22 @@ ITEMS = {
     "Maize (corn)": "corn", "Wheat": "wheat", "Rice": "rice",
     "Sorghum": "sorghum", "Millet": "millet", "Barley": "barley",
     "Soya beans": "soybeans",
+    # 2026-12-14: El Nino-sensitive non-grain crops. Fitted only where data/crop_calendars.json holds a sourced harvest
+    # calendar for the pair. Yields are FAOSTAT's own units: sugar cane = cane, palm_oil = oil palm fresh fruit bunches (not oil), seed cotton =
+    # unginned, cassava = fresh roots, groundnuts = in shell, coffee = green beans.
+    "Sugar cane": "sugarcane", "Coffee, green": "coffee", "Cocoa beans": "cocoa", "Oil palm fruit": "palm_oil",
+    "Groundnuts, excluding shelled": "groundnuts", "Cassava, fresh": "cassava", "Beans, dry": "beans",
+    "Seed cotton, unginned": "cotton",
 }
+FAO_ITEM = {v: k for k, v in ITEMS.items()}
+# Two Benjamini-Hochberg families, declared before the 2026-12-14 fit: the staple grains and soybeans the model was built
+# on, and the cash and root crops added that day. Separate so testing sugar cane cannot change which grain pairs pass, and
+# so the tonnes of the second group (cane, fresh roots, fruit bunches) are never summed with grain tonnes downstream.
+STAPLES = {"corn", "wheat", "rice", "sorghum", "millet", "barley", "soybeans"}
+
+
+def crop_group(crop: str) -> str:
+    return "staple" if crop in STAPLES else "cash_root"
 
 MIN_YEARS = 30
 P_GATE = 0.10
@@ -391,9 +406,12 @@ def main() -> int:
             recent = [series[y] for y in sorted(series)[-10:] if series[y].get("prod")]
             official = [series[y].get("official") for y in years]
             results.setdefault(iso3, {})[crop] = {
+                "crop_group": crop_group(crop), "faostat_item": FAO_ITEM[crop],
+                "calendar_source": cal.get("source"),
                 "n_years": base["n"], "year_from": min(ay), "year_to": max(ay),
                 "alignment": "djf_same_year" if shift == 0 else "djf_next_year",
-                "alignment_basis": f"harvest months {cal.get('harvest')} (USDA/FAO-GIEWS calendar)",
+                "alignment_basis": (f"harvest months {cal.get('harvest')} (USDA/FAO-GIEWS calendar)" if crop in STAPLES
+                                    else f"harvest months {cal.get('harvest')} ({cal.get('source_label') or 'sourced calendar'})"),
                 "official_share": round(sum(1 for o in official if o) / len(official), 2),
                 "mean_production_t": round(float(np.mean([r["prod"] for r in recent])), 1) if recent else 0.0,
                 "mean_production_kt": round(float(np.mean([r["prod"] for r in recent])) / 1000.0, 1) if recent else 0.0,
@@ -412,17 +430,25 @@ def main() -> int:
                 },
             }
 
-    # Three Benjamini-Hochberg families, each over every fitted pair: the joint
-    # test (signal), the El Nino slope alone and the La Nina slope alone.
+    # Three Benjamini-Hochberg runs per crop group, each over every fitted pair of the group: the
+    # joint test (signal), the El Nino slope alone and the La Nina slope alone.
     pairs = [(i, c) for i, cs in results.items() for c in cs]
-    m = len(pairs)
-    q_of = bh_q({k: results[k[0]][k[1]]["_p"] for k in pairs})
-    qn_of = bh_q({k: results[k[0]][k[1]]["_pn"] for k in pairs})
-    qa_of = bh_q({k: results[k[0]][k[1]]["_pa"] for k in pairs})
+    q_of, qn_of, qa_of, fam = {}, {}, {}, {}
+    for g in ("staple", "cash_root"):
+        gp = [k for k in pairs if crop_group(k[1]) == g]
+        if not gp:
+            continue
+        q_of.update(bh_q({k: results[k[0]][k[1]]["_p"] for k in gp}))
+        qn_of.update(bh_q({k: results[k[0]][k[1]]["_pn"] for k in gp}))
+        qa_of.update(bh_q({k: results[k[0]][k[1]]["_pa"] for k in gp}))
+        fam.update({k: len(gp) for k in gp})
+    fam_size = {g: sum(1 for k in pairs if crop_group(k[1]) == g) for g in ("staple", "cash_root")}
     n_nino = n_nina = 0
     for i, cs in results.items():
         for c, e in cs.items():
             q, qn, qa = q_of[(i, c)], qn_of[(i, c)], qa_of[(i, c)]
+            m = fam[(i, c)]
+            e["q_family_size"] = m
             pend = e.pop("_pend"); pv = e.pop("_p"); e.pop("_pn"); e.pop("_pa")
             e["p_value"] = round(pv, 5); e["q_value"] = round(q, 5)
             e["signal"] = bool(q < P_GATE)
@@ -460,7 +486,12 @@ def main() -> int:
                    "harvest Sep-Dec and spring-sown summer crops use DJF(Y+1); never chosen by fit. Newey-West HAC errors and an HAC Wald joint test; "
                    "Benjamini-Hochberg across the panel with q<0.10 on the joint test (signal), and "
                    "separately on the El Nino slope's p and on the La Nina slope's p, each across all "
-                   "fitted pairs (nino_signal, nina_signal). Both slopes are published for every fitted pair."),
+                   "fitted pairs (nino_signal, nina_signal). Both slopes are published for every fitted pair. "
+                   "Since 2026-12-14 two families, declared before that fit: staple grains and soybeans (crop_group "
+                   "'staple') and the cash and root crops added that day (crop_group 'cash_root': sugar cane, coffee, "
+                   "cocoa, oil palm fruit, groundnuts, cassava, dry beans, seed cotton); each pair's q is within its own "
+                   "family (q_family_size). Perennial and ratoon crops carry no sowing months, so their alignment is set "
+                   "by the harvest months alone; a crop harvested all year aligns with DJF(Y)."),
         "sources": {"enso": ONI_URL, "iod": DMI_URL, "yields": FAOSTAT_URL,
                     "terciles_phase_index": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt (cache data/ref/cpc_roni_ascii.txt.gz)"},
         "terciles_method": ("Anderson et al. 2024, Nat Commun 15:7262. For each fitted pair: how many harvests fell in the "
@@ -476,7 +507,9 @@ def main() -> int:
                     "crop calendar, which is the honest constraint. Absence of a reported "
                     "effect means no detectable signal, not zero effect. ENSO shifts the odds "
                     "of a yield outcome; it does not determine any single country-season."),
-        "counts": {"pairs_fitted": n_fit, "pairs_with_signal": n_sig,
+        "families": fam_size,
+        "counts": {"pairs_fitted": n_fit, "pairs_fitted_staple": fam_size["staple"],
+                   "pairs_fitted_cash_root": fam_size["cash_root"], "pairs_with_signal": n_sig,
                    "pairs_with_el_nino_signal": n_nino, "pairs_with_la_nina_signal": n_nina,
                    "pairs_too_thin": n_thin, "pairs_without_calendar": n_nocal},
     }, "data": results}
