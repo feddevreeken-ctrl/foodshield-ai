@@ -1,22 +1,22 @@
 {
   "_meta": {
-    "generated_at": "2026-12-16T09:15:23.705150+00:00",
+    "generated_at": "2026-12-16T21:25:58.329076+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
-      "worldbank_pink_sheet.json": "2026-12-16T08:11:31.607378+00:00",
-      "early_warning.json": "2026-12-16T09:15:18.116804+00:00",
+      "worldbank_pink_sheet.json": "2026-12-16T20:29:16.302178+00:00",
+      "early_warning.json": "2026-12-16T21:25:47.342974+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-16T09:15:10.760359+00:00",
-      "trade_matrix.json": "2026-09-26T11:18:26.440672+00:00",
-      "tm_staples.json": "2026-09-26T11:18:26.298548+00:00",
-      "fx_rates.json": "2026-12-16T08:53:53.257972+00:00",
-      "fpma_prices.json": "2026-12-16T08:52:36.069597+00:00",
-      "rtfp.json": "2026-12-16T08:46:57.246883+00:00",
-      "enso_price_outlook.json": "2026-12-16T09:15:17.340349+00:00",
-      "data/ref/market_psd_world.json": "2026-12-14T22:37:26+00:00"
+      "enso_outlook.json": "2026-12-16T21:25:38.480160+00:00",
+      "trade_matrix.json": "2026-12-15T14:56:56.454762+00:00",
+      "tm_staples.json": "2026-12-15T14:56:56.252482+00:00",
+      "fx_rates.json": "2026-12-16T21:19:41.415406+00:00",
+      "fpma_prices.json": "2026-12-16T21:18:13.690509+00:00",
+      "rtfp.json": "2026-12-16T21:11:20.848900+00:00",
+      "enso_price_outlook.json": "2026-12-16T21:25:46.382786+00:00",
+      "data/ref/market_psd_world.json": "2026-12-16T21:25:58+00:00"
     }
   },
   "data": {
@@ -678,11 +678,49 @@
               "flags": [
                 {
                   "type": "early_warning",
-                  "level": "warning",
+                  "level": "alert",
                   "id": "aus-wheat-wa",
                   "area": "Western Australia wheatbelt",
                   "rated_areas": 2,
-                  "text": "Warning in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
+                  "text": "Alert in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-16"
+                }
+              ]
+            },
+            {
+              "iso": "IND",
+              "name": "India",
+              "exports_kt": 1500.0,
+              "share_pct": 0.7,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "alert",
+                  "id": "ind-wheat",
+                  "area": "Punjab",
+                  "rated_areas": 2,
+                  "text": "Alert in Punjab; 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-16"
+                }
+              ]
+            },
+            {
+              "iso": "MAR",
+              "name": "Morocco",
+              "exports_kt": 125.0,
+              "share_pct": 0.1,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "mar-wheat",
+                  "area": "Chaouia",
+                  "rated_areas": 1,
+                  "text": "Warning in Chaouia; the only rated area, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
                   "as_of": "2026-12-16"
@@ -695,10 +733,12 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
-                "Australia"
+                "Australia",
+                "India",
+                "Morocco"
               ],
-              "exports_kt": 24500.0,
-              "share_pct": 11.8
+              "exports_kt": 26125.0,
+              "share_pct": 12.5
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -728,8 +768,8 @@
               "as_of": "2026-12-16"
             }
           ],
-          "volume_kt": 24500.0,
-          "share_pct": 11.8,
+          "volume_kt": 26125.0,
+          "share_pct": 12.5,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
@@ -791,7 +831,7 @@
           {
             "rule": "exporter_warning",
             "direction": "upward",
-            "evidence": "Australia (11.8% of world exports): warning in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
+            "evidence": "Australia (11.8% of world exports): alert in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
             "number": 11.8,
             "source": "FoodShield early warning",
             "as_of": "2026-12-16",
@@ -1505,6 +1545,17 @@
               "share_pct": 0,
               "flags": [
                 {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "zwe-corn",
+                  "area": "Mashonaland West",
+                  "rated_areas": 1,
+                  "text": "Warning in Mashonaland West; the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-16"
+                },
+                {
                   "type": "el_nino",
                   "text": "El Niño model: -503 kt (-49.9%), harvest May-Jun 2027",
                   "change_kt": -503.0,
@@ -1521,7 +1572,8 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
-                "Brazil"
+                "Brazil",
+                "Zimbabwe"
               ],
               "exports_kt": 43000.0,
               "share_pct": 21.0
@@ -5875,12 +5927,12 @@
           "marketing_year": "2026/27",
           "my": 2026,
           "unit": "1000 t",
-          "production": 11380.0,
-          "consumption": 10784.2,
-          "ending_stocks": 1577.0,
-          "exports": 9532.4,
-          "stocks_to_use_pct": 14.6,
-          "stocks_to_use_5y_avg_pct": 15.2,
+          "production": 11494.6,
+          "consumption": 10760.5,
+          "ending_stocks": 1524.1,
+          "exports": 9650.3,
+          "stocks_to_use_pct": 14.2,
+          "stocks_to_use_5y_avg_pct": 15.1,
           "years_in_avg": [
             "2021/22",
             "2022/23",
@@ -5892,97 +5944,101 @@
             {
               "my": "2021/22",
               "stocks_to_use_pct": 19.0,
-              "production": 9902.6
+              "production": 9916.1
             },
             {
               "my": "2022/23",
               "stocks_to_use_pct": 16.0,
-              "production": 9871.7
+              "production": 9889.7
             },
             {
               "my": "2023/24",
-              "stocks_to_use_pct": 14.1,
-              "production": 10160.1
+              "stocks_to_use_pct": 14.3,
+              "production": 10176.9
             },
             {
               "my": "2024/25",
-              "stocks_to_use_pct": 12.8,
-              "production": 10609.0
+              "stocks_to_use_pct": 13.3,
+              "production": 10638.3
             },
             {
               "my": "2025/26",
-              "stocks_to_use_pct": 14.0,
-              "production": 10729.8
+              "stocks_to_use_pct": 13.0,
+              "production": 10838.0
             },
             {
               "my": "2026/27",
-              "stocks_to_use_pct": 14.6,
-              "production": 11380.0
+              "stocks_to_use_pct": 14.2,
+              "production": 11494.6
             }
           ],
           "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 60-kg bags; one balance for Arabica and Robusta together.",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22",
-          "revision": null,
-          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+          "as_of": "2026-12-16",
+          "revision": {
+            "vs_vintage": "2026-07-22",
+            "production_change": 114.6,
+            "ending_stocks_change": -52.9,
+            "stocks_to_use_change_pts": -0.4
+          }
         },
         "concentration": {
-          "top3_share_pct": 57.5,
-          "hhi": 1489,
-          "world_exports_kt": 9532.4,
+          "top3_share_pct": 57.4,
+          "hhi": 1485,
+          "world_exports_kt": 9650.3,
           "top": [
             {
               "iso": "BRA",
               "name": "Brazil",
               "exports_kt": 2944.2,
-              "share_pct": 30.9
+              "share_pct": 30.5
             },
             {
               "iso": "VNM",
               "name": "Vietnam",
-              "exports_kt": 1737.0,
-              "share_pct": 18.2
+              "exports_kt": 1830.0,
+              "share_pct": 19.0
             },
             {
               "iso": "COL",
               "name": "Colombia",
-              "exports_kt": 804.0,
-              "share_pct": 8.4
+              "exports_kt": 758.4,
+              "share_pct": 7.9
             },
             {
               "iso": "IDN",
               "name": "Indonesia",
-              "exports_kt": 483.0,
-              "share_pct": 5.1
+              "exports_kt": 499.8,
+              "share_pct": 5.2
             },
             {
               "iso": "ETH",
               "name": "Ethiopia",
               "exports_kt": 427.8,
-              "share_pct": 4.5
+              "share_pct": 4.4
             },
             {
               "iso": "UGA",
               "name": "Uganda",
               "exports_kt": 409.8,
-              "share_pct": 4.3
+              "share_pct": 4.2
             },
             {
               "iso": "IND",
               "name": "India",
-              "exports_kt": 373.1,
-              "share_pct": 3.9
+              "exports_kt": 383.3,
+              "share_pct": 4.0
             },
             {
               "iso": "EU",
               "name": "European Union",
               "exports_kt": 342.0,
-              "share_pct": 3.6
+              "share_pct": 3.5
             }
           ],
           "basis": "USDA 2026/27 exports, all countries",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22"
+          "as_of": "2026-12-16"
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
@@ -6015,29 +6071,38 @@
           "share_pct": 0.0,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22"
+          "as_of": "2026-12-16"
         },
         "restrictions": [],
         "inputs": null,
         "drivers": [
           {
+            "rule": "stu_low",
+            "direction": "upward",
+            "evidence": "World stocks-to-use 14.2% in 2026/27 against a 5-year average of 15.1%",
+            "number": 14.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-16",
+            "basis": "USDA estimate"
+          },
+          {
             "rule": "surplus",
             "direction": "downward",
-            "evidence": "Production 11.4 Mt against use 10.8 Mt in 2026/27",
-            "number": 5.5,
+            "evidence": "Production 11.5 Mt against use 10.8 Mt in 2026/27",
+            "number": 6.8,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22",
+            "as_of": "2026-12-16",
             "basis": "USDA estimate"
           }
         ],
         "balance_of_drivers": {
-          "upward": 0,
+          "upward": 1,
           "downward": 1,
           "watch": 0,
-          "text": "0 upward, 1 downward",
+          "text": "1 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
-        "headline": "Coffee (Coffee, Arabica) averaged $7.05/kg in Nov 2026, 82nd percentile of the last 10 years and 22.1% below a year earlier. USDA puts 2026/27 world stocks at 14.6% of use, below the 5-year average of 15.2%."
+        "headline": "Coffee (Coffee, Arabica) averaged $7.05/kg in Nov 2026, 82nd percentile of the last 10 years and 22.1% below a year earlier. USDA puts 2026/27 world stocks at 14.2% of use, below the 5-year average of 15.1%."
       },
       "cocoa": {
         "key": "cocoa",
@@ -7175,12 +7240,12 @@
           "marketing_year": "2026/27",
           "my": 2026,
           "unit": "1000 t",
-          "production": 11380.0,
-          "consumption": 10784.2,
-          "ending_stocks": 1577.0,
-          "exports": 9532.4,
-          "stocks_to_use_pct": 14.6,
-          "stocks_to_use_5y_avg_pct": 15.2,
+          "production": 11494.6,
+          "consumption": 10760.5,
+          "ending_stocks": 1524.1,
+          "exports": 9650.3,
+          "stocks_to_use_pct": 14.2,
+          "stocks_to_use_5y_avg_pct": 15.1,
           "years_in_avg": [
             "2021/22",
             "2022/23",
@@ -7192,97 +7257,101 @@
             {
               "my": "2021/22",
               "stocks_to_use_pct": 19.0,
-              "production": 9902.6
+              "production": 9916.1
             },
             {
               "my": "2022/23",
               "stocks_to_use_pct": 16.0,
-              "production": 9871.7
+              "production": 9889.7
             },
             {
               "my": "2023/24",
-              "stocks_to_use_pct": 14.1,
-              "production": 10160.1
+              "stocks_to_use_pct": 14.3,
+              "production": 10176.9
             },
             {
               "my": "2024/25",
-              "stocks_to_use_pct": 12.8,
-              "production": 10609.0
+              "stocks_to_use_pct": 13.3,
+              "production": 10638.3
             },
             {
               "my": "2025/26",
-              "stocks_to_use_pct": 14.0,
-              "production": 10729.8
+              "stocks_to_use_pct": 13.0,
+              "production": 10838.0
             },
             {
               "my": "2026/27",
-              "stocks_to_use_pct": 14.6,
-              "production": 11380.0
+              "stocks_to_use_pct": 14.2,
+              "production": 11494.6
             }
           ],
           "basis": "USDA estimate; 2026/27 is a USDA projection. World = sum of all country rows in the bulk file. Converted from 60-kg bags; one balance for Arabica and Robusta together.",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22",
-          "revision": null,
-          "revision_note": "FoodShield started keeping USDA vintages on 2026-12-10; the change against the previous USDA month shows from the next release."
+          "as_of": "2026-12-16",
+          "revision": {
+            "vs_vintage": "2026-07-22",
+            "production_change": 114.6,
+            "ending_stocks_change": -52.9,
+            "stocks_to_use_change_pts": -0.4
+          }
         },
         "concentration": {
-          "top3_share_pct": 57.5,
-          "hhi": 1489,
-          "world_exports_kt": 9532.4,
+          "top3_share_pct": 57.4,
+          "hhi": 1485,
+          "world_exports_kt": 9650.3,
           "top": [
             {
               "iso": "BRA",
               "name": "Brazil",
               "exports_kt": 2944.2,
-              "share_pct": 30.9
+              "share_pct": 30.5
             },
             {
               "iso": "VNM",
               "name": "Vietnam",
-              "exports_kt": 1737.0,
-              "share_pct": 18.2
+              "exports_kt": 1830.0,
+              "share_pct": 19.0
             },
             {
               "iso": "COL",
               "name": "Colombia",
-              "exports_kt": 804.0,
-              "share_pct": 8.4
+              "exports_kt": 758.4,
+              "share_pct": 7.9
             },
             {
               "iso": "IDN",
               "name": "Indonesia",
-              "exports_kt": 483.0,
-              "share_pct": 5.1
+              "exports_kt": 499.8,
+              "share_pct": 5.2
             },
             {
               "iso": "ETH",
               "name": "Ethiopia",
               "exports_kt": 427.8,
-              "share_pct": 4.5
+              "share_pct": 4.4
             },
             {
               "iso": "UGA",
               "name": "Uganda",
               "exports_kt": 409.8,
-              "share_pct": 4.3
+              "share_pct": 4.2
             },
             {
               "iso": "IND",
               "name": "India",
-              "exports_kt": 373.1,
-              "share_pct": 3.9
+              "exports_kt": 383.3,
+              "share_pct": 4.0
             },
             {
               "iso": "EU",
               "name": "European Union",
               "exports_kt": 342.0,
-              "share_pct": 3.6
+              "share_pct": 3.5
             }
           ],
           "basis": "USDA 2026/27 exports, all countries",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22"
+          "as_of": "2026-12-16"
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
@@ -7315,29 +7384,38 @@
           "share_pct": 0.0,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
-          "as_of": "2026-07-22"
+          "as_of": "2026-12-16"
         },
         "restrictions": [],
         "inputs": null,
         "drivers": [
           {
+            "rule": "stu_low",
+            "direction": "upward",
+            "evidence": "World stocks-to-use 14.2% in 2026/27 against a 5-year average of 15.1%",
+            "number": 14.2,
+            "source": "USDA PSD bulk file",
+            "as_of": "2026-12-16",
+            "basis": "USDA estimate"
+          },
+          {
             "rule": "surplus",
             "direction": "downward",
-            "evidence": "Production 11.4 Mt against use 10.8 Mt in 2026/27",
-            "number": 5.5,
+            "evidence": "Production 11.5 Mt against use 10.8 Mt in 2026/27",
+            "number": 6.8,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22",
+            "as_of": "2026-12-16",
             "basis": "USDA estimate"
           }
         ],
         "balance_of_drivers": {
-          "upward": 0,
+          "upward": 1,
           "downward": 1,
           "watch": 0,
-          "text": "0 upward, 1 downward",
+          "text": "1 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
-        "headline": "Robusta coffee (Coffee, Robusta) averaged $3.32/kg in Nov 2026, 72nd percentile of the last 10 years and 30.0% below a year earlier. USDA puts 2026/27 world stocks at 14.6% of use, below the 5-year average of 15.2%."
+        "headline": "Robusta coffee (Coffee, Robusta) averaged $3.32/kg in Nov 2026, 72nd percentile of the last 10 years and 30.0% below a year earlier. USDA puts 2026/27 world stocks at 14.2% of use, below the 5-year average of 15.1%."
       },
       "tea": {
         "key": "tea",
@@ -11604,11 +11682,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 439.5,
+            "imports_kt": 450.0,
             "exports_kt": 0,
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -11688,10 +11766,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 7.0,
-          "staple_real_yoy_median_pct": 0.0,
+          "staple_nominal_yoy_median_pct": 6.1,
+          "staple_real_yoy_median_pct": 0.3,
           "food_yoy_median_pct": 10.7,
-          "n_fpma": 10,
+          "n_fpma": 8,
           "n_food": 3,
           "by_country": {
             "DZA": {
@@ -11744,22 +11822,8 @@
               "food_as_of": "2026-10-15"
             },
             "SAU": {
-              "staple_yoy_pct": -0.3,
-              "staple_real_yoy_pct": -1.8,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "SYR": {
-              "staple_yoy_pct": 25.0,
-              "staple_real_yoy_pct": null,
-              "staple_month": "2026-09",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "YEM": {
-              "staple_yoy_pct": 6.6,
-              "staple_real_yoy_pct": null,
+              "staple_yoy_pct": 0.5,
+              "staple_real_yoy_pct": -1.1,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -11770,8 +11834,8 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 0,
-          "watch": 1,
+          "warning": 1,
+          "watch": 0,
           "rows": [
             {
               "id": "mar-wheat",
@@ -11779,7 +11843,7 @@
               "country": "Morocco",
               "crop": "wheat",
               "area": "Chaouia",
-              "level": "watch"
+              "level": "warning"
             }
           ],
           "source": "FoodShield early warning",
@@ -11787,7 +11851,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 2.1% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 2.1% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "west_africa",
@@ -11941,7 +12005,7 @@
             "exports_kt": 87.6,
             "export_share_pct": 0.9,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -12021,7 +12085,7 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": -3.4,
+          "staple_nominal_yoy_median_pct": -0.4,
           "staple_real_yoy_median_pct": -8.8,
           "food_yoy_median_pct": 4.3,
           "n_fpma": 11,
@@ -12042,16 +12106,16 @@
               "food_as_of": "2026-10-15"
             },
             "CIV": {
-              "staple_yoy_pct": -9.1,
-              "staple_real_yoy_pct": -10.5,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": -7.6,
+              "staple_real_yoy_pct": -9.2,
+              "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "GIN": {
               "staple_yoy_pct": -3.4,
               "staple_real_yoy_pct": -8.8,
-              "staple_month": "2026-09",
+              "staple_month": "2026-10",
               "food_yoy_pct": 6.9,
               "food_as_of": "2026-10-15"
             },
@@ -12106,15 +12170,15 @@
             },
             "SEN": {
               "staple_yoy_pct": -0.4,
-              "staple_real_yoy_pct": -1.7,
-              "staple_month": "2026-10",
+              "staple_real_yoy_pct": -2.0,
+              "staple_month": "2026-11",
               "food_yoy_pct": 0.0,
               "food_as_of": "2026-10-15"
             },
-            "TGO": {
-              "staple_yoy_pct": -10.3,
-              "staple_real_yoy_pct": -13.1,
-              "staple_month": "2026-10",
+            "SLE": {
+              "staple_yoy_pct": 0.0,
+              "staple_real_yoy_pct": -14.6,
+              "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             }
@@ -12289,10 +12353,10 @@
             "label": "Coffee",
             "marketing_year": "2026/27",
             "imports_kt": 4.9,
-            "exports_kt": 1007.1,
-            "export_share_pct": 10.6,
+            "exports_kt": 1010.1,
+            "export_share_pct": 10.5,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -12367,10 +12431,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 7.9,
-          "staple_real_yoy_median_pct": -1.7,
+          "staple_nominal_yoy_median_pct": 7.3,
+          "staple_real_yoy_median_pct": -0.8,
           "food_yoy_median_pct": 14.8,
-          "n_fpma": 10,
+          "n_fpma": 6,
           "n_food": 7,
           "by_country": {
             "BDI": {
@@ -12388,9 +12452,9 @@
               "food_as_of": null
             },
             "ETH": {
-              "staple_yoy_pct": 39.0,
-              "staple_real_yoy_pct": 22.3,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": 40.2,
+              "staple_real_yoy_pct": 21.1,
+              "staple_month": "2026-11",
               "food_yoy_pct": 25.0,
               "food_as_of": "2026-11-15"
             },
@@ -12416,30 +12480,23 @@
               "food_as_of": "2026-11-15"
             },
             "SOM": {
-              "staple_yoy_pct": 10.0,
+              "staple_yoy_pct": null,
               "staple_real_yoy_pct": null,
-              "staple_month": "2026-10",
+              "staple_month": null,
               "food_yoy_pct": 7.7,
               "food_as_of": "2026-08-01"
             },
             "SSD": {
-              "staple_yoy_pct": 15.4,
-              "staple_real_yoy_pct": -44.6,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 42.9,
               "food_as_of": "2026-11-15"
             },
-            "TZA": {
-              "staple_yoy_pct": 0.2,
-              "staple_real_yoy_pct": -3.8,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
             "UGA": {
-              "staple_yoy_pct": 8.3,
-              "staple_real_yoy_pct": 2.4,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 14.8,
               "food_as_of": "2026-10-15"
             }
@@ -12603,7 +12660,7 @@
             "exports_kt": 8.1,
             "export_share_pct": 0.1,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -12678,10 +12735,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": -3.2,
-          "staple_real_yoy_median_pct": -7.4,
+          "staple_nominal_yoy_median_pct": -1.6,
+          "staple_real_yoy_median_pct": -7.5,
           "food_yoy_median_pct": -1.0,
-          "n_fpma": 10,
+          "n_fpma": 6,
           "n_food": 3,
           "by_country": {
             "AGO": {
@@ -12732,34 +12789,6 @@
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
-            },
-            "SWZ": {
-              "staple_yoy_pct": 5.7,
-              "staple_real_yoy_pct": 2.8,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "ZAF": {
-              "staple_yoy_pct": -2.9,
-              "staple_real_yoy_pct": -7.4,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "ZMB": {
-              "staple_yoy_pct": -16.0,
-              "staple_real_yoy_pct": -20.8,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "ZWE": {
-              "staple_yoy_pct": -4.0,
-              "staple_real_yoy_pct": -7.4,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -12767,9 +12796,17 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 0,
-          "watch": 4,
+          "warning": 1,
+          "watch": 3,
           "rows": [
+            {
+              "id": "zwe-corn",
+              "iso": "ZWE",
+              "country": "Zimbabwe",
+              "crop": "maize",
+              "area": "Mashonaland West",
+              "level": "warning"
+            },
             {
               "id": "mwi-corn",
               "iso": "MWI",
@@ -12792,14 +12829,6 @@
               "country": "Zambia",
               "crop": "maize",
               "area": "Central Province",
-              "level": "watch"
-            },
-            {
-              "id": "zwe-corn",
-              "iso": "ZWE",
-              "country": "Zimbabwe",
-              "crop": "maize",
-              "area": "Mashonaland West",
               "level": "watch"
             }
           ],
@@ -12851,7 +12880,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.6% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.6% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "south_asia",
@@ -12886,7 +12915,7 @@
             "bill_now_usd_m": 3435.4,
             "bill_change_usd_m": 203.8,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 2.1,
+            "from_flagged_pct": 3.2,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12983,11 +13012,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 83.4,
-            "exports_kt": 373.1,
-            "export_share_pct": 3.9,
+            "imports_kt": 100.4,
+            "exports_kt": 383.3,
+            "export_share_pct": 4.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -13111,10 +13140,18 @@
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 0,
+          "alert": 1,
           "warning": 0,
           "watch": 4,
           "rows": [
+            {
+              "id": "ind-wheat",
+              "iso": "IND",
+              "country": "India",
+              "crop": "wheat",
+              "area": "Punjab",
+              "level": "alert"
+            },
             {
               "id": "ind-sugar-mh",
               "iso": "IND",
@@ -13132,11 +13169,11 @@
               "level": "watch"
             },
             {
-              "id": "ind-wheat",
+              "id": "ind-wheat-mp",
               "iso": "IND",
               "country": "India",
               "crop": "wheat",
-              "area": "Punjab",
+              "area": "Madhya Pradesh",
               "level": "watch"
             },
             {
@@ -13153,7 +13190,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $4,489 m higher than at prices a year ago (this year's USDA volumes); median currency 1.8% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $4,489 m higher than at prices a year ago (this year's USDA volumes); median currency 1.8% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "southeast_asia",
@@ -13289,11 +13326,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 680.7,
-            "exports_kt": 2430.0,
-            "export_share_pct": 25.5,
+            "imports_kt": 740.7,
+            "exports_kt": 2568.6,
+            "export_share_pct": 26.6,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -13366,10 +13403,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 23.4,
-          "staple_real_yoy_median_pct": 12.7,
+          "staple_nominal_yoy_median_pct": 12.6,
+          "staple_real_yoy_median_pct": 0.0,
           "food_yoy_median_pct": 7.1,
-          "n_fpma": 6,
+          "n_fpma": 4,
           "n_food": 3,
           "by_country": {
             "IDN": {
@@ -13396,20 +13433,6 @@
             "PHL": {
               "staple_yoy_pct": 21.9,
               "staple_real_yoy_pct": 12.7,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "THA": {
-              "staple_yoy_pct": 36.9,
-              "staple_real_yoy_pct": 32.7,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "VNM": {
-              "staple_yoy_pct": 27.0,
-              "staple_real_yoy_pct": 20.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -13642,11 +13665,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 449.6,
-            "exports_kt": 4944.9,
-            "export_share_pct": 51.9,
+            "imports_kt": 415.1,
+            "exports_kt": 4899.3,
+            "export_share_pct": 50.8,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -13726,10 +13749,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 0.8,
-          "staple_real_yoy_median_pct": -3.7,
+          "staple_nominal_yoy_median_pct": 1.1,
+          "staple_real_yoy_median_pct": -2.8,
           "food_yoy_median_pct": -5.0,
-          "n_fpma": 15,
+          "n_fpma": 14,
           "n_food": 2,
           "by_country": {
             "ARG": {
@@ -13829,13 +13852,6 @@
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
-            },
-            "SLV": {
-              "staple_yoy_pct": -20.5,
-              "staple_real_yoy_pct": -24.2,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -13844,7 +13860,7 @@
         "warnings": {
           "alert": 1,
           "warning": 3,
-          "watch": 4,
+          "watch": 6,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -13900,6 +13916,22 @@
               "country": "Argentina",
               "crop": "wheat",
               "area": "south-west Buenos Aires",
+              "level": "watch"
+            },
+            {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
               "level": "watch"
             },
             {
@@ -14045,11 +14077,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 391.5,
+            "imports_kt": 387.0,
             "exports_kt": 0,
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -14115,10 +14147,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 3.7,
-          "staple_real_yoy_median_pct": -2.6,
+          "staple_nominal_yoy_median_pct": -1.1,
+          "staple_real_yoy_median_pct": -8.3,
           "food_yoy_median_pct": null,
-          "n_fpma": 3,
+          "n_fpma": 2,
           "n_food": 0,
           "by_country": {
             "KAZ": {
@@ -14132,13 +14164,6 @@
               "staple_yoy_pct": 3.7,
               "staple_real_yoy_pct": -2.6,
               "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "UKR": {
-              "staple_yoy_pct": 17.7,
-              "staple_real_yoy_pct": 6.0,
-              "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             }
@@ -14266,11 +14291,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 1920.0,
+            "imports_kt": 1929.0,
             "exports_kt": 0,
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -14473,11 +14498,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 57.3,
+            "imports_kt": 58.8,
             "exports_kt": 2944.2,
-            "export_share_pct": 30.9,
+            "export_share_pct": 30.5,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -14544,10 +14569,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 8.5,
-          "staple_real_yoy_median_pct": -3.0,
+          "staple_nominal_yoy_median_pct": 0.7,
+          "staple_real_yoy_median_pct": -4.0,
           "food_yoy_median_pct": null,
-          "n_fpma": 4,
+          "n_fpma": 3,
           "n_food": 0,
           "by_country": {
             "ARG": {
@@ -14570,13 +14595,6 @@
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
-            },
-            "URY": {
-              "staple_yoy_pct": 16.4,
-              "staple_real_yoy_pct": 11.4,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -14585,7 +14603,7 @@
         "warnings": {
           "alert": 1,
           "warning": 3,
-          "watch": 3,
+          "watch": 5,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -14641,6 +14659,22 @@
               "country": "Argentina",
               "crop": "wheat",
               "area": "south-west Buenos Aires",
+              "level": "watch"
+            },
+            {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
               "level": "watch"
             }
           ],
@@ -14803,9 +14837,9 @@
             "marketing_year": "2026/27",
             "imports_kt": 3000.0,
             "exports_kt": 342.0,
-            "export_share_pct": 3.6,
+            "export_share_pct": 3.5,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -14895,10 +14929,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 17.2,
-          "staple_real_yoy_median_pct": 11.0,
+          "staple_nominal_yoy_median_pct": 17.8,
+          "staple_real_yoy_median_pct": 12.6,
           "food_yoy_median_pct": null,
-          "n_fpma": 20,
+          "n_fpma": 17,
           "n_food": 0,
           "by_country": {
             "AUT": {
@@ -15016,27 +15050,6 @@
             "ROU": {
               "staple_yoy_pct": 16.7,
               "staple_real_yoy_pct": 9.4,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "SVK": {
-              "staple_yoy_pct": 7.9,
-              "staple_real_yoy_pct": 4.5,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "SVN": {
-              "staple_yoy_pct": 3.8,
-              "staple_real_yoy_pct": 0.5,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "SWE": {
-              "staple_yoy_pct": 22.1,
-              "staple_real_yoy_pct": 20.9,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -15167,7 +15180,7 @@
             "exports_kt": 0,
             "export_share_pct": 0.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -15241,8 +15254,8 @@
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 1,
-          "warning": 1,
+          "alert": 2,
+          "warning": 0,
           "watch": 1,
           "rows": [
             {
@@ -15259,7 +15272,7 @@
               "country": "Australia",
               "crop": "wheat",
               "area": "Western Australia wheatbelt",
-              "level": "warning"
+              "level": "alert"
             },
             {
               "id": "aus-wheat-nsw",
@@ -15393,11 +15406,11 @@
             "crop": "coffee",
             "label": "Coffee",
             "marketing_year": "2026/27",
-            "imports_kt": 389.1,
-            "exports_kt": 2779.1,
-            "export_share_pct": 29.2,
+            "imports_kt": 466.1,
+            "exports_kt": 2899.1,
+            "export_share_pct": 30.0,
             "source": "USDA PSD bulk file",
-            "as_of": "2026-07-22"
+            "as_of": "2026-12-16"
           },
           {
             "crop": "cotton",
@@ -15466,10 +15479,10 @@
           "as_of": "2026-12-16"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 4.6,
-          "staple_real_yoy_median_pct": 0.0,
+          "staple_nominal_yoy_median_pct": 3.3,
+          "staple_real_yoy_median_pct": -1.5,
           "food_yoy_median_pct": 2.5,
-          "n_fpma": 5,
+          "n_fpma": 3,
           "n_food": 1,
           "by_country": {
             "IDN": {
@@ -15492,30 +15505,24 @@
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
-            },
-            "THA": {
-              "staple_yoy_pct": 36.9,
-              "staple_real_yoy_pct": 32.7,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "VNM": {
-              "staple_yoy_pct": 27.0,
-              "staple_real_yoy_pct": 20.7,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 1,
+          "alert": 2,
           "warning": 2,
           "watch": 5,
           "rows": [
+            {
+              "id": "ind-wheat",
+              "iso": "IND",
+              "country": "India",
+              "crop": "wheat",
+              "area": "Punjab",
+              "level": "alert"
+            },
             {
               "id": "mys-palm-sabah",
               "iso": "MYS",
@@ -15565,11 +15572,11 @@
               "level": "watch"
             },
             {
-              "id": "ind-wheat",
+              "id": "ind-wheat-mp",
               "iso": "IND",
               "country": "India",
               "crop": "wheat",
-              "area": "Punjab",
+              "area": "Madhya Pradesh",
               "level": "watch"
             },
             {
@@ -15613,7 +15620,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 3 growing areas at Alert or Warning."
+        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 4 growing areas at Alert or Warning."
       }
     ],
     "rules": [
@@ -15699,13 +15706,13 @@
     },
     "psd": {
       "vintage_by_group": {
-        "coffee": "Wed, 22 Jul 2026 19:02:11 GMT",
+        "coffee": "Wed, 16 Dec 2026 20:01:56 GMT",
         "cotton": "Thu, 10 Dec 2026 16:43:53 GMT",
         "grains_pulses": "Thu, 10 Dec 2026 16:44:04 GMT",
         "oilseeds": "Thu, 10 Dec 2026 16:44:21 GMT",
         "sugar": "Tue, 17 Nov 2026 20:02:06 GMT"
       },
-      "reused_cache": true,
+      "reused_cache": false,
       "note": null,
       "snapshots_started": "2026-12-10"
     },
