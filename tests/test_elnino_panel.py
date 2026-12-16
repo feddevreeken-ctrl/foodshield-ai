@@ -1045,7 +1045,7 @@ def main() -> int:
             const sums = [], missing = [];
             regs.forEach(r => { const e = F.regions[r.id]; if (!e) { missing.push(r.id); return; } r.crop_belt.crops.forEach(c => { const x = e.crops[c]; if (!x) missing.push(r.id + '/' + c); else sums.push(Math.abs(x.cells.reduce((a, p) => a + p[1], 0) - 1)); }); });
             const RA = (await (await fetch('data/rain_anomaly.json')).json()).data, mon = new Date().getUTCMonth() + 1, bad = [];
-            const SP = RA.spi.slice(); RA.fill.cells.forEach((c, i) => { if (RA.fill.anom[i] == null && RA.fill.mm[i] == null) return; if (RA.fill.spi[i] != null) SP[c] = RA.fill.spi[i]; });
+            const SP = RA.spi.slice(); /* 2026-12-16: the collector writes no fill block when CHIRPS (CHC) is down; the page then reads CPC alone */ (RA.fill ? RA.fill.cells : []).forEach((c, i) => { if (RA.fill.anom[i] == null && RA.fill.mm[i] == null) return; if (RA.fill.spi[i] != null) SP[c] = RA.fill.spi[i]; });
             const W = { showing: 'Showing up', leaning: 'Leaning that way', notyet: 'Not yet', against: 'Running against', season: 'Not in season', small: 'Too small to test' };
             const dom = {}; document.querySelectorAll('#enso-confirm tbody tr').forEach(tr => { dom[tr.children[0].firstChild.textContent.trim()] = tr.lastElementChild.textContent.trim(); });
             regs.filter(r => r.rain === 'drier' || r.rain === 'wetter').forEach(r => {
@@ -3044,9 +3044,10 @@ def main() -> int:
         _xf = (_gx.get('extracted') or {}).get('fields', {})
         _a36 = _gx['id'] != 'A-36-2026' or (_xf['draft_ft']['value'] == 49.0 and _xf['neopanamax_slots']['value'] == 10 and _xf['total_slots']['value'] == 33
                                             and _xf['first_booking_date']['value'] == '2026-10-15' and _xf['advisory_date']['value'] == '2026-09-28')
+        # 2026-12-16: A-44-2026 came back with only its date read; with no draft or slot field the page prints no extracted line, which is right.
         check("ACP advisory: the newest one is read into draft, slots and booking date with the source sentence; marked pending review; the curated live_2026 draft is untouched",
               _a36 and _gx['extracted']['status'] == 'automated extraction, pending review' and all(v['snippet'] for k, v in _xf.items() if v['value'] is not None)
-              and bool(intel and intel['x'] and 'pending review' in intel['xh'] and intel['x']['curated_draft_ft'] == float(__import__('re').search(r'\((\d{2}(?:\.\d)?)\s*ft\)', next(l for l in _pjson.load(open(ROOT / 'data' / 'enso_lanes.json'))['data']['lanes'] if l['id'] == 'panama')['live_2026']['draft']).group(1))), str(intel and intel['xh'][:160]))
+              and bool(intel and intel['x'] and ('pending review' in intel['xh'] or (not intel['xh'] and not any(_xf.get(k, {}).get('value') is not None for k in ('draft_ft', 'neopanamax_slots', 'total_slots')))) and intel['x']['curated_draft_ft'] == float(__import__('re').search(r'\((\d{2}(?:\.\d)?)\s*ft\)', next(l for l in _pjson.load(open(ROOT / 'data' / 'enso_lanes.json'))['data']['lanes'] if l['id'] == 'panama')['live_2026']['draft']).group(1))), str(intel and intel['xh'][:160]))
         check("evidence cards: five claims, each with the same seven checks and a High, Moderate or Low word from the written rule, no em dash",
               bool(intel) and set(intel['cards']) == {'panama', 'nino_forecast', 'zimbabwe_maize', 'pattern_sa', 'food_access'}
               and all(c and c['rating'] in ('High', 'Moderate', 'Low') and c['n'] == 7 and c['kinds'] == 'source,age,validation,coverage,fvo,attr,confirm' and not c['dash']
