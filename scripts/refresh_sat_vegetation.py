@@ -54,8 +54,12 @@ PAGE = BASE + "vh_adminMean.php?type=Province_Weekly_MeanPlot"
 # 2026-12-15: scripts/_crop_regions.py added ~180 rows. A province series not yet cached costs a full 1982-now download,
 # so at most this many new province series start per run; the rest of those rows read their country's cropland series
 # until a later run fetches their own (the record says so). Country series are never deferred.
-MAX_NEW_PROVINCE_SERIES = 25
-FETCH_BUDGET_S = 240   # under safe_run's 300 s default step cap, leaving time to write
+# 2026-12-16: 25 -> 60 (113 of 262 crop regions still read their country series, 103 province series queued; at 25 a
+# run that took four runs). New series are submitted after the cached ones, so the fetch deadline only ever defers
+# new series, never this week's update of a series already cached.
+MAX_NEW_PROVINCE_SERIES = 60
+FETCH_BUDGET_S = 400   # from the start of main(); run_all.STEP_TIMEOUTS["Satellite vegetation"] is 600 s, so a request
+                       # started just before the deadline (new full records: one attempt, 90 s) still ends in time
 CACHE = DATA_DIR / "ref" / "sat_vhp_history.json.gz"
 MAX_AGE_DAYS = 28        # newest week across all series older than this: NOAA's feed is frozen, keep the last good file
 ROW = re.compile(r"^\s*(\d{4}),\s*(\d+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+),?\s*$")
@@ -104,7 +108,7 @@ def fetch_series(iso: str, pid: int, cached: dict | None, this_year: int) -> tup
         full = not old or min(r[0] for r in old) > 1990
         y1 = 1982 if full else this_year - 1
         r = http_get(TS_URL.format(pid=pid, iso=iso, y1=y1, y2=this_year, mask=mask), timeout=90,
-                     headers={"Accept": "*/*"})
+                     headers={"Accept": "*/*"}, retries=1 if full else 3)   # a new full record retries next run
         new = parse(r.text)
         if not new:
             raise RuntimeError(f"no rows for {iso} province {pid}")
@@ -200,6 +204,7 @@ def save_cache(c: dict) -> None:
 
 
 def main() -> None:
+    t0 = time.monotonic()   # the fetch deadline counts from here, province lists included
     today = date.today()
     rows = R.rows()
     cache = load_cache()
@@ -242,7 +247,7 @@ def main() -> None:
                      "new per run); their rows read the country cropland series meanwhile")
 
     # total deadline for the fetch phase: a queued job past it fails fast instead of starting another request
-    deadline = time.monotonic() + FETCH_BUDGET_S
+    deadline = t0 + FETCH_BUDGET_S
 
     def job(k):
         if time.monotonic() > deadline:
@@ -250,31 +255,47 @@ def main() -> None:
         iso, pid, _ = want[k]
         return k, fetch_series(iso, pid, cache["series"].get(k), today.year)
 
-    got, failed = {}, []
+    got, failed, budget_out = {}, [], set()
+
+    def keep_progress():
+        """Merge what was fetched into the cache and write it: a later keep_last_good or step alarm must not throw
+        away series already downloaded (new ones are full 1982-now records)."""
+        for k, s in got.items():
+            cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2]}
+            tried.pop(k, None)
+        save_cache(cache)
     # not a with-block: its exit runs shutdown(wait=True), so a safe_run SIGALRM (BaseException) raised here would
     # still wait for every queued job. On any BaseException cancel what has not started and re-raise.
     ex = ThreadPoolExecutor(4)
     try:
-        futs = {k: ex.submit(job, k) for k in want}
+        # cached series first (a few KB each), then the full-record downloads of new ones
+        futs = {k: ex.submit(job, k) for k in sorted(want, key=lambda k: k not in cache["series"])}
         for k, f in futs.items():
             try:
                 got[k] = f.result()[1]   # (rows, mask)
             except Exception as e:  # noqa: BLE001
+                if isinstance(e, TimeoutError) and "fetch budget" in str(e):
+                    budget_out.add(k)   # never started: deferred to the next run, not a NOAA failure
                 failed.append(f"{k}: {type(e).__name__}: {str(e)[:120]}")
     except BaseException:
         ex.shutdown(wait=False, cancel_futures=True)
+        for k, f in futs.items() if "futs" in locals() else ():
+            if f.done() and not f.cancelled() and f.exception() is None:
+                got[k] = f.result()[1]
+        keep_progress()
         raise
     ex.shutdown(wait=True)
-    if len(got) < 0.5 * len(want):
-        keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {len(want)} series fetched ({failed[:3]})")
-    for k, s in got.items():
-        cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2]}
-        tried.pop(k, None)
     for f in failed:
         k = f.split(": ")[0]
-        if k not in cache["series"]:
+        if k not in cache["series"] and k not in budget_out:
             tried[k] = today.isoformat()
-    save_cache(cache)
+    keep_progress()
+    attempted = len(want) - len(budget_out)
+    if len(got) < 0.5 * attempted or not got:
+        keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {attempted} series fetched ({failed[:3]})")
+    if budget_out:
+        notes.append(f"{len(budget_out)} series not started this run (fetch budget of {FETCH_BUDGET_S} s spent); "
+                     "cached values kept, retried next run")
 
     recs = {}
     for k in want:

@@ -24,6 +24,19 @@ import threading
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page as _Page
+
+# 2026-12-16 (owner: "fully redesign the El Niño tabs"): each lens now keeps one answer open and moves its evidence
+# (Panama since-chart, bulletins, crop-belt test, ...) into one named fold. A wait for a visible element that exists
+# but sits in a closed <details> opens that fold first, then waits as before; the checks still read the same element.
+_orig_wfs = _Page.wait_for_selector
+def _wfs_open_folds(self, selector, **kw):
+    if kw.get("state") not in (None, "visible"):
+        return _orig_wfs(self, selector, **kw)
+    _orig_wfs(self, selector, **dict(kw, state="attached"))
+    self.evaluate("""s => document.querySelectorAll(s).forEach(n => { for (let d = n.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; })""", selector)
+    return _orig_wfs(self, selector, **kw)
+_Page.wait_for_selector = _wfs_open_folds
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILURES: list[str] = []
@@ -771,6 +784,7 @@ def main() -> int:
             # control shares the tabs' row, and the Nino-region and past-peak labels each sit on one line without overlap.
             page.wait_for_timeout(300)
             check(f"Pacific explainer at {width}px: intro row above the figure, readout fits beside it, compact tab row, one-line labels", page.evaluate("""() => {
+                const ev = document.getElementById('enso-evfold-elnino'); if (ev) ev.open = true;  // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the explainer sits in Ocean's evidence fold; measure it open
                 const p = document.querySelector('#enso-pacific .pac-plate'), what = p.querySelector(':scope > .pac-what'), read = p.querySelector('.pac-read');
                 const stack = document.getElementById('pac-stack').getBoundingClientRect(), r = read.getBoundingClientRect(), m = p.querySelector('.pac-main').getBoundingClientRect();
                 const tabs = [...p.querySelectorAll('.pac-main > .enso-ruler [role="tab"]')].map(t => t.getBoundingClientRect()), play = p.querySelector('[data-pac-story]').getBoundingClientRect();
@@ -1032,7 +1046,10 @@ def main() -> int:
         # 2026-10-01 consolidation: Harvests joins fixed-winter and distribution answers; Prices joins payer, replacement and access tables. Ceilings do not grow.
         # 2026-10-01 evening: Harvests grew from 2 to 5 diagrams (chain, exposure x absorption, open replay chart): ceiling 5725 -> 6450.
         # 2026-12-14: Harvests gained the field-weather plate (season so far + 46-day odds, six rows open, rest folded): 6450 -> 7000.
-        CEIL = {'elnino': 5350, 'ensoharvest': 7000, 'ensowater': 7300, 'ensomoney': 6400, 'ensolive': 6100}
+        # 2026-12-16 (owner: "barely changed in logic and design"): each lens keeps only the plates that answer its link in
+        # the chain open and folds the rest into one evidence fold; measured at 1440x1000: Ocean 3582, Harvests 4340,
+        # Shipping 4616, Prices 2585, Reported 4571. Ceilings come down to about 8% above that.
+        CEIL = {'elnino': 3900, 'ensoharvest': 4700, 'ensowater': 5000, 'ensomoney': 2800, 'ensolive': 5000}
         check("no lens grows past its height ceiling", all(heights.get(k, 0) <= v for k, v in CEIL.items()), str(heights))
         # 2026-09-30 (crop belt): the "Is the expected pattern showing up?" plate weights the 30-day SPI by harvested crop area
         # (data/ref/crop_area_2p5.json.gz, MIRCA2000). Weights sum to 1 per region and crop, and every status is recomputed here from the file.
@@ -1082,7 +1099,7 @@ def main() -> int:
         check("the tonnage copy never says grain has to be found elsewhere, and east-based is east-weighted", page.evaluate("""() => !/to find from other exporters|Grain to find|east-based/i.test(document.getElementById('tab-elnino').innerText)"""))
         # 2026-09-24: the Ocean lens leads with a dated calendar joined from the other lenses' data.
         page.evaluate("showTab('elnino')")
-        page.wait_for_selector('#subview-elnino.active .enso-next12-bar')
+        page.wait_for_selector('#subview-elnino.active .enso-next12-bar', state='attached')  # 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): in the evidence fold
         check("Ocean opens with the map and the ONI record; the next twelve months has each line typed and linked to its lens", page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const items = [...document.querySelectorAll('.enso-next12 li')];
@@ -1093,7 +1110,11 @@ def main() -> int:
             // the dated twelve months, then the ONI record. Round 2 (owner: "switch position of This El Niño against the five
             // strongest since 1950 with The next twelve months"): the ONI record is fourth, the twelve months fifth.
             const second = first && first.nextElementSibling, third = second && second.nextElementSibling, fourth = third && third.nextElementSibling, fifth = fourth && fourth.nextElementSibling;
-            return first && first.classList.contains('enso-mapgrid') && second && second.id === 'enso-pacific' && third && third.id === 'enso-strengths' && fourth && fourth.classList.contains('enso-oni-plate') && fifth && fifth.id === 'enso-next12'
+            // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Ocean answers where the event is and when it ends: map, CPC's odds, the run against past events;
+            // the explainer and the twelve months sit, in that order, in the one evidence fold that follows.
+            const ev = document.getElementById('enso-evfold-elnino'), evk = ev ? [...ev.children].map(c => c.id) : [];
+            return first && first.classList.contains('enso-mapgrid') && second && second.id === 'enso-strengths' && third && third.classList.contains('enso-oni-plate') && fourth === ev && !ev.open
+                && evk.indexOf('enso-pacific') > 0 && evk.indexOf('enso-next12') > evk.indexOf('enso-pacific')
                 && items.length >= 6 && items.every(li => /^is-(forecast|published|modelled|precedent)$/.test(li.className) && li.querySelector('[data-goto-lens]'))
                 // 2026-09-27: the fitted harvests are one pointer row naming each (sizes live on Harvests).
                 && harv.every(r => text.includes(r.iso === 'USA' ? 'United States' : r.iso === 'ZAF' ? 'South Africa' : ''))
@@ -1269,7 +1290,7 @@ def main() -> int:
 
         print("\nstage B instruments and consolidated plates")
         page.evaluate("showTab('ensoharvest')")
-        page.wait_for_selector('#subview-ensoharvest.active #enso-chain .enso-plate')
+        page.wait_for_selector('#subview-ensoharvest.active #enso-chain .enso-plate', state='attached')  # 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens)
         page.select_option('#enso-mode', 'impact')   # 2026-09-30: the rungs sit with the ONI-scaled layers; the default outlook is one fixed winter
         check("nine scenario rungs remain in All layers beside one instrument row",
               page.locator('[data-native="enso-level"]:not([data-value="observed"])').count() == 9
@@ -1450,7 +1471,8 @@ def main() -> int:
             return P.length >= 5 && rows.length === P.length && rows.every((r, i) => r.textContent.includes(P[i].name.replace(/[\u2013\u2212]/g, '-')) || P.some(p => r.textContent.includes(p.name.replace(/[\u2013\u2212]/g, '-'))))
                 && !document.querySelector('.enso-meet-plate') && document.querySelector('.enso-ports-plate').textContent.includes('South Africa’s maize')
                 && (() => { const f = [...document.querySelectorAll('#enso-water > figure')];  // 2026-09-30: Gatún leads, ports second
-                    return f[0] === document.querySelector('.enso-gatunfit-plate') && f[1] === document.querySelector('.enso-ports-plate'); })();
+                    // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Gatún leads; the dry-bulk port proxy (not grain-specific) moved into the Shipping evidence fold.
+                    return f[0] === document.querySelector('.enso-gatunfit-plate') && !!document.querySelector('#enso-water > details.enso-evfold-water > .enso-ports-plate'); })();
         }"""))
         # 2026-09-24 (court): hand-checked facts expire. A hand-kept file older than its review window,
         # or an export measure past its end date still marked in force, fails the gate.
@@ -1478,7 +1500,8 @@ def main() -> int:
             const fold = hind && hind.querySelector(':scope > details.enso-fold-plate');
             return !!answer.querySelector('.enso-hv-answer') && !!fold && !fold.open
                 && fold.querySelector(':scope > summary').textContent.includes('How the model has performed')
-                && answer.nextElementSibling === hind;
+                // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the track record is the first item of the Harvests evidence fold; the answer is followed by the crop table.
+                && answer.nextElementSibling === document.getElementById('enso-hitlist') && hind.parentElement.id === 'enso-evfold-ensoharvest' && hind.parentElement.children[1] === hind;
         }"""))
         # 2026-10-01 (round 2): the causal path stops at Trade; access and IPC remain a separate baseline.
         # Exposure keeps two same-scenario panels, now with rightward linear concern scales.
@@ -1667,7 +1690,9 @@ def main() -> int:
         check("the replay plate sits in the open fold directly after the answer", page.evaluate("""() => {
             const pl = document.querySelector('.enso-rp-plate'), pn = document.getElementById('subview-ensoharvest');
             const kids = [...pn.children].map(c => c.id || c.className);
-            return !!pl && kids.indexOf('enso-hindcast') === kids.indexOf('enso-outlook') + 1 && !document.querySelector('#enso-dist .enso-plate') && /is-modelled/.test(pl.className);
+            // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the replay fold leads the Harvests evidence fold.
+            const ev = document.getElementById('enso-evfold-ensoharvest');
+            return !!pl && kids[0] === 'enso-outlook' && !!ev && ev.children[1] && ev.children[1].id === 'enso-hindcast' && !document.querySelector('#enso-dist .enso-plate') && /is-modelled/.test(pl.className);
         }"""))
         # 2026-10-01 consolidation: forecast percentiles, extrapolation share and optional capped response live in the answer plate.
         check("Harvests answer prints distribution ranges, extrapolation share and any capped-response ticks", page.evaluate("""async () => {
@@ -1714,7 +1739,7 @@ def main() -> int:
         page.evaluate("showTab('ensomoney')")
         page.wait_for_selector('#subview-ensomoney.active #enso-c-record', state='attached')
         # 2026-10-01 consolidation: trade loss, replacement and access are one five-row country summary; full detail stays folded.
-        check("Market absorption answers for one selected country and crop with four labelled levels (need, usual suppliers on one need-scale bar, the crop's global headroom as a number from the file, confirmed deliverable not confirmed, with delivery checks from the loaded feeds) and a Shipping link over three market columns, a five-column comparison table, the seven-column detail folded, and validated access lines", page.evaluate("""async () => {
+        check("Market absorption answers for one selected country and crop with four labelled levels (need, usual suppliers on one need-scale bar, the crop's global headroom as a number from the file, confirmed deliverable not confirmed, with delivery checks from the loaded feeds) and a Prices link over three market columns, a five-column comparison table, the seven-column detail folded, and validated access lines", page.evaluate("""async () => {
             const R = (await (await fetch('data/enso_replacement.json')).json()).data;
             const T = (await (await fetch('data/ref/access_thresholds.json')).json()).data;
             const pl = document.querySelector('.enso-absorb-plate'); if (!pl) return false;
@@ -1734,7 +1759,8 @@ def main() -> int:
                     const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' Mt' : Math.round(v) + ' kt';
                     return !!g && g.querySelector('.pr2-figure').textContent === kt(G.headroom_total_kt) && g.textContent.includes(G.headroom_exporters + ' exporters') && g.textContent.includes(kt(G.headroom_left_kt) + ' left after all buyers in the scenario'); })()
                 && pl.querySelector('.pr2-lvl.is-confirmed .pr2-figure').textContent === 'not confirmed'
-                && !!pl.querySelector('.pr2-absorb [data-goto-lens="ensowater"]')
+                // 2026-12-16 (owner: one chain across the lenses): the plate now opens Shipping, so its pointer goes on to Prices.
+                && !!pl.querySelector('.pr2-absorb [data-goto-lens="ensomoney"]') && !!pl.closest('#subview-ensowater')
                 && !/capacity ceiling|capacity exists/i.test(pl.textContent)
                 && !!pl.querySelector('.pr2-answer') && !!pl.querySelector('.pr2-verdict-line') && !!pl.querySelector('#pr2-pay-select')
                 && fold.querySelector('.enso-absorb-table') && detail.length >= want.size && detail.every(r => r.cells.length === 7 && /Usual suppliers/.test(r.cells[2].textContent) && /Drawn from global headroom/.test(r.cells[2].textContent))
@@ -2509,11 +2535,16 @@ def main() -> int:
         }"""))
         # 2026-10-01 consolidation: verdict and market absorption lead, followed by the open historical price paths.
         check("Prices leads with verdict, market absorption and open historical price paths in that order", page.evaluate("""async () => {
+            // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Prices answers "did prices move" with the verdict; "who can supply the loss" moved to open Shipping (the
+            // replace-or-move link), and the past price paths (still open) sit in the Prices evidence fold.
             const order = [...document.querySelectorAll('#subview-ensomoney > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid');
+            const shipFirst = [...document.querySelectorAll('#subview-ensowater > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid')[0];
             const sub = document.querySelector('.enso-whopays-plate .enso-plate-sub').textContent;
             const titles = [...document.querySelectorAll('#enso-priceanalog > figure .enso-plate-t, #enso-whopays > figure .enso-plate-t, #enso-pricewatch > details.pr2-past figure .enso-plate-t')].map(x => x.textContent);
-            return order.slice(0, 3).join('|') === 'enso-priceanalog|enso-whopays|enso-pricewatch'
-                && titles.join('|') === 'Is the shock in prices yet?|Can the market absorb a supply shock?|Maize prices in southern Africa through the last two El Niños, and now'
+            return order.slice(0, 2).join('|') === 'enso-priceanalog|enso-evfold-ensomoney' && shipFirst === 'enso-whopays'
+                && document.querySelector('#enso-evfold-ensomoney > #enso-pricewatch')
+                // 2026-12-16: Shipping comes before Prices in the page, so the absorb title now reads first in document order.
+                && titles.join('|') === 'Can the market absorb a supply shock?|Is the shock in prices yet?|Maize prices in southern Africa through the last two El Niños, and now'
                 && sub.includes('FAOSTAT trade matrix') && sub.includes('FoodShield access scores') && !document.querySelector('#enso-replace .enso-plate')
                 && document.querySelector('#enso-pricewatch > details.pr2-past').open
                 && [...document.querySelectorAll('#enso-priceanalog > details, #enso-pricewatch > details:not(.pr2-past), #enso-money > details, #enso-people > details')].every(d => !d.open);
@@ -2906,7 +2937,8 @@ def main() -> int:
             const pn = document.getElementById('subview-ensoharvest'), kids = [...pn.children];
             const order = kids[0] && kids[0].id === 'enso-outlook' || (kids[0] && kids[0].id === 'enso-dist' && kids[1] && kids[1].id === 'enso-outlook');
             // 2026-12-15 pass 3 (owner: "add more crops ... link everything"): the crops-El-Niño-can-hit list sits between the answer's track record and the map.
-            const mapAfter = document.getElementById('enso-hindcast').nextElementSibling === document.getElementById('enso-hitlist') && document.getElementById('enso-hitlist').nextElementSibling === pn.querySelector(':scope > .enso-mapgrid');
+            // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the crop table follows the answer directly (the track record moved into the evidence fold), then the map.
+            const mapAfter = document.getElementById('enso-outlook').nextElementSibling === document.getElementById('enso-hitlist') && document.getElementById('enso-hitlist').nextElementSibling === pn.querySelector(':scope > .enso-mapgrid');
             return {ok: grain === pairs && lede.includes(fk(D.total.change_kt.p50)) && order && mapAfter, grain, pairs, order, mapAfter};
         }""")
         check("Harvests total sums only the main table's grain rows, printed in the lede; the answer leads and the map follows", tot["ok"], str(tot))

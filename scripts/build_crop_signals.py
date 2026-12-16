@@ -36,8 +36,10 @@ PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["
 PUB_WORD = {"corn": ["maize", "corn"], "soybeans": ["soy", "soybeans?"], "palm_oil": ["palm oil", "oil palm"],
             "groundnuts": ["groundnuts?", "peanuts?"], "sugarcane": ["sugar", "sugarcane"], "potatoes": ["potato(es)?"]}
 CEREALS = {"corn", "wheat", "rice", "sorghum", "millet", "barley"}
+STRIP = {"planting": "p", "growing": "g", "grain fill": "f", "harvest": "h", "off season": "o", "planting and harvest": "h"}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 SENSITIVE = {"planting", "growing", "grain fill"}
+DRY_NORMAL_MM = 15        # 30-day normal under 0.5 mm a day (refresh_sat_rain.ARID_MM_DAY): dry season, rain not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14,
@@ -193,6 +195,15 @@ def sig_rain(rid, rain, today):
     else:
         pct, window = None, "last 30 days"
     if pct is None and _num(rec.get("spi_30d")) is None:
+        d30 = rec.get("d30") or {}
+        # 2026-12-16: a cell whose 30-day normal is under 0.5 mm a day (dry season) has no percent of normal and no SPI
+        # fit; the rain total itself is still a reading. Shown as mm against the normal mm, never scored.
+        if _num(d30.get("mm")) is not None and _num(d30.get("normal_mm")) is not None and d30["normal_mm"] < DRY_NORMAL_MM:
+            return {"pct_of_normal": None, "window": "last 30 days", "spi_30d": None, "class": "dry_season",
+                    "label": "dry season", "dry_season": True, "mm_30d": d30["mm"], "normal_mm_30d": d30["normal_mm"],
+                    "note": "normal under 15 mm in 30 days (dry season): no percent of normal or SPI, not scored",
+                    "as_of": rec.get("as_of"), "basis": "observed",
+                    "source": "CHIRPS v3 (satellite and gauge)", "url": rec.get("source_url")}
         return {"basis": "no_data", "note": "CHIRPS record has no SPI and no percent of normal"}
     return {"pct_of_normal": pct, "window": window, "spi_30d": rec.get("spi_30d"), "class": rec.get("class"),
             "label": rec.get("class_label"), "d90_pct_of_normal": (100 + rec["d90_anom_pct"]) if _num(rec.get("d90_anom_pct")) is not None else None,
@@ -306,8 +317,13 @@ def score(st, sig):
     return fam, modelled, bool(pr and pr["change_pct"] >= 30)
 
 
+def _no_reading(x):
+    """No scorable reading: no data, or a dry-season rain total (shown, never scored)."""
+    return x.get("basis") == "no_data" or bool(x.get("dry_season"))
+
+
 def level_of(st, sig, fam, modelled, price_hit):
-    if sig["vhi"].get("basis") == "no_data" and sig["rain"].get("basis") == "no_data":
+    if _no_reading(sig["vhi"]) and _no_reading(sig["rain"]):
         return "watch" if price_hit else "no_data"
     total, n = sum(fam.values()), len(fam)
     if (total >= 4 and n >= 2) or (total >= 3 and n >= 2 and modelled):
@@ -344,8 +360,8 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
         bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
     if lvl == "no_data":
         bits.append("No vegetation or rain reading for this region")
-    elif lvl in ("none", "watch") and (v.get("basis") == "no_data" or r.get("basis") == "no_data") and st != "off season":
-        bits.append(f"no {'vegetation' if v.get('basis') == 'no_data' else 'rain'} reading, so this rests on one signal")
+    elif lvl in ("none", "watch") and (_no_reading(v) or _no_reading(r)) and st != "off season":
+        bits.append(f"no {'vegetation' if _no_reading(v) else 'scored rain'} reading, so this rests on one signal")
     elif not bits:
         bits.append("Off season, readings not scored" if st == "off season" else f"No stress signal during {st}")
     s = "; ".join(bits)
@@ -438,6 +454,9 @@ def main() -> int:
             "share_source": share_src if _num(sh) is not None else "no cited share for this region",
             "stage": st, "stage_raw": raw, "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "calendar_source": cal.get("source"), "level": lvl,
+            # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
+            # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
+            "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
             "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "price": price_hit},
             "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled), "as_of": as_of_text(sig),
             "early_warning_row": rid in ew_rows,

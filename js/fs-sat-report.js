@@ -16,6 +16,8 @@
   var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
   var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
   var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'oil palm', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
+  /* A crop name as a link to its Commodities page: the one shared mapping (FSCrop.cropLink), plain text when the crop has no page. */
+  var cropA = function (c, label) { return window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(c, label) : (typeof fsCropLink === 'function' ? fsCropLink(c, label) : esc(label)); };
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };
 
   var CSS = '#sat-search{position:relative;width:260px;}' +
@@ -28,7 +30,7 @@
     '#sat-sugg button span{display:block;font-size:10.5px;color:var(--t-meta);}' +
     '.fsr-wait{padding:6px 10px;}' +
     '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 180px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
-    '#sat-report[hidden]{display:none;}' +
+    '#sat-report[hidden]{display:none;}#sat-report.is-region{width:400px;}' +
     '.fsr-head{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--b1);z-index:1;}' +
     '.fsr-head h3{margin:0;font-size:14px;font-weight:600;}.fsr-sub{font-size:11px;color:var(--t-meta);}' +
     '.fsr-x{background:none;border:1px solid var(--b2);color:var(--t1);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;flex:none;}' +
@@ -64,7 +66,7 @@
     '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
     '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
     '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:9.5px;}' +
-    '#sat-report{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
+    '#sat-report,#sat-report.is-region{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = CSS; document.head.appendChild(st); })();
   var D = { p: null, p2: null, meta: {}, cal: {}, calMeta: {}, mkt: {}, enso: {}, fail: {}, kept: {}, veg: {}, rain: {}, fires: {}, ew: {}, eww: {}, cc: {}, news: [], gdacs: [], rows: [], idx: [] };
   var R = { layer: null, open: null, last: 0, timer: 0, hover: null };
@@ -164,7 +166,7 @@
   }
   function regionRow(x, focus) {
     var w = worst(x.id);
-    return '<div class="fsr-row"><div class="fsr-rt"><button type="button" class="fsr-go" data-satq="' + esc(x.id) + '">' + esc(x.area) + '</button><span class="fsr-s">' + esc(cropName(x.crop)) + '</span></div>' +
+    return '<div class="fsr-row"><div class="fsr-rt"><button type="button" class="fsr-go" data-satq="' + esc(x.id) + '">' + esc(x.area) + '</button><span class="fsr-s">' + cropA(x.crop, cropName(x.crop)) + '</span></div>' +
       '<div class="fsr-chips">' + chip(rec('veg', x.id), D.fail.sat_vegetation ? 'feed unavailable' : '', 'VHI') + chip(rec('rain', x.id), D.fail.sat_rain ? 'feed unavailable' : '', 'Rain') + chip(rec('fires', x.id), D.fail.sat_fires ? 'feed unavailable' : '', 'Fires') + '</div>' +
       (focus ? detail(x.id) : '') + (w.m ? '<div class="fsr-m">' + esc(w.m) + '</div>' : '') + '</div>';
   }
@@ -200,7 +202,7 @@
       var pc = function (v) { return (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1)) + '%'; };
       return ' · covered box' + (rs.length > 1 ? 'es' : '') + ': ' + (lap ? 'at least ' + pc(mx) : pc(t)) + ' of harvested area';
     };
-    var html = on.length ? '<ul class="fsr-ul">' + on.map(function (x) { return '<li>' + (typeof fsCropLink === 'function' ? fsCropLink(x.c, cropName(x.c)) : esc(cropName(x.c))) + ': <b>' + esc(x.st) + '</b><span class="fsr-s">' + esc(share(x.c)) + '</span></li>'; }).join('') + '</ul>'
+    var html = on.length ? '<ul class="fsr-ul">' + on.map(function (x) { return '<li>' + cropA(x.c, cropName(x.c)) + ': <b>' + esc(x.st) + '</b><span class="fsr-s">' + esc(share(x.c)) + '</span></li>'; }).join('') + '</ul>'
       : '<p class="fsr-e">No calendar crop is in season in ' + MON[m - 1] + '.</p>';
     if (off.length) html += '<div class="fsr-s">Out of season in ' + MON[m - 1] + ': ' + esc(off.map(function (x) { return cropName(x.c); }).join(', ')) + '</div>';
     html += '<div class="fsr-src">Stage: USDA IPAD crop calendar months, reviewed ' + esc(fmt(D.calMeta.reviewed_at)) + ', read for ' + MON[m - 1] + ' ' + now.getUTCFullYear() + '. Area share: MIRCA2000 harvested area (about 2000) inside the 2° box, area not production.</div>';
@@ -277,40 +279,46 @@
     return line + (b.length ? '<ul class="fsr-ul fsr-lb">' + b.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : '');
   }
   function foot(iso, crops) {
-    var cl = typeof fsCropLink === 'function' ? crops.filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return fsCropLink(c, cropName(c)); }).filter(function (h) { return /<a /.test(h); }) : [];
+    var cl = crops.filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return cropA(c, cropName(c)); }).filter(function (h) { return /<a /.test(h); });
     return '<p class="fsr-foot">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Country & Flows: ' + cname(iso)) : '') + (cl.length ? ' · Crop pages: ' + cl.join(', ') : '') +
       ' · <button type="button" class="fsr-go" data-ew-open="">Early warning</button></p>';
   }
   /* ---------- reports ---------- */
-  /* 2026-12-15 (owner: "the country reports need to be improved"): verdict first (level and reason from window.FSCrop,
-     via js/fs-sat-crops.js), then each crop with its signals and as-of dates, then what it means for trade. The older
-     blocks (satellite classes, calendar, early-warning odds, trade lists, news) stay, folded, for detail. Without the
-     crop-signal file the report falls back to the earlier layout. */
+  /* 2026-12-16 (owner: "badge soup"): an analyst's briefing. One verdict sentence, then one aligned row per crop, then
+     the trade consequence (js/fs-sat-crops.js). Provenance is a footer line per block; the 46-day odds and the trade
+     lists and news sit in two folds. A region opens the region view (js/fs-region-view.js). Without the crop-signal
+     file the report falls back to the earlier layout. */
   function foldSec(h, body, open) { return '<details class="fsr-fold"' + (open ? ' open' : '') + '><summary>' + esc(h) + '</summary>' + body + '</details>'; }
-  function report(iso, focus) {
+  function fdrsOf(iso) {
+    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
+    if (v == null) return null;
+    return { v: v, band: typeof riskLabel === 'function' ? (riskLabel(+v) || '') : '', at: String(c.fdrs_displayed_at || '').slice(0, 10) };
+  }
+  /* ERA5 coverage of the early-warning points (soil and heat): {ok, total} from ew_weather.json, or null. */
+  function ewCover() {
+    var ids = Object.keys(D.eww); if (!ids.length) return null;
+    return { ok: ids.filter(function (k) { return (D.eww[k].observed || {}).status === 'ok'; }).length, total: ids.length };
+  }
+  function report(iso) {
     var ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), regCrops = D.rows.filter(function (x) { return x.iso === iso; }).map(function (x) { return x.crop; });
     var cr = cropsHtml(iso), C = window.FSSatCrops && FSSatCrops.ok() ? FSSatCrops : null;
-    if (!C) return { cr: cr, html: lead(iso, focus) + sec('What satellites say now', satNow(iso, focus)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
+    if (!C) return { cr: cr, html: lead(iso) + sec('What satellites say now', satNow(iso)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
       sec('Trade and price context', ctxHtml(iso, cr.crops.concat(regCrops))) + sec('News', newsHtml(iso, null, null)) + foot(iso, cr.crops.concat(regCrops)) };
-    var mn = C.means(iso, cname(iso));
-    return { cr: cr, html: C.verdict(iso, focus, cname(iso), fdrsLine(iso)) + sec('Each crop', C.crops(iso, focus)) + (mn ? sec('What it means', mn) : '') +
-      foldSec('Satellite classes by region', satNow(iso, focus)) + foldSec('Crop calendar this month', cr.html) + foldSec('Early-warning rows and 46-day rain odds', ewHtml(ews)) +
-      foldSec('Trade lists and prices', ctxHtml(iso, cr.crops.concat(regCrops))) + foldSec('News and disaster alerts', newsHtml(iso, null, null)) +
-      foldSec('Sources', '<ul class="fsr-ul">' + C.sources() + '<li>' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '.</li><li>Trade: USDA PSD (crop rows), UN Comtrade and FAOSTAT (lists). Calendars: USDA IPAD and cited sources.</li></ul>') +
+    var b = C.brief(iso, { cname: cname(iso), fdrs: fdrsOf(iso), ew: ewCover() });
+    return { cr: cr, html: b.verdict + (b.crops ? sec('Each crop', b.crops) : '') + (b.means ? sec('What it means for trade', b.means) : '') +
+      (ews.length ? foldSec('Rain odds for the next 46 days', ewHtml(ews)) : '') +
+      foldSec('Imports, exports, prices and news', ctxHtml(iso, cr.crops.concat(regCrops)) + '<div style="margin-top:8px">' + newsHtml(iso, null, null) + '</div>') +
       foot(iso, cr.crops.concat(regCrops)) };
-  }
-  /* The FDRS line, kept as context under the crop verdict. */
-  function fdrsLine(iso) {
-    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
-    if (v == null) return '';
-    var band = typeof riskLabel === 'function' ? (riskLabel(+v) || '') : '';
-    return '<p class="fsc-fdrs">Country risk score (FDRS, modelled): ' + esc(v) + '/100' + (band ? ', ' + esc(band) : '') + ', as of ' + esc(fmt(c.fdrs_displayed_at)) + '.</p>';
   }
   function regionReport(id, note) {
     var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return countryReport(id);
-    show(fold(r.area).indexOf(fold(cropName(r.crop))) >= 0 ? r.area : r.area + ' · ' + cropName(r.crop), cname(r.iso) + (r.name && r.name !== r.area ? ' · NOAA unit: ' + r.name : '') + ' · region report', 'r:' + id,
-      (note ? '<p class="fsr-note">' + note + '</p>' : '') + report(r.iso, id).html +
-      '<p class="fsr-foot">Region = NOAA province, 2.5° rain cell or 2° fire box around ' + r.lat + ', ' + r.lon + ', not a field outline.</p>', [r.lat, r.lon], 6);
+    var cr = window.FSCrop && FSCrop.region(id), V = window.FSRegionView;
+    if (V && cr) {
+      show(V.title(cr), V.sub(cr), 'r:' + id, (note ? '<p class="fsr-note">' + note + '</p>' : '') + V.html(cr, { d: D, cname: cname(r.iso) }), [r.lat, r.lon], 6, 'is-region');
+      return V.mount(document.getElementById('sat-report'), cr);
+    }
+    show(fold(r.area).indexOf(fold(cropName(r.crop))) >= 0 ? r.area : r.area + ' · ' + cropName(r.crop), cname(r.iso) + ' · region report', 'r:' + id,
+      (note ? '<p class="fsr-note">' + note + '</p>' : '') + sec('What satellites say now', regionRow(r, true)) + foot(r.iso, [r.crop]), [r.lat, r.lon], 6);
   }
   function countryReport(key) {
     var iso = String(key).replace(/^iso:/, '');
@@ -320,8 +328,8 @@
     var c = key.replace(/^crop:/, ''), regs = D.rows.filter(function (x) { return x.crop === c; });
     regs.sort(function (a, b) { return worst(a.id).k - worst(b.id).k; });
     show(cropName(c), regs.length + ' covered regions, worst first', 'crop:' + c,
-      sec('What satellites say now', regs.map(function (x) { return regionRow(x).replace('<span class="fsr-s">' + esc(cropName(x.crop)) + '</span>', '<span class="fsr-s">' + esc(cname(x.iso)) + '</span>'); }).join('') + '<div class="fsr-src">' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '.</div>') +
-      '<p class="fsr-foot">' + (typeof fsCropLink === 'function' ? fsCropLink(c, cropName(c) + ' commodity page') : '') + '</p>', null, null);
+      sec('What satellites say now', regs.map(function (x) { return regionRow(x).replace('<span class="fsr-s">' + cropA(x.crop, cropName(x.crop)) + '</span>', '<span class="fsr-s">' + esc(cname(x.iso)) + '</span>'); }).join('') + '<div class="fsr-src">' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '.</div>') +
+      '<p class="fsr-foot">' + cropA(c, cropName(c) + ' commodity page') + '</p>', null, null);
   }
   function placeReport(p) {
     var best = null; D.rows.forEach(function (x) { var d = km(p.lat, p.lon, x.lat, x.lon); if (!best || d < best.d) best = { r: x, d: d }; });
@@ -332,6 +340,8 @@
   }
   function open(q) {
     return load().then(load2).then(function () { return window.FSCrop ? FSCrop.load().catch(function () {}) : null; }).then(function () {
+      return q && !/^(iso|crop|place):/.test(q) && window.FSRegionView ? FSRegionView.load().catch(function () {}) : null;
+    }).then(function () {
       if (!q) return;
       if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(q);
     });
@@ -344,8 +354,9 @@
     if (!el) { el = document.createElement('aside'); el.id = 'sat-report'; el.setAttribute('aria-label', 'Region report'); el.hidden = true; cv.appendChild(el); }
     return el;
   }
-  function show(title, sub, q, body, center, zoom) {
+  function show(title, sub, q, body, center, zoom, cls) {
     var el = panel(); if (!el) return;
+    el.className = cls || '';
     R.open = q.replace(/^r:/, '');
     el.innerHTML = '<div class="fsr-head"><div><h3>' + esc(title) + '</h3><div class="fsr-sub">' + esc(sub) + '</div></div>' +
       '<button type="button" class="fsr-x" data-satclose aria-label="Close report">×</button></div><div class="fsr-body">' + body +
@@ -357,7 +368,12 @@
   }
   function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
   function setUrl(q) {
-    try { var u = new URL(location.href); if (q) u.searchParams.set('sat_q', q); else u.searchParams.delete('sat_q'); history.replaceState(history.state, '', u); } catch (e) {}
+    try {
+      var u = new URL(location.href), reg = q && !/^(iso|crop):/.test(q);
+      u.searchParams.delete('sat_q'); u.searchParams.delete('region');
+      if (q) { u.searchParams.set(reg ? 'region' : 'sat_q', q); if (reg) { u.searchParams.set('tab', 'map'); u.searchParams.delete('mode'); } }
+      history.replaceState(history.state, '', u);
+    } catch (e) {}
   }
 
   /* ---------- search box ---------- */
@@ -489,7 +505,7 @@
   function boot() {
     if (!map() || !window.FSSat) return setTimeout(boot, 250);
     if (FSSat.mode === 'satellite') document.dispatchEvent(new CustomEvent('fssat:mode', { detail: 'satellite' }));
-    var q = new URLSearchParams(location.search).get('sat_q');
+    var sp = new URLSearchParams(location.search), q = sp.get('region') || sp.get('sat_q');
     if (q && /^[A-Za-z0-9:_-]{2,40}$/.test(q)) {
       if (FSSat.mode !== 'satellite') { if (typeof showTab === 'function') showTab('global'); FSSat.setMode('satellite'); }
       open(q);
@@ -503,7 +519,8 @@
   }
   /* Open Map > Satellite with a report: a region id or iso:XXX (2026-12-15). Real hrefs (?tab=global&mode=satellite&sat_q=...) keep
      open-in-new-tab working; a plain click is routed here so the page does not reload. */
-  var satHref = function (q) { return '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q); };
+  /* 2026-12-16: a region id links to its region view, ?tab=map&region=<id>; a country or crop to its report. */
+  var satHref = function (q) { return /^(iso|crop):/.test(String(q)) ? '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q) : '?tab=map&region=' + encodeURIComponent(q); };
   function go(q) {
     if (!q || !/^[A-Za-z0-9:_-]{2,40}$/.test(q)) return;
     if (typeof showTab === 'function') showTab('global');

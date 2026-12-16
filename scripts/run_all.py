@@ -113,6 +113,7 @@ import build_source_manifest
 import build_daily_summary
 import build_early_warning   # region x crop early-warning table (rules over the feeds above; no network)
 import build_crop_signals    # shared crop-signal table for every page (early warning + satellite regions; no network)
+import build_crop_history    # season-so-far VHI and 30-day rain per crop region from the cached histories (no network)
 import build_market_briefs   # 2026-12-14: rule-based market briefs per crop and region (Pink Sheet, USDA PSD bulk cached in data/ref)
 import build_alerts   # rule-based alert feed (data/alerts.json + Atom data/alerts.xml) over the feeds above
 import build_companies
@@ -274,6 +275,7 @@ STEPS = [
     ("Early warning",          build_early_warning.main,        "early_warning.json"),
     # 2026-12-15: after Early warning (reads its rows) and the satellite, El Niño and price steps above.
     ("Crop signals",           build_crop_signals.main,         "crop_signals.json"),
+    ("Crop history",           build_crop_history.main,         "crop_history.json"),   # 2026-12-16: region view sparklines
     ("Countries dataset",      build_countries_dataset.main,    "countries.json"),
     # v23 — re-verify trade fields (suppliers/supPct/imports/exports) from the
     # Comtrade pulls, patching countries.json AFTER it's built. Must run after

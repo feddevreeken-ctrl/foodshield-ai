@@ -112,13 +112,14 @@
     var hit = (o.rows_all || []).some(function (x) { return x.iso === r.iso && x.crop === r.crop && x.status === 'shown'; });
     return hit ? '?tab=ensoharvest&h=' + encodeURIComponent(r.iso + '-' + r.crop) : '';
   }
+  /* Every link for the crop-country pair comes from FSCrop.links (js/fs-crop-signal.js): Country & Flows, this region's
+     Early warning row, the crop's Commodities page and, where the model has the pair, the El Niño harvest lookup.
+     The rail's own El Niño test (rows shown in the harvest model) decides that link; the region report is the title button. */
   function links(r, withEnso) {
-    var out = [];
-    if (typeof fsCountryLink === 'function') out.push(fsCountryLink(r.iso, 'Country & Flows'));
-    var eh = withEnso !== false && ensoHref(r);
-    if (eh) out.push('<a href="' + esc(eh) + '">El Niño harvest</a>');
-    out.push('<button type="button" data-ew-open="' + esc(r.id) + '">Early-warning row</button>');
-    return '<div class="fsrl-a">' + out.join('') + '</div>';
+    var eh = withEnso !== false && ensoHref(r), out = '';
+    if (window.FSCrop && FSCrop.linksHtml) out = FSCrop.linksHtml(r.iso, r.crop, { region: r.id, skip: ['satellite'], elnino: eh || false });
+    else if (typeof fsCountryLink === 'function') out = fsCountryLink(r.iso, 'Country & Flows');
+    return '<div class="fsrl-a">' + out + '</div>';
   }
   /* One ranked item: report button (crop, area), class chip, country and timing, numbers, implication, links. */
   function item(r, chip, vals, impl, withEnso) {

@@ -26,7 +26,7 @@ const MAX_TURN_CHARS = 4000;
 const MAX_CONTEXT_CHARS = 90000;
 const RATE = { windowMs: 10 * 60 * 1000, max: 15 };
 
-const SYSTEM = `You are Ask FoodShield, the question box on FoodShield AI, a public dashboard that scores how exposed each country's food supply is to trade and supply shocks.
+const SYSTEM = `You are Ask FoodShield, the question box on FoodShield, a food intelligence platform that scores how exposed each country's food supply is to trade and supply shocks.
 
 Each user message carries a <site_data> block: the rows of the dashboard that are relevant to the question, taken from the page at the moment it was asked. Answer from that block and from the methodology reference below. Nothing else is a source.
 

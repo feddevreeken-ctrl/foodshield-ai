@@ -487,7 +487,7 @@
     var lv = LEVELS[r.level] || LEVELS.none, why = (r.why || []).slice(0, 2).map(esc).join('; ');
     return '<div class="fssat-pop"><div class="fssat-pop-lv" style="--lv:' + lv.c + '"><i></i>' + lv.t + '</div>' +
       /* Country and crop link to their Country & Flows and Commodities pages (index.html fsCountryLink / fsCropLink). */
-      '<b>' + (typeof fsCropLink === 'function' ? fsCropLink(r.crop, r.crop_label || r.crop) : esc(r.crop_label || r.crop)) + ' · ' + esc(r.area || '') + '</b><div class="fssat-pop-m">' +
+      '<b>' + (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(r.crop, r.crop_label || r.crop) : typeof fsCropLink === 'function' ? fsCropLink(r.crop, r.crop_label || r.crop) : esc(r.crop_label || r.crop)) + ' · ' + esc(r.area || '') + '</b><div class="fssat-pop-m">' +
       (typeof fsCountryLink === 'function' ? fsCountryLink(r.iso, r.country || r.iso) : esc(r.country || r.iso)) +
       (r.stage_now ? ' · stage now: ' + esc(r.stage_now) : '') + '</div>' + (why ? '<p>' + why + '</p>' : '') +
       '<div class="fssat-pop-m">Rule-based level, as of ' + esc(S.ew.as_of || 'n/a') + '. Box = 2° around the forecast grid point, not the growing-area outline.</div>' +

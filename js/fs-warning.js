@@ -246,13 +246,11 @@
     return esc(bits.join(', ')) + ' (USDA PSD ' + esc(t.year || '') + ')';
   }
   function satQ(r) { return r ? r.id : ''; }
+  /* Links come from FSCrop.links (satellite report of the region, Country & Flows, its Early warning row, the crop's
+     Commodities page, El Niño harvest where the model has the pair): one shared function, one set of labels. */
   function linksHtml(row, reg) {
-    var out = [], q = satQ(reg);
-    if (q && window.FSSatReport) out.push('<a href="' + esc(FSSatReport.href(q)) + '" data-satgo="' + esc(q) + '">Satellite report</a>');
-    out.push(typeof fsCountryLink === 'function' ? fsCountryLink(row.iso, 'Country & Flows') : '');
-    var L = row.links || {};
-    if (L.elnino && L.elnino_has_pair) out.push('<a href="/' + esc(L.elnino) + '">El Niño harvest</a>');
-    return '<div class="ewm-a">' + out.filter(Boolean).join('') + '</div>';
+    var q = satQ(reg), opt = reg ? { region: reg.id } : {};
+    return '<div class="ewm-a">' + (window.FSCrop && FSCrop.linksHtml ? FSCrop.linksHtml(row.iso, row.crop || (reg && reg.crop), opt) : (typeof fsCountryLink === 'function' ? fsCountryLink(row.iso, 'Country & Flows') : '')) + '</div>';
   }
   function itemHtml(row) {
     var crop = row.crop_label || row.crop, wr = worstRegion(row).r;

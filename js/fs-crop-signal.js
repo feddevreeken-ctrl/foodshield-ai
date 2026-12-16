@@ -7,6 +7,9 @@
      chip(row)         HTML level chip with an observed / modelled marker
      line(row)         one-line plain-text "struggle" sentence with its as-of date
      card(row)         compact HTML card with links
+     links(iso, crop, opts)  every link for a pair: [{kind,label,href,html}] (satellite, country, ew, commodity, elnino)
+     linksHtml(iso, crop, opts)  the same as one HTML string;  cropLink(crop, label)  crop name linked to its Commodities page
+     commodityKey(crop) / cropOf(commodityKey)  the one crop-name <-> Commodities-key mapping
    meta() / stale()  the file's _meta, and whether to show a stale-data banner
    colour / word     the level palette and labels: the single source for every level colour on the site
    Works on a region row or a country_crops row. Call after load() resolves. */
@@ -18,6 +21,8 @@
      none and no data are neutral greys and always carry their word. */
   var COLOUR = { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a', none: '#8a887e', no_data: '#6b6b6b' };
   var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag', no_data: 'No data' };
+  /* 2026-12-16: CSS reads the same palette (--lv-alert ... in index.html); this keeps the two from drifting. */
+  try { Object.keys(COLOUR).forEach(function (k) { document.documentElement.style.setProperty('--lv-' + k, COLOUR[k]); }); } catch (e) {}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fmtDate = function (s) {
     if (!s) return 'n/a';
@@ -79,16 +84,67 @@
     var who = row.area ? (row.crop_label + ', ' + row.area) : (row.crop_label || row.crop);
     return who + ': ' + (row.reason || 'no reading') + ' (as of ' + fmtDate(row.as_of) + ')';
   }
-  function links(row) {
-    var L = row.links;
-    if (!L) {   // a region row: build from its own fields
-      var raw = row.crop === 'maize' ? 'corn' : row.crop;
-      L = { country: '?tab=country&country=' + row.iso, ew: '?tab=earlywarning#ew-' + row.id, satellite: row.report_href,
-            elnino: '?tab=elnino&sub=ensoharvest&h=' + row.iso + '-' + raw, commodity: '?tab=commodities&commodity=' + row.crop };
-    }
-    var items = [['country', 'Country'], ['ew', 'Early warning'], ['satellite', 'Satellite'], ['elnino', 'El Niño'], ['commodity', 'Commodity']];
-    return items.filter(function (x) { return L[x[0]]; }).map(function (x) { return '<a href="/' + esc(L[x[0]]) + '" style="margin-right:10px">' + x[1] + '</a>'; }).join('');
+  /* ---- crop name -> Commodities page key: the ONE mapping every surface uses (2026-12-16) ----
+     Crop-monitor names (crop_signals.json, the Early warning rows, the El Niño model) -> COMMODITY_META dataKey.
+     Crops with no commodity page (cotton) map to nothing and stay plain text, never a guessed page. */
+  var TO_COMMODITY = { maize: 'maize', corn: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', soybean: 'soybeans', soy: 'soybeans',
+    palm_oil: 'palmoil', palmoil: 'palmoil', sugarcane: 'sugar', sugar_cane: 'sugar', sugar: 'sugar', cocoa: 'cocoa', coffee: 'coffee',
+    groundnuts: 'groundnuts', groundnut: 'groundnuts', peanuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea',
+    cassava: 'roots', roots: 'roots' };
+  /* commodity key -> crop-monitor crop (the reverse, for the Commodities page) */
+  var FROM_COMMODITY = { maize: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', cocoa: 'cocoa',
+    coffee: 'coffee', groundnuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea', roots: 'cassava', cassava: 'cassava' };
+  var cropNorm = function (c) { var k = String(c || '').trim().toLowerCase().replace(/[\s-]+/g, '_'); return k === 'corn' ? 'maize' : k; };
+  function commodityKey(crop) {
+    var k = TO_COMMODITY[cropNorm(crop)]; if (!k) return null;
+    if (typeof COMMODITY_META !== 'undefined' && Array.isArray(COMMODITY_META) && !COMMODITY_META.some(function (m) { return m.dataKey === k; })) return null;
+    return k;
   }
+  function cropOf(commodity) { return FROM_COMMODITY[String(commodity || '').toLowerCase()] || null; }
+  var commodityLabel = function (k) {
+    var m = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.filter(function (x) { return x.dataKey === k; })[0];
+    return m ? (m.key === 'Corn' ? 'Maize' : m.key) : k;
+  };
+  var hrefCommodity = function (k) { return typeof fsCropHref === 'function' ? fsCropHref(k) : '?tab=commodities&commodity=' + encodeURIComponent(k); };
+  var hrefCountry = function (iso) { return typeof fsCountryHref === 'function' ? fsCountryHref(iso) : '?tab=country&country=' + encodeURIComponent(iso); };
+  var hrefSat = function (q) { return window.FSSatReport && FSSatReport.href ? FSSatReport.href(q) : '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q); };
+  /* crop name as a link to its Commodities page; plain escaped text when the crop has no page */
+  function cropLink(crop, label) {
+    var k = commodityKey(crop), name = label != null && label !== '' ? label : String(crop || '').replace(/_/g, ' ');
+    if (!k) return esc(name);
+    return '<a class="fs-ent" data-crop="' + esc(k) + '" href="' + esc(hrefCommodity(k)) + '" title="Open ' + esc(commodityLabel(k)) + ' on the Commodities tab">' + esc(name) + '</a>';
+  }
+  /* Every link for one country x crop pair, as [{kind, label, href, html}], in a fixed order:
+       satellite (report of the worst region), country (Country & Flows), ew (that region's Early warning row),
+       commodity (the crop's Commodities page), elnino (harvest lookup, only where the model has the pair).
+     opts: skip [kinds to leave out], region (region id to point the satellite and Early warning links at),
+           sat (a satellite query string to use instead), elnino (href string to use, or false for none),
+           cls (a class added to every anchor).
+     The country and commodity links carry class fs-ent + data-country / data-crop, which index.html routes in-page. */
+  function links(iso, crop, opts) {
+    opts = opts || {}; iso = String(iso || '').toUpperCase();
+    var ck = cropNorm(crop), row = country(iso).filter(function (x) { return x.crop === ck; })[0] || null, L = (row && row.links) || {};
+    /* Only 56 of the 262 growing areas are rows of the Early warning table (region.early_warning_row), and only those have a region
+       report on the satellite map. A pair whose areas are not covered gets the country's satellite report instead, never a dead link. */
+    var rid = '', ids = opts.region ? [opts.region] : [row && row.driver].concat((row && row.regions) || []).filter(Boolean);   // a named region is never swapped for another
+    for (var i = 0; i < ids.length && !rid; i++) { var rg = S.byId[ids[i]]; if (rg && rg.early_warning_row) rid = rg.id; }
+    if (!rid && !S.data && opts.region) rid = opts.region;   // before the file loads: trust the caller
+    var q = opts.sat || rid || (iso ? 'iso:' + iso : ''), out = [], skip = opts.skip || [];
+    var add = function (kind, label, href, attrs, cls) {
+      if (skip.indexOf(kind) >= 0 || !href) return;
+      var cl = [opts.cls, cls].filter(Boolean).join(' ');
+      out.push({ kind: kind, label: label, href: href, html: '<a' + (cl ? ' class="' + esc(cl) + '"' : '') + ' href="' + esc(href) + '"' + (attrs || '') + '>' + esc(label) + '</a>' });
+    };
+    if (q) add('satellite', 'Satellite report', hrefSat(q), ' data-satgo="' + esc(q) + '"');
+    if (iso) add('country', 'Country & Flows', hrefCountry(iso), ' data-country="' + esc(iso) + '"', 'fs-ent');
+    if (rid) add('ew', 'Early warning', '?tab=warning', ' data-ew-open="' + esc(rid) + '"');
+    var ckey = commodityKey(ck);
+    if (ckey) add('commodity', 'Commodity page', hrefCommodity(ckey), ' data-crop="' + esc(ckey) + '"', 'fs-ent');
+    var en = opts.elnino !== undefined ? opts.elnino : (L.elnino && L.elnino_has_pair ? L.elnino : null);
+    if (en) add('elnino', 'El Niño harvest', '/' + String(en).replace(/^\//, ''), '');
+    return out;
+  }
+  function linksHtml(iso, crop, opts) { return links(iso, crop, opts).map(function (x) { return x.html; }).join(''); }
   function card(row) {
     if (!row) return '';
     var title = row.area ? (row.crop_label + ' - ' + row.area + ', ' + (row.country || row.iso)) : ((row.crop_label || row.crop) + ', ' + (row.iso || ''));
@@ -101,9 +157,10 @@
       '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(title) + '</b>' + chip(row) + '</div>' +
       '<div style="margin:4px 0">' + esc(row.reason || '') + '</div>' +
       '<div style="opacity:.75;font-size:11.5px">' + esc(meta.join(' | ')) + (meta.length ? ' | ' : '') + 'as of ' + esc(fmtDate(row.as_of)) + '</div>' +
-      '<div style="margin-top:5px;font-size:11.5px">' + links(row) + '</div></div>';
+      '<div class="fscrop-links" style="margin-top:5px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 12px">' + linksHtml(row.iso, row.crop, row.id ? { region: row.id } : {}) + '</div></div>';
   }
   window.FSCrop = { load: load, country: country, crop: crop, region: region, chip: chip, line: line, card: card, meta: meta, stale: stale,
+                    links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },
                     levels: ['alert', 'warning', 'watch', 'none', 'no_data'], colour: COLOUR, word: WORD,
                     error: function () { return S.err; } };
 })();

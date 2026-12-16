@@ -20,8 +20,8 @@
     sorghum: ['sorghum'], shrimp: ['shrimp'], soyoil: ['soybean_oil'], sunoil: ['sunflower_oil'], rapeoil: ['rapeseed_oil'],
     coconutoil: ['coconut_oil'], urea: ['urea'], dap: ['dap'], potash: ['potash'] };
   var LOCAL = { millet: 'millet', sorghum: 'sorghum', cassava: 'cassava', roots: 'cassava', maize: 'maize', rice: 'rice', wheat: 'wheat' };
-  var CROP = { wheat: 'wheat', maize: 'maize', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', cocoa: 'cocoa', coffee: 'coffee',
-    groundnuts: 'groundnuts', sugar: 'sugarcane', sorghum: 'sorghum', millet: 'millet' };
+  /* Commodity key -> crop-monitor crop: the one mapping lives in FSCrop (js/fs-crop-signal.js). */
+  var cropFor = function (dk) { return window.FSCrop && FSCrop.cropOf ? FSCrop.cropOf(dk) : null; };
   /* Crops in the El Niño harvest model (data/enso_outlook.json drill rows), by the key its ?h= lookup takes. */
   var ENSO = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', cocoa: 'cocoa', coffee: 'coffee',
     groundnuts: 'groundnuts', sugar: 'sugarcane', sorghum: 'sorghum', barley: 'barley', tea: 'tea' };
@@ -86,13 +86,13 @@
       from: ms[0], to: ms[ms.length - 1], partial: S.fpmaMeta && S.fpmaMeta.status && S.fpmaMeta.status !== 'ok' };
   }
   function supply(dk) {
-    if (!CROP[dk] || !window.FSCrop) return null;
+    if (!cropFor(dk) || !window.FSCrop) return null;
     if (S.st.cs !== 'ok') return { pending: true };
-    var c = FSCrop.crop(CROP[dk]); if (!c) return null;
+    var c = FSCrop.crop(cropFor(dk)); if (!c) return null;
     if (!c.level_counts) return { pending: true, broken: true };
     var n = c.level_counts;
     /* FSCrop.crop() lets the file's region count overwrite its region list, so the rows come from the loaded file. */
-    var regs = ((S.cs && S.cs.regions) || []).filter(function (x) { return x.crop === CROP[dk]; });
+    var regs = ((S.cs && S.cs.regions) || []).filter(function (x) { return x.crop === cropFor(dk); });
     return { c: c, regs: regs, alert: n.alert || 0, warning: n.warning || 0, watch: n.watch || 0, none: n.none || 0, nodata: n.no_data || 0,
       rank: 100 * (n.alert || 0) + 10 * (n.warning || 0) + (n.watch || 0) };
   }
@@ -207,22 +207,38 @@
     return out + '</section>';
   }
   function futures(B) { var f = B && B.futures; return 'No futures feed' + (f && f.why ? ': ' + f.why.replace(/[–—]/g, '-') : '.'); }
-  function region(iso, sp) { return sp ? sp.regs.filter(function (x) { return x.iso === iso; }).sort(function (a, b) { return FSCrop.levels.indexOf(a.level) - FSCrop.levels.indexOf(b.level); })[0] : null; }
   function supplySec(r) {
     var name = title(r.m), sp = r.sup, out = '<section class="cp-sec" aria-labelledby="cp-h-sup"><h3 id="cp-h-sup">Supply now</h3>';
     if (r.supWait) return out + (r.supWait === 'failed' && S.st.cs === 'ok' ? '<p class="cp-none">The crop monitor file has no level counts for this crop; nothing is shown rather than a zero.</p>' : failed('cs')) + '</section>';
     if (!sp && r.m.cat === 'INPUT') return out + '<p class="cp-none">' + esc(name) + ' is a farm input, not a harvest, so the crop monitor has no reading for it. Plant outages and export curbs show up under News.</p></section>';
-    if (!sp) return out + '<p class="cp-none">' + esc(name) + ' is not in the crop monitor, which rates growing areas for ' + Object.keys(CROP).map(function (k) { var x = meta(k); return x ? link(x) : ''; }).filter(Boolean).join(', ') + ' (and cotton). No harvest reading is borrowed from another crop.</p></section>';
+    if (!sp) return out + '<p class="cp-none">' + esc(name) + ' is not in the crop monitor, which rates growing areas for ' + FSCrop.linkedCommodities().map(function (k) { var x = meta(k); return x ? link(x) : ''; }).filter(Boolean).join(', ') + ' (and cotton). No harvest reading is borrowed from another crop.</p></section>';
     var tot = sp.alert + sp.warning + sp.watch + sp.none + sp.nodata;
     out += '<div class="cp-levels">' + [['alert', 'Alert'], ['warning', 'Warning'], ['watch', 'Watch'], ['none', 'No flag'], ['no_data', 'No data']].map(function (l) {
       var v = (sp.c.level_counts || {})[l[0]] || 0; return '<span style="--c:' + FSCrop.colour[l[0]] + '"><i></i><b>' + v + '</b> ' + l[1] + '</span>'; }).join('') + '<span class="cp-mute">of ' + tot + ' growing areas</span></div>';
-    var rows = (sp.c.top || []).filter(function (t) { return t.level === 'alert' || t.level === 'warning' || t.level === 'watch'; });
-    out += rows.length ? '<ul class="cp-sup">' + rows.slice(0, 6).map(function (t) {
-      var rg = region(t.iso, sp), sat = rg && rg.id && window.FSSatReport ? '<a href="' + esc(FSSatReport.href(rg.id)) + '" data-satgo="' + esc(rg.id) + '">Satellite report</a>' : '';
-      return '<li>' + FSCrop.chip({ level: t.level, regions: rg ? [rg.id] : [] }) + ' <b>' + clink(t.iso) + '</b><p>' + esc(String(t.reason || '').replace(/[–—]/g, '-')) + '</p><span class="cp-acts">' + sat + clink(t.iso, 'Country & Flows') + '</span></li>';
-    }).join('') + '</ul>' : '<p class="cp-none">No monitored ' + esc(name.toLowerCase()) + ' area is at Watch or above.</p>';
     var asof = sp.regs.reduce(function (a, x) { return x.as_of && x.as_of > a ? x.as_of : a; }, '');
     return out + '<p class="cp-note">Levels come from satellite vegetation health and rain (observed); forecasts, El Niño and price signals add weight but never set a level alone. Latest reading ' + esc(asof || 'n/a') + '.</p></section>';
+  }
+  /* "Where it is in trouble now": the FSCrop country rows for this crop, worst first. Each row links back to the country
+     (Country & Flows), the satellite report of its worst region, that region's Early warning row and, where the El Niño
+     model has the pair, the harvest lookup; the crop's own page link is skipped (this is that page). */
+  var LV_ORD = { alert: 0, warning: 1, watch: 2 };
+  function troubleSec(r) {
+    var dk = r.m.dataKey, crop = cropFor(dk), name = title(r.m), out = '<section class="cp-sec cp-wide" aria-labelledby="cp-h-tr"><h3 id="cp-h-tr">Where it is in trouble now</h3>';
+    if (!crop || !window.FSCrop) return '';
+    if (r.supWait) return out + (r.supWait === 'failed' && S.st.cs === 'ok' ? '<p class="cp-none">The crop monitor file has no rows for this crop; nothing is shown rather than a zero.</p>' : failed('cs')) + '</section>';
+    var cc = (S.cs && S.cs.country_crops) || {}, rows = [];
+    Object.keys(cc).forEach(function (iso) { (cc[iso] || []).forEach(function (x) { if (x.crop === crop && LV_ORD[x.level] != null) rows.push(Object.assign({ iso: iso }, x)); }); });
+    rows.sort(function (a, b) { return LV_ORD[a.level] - LV_ORD[b.level] || (b.share_covered || 0) - (a.share_covered || 0); });
+    if (!rows.length) return out + '<p class="cp-none">No monitored ' + esc(name.toLowerCase()) + ' area is at Watch or above.</p></section>';
+    var li = function (t) {
+      var reg = FSCrop.region(t.driver || (t.regions || [])[0]);
+      return '<li id="cp-tr-' + esc(t.iso) + '">' + FSCrop.chip(t) + ' <b>' + clink(t.iso) + '</b>' + (reg ? '<span class="cp-mute"> ' + esc(reg.area) + (t.regions.length > 1 ? ' +' + (t.regions.length - 1) + ' more' : '') + '</span>' : '')
+        + '<p>' + esc(String(t.reason || '').replace(/[–—]/g, '-')) + ' <span class="cp-mute">(as of ' + esc(t.as_of || 'n/a') + ')</span></p><span class="cp-acts">' + FSCrop.linksHtml(t.iso, crop, { skip: ['commodity', 'country'] }) + '</span></li>';
+    };
+    var n = rows.length;
+    out += '<p class="cp-note">' + n + ' countr' + (n > 1 ? 'ies' : 'y') + ' flagged, worst first.</p><ul class="cp-sup">' + rows.slice(0, 6).map(li).join('') + '</ul>';
+    if (n > 6) out += '<details class="cp-fold"><summary>' + (n - 6) + ' more countr' + (n - 6 > 1 ? 'ies' : 'y') + ' flagged</summary><ul class="cp-sup">' + rows.slice(6).map(li).join('') + '</ul></details>';
+    return out + '</section>';
   }
   function bars(list, max) {
     return '<ol class="cp-bars">' + list.map(function (e) { return '<li><span class="nm">' + clink(e.iso) + '</span><span class="tr"><i style="width:' + Math.max(1, 100 * e.share_pct / max).toFixed(1) + '%"></i></span><span class="v">' + Math.round(e.share_pct) + '%</span><span class="t">' + tonnes(e.t) + '</span></li>'; }).join('') + '</ol>';
@@ -278,7 +294,7 @@
     var r = row(m), B = briefs(), bk = BRIEF[m.dataKey], brief = B && bk && B.crops && B.crops[bk];
     root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><nav class="cp-bar"><button type="button" class="cp-back" data-cpback>All commodities</button></nav>'
       + '<header class="cp-head"><h2 id="cp-title">' + esc(title(m)) + '</h2><p class="cp-lede">' + esc(groupOf(m)) + '. What the figures below say, read by fixed rules (not a forecast):</p>' + bullets(r) + '</header>'
-      + '<div class="cp-grid">' + priceSec(r, B) + supplySec(r) + flowsSec(r) + ensoSec(r) + newsSec(r) + '</div>'
+      + '<div class="cp-grid">' + priceSec(r, B) + supplySec(r) + troubleSec(r) + flowsSec(r) + ensoSec(r) + newsSec(r) + '</div>'
       + (brief && typeof _mbCrop === 'function' ? '<details class="cp-fold"><summary>Market brief: rule-based drivers, world stocks-to-use, export restrictions</summary>' + _mbCrop(B, brief) + '</details>' : '')
       + '</article>';
     wireChart(root, r.ss.filter(function (s) { return !s.stopped; }));

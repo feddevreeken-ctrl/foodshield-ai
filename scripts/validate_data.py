@@ -147,6 +147,7 @@ EXPECTED_FILES = {
     'ew_weather.json':            ('soft',     'ew_weather'),  # cron: scripts/refresh_ew_weather.py (EC46 via Open-Meteo, NASA POWER history cached in data/ref)
     'market_briefs.json':         ('soft',     'market_briefs'),  # cron: scripts/build_market_briefs.py (rule-based briefs per crop and region)
     'crop_signals.json':          ('soft',     'crop_signals'),  # cron: scripts/build_crop_signals.py (rules over early_warning, satellite, El Nino, FPMA)
+    'crop_history.json':          ('soft',     'dict_or_empty'),  # cron: scripts/build_crop_history.py (cached VHI and CHIRPS histories per crop region; no network)
     'early_warning.json':         ('soft',     'early_warning'),  # cron: scripts/build_early_warning.py (rules over ew_weather, crop_stress, satellite, ENSO, policy, prices)
     # Satellite crop signals (keyless, 6-hourly; histories cached in data/ref). SOFT: a failed step keeps the last good file.
     'sat_vegetation.json':        ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_vegetation.py (NOAA STAR VH cropland averages)
