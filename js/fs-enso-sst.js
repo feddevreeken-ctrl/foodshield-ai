@@ -19,6 +19,8 @@
   function dtext(s) { if (!s) return ''; var d = new Date(s + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sgn(v, d) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(d == null ? 1 : d); }
+  /* 2026-12-16: CPC's season letters in month words ("SON" is Sep-Nov) for the open view. */
+  function seasonWords(s) { var N = ['DJF','JFM','FMA','MAM','AMJ','MJJ','JJA','JAS','ASO','SON','OND','NDJ'], M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], i = N.indexOf(String(s || '').slice(0, 3)); return i < 0 ? s : M[(i + 11) % 12] + '-' + M[(i + 1) % 12]; }
   function tileUrl(date) { return GIBS + '/wmts/epsg3857/best/' + LAYER + '/default/' + date + '/' + TMS + '/{z}/{y}/{x}.png'; }
 
   /* ---------- dates: GIBS DescribeDomains (same call as fs-satellite.js) ---------- */
@@ -110,15 +112,16 @@
     var grid = ''; for (var v = y0; v <= y1; v++) grid += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="var(--grid,#2a3138)" stroke-width="' + (v === 0 ? 1 : .5) + '"/><text x="' + (l - 4) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end">' + (v > 0 ? '+' : '') + v + '</text>';
     var lab = function (i, s) { return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '">' + s + '</text>'; };
     var last = ol.length ? ol[ol.length - 1] : null;
-    return '<figure class="fsmur-plume"><figcaption>ONI, °C: observed <b>solid</b> to ' + esc(tr[k].season + ' ' + tr[k].year) + ' (' + sgn(tr[k].anom, 2) + '), CPC forecast <b>dashed</b>' +
-      (last ? ' to ' + esc(last.label) + ' (' + sgn(last.oni_equiv.median, 1) + ')' : '') + '</figcaption>' +
+    /* 2026-12-16 rebuild (owner: no index names in the open view): plain labels; ONI and RONI are named in the aria label and the plume plate. */
+    return '<figure class="fsmur-plume"><figcaption>Central Pacific, three-month average, °C: observed <b>solid</b> to ' + esc(seasonWords(tr[k].season) + ' ' + tr[k].year) + ' (' + sgn(tr[k].anom, 2) + '), NOAA forecast <b>dashed</b>' +
+      (last ? ' to ' + esc(seasonWords(last.season) + ' ' + String(last.label || '').replace(/^\D*/, '')) + ' (' + sgn(last.oni_equiv.median, 1) + ')' : '') + '</figcaption>' +
       '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="ONI observed through ' + esc(tr[k].season + ' ' + tr[k].year) + ' and CPC forecast, converted from RONI">' + grid +
       (band ? '<path d="' + band + '" fill="#8fb1cf" fill-opacity=".16"/>' : '') +
       '<path d="' + obs + '" fill="none" stroke="var(--warm,#e8913a)" stroke-width="2"/>' +
       (ol.length ? '<path d="' + fc + '" fill="none" stroke="#8fb1cf" stroke-width="2" stroke-dasharray="5 4"/>' : '') +
       '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(tr[k].anom).toFixed(1) + '" r="3" fill="var(--warm,#e8913a)"/>' +
-      lab(0, tr[0].season) + lab(k, tr[k].season) + (last ? lab(n - 1, last.season) : '') + '</svg>' +
-      '<p class="fsmur-note">Forecast is CPC’s RONI outlook (' + esc((ol[0] || {}).issued || '') + ') on the ONI scale; band 5th-95th percentile. <a href="#enso-analog-anchor" class="fsmur-more">Full plume and past events</a></p></figure>';
+      lab(0, seasonWords(tr[0].season)) + lab(k, seasonWords(tr[k].season)) + (last ? lab(n - 1, seasonWords(last.season)) : '') + '</svg>' +
+      '<p class="fsmur-note">Forecast issued ' + esc((ol[0] || {}).issued || '') + ', put on the same scale as the observed line; the band holds 9 in 10 outcomes. <a href="#enso-analog-anchor" class="fsmur-more">Full plume and past events</a></p></figure>';
   }
   function renderBar() {
     if (!st.bar) return;
@@ -128,7 +131,7 @@
     var wkd = /^(\d{2})([A-Z]{3})(\d{4})$/.exec(wk.date || ''), wkText = wkd ? (+wkd[1]) + ' ' + wkd[2].charAt(0) + wkd[2].slice(1).toLowerCase() : '';
     var c23 = sameDay2023();
     var head = '<div class="fsmur-head"><span class="fsmur-stamp"><b>Sea surface, daily</b> · ' + (st.date ? 'as of ' + esc(dtext(st.date)) + (st.cmp ? ' <em class="fsmur-then">2023-24 El Niño</em>' : '') : st.datesFailed ? 'NASA GIBS did not answer; the map shows NOAA OISST instead' : 'loading dates from NASA GIBS') + '</span>' +
-      (typeof wk.anom === 'number' ? '<span class="fsmur-read">Niño 3.4 <b>' + sgn(wk.anom) + ' °C</b> <span>CPC weekly, week of ' + esc(wkText) + '</span></span>' : '') + '</div>';
+      (typeof wk.anom === 'number' ? '<span class="fsmur-read">Central Pacific <b>' + sgn(wk.anom) + ' °C</b> <span>NOAA weekly, week of ' + esc(wkText) + '</span></span>' : '') + '</div>';
     var ramp = leg.ramp ? '<div class="fsmur-key"><span class="fsmur-ramp" style="background:' + leg.ramp + '"></span><span class="fsmur-ticks">' + TICKS.map(function (t) {
       return '<i style="left:' + ((t - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100) + '%">' + (t === RANGE[0] ? '≤ ' + t : t === RANGE[1] ? '≥ +' + t : (t > 0 ? '+' : '') + t) + '</i>'; }).join('') + '</span><span class="fsmur-unit">°C against 2003-2014</span></div>' : '';
     var scrub = d.length ? '<div class="fsmur-scrub"><button type="button" class="fsmur-play" aria-label="Play the last 90 days">▶</button>' +

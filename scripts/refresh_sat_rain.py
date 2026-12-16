@@ -258,7 +258,10 @@ def main() -> None:
     print(f"[sat_rain] newest pentad {y} p{p} (ends {end}); {len(cells)} cells; {len(todo)} single pentads to read")
 
     def fetch(q):
-        return q, read_cells(F.EE_TIF.format(n=1, y=q[0], p=q[1]), cells)
+        # only the cells this pentad lacks: new regions add cells, and re-reading every cached cell of an old
+        # pentad for them would multiply the per-pentad cost (2026-12-16: 208 -> 328 cells)
+        have_q = pc["pentads"].get(f"{q[0]}_{q[1]}", {})
+        return q, read_cells(F.EE_TIF.format(n=1, y=q[0], p=q[1]), [k for k in cells if str(k) not in have_q])
     missing = []
     for n_read, q in enumerate(reversed(todo)):   # newest first; one file at a time (CHC rate-limits bursts)
         if F._deadline[0] - time.monotonic() < READ_RESERVE_S or n_read >= MAX_NEW_PENTADS:

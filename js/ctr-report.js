@@ -82,7 +82,7 @@
     var nh = nextHarvest(x.harvest_months);
     var lvl = String(x.level || 'none').toLowerCase(); if (lvl === 'no_data') lvl = 'unmonitored';
     var rawCrop = crop === 'maize' ? 'corn' : crop;
-    var satQ = ''; try { satQ = links.satellite ? new URLSearchParams(String(links.satellite).split('?')[1] || '').get('sat_q') || '' : ''; } catch (e) { satQ = ''; }
+    var satQ = ''; try { var lsp = links.satellite ? new URLSearchParams(String(links.satellite).split('?')[1] || '') : null; satQ = lsp ? lsp.get('region') || lsp.get('sat_q') || '' : ''; } catch (e) { satQ = ''; }
     return { raw: x, fs: true, crop: crop, label: x.crop_label || crop.replace(/_/g, ' '), level: lvl,
       reason: String(x.reason || '').replace(/;\s*[^;]*\bharvest\b[^;]*\d{4}\.?\s*$/, '.').replace(/\.\.$/, '.'),
       area: area, stage: stage, asOf: x.as_of, basis: (x.basis_mix || []).join(', '),

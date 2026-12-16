@@ -17,6 +17,9 @@ crops. scripts/build_crop_signals.py drops a row whose calendar it cannot resolv
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 # Tree, ratoon and long-cycle root crops: no planting window that matters for a season's output. FoodShield applies
 # the year-round rule (dry, soil and satellite signals count in every month), as refresh_ew_weather.py does for oil
 # palm, coffee, cocoa and sugarcane. Each note names the published basis.
@@ -36,7 +39,7 @@ YEAR_ROUND = {
                 "https://www.fao.org/3/i3278e/i3278e.pdf"),
 }
 
-REGIONS: list[tuple] = [
+BASE_REGIONS: list[tuple] = [
     ('usa-corn-ne', 'USA', 'corn', 'Nebraska (Platte valley)', 41.0, -98.0, 'Nebraska'),
     ('usa-corn-il', 'USA', 'corn', 'central Illinois maize', 40.5, -88.9, 'Illinois'),
     ('usa-corn-mn', 'USA', 'corn', 'southern Minnesota', 44.2, -94.5, 'Minnesota'),
@@ -245,3 +248,20 @@ REGIONS: list[tuple] = [
     ('hti-corn', 'HTI', 'corn', 'Plateau Central', 19.0, -72.0, 'Centre'),
     ('hti-rice', 'HTI', 'rice', 'Artibonite valley', 19.2, -72.5, 'Artibonite'),
 ]
+
+
+# Regions placed by method, not by hand (scripts/locate_crop_regions.py): the densest MIRCA2000 2-degree box of the crop
+# in the country, for every calendar pair the hand list above lacks. Same tuple shape; pairs it could not place carry
+# their reason in UNPLACED, which build_crop_signals.py ships so the page can say why a pair is not monitored.
+_POINTS = Path(__file__).resolve().parent.parent / "data" / "ref" / "crop_region_points.json"
+try:
+    _P = json.loads(_POINTS.read_text())
+except FileNotFoundError:
+    print(f"[WARN] _crop_regions: {_POINTS} missing; method-placed regions left out (run scripts/locate_crop_regions.py)")
+    _P = {"rows": [], "unplaced": []}
+_have = {t[0] for t in BASE_REGIONS}
+PLACED: list[tuple] = [(r["id"], r["iso"], r["crop"], r["area"], r["lat"], r["lon"], r.get("noaa_admin1"))
+                       for r in _P["rows"] if r["id"] not in _have]
+PLACED_ROWS: list[dict] = [r for r in _P["rows"] if r["id"] not in _have]
+UNPLACED: list[dict] = list(_P.get("unplaced") or [])
+REGIONS: list[tuple] = BASE_REGIONS + PLACED

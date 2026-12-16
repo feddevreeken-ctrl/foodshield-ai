@@ -310,9 +310,18 @@
       foldSec('Imports, exports, prices and news', ctxHtml(iso, cr.crops.concat(regCrops)) + '<div style="margin-top:8px">' + newsHtml(iso, null, null) + '</div>') +
       foot(iso, cr.crops.concat(regCrops)) };
   }
+  /* 2026-12-16: a region can arrive as its id or, from older links, as "<area>, <country>" (crop_signals report_href
+     before today). Either resolves to the region id, so a region-titled link always opens that region, never the
+     country's crop list. */
+  function resolve(q) {
+    if (D.rows.some(function (x) { return x.id === q; }) || (window.FSCrop && FSCrop.region(q))) return q;
+    var f = fold(q), hit = D.rows.filter(function (x) { return fold(x.area + ', ' + cname(x.iso)) === f || fold(x.area) === f; })[0];
+    return hit ? hit.id : q;
+  }
   function regionReport(id, note) {
-    var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return countryReport(id);
     var cr = window.FSCrop && FSCrop.region(id), V = window.FSRegionView;
+    var r = D.rows.filter(function (x) { return x.id === id; })[0] || (cr ? { id: cr.id, iso: cr.iso, crop: cr.crop, area: cr.area, lat: cr.lat, lon: cr.lon } : null);
+    if (!r) return /^[A-Z]{3}$/.test(id) ? countryReport('iso:' + id) : null;
     if (V && cr) {
       show(V.title(cr), V.sub(cr), 'r:' + id, (note ? '<p class="fsr-note">' + note + '</p>' : '') + V.html(cr, { d: D, cname: cname(r.iso) }), [r.lat, r.lon], 6, 'is-region');
       return V.mount(document.getElementById('sat-report'), cr);
@@ -343,7 +352,7 @@
       return q && !/^(iso|crop|place):/.test(q) && window.FSRegionView ? FSRegionView.load().catch(function () {}) : null;
     }).then(function () {
       if (!q) return;
-      if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(q);
+      if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(resolve(q));
     });
   }
 
@@ -506,7 +515,7 @@
     if (!map() || !window.FSSat) return setTimeout(boot, 250);
     if (FSSat.mode === 'satellite') document.dispatchEvent(new CustomEvent('fssat:mode', { detail: 'satellite' }));
     var sp = new URLSearchParams(location.search), q = sp.get('region') || sp.get('sat_q');
-    if (q && /^[A-Za-z0-9:_-]{2,40}$/.test(q)) {
+    if (q && SAFE_Q.test(q)) {
       if (FSSat.mode !== 'satellite') { if (typeof showTab === 'function') showTab('global'); FSSat.setMode('satellite'); }
       open(q);
     }
@@ -521,8 +530,9 @@
      open-in-new-tab working; a plain click is routed here so the page does not reload. */
   /* 2026-12-16: a region id links to its region view, ?tab=map&region=<id>; a country or crop to its report. */
   var satHref = function (q) { return /^(iso|crop):/.test(String(q)) ? '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q) : '?tab=map&region=' + encodeURIComponent(q); };
+  var SAFE_Q = /^[A-Za-z0-9:_ ,().'-]{2,120}$/;   /* ids, iso:/crop: keys, and "<area>, <country>" from older links */
   function go(q) {
-    if (!q || !/^[A-Za-z0-9:_-]{2,40}$/.test(q)) return;
+    if (!q || !SAFE_Q.test(q)) return;
     if (typeof showTab === 'function') showTab('global');
     var run = function () { var m = map(); if (m) m.invalidateSize(); if (FSSat.mode !== 'satellite') FSSat.setMode('satellite'); open(q); };
     if (map() && window.FSSat) setTimeout(run, 60); else setTimeout(function () { go(q); }, 250);

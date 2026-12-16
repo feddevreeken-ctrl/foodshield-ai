@@ -87,9 +87,13 @@ def rain_block(cell: int, pc: dict, norm: dict, nidx: dict, newest: tuple[int, i
         mm = None if any(v is None for v in vals) else round(sum(vals), 1)
         have += mm is not None
         pts.append([F.pentad_dates(y, p)[1].isoformat(), mm, round(SR.window_normal(norm, i, w), 1)])
-    if have < MIN_RAIN_POINTS:
+    if not have:
         return None
-    return {"cell": cell, "fields": ["pentad_end", "mm_30d", "normal_mm_30d"], "points": pts,
+    # 2026-12-16 (owner: "rain line missing"): under MIN_RAIN_POINTS totals the block is kept as "sparse" and the
+    # page draws the totals it has as dots, with the date the history starts, not a line
+    sparse = have < MIN_RAIN_POINTS
+    return {"cell": cell, "sparse": sparse, "have": have,
+            "building_since": next((pt[0] for pt in pts if pt[1] is not None), None), "fields": ["pentad_end", "mm_30d", "normal_mm_30d"], "points": pts,
             "normal": "same six pentads, CHIRPS v3 final 1991-2020 mean", "source": "CHIRPS v3 (satellite and gauge)",
             "built_from": "CHC single-pentad totals as first posted (preliminary)", "basis": "observed"}
 
@@ -135,9 +139,12 @@ def main() -> int:
             rser[ck] = rain_block(cell, pc, norm, nidx, newest) if (norm and newest) else None
         v, rb = vser.get(key), rser.get(ck) if ck is not None else None
         n_v += v is not None
-        n_r += rb is not None
+        n_r += rb is not None and not rb.get("sparse")
         note = None
-        if rb is None:
+        if rb is not None and rb.get("sparse"):
+            note = f"history building: {rb['have']} complete 30-day totals cached since {rb['building_since']}"
+            sparse += 1
+        elif rb is None:
             note = ("no CHIRPS cell for this region" if ck is None else
                     f"fewer than {MIN_RAIN_POINTS} complete 30-day totals cached for this cell yet (cell added recently)")
             sparse += ck is not None

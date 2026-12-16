@@ -27,12 +27,13 @@ LEVELS = ["no_data", "none", "watch", "warning", "alert"]
 RANK = {k: i for i, k in enumerate(LEVELS)}
 CROP_KEY = {"corn": "maize"}                      # internal crop id -> public key
 LABEL = {"corn": "maize", "palm_oil": "palm oil"}
-FLOW_KEY = {"corn": "maize", "palm_oil": "palmoil", "sugarcane": "sugar", "cassava": "roots"}
+FLOW_KEY = {"corn": "maize", "palm_oil": "palmoil", "sugarcane": "sugar", "cassava": "roots", "beans": "pulses"}
 PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil",
         "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar", "tea": "tea", "barley": "barley", "sorghum": "sorghum"}
 PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["rice"], "sorghum": ["sorghum"],
               "millet": ["millet"], "cassava": ["cassava", "gari"], "potatoes": ["potato"], "groundnuts": ["groundnut"],
-              "barley": ["barley"], "soybeans": ["soy"], "sugarcane": ["sugar"], "palm_oil": ["palm"], "tea": ["tea"]}
+              "barley": ["barley"], "soybeans": ["soy"], "sugarcane": ["sugar"], "palm_oil": ["palm"], "tea": ["tea"],
+              "beans": ["beans"], "cotton": ["cotton"]}
 PUB_WORD = {"corn": ["maize", "corn"], "soybeans": ["soy", "soybeans?"], "palm_oil": ["palm oil", "oil palm"],
             "groundnuts": ["groundnuts?", "peanuts?"], "sugarcane": ["sugar", "sugarcane"], "potatoes": ["potato(es)?"]}
 CEREALS = {"corn", "wheat", "rice", "sorghum", "millet", "barley"}
@@ -42,7 +43,7 @@ SENSITIVE = {"planting", "growing", "grain fill"}
 DRY_NORMAL_MM = 15        # 30-day normal under 0.5 mm a day (refresh_sat_rain.ARID_MM_DAY): dry season, rain not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14,
+MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45}
 
 RULES = """Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
@@ -148,6 +149,16 @@ def _vhp_weeks(cache, key):
     return n
 
 
+def _vhi_normal(cache, key, week):
+    """Median VHI of the same NOAA week, 1991-2020 (10+ years), or None: the normal shown beside the reading."""
+    rows = ((cache or {}).get(key) or {}).get("rows") or []
+    h = sorted(r[4] for r in rows if r[1] == week and 1991 <= r[0] <= 2020 and r[4] is not None)
+    if len(h) < 10:
+        return None
+    m = len(h) // 2
+    return round(h[m] if len(h) % 2 else (h[m - 1] + h[m]) / 2)
+
+
 def _stale(as_of, today):
     try:
         return (today - date.fromisoformat(str(as_of)[:10])).days > SIGNAL_MAX_DAYS
@@ -175,6 +186,10 @@ def sig_vhi(rid, iso, veg, cache, today):
             "value_raw": rec["vhi"], "pct": rec.get("vhi_pct_1991_2020"), "trend_4w": _num(rec.get("change_4w")) and round(rec["change_4w"], 1),
             "trend": rec.get("trend"), "weeks_stressed": _vhp_weeks(cache, rec.get("series_key")),
             "weeks_below_p20": rec.get("vci_weeks_below_p20"), "scope": scope,
+            "normal": _vhi_normal(cache, rec.get("series_key"), rec.get("week")),
+            # 2026-12-16: "national" when the region reads its country's cropland series (no province series yet):
+            # the page and the reason say so instead of passing it off as the region's own reading
+            "basis_scope": "national" if scope == "country" else "province",
             "as_of": rec.get("as_of") or rec.get("data_date"), "basis": "observed",
             "source": "NOAA STAR Vegetation Health (cropland)", "url": rec.get("source_url")}
 
@@ -188,10 +203,13 @@ def sig_rain(rid, rain, today):
     if _stale(rec.get("as_of"), today):
         return {"basis": "no_data", "note": f"newest CHIRPS reading ({rec.get('as_of')}) is older than {SIGNAL_MAX_DAYS} days"}
     se = rec.get("season") or {}
+    mm = nmm = None
     if (se.get("pentads") or 0) >= 6 and _num(rec.get("season_pct_of_normal")) is not None:
         pct, window = rec["season_pct_of_normal"], f"since {MONTHS[int(se['from'][5:7]) - 1]} {se['from'][:4]}"
+        mm, nmm = se.get("mm"), se.get("normal_mm")
     elif _num(rec.get("d30_anom_pct")) is not None:
         pct, window = 100 + rec["d30_anom_pct"], "last 30 days"
+        mm, nmm = (rec.get("d30") or {}).get("mm"), (rec.get("d30") or {}).get("normal_mm")
     else:
         pct, window = None, "last 30 days"
     if pct is None and _num(rec.get("spi_30d")) is None:
@@ -205,7 +223,7 @@ def sig_rain(rid, rain, today):
                     "as_of": rec.get("as_of"), "basis": "observed",
                     "source": "CHIRPS v3 (satellite and gauge)", "url": rec.get("source_url")}
         return {"basis": "no_data", "note": "CHIRPS record has no SPI and no percent of normal"}
-    return {"pct_of_normal": pct, "window": window, "spi_30d": rec.get("spi_30d"), "class": rec.get("class"),
+    return {"pct_of_normal": pct, "window": window, "mm": mm, "normal_mm": nmm, "spi_30d": rec.get("spi_30d"), "class": rec.get("class"),
             "label": rec.get("class_label"), "d90_pct_of_normal": (100 + rec["d90_anom_pct"]) if _num(rec.get("d90_anom_pct")) is not None else None,
             "season_pentads": se.get("pentads"), "as_of": rec.get("as_of"), "basis": "observed",
             "source": "CHIRPS v3 (satellite and gauge)", "url": rec.get("source_url")}
@@ -226,7 +244,7 @@ def sig_from_ew(ew_row, key, label, src, ew_problem):
     i = _ind(ew_row, key)
     if not i or i.get("fired") is None:
         return {"basis": "no_data", "note": f"the early-warning row has no computed {label} this run"}
-    return {"fired": bool(i.get("fired")), "strong": bool(i.get("strong")), "direction": i.get("direction"),
+    return {"fired": bool(i.get("fired")), "strong": bool(i.get("strong")), "direction": str(i.get("direction") or "").removeprefix("soil_") or None,   # EW writes soil_dry/soil_wet
             "value_text": i.get("value_text"), "as_of": i.get("as_of"), "basis": "observed", "source": src, "label": label}
 
 
@@ -258,6 +276,60 @@ def sig_enso(iso, crop, eo, pub, eo_asof, pub_asof):
             return {"tier": "published", "change_pct": lo if lo is not None else hi, "range": [lo, hi] if lo is not None else None,
                     "text": r.get("effect_text"), "harvest": r.get("harvest"), "basis": "published", "match": match,
                     "source": r.get("source_name"), "url": r.get("source_url"), "as_of": pub_asof}
+    return None
+
+
+def place(area, crop):
+    """Region name without its own crop word, for titles ("Maize in East Java", not "Maize in East Java maize").
+    A crop word that opens the name is a proper name ("Corn Belt", "Groundnut Basin") and stays."""
+    words = PUB_WORD.get(crop, [LABEL.get(crop, crop).replace("_", " ")]) + (["pearl millet"] if crop == "millet" else [])
+    pat = re.compile(r"(?<=\S)\s+(" + "|".join(sorted(words, key=len, reverse=True)) + r")(\s+belt)?\b", re.I)
+    out = re.sub(r"\s{2,}", " ", pat.sub("", area)).strip()
+    return out or area
+
+
+def _plain(t):
+    """Plain hyphens only on the page (owner rule): en/em dash and U+2212 become '-'."""
+    return re.sub("[\u2012-\u2015\u2212]", "-", t) if isinstance(t, str) else t
+
+
+def enso_state(enso, strengths):
+    """One clause on where ENSO stands, from NOAA CPC files only: latest ONI season and the first season in the CPC
+    RONI strength odds where El Nino (or La Nina) falls under 50%. None when the files are missing."""
+    lat = ((enso or {}).get("latest") or {})
+    if _num(lat.get("anom")) is None:
+        return None
+    band = str(lat.get('band') or 'ONI').replace('El Nino', 'El Niño').replace('La Nina', 'La Niña')   # the feed writes no tilde
+    t = f"{band} (ONI {lat['anom']:+.1f}, {lat.get('season')} {lat.get('year')}, NOAA CPC)"
+    nino = lat["anom"] >= 0.5
+    for se in (strengths or {}).get("seasons") or []:
+        c = se.get("classes") or {}
+        p = sum(v for k, v in c.items() if ("El Ni" in k) == nino and "neutral" not in k) if (nino or lat["anom"] <= -0.5) else None
+        if p is not None and p < 50:
+            ms = str(se.get("months") or se.get("season") or "").split()
+            t += f"; CPC odds put it under 50% by {ms[0] + '-' + ms[-1] if len(ms) > 1 else ''.join(ms)} ({(strengths or {}).get('issued')})"
+            break
+    return t
+
+
+def sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
+    """What could happen next with El Nino, from files only (2026-12-16, owner asked for a projection). A fitted
+    drill row gives the modelled change at the observed ONI scenario; else a published effect; else None. Never a
+    forecast: the page labels it modelled or published."""
+    cases = (eo or {}).get("cases") or {}
+    for r in (eo or {}).get("drill") or []:
+        if (r.get("iso") == iso and r.get("crop") == crop and _num(r.get("change_pct_observed")) is not None
+                and (not next_h or str(r.get("harvest") or "")[-4:] == str(next_h)[-4:])):   # same harvest year only
+            ob = cases.get("observed") or {}
+            return {"basis": "modelled", "change_pct": r["change_pct_observed"], "range_90": r.get("change_pct_observed_90"),
+                    "oni": ob.get("oni"), "oni_raw": ob.get("oni_raw"), "clamped": bool(ob.get("clamped")), "scenario": _plain(ob.get("label")), "harvest": _plain(r.get("harvest")), "tier": r.get("tier"),
+                    "evidence": r.get("where"), "years": f"{r.get('year_from')}-{r.get('year_to')}",
+                    "source": "FoodShield El Niño model (FAOSTAT yields on DJF ONI)", "as_of": eo_asof,
+                    "lookup": f"?tab=elnino&sub=ensoharvest&h={iso}-{crop}"}
+    p = sig_enso(iso, crop, None, pub, None, pub_asof)
+    if p:
+        return {"basis": "published", "text": _plain(p.get("text")), "harvest": _plain(p.get("harvest")), "match": p.get("match"),
+                "source": _plain(p.get("source")), "url": p.get("url"), "as_of": pub_asof}
     return None
 
 
@@ -335,12 +407,93 @@ def level_of(st, sig, fam, modelled, price_hit):
     return "none"
 
 
+# Notable readings (2026-12-16, owner: "the conclusion ignores the notable reading"). A reading that does not set the
+# level is still named in the reason when it is notable:
+#   rain   under 70% or over 150% of normal (season to date, else last 30 days); never in the dry season
+#   VHI    a change of 10 points or more over 4 weeks, or 4+ weeks in a row under 40 (stressed)
+# A national-fallback VHI (basis_scope "national") is never named as the region's own: it is said to be national.
+# Off season, a notable reading is context only and says "not scored off season".
+NOTABLE_RAIN_LOW, NOTABLE_RAIN_HIGH, NOTABLE_VHI_CHANGE, NOTABLE_WEEKS = 70, 150, 10, 4
+NOTABLE_RAIN_MM = 10   # and at least 10 mm away from normal: a percentage of a few millimetres is not notable
+
+
+def _rain_text(r, st=None):
+    """Rain against normal, with why it did not set a level, so a low percentage never sits beside an unexplained
+    "near normal". The SPI verdict is only joined to a 30-day percentage (same window); a season-to-date percentage
+    gets the 30-day SPI as a separate figure."""
+    pct, win = r["pct_of_normal"], r["window"]
+    thirty = win == "last 30 days"
+    t = (f"rain {round(100 - pct)}% below normal" if pct < 100 else f"rain {round(pct)}% of normal") + \
+        (" over the last 30 days" if thirty else f" {win}") + \
+        (f" ({round(r['mm'])} vs {round(r['normal_mm'])} mm normal)" if _num(r.get("mm")) is not None and _num(r.get("normal_mm")) is not None else "")
+    spi = _num(r.get("spi_30d"))
+    if st is None:   # off season: the caller says "not scored" once
+        t += f" (30-day SPI {spi:+.1f})" if spi is not None else ""
+    elif pct > 100 and st != "harvest":
+        t += ", not scored when wet outside harvest"
+    elif pct < 100 and st == "harvest":
+        t += ", not scored at harvest (only excess rain counts then)"
+    elif thirty and spi is not None and abs(spi) < 1:
+        t += f", {'still ' if pct < 100 else ''}within the usual range for this time of year (30-day SPI {spi:+.1f})"
+    elif not thirty and pct < 100:
+        t += f", above the 60% line that sets a level" + (f" (30-day SPI {spi:+.1f})" if spi is not None else "")
+    elif spi is not None:
+        t += f" (30-day SPI {spi:+.1f})"
+    return t
+
+
+def notable(sig, fam, st):
+    """Notable readings that did not set the level (their family did not score), as reason phrases, each saying why
+    it did not score. A national fallback VHI is left out: it is not this region's reading (the page says so once per
+    report). Off season the caller says "not scored" once for all of them."""
+    out, v, r = [], sig["vhi"], sig["rain"]
+    off = st == "off season"
+    if "rain" not in fam and r.get("basis") == "observed" and not r.get("dry_season"):
+        pct = _num(r.get("pct_of_normal"))
+        gap = abs(r["mm"] - r["normal_mm"]) if _num(r.get("mm")) is not None and _num(r.get("normal_mm")) is not None else None
+        if pct is not None and (pct < NOTABLE_RAIN_LOW or pct > NOTABLE_RAIN_HIGH) and (gap is None or gap >= NOTABLE_RAIN_MM):
+            out.append(_rain_text(r, None if off else st))
+    if "veg" not in fam and v.get("basis") == "observed" and v.get("basis_scope") != "national":
+        wk, ch, val = v.get("weeks_stressed") or 0, _num(v.get("trend_4w")), _num(v.get("value"))   # the shown (rounded) value
+        nrm = f", normal {v['normal']} for the week" if _num(v.get("normal")) is not None else ""
+        if val is not None and val < 40:
+            # 2026-12-16 (owner: "the verdict contradicts the chart"): a VHI under the stress line always names
+            # itself, with the rule that kept it from setting a level
+            why = ("not scored off season" if off else "not scored at planting" if st == "planting"
+                   else "not scored at harvest" if st == "harvest"
+                   else f"only {wk} week{'s' if wk != 1 else ''} so far, under the 3-week rule" if wk < 3 and val >= 26
+                   and not (val < 36 and v.get("pct") is not None and v["pct"] <= 20)
+                   else "no 1991-2020 percentile on file for this week, so it is not scored" if v.get("pct") is None
+                   else "usual for this region at this time of year (above its 30th percentile, 1991-2020)"
+                   if v["pct"] > 30 else "under the scoring thresholds")
+            out.append(f"vegetation below the stress line (VHI {v['value']}{nrm}"
+                       + (f", {wk} weeks running" if wk >= 2 else "") + ")" + ("" if off else f", {why}"))
+        elif ch is not None and abs(ch) >= NOTABLE_VHI_CHANGE:
+            tail = "" if off else ", not scored at planting" if st == "planting" else ", not scored at harvest" if st == "harvest" else ""
+            out.append(f"vegetation {'up' if ch > 0 else 'down'} {abs(round(ch))} points in 4 weeks (VHI {v['value']}{nrm}){tail}")
+        elif out and v.get("label"):   # rain named: say how the crop looks
+            out.append(f"vegetation: {v['label']} (VHI {v['value']}{nrm})")
+    for k, word in (("soil", "root-zone soil"), ("heat", "heat")):
+        x = sig.get(k) or {}
+        if k not in fam and x.get("basis") == "observed" and x.get("fired") and x.get("value_text"):
+            # a reading the page shows as flagged always names itself, with why it set no level
+            d = x.get("direction")
+            why = ("" if off else ", heat days count only while growing or at grain fill" if k == "heat"
+                   else ", wet soil counts only at harvest" if d == "wet" else ", only wet soil counts at harvest" if st == "harvest"
+                   else ", under the scoring thresholds")
+            out.append(f"{word} {x['value_text']}{why}")
+    if "veg" not in fam and v.get("basis") == "observed" and v.get("basis_scope") == "national" and (v.get("weeks_stressed") or 0) >= NOTABLE_WEEKS:
+        out.append(f"national vegetation average stressed {v['weeks_stressed']} weeks (not this region's own reading)")
+    return out
+
+
 def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
     cw, bits = LABEL.get(crop, crop), []
     v, r = sig["vhi"], sig["rain"]
     if "veg" in fam:
         wk = v.get("weeks_stressed") or 0
-        bits.append(f"Vegetation stressed (VHI under 40) for {wk} weeks during {st}" if wk >= 2 else f"Vegetation health {v.get('label')} (VHI {v['value']}) during {st}")
+        who = "National vegetation average" if v.get("basis_scope") == "national" else "Vegetation"
+        bits.append(f"{who} stressed (VHI under 40) for {wk} weeks during {st}" if wk >= 2 else f"{who}: {v.get('label')} (VHI {v['value']}) during {st}")
     if "rain" in fam:
         if r.get("pct_of_normal") is not None and r["window"] != "last 30 days":
             bits.append(f"rain {round(100 - r['pct_of_normal'])}% below normal {r['window']}" if r["pct_of_normal"] < 100 else f"rain {round(r['pct_of_normal'])}% of normal {r['window']}, wet at harvest")
@@ -358,12 +511,18 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
         scope = " (all cereals)" if en.get("match") == "cereals" else ""
         note = "adds weight" if (fam and modelled) else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone"
         bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
+    nb = notable(sig, fam, st)
+    if st == "off season":
+        bits = (["Off season, not scored: " + nb[0]] + nb[1:] if nb else ["Off season"]) + bits
+    else:
+        bits += nb
     if lvl == "no_data":
         bits.append("No vegetation or rain reading for this region")
     elif lvl in ("none", "watch") and (_no_reading(v) or _no_reading(r)) and st != "off season":
         bits.append(f"no {'vegetation' if _no_reading(v) else 'scored rain'} reading, so this rests on one signal")
     elif not bits:
-        bits.append("Off season, readings not scored" if st == "off season" else f"No stress signal during {st}")
+        bits.append(f"No stress signal in this region's own readings during {st}" if v.get("basis_scope") == "national"
+                    else f"No stress signal during {st}")
     s = "; ".join(bits)
     s = s[0].upper() + s[1:]
     return s + (f"; {cw} harvest {harvest}." if harvest else ".")
@@ -383,11 +542,15 @@ def main() -> int:
         keep_last_good(OUT, f"sat_vegetation.json {vegp} and sat_rain.json {rainp}: no observed crop signal")
     eo, eom, eop = _load("enso_outlook.json")
     pub, pubm, pubp = load_input("enso_published_effects.json")
+    enso, _em, _ep = _load("enso.json")
+    strengths, _sm, _sp = _load("enso_strengths.json")
+    ens_state = None if (_ep or _sp) else enso_state(enso, strengths)   # a stale ENSO file gives no clause
     fpma, fpmam, fpp = _load("fpma_prices.json")
     pink, pinkm, pkp = _load("worldbank_pink_sheet.json")
     problems = {n: p for n, p in (("early_warning.json", ewp), ("sat_vegetation.json", vegp), ("sat_rain.json", rainp),
                                   ("enso_outlook.json", eop), ("enso_published_effects.json", pubp),
-                                  ("fpma_prices.json", fpp), ("worldbank_pink_sheet.json", pkp)) if p}
+                                  ("fpma_prices.json", fpp), ("worldbank_pink_sheet.json", pkp),
+                                  ("enso.json", _ep), ("enso_strengths.json", _sp)) if p}
     for n, p in problems.items():
         print(f"[WARN] crop_signals: {n} {p}; its signals are left out this run")
     veg = veg if not vegp else None
@@ -399,6 +562,7 @@ def main() -> int:
     flows = json.loads((DATA_DIR / "commodity_flows.json").read_text()).get("commodities", {})
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     shares = json.loads((DATA_DIR / "ref" / "ew_area_share.json").read_text()).get("rows", {})
+    placed_share = {r["id"]: r.get("share") for r in CR.PLACED_ROWS}
     share_src = "MIRCA2000 v1.1 harvested area (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435) inside the 2-degree box; area, not production"
     try:
         with gzip.open(DATA_DIR / "ref" / "sat_vhp_history.json.gz", "rt", encoding="utf-8") as fh:
@@ -446,21 +610,28 @@ def main() -> int:
         lvl = level_of(st, sig, fam, modelled, price_hit)
         harvest = next_harvest(cal, today, season)
         sh = (shares.get(rid) or {}).get("share")
+        sh_basis, sh_src = "harvested area, MIRCA2000 (about 2000)", share_src
+        if _num(sh) is None and rid in placed_share:   # method-placed rows: share of the admin-1 unit (locate_crop_regions.py)
+            sh = placed_share[rid]
+            sh_basis = "harvested area in the admin-1 unit, MIRCA2000 (about 2000)"
+            sh_src = share_src.replace("inside the 2-degree box", "inside the admin-1 unit (Natural Earth 1:10m)")
         regions.append({
             "id": rid, "iso": iso, "country": names.get(iso) or iso, "crop": CROP_KEY.get(crop, crop),
-            "crop_label": LABEL.get(crop, crop), "area": area, "lat": lat, "lon": lon,
+            "crop_label": LABEL.get(crop, crop), "area": area, "place": place(area, crop), "lat": lat, "lon": lon,
             "share_of_national": round(sh * 100, 1) if _num(sh) is not None else None,
-            "share_basis": "harvested area, MIRCA2000 (about 2000)" if _num(sh) is not None else None,
-            "share_source": share_src if _num(sh) is not None else "no cited share for this region",
+            "share_basis": sh_basis if _num(sh) is not None else None,
+            "share_source": sh_src if _num(sh) is not None else "no cited share for this region",
             "stage": st, "stage_raw": raw, "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "calendar_source": cal.get("source"), "level": lvl,
             # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
+            "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
             "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "price": price_hit},
             "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled), "as_of": as_of_text(sig),
             "early_warning_row": rid in ew_rows,
-            "report_href": "?tab=global&mode=satellite&sat_q=" + quote(f"{area}, {names.get(iso) or iso}"),
+            # 2026-12-16: the region view of this crop in this region (an id, not a place name the page cannot resolve)
+            "report_href": "?tab=map&region=" + quote(rid),
         })
     if not regions:
         keep_last_good(OUT, "no region resolved")
@@ -473,7 +644,8 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "dropped": dropped}),
+                            "counts": counts, "rules": RULES, "dropped": dropped,
+                            "unmonitored": unmonitored(cals, regions)}),
                source="FoodShield rules over sat_vegetation.json (NOAA STAR VHI), sat_rain.json (CHIRPS), early_warning.json (ERA5, EC46), enso_outlook.json, enso_published_effects.json, fpma_prices.json, Pink Sheet, commodity_flows.json; calendars data/crop_calendars.json",
                notes="Observed, modelled and published inputs are labelled per signal with an as-of date. A level never rises on modelled or published data alone.",
                status="partial" if problems else "ok",
@@ -498,6 +670,31 @@ def _plain(x):
     if isinstance(x, dict):
         return {k: _plain(v) for k, v in x.items()}
     return x
+
+
+def unmonitored(cals, regions):
+    """Calendar pairs with no region, each with its reason (the page shows the reason, not a bare "not monitored")."""
+    have = {(r["iso"], "corn" if r["crop"] == "maize" else r["crop"]) for r in regions}
+    why = {(u["iso"], u["crop"]): u["reason"] for u in CR.UNPLACED}
+    out = []
+    for iso, crops in sorted(cals.items()):
+        for crop in sorted(crops):
+            if (iso, crop) not in have:
+                out.append({"iso": iso, "crop": CROP_KEY.get(crop, crop),
+                            "reason": why.get((iso, crop), "no region placed yet (run scripts/locate_crop_regions.py)")})
+    try:
+        tg = json.loads((DATA_DIR / "ref" / "crop_region_targets.json").read_text())["pairs"]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[WARN] crop_signals: crop_region_targets.json unreadable ({type(e).__name__}); target pairs not listed")
+        tg = []
+    listed = {(u["iso"], u["crop"]) for u in out}
+    for t in tg:
+        key = (t["iso"], CROP_KEY.get(t["crop"], t["crop"]))
+        if (t["iso"], t["crop"]) not in have and key not in listed:
+            out.append({"iso": t["iso"], "crop": key[1], "why_wanted": t.get("why"),
+                        "reason": why.get((t["iso"], t["crop"]), "no cited crop calendar found yet (USDA IPAD charts and the "
+                                                                    "FAO Crop Calendar database checked)")})
+    return out
 
 
 def _down(lvl, steps, fired):

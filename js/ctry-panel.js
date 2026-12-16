@@ -40,7 +40,6 @@
     var s = '<b style="color:' + col + '">' + esc(band) + '</b>' + (dv.length ? ', driven by ' + dv.map(function (d) { return esc(d.label.toLowerCase()) + ' (' + Math.round(d.v) + ')'; }).join(' and ') : '') + '.';
     var bl = [];
     var adj = Number(c._fdrsAdj) || 0;
-    if (adj) bl.push('Structural ' + esc(c._fdrsStructural) + ', ' + (adj > 0 ? '+' : '-') + Math.abs(adj) + ' from this month\'s live readings.');
     var comp = c._completeness;
     if (comp && comp.real < comp.total) bl.push(comp.real + ' of ' + comp.total + ' components sourced; the rest are left out, not scored as zero.');
     return '<section class="spb-sec spb-verdict"><h2 class="spb-name">' + esc(c.name) + (c.region ? ' <small>' + esc(c.region) + '</small>' : '') + '</h2><div class="spb-v"><span class="spb-n" style="color:' + col + '">' + esc(c.fdrs) + '</span><p>' + s + '</p></div>'
@@ -77,24 +76,127 @@
       + (mon.length ? foot('observed', 'satellite and gauge readings scored by written rules' + (asOf ? ', as of ' + esc(dt(asOf)) : '')) : foot('published', 'harvest months from USDA crop calendars')) + '</section>';
   }
 
-  /* ── 3. Supply: largest imports, main suppliers, flagged origins ── */
-  function supply(c, M) {
-    if (!M.loaded) return '<section class="spb-sec">' + head('Supply') + '<p class="spb-wait">Loading supplier flags...</p></section>';
-    var deps = (M.deps || []).slice(0, 3), yr = deps[0] && deps[0].year;
-    if (!deps.length) return '<section class="spb-sec">' + head('Supply') + '<p class="spb-lead">No import corridor large enough to rank.</p></section>';
-    var flagOf = function (o) {
-      if (o.flags.some(function (f) { return f.type === 'measure'; })) return '<span class="spb-flag" title="Export measure in force at this origin">export measure</span>';
-      var wx = o.flags.filter(function (f) { return f.type === 'weather'; }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0); })[0];
-      return wx ? '<span class="spb-flag" style="color:' + lvCol(wx.level) + '" title="' + esc('Weather ' + wx.level + ' in ' + (wx.area || 'a growing area') + ', as of ' + dt(wx.asOf)) + '">weather ' + esc(wx.level) + '</span>' : '';
+  /* ── 4. Imports and exports: top partners and shares, net trade, staple dependence ── */
+  var MORE = 'Reference cards, key metrics, background and actions';
+  var cropLab = function (k) { var L = (typeof _CURATED_LABEL !== 'undefined') ? _CURATED_LABEL : {}; var key = String(k).toLowerCase().replace(/[^a-z]/g, ''); return L[key] || String(k).replace(/_/g, ' ').replace(/^./, function (x) { return x.toUpperCase(); }); };
+  var NOTFOOD = { fertilizer: 1, dap: 1, urea: 1, potash: 1 };
+  var kt = function (t) { return fn('_ctrKt') ? _ctrKt(t / 1000) : Math.round(t / 1000) + ' kt'; };
+  function tradeList(c, M, side) {
+    var tm = fn('countryTrade') ? countryTrade(c.iso) : null;
+    var src = tm && tm[side] ? tm[side] : null;
+    if (!src) return { html: '', year: null };
+    var items = Object.keys(src).map(function (k) { return { k: k, v: src[k] }; })
+      .filter(function (x) { return x.v && x.v.t > 0 && !NOTFOOD[x.k]; }).sort(function (a, b) { return b.v.t - a.v.t; }).slice(0, 5);
+    if (!items.length) return { html: '<p class="spb-note">None on record.</p>', year: null };
+    /* Partner flags come from the supplier-risk model (export measures in force, weather Warning or Alert at the origin). */
+    var flagFor = function (k, iso) {
+      if (side !== 'imp' || !M.deps) return '';
+      var key = fn('_cnKey') ? _cnKey(k) : k, out = '';
+      M.deps.forEach(function (d) { if (d.key !== key && (fn('_cnKey') ? _cnKey(d.key) : d.key) !== key) return;
+        d.origins.forEach(function (o) { if (o.iso !== iso || !o.flags.length || out) return;
+          var ms = o.flags.some(function (f) { return f.type === 'measure'; });
+          var wx = o.flags.filter(function (f) { return f.type === 'weather'; }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0); })[0];
+          out = ms ? '<span class="spb-flag" title="Export measure in force at this origin">measure</span>'
+            : wx ? '<span class="spb-flag" style="color:' + lvCol(wx.level) + '" title="' + esc('Weather ' + wx.level + ' in ' + (wx.area || 'a growing area') + ', as of ' + dt(wx.asOf)) + '">' + esc(wx.level) + '</span>' : ''; }); });
+      return out;
     };
-    var tbl = '<table class="spb-t spb-sup"><thead><tr><th>Import</th><th class="num">Tonnes</th><th>Main suppliers</th></tr></thead><tbody>' + deps.map(function (d) {
-      return '<tr><td>' + cropA(d.key, d.label) + '</td><td class="num">' + (fn('_ctrKt') ? _ctrKt(d.totalKt) : Math.round(d.totalKt) + ' kt') + '</td><td>'
-        + d.origins.slice(0, 2).map(function (o) { return '<span class="spb-o">' + ctyA(o.iso, o.name) + ' <span class="spb-pc">' + pc(o.share) + '</span>' + flagOf(o) + '</span>'; }).join('') + '</td></tr>';
-    }).join('') + '</tbody></table>';
-    var lede = M.flaggedPct > 0 ? '<b>' + M.flaggedPct + '%</b> of the tonnage in the largest imports comes from a flagged origin.'
-      : 'Largest import is ' + esc(deps[0].label.toLowerCase()) + ', ' + pc(deps[0].topShare || 0) + ' from ' + esc(deps[0].topSupplier || 'one origin') + '. No main supplier is flagged.';
-    return '<section class="spb-sec">' + head('Supply') + '<p class="spb-lead">' + lede + '</p>' + tbl
-      + foot('observed', 'FAOSTAT trade matrix' + (yr ? ' ' + esc(yr) : '') + '; flags are export measures in force and weather warnings' + (M.ewAsOf ? ' as of ' + esc(dt(M.ewAsOf)) : '')) + '</section>';
+    var rows = items.map(function (x) {
+      var ps = (x.v.partners || []).filter(function (q) { return q.t > 0 && q.share_pct >= 1; }).slice(0, 2).map(function (q) {
+        return '<span class="spb-o">' + ctyA(q.iso, fn('_nameFromISO') ? (_nameFromISO(q.iso) || q.iso) : q.iso) + ' <span class="spb-pc">' + Math.round(q.share_pct) + '%</span>' + flagFor(x.k, q.iso) + '</span>'; }).join('');
+      return '<tr><td>' + cropA(x.k, cropLab(x.k)) + '</td><td class="num">' + kt(x.v.t) + '</td><td>' + (ps || '<span class="spb-quiet">n/a</span>') + '</td></tr>';
+    }).join('');
+    return { html: '<table class="spb-t spb-tr"><thead><tr><th>' + (side === 'imp' ? 'Imports' : 'Exports') + '</th><th class="num">Tonnes</th><th>' + (side === 'imp' ? 'From' : 'To') + '</th></tr></thead><tbody>' + rows + '</tbody></table>', year: items[0].v.year };
+  }
+  /* One line, only when the curated atlas's top source or the top staple supplier has no shipments in the FAOSTAT matrix.
+     Names and shares come from commoditySuppliers() (the atlas headline) and stapleSuppliers() (the block below). */
+  function matrixGap(c, tm, yr) {
+    var inMx = {};
+    Object.keys((tm && tm.imp) || {}).forEach(function (k) { ((tm.imp[k] || {}).partners || []).forEach(function (q) { if (q.t > 0) inMx[q.iso] = 1; }); });
+    var isoOf = function (p) { return p.iso || (fn('fsCountryIso') ? fsCountryIso(p.name) : null); };
+    var miss = {};
+    var at = fn('commoditySuppliers') ? (commoditySuppliers(c, null) || []).filter(function (p) { return p && p.name && p.pct > 0; })[0] : null;
+    if (at) { var ai = isoOf(at); if (ai && !inMx[ai]) miss[ai] = { name: at.name, atlas: Math.round(at.pct) }; }
+    var ss = fn('stapleSuppliers') ? stapleSuppliers(c.iso) : null, sr = ss && ss.rows && ss.rows[0];
+    if (sr && sr.iso && !inMx[sr.iso]) { miss[sr.iso] = miss[sr.iso] || { name: sr.name }; miss[sr.iso].staple = sr.share; }
+    var isos = Object.keys(miss); if (!isos.length) return '';
+    return isos.map(function (i) {
+      var m = miss[i], both = m.atlas != null && m.staple != null;
+      var where = both ? 'the curated atlas above and the staple suppliers below include them' : m.atlas != null ? 'the curated atlas above includes them' : 'the staple suppliers below include them';
+      var figs = [m.atlas != null ? m.atlas + '%' : null, m.staple != null ? m.staple + '%' : null].filter(Boolean).join(' / ');
+      return '<p class="spb-note spb-gapline">FAOSTAT\'s ' + (yr ? esc(yr) + ' ' : '') + 'matrix has no shipments from ' + esc(m.name) + ' for ' + esc(c.name) + '; ' + where + ' (' + esc(m.name) + ' ' + figs + ').</p>';
+    }).join('');
+  }
+  function trade(c, M) {
+    var tm = fn('countryTrade') ? countryTrade(c.iso) : undefined;
+    var h = head('Imports and exports');
+    var bl = [];
+    if (typeof c.net === 'number' && isFinite(c.net)) {
+      var a = Math.abs(c.net), amt = '$' + (a >= 1000 ? (a / 1000).toFixed(1) + 'B' : Math.round(a) + 'M');
+      bl.push('Net food trade <b class="spb-num">' + (c.net < 0 ? '-' : '+') + amt + '</b>: ' + (c.net < 0 ? 'net importer' : 'net exporter') + '.');
+    }
+    if (fn('commodityTradeDependency')) {
+      var dep = [['Wheat', 'wheat'], ['Rice', 'rice'], ['Maize', 'maize']].map(function (p) {
+        var v = null; try { v = commodityTradeDependency(c, p[0]); } catch (e) { v = null; }
+        var basis = fn('commodityTradeBasis') ? commodityTradeBasis(c, p[0]) : '';
+        return (v != null && /^psd/.test(basis || '')) ? p[1] + ' <b class="spb-num">' + v + '%</b>' : null;
+      }).filter(Boolean);
+      if (dep.length) bl.push('Share of use imported (USDA PSD): ' + dep.join(', ') + '.');
+    }
+    if (tm === undefined) return '<section class="spb-sec">' + h + (bl.length ? '<ul class="spb-ul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '<p class="spb-wait">Loading trade partners...</p></section>';
+    var im = tradeList(c, M, 'imp'), ex = tradeList(c, M, 'exp');
+    var yr = im.year || ex.year;
+    var gapLine = safe(matrixGap, [c, tm, yr]);
+    return '<section class="spb-sec">' + h + (bl.length ? '<ul class="spb-ul spb-tight">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="spb-duo">' + (im.html || '<p class="spb-note">No import partners on record.</p>') + gapLine + (ex.html || '<p class="spb-note">No export partners on record.</p>') + '</div>'
+      + foot('observed', 'FAOSTAT Detailed Trade Matrix' + (yr ? ' ' + esc(yr) : '') + ', tonnes; partner flags as of ' + esc(dt(M.ewAsOf) || 'the last early-warning run')) + '</section>';
+  }
+
+  /* ── Risks: flagged suppliers, export measures, chokepoints ── */
+  var CP = { turkish_straits: ['Turkish Straits', 'black-sea'], black_sea_ports: ['Black Sea ports', 'black-sea'], suez: ['Suez Canal', 'red-sea'], bab_el_mandeb: ['Bab el-Mandeb', 'red-sea'],
+    hormuz: ['Strait of Hormuz', ''], malacca: ['Strait of Malacca', ''], panama: ['Panama Canal', ''], gibraltar: ['Strait of Gibraltar', ''], dover: ['Strait of Dover', ''] };
+  function risks(c, M) {
+    if (!M.loaded) return '<section class="spb-sec">' + head('Risks') + '<p class="spb-wait">Loading supplier flags...</p></section>';
+    var li = [];
+    (M.flagged || []).slice(0, 3).forEach(function (f) {
+      var what = f.items.map(function (i) { return esc(i.dep.label.toLowerCase()) + ' ' + pc(i.share); }).join(', ');
+      var why = [];
+      f.items.forEach(function (i) { i.flags.forEach(function (g) { var w = g.type === 'measure' ? 'export measure in force' : 'weather ' + g.level + (g.area ? ' in ' + g.area : ''); if (why.indexOf(w) < 0) why.push(w); }); });
+      li.push('<b>Supplier</b> ' + ctyA(f.iso, f.name) + ' (' + what + '): ' + esc(why.join('; ')) + '.');
+    });
+    var hits = fn('restrictionsAffecting') ? (restrictionsAffecting(c.iso) || []) : [];
+    var live = hits.filter(function (h) { return fn('_cnLive') ? _cnLive(h.r) : true; });
+    live.slice(0, 3).forEach(function (h) {
+      var r = h.r, u = fn('_safeUrl') ? _safeUrl(r.source_url) : '';
+      li.push('<b>Export measure</b> ' + ctyA(r.iso, r.country || r.iso) + ', ' + esc(r.measure || 'export measure') + ' on ' + esc(String(r.commodity || '').toLowerCase()) + ': ' + h.share_pct + '% of ' + esc(c.name) + '\'s imports of it' + (u ? ' (<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">source</a>)' : '') + '.');
+    });
+    var cpd = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows.chokepoints) || {};
+    var cps = [];
+    Object.keys(cpd).forEach(function (k) { (cpd[k].exposed || []).forEach(function (e) { if (e.iso === c.iso && e.share_of_imports_pct >= 10) cps.push({ k: k, e: e, noalt: cpd[k].no_alternative }); }); });
+    cps.sort(function (a, b) { return b.e.share_of_imports_pct - a.e.share_of_imports_pct; });
+    cps.slice(0, 3).forEach(function (x) {
+      var nm = CP[x.k] ? CP[x.k][0] : x.k.replace(/_/g, ' '), scn = CP[x.k] && CP[x.k][1];
+      li.push('<b>Chokepoint</b> <a class="spb-l" href="?tab=scenario' + (scn ? '&amp;scenario=' + scn : '') + '">' + esc(nm) + '</a>: about ' + Math.round(x.e.share_of_imports_pct) + '% of ' + esc(x.e.commodity) + ' imports pass it' + (x.noalt ? ', no practical alternative route' : '') + '.');
+    });
+    var lead = li.length ? '' : '<p class="spb-lead">No flagged supplier, export measure in force or chokepoint carrying 10% or more of a staple import.</p>';
+    return '<section class="spb-sec">' + head('Risks') + lead + (li.length ? '<ul class="spb-ul spb-risk">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + foot('observed', 'supplier flags and export measures on record' + (M.ewAsOf ? ' as of ' + esc(dt(M.ewAsOf)) : '') + '; chokepoint shares are FAOSTAT routes by geography (modelled)') + '</section>';
+  }
+
+  /* ── 6. Shocks and news: disturbances on record and stories naming the country ── */
+  function shocks(c, M) {
+    if (!M.loaded) return '';
+    var li = [];
+    (M.dist || []).slice(0, 2).forEach(function (x) {
+      var u = fn('_safeUrl') ? _safeUrl(x.url) : '';
+      li.push((u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a>' : esc(x.title)) + ' <span class="spb-quiet">' + esc(x.source) + ', ' + esc(dt(x.date)) + '</span>');
+    });
+    (M.news || []).slice(0, 2).forEach(function (x) {
+      var u = fn('_safeUrl') ? _safeUrl(x.url) : '';
+      li.push((u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a>' : esc(x.title)) + ' <span class="spb-quiet">' + esc(x.source || 'news') + ', ' + esc(dt(x.last_seen || x.first_seen)) + '</span>');
+    });
+    return '<section class="spb-sec">' + head('Shocks and news') + (li.length ? '<ul class="spb-ul spb-news">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
+      : '<p class="spb-lead">No disaster alert, ReliefWeb report or news story names ' + esc(c.name) + ' right now.</p>')
+      + foot('observed', 'GDACS, ReliefWeb, FoodShield alerts and the news feed') + '</section>';
   }
 
   /* ── 4. Prices: local FPMA year-on-year, else WFP ── */
@@ -145,19 +247,67 @@
   }
   function safe(f, args) { try { return f.apply(null, args); } catch (e) { console.warn('[FoodShield] panel block failed', e); return ''; } }
 
-  function draw(c) {
-    var sp = document.getElementById('sidepanel'); if (!sp) return;
+  /* Staple suppliers (original panel block, with bars) and the World Bank crisis projection, drawn by index.html's own helpers. */
+  function staple(c) {
+    if (!fn('stapleSuppliersHTML')) return '';
+    return '<section class="spb-sec spb-staple">' + head('Staple suppliers') + stapleSuppliersHTML(c) + '</section>';
+  }
+  /* A placeholder (file not loaded yet) is kept: index.html's loader fills every [data-wfso-iso] in place. */
+  function wfso(c) {
+    var h = fn('wfsoCardHTML') ? wfsoCardHTML(c.iso) : '';
+    return h ? '<section class="spb-wfso">' + h + '</section>' : '';
+  }
+  /* The same card also sits in the fold's reference list; hide that copy so it shows once. */
+  function hideFoldWfso() {
+    var box = document.getElementById('sp-suppliers'); if (!box) return;
+    Array.prototype.forEach.call(box.children, function (n) {
+      var t = n.querySelector && n.querySelector('.sp-section-title');
+      if (n.classList && n.classList.contains('sp-section') && t && /^World Bank\s*\u00b7\s*WFSO/i.test(t.textContent.trim())) n.style.display = 'none';
+    });
+  }
+  var _obs = null;
+  function watchFold() {
+    var box = document.getElementById('sp-suppliers');
+    if (!box || _obs || typeof MutationObserver === 'undefined') return;
+    _obs = new MutationObserver(hideFoldWfso); _obs.observe(box, { childList: true });
+  }
+
+  /* Stable slots: the original score bars (#sp-comps) and the trade atlas (#trade-atlas-cta, #tfa-side-panel) are moved
+     in once and filled by their own code in index.html, so route drawing and flow cards work as before. */
+  function slots(sp) {
     var el = document.getElementById('sp-brief');
     if (!el) {
       el = document.createElement('div'); el.id = 'sp-brief'; el.className = 'spb';
+      /* The original panel's order, cleaner: score block, trade atlas, drivers, then the briefing sections. */
+      el.innerHTML = '<div id="spb-top"></div><div id="spb-score"></div>'
+        + '<section class="spb-sec spb-atlas"><h3 class="spb-h">Trade flows</h3><p class="spb-note spb-atlas-n">Pick imports or exports and a crop to draw the routes on the map; click a route for its card.</p><div id="spb-tfa"></div></section>'
+        + '<section class="spb-sec spb-drv"><h3 class="spb-h">What drives the score</h3><div id="spb-comps"></div></section>'
+        + '<div id="spb-mid"></div><div id="spb-risk"></div><div id="spb-wfso"></div><div id="spb-end"></div>';
       var hd = sp.querySelector('.sp-header');
       if (hd && hd.nextSibling) sp.insertBefore(el, hd.nextSibling); else sp.appendChild(el);
+      var mv = function (id, to) { var n = document.getElementById(id), t = document.getElementById(to); if (n && t) t.appendChild(n); };
+      mv('sp-comps', 'spb-comps'); mv('trade-atlas-cta', 'spb-tfa'); mv('tfa-side-panel', 'spb-tfa');
+      var det = sp.querySelector('.sp-score-detail'), sc = document.getElementById('spb-score');
+      if (det && sc) sc.appendChild(det);
     }
+    return el;
+  }
+  function draw(c) {
+    var sp = document.getElementById('sidepanel'); if (!sp) return;
+    slots(sp);
     var M = fn('ctrNowModel') ? ctrNowModel(c) : { loaded: false, F: {} };
     var rows = cropRowsFor(c, M);
     var open = sp.classList.contains('spb-open');
-    el.innerHTML = safe(verdict, [c]) + safe(crops, [c, M, rows]) + safe(supply, [c, M]) + safe(prices, [c, M]) + safe(links, [c, M, rows])
-      + '<button type="button" class="spb-more" aria-expanded="' + open + '">' + (open ? 'Hide detail' : 'More detail: score math, trade atlas, sources') + '</button>';
+    document.getElementById('spb-top').innerHTML = safe(verdict, [c]);
+    /* The peer block is created by openPanel beside the score strip; keep it in the score slot. */
+    var pe = document.getElementById('sp-score-peers'), sc = document.getElementById('spb-score');
+    if (pe && sc && pe.parentNode !== sc) sc.appendChild(pe);
+    document.getElementById('spb-mid').innerHTML = safe(crops, [c, M, rows]) + safe(trade, [c, M]) + safe(staple, [c]);
+    document.getElementById('spb-risk').innerHTML = safe(risks, [c, M]);
+    document.getElementById('spb-wfso').innerHTML = safe(wfso, [c]);
+    hideFoldWfso(); watchFold();
+    document.getElementById('spb-end').innerHTML = safe(prices, [c, M]) + safe(shocks, [c, M]) + safe(links, [c, M, rows])
+      + '<button type="button" class="spb-more" aria-expanded="' + open + '">' + (open ? 'Hide detail' : MORE) + '</button>';
   }
 
   function render(c) {
@@ -177,7 +327,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var mb = t.closest('#sp-brief .spb-more');
-    if (mb) { var sp = document.getElementById('sidepanel'), on = sp.classList.toggle('spb-open'); mb.setAttribute('aria-expanded', on); mb.textContent = on ? 'Hide detail' : 'More detail: score math, trade atlas, sources'; return; }
+    if (mb) { var sp = document.getElementById('sidepanel'), on = sp.classList.toggle('spb-open'); mb.setAttribute('aria-expanded', on); mb.textContent = on ? 'Hide detail' : MORE; return; }
     var ew = t.closest('#sp-brief [data-spb-ew]');
     if (ew && typeof _mbEW === 'function' && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) { e.preventDefault(); _mbEW(ew.getAttribute('data-spb-ew')); }
   });
@@ -223,7 +373,21 @@
     '.spb a.spb-l.fs-ent{color:var(--accent);border-bottom-color:transparent}.spb a.spb-l.fs-ent:hover{border-bottom-color:currentColor}',
     '.spb-l.is-main{font-weight:600}',
     '.spb-more{display:block;margin-top:14px;padding:4px 0;background:none;border:0;color:var(--t3);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}',
-    '.spb-more:hover{color:var(--t1)}'
+    '.spb-more:hover{color:var(--t1)}',
+    '.spb-tight{margin:0 0 8px}',
+    '.spb-gapline{margin:6px 0 0}',
+    '#sidepanel .spb-drv .comp-val{width:38px;white-space:nowrap}#sidepanel .spb-drv .comp-weight{width:46px;white-space:nowrap}#sidepanel .spb-drv .comp-track{width:72px}',
+    '.spb-duo{display:grid;grid-template-columns:1fr;gap:12px}',
+    '.spb-tr td:first-child{min-width:84px}',
+    '.spb-risk li,.spb-news li{margin:4px 0}.spb-risk b{color:var(--t1);font-weight:600;margin-right:2px}',
+    '.spb-news a,.spb-risk a:not(.spb-l):not(.fs-ent){color:var(--t1);text-decoration:underline;text-decoration-color:var(--b2);text-underline-offset:2px}',
+    '.spb-drv #sp-comps{margin:0;padding:0;border:0}.spb-drv #sp-comps>.sp-section-title{display:none}',
+    '.spb-drv .provenance-badge,.spb-drv .comp-label span[style*="Geist Mono"]{font-size:9px!important;background:none!important;padding:0!important;margin-left:5px!important;letter-spacing:0!important;color:var(--t3)!important;text-transform:lowercase}',
+    '.spb-atlas #trade-atlas-cta,.spb-atlas #tfa-side-panel{margin:6px 0 0}',
+    '.spb-atlas .spb-atlas-n{margin:0 0 4px}',
+    '.spb-wfso{border-bottom:1px solid var(--b1)}.spb-wfso:empty{display:none}.spb-wfso .sp-section{margin:0;padding:12px 0}',
+    '#sp-suppliers>.sp-sup-note,#sp-suppliers>.supplier-row,#sp-suppliers>.sp-sup-warn,#sp-suppliers>.sp-sup-src,#sp-suppliers>[data-wfso-iso]{display:none}',
+    '#spb-score .sp-score-detail{padding:0 0 8px;border:0}#spb-score{border-bottom:1px solid var(--b1);padding-bottom:10px}'
   ].join('\n');
   var st = document.createElement('style'); st.id = 'spb-css'; st.textContent = css; document.head.appendChild(st);
 

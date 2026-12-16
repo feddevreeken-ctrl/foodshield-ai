@@ -13858,6 +13858,78 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-elnino .hit-table td.num { text-align:left; font-family:inherit; }
 }
 @media (max-width:760px) { #tab-elnino .hit-row { grid-template-columns:1fr; } #tab-elnino .hit-head { display:none; } #tab-elnino .hit-crop { flex-direction:row; gap:12px; align-items:baseline; } }
+/* ===== 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet"): the six-step chain replaces the
+   lens tab bar and the status band; each lens opens on a headline and three dated numbers. Solid = observed, dashed =
+   expected (forecast, model or projection), hatched = published. The "On this page" rail is gone, so its gutter is too. */
+@media (min-width:1100px) { #tab-elnino .content-page.enso-root { padding-right:30px !important; } }
+#tab-elnino #enso-view-nav.enso-chain6 { display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; height:auto !important; min-height:0; margin:0 0 28px; padding:0; overflow:visible; border-bottom:1px solid var(--b2); background:var(--bg0); }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn { position:relative; display:flex !important; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:3px; height:auto !important; min-height:0 !important; min-width:0; max-width:none; margin:0; padding:12px 26px 16px 14px !important; border:0; border-top:2px solid transparent; border-right:0; background:none; text-align:left; white-space:normal; overflow:visible; color:var(--t2); cursor:pointer; }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn::before { content:''; position:absolute; left:14px; right:26px; bottom:7px; border-bottom:2px solid var(--t3); }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn.is-exp::before { border-bottom-style:dashed; }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn::after { content:none; }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn:not(:last-child)::after { content:'\25B8'; display:block !important; position:absolute; left:auto; right:8px; top:14px; bottom:auto; width:auto; height:auto; background:none !important; border:0; transform:none; opacity:1; color:var(--t3); font:11px/1 'Geist',sans-serif; }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn[aria-selected="true"] { border-top-color:var(--warm); background:var(--plate); color:var(--t1); }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn[aria-selected="true"]::before { border-bottom-color:var(--warm); }
+#tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn:hover { background:var(--b1); color:var(--t1); }
+#tab-elnino #enso-view-nav.enso-chain6 .enso-view-label { font:500 11px/1.2 'Geist Mono',monospace !important; letter-spacing:.06em; text-transform:uppercase; color:var(--t3); }
+#tab-elnino #enso-view-nav.enso-chain6 .ch-s { font:600 14px/1.3 'Geist',sans-serif; color:var(--t1); }
+#tab-elnino .enso-story-upd { margin:14px 0 0; font:400 12px/1.4 'Geist Mono',monospace; color:var(--t3); }
+#tab-elnino .enso-story-upd > * { display:inline !important; margin:0 .4em 0 0 !important; font:inherit !important; color:inherit; }
+#tab-elnino #enso-view-nav.enso-chain6 .ch-n { font:400 12.5px/1.35 'Geist',sans-serif; color:var(--t2); font-variant-numeric:tabular-nums; }
+#tab-elnino #enso-foodband, #tab-elnino .enso-view-heading { display:none !important; }
+/* the lead: one headline, then three numbers, each with its label and its as-of line */
+#tab-elnino .enso-story-lead { margin:0 0 36px; }
+#tab-elnino .enso-story-lead[hidden] { display:none; }
+#tab-elnino .enso-story-h { margin:0 0 22px; max-width:30em; font:400 34px/1.15 'Instrument Serif',serif; color:var(--t1); text-wrap:balance; }
+#tab-elnino .enso-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px; max-width:1100px; }
+#tab-elnino .enso-kpi { padding:12px 0 0; border-top:2px solid var(--t2); }
+#tab-elnino .enso-kpi:is(.is-fc,.is-mod,.is-proj) { border-top-style:dashed; }
+#tab-elnino .enso-kpi.is-pub { border-top:0; padding-top:14px; background:repeating-linear-gradient(135deg, var(--t3) 0 1px, transparent 1px 5px) top left / 100% 4px no-repeat; }
+#tab-elnino .enso-kpi-v { display:block; font:500 30px/1.1 'Geist',sans-serif; color:var(--t1); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+#tab-elnino .enso-kpi-l { margin:6px 0 0; max-width:none; font:400 14px/1.4 'Geist',sans-serif; color:var(--t1); }
+#tab-elnino .enso-kpi-d { display:block; margin-top:6px; font:400 11.5px/1.4 'Geist Mono',monospace; color:var(--t3); }
+/* the one fold per lens */
+#tab-elnino details.enso-evfold > summary .ev-t { color:var(--t1); }
+#tab-elnino details.enso-evfold > summary .ev-n { font:400 13px/1.4 'Geist',sans-serif; color:var(--t3); }
+#tab-elnino .enso-evdetail { margin:0 0 32px; }
+#tab-elnino .enso-evdetail-h { margin:0 0 8px; font:500 15px/1.4 'Geist',sans-serif; color:var(--t1); }
+/* Harvests: one bar per main harvest, dashed = modelled, the line = 9 in 10 outcomes */
+#tab-elnino .hvb { display:grid; gap:0; }
+#tab-elnino .hvb-row { display:grid; grid-template-columns:minmax(150px,220px) minmax(0,1fr) 170px; align-items:center; gap:16px; padding:8px 0; border-bottom:1px solid var(--grid); }
+#tab-elnino .hvb-axis { border-bottom:0; padding-top:2px; }
+#tab-elnino .hvb-who { font:500 14px/1.3 'Geist',sans-serif; }
+#tab-elnino .hvb-who small, #tab-elnino .hvb-v small { display:block; font:400 12px/1.4 'Geist',sans-serif; color:var(--t3); }
+#tab-elnino .hvb-track { position:relative; height:26px; }
+#tab-elnino .hvb-axis .hvb-track { height:16px; }
+#tab-elnino .hvb-track > i { position:absolute; display:block; }
+#tab-elnino .hvb-zero { top:0; bottom:0; width:1px; background:var(--t3); }
+#tab-elnino .hvb-bar { top:5px; height:16px; box-sizing:border-box; border:1.5px dashed var(--enso-harm-ink,#e08a4e); background:color-mix(in srgb, var(--enso-harm-ink,#e08a4e) 22%, transparent); }
+#tab-elnino .hvb-bar.is-rise { border-color:var(--enso-benefit,#4f9fa8); background:color-mix(in srgb, var(--enso-benefit,#4f9fa8) 22%, transparent); }
+#tab-elnino .hvb-w { top:12px; height:2px; background:var(--t2); }
+#tab-elnino .hvb-w::before, #tab-elnino .hvb-w::after { content:''; position:absolute; top:-4px; width:1px; height:10px; background:var(--t2); }
+#tab-elnino .hvb-w::before { left:0; } #tab-elnino .hvb-w::after { right:0; }
+#tab-elnino .hvb-axis .hvb-track b { position:absolute; white-space:nowrap; transform:translateX(-50%); font:400 11px/1 'Geist Mono',monospace; color:var(--t3); }
+#tab-elnino .hvb-v { font:400 13px/1.3 'Geist',sans-serif; color:var(--t2); font-variant-numeric:tabular-nums; }
+#tab-elnino .hvb-v b { font-weight:600; color:var(--t1); }
+#tab-elnino .hit-table .hit-rise { display:block; color:var(--t3); font-size:12.5px; }
+#tab-elnino .hit-table .hit-dir { color:var(--t2); }
+#tab-elnino .enso-reach-t tbody th { width:auto; white-space:normal; }
+#tab-elnino .enso-reach-t td[data-k="Rain"] { white-space:nowrap; }
+@media (max-width:760px) {
+  #tab-elnino #enso-view-nav.enso-chain6 { display:flex !important; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; margin:0 -16px 22px; padding:0 16px; scrollbar-width:none; }
+  #tab-elnino #enso-view-nav.enso-chain6 { align-items:stretch; }
+  #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn { flex:0 0 172px; height:auto !important; align-self:stretch; padding:10px 22px 14px 10px !important; }
+  #tab-elnino #enso-view-nav.enso-chain6 .ch-s { font-size:13.5px; }
+  #tab-elnino #enso-view-nav.enso-chain6 .enso-view-label { font-size:12px !important; }
+  #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn::before { left:10px; right:22px; }
+  #tab-elnino .enso-story-h { font-size:27px; }
+  #tab-elnino .enso-kpis { grid-template-columns:minmax(0,1fr); gap:18px; }
+  #tab-elnino .enso-kpi-v { font-size:26px; }
+  #tab-elnino .hvb-row { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; }
+  #tab-elnino .hvb-track { grid-column:1 / -1; grid-row:2; }
+  #tab-elnino .hvb-axis .hvb-track { grid-row:1; }
+}
+@media (max-width:760px) { #tab-elnino .hvb-axis > span:not(.hvb-track) { display:none; } #tab-elnino .hvb-axis .hvb-track { grid-column:1 / -1; } }
 #tab-elnino .enso-hvd-chips button, #tab-elnino .enso-hv-who [data-hv-go], #tab-elnino .enso-hv-weak-list [data-hv-go] { background:none; border:0; padding:0; color:var(--t1); font:inherit; text-decoration:underline; text-decoration-color:var(--t3); text-underline-offset:3px; cursor:pointer; min-height:24px; }
 #tab-elnino .enso-hvd-chips button { font:14px/1.3 'Geist',sans-serif; }
 #tab-elnino .enso-hvd-chips button[aria-current="true"] { text-decoration-color:#86c7cc; text-decoration-thickness:2px; }
@@ -47321,7 +47393,7 @@ function fsReportMailHref() {
           rk === 'odds' ? 'CPC’s odds that the month lands in the driest or wettest third of the models’ own past months; 33% each is no lean. Coloured from about 40%, full at 70%. Hover for the forecast change in rain. Blank where the month is normally dry.' : 'Masked where the month is normally dry. The average of many model runs: a real month swings further.',
         winter: (rk === 'spi' ? 'Drought index of this season’s three months against 1991-2020 (NOAA PREC/L gauges). ' : '') + 'Masked where the season is arid. One winter: local swings are its own, not a rule.' }[sc.view] ||
         (rk === 'spi' ? 'Drought index of the season’s three months against 1991-2020 (NOAA PREC/L gauges), averaged over the winters. ' : '') + 'Masked where the season is arid. Hover a place for how many of the winters agreed.') + '</div></div>' : '';
-    var barKey = sc.view === 'now' || sc.view === 'month' || sc.view === 'outlook' ? '<div class="enso-legend-block enso-lk-marks"><div class="enso-legend-t">Time bar: Niño 3.4 °C bars, headline counts</div><div class="ctr-note">Each bar is the Niño 3.4 box, the central Pacific where El Niño is measured; the number over it counts that stop’s headlines, or on forecast months the official forecasts marked. Dashed bars are the forecast, the raw average of ' + olN() + ' North American models (NMME).</div></div>' : '';
+    var barKey = sc.view === 'now' || sc.view === 'month' || sc.view === 'outlook' ? '<div class="enso-legend-block enso-lk-marks"><div class="enso-legend-t">Time bar: central Pacific °C bars, headline counts</div><div class="ctr-note">Each bar is the Niño 3.4 box, the central Pacific where El Niño is measured; the number over it counts that stop’s headlines, or on forecast months the official forecasts marked. Dashed bars are the forecast, the raw average of ' + olN() + ' North American models (NMME).</div></div>' : '';
     var stripe = function (c, bg) { return '<svg class="enso-sw-stripe" aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><rect width="16" height="10" fill="' + bg + '"/><path d="M-2 10L8 0M3 10L13 0M8 10L18 0" stroke="' + c + '" stroke-width="2"/></svg>'; };
     var sq2 = function (c) { return '<svg class="enso-sw-stripe" aria-hidden="true" width="16" height="10" viewBox="0 0 16 10"><rect width="16" height="10" fill="' + c + '"/></svg>'; };
     var wN = rw7.days === 14 ? 'the 14 days' : 'the week', wT = rw7.days === 14 ? 'two weeks' : 'week';
@@ -47595,7 +47667,8 @@ function fsReportMailHref() {
       /* The map leads every lens but Harvests. 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"):
          Harvests opens on the ranked answer (which harvests, how much, when, how sure, crops now) and its track-record
          fold; the map follows them. */
-      var after = S.sub === 'ensoharvest' ? (document.getElementById('enso-hitlist') || document.getElementById('enso-hindcast')) : null;
+      /* 2026-12-16 rebuild: Ocean's map follows CPC's odds, Harvests' map the bar chart, every other lens's its lead. */
+      var after = S.sub === 'ensoharvest' ? (document.getElementById('enso-hvbars') || document.getElementById('enso-hitlist')) : S.sub === 'elnino' ? document.getElementById('enso-strengths') : document.getElementById('enso-lead-' + S.sub);
       if (after && after.parentElement === sv) { if (after.nextElementSibling !== grid) { after.after(grid); resizeEnsoMap(); } return; }
       { if (sv.firstElementChild !== grid) { sv.insertBefore(grid, sv.firstElementChild); resizeEnsoMap(); } return; }
     } catch (e) {}
@@ -48367,7 +48440,8 @@ function fsReportMailHref() {
     var cl = sstClass(), bm = cl && S.sstcomp.box_means_c && S.sstcomp.box_means_c[cl.key + '/' + sstSeason().key], sc = sstScene();
     /* Each °C reading carries the map's own colour for that value, so the strip reads as a key to the sea. */
     var sw = function (v) { return typeof v === 'number' ? '<i class="enso-wk-sw" style="background:' + sstColor(v) + '"></i>' : ''; };
-    var boxes = function (b) { return b ? '<span>Niño 3.4 <b>' + sw(b.nino34) + num(b.nino34, 1) + ' °C</b></span><span>Niño 1+2 <b>' + sw(b.nino12) + num(b.nino12, 1) + ' °C</b></span>' : ''; };
+    /* 2026-12-16 rebuild (owner: no index names in the open view): the boxes go by where they are; the index name is the tooltip. */
+    var boxes = function (b) { return b ? '<span title="Niño 3.4">Central Pacific <b>' + sw(b.nino34) + num(b.nino34, 1) + ' °C</b></span><span title="Niño 1+2">Peru coast <b>' + sw(b.nino12) + num(b.nino12, 1) + ' °C</b></span>' : ''; };
     /* A past winter or the outlook on the map: the strip reads the same maps, not this week. */
     if (sc.view === 'outlook') { var ob = olBox();
       var cq = olCpc(), gap = cq && ob && typeof ob.nino34 === 'number' ? ob.nino34 - cq.m : null;
@@ -48377,7 +48451,7 @@ function fsReportMailHref() {
       el.innerHTML = '<span>' + esc(winLabel(sc.win.label)) + ' El Niño · ' + esc(seasonOfEvent(sc.win.label, sstSeason().key, sc.season)) + ' · 1991-2020 base</span>' + boxes(wb) + '<span>Winter ONI <b>' + num(sc.win.djf_oni, 1) + '</b></span><span>Peak ONI <b>' + num(sc.peak, 1) + '</b></span>'; return; }
     if (cl) { el.innerHTML = '<span>' + esc(cl.label) + ' winters · average of ' + cl.n + ' · ' + esc(sstSeason().label) + ' · 1991-2020 base</span>' + boxes(bm) + '<span>Mean winter ONI <b>' + num(cl.mean_djf_oni, 1) + '</b></span>'; return; }
     /* A month or the last 30 days: the same OISST grid's box means, labelled as a cross-check of the picture. */
-    var four = function (b) { return [['nino4', 'Niño 4'], ['nino34', 'Niño 3.4'], ['nino3', 'Niño 3'], ['nino12', 'Niño 1+2']].map(function (k) { return '<span>' + k[1] + ' <b>' + sw(b[k[0]]) + num(b[k[0]], 1) + ' °C</b></span>'; }).join(''); };
+    var four = function (b) { return [['nino4', 'West-central Pacific', 'Niño 4'], ['nino34', 'Central Pacific', 'Niño 3.4'], ['nino3', 'East Pacific', 'Niño 3'], ['nino12', 'Peru coast', 'Niño 1+2']].map(function (k) { return '<span title="' + k[2] + '">' + k[1] + ' <b>' + sw(b[k[0]]) + num(b[k[0]], 1) + ' °C</b></span>'; }).join(''); };
     if (sc.view === 'month') { el.innerHTML = '<span>' + esc(sc.season) + ' · OISST monthly mean, 1971-2000 base · a cross-check, not CPC’s index</span>' + four(sc.mon.box_means_c || {}); return; }
     var sq = seaNow();
     if (sc.view === 'now' && sq.days !== 7) { el.innerHTML = '<span>Last ' + sq.days + ' days · ' + esc(dayRange(sq.start, sq.end)) + ' · OISST vs 1971-2000 · cross-check, not CPC’s index</span>' + four(sq.box); return; }
@@ -48386,8 +48460,8 @@ function fsReportMailHref() {
       '<span>CPC weekly · ' + esc((function () { var m = String(last.date || '').match(/^(\d{2})([A-Z]{3})(\d{4})$/), M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
         if (!m) return weeklyDate(last.date); var c = Date.UTC(+m[3], M.indexOf(m[2]), +m[1]), a = new Date(c - 3 * 864e5), z = new Date(c + 3 * 864e5);
         return a.getUTCDate() + (a.getUTCMonth() === z.getUTCMonth() ? '' : ' ' + MON3[a.getUTCMonth()]) + '-' + z.getUTCDate() + ' ' + MON3[z.getUTCMonth()]; })()) + ' · 1991-2020 base</span>' +
-      [['nino4','Niño 4'],['nino34','Niño 3.4'],['nino3','Niño 3'],['nino12','Niño 1+2']].map(function (k) {
-        return '<span>' + k[1] + ' <b>' + sw(last[k[0]]) + num(last[k[0]], 1) + ' °C</b></span>';
+      [['nino4','West-central Pacific','Niño 4'],['nino34','Central Pacific','Niño 3.4'],['nino3','East Pacific','Niño 3'],['nino12','Peru coast','Niño 1+2']].map(function (k) {
+        return '<span title="' + k[2] + '">' + k[1] + ' <b>' + sw(last[k[0]]) + num(last[k[0]], 1) + ' °C</b></span>';
       }).join('') : '<span>Weekly Niño-box readings unavailable.</span>';
   }
 
@@ -48704,7 +48778,8 @@ function fsReportMailHref() {
     /* Seasons in month names, as the calendar header reads ("Oct–Dec", "Apr–Jun 2027"). */
     var sName = function (code, label) { var x = T.seasons.filter(function (q) { return q.season === code; })[0], m = x ? String(x.months).split(' ') : [], y = String(label || '').match(/(\d{4})(?:-(\d{2}))?$/);
       return m.length === 3 ? m[0] + '-' + m[2] + (y ? ' ' + (y[2] ? '20' + y[2] : y[1]) : '') : code; };
-    var lead = '<p class="enso-plate-lede">' + (top ? 'CPC’s median forecast (issued ' + esc(stamp(new Date(top.issued + 'T00:00:00Z'))) + ') peaks at RONI ' + num(top.median, 2) + ' °C in ' + esc(sName(top.season, top.label)) + ' (90% range ' + num(top.p05, 2) + ' to ' + num(top.p95, 2) + ')' +
+    /* 2026-12-16 rebuild: plain words on the open plate; the index (RONI) is named in the notes fold below. */
+    var lead = '<p class="enso-plate-lede">' + (top ? 'NOAA’s middle forecast (issued ' + esc(stamp(new Date(top.issued + 'T00:00:00Z'))) + ') peaks at ' + num(top.median, 2) + ' °C in ' + esc(sName(top.season, top.label)) + ' (90% range ' + num(top.p05, 2) + ' to ' + num(top.p95, 2) + ')' +
       (last && last !== top ? ' and falls to ' + num(last.median, 2) + ' by ' + esc(sName(last.season, last.label)) + (firstNeutral && firstNeutral.season === last.season ? ', when neutral is likeliest (' + firstNeutral.classes.neutral + '%)' : '') : '') + '.'
       : firstNeutral ? 'CPC gives neutral conditions the highest probability in ' + esc(firstNeutral.season) + ' (' + firstNeutral.classes.neutral + '%).' : '') + '</p>';
     /* Forecast blue: the colour the next-twelve-months key uses for forecasts. */
@@ -48731,7 +48806,7 @@ function fsReportMailHref() {
       return '<th scope="col"' + cellAttr(c) + ' title="' + esc(c.s.season + ': ' + c.s.months) + '"><b>' + esc(c.mid >= 0 ? MON3[c.mid] : c.s.season) + '</b><span>' + esc(c.span) + '</span>' +
         (c.isNow ? '<em class="enso-cal-today">today</em>' : '') + (c.isPeak ? '<em class="enso-cal-peak">peak</em>' : '') + '</th>'; }).join('') + '</tr>';
     el.innerHTML = '<figure class="enso-plate is-published enso-strength-plate" data-kind="published">' +
-      plateHead('How strong, and for how long', 'NOAA CPC strength odds, ' + esc(T.issued) + ' · RONI · three-month seasons by middle month', stamp(metaDate('strengths')), 'published') +
+      plateHead('How strong, and for how long', 'NOAA strength odds, issued ' + esc(T.issued) + ' · three-month seasons by middle month', stamp(metaDate('strengths')), 'published') +
       '<div class="plate-body">' + lead + '<div class="enso-strength-scroll" tabindex="0" role="region" aria-label="CPC strength odds by season, scrolls sideways"><table class="enso-strength-table"><thead>' + yearRow + monthRow + '</thead><tbody>' +
       rows.map(function (c) {
         return '<tr><th scope="row">' + rowHead(c) + '</th>' + cols.map(function (col) {
@@ -48739,11 +48814,11 @@ function fsReportMailHref() {
           return '<td' + cellAttr(col, v >= 50 ? 'is-high' : '', shade(v)) + '>' + (v ? v + '%' : '<span class="enso-ol-na" aria-label="under 1%">&lt;1%</span>') + '</td>';
         }).join('') + '</tr>';
       }).join('') + '</tbody>' +
-      (RO.length ? '<tfoot><tr><th scope="row">Median RONI</th>' + cols.map(function (col) { var r = med[col.s.season]; return '<td' + cellAttr(col) + '>' + (r ? num(r.median, 2) + '<span>' + num(r.p05, 1) + ' to ' + num(r.p95, 1) + '</span>' : '') + '</td>'; }).join('') + '</tr></tfoot>' : '') +
+      (RO.length ? '<tfoot><tr><th scope="row">Middle forecast, °C</th>' + cols.map(function (col) { var r = med[col.s.season]; return '<td' + cellAttr(col) + '>' + (r ? num(r.median, 2) + '<span>' + num(r.p05, 1) + ' to ' + num(r.p95, 1) + '</span>' : '') + '</td>'; }).join('') + '</tr></tfoot>' : '') +
       '</table></div></div>' +
       /* 2026-09-29 audit (owner: "declutter this part"): the other agencies are one compact row under the table (mergeAgencies);
          their longer notes, the unreached sources and the RONI/ONI footnote share this one fold. */
-      '<figcaption class="enso-log"><details class="enso-strength-notes"><summary>Notes: other agencies, RONI against ONI, how to read the table</summary><div class="enso-strength-notes-b">' +
+      '<figcaption class="enso-log"><details class="enso-strength-notes"><summary>Notes: other agencies, the two strength indices, how to read the table</summary><div class="enso-strength-notes-b">' +
       '<p>CPC percentages are on RONI; the harvest fit uses ONI' + (S.strengths && S.strengths.oni_roni_gap && typeof S.strengths.oni_roni_gap.jja_gap === 'number' ? ', which ran ' + num(S.strengths.oni_roni_gap.jja_gap, 1).replace('+', '') + ' °C above RONI in June-August; the gap moves through an event.' : '.') + (small.length ? ' ' + esc(small.join('; ')) + '.' : '') + '</p>' +
       '<p>Columns are CPC’s overlapping three-month seasons, each headed by its middle month. Median row: CPC’s median RONI, 5th to 95th percentile below it. “Peak” marks the season where that median is highest; “today” sits in the season centred on this month.</p>' +
       '<p><a href="' + esc(safeUrl(T.url)) + '" target="_blank" rel="noopener">CPC strength probabilities</a></p></div></details></figcaption></figure>';
@@ -48762,6 +48837,8 @@ function fsReportMailHref() {
       notes.querySelectorAll('.enso-moved').forEach(function (n) { n.remove(); });
       var first = notes.firstChild;
       src.querySelectorAll('.enso-bul-row').forEach(function (r) { var sEl = r.querySelector('.enso-bul-s'), ag = r.querySelector('.enso-bul-ag'); r.title = (r.querySelector('.enso-bul-t') || {}).textContent || '';
+        /* 2026-12-16 rebuild: the open view names the box by place; the agency's own wording stays in the row's tooltip. */
+        var bt = r.querySelector('.enso-bul-t'); if (bt) bt.textContent = bt.textContent.replace(/\bNiño 3\.4\b/g, 'central Pacific').replace(/\bNiño 1\+2\b/g, 'Peru coast').replace(/\bR?ONI\b/g, 'strength index');
         if (!sEl) return; var p = document.createElement('p'); p.className = 'enso-moved'; p.innerHTML = '<b>' + esc(ag ? ag.textContent : '') + ':</b> ' + esc(sEl.textContent); notes.insertBefore(p, first); sEl.remove(); });
       var skip = src.querySelector('.enso-bul-skip'); if (skip) { skip.classList.add('enso-moved'); notes.insertBefore(skip, first); }
     }
@@ -49600,14 +49677,14 @@ function fsReportMailHref() {
       '<div class="enso-scenario"' + (S.sub === 'ensoharvest' && S.mode !== 'harvest27' ? '' : ' hidden') + '>' +
       '<button type="button" id="enso-scenario-toggle" class="enso-scenario-note" aria-controls="enso-scenario-rungs" aria-expanded="' + scenarioOpen + '"' + (modelledPaint ? ' hidden' : '') + '>Scenario</button>' +
       '<div id="enso-scenario-rungs"' + (scenarioOpen ? '' : ' hidden') + '><span class="enso-instrument-label">Scenario · ONI</span>' +
-      '<div class="enso-rungs" role="group" aria-label="ONI scenario"><button type="button" data-native="enso-level" data-value="observed" aria-pressed="' + (!S.explicitScenario) + '">Observed</button>' + publishedLevels().map(function (l) {
+      '<div class="enso-rungs" role="group" aria-label="Winter strength scenario"><button type="button" data-native="enso-level" data-value="observed" aria-pressed="' + (!S.explicitScenario) + '">Observed</button>' + publishedLevels().map(function (l) {
         return '<button type="button" data-native="enso-level" data-value="' + l[1] + '" aria-label="' + esc(l[2]) + ', ONI ' + l[1] + (l[1] === observed ? ', nearest to today’s ONI' : '') +
           '" aria-pressed="' + (S.explicitScenario && S.oni === l[1]) + '"' + (l[1] === observed ? ' class="is-observed-rung"' : '') + '>' + num(l[1], 1) + '</button>';
       }).join('') + '</div><span class="enso-rung-note">La Niña / neutral / El Niño' + (observed == null ? '' : ' · underlined: the step nearest today’s ONI, ' + num(observed, 1)) + '</span>' +
       '</div></div>' +
       '</details></div>' +
       '<label class="enso-native-label"><span class="enso-sr">Country</span><select class="enso-native" id="enso-country">' + cOpts + '</select></label>' +
-      '<label class="enso-native-label"><span class="enso-sr">ONI scenario</span><select class="enso-native" id="enso-level">' + opts + '</select></label>' +
+      '<label class="enso-native-label"><span class="enso-sr">Winter strength scenario</span><select class="enso-native" id="enso-level">' + opts + '</select></label>' +
       '<label class="enso-native-label"><span class="enso-sr">Map layer</span><select class="enso-native" id="enso-mode">' + modeOpts + '</select></label></div>';
 
     document.getElementById('enso-scenario-toggle').onclick = function () { S.scenarioExpanded = !S.scenarioExpanded; syncInstruments(); };
@@ -50111,7 +50188,7 @@ function fsReportMailHref() {
   function riskLabel() { return 'Price-risk band: seasonality and pull back toward the 3-year level, not an El Niño forecast.'; }
   function riskOniLine() {
     var P = S.prisk, t = P && P.oni_test; if (!t || t.verdict !== 'adds_nothing') return '';
-    return 'Adding El Niño (ONI) did not improve these ranges at 3-12 months (tested ' + String((P.spec || {}).first_origin || '').slice(0, 4) + '-' + String(P.last_origin || '').slice(0, 4) + ').';
+    return 'Adding El Niño did not improve these ranges at 3-12 months (tested ' + String((P.spec || {}).first_origin || '').slice(0, 4) + '-' + String(P.last_origin || '').slice(0, 4) + ').';
   }
   function riskLogLine() {
     var P = S.prisk, L = S.pflog && S.pflog.entries, first = (L && L[0] && L[0].run_date) || (P && P.first_published);
@@ -50429,7 +50506,7 @@ function fsReportMailHref() {
         var g27 = rows27.filter(function (s) { return !s.cash; }), c27 = rows27.filter(function (s) { return s.cash; });
         /* 2026-12-14 redesign: every modelled harvest figure states its basis; this list and the map are the ONI scenario. */
         var rc27 = S.outlook && S.outlook.cases && S.outlook.cases.record;
-        el.innerHTML = '<div class="enso-legend-t">2027 harvests · modelled' + (rc27 && typeof rc27.oni === 'number' ? ' <span class="enso-basis">at ONI ' + num(rc27.oni, 1) + '</span>' : '') + '</div>' +
+        el.innerHTML = '<div class="enso-legend-t">2027 harvests · modelled' + (rc27 && typeof rc27.oni === 'number' ? ' <span class="enso-basis" title="ONI ' + num(rc27.oni, 1) + '">' + esc(stRecWords(rc27)) + '</span>' : '') + '</div>' +
           '<ol class="enso-rank-list">' + g27.map(row27).join('') + '</ol>' +
           (c27.length ? '<div class="enso-legend-t">Cash crops · own unit, own test family</div><ol class="enso-rank-list">' + c27.map(row27).join('') + '</ol>' : '') +
           (pub27.length ? '<details class="enso-rank-more"><summary>Published effect only, no fitted signal · ' + pub27.length + ' countries (light hatching)</summary><p class="enso-rank-missing enso-rank-inline">' + pub27.map(function (iso) { return '<button type="button" data-map-country="' + esc(iso) + '" aria-pressed="' + (S.sel === iso) + '">' + esc(nameFor(iso)) + '</button>'; }).join(', ') + '.</p></details>' : '');
@@ -50989,8 +51066,8 @@ function fsReportMailHref() {
       coverage:'Land colour: production covered by the fit', asap:'Land colour: JRC ASAP hotspot class',
       gdacs:'Land colour: reported drought and flood severity', ipc:'Land colour: population in IPC phase 3+',
       sst:'Sea: °C against the 1971-2000 average'};
-    el.textContent = (marks[S.mode] || 'Reference geography') + ' · ' + m.date + '.';
-    if (S.sub === 'ensoharvest' && S.mode === 'harvest27') el.textContent = 'Hatched: modelled 2027 harvest change, winter scenario ONI ' + num(storyCase() ? storyCase().oni : 2.5, 1) + ' (the strongest winter in the fit), not a forecast · solid: observed now.';
+    el.textContent = (marks[S.mode] || 'Reference geography') + ' · ' + m.date + '.'; el.removeAttribute('title');
+    if (S.sub === 'ensoharvest' && S.mode === 'harvest27') { var tc = storyCase() || (S.outlook && S.outlook.cases && S.outlook.cases.record); el.textContent = 'Hatched: modelled 2027 harvest change, ' + stRecWords(tc) + ' (the strongest winter in the fit), not a forecast · solid: observed now.'; if (tc && typeof tc.oni === 'number') el.title = 'Scenario: ONI ' + num(tc.oni, 1); }
     var sn = S.mode === 'sst' && sstScene(), scT = sn && sn.view === 'class' && sn.cls;
     /* One line each, so the map stays within 110px of its title; the base periods and caveats sit in the key. */
     var ss = S.sst || {};
@@ -51479,7 +51556,7 @@ function fsReportMailHref() {
     if (S.sub === 'ensoharvest' && S.mode === 'harvest27') {
       var rows27 = hv27Rows(iso).sort(function (x, y) { return Math.abs(y.change_kt_record || 0) - Math.abs(x.change_kt_record || 0); }), wo = storyCase();
       rows27.forEach(function (r) { parts.push('<b>' + esc(cropName(r.crop)) + '</b> ' + esc(num(r.change_pct_record, 0)) + '%' + (typeof r.change_kt_record === 'number' ? ' (' + esc(fmtKtU(r.change_kt_record, r)) + ')' : '') + ' · harvest ' + esc(r.harvest) + (r.in_season ? ' (under way)' : '')); });
-      if (rows27.length) parts.push('<span style="color:#8b8980">Modelled, winter scenario at ONI ' + esc(num(wo ? wo.oni : 2.5, 1)) + '; not a forecast</span>');
+      if (rows27.length) parts.push('<span style="color:#8b8980" title="ONI ' + esc(num(wo ? wo.oni : 2.5, 1)) + '">Modelled, ' + esc(stRecWords(wo || (S.outlook && S.outlook.cases && S.outlook.cases.record))) + '; not a forecast</span>');
       else if (outSign(iso)) landRegs(iso).forEach(function (r) { parts.push('Published: output usually ' + (r.effect_direction < 0 ? 'falls' : 'rises') + ' in El Niño years, ' + esc(r.label || r.id) + ' <span style="color:#8b8980">(no fitted change)</span>'); });
       var ha = asapFor(iso);
       if (rows27.length || outSign(iso)) parts.push('<span style="color:#5b9b8a">now · ' + (ha ? 'JRC ASAP ' + esc(isoText(ha.assessment_date)) + ': ' + esc(ha.hotspot_label) : 'not assessed by JRC ASAP') + '</span>');
@@ -52706,7 +52783,7 @@ function fsReportMailHref() {
     S.ninoLabel = L.marker([5, -170], {
       interactive: false,
       icon: L.divIcon({ className: 'enso-nino-lab',
-        html: '<span>Niño 3.4 box</span>', iconSize: [120, 20], iconAnchor: [0, 20] })
+        html: '<span>Central Pacific box</span>', iconSize: [140, 20], iconAnchor: [0, 20] })
     }).addTo(S.map);
 
     drawGraticule();
@@ -54985,6 +55062,7 @@ function fsReportMailHref() {
       return '<div class="pr2-bench-row' + (secondary ? ' is-secondary' : '') + '" data-price-cf="' + esc(r.iso) + '"><span class="pr2-market-name">' + esc(r.name || nameFor(r.iso)) + '<em>' + esc(String(r.price_type || '').toUpperCase()) + '</em><small>' + esc(marketLabel(r)) + ' · as of ' + esc(poutMon(r.latest_month)) + '</small><small class="pr2-dir">' + esc(priceCfDirection(r).text) + '</small></span>' + benchSvg(r) + '<span class="pr2-verdict">' + priceCfVerdict(r) + '<span class="pr2-rank">' + esc(pxqOne(r.excess_pct.vs_fx_and_world) + ' vs benchmark, ' + rank) + '</span></span></div>';
     };
     var counts = included.reduce(function (a, r) { var v = r.excess_pct.vs_fx_and_world, p = r.placebo; a[v > p.max ? 'above' : v < p.min ? 'below' : 'inside']++; return a; }, { above: 0, inside: 0, below: 0 });
+    S.priceCounts = { above: counts.above, inside: counts.inside, below: counts.below, n: included.length };  /* 2026-12-16: the Prices lead reads the same count */
     var be = function (n) { return n + (n === 1 ? ' is' : ' are'); };
     /* Unusual pressure means above the normal-year spread; "broad" only when at least half the markets are. Nothing here
        says El Niño caused it. */
@@ -56167,6 +56245,250 @@ function fsReportMailHref() {
   if (typeof window.addEventListener === 'function') window.addEventListener('resize', alignAnalogLeaders);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignAnalogLeaders);
 
+  /* ===== 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/
+     link"). One chain of six steps (Ocean, Rain, Harvests, Shipping, Prices, People) replaces the lens tab bar and the
+     status band: each step is a lens button with a state word, one number and a solid (observed) or dashed (expected)
+     mark. Every lens then opens the same way: a plain headline, three dated numbers, one lead chart or table, who is
+     affected, and one "Evidence and method" fold that holds everything else (index names, tiers, track record, scenario
+     mechanics, sources and the feed review). Every figure is read from the feeds; a number whose feed is missing is left
+     out rather than filled in. ===== */
+  var STORY_SUBS = ['elnino', 'ensoharvest', 'ensowater', 'ensomoney', 'ensolive'];
+  var STORY_EV = {
+    elnino: 'the readings in detail, past El Niños, how it works, the next twelve months, agency notes, sources',
+    ensoharvest: 'our model in full, its track record, the crop lookup, seasons, studies, sources',
+    ensowater: 'the Panama lake model, every route, ports, rivers, sources',
+    ensomoney: 'past price paths, normal-year benchmarks, world prices, households, sources',
+    ensolive: 'the rain check, past need, sources'
+  };
+  var STORY_KW = { obs: 'observed', fc: 'forecast', mod: 'our model', pub: 'published', proj: 'projection' };
+  function stHy(s) { return String(s == null ? '' : s).replace(/[‒-―−]/g, '-'); }
+  function stDay(v) {
+    var t = String(v || '');
+    if (/^\d{2}[A-Z]{3}\d{4}$/.test(t)) return weeklyDate(t);
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return isoText(t.slice(0, 10));
+    return v instanceof Date ? stamp(v) : t;
+  }
+  function stNoYear(s) { return String(s || '').replace(/ \d{4}$/, ''); }
+  function stShort(name) { return String(name || '').replace(/^South Africa$/, 'S. Africa').replace(/^United States$/, 'US'); }
+  function stCountry(iso) {
+    return '<a class="fs-ent" data-country="' + esc(iso) + '" href="' + esc(typeof fsCountryHref === 'function' ? fsCountryHref(iso) : '/?tab=country&country=' + iso) + '">' + esc(nameFor(iso)) + '</a>';
+  }
+  function stPair(iso, crop) {
+    return '<a class="enso-xl" href="/?tab=elnino&amp;sub=ensoharvest&amp;h=' + esc(iso + '-' + crop) + '" data-hit-open="' + esc(iso + '-' + crop) + '">' + esc(nameFor(iso) + ' ' + cropName(crop)) + '</a>';
+  }
+  /* A winter scenario in words: the fit's strongest winter is named by its season ("a winter as strong as 2015-16"). */
+  function stRecWords(rec) { var m = String((rec || {}).label || '').match(/\d{4}-\d{2}/); return m ? 'a winter as strong as ' + m[0] : rec && typeof rec.oni === 'number' && S.outlook && S.outlook.cases && S.outlook.cases.record && Math.abs(rec.oni - S.outlook.cases.record.oni) < 0.05 && /\d{4}-\d{2}/.test(S.outlook.cases.record.label || '') ? 'a winter as strong as ' + String(S.outlook.cases.record.label).match(/\d{4}-\d{2}/)[0] : 'the fit’s strongest winter'; }
+  function stPct(v) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(Math.round(v)) + '%'; }
+  /* The grain rows of the harvest distribution: the same set the evidence plate draws (not in season, not exploratory,
+     never a cash crop), each with its middle outcome in tonnes on the neutral baseline. */
+  function stHarvestRows() {
+    var O = S.outlook, D = S.dist; if (!O || !D || !D.pairs) return [];
+    return D.pairs.map(function (p) {
+      var f = (O.rows_all || []).filter(function (r) { return r.iso === p.iso && r.crop === p.crop; })[0] || {}, b = typeof f.neutral_kt === 'number' ? f.neutral_kt : p.production_kt;
+      return { p: p, f: f, medKt: typeof b === 'number' && p.change_pct ? b * p.change_pct.p50 / 100 : null };
+    }).filter(function (x) { return !x.f.in_season && mqTier(x.f) !== 'exploratory' && !isCashRoot(x.p) && x.p.change_pct && typeof x.p.change_pct.p50 === 'number'; });
+  }
+  function storyFacts() {
+    var F = { chain: {}, lead: {} }, FF = foodFacts();
+    try {
+      var by = {}; ((S.indices && S.indices.indices) || []).forEach(function (r) { by[r.key] = r; });
+      var cls = by.roni && typeof by.roni.value === 'number' ? intervalBand(by.roni.value) : '', co = cpcOutlook(), w = (S.enso || {}).weekly_nino34 || {};
+      var coS = co && ((S.strengths && S.strengths.seasons) || []).filter(function (s) { return s.season === co.top.season; })[0], coM = coS ? String(coS.months).split(' ') : [];
+      var head = /^(Very strong|Strong)/.test(cls) ? 'A ' + cls.charAt(0).toLowerCase() + cls.slice(1) + ' is at its peak' + (FF.fade ? ' and likely over by ' + FF.fade.when : '') : cls;
+      var nums = [];
+      if (typeof w.anom === 'number') nums.push({ v: num(w.anom, 1) + ' °C', l: 'Central Pacific sea surface above normal', d: 'NOAA, week of ' + stNoYear(stDay(w.date)), k: 'obs' });
+      if (co) nums.push({ v: co.very, l: 'Chance it is still very strong in ' + (coM.length === 3 ? coM[0] + '-' + coM[2] : co.when), d: 'NOAA, ' + co.published, k: 'fc' });
+      if (FF.fade) nums.push({ v: FF.fade.pct + '%', l: 'Chance it is over by ' + FF.fade.when, d: 'NOAA' + (co ? ', ' + co.published : ''), k: 'fc' });
+      if (head) F.lead.elnino = { h: head, nums: nums };
+      if (cls) F.chain.elnino = FF.fade ? { s: 'At its peak', n: 'over by ' + stNoYear(FF.fade.when), k: 'fc' } : { s: cls, n: co ? co.very + ' odds very strong' : '', k: 'obs' };
+    } catch (e) {}
+    try {
+      var cr = confirmRows(), tested = cr.filter(function (x) { return x.st !== 'season' && x.st !== 'small'; }), on = tested.filter(function (x) { return x.st === 'showing' || x.st === 'leaning'; });
+      var sa = cr.filter(function (x) { return x.r.id === 'southern_africa_maize'; })[0], lab = function (x) { return stShort(String(x.r.label || '').split(' · ')[0].replace(/^Southern Africa$/, 'South Africa')).replace(/^S\. Africa$/, 'S. Africa'); };
+      var rl = sa && (sa.st === 'showing' || sa.st === 'leaning') ? sa : on[0];
+      if (cr.length) F.chain.rain = { s: rl ? 'Shifting: ' + lab(rl) + ' ' + (rl.r.rain === 'drier' ? 'dry' : 'wet') : tested.length ? 'Not showing yet' : 'Rains not due yet', n: tested.length ? on.length + ' of ' + tested.length + ' rain belts as expected' : 'no rain belt in season', k: 'obs' };
+    } catch (e) {}
+    try {
+      var HR = stHarvestRows(), big = HR.filter(function (x) { return typeof x.medKt === 'number'; }).sort(function (a, b) { return a.medKt - b.medKt; })[0];
+      if (big && big.medKt < 0) {
+        var same = HR.filter(function (x) { return x.p.crop === big.p.crop && x.p.change_pct.p50 < 0; }).sort(function (a, b) { return a.medKt - b.medKt; }).slice(0, 2);
+        var ps = same.map(function (x) { return Math.abs(Math.round(x.p.change_pct.p50)); }).sort(function (a, b) { return a - b; });
+        var when = FF.harvest && FF.harvest.crop === big.p.crop ? FF.harvest.when : stHy(big.p.harvest);
+        var cw = cropName(big.p.crop), down = HR.filter(function (x) { return x.p.change_pct.p50 < 0; }).length;
+        F.lead.ensoharvest = { h: cw.charAt(0).toUpperCase() + cw.slice(1) + ' in ' + same.map(function (x) { return nameFor(x.p.iso); }).join(' and ') + ' could fall ' + (ps[0] === ps[ps.length - 1] ? ps[0] : ps[0] + '-' + ps[ps.length - 1]) + '% at the ' + when + ' harvest if this winter is as strong as forecast',
+          nums: [{ v: stPct(big.p.change_pct.p50), l: nameFor(big.p.iso) + ' ' + cw + ', the largest expected grain loss (' + fmtKt(big.medKt).replace(/^\+/, '') + ')', d: 'model run ' + stamp(metaDate('dist')), k: 'mod' },
+            { v: down + ' of ' + HR.length, l: 'Main grain harvests expected to come in smaller', d: 'model run ' + stamp(metaDate('dist')), k: 'mod' }].concat(S.hitCount && S.hitCount.pairs ? [
+            { v: String(S.hitCount.pairs), l: 'Crop and country pairs that moved with El Niño before, in ' + S.hitCount.countries + ' countries', d: 'studies and our fit, ' + stamp(metaDate('outlook')), k: 'pub' }] : []) };
+        F.chain.ensoharvest = { s: 'At risk: ' + stShort(nameFor(big.p.iso)) + ' ' + cw, n: stNoYear(when) + ', ' + stPct(big.p.change_pct.p50), k: 'mod' };
+      }
+    } catch (e) {}
+    try {
+      var pan = ((S.lanes && S.lanes.lanes) || []).filter(function (l) { return l.id === 'panama'; })[0], pd = panDraftState(((pan || {}).live_2026) || {}), G = (S.gauges && S.gauges.gauges) || {}, g = G.gatun, gl = G.gulf_loadings, sn = [];
+      if (pd && (pd.next != null || pd.now != null)) sn.push({ v: (pd.next != null ? pd.next : pd.now).toFixed(1) + ' ft', l: pd.next != null ? 'Panama Canal depth limit from ' + stNoYear(stDay(pd.from)) + (pd.now != null ? ', down from ' + pd.now.toFixed(1) + ' ft' : '') : 'Panama Canal depth limit for ships now', d: 'Canal Authority' + (pd.adv ? ', ' + pd.adv : ''), k: 'obs' });
+      if (g && typeof g.vs_median_ft === 'number' && g.latest) sn.push({ v: Math.abs(g.vs_median_ft).toFixed(1) + ' ft', l: 'Gatún Lake, which feeds the canal, ' + (g.vs_median_ft < 0 ? 'below' : 'above') + ' normal for the date', d: 'Canal Authority gauge, ' + stDay(g.latest.date), k: 'obs' });
+      if (gl && gl.latest && typeof gl.latest.value === 'number') sn.push({ v: gl.latest.value + ' ships', l: 'Grain ships loaded at the US Gulf in one week' + (gl.same_week_5y && typeof gl.same_week_5y.median === 'number' ? '; usual for the week: ' + gl.same_week_5y.median : ''), d: 'USDA, week to ' + stDay(gl.latest.date), k: 'obs' });
+      var wh = lensHeadline('ensowater');
+      if (wh) F.lead.ensowater = { h: wh, nums: sn };
+      if (pd && (pd.next != null || pd.now != null)) F.chain.ensowater = pd.next != null ? { s: 'Canal limit cut', n: pd.next.toFixed(1).replace(/\.0$/, '') + ' ft from ' + stNoYear(stDay(pd.from)), k: 'obs' } : { s: 'Canal limit', n: pd.now.toFixed(1).replace(/\.0$/, '') + ' ft now', k: 'obs' };
+    } catch (e) {}
+    try {
+      var pst = priceStatus(), pmx = pst.match(/mixed in southern Africa since March: (\d+) of (\d+) down, (\d+) up/), pm = pst.match(/are (down|up) in (\d+) of (\d+) southern African/), up = null, nn = null;
+      if (pmx) { up = +pmx[3]; nn = +pmx[2]; } else if (pm) { nn = +pm[3]; up = pm[1] === 'up' ? +pm[2] : nn - +pm[2]; }
+      var pn = [], PC = S.priceCounts, pk = ((S.econ || {}).record || {}).peaks || [], upk = pk.filter(function (q) { return (q.prev6m || 0) > 0 && (q.yoy || 0) > 0; }).length;
+      if (up != null) pn.push({ v: up + ' of ' + nn, l: 'Southern African staples dearer than in March, after inflation', d: 'FAO GIEWS, ' + stamp(metaDate('pout')), k: 'obs' });
+      if (PC && PC.n) pn.push(PC.above ? { v: PC.above + ' of ' + PC.n, l: 'Markets above their normal-year price range', d: 'FAO GIEWS against past normal years', k: 'obs' } : { v: PC.inside + ' of ' + PC.n, l: 'Markets inside their normal-year price range' + (PC.below ? '; ' + PC.below + ' below it' : ''), d: 'FAO GIEWS against past normal years', k: 'obs' });
+      if (pk.length) pn.push({ v: upk + ' of ' + pk.length, l: 'Past El Niños with world farm prices already up before the peak', d: 'World Bank', k: 'pub' });
+      var mh = lensHeadline('ensomoney');
+      if (mh) F.lead.ensomoney = { h: mh, nums: pn };
+      if (pst) F.chain.ensomoney = { s: /no El Niño price surge yet/.test(pst) ? 'No surge yet' : 'Prices moving', n: up != null ? up + ' of ' + nn + ' dearer than March' : 'staples since March', k: 'obs' };
+    } catch (e) {}
+    try {
+      var W = (S.situation && S.situation.wfp_projection) || {}, R = foodRailNodes(), ln = [];
+      var live = (S.restrictions || []).filter(function (r) { var c = r.confirmed_date ? Date.parse(r.confirmed_date + 'T00:00:00Z') : NaN; return restrictionState(r, Date.now()) === 'live' && !(!r.ends_date && !r.lifted_date && !isNaN(c) && Date.now() - c > 90 * 864e5); });
+      if (W.added_m) ln.push({ v: W.added_m + ' m', l: 'More people in acute hunger by ' + String(W.horizon || '').replace(/^the /, ''), d: 'WFP, ' + stDay(W.date), k: 'proj' });
+      if (R.ipcR && R.ipcR.length) ln.push({ v: String(R.ipcR.length), l: 'El Niño-exposed countries with people already in crisis or worse', d: 'IPC analyses, ' + stamp(metaDate('ipc')), k: 'obs' });
+      ln.push({ v: String(live.length), l: 'Food export restriction' + (live.length === 1 ? '' : 's') + ' in force', d: 'checked ' + stamp(metaDate('restrictions')), k: 'obs' });
+      var lh = lensHeadline('ensolive');
+      if (lh) F.lead.ensolive = { h: lh, nums: ln };
+      if (W.added_m) F.chain.ensolive = { s: 'More in need', n: W.added_m + ' m by ' + String(W.horizon || '').replace(/^(the )?end of /, 'end ') + ' (WFP)', k: 'proj' };
+    } catch (e) {}
+    return F;
+  }
+  function storyLeadHTML(L) {
+    return '<h2 class="enso-story-h">' + esc(L.h) + '</h2>' + (L.nums && L.nums.length ? '<div class="enso-kpis">' + L.nums.map(function (n) {
+      return '<div class="enso-kpi is-' + n.k + '"><b class="enso-kpi-v">' + esc(n.v) + '</b><p class="enso-kpi-l">' + esc(n.l) + '</p><small class="enso-kpi-d">' + esc(STORY_KW[n.k]) + ' · ' + esc(n.d) + '</small></div>';
+    }).join('') + '</div>' : '');
+  }
+  /* The six steps. Rain has no lens of its own: it opens People's rain check, which tests the same regions. */
+  var STORY_CHAIN = [['elnino', 'Ocean'], ['rain', 'Rain'], ['ensoharvest', 'Harvests'], ['ensowater', 'Shipping'], ['ensomoney', 'Prices'], ['ensolive', 'People']];
+  function storyRain() {
+    if (typeof showTab === 'function') showTab('ensolive');
+    setTimeout(function () { var ev = document.getElementById('enso-evfold-ensolive'), c = document.getElementById('enso-confirm'); if (ev) ev.open = true; if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' }); }, 120);
+  }
+  function storyChain(F) {
+    var nav = document.getElementById('enso-view-nav'); if (!nav) return;
+    nav.classList.add('enso-chain6'); nav.setAttribute('aria-label', 'El Niño, step by step from the ocean to people');
+    if (!document.getElementById('viewbtn-rain')) {
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'viewswitch-btn'; rb.id = 'viewbtn-rain';
+      rb.setAttribute('role', 'tab'); rb.setAttribute('aria-selected', 'false'); rb.setAttribute('tabindex', '-1'); rb.setAttribute('aria-controls', 'subview-ensolive');
+      rb.onclick = storyRain; nav.insertBefore(rb, document.getElementById('viewbtn-ensoharvest'));
+    }
+    STORY_CHAIN.forEach(function (c) {
+      var b = document.getElementById('viewbtn-' + c[0]); if (!b) return; var st = F.chain[c[0]];
+      b.innerHTML = '<span class="enso-view-label">' + c[1] + '</span>' + (st ? '<span class="ch-s">' + esc(st.s) + '</span><span class="ch-n">' + esc(st.n) + '</span>' : '<span class="ch-n">no reading</span>');
+      b.classList.toggle('is-obs', !!st && st.k === 'obs'); b.classList.toggle('is-exp', !!st && st.k !== 'obs');
+      b.title = c[1] + (st ? ': ' + st.s + ', ' + st.n + ' (' + (st.k === 'obs' ? 'observed' : STORY_KW[st.k]) + ')' : '');
+    });
+  }
+  /* Ocean's "who is affected": where published studies expect the rain to shift, and when. People's rain check tests it. */
+  function storyReachHTML() {
+    var R = ((S.regions && S.regions.regions) || []).filter(function (r) { return r.rain === 'drier' || r.rain === 'wetter'; }); if (!R.length) return '';
+    return '<figure class="enso-plate is-published enso-reach-plate" data-kind="published">' + plateHead('Where El Niño usually shifts rain, and when', 'Published studies', stamp(metaDate('regions')), 'published') +
+      '<div class="plate-body"><div class="hit-scroll"><table class="hit-table enso-reach-t"><thead><tr><th scope="col">Where</th><th scope="col">Rain</th><th scope="col">When it matters</th><th scope="col">Countries</th></tr></thead><tbody>' +
+      R.map(function (r) {
+        var nm = String(r.label || '').split(' · ');
+        return '<tr><th scope="row">' + esc(nm[0]) + (nm[1] ? ' <span class="hit-of">' + esc(nm[1]) + '</span>' : '') + '</th><td data-k="Rain"><b class="' + (r.rain === 'drier' ? 'is-fall' : 'is-rise') + '">' + r.rain + '</b></td><td data-k="When it matters">' + esc(stHy(r.damage_season)) + '</td><td class="hit-names" data-k="Countries">' + (r.iso3 || []).map(stCountry).join(', ') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="enso-plate-foot">Published studies of past El Niños; not a forecast for this one. Whether the rain is doing this now: <a href="/?tab=elnino&amp;sub=ensolive" class="enso-inline-link" data-story-rain>the rain check under People</a>.</p></div></figure>';
+  }
+  /* Harvests' one chart: each main grain harvest's middle outcome under our model (dashed: modelled) with the range
+     that holds 9 in 10 simulated outcomes. The full plate with baseline, USDA, tiers and track record is evidence. */
+  function storyBarsHTML() {
+    var HR = stHarvestRows().sort(function (a, b) { return a.p.change_pct.p50 - b.p.change_pct.p50; }); if (!HR.length) return '';
+    var vals = [0]; HR.forEach(function (x) { vals.push(x.p.change_pct.p05, x.p.change_pct.p95); });
+    var lo = Math.floor(Math.min.apply(null, vals) / 20) * 20, hi = Math.ceil(Math.max.apply(null, vals) / 20) * 20; if (hi - lo < 40) hi = lo + 40;
+    var X = function (v) { return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; }, ticks = []; for (var t = lo; t <= hi; t += 20) ticks.push(t);
+    return '<figure class="enso-plate is-modelled enso-hvbars-plate" data-kind="modelled">' + plateHead('How much each main harvest could change', 'Our model, if this winter is as strong as forecast', stamp(metaDate('dist')), 'modelled') +
+      '<div class="plate-body"><div class="hvb" role="list">' + HR.map(function (x) {
+        var c = x.p.change_pct, a = Math.min(0, c.p50), b = Math.max(0, c.p50);
+        return '<div class="hvb-row" role="listitem"><span class="hvb-who">' + stPair(x.p.iso, x.p.crop) + '<small>' + esc(stHy(x.p.harvest || '')) + '</small></span>' +
+          '<span class="hvb-track" role="img" aria-label="' + esc(nameFor(x.p.iso) + ' ' + cropName(x.p.crop) + ': middle outcome ' + stPct(c.p50) + ', 9 in 10 outcomes between ' + stPct(c.p05) + ' and ' + stPct(c.p95)) + '">' +
+          '<i class="hvb-zero" style="left:' + X(0) + '"></i><i class="hvb-bar ' + (c.p50 < 0 ? 'is-fall' : 'is-rise') + '" style="left:' + X(a) + ';width:' + ((b - a) / (hi - lo) * 100).toFixed(2) + '%"></i>' +
+          '<i class="hvb-w" style="left:' + X(c.p05) + ';width:' + ((c.p95 - c.p05) / (hi - lo) * 100).toFixed(2) + '%"></i></span>' +
+          '<span class="hvb-v"><b>' + stPct(c.p50) + '</b> ' + (typeof x.medKt === 'number' ? fmtKt(x.medKt) : '') + '<small>' + stPct(c.p05) + ' to ' + stPct(c.p95) + '</small></span></div>';
+      }).join('') + '<div class="hvb-row hvb-axis" aria-hidden="true"><span></span><span class="hvb-track">' + ticks.map(function (v) { return '<b style="left:' + X(v) + '">' + (v ? stPct(v) : '0') + '</b>'; }).join('') + '</span><span></span></div></div>' +
+      '<p class="enso-plate-foot">Dashed bar: the middle outcome of our model of past harvests, run on NOAA’s forecast for this winter; line: 9 in 10 outcomes. A scenario, not a forecast; its track record is in Evidence and method below.</p></div></figure>';
+  }
+  function storyPut(ev, n, before) { if (n && n.parentElement !== ev) { if (before && before.parentElement === ev) ev.insertBefore(n, before); else ev.appendChild(n); } }
+  function storyApply() {
+    var tab = document.getElementById('tab-elnino'); if (!tab) return;
+    var F = storyFacts();
+    try { storyChain(F); } catch (e) { console.error('story chain', e && e.stack); }
+    /* The status band, the duplicate trace and the "On this page" rail go: the chain carries their facts. */
+    var fb = document.getElementById('enso-foodband'); if (fb) fb.hidden = true;
+    var hd = tab.querySelector('.enso-view-heading'); if (hd) hd.hidden = true;
+    ['enso-onpage', 'enso-onpage-btn'].forEach(function (id) { var n = document.getElementById(id); if (n) n.remove(); });
+    STORY_SUBS.forEach(function (sub) {
+      var pn = document.getElementById('subview-' + sub); if (!pn) return;
+      try {
+        var L = F.lead[sub], ld = document.getElementById('enso-lead-' + sub);
+        if (!ld) { ld = document.createElement('header'); ld.id = 'enso-lead-' + sub; ld.className = 'enso-story-lead'; }
+        var html = L && L.h ? storyLeadHTML(L) : '';
+        if (ld.dataset.html !== html) { ld.innerHTML = html; ld.dataset.html = html; }
+        ld.hidden = !html;
+        if (pn.firstElementChild !== ld) pn.insertBefore(ld, pn.firstElementChild);
+        /* The band's freshness line ("Data as of ...") stays in view: it closes every lens lead. */
+        var upd = document.querySelector('#enso-status-home .enso-now-upd');
+        if (upd && html) { var uu = ld.querySelector(':scope > .enso-story-upd'); if (!uu) { uu = document.createElement('p'); uu.className = 'enso-story-upd'; ld.appendChild(uu); } if (uu.innerHTML !== upd.innerHTML) uu.innerHTML = upd.innerHTML; }
+        var ev = document.getElementById('enso-evfold-' + sub);
+        if (!ev) {
+          ev = document.createElement('details'); ev.className = 'enso-evfold'; ev.id = 'enso-evfold-' + sub; ev.innerHTML = '<summary></summary>';
+          ev.addEventListener('toggle', function () { if (ev.open) { try { resizeEnsoMap(); drawCharts(S.sub); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} } });
+        }
+        var sm = ev.querySelector(':scope > summary'); if (sm && !sm.querySelector('.ev-t')) sm.innerHTML = '<span class="ev-t">Evidence and method</span><span class="ev-n">' + esc(STORY_EV[sub]) + '</span>';
+        var first = sm ? sm.nextElementSibling : null;
+        if (sub === 'elnino') {
+          var hero = document.getElementById('enso-hero'); if (hero && hero.parentElement !== ev) { ev.insertBefore(hero, first); first = hero; }
+          var oni = pn.querySelector(':scope > .enso-oni-plate'); if (oni) ev.insertBefore(oni, hero && hero.parentElement === ev ? hero.nextSibling : first);
+          var reach = document.getElementById('enso-reach');
+          if (!reach) { reach = document.createElement('div'); reach.id = 'enso-reach'; }
+          var rh = storyReachHTML(); if (reach.dataset.html !== rh) { reach.innerHTML = rh; reach.dataset.html = rh; }
+          pn.insertBefore(reach, ev.parentElement === pn ? ev : null);
+        }
+        if (sub === 'ensoharvest') {
+          var bars = document.getElementById('enso-hvbars');
+          if (!bars) { bars = document.createElement('div'); bars.id = 'enso-hvbars'; }
+          var bh = storyBarsHTML(); if (bars.dataset.html !== bh) { bars.innerHTML = bh; bars.dataset.html = bh; }
+          var hl = document.getElementById('enso-hitlist'); if (hl && hl.parentElement === pn) hl.after(bars); else if (bars.parentElement !== pn) pn.insertBefore(bars, ld.nextSibling);
+          var weak = document.querySelector('#enso-hitlist details.hit-weak');
+          if (weak) { ev.querySelectorAll(':scope > details.hit-weak').forEach(function (n) { n.remove(); }); storyPut(ev, weak); }
+          storyPut(ev, document.getElementById('enso-limits'));
+        }
+        /* The old lens lede bullets keep their facts, inside the fold. */
+        if (sub === S.sub && hd) {
+          var lede = hd.querySelector('.enso-lens-lede'), det = document.getElementById('enso-evdetail-' + sub);
+          if (lede) {
+            if (!det) { det = document.createElement('section'); det.id = 'enso-evdetail-' + sub; det.className = 'enso-evdetail'; }
+            det.innerHTML = '<h3 class="enso-evdetail-h">In detail</h3>'; det.appendChild(lede);
+            if (det.parentElement !== ev) ev.insertBefore(det, sm ? sm.nextElementSibling : null);
+          }
+        }
+        if (ev.parentElement !== pn) pn.appendChild(ev);
+        var tail = pn.querySelector(':scope > #enso-live-pastneed'); if (tail) storyPut(ev, tail);
+        /* People answers who is hit now: confirmed impacts and export decisions stay open; single-source signals,
+           the press feed and the country ledger go in the fold (renderLive redraws #enso-live, so stale copies go first). */
+        if (sub === 'ensolive') {
+          var lv = document.getElementById('enso-live');
+          ['.enso-rq-early-plate', '.enso-wire-plate', '.enso-rq-ledger-fold'].forEach(function (sel) {
+            var n = lv && lv.querySelector(':scope > ' + sel); if (!n) return;
+            ev.querySelectorAll(':scope > ' + sel).forEach(function (o) { o.remove(); });
+            storyPut(ev, n);
+          });
+        }
+        ev.hidden = false;
+      } catch (e) { console.error('story ' + sub, e && e.stack); }
+    });
+    /* Active lens: the trust notes from the old band, then the sources with the feed review, close its fold. */
+    var evA = document.getElementById('enso-evfold-' + S.sub), pa = document.getElementById('subview-' + S.sub), evO = document.getElementById('enso-evfold-elnino');
+    if (evA && pa) {
+      var more = fb && fb.querySelector(':scope > details.enso-fs-more');
+      if (more && evO) { tab.querySelectorAll('.enso-evfold details.enso-fs-more').forEach(function (n) { n.remove(); }); var ms = more.querySelector(':scope > summary'); if (ms) ms.textContent = 'Watch next, what changed, how much to trust each number'; evO.appendChild(more); }
+      var src = pa.querySelector('.enso-source-fold');
+      if (src) {
+        var rv = document.getElementById('enso-feedreview'); if (rv && rv.parentElement !== src) { var s0 = src.querySelector(':scope > summary'); src.insertBefore(rv, s0 ? s0.nextSibling : src.firstChild); }
+        evA.appendChild(src);
+      }
+    }
+  }
   function finishPlates() {
     var panel = document.getElementById('subview-' + S.sub); if (!panel) return;
     var oceanPanel = document.getElementById('subview-elnino');
@@ -56181,7 +56503,8 @@ function fsReportMailHref() {
       /* 2026-12-16 (owner: "barely changed in logic and design"): Ocean answers where the event is and when it ends, so
          the map, CPC's odds and the run against past events stay open; the explainer, the twelve-month calendar, agency
          notes and the mechanism move into the lens's one evidence fold (EVID below). */
-      elnino: ['.enso-mapgrid', '#enso-strengths', '.enso-oni-plate', '#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'],
+      /* 2026-12-16 rebuild: the lead (storyApply), CPC's odds as the lead chart, the map, where rain shifts; the rest folds. */
+      elnino: ['#enso-strengths', '.enso-mapgrid', '.enso-oni-plate', '#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'],
       /* r2 2026-12-15 (brief: "move up the forecast table the grain-importer analyst needs"): the forecast answer and its
          track record follow the map; the trace, the season so far and the absorb chart come after. */
       /* 2026-12-15: the answer and its track record lead; the map follows (placeMap does the same). */
@@ -56190,7 +56513,9 @@ function fsReportMailHref() {
       /* 2026-12-15 pass 3 (owner: "add more crops ... link everything"): the full crops-El-Niño-can-hit list follows the answer. */
       /* 2026-12-16: Harvests answers which crops lose what, and when: the answer table, the crop table, the map, the
          lookup and the harvest calendar stay open; track record, trace, field weather, buffers and studies fold. */
-      ensoharvest: ['#enso-outlook', '#enso-hitlist', '.enso-mapgrid', '#enso-hvdrill', '#enso-calendar', '#enso-hindcast', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-dist', '#enso-pubfx'],
+      /* 2026-12-16 rebuild: the crop table leads, one bar chart of the model's middle outcomes (storyApply) and the map
+         follow; the full model plate, the lookup and the seasons join the evidence. */
+      ensoharvest: ['#enso-hitlist', '#enso-hvbars', '.enso-mapgrid', '#enso-outlook', '#enso-hvdrill', '#enso-calendar', '#enso-hindcast', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-dist', '#enso-pubfx'],
       /* 2026-12-16: Shipping answers whether the loss can be replaced or moved: who can supply it (moved here from
          Prices), then the routes. */
       ensowater: ['.enso-mapgrid', '#enso-whopays', '#enso-water'],
@@ -56207,9 +56532,9 @@ function fsReportMailHref() {
     /* 2026-12-16 (owner: "fold it under one clearly named evidence fold per lens, not five"): what does not answer the
        lens's question goes, in reading order, into one closed fold at the foot of the lens; the sources line follows it. */
     var EVID = {
-      elnino: [['#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'], 'Evidence: how El Niño works, the next twelve months, agency notes'],
-      ensoharvest: [['#enso-hindcast', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-dist', '#enso-pubfx'], 'Evidence: track record, one harvest traced to the plate, the season so far, buffers, published studies'],
-      ensowater: [[], ''],
+      elnino: [['.enso-oni-plate', '#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'], 'Evidence and method'],
+      ensoharvest: [['#enso-outlook', '#enso-hvdrill', '#enso-calendar', '#enso-hindcast', '#enso-chain', '#enso-fields', '#enso-exabs', '#enso-dist', '#enso-pubfx'], 'Evidence and method'],
+      ensowater: [['#enso-water'], 'Evidence and method'],
       ensomoney: [['#enso-pricewatch', '#enso-money', '#enso-people'], 'Evidence: past El Niño price paths, world prices, households'],
       /* Reported answers who is hit; the crop-belt rain test checks the ocean-to-harvest link, so it is evidence here */
       ensolive: [['#enso-confirm'], 'Evidence: is the expected rain pattern showing up in the crop belts']
@@ -56261,14 +56586,15 @@ function fsReportMailHref() {
     /* Economics and Live now lead with their own stories; the earlier
        "first plate to the top" and "frame the bulletin block" steps are gone. */
     /* Prose has one measure; a diagram or table keeps the full plate width. */
-    panel.querySelectorAll('h2').forEach(function (h) {
+    /* 2026-12-16 rebuild: the lens lead headline (.enso-story-h) is the one H2 per lens and is left alone here. */
+    panel.querySelectorAll('h2:not(.enso-story-h)').forEach(function (h) {
       if (!h.closest('.enso-prose, .enso-section-intro')) {
         var note = document.createElement('div'); note.className = 'enso-prose'; h.before(note); note.appendChild(h);
         var next = note.nextElementSibling;
         if (next && next.classList.contains('enso-dek')) note.appendChild(next);
       }
     });
-    panel.querySelectorAll('h2').forEach(function (h, i) {
+    panel.querySelectorAll('h2:not(.enso-story-h)').forEach(function (h, i) {
       if (S.sub !== 'elnino' && i === 0) return;
       var subhead = document.createElement('h3'); subhead.className = h.className; subhead.innerHTML = h.innerHTML; h.replaceWith(subhead);
     });
@@ -56292,7 +56618,7 @@ function fsReportMailHref() {
     renderTrace(fband);
     heading.hidden = S.sub === 'elnino';
     if (S.sub !== 'elnino') {
-      var title = panel.querySelector('h2');
+      var title = panel.querySelector('h2:not(.enso-story-h)');
       if (title) { panel.dataset.heading = title.textContent; title.remove(); }
       heading.innerHTML = '<h2>' + esc(lensHeadline(S.sub) || panel.dataset.heading || {ensoharvest:'Harvest responses',ensowater:'Shipping restrictions and transits',ensomoney:'Prices in El Niño countries',ensolive:'Hazards, crises and headlines'}[S.sub]) + '</h2>' +
         (LENS_DEK[S.sub] ? '<p class="enso-lens-dek">' + LENS_DEK[S.sub] + '</p>' : '') + lensLede(S.sub);
@@ -56313,7 +56639,7 @@ function fsReportMailHref() {
     if (mapFrame) { mapFrame.setAttribute('tabindex','0'); mapFrame.setAttribute('aria-label','Map plate and instruments'); }
     instrumentNumbers(document.getElementById('tab-elnino'));
     alignAnalogLeaders();
-    try { buildPageIndex(); } catch (e) {}
+    /* 2026-12-16 rebuild: the "On this page" rail repeated the plate titles; the chain and one fold replace it. */
   }
   /* "On this page": the active lens's sections in reading order, the one in view highlighted, a progress
      line, and a first link to "What is El Niño?". A right rail on wide screens, a pill + popover otherwise. */
@@ -56424,8 +56750,11 @@ function fsReportMailHref() {
         'Sections that depend on ' + esc(S.failed.join(', ')) + ' are missing rather than empty: ' +
         'the file failed to load or returned unusable data, not a finding. ' +
         '<button type="button" class="enso-inline-link" onclick="ensoRetry()">Try again</button>' +
-      '</div>' : '') + (issues.length ?
-      /* r2 2026-12-15: one line on the first screen; the raw collector messages sit in the fold. */
+      '</div>' : '');
+    /* 2026-12-16 rebuild (owner brief: "feed review goes into the source fold at the bottom"): a failed file stays at the
+       top; feeds that only need review are listed inside the lens's sources, which storyApply places in its fold. */
+    var rv = document.getElementById('enso-feedreview'); if (!rv) { rv = document.createElement('div'); rv.id = 'enso-feedreview'; el.after(rv); }
+    rv.innerHTML = (issues.length ?
       '<div class="enso-gate is-review" role="status"><details><summary><b>' + issues.length + (issues.length === 1 ? ' feed needs' : ' feeds need') + ' review:</b> ' +
         esc(issues.map(function (k) { return FEED_LABELS[k] || String(S.feedNames[k] || k).replace(/_/g, ' ').replace(/^enso /, '').replace(/^./, function (ch) { return ch.toUpperCase(); }); }).join(', ')) + '.</summary>' +
         '<ul class="enso-gate-list">' + issues.map(function (k) {
@@ -56724,7 +57053,7 @@ function fsReportMailHref() {
     el.querySelectorAll('.enso-hvd-page [data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
     bindSatLinks(el); bindHvChain(el);
   }
-  window.ensoHarvestOpen = function (key) { var q = hvParse(key); if (typeof showTab === 'function' && S.sub !== 'ensoharvest') showTab('ensoharvest'); hvSet(q.iso, q.crop); var el = document.getElementById('enso-hvdrill'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); };
+  window.ensoHarvestOpen = function (key) { var q = hvParse(key); if (typeof showTab === 'function' && S.sub !== 'ensoharvest') showTab('ensoharvest'); hvSet(q.iso, q.crop); var el = document.getElementById('enso-hvdrill'), evh = document.getElementById('enso-evfold-ensoharvest'); if (el && evh && evh.contains(el)) evh.open = true; if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); };
 
   /* 2026-12-15 (owner: "add more crops to it that can be effected. also link everything"): every crop and country El Niño
      has moved before, grouped by crop. Two kinds of evidence, never merged: FoodShield's own fit (enso_outlook.json drill,
@@ -56782,13 +57111,20 @@ function fsReportMailHref() {
     var name = function (p) {
       var f = p.fit, tip = [p.strong ? 'FoodShield fit (' + f.tier + '): ' + num(f.change_pct_record, 0) + '% in the 2027 scenario, a model, not a forecast' : f ? 'FoodShield fit: weak evidence' : 'Not in FoodShield’s fit']
         .concat(p.pub.map(function (x) { return 'Published: ' + x.label + (x.year ? ' (' + x.year + ')' : '') + (x.text ? ': ' + x.text : ''); })).join('\n');
-      var txt = esc(nameFor(p.iso)) + (p.strong ? ' <span class="hit-pct">' + esc(num(f.change_pct_record, 0)) + '%</span>' : '');
+      var txt = esc(nameFor(p.iso));  /* 2026-12-16 rebuild: one scenario on screen; the size sits in its own column */
       return f ? '<a class="enso-xl hit-n" href="/?tab=elnino&amp;sub=ensoharvest&amp;h=' + esc(p.iso + '-' + p.crop) + '" data-hit-open="' + esc(p.iso + '-' + p.crop) + '" title="' + esc(tip) + '">' + txt + '</a>'
         : '<a class="fs-ent hit-n" data-country="' + esc(p.iso) + '" href="' + esc(typeof fsCountryHref === 'function' ? fsCountryHref(p.iso) : '/?tab=country&country=' + p.iso) + '" title="' + esc(tip) + '">' + txt + '</a>';
     };
     var sortP = function (a, b) { return (b.strong - a.strong) || (b.strong && a.strong ? Math.abs(b.fit.change_pct_record) - Math.abs(a.fit.change_pct_record) : 0) || (b.pub.length - a.pub.length) || nameFor(a.iso).localeCompare(nameFor(b.iso)); };
+    /* 2026-12-16 rebuild (owner: "the Harvests crop list becomes a scannable table: crop, countries, direction, size, when,
+       live status"): the size is the model's middle outcome under NOAA's odds (the same scenario as the bar chart), the
+       largest change on file for the crop; a crop with published direction only gets the region's rain word. */
+    var DP = ((S.dist && S.dist.pairs) || []).filter(function (p) { var f = ((S.outlook && S.outlook.rows_all) || []).filter(function (r) { return r.iso === p.iso && r.crop === p.crop; })[0] || {}; return p.change_pct && typeof p.change_pct.p50 === 'number' && !f.in_season && mqTier(f) !== 'exploratory'; });
+    var dirWord = function (c, ps) { var isos = ps.map(function (p) { return p.iso; }), r = ((S.regions && S.regions.regions) || []).filter(function (x) { return (HIT_REGION_CROPS[x.id] || []).indexOf(c) >= 0 && (x.rain === 'drier' || x.rain === 'wetter') && (x.iso3 || []).some(function (i) { return isos.indexOf(i) >= 0; }); })[0];
+      return r ? r.rain : ps.length && ps[0].dir < 0 ? 'lower' : 'higher'; };
     var row = function (c) {
       var ps = groups[c].slice().sort(sortP), fall = ps.filter(function (p) { return p.dir < 0; }), rise = ps.filter(function (p) { return p.dir > 0; });
+      var dp = DP.filter(function (p) { return p.crop === c; }).sort(function (a, b) { return Math.abs(b.change_pct.p50) - Math.abs(a.change_pct.p50); })[0];
       var top = ps.filter(function (p) { return p.strong; })[0], cm = HIT_COMMODITY[c], fc = window.FSCrop && FSCrop.crop ? FSCrop.crop(c === 'corn' ? 'maize' : c) : null, now = '';
       if (fc && fc.level_counts) {
         var flag = ['alert', 'warning', 'watch'].filter(function (k) { return fc.level_counts[k]; }), n = fc.region_count || (fc.regions || []).length;
@@ -56797,10 +57133,9 @@ function fsReportMailHref() {
       }
       var lab = cropName(c).replace(/^./, function (x) { return x.toUpperCase(); });
       return '<tr><th scope="row">' + (cm ? '<a class="fs-ent" data-crop="' + esc(cm) + '" href="' + esc(typeof fsCropHref === 'function' ? fsCropHref(cm) : '/?tab=commodities&commodity=' + cm) + '" title="Open ' + esc(lab.toLowerCase()) + ' on the Commodities tab">' + esc(lab) + '</a>' : esc(lab)) + '</th>' +
-        '<td class="hit-names" data-k="Falls in">' + (fall.length ? fall.map(name).join(', ') : '<span class="hit-none">none on file</span>') + '</td>' +
-        '<td class="hit-names' + (rise.length ? '' : ' is-empty') + '" data-k="Rises in">' + (rise.length ? rise.map(name).join(', ') : '') + '</td>' +
-        '<td class="num' + (top ? '' : ' is-empty') + '" data-k="Largest 2027 change">' + (top ? '<b class="' + (top.fit.change_pct_record < 0 ? 'is-fall' : 'is-rise') + '">' + esc(num(top.fit.change_pct_record, 0)) + '%</b> <span class="hit-of">' + esc(nameFor(top.iso)) + '</span>' : '<span class="hit-none">direction only</span>') + '</td>' +
-        '<td' + (top && top.fit.harvest ? '' : ' class="is-empty"') + ' data-k="That harvest">' + (top && top.fit.harvest ? esc(hy(top.fit.harvest)) : '<span class="hit-none">-</span>') + '</td>' +
+        '<td class="hit-names" data-k="Worst-hit places">' + (fall.length ? fall.map(name).join(', ') : '<span class="hit-none">none lower on file</span>') + (rise.length ? '<span class="hit-rise">higher in ' + rise.map(name).join(', ') + '</span>' : '') + '</td>' +
+        '<td class="num" data-k="Expected change">' + (dp ? '<b class="' + (dp.change_pct.p50 < 0 ? 'is-fall' : 'is-rise') + '">' + stPct(dp.change_pct.p50) + '</b> <span class="hit-of">' + esc(nameFor(dp.iso)) + '</span>' : '<span class="hit-dir" title="Published studies give the direction, not a size">' + dirWord(c, fall.length ? fall : rise) + '</span>') + '</td>' +
+        '<td' + (dp && dp.harvest ? '' : ' class="is-empty"') + ' data-k="Harvest">' + (dp && dp.harvest ? esc(hy(dp.harvest)) : '<span class="hit-none">-</span>') + '</td>' +
         '<td data-k="Condition now">' + (now || '<span class="hit-none">no reading</span>') + '</td></tr>';
     };
     var srcs = {}; open.forEach(function (p) { p.pub.forEach(function (x) { if (x.url && !srcs[x.url]) srcs[x.url] = (x.region ? x.label + ': ' + (x.srcLabel || 'source') : x.label + (x.year ? ' ' + x.year : '')); }); });
@@ -56808,12 +57143,11 @@ function fsReportMailHref() {
       return '<a class="enso-xl" href="/?tab=elnino&amp;sub=ensoharvest&amp;h=' + esc(p.iso + '-' + p.crop) + '" data-hit-open="' + esc(p.iso + '-' + p.crop) + '">' + esc(nameFor(p.iso) + ' ' + cropName(p.crop)) + '</a>'; }).join(', ');
     var fcm = window.FSCrop && FSCrop.meta ? FSCrop.meta() : null, asof = fcm && fcm.generated_at ? String(fcm.generated_at).slice(0, 10) : '';
     el.innerHTML = '<figure class="enso-plate enso-hit is-published" data-kind="published">' +
-      plateHead('Crops El Niño can hit', 'FoodShield fit · published studies and agency reports · crop signal now', stamp(metaDate('outlook')), 'published') +
-      '<div class="plate-body"><p class="enso-plate-lede"><b>' + open.length + ' crop and country pairs</b> in ' + S.hitCount.countries + ' countries have moved with El Niño before: ' +
-        nFit + ' in FoodShield’s fit, ' + nPub + ' in published work' + (nBoth ? ' (' + nBoth + ' in both)' : '') + '.</p>' +
-      '<div class="hit-scroll"><table class="hit-table"><thead><tr><th scope="col">Crop</th><th scope="col">Falls in</th><th scope="col">Rises in</th><th scope="col" class="num">Largest 2027 change</th><th scope="col">That harvest</th><th scope="col">Crop condition now</th></tr></thead><tbody>' +
+      plateHead('Crops El Niño can hit', 'Published studies and our model · crop condition now', stamp(metaDate('outlook')), 'published') +
+      '<div class="plate-body">' +
+      '<div class="hit-scroll"><table class="hit-table"><thead><tr><th scope="col">Crop</th><th scope="col">Worst-hit places</th><th scope="col" class="num">Expected change</th><th scope="col">Harvest</th><th scope="col">Condition now</th></tr></thead><tbody>' +
         order.map(row).join('') + '</tbody></table></div>' +
-      '<p class="enso-plate-foot">A percentage is FoodShield’s fit, a modelled 2027 scenario at ONI +2.5, not a forecast; a name without one comes from a published study or agency report (hover a name for the finding). Condition now: observed satellite, rain and weather levels' + (asof ? ', as of ' + esc(asof) : '') + '.</p>' +
+      '<p class="enso-plate-foot">' + open.length + ' crop and country pairs in ' + S.hitCount.countries + ' countries: ' + nFit + ' in our fit, ' + nPub + ' in published work' + (nBoth ? ' (' + nBoth + ' in both)' : '') + '. Expected change: our model’s middle outcome if this winter is as strong as forecast, a scenario, not a forecast; a rain word (drier, wetter) means published studies give the direction, not a size. Hover a name for its source. Condition now: observed satellite, rain and weather levels' + (asof ? ', as of ' + esc(isoText(asof)) : '') + '.</p>' +
       '<details class="enso-evidence-note hit-weak"><summary>' + weak.length + ' weaker pairs and ' + Object.keys(srcs).length + ' published sources</summary>' +
         (weakNames ? '<p class="hit-weaklist"><b>Weak evidence in FoodShield’s fit only:</b> ' + weakNames + '.</p>' : '') +
         '<p class="hit-weaklist">A pair missing here has no tested or published effect on file, which is not the same as no effect.</p><ul class="enso-bullets is-fine">' +
@@ -57706,6 +58040,7 @@ function fsReportMailHref() {
     renderSubviewMeta();
     /* Again after the plate finishing pass, which reorders Ocean's plates. */
     placeMap();
+    try { storyApply(); } catch (e) { console.error('storyApply', e && e.stack); }
     drawCharts(S.sub);
     if (mechanismAlias) setTimeout(function () { if (S.sub === 'elnino') { var evf = document.getElementById('enso-evfold-elnino'); if (evf) evf.open = true; /* 2026-12-16: the explainer lives in Ocean's evidence fold */ var mf = document.getElementById('enso-mech-fold'); if (mf) mf.open = true; S.mechOpen = true; (document.getElementById('enso-pacific') || document.getElementById('enso-mech')).scrollIntoView({ block: 'start' }); } }, 100);
     /* Coming back to the tab after a while checks the feeds at once rather than at the next tick. */

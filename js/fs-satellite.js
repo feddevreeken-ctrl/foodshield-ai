@@ -86,6 +86,7 @@
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
       '.fssat-nino{color:#f2f2f2;font:600 11px/16px Geist,sans-serif;text-align:center;text-shadow:0 1px 2px #000;}' +
+      '.fssat-knl{list-style:none;margin:6px 0 0;padding:0;}.fssat-knl li{margin:2px 0;padding-left:10px;position:relative;}.fssat-knl li:before{content:"-";position:absolute;left:0;opacity:.6;}' +
       '.fssat-fhot span{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:2px;background:rgb(250,30,36);border:2px solid rgba(20,8,8,.85);cursor:pointer;}.fssat-fhot.is-seasonal span{background:rgba(250,30,36,.55);}' +
       '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2px solid #0b0d10;cursor:pointer;}' +
       '.fssat-gauge span.is-flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0d10;}.fssat-gauge:focus-visible{outline:2px solid var(--accent);border-radius:50%;}' +
@@ -466,10 +467,14 @@
       });
       S.floodLayer = L.layerGroup(marks).addTo(m);
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
-      S.floodNote = (S.fhotErr ? 'Flood water scan unavailable. ' : nSpot + ' places with flood water seen by satellite (red squares, 3 days to ' + (fh.date || 'n/a') + '). ') + (S.gdacsErr ? 'GDACS alert feed unavailable. ' : nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (≈ marks). ' : 'No GDACS flood alert is current' + (gd ? ' (' + gd.slice(0, 10) + ')' : '') + '. ') +
-        (S.glofasErr ? 'River gauge feed unavailable. ' : nGauge + ' river points, modelled: ' + (nHigh ? nHigh + ' flagged high.' : 'none flagged high.') + ' ') +
-        (nLow ? nLow + ' point' + (nLow > 1 ? 's' : '') + ' under 20 m³/s not drawn (off the main channel). ' : '') +
-        'Small flood patches are enlarged below zoom 6 so they show; zoom in for true size.';
+      /* 2026-12-16 (owner: "recut this"): four short lines instead of one run-on note. */
+      var dmy = function (iso) { var d = new Date(String(iso || '') + 'T00:00:00Z'); return isNaN(d) ? 'n/a' : d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
+      S.floodNote = [
+        S.fhotErr ? 'Flood water scan unavailable' : nSpot + ' flood-water spots (red squares), 3 days to ' + dmy(fh.date),
+        S.gdacsErr ? 'GDACS alert feed unavailable' : nAlert ? nAlert + ' GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' now (≈ marks)' : 'No GDACS flood alert now' + (gd ? ' (' + dmy(gd.slice(0, 10)) + ')' : ''),
+        S.glofasErr ? 'River gauge feed unavailable' : 'Rivers: ' + nGauge + ' points, ' + (nHigh ? nHigh + ' running high' : 'none running high') + ' (modelled)' + (nLow ? '; ' + nLow + ' side-channel point' + (nLow > 1 ? 's' : '') + ' hidden' : ''),
+        'Small patches are enlarged below zoom 6'
+      ];
       renderKey();
     }).catch(function (e) { S.floodErr = String(e.message || e); renderKey(); });
   }
@@ -670,7 +675,7 @@
   }
   function legendHtml(key) {
     var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
-    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + noReadingHtml(key) + (kn ? '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>' : '') + northNote(key);
+    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + noReadingHtml(key) + (kn ? (Array.isArray(kn) ? '<ul class="fssat-note fssat-north fssat-kn fssat-knl">' + kn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>') : '') + northNote(key);
   }
   /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
   function gaugeKey() {
