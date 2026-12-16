@@ -51,6 +51,10 @@ TS_URL = (BASE + "get_TS_admin.php?provinceID={pid}&country={iso}&adminVHversion
           "&type=Mean&TagCropland={mask}&year1={y1}&year2={y2}")
 NAMES_URL = BASE + "getProvinceNames.php?country_code={iso}"
 PAGE = BASE + "vh_adminMean.php?type=Province_Weekly_MeanPlot"
+# 2026-12-15: scripts/_crop_regions.py added ~180 rows. A province series not yet cached costs a full 1982-now download,
+# so at most this many new province series start per run; the rest of those rows read their country's cropland series
+# until a later run fetches their own (the record says so). Country series are never deferred.
+MAX_NEW_PROVINCE_SERIES = 25
 FETCH_BUDGET_S = 240   # under safe_run's 300 s default step cap, leaving time to write
 CACHE = DATA_DIR / "ref" / "sat_vhp_history.json.gz"
 MAX_AGE_DAYS = 28        # newest week across all series older than this: NOAA's feed is frozen, keep the last good file
@@ -226,6 +230,17 @@ def main() -> None:
             if nm:
                 warn.append(f"{r['id']}: NOAA lists no province '{nm}' for {r['iso']}; country series used")
 
+    # never-tried series first, then those whose last failed attempt is oldest, so a series NOAA keeps refusing
+    # cannot hold a slot every run
+    tried = cache.setdefault("failed_new", {})
+    new_prov = sorted((k for k in want if not k.endswith(":0") and k not in cache["series"]), key=lambda k: tried.get(k, ""))
+    deferred = set(new_prov[MAX_NEW_PROVINCE_SERIES:])
+    for k in deferred:
+        del want[k]
+    if deferred:
+        notes.append(f"{len(deferred)} new province series queued for later runs (at most {MAX_NEW_PROVINCE_SERIES} "
+                     "new per run); their rows read the country cropland series meanwhile")
+
     # total deadline for the fetch phase: a queued job past it fails fast instead of starting another request
     deadline = time.monotonic() + FETCH_BUDGET_S
 
@@ -254,6 +269,11 @@ def main() -> None:
         keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {len(want)} series fetched ({failed[:3]})")
     for k, s in got.items():
         cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2]}
+        tried.pop(k, None)
+    for f in failed:
+        k = f.split(": ")[0]
+        if k not in cache["series"]:
+            tried[k] = today.isoformat()
     save_cache(cache)
 
     recs = {}
@@ -274,11 +294,17 @@ def main() -> None:
     regions = {}
     for r in rows:
         k = row_key[r["id"]]
+        queued = k not in recs and not k.endswith(":0")
+        fetch_failed = queued and k in tried
+        if queued:   # province series queued or not fetched yet: the country cropland series stands in, and says so
+            k = f"{r['iso']}:0"
         if k not in recs:
             continue
         regions[r["id"]] = dict(recs[k], id=r["id"], iso=r["iso"], crop=r["crop"], area=r["area"], lat=r["lat"],
                                 lon=r["lon"], series_key=k,
                                 match=("NOAA province holding the row's point" if not k.endswith(":0")
+                                       else "country cropland series (province series fetch failed; retried later)" if fetch_failed
+                                       else "country cropland series (province series not fetched yet)" if queued
                                        else "country cropland series (no NOAA province matched)"))
         rr = regions[r["id"]]
         rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)

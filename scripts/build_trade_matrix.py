@@ -44,6 +44,8 @@ BULK_URL = "https://bulks-faostat.fao.org/production/Trade_DetailedTradeMatrix_E
 REF_URL = "https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json"
 CACHE = Path(os.environ.get("FOODSHIELD_CACHE") or Path.home() / ".cache" / "foodshield")
 ZIP_PATH = CACHE / "Trade_DetailedTradeMatrix_E_All_Data_Normalized.zip"
+FERT_URL = "https://bulks-faostat.fao.org/production/Fertilizers_DetailedTradeMatrix_E_All_Data_(Normalized).zip"
+FERT_ZIP = CACHE / "Fertilizers_DetailedTradeMatrix_E_All_Data_Normalized.zip"
 REF_PATH = CACHE / "partners.json"
 TOP_N = 300
 MIN_YEAR = 2019
@@ -86,16 +88,38 @@ ITEMS = {
     "roots":        ("Cassava and roots", [122, 125, 128, 137], "cassava, sweet potato, yam"),
     "offal":        ("Offal", [868], "edible bovine offal"),
     "procgrains":   ("Flour", [16, 58], "wheat and maize flour"),
+    # 2026-12-15 (Commodities tab, more commodities). An FAO item may feed more than one key (sunflower oil is
+    # inside vegoils and is also its own commodity), so the item map below is code -> list of keys.
+    "soyoil":       ("Soybean oil", [237], "soya bean oil"),
+    "sunoil":       ("Sunflower oil", [268], "sunflower-seed oil, crude"),
+    "rapeoil":      ("Rapeseed oil", [271], "rapeseed or canola oil"),
+    "coconutoil":   ("Coconut oil", [252], "coconut (copra) oil"),
+    "cassava":      ("Cassava", [125, 128], "fresh and dried cassava, product weight"),
+    "millet":       ("Millet", [79], "grain"),
 }
-ITEM_TO_KEY = {code: key for key, (_, codes, _) in ITEMS.items() for code in codes}
+# Fertilizers come from FAOSTAT's separate fertilizer trade matrix (same schema, its own bulk file).
+FERT_ITEMS = {
+    "urea":         ("Urea", [4001], "urea, product weight"),
+    "dap":          ("DAP", [4022], "diammonium phosphate, product weight"),
+    "potash":       ("Potash", [4016], "potassium chloride (muriate of potash), product weight"),
+}
+ALL_ITEMS = {**ITEMS, **FERT_ITEMS}
+
+
+def _item_map(items):
+    out = defaultdict(list)
+    for key, (_, codes, _) in items.items():
+        for code in codes:
+            out[code].append(key)
+    return dict(out)
 IMPORT_EL, EXPORT_EL = "5610", "5910"
 # FAO aggregates that would double count their members
 SKIP_M49 = {"159", "097"}  # China (incl. HK/Macao/Taiwan), EU-27
 
 
-def upstream_stamp():
-    """-> {'etag', 'last_modified', 'length'} of the FAOSTAT bulk file, from a HEAD request (no download)."""
-    req = urllib.request.Request(BULK_URL, method="HEAD", headers={"User-Agent": "FoodShield-AI (+https://www.foodshield.nl)"})
+def upstream_stamp(url=BULK_URL):
+    """-> {'etag', 'last_modified', 'length'} of a FAOSTAT bulk file, from a HEAD request (no download)."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "FoodShield-AI (+https://www.foodshield.nl)"})
     with urllib.request.urlopen(req, timeout=60) as r:
         h = r.headers
         return {"etag": (h.get("ETag") or "").strip('"') or None, "last_modified": h.get("Last-Modified"),
@@ -112,16 +136,21 @@ def same_upstream(stamp, have):
                 and have.get("bulk_last_modified") == stamp["last_modified"] and have.get("bulk_length") == stamp["length"])
 
 
-def ensure_inputs(stamp=None):
+def _ensure_zip(path, url, stamp):
+    if path.exists() and stamp and stamp.get("length") and path.stat().st_size != stamp["length"]:
+        print(f"[get] cached {path.name} is {path.stat().st_size:,} bytes, upstream {stamp['length']:,}: re-downloading")
+        path.unlink()
+    if not path.exists():
+        print(f"[get] {url}")
+        tmp = path.with_suffix(".part")
+        urllib.request.urlretrieve(url, tmp)
+        tmp.rename(path)
+
+
+def ensure_inputs(stamp=None, fert_stamp=None):
     CACHE.mkdir(parents=True, exist_ok=True)
-    if ZIP_PATH.exists() and stamp and stamp.get("length") and ZIP_PATH.stat().st_size != stamp["length"]:
-        print(f"[get] cached zip is {ZIP_PATH.stat().st_size:,} bytes, upstream {stamp['length']:,}: re-downloading")
-        ZIP_PATH.unlink()
-    if not ZIP_PATH.exists():
-        print(f"[get] {BULK_URL}")
-        tmp = ZIP_PATH.with_suffix(".part")
-        urllib.request.urlretrieve(BULK_URL, tmp)
-        tmp.rename(ZIP_PATH)
+    _ensure_zip(ZIP_PATH, BULK_URL, stamp)
+    _ensure_zip(FERT_ZIP, FERT_URL, fert_stamp)
     if not REF_PATH.exists():
         urllib.request.urlretrieve(REF_URL, REF_PATH)
 
@@ -138,13 +167,15 @@ def m49_table():
     return out
 
 
-def read_matrix(m49):
+def read_matrix(m49, zip_path=None, items=None, vals=None, exp_reporters=None):
     """-> vals[key][year][(exporter, importer)] = {'imp': t, 'exp': t}, and
-    exp_reporters[key][year] = countries that filed export declarations."""
-    vals = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
-    exp_reporters = defaultdict(lambda: defaultdict(set))
+    exp_reporters[key][year] = countries that filed export declarations. Pass vals/exp_reporters to add a
+    second bulk file (the fertilizer matrix) into the same tables."""
+    item_to_keys = _item_map(items or ITEMS)
+    vals = vals if vals is not None else defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    exp_reporters = exp_reporters if exp_reporters is not None else defaultdict(lambda: defaultdict(set))
     unmapped = defaultdict(int)
-    z = zipfile.ZipFile(ZIP_PATH)
+    z = zipfile.ZipFile(zip_path or ZIP_PATH)
     name = next(i.filename for i in z.infolist() if "All_Data" in i.filename and i.filename.endswith(".csv"))
     reader = csv.reader(io.TextIOWrapper(z.open(name), encoding="latin-1"))
     h = next(reader)
@@ -158,8 +189,8 @@ def read_matrix(m49):
         el = row[ix["Element Code"]]
         if el != IMPORT_EL and el != EXPORT_EL:
             continue
-        key = ITEM_TO_KEY.get(int(row[ix["Item Code"]]))
-        if not key:
+        keys = item_to_keys.get(int(row[ix["Item Code"]]))
+        if not keys:
             continue
         year = int(row[ix["Year"]])
         if year < MIN_YEAR or row[ix["Unit"]] != "t":
@@ -183,10 +214,11 @@ def read_matrix(m49):
             continue
         pair = (pi, ri) if el == IMPORT_EL else (ri, pi)  # (exporter, importer)
         k = "imp" if el == IMPORT_EL else "exp"
-        slot = vals[key][year][pair]
-        slot[k] = slot.get(k, 0.0) + v
-        if el == EXPORT_EL:
-            exp_reporters[key][year].add(ri)
+        for key in keys:
+            slot = vals[key][year][pair]
+            slot[k] = slot.get(k, 0.0) + v
+            if el == EXPORT_EL:
+                exp_reporters[key][year].add(ri)
     print(f"[read] {n:,} rows; unmapped M49 codes: {dict(sorted(unmapped.items(), key=lambda x: -x[1])[:8])}")
     return vals, exp_reporters
 
@@ -213,12 +245,17 @@ def pick_year(by_year):
     return best, totals
 
 
-def build(upstream=None):
-    ensure_inputs(upstream)
+def build(upstream=None, fert_upstream=None):
+    ensure_inputs(upstream, fert_upstream)
     m49 = m49_table()
     vals, exp_reporters = read_matrix(m49)
+    vals, exp_reporters = read_matrix(m49, FERT_ZIP, FERT_ITEMS, vals, exp_reporters)
+    missing = [k for k in ALL_ITEMS if k not in vals]
+    if missing:
+        print(f"[warn] no rows read for: {', '.join(missing)}")
+    empty_keys = missing
     out = {}
-    for key, (label, codes, basis) in ITEMS.items():
+    for key, (label, codes, basis) in ALL_ITEMS.items():
         if key not in vals:
             continue
         year, totals = pick_year(vals[key])
@@ -243,6 +280,7 @@ def build(upstream=None):
         mirror_share = sum(v for v, b in flows.values() if b == "mirror") / world if world else 0
         out[key] = {
             "label": label, "fao_items": codes, "basis": basis, "year": year,
+            "matrix": "fertilizer" if key in FERT_ITEMS else "food",
             "world_t": round(world), "corridors_total": len(flows),
             "mirror_share_pct": round(100 * mirror_share, 1),
             "exporters_not_reporting": silent,
@@ -257,7 +295,7 @@ def build(upstream=None):
     # Per-country view for the country panel and the Country tab: for every commodity, each
     # importer's total and top eight suppliers, and each exporter's total and top eight buyers.
     by_country = {}
-    for key in ITEMS:
+    for key in ALL_ITEMS:
         if key not in vals:
             continue
         year = out[key]["year"]
@@ -278,7 +316,7 @@ def build(upstream=None):
     # Where the partner mix cannot be trusted: the importer filed nothing (every partner row is an
     # exporter's mirror declaration) while a major exporter of that commodity files nothing either
     # (Russia since 2022), so that exporter's sales to this importer are invisible. Flag it.
-    for key in ITEMS:
+    for key in ALL_ITEMS:
         if key not in out:
             continue
         silent = set(out[key].get("exporters_not_reporting") or [])
@@ -322,18 +360,21 @@ def build(upstream=None):
               "report, the exporter-reported export quantity (5910) to it, flagged basis='mirror'. Items summed on "
               "a product-weight basis per commodity. Year = latest with a reported world total >= 85% of the year "
               "before. Top 300 corridors kept per commodity; shares are of the importer's total and of world trade. "
-              f"Bulk file last modified {datetime.fromtimestamp(ZIP_PATH.stat().st_mtime, timezone.utc).date()}.")
+              f"Bulk file last modified {datetime.fromtimestamp(ZIP_PATH.stat().st_mtime, timezone.utc).date()}; "
+              f"fertilizer bulk file {datetime.fromtimestamp(FERT_ZIP.stat().st_mtime, timezone.utc).date()}."
+              + (f" No rows for: {', '.join(empty_keys)}." if empty_keys else ""))
     write_json("trade_matrix.json", out,
-               source="FAOSTAT Detailed Trade Matrix (TM), bulk normalized download: " + BULK_URL,
+               source="FAOSTAT Detailed Trade Matrix (TM), bulk normalized download: " + BULK_URL
+               + "; urea, DAP and potash from the FAOSTAT fertilizer trade matrix: " + FERT_URL,
                notes=method)
     if upstream:
-        _stamp_meta(upstream, built=True)
+        _stamp_meta(upstream, built=True, fert=fert_upstream, empty=empty_keys)
 
 
 TM_JSON = Path(__file__).resolve().parent.parent / "data" / "trade_matrix.json"
 
 
-def _stamp_meta(stamp, built):
+def _stamp_meta(stamp, built, fert=None, empty=None):
     """Record which upstream file the matrix was built from (or was last checked against) in trade_matrix.json's _meta."""
     doc = json.loads(TM_JSON.read_text())
     m = doc["_meta"]
@@ -341,6 +382,10 @@ def _stamp_meta(stamp, built):
     m["checked_at"] = now
     if built:
         m.update(bulk_etag=stamp.get("etag"), bulk_last_modified=stamp.get("last_modified"), bulk_length=stamp.get("length"))
+        m["empty_keys"] = list(empty or [])
+        if fert:
+            m.update(fert_bulk_etag=fert.get("etag"), fert_bulk_last_modified=fert.get("last_modified"),
+                     fert_bulk_length=fert.get("length"))
     m["schedule"] = ("checked against FAOSTAT on the 1st and 16th (rebuild-models.yml, --if-changed); rebuilt when the "
                      "bulk file's ETag changes")
     tmp = TM_JSON.with_suffix(TM_JSON.suffix + ".tmp")   # atomic: an interrupted write must not truncate the matrix
@@ -350,18 +395,27 @@ def _stamp_meta(stamp, built):
 
 def main_if_changed():
     stamp = upstream_stamp()
-    have = {}
-    if TM_JSON.exists():
-        have = json.loads(TM_JSON.read_text()).get("_meta") or {}
+    doc = json.loads(TM_JSON.read_text()) if TM_JSON.exists() else {}
+    have = doc.get("_meta") or {}
+    try:
+        fert = upstream_stamp(FERT_URL)
+    except Exception as e:   # the food check must not die with the fertilizer host; say so and keep the recorded stamp
+        print(f"[warn] fertilizer bulk HEAD failed ({e}); treating the fertilizer matrix as unchanged this run")
+        fert = {"etag": have.get("fert_bulk_etag"), "last_modified": have.get("fert_bulk_last_modified"),
+                "length": have.get("fert_bulk_length")}
+    fert_have = {"bulk_etag": have.get("fert_bulk_etag"), "bulk_last_modified": have.get("fert_bulk_last_modified"),
+                 "bulk_length": have.get("fert_bulk_length")}
+    # A commodity added to ALL_ITEMS since the last build is missing from the file: rebuild, or it never appears.
+    absent = [k for k in ALL_ITEMS if k not in (doc.get("data") or {}) and k not in (have.get("empty_keys") or [])]
     # Identity comes only from what upstream says (ETag, else Last-Modified + Content-Length), checked against what was
     # recorded at build time. A file built before these stamps existed is rebuilt once rather than guessed equal.
-    if same_upstream(stamp, have):
+    if same_upstream(stamp, have) and same_upstream(fert, fert_have) and not absent:
         _stamp_meta(stamp, built=False)
         print(f"[OK] FAOSTAT TM unchanged (ETag {stamp.get('etag')}, last modified {stamp.get('last_modified')}); stamped checked_at")
         return True
-    print(f"[NEW] FAOSTAT TM bulk changed or unproven (ETag {have.get('bulk_etag')} -> {stamp.get('etag')}, "
-          f"last modified {have.get('bulk_last_modified')} -> {stamp.get('last_modified')}); rebuilding")
-    build(stamp)
+    print(f"[NEW] FAOSTAT TM or fertilizer bulk changed or unproven (ETag {have.get('bulk_etag')} -> {stamp.get('etag')}, "
+          f"fertilizer {fert_have.get('bulk_etag')} -> {fert.get('etag')}; commodities not yet built: {absent or 'none'}); rebuilding")
+    build(stamp, fert)
     return True
 
 
@@ -369,4 +423,4 @@ if __name__ == "__main__":
     if "--if-changed" in sys.argv:
         main_if_changed()
     else:
-        build(upstream_stamp())
+        build(upstream_stamp(), upstream_stamp(FERT_URL))

@@ -58,6 +58,9 @@ EXPECTED_FILES = {
     'fao_ffpi.json':              ('critical', 'flexible'),
     'worldbank_wdi.json':         ('critical', 'dict_nonempty'),
     'worldbank_pink_sheet.json':  ('critical', 'flexible'),
+    # FAOSTAT detailed trade matrix (food) + FAOSTAT fertilizer trade matrix (urea, DAP, potash; added 2026-12-15).
+    # Rebuilt by scripts/build_trade_matrix.py (rebuild-models.yml), not the 6-hourly run.
+    'trade_matrix.json':          ('soft',     'dict_nonempty'),
     'worldbank_bulk.json':        ('critical', 'dict_nonempty'),
     'feeding_america_states.json':('critical', 'dict_nonempty'),
     'eurostat_food.json':         ('critical', 'dict_nonempty'),
@@ -99,6 +102,7 @@ EXPECTED_FILES = {
     # Environmental (per-country dicts; quiet days OK)
     'openmeteo.json':             ('soft',     'dict_or_empty'),
     'openmeteo_flood.json':       ('soft',     'dict_or_empty'),
+    'flood_hotspots.json':        ('soft',     'dict_or_empty'),
     'usgs_water.json':            ('soft',     'dict_or_empty'),
     # Composites — built from the above; must populate
     'countries.json':             ('critical', 'object'),
@@ -142,12 +146,14 @@ EXPECTED_FILES = {
     'crop_stress.json':           ('soft',     'dict_or_empty'),  # cron: scripts/refresh_crop_stress.py (EC46 via Open-Meteo, ERA5 history cached in data/ref)
     'ew_weather.json':            ('soft',     'ew_weather'),  # cron: scripts/refresh_ew_weather.py (EC46 via Open-Meteo, NASA POWER history cached in data/ref)
     'market_briefs.json':         ('soft',     'market_briefs'),  # cron: scripts/build_market_briefs.py (rule-based briefs per crop and region)
+    'crop_signals.json':          ('soft',     'crop_signals'),  # cron: scripts/build_crop_signals.py (rules over early_warning, satellite, El Nino, FPMA)
     'early_warning.json':         ('soft',     'early_warning'),  # cron: scripts/build_early_warning.py (rules over ew_weather, crop_stress, satellite, ENSO, policy, prices)
     # Satellite crop signals (keyless, 6-hourly; histories cached in data/ref). SOFT: a failed step keeps the last good file.
     'sat_vegetation.json':        ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_vegetation.py (NOAA STAR VH cropland averages)
     'sat_rain.json':              ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_rain.py (CHIRPS v3 Early Estimates vs 1991-2020)
     'sat_fires.json':             ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_fires.py (FIRMS VIIRS global 7-day CSVs)
     'enso_replay.json':           ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_replay.py (selection-safe vintage replay)
+    'enso_published_effects.json': ('soft',  'enso_published_effects'),  # hand-curated; contract in scripts/check_enso_published_effects.py
     'enso_outlook_contest.json':  ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_outlook_contest.py (Ocean hybrid contest), only if written
     'enso_situation.json':        ('soft',     'dict_or_empty'),
     'enso_strengths.json':        ('soft',     'dict_or_empty'),
@@ -542,6 +548,28 @@ def validate_one(filename, spec):
                 return False, f"{nd} of {len(rows)} rows have no data (more than 20%)"
             return True, f"ok - {len(rows)} rows, {nd} no data, as of {data.get('as_of')}"
         return True, f"ok - {len(rows)} rows, issued {data.get('issued')}, to {data.get('horizon_to')}"
+    elif shape == 'crop_signals':
+        # every region levelled and dated per signal; at least the early-warning rows; country roll-up present
+        from refresh_ew_weather import EW_POINTS
+        regs = data.get('regions') if isinstance(data, dict) else None
+        if not isinstance(regs, list) or len(regs) < len(EW_POINTS):
+            return False, f"{len(regs or [])} regions, expected at least {len(EW_POINTS)}"
+        levels = {'alert', 'warning', 'watch', 'none', 'no_data'}
+        ids = [r.get('id') for r in regs]
+        bad = [r.get('id') for r in regs if r.get('level') not in levels or not r.get('reason')
+               or not isinstance(r.get('signals'), dict)]
+        for r in regs:
+            for k, sg in (r.get('signals') or {}).items():
+                if isinstance(sg, dict) and sg.get('basis') not in ('no_data', None) and not sg.get('as_of'):
+                    bad.append(f"{r.get('id')}.{k} no as_of")
+        if bad or len(set(ids)) != len(ids):
+            return False, f"bad regions: {bad[:5]} ({len(ids) - len(set(ids))} duplicate ids)"
+        nd = sum(r.get('level') == 'no_data' for r in regs)
+        if nd > 0.5 * len(regs):
+            return False, f"{nd} of {len(regs)} regions have no data (more than half)"
+        if not isinstance(data.get('country_crops'), dict) or not data['country_crops']:
+            return False, "no country_crops roll-up"
+        return True, f"ok - {len(regs)} regions, {nd} no data, {len(data['country_crops'])} countries"
     elif shape == 'standing_events':
         import build_standing_events as _se
         if not isinstance(data, list) or not data:
@@ -643,6 +671,9 @@ def validate_one(filename, spec):
         return _check_enso_price_risk(p.read_text(), data)
     elif shape == 'enso_price_forecast_log':
         return _check_enso_price_forecast_log(p.read_text(), data)
+    elif shape == 'enso_published_effects':
+        from check_enso_published_effects import check as _check_pubfx
+        return _check_pubfx(data)
     elif shape == 'enso_changes':
         return _check_enso_changes(p.read_text(), data)
     elif shape == 'enso_snapshots':

@@ -20,7 +20,7 @@
   var safeUrl = function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
   var DAY = 864e5, CLUSTER_PX = 44;
   var EXTRA_TYPES = [
-    { t: 'crop_ew', c: '#d27a3e', l: 'Crop early warning' },
+    { t: 'crop_ew', c: window.FSCrop.colour.warning, l: 'Crop early warning' },
     { t: 'fire', c: '#e0673a', l: 'Fires near crop regions' },
   ];
   var EXTRA_ICONS = {

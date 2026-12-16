@@ -1,0 +1,577 @@
+"""
+build_crop_signals.py - one shared crop-signal table for every page (data/crop_signals.json). No network.
+
+Regions: the early-warning rows (data/early_warning.json, which carry weather, soil and forecast indicators) plus the
+wider list in scripts/_crop_regions.py (satellite feeds only). Per region: crop stage from a cited calendar, observed
+signals (NOAA STAR vegetation health, CHIRPS rain, ERA5 soil and heat where the row has them), modelled signals (EC46
+forecast, the site's El Niño fit, published El Niño effects) and the local price move (FAO FPMA). A level comes from
+written rules (RULES below, shipped in data.rules), then rolls up per country x crop with area-share weights.
+
+Honesty: every signal has basis (observed / modelled / published) and as_of. A level never rises on modelled or
+published data alone. Missing inputs give "no_data", never a guess.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import re
+from datetime import date, datetime, timezone
+from urllib.parse import quote
+
+from _common import DATA_DIR, keep_last_good, load_input, write_json
+import _crop_regions as CR
+import refresh_ew_weather as EW
+
+OUT = "crop_signals.json"
+LEVELS = ["no_data", "none", "watch", "warning", "alert"]
+RANK = {k: i for i, k in enumerate(LEVELS)}
+CROP_KEY = {"corn": "maize"}                      # internal crop id -> public key
+LABEL = {"corn": "maize", "palm_oil": "palm oil"}
+FLOW_KEY = {"corn": "maize", "palm_oil": "palmoil", "sugarcane": "sugar", "cassava": "roots"}
+PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil",
+        "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar", "tea": "tea", "barley": "barley", "sorghum": "sorghum"}
+PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["rice"], "sorghum": ["sorghum"],
+              "millet": ["millet"], "cassava": ["cassava", "gari"], "potatoes": ["potato"], "groundnuts": ["groundnut"],
+              "barley": ["barley"], "soybeans": ["soy"], "sugarcane": ["sugar"], "palm_oil": ["palm"], "tea": ["tea"]}
+PUB_WORD = {"corn": ["maize", "corn"], "soybeans": ["soy", "soybeans?"], "palm_oil": ["palm oil", "oil palm"],
+            "groundnuts": ["groundnuts?", "peanuts?"], "sugarcane": ["sugar", "sugarcane"], "potatoes": ["potato(es)?"]}
+CEREALS = {"corn", "wheat", "rice", "sorghum", "millet", "barley"}
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+SENSITIVE = {"planting", "growing", "grain fill"}
+SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
+MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
+MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14,
+           "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45}
+
+RULES = """Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
+  and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
+  harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
+Observed signals score only at planting, growing and grain fill (stress only matters then):
+  vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
+              severe or worse (< 26): 2; VHI under 40 for 3+ weeks in a row while at or below its 30th percentile
+              for the week: at least 1 (chronically low VHI that is normal for the place does not count). Not scored
+              at planting.
+  rain        CHIRPS 30-day SPI <= -1: 1, <= -1.5: 2; season rain 60% of normal or less after 6+ pentads: 1, 40% or
+              less: 2. At harvest only excess rain counts (SPI >= +1.5: 1).
+  soil        ERA5 root-zone soil drier than 90% of 1991-2020 for the week: 1, 95%: 2 (early-warning points only).
+  heat        ERA5 heat-limit days above 90% of 1991-2020 seasons, at growing or grain fill: 1.
+  price       FAO FPMA country median of staple retail series, where the crop is among them, up 30% or more on the
+              year: watch on its own, any stage.
+A vegetation or rain reading older than 21 days counts as no reading.
+Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse) and published El Niño effects never set a
+  level alone. They lift a level by one step only where an observed signal already fired.
+Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ families with modelled agreement;
+  warning = observed score 2+, or 1 with modelled agreement; watch = observed score 1, or the price rule;
+  none = readings present, nothing fired; no_data = no vegetation and no rain reading.
+Country x crop: a level stands for the country when the regions at that level or worse hold 25% or more of the
+  national crop area together (or the only region has no share); 10-25%: one step lower; under 10%: two steps lower,
+  never below watch when a region fired. Shares are harvested-area shares (MIRCA2000, about 2000), not production."""
+
+
+def _load(name):
+    d, m, p = load_input(name, MAX_AGE.get(name))
+    return (d, m, p)
+
+
+def _num(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def _mlist(ms):
+    if not ms:
+        return ""
+    if len(ms) == 12:
+        return "all year"
+    return MONTHS[ms[0] - 1] + ("" if len(ms) == 1 else "-" + MONTHS[ms[-1] - 1])
+
+
+def calendar(cals, iso, crop, lat):
+    """(calendar dict with source, perennial flag) or None when no cited calendar exists."""
+    base = (cals.get(iso) or {}).get(crop) or {}
+    cal = EW.calendar_for(cals, iso, crop, lat)
+    if cal and cal.get("plant") and cal.get("harvest"):
+        return {**cal, "perennial": False}
+    if base.get("perennial") or (cal or {}).get("perennial") or crop in CR.YEAR_ROUND:
+        note, url = CR.YEAR_ROUND.get(crop, ((cal or {}).get("note"), None))
+        return {"perennial": True, "harvest": base.get("harvest") or [], "source": base.get("source") or url,
+                "note": base.get("note") or note}
+    return None
+
+
+def stage(cal, today):
+    """(public stage, raw stage, season dict or None)."""
+    if cal["perennial"]:
+        return "growing", "year-round", None
+    s = EW.season_for(cal, today)
+    raw = None
+    for st in (s or {}).get("stages") or []:
+        if st["from"] <= today <= st["to"]:
+            raw = st["stage"]
+    if raw is None or raw == "dormant":
+        return "off season", raw or "out of season", s
+    if raw in ("mid-season", "vegetative", "flowering"):
+        nxt = today.month % 12 + 1
+        if raw != "vegetative" and nxt == cal["harvest"][0]:
+            return "grain fill", raw, s
+        return "growing", raw, s
+    return raw, raw, s
+
+
+def next_harvest(cal, today, season):
+    hv = cal.get("harvest") or []
+    if not hv:
+        return None
+    if cal["perennial"]:
+        return "all year" if len(hv) == 12 else f"{_mlist(hv)}"
+    if season:
+        for st in season["stages"]:
+            if st["stage"] == "harvest" and st["to"] >= today:
+                a, b = st["from"], st["to"]
+                return f"{MONTHS[a.month - 1]}-{MONTHS[b.month - 1]} {b.year}" if a.month != b.month else f"{MONTHS[a.month - 1]} {a.year}"
+    return _mlist(hv)
+
+
+def _vhp_weeks(cache, key):
+    """Weeks in a row, newest first, with VHI under 40 (NOAA stressed)."""
+    rows = ((cache or {}).get(key) or {}).get("rows") or []
+    n = 0
+    rows = list(rows)
+    while rows and rows[-1][4] is None:   # weeks NOAA has not posted yet (the cache carries the whole year)
+        rows.pop()
+    for r in reversed(rows):
+        if r[4] is not None and r[4] < 40:
+            n += 1
+        else:
+            break
+    return n
+
+
+def _stale(as_of, today):
+    try:
+        return (today - date.fromisoformat(str(as_of)[:10])).days > SIGNAL_MAX_DAYS
+    except ValueError:
+        return True
+
+
+def sig_vhi(rid, iso, veg, cache, today):
+    rec = ((veg or {}).get("regions") or {}).get(rid)
+    scope = "province"
+    if rec is None:
+        rec = ((veg or {}).get("countries") or {}).get(iso)
+        scope = "country"
+        if rec:
+            rec = dict(rec, series_key=f"{iso}:0")
+    elif str(rec.get("series_key", "")).endswith(":0"):
+        scope = "country"
+    if veg is None:
+        return {"basis": "no_data", "note": "vegetation feed (sat_vegetation.json) missing or stale this run"}
+    if not rec or _num(rec.get("vhi")) is None:
+        return {"basis": "no_data", "note": "no NOAA STAR vegetation reading for this region yet"}
+    if _stale(rec.get("as_of") or rec.get("data_date"), today):
+        return {"basis": "no_data", "note": f"newest NOAA STAR reading ({rec.get('as_of')}) is older than {SIGNAL_MAX_DAYS} days"}
+    return {"class": rec.get("class"), "label": rec.get("class_label"), "value": round(rec["vhi"]),
+            "value_raw": rec["vhi"], "pct": rec.get("vhi_pct_1991_2020"), "trend_4w": _num(rec.get("change_4w")) and round(rec["change_4w"], 1),
+            "trend": rec.get("trend"), "weeks_stressed": _vhp_weeks(cache, rec.get("series_key")),
+            "weeks_below_p20": rec.get("vci_weeks_below_p20"), "scope": scope,
+            "as_of": rec.get("as_of") or rec.get("data_date"), "basis": "observed",
+            "source": "NOAA STAR Vegetation Health (cropland)", "url": rec.get("source_url")}
+
+
+def sig_rain(rid, rain, today):
+    if rain is None:
+        return {"basis": "no_data", "note": "rain feed (sat_rain.json) missing or stale this run"}
+    rec = (rain.get("regions") or {}).get(rid)
+    if not rec or not rec.get("d30"):
+        return {"basis": "no_data", "note": "no CHIRPS reading for this region yet"}
+    if _stale(rec.get("as_of"), today):
+        return {"basis": "no_data", "note": f"newest CHIRPS reading ({rec.get('as_of')}) is older than {SIGNAL_MAX_DAYS} days"}
+    se = rec.get("season") or {}
+    if (se.get("pentads") or 0) >= 6 and _num(rec.get("season_pct_of_normal")) is not None:
+        pct, window = rec["season_pct_of_normal"], f"since {MONTHS[int(se['from'][5:7]) - 1]} {se['from'][:4]}"
+    elif _num(rec.get("d30_anom_pct")) is not None:
+        pct, window = 100 + rec["d30_anom_pct"], "last 30 days"
+    else:
+        pct, window = None, "last 30 days"
+    if pct is None and _num(rec.get("spi_30d")) is None:
+        return {"basis": "no_data", "note": "CHIRPS record has no SPI and no percent of normal"}
+    return {"pct_of_normal": pct, "window": window, "spi_30d": rec.get("spi_30d"), "class": rec.get("class"),
+            "label": rec.get("class_label"), "d90_pct_of_normal": (100 + rec["d90_anom_pct"]) if _num(rec.get("d90_anom_pct")) is not None else None,
+            "season_pentads": se.get("pentads"), "as_of": rec.get("as_of"), "basis": "observed",
+            "source": "CHIRPS v3 (satellite and gauge)", "url": rec.get("source_url")}
+
+
+def _ind(row, key):
+    for i in (row or {}).get("indicators") or []:
+        if i.get("key") == key and not str(i.get("value_text") or "").startswith(("withheld", "not computed")):
+            return i
+    return None
+
+
+def sig_from_ew(ew_row, key, label, src, ew_problem):
+    if ew_row is None:
+        note = (f"early_warning.json {ew_problem} this run" if ew_problem else
+                "no ERA5 reading: Open-Meteo weather requests are budgeted to the early-warning points")
+        return {"basis": "no_data", "note": note}
+    i = _ind(ew_row, key)
+    if not i or i.get("fired") is None:
+        return {"basis": "no_data", "note": f"the early-warning row has no computed {label} this run"}
+    return {"fired": bool(i.get("fired")), "strong": bool(i.get("strong")), "direction": i.get("direction"),
+            "value_text": i.get("value_text"), "as_of": i.get("as_of"), "basis": "observed", "source": src, "label": label}
+
+
+def sig_forecast(ew_row):
+    out = {}
+    for k in ("fc_dry", "fc_wet", "fc_heat"):
+        i = _ind(ew_row, k)
+        if i and i.get("fired") is not None:
+            out[k[3:]] = {"fired": bool(i.get("fired")), "value_text": i.get("value_text"), "lead": i.get("lead")}
+            out["as_of"] = i.get("as_of")
+    return dict(out, basis="modelled", source="ECMWF EC46 via Open-Meteo") if out else None
+
+
+def sig_enso(iso, crop, eo, pub, eo_asof, pub_asof):
+    for r in (eo or {}).get("rows_all") or []:
+        if r.get("iso") == iso and r.get("crop") == crop and r.get("status") == "shown":
+            return {"tier": (r.get("model_quality") or {}).get("tier"), "change_pct": r.get("change_pct_observed"),
+                    "range_90": r.get("change_pct_observed_90"), "harvest": r.get("harvest"), "basis": "modelled",
+                    "source": "FoodShield El Niño model (FAOSTAT yields on DJF ONI)", "as_of": eo_asof}
+    own = re.compile(r"\b(" + "|".join(PUB_WORD.get(crop, [crop])) + r")\b")
+    cer = re.compile(r"\bcereals?\b")
+    for r in pub or []:
+        if not isinstance(r, dict) or r.get("iso") != iso:
+            continue
+        txt = str(r.get("crop") or "").lower()
+        match = "crop" if own.search(txt) else "cereals" if crop in CEREALS and cer.search(txt) else None
+        if match:
+            lo, hi = _num(r.get("effect_low_pct")), _num(r.get("effect_high_pct"))
+            return {"tier": "published", "change_pct": lo if lo is not None else hi, "range": [lo, hi] if lo is not None else None,
+                    "text": r.get("effect_text"), "harvest": r.get("harvest"), "basis": "published", "match": match,
+                    "source": r.get("source_name"), "url": r.get("source_url"), "as_of": pub_asof}
+    return None
+
+
+def sig_price(iso, crop, fpma):
+    rec = (fpma or {}).get(iso)
+    if not isinstance(rec, dict) or _num(rec.get("staple_price_yoy_pct")) is None:
+        return None
+    pat = re.compile(r"\b(" + "|".join(PRICE_WORD.get(crop, ["^$"])) + r")")
+    hit = [c for c in rec.get("commodities") or [] if pat.search(c.lower())]
+    if not hit:
+        return None
+    m = rec.get("latest_month") or ""
+    return {"series": f"FAO FPMA, median of {rec.get('n_series')} staple {rec.get('price_type')} series incl. {', '.join(hit[:3])}",
+            "change_pct": rec["staple_price_yoy_pct"], "real_change_pct": rec.get("staple_price_real_yoy_pct"),
+            "since": f"{int(m[:4]) - 1}{m[4:]}" if len(m) == 7 else None, "as_of": m, "basis": "observed",
+            "source": "FAO GIEWS FPMA", "url": rec.get("source_url")}
+
+
+def score(st, sig):
+    """Observed families -> points, modelled agreement flag, price flag."""
+    fam = {}
+    v, r = sig["vhi"], sig["rain"]
+    if st in ("growing", "grain fill") and v.get("basis") == "observed":
+        p = 0
+        vv = v.get("value_raw", v["value"])
+        if vv < 26:
+            p = 2
+        elif vv < 36 and (v.get("pct") is None or v["pct"] <= 20):
+            p = 1
+        if (v.get("weeks_stressed") or 0) >= 3 and v.get("pct") is not None and v["pct"] <= 30:
+            p = max(p, 1)
+        if p:
+            fam["veg"] = p
+    if r.get("basis") == "observed":
+        p = 0
+        if st in SENSITIVE:
+            spi, pc = _num(r.get("spi_30d")), _num(r.get("pct_of_normal")) if r["window"] != "last 30 days" else None
+            if spi is not None:
+                p = 2 if spi <= -1.5 else 1 if spi <= -1 else 0
+            if pc is not None:
+                p = max(p, 2 if pc <= 40 else 1 if pc <= 60 else 0)
+        elif st == "harvest" and (_num(r.get("spi_30d")) or 0) >= 1.5:
+            p = 1
+        if p:
+            fam["rain"] = p
+    s = sig["soil"]
+    if s.get("basis") == "observed" and s.get("fired") and (
+            (st in SENSITIVE and s.get("direction") == "dry") or (st == "harvest" and s.get("direction") == "wet")):
+        fam["soil"] = 2 if s.get("strong") else 1
+    h = sig["heat"]
+    if h.get("basis") == "observed" and h.get("fired") and st in ("growing", "grain fill"):
+        fam["heat"] = 1
+    fc, en = sig.get("forecast") or {}, sig.get("enso")
+    modelled = st in SENSITIVE and (any((fc.get(k) or {}).get("fired") for k in ("dry", "heat")) or
+                                    bool(en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5))
+    pr = sig.get("price")
+    return fam, modelled, bool(pr and pr["change_pct"] >= 30)
+
+
+def level_of(st, sig, fam, modelled, price_hit):
+    if sig["vhi"].get("basis") == "no_data" and sig["rain"].get("basis") == "no_data":
+        return "watch" if price_hit else "no_data"
+    total, n = sum(fam.values()), len(fam)
+    if (total >= 4 and n >= 2) or (total >= 3 and n >= 2 and modelled):
+        return "alert"
+    if total >= 2 or (total >= 1 and modelled):
+        return "warning"
+    if total >= 1 or price_hit:
+        return "watch"
+    return "none"
+
+
+def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
+    cw, bits = LABEL.get(crop, crop), []
+    v, r = sig["vhi"], sig["rain"]
+    if "veg" in fam:
+        wk = v.get("weeks_stressed") or 0
+        bits.append(f"Vegetation stressed (VHI under 40) for {wk} weeks during {st}" if wk >= 2 else f"Vegetation health {v.get('label')} (VHI {v['value']}) during {st}")
+    if "rain" in fam:
+        if r.get("pct_of_normal") is not None and r["window"] != "last 30 days":
+            bits.append(f"rain {round(100 - r['pct_of_normal'])}% below normal {r['window']}" if r["pct_of_normal"] < 100 else f"rain {round(r['pct_of_normal'])}% of normal {r['window']}, wet at harvest")
+        else:
+            bits.append(f"30-day rain {r.get('label')} (SPI {r.get('spi_30d')})")
+    if "soil" in fam:
+        bits.append(f"root-zone soil {sig['soil'].get('direction')} ({sig['soil'].get('value_text')})")
+    if "heat" in fam:
+        bits.append("more heat-limit days than 90% of past seasons")
+    pr = sig.get("price")
+    if pr and pr["change_pct"] >= 30:
+        bits.append(f"local staple prices up {round(pr['change_pct'])}% on the year (FPMA median incl. {cw})")
+    en = sig.get("enso")
+    if en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5:
+        scope = " (all cereals)" if en.get("match") == "cereals" else ""
+        note = "adds weight" if (fam and modelled) else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone"
+        bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
+    if lvl == "no_data":
+        bits.append("No vegetation or rain reading for this region")
+    elif lvl in ("none", "watch") and (v.get("basis") == "no_data" or r.get("basis") == "no_data") and st != "off season":
+        bits.append(f"no {'vegetation' if v.get('basis') == 'no_data' else 'rain'} reading, so this rests on one signal")
+    elif not bits:
+        bits.append("Off season, readings not scored" if st == "off season" else f"No stress signal during {st}")
+    s = "; ".join(bits)
+    s = s[0].upper() + s[1:]
+    return s + (f"; {cw} harvest {harvest}." if harvest else ".")
+
+
+def as_of_text(sig):
+    ds = [x.get("as_of") for x in (sig["vhi"], sig["rain"]) if x.get("as_of")]
+    return max(ds) if ds else None
+
+
+def main() -> int:
+    today = datetime.now(timezone.utc).date()
+    ew, ewm, ewp = _load("early_warning.json")
+    veg, vegm, vegp = _load("sat_vegetation.json")
+    rain, rainm, rainp = _load("sat_rain.json")
+    if vegp and rainp:
+        keep_last_good(OUT, f"sat_vegetation.json {vegp} and sat_rain.json {rainp}: no observed crop signal")
+    eo, eom, eop = _load("enso_outlook.json")
+    pub, pubm, pubp = load_input("enso_published_effects.json")
+    fpma, fpmam, fpp = _load("fpma_prices.json")
+    pink, pinkm, pkp = _load("worldbank_pink_sheet.json")
+    problems = {n: p for n, p in (("early_warning.json", ewp), ("sat_vegetation.json", vegp), ("sat_rain.json", rainp),
+                                  ("enso_outlook.json", eop), ("enso_published_effects.json", pubp),
+                                  ("fpma_prices.json", fpp), ("worldbank_pink_sheet.json", pkp)) if p}
+    for n, p in problems.items():
+        print(f"[WARN] crop_signals: {n} {p}; its signals are left out this run")
+    veg = veg if not vegp else None
+    rain = rain if not rainp else None
+    eo = eo if not eop else None
+    pub = pub if not pubp and isinstance(pub, list) else None
+    fpma = fpma if not fpp else None
+    pink = pink if not pkp else None
+    flows = json.loads((DATA_DIR / "commodity_flows.json").read_text()).get("commodities", {})
+    cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
+    shares = json.loads((DATA_DIR / "ref" / "ew_area_share.json").read_text()).get("rows", {})
+    share_src = "MIRCA2000 v1.1 harvested area (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435) inside the 2-degree box; area, not production"
+    try:
+        with gzip.open(DATA_DIR / "ref" / "sat_vhp_history.json.gz", "rt", encoding="utf-8") as fh:
+            vcache = json.load(fh).get("series", {})
+    except (OSError, ValueError) as e:
+        print(f"[WARN] crop_signals: VHI history cache unreadable ({e}); weeks_stressed is 0")
+        problems["ref/sat_vhp_history.json.gz"] = "unreadable (weeks_stressed is 0)"
+        vcache = {}
+    names = {}
+    try:
+        inf = json.loads((DATA_DIR / "inform_risk.json").read_text())
+        names = {k: v.get("country") for k, v in (inf.get("data", inf)).items() if isinstance(v, dict)}
+    except (OSError, ValueError, AttributeError) as e:
+        print(f"[WARN] crop_signals: inform_risk.json unreadable ({type(e).__name__}); country names fall back to ISO codes")
+    names.update({"USA": "United States", "RUS": "Russia", "VNM": "Viet Nam", "TZA": "Tanzania", "CIV": "Cote d'Ivoire"})
+
+    ew_rows = {r["id"]: r for r in ((ew or {}).get("rows") or []) if isinstance(r, dict)} if not ewp else {}
+    src = list(EW.EW_POINTS)   # every early-warning point, joined to its early_warning.json row by id
+    if not ewp:
+        gone = [pt[0] for pt in src if pt[0] not in ew_rows]
+        if gone:
+            print(f"[WARN] crop_signals: early_warning.json lacks {len(gone)} points ({gone[:5]}); they carry no ERA5/EC46 signals")
+            problems["early_warning.json"] = f"rows missing: {gone[:10]}"
+    seen = {s[0] for s in src}
+    src += [t[:6] for t in CR.REGIONS if t[0] not in seen]
+
+    regions, dropped = [], []
+    eo_asof = str(eom.get("generated_at", ""))[:10] or None
+    pub_asof = str(pubm.get("reviewed_at") or pubm.get("generated_at", ""))[:10] or None
+    for rid, iso, crop, area, lat, lon in src:
+        cal = calendar(cals, iso, crop, lat)
+        if not cal:
+            print(f"[WARN] crop_signals: {rid} ({iso} {crop}) dropped: no cited crop calendar")
+            dropped.append({"id": rid, "reason": "no cited crop calendar"})
+            continue
+        st, raw, season = stage(cal, today)
+        ewr = ew_rows.get(rid)
+        ewprob = ewp if rid in {p[0] for p in EW.EW_POINTS} else None
+        sig = {"vhi": sig_vhi(rid, iso, veg, vcache, today), "rain": sig_rain(rid, rain, today),
+               "soil": sig_from_ew(ewr, "soil", "root-zone soil (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
+               "heat": sig_from_ew(ewr, "obs_heat", "season heat days (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
+               "forecast": sig_forecast(ewr), "enso": sig_enso(iso, crop, eo, pub, eo_asof, pub_asof),
+               "price": sig_price(iso, crop, fpma)}
+        fam, modelled, price_hit = score(st, sig)
+        lvl = level_of(st, sig, fam, modelled, price_hit)
+        harvest = next_harvest(cal, today, season)
+        sh = (shares.get(rid) or {}).get("share")
+        regions.append({
+            "id": rid, "iso": iso, "country": names.get(iso) or iso, "crop": CROP_KEY.get(crop, crop),
+            "crop_label": LABEL.get(crop, crop), "area": area, "lat": lat, "lon": lon,
+            "share_of_national": round(sh * 100, 1) if _num(sh) is not None else None,
+            "share_basis": "harvested area, MIRCA2000 (about 2000)" if _num(sh) is not None else None,
+            "share_source": share_src if _num(sh) is not None else "no cited share for this region",
+            "stage": st, "stage_raw": raw, "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
+            "next_harvest": harvest, "calendar_source": cal.get("source"), "level": lvl,
+            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "price": price_hit},
+            "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled), "as_of": as_of_text(sig),
+            "early_warning_row": rid in ew_rows,
+            "report_href": "?tab=global&mode=satellite&sat_q=" + quote(f"{area}, {names.get(iso) or iso}"),
+        })
+    if not regions:
+        keep_last_good(OUT, "no region resolved")
+
+    country_crops = rollup(regions, flows)
+    crops = crop_summary(regions, country_crops, pink, pinkm)
+    as_of = {"vhi": (veg or {}).get("data_date"), "rain": (rain or {}).get("as_of"),
+             "soil": str(ewm.get("generated_at", ""))[:10] or None if not ewp else None,
+             "prices": max((v.get("latest_month") or "" for v in (fpma or {}).values() if isinstance(v, dict)), default=None),
+             "enso": eo_asof if eo else None}
+    counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
+    write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
+                            "counts": counts, "rules": RULES, "dropped": dropped}),
+               source="FoodShield rules over sat_vegetation.json (NOAA STAR VHI), sat_rain.json (CHIRPS), early_warning.json (ERA5, EC46), enso_outlook.json, enso_published_effects.json, fpma_prices.json, Pink Sheet, commodity_flows.json; calendars data/crop_calendars.json",
+               notes="Observed, modelled and published inputs are labelled per signal with an as-of date. A level never rises on modelled or published data alone.",
+               status="partial" if problems else "ok",
+               meta={"sources": ["NOAA STAR Vegetation Health", "CHIRPS v3", "ERA5 via Open-Meteo", "ECMWF EC46 via Open-Meteo",
+                                 "FoodShield El Niño model", "Published El Niño effects (data/enso_published_effects.json)",
+                                 "FAO GIEWS FPMA", "World Bank Pink Sheet", "USDA PSD / commodity_flows.json",
+                                 "USDA FAS IPAD crop calendars (Wayback)", "MIRCA2000"],
+                     "as_of": as_of, "input_problems": problems, "dropped": len(dropped)}, compact=True)
+    print(f"[OK] crop_signals: {len(regions)} regions, {len(country_crops)} countries, levels {counts}; dropped {len(dropped)}")
+    return 0
+
+
+_DASH = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
+
+
+def _plain(x):
+    """Plain hyphens only: upstream texts (published effects, harvest labels) carry en dashes and minus signs."""
+    if isinstance(x, str):
+        return x.translate(_DASH)
+    if isinstance(x, list):
+        return [_plain(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    return x
+
+
+def _down(lvl, steps, fired):
+    i = max(RANK[lvl] - steps, RANK["watch"] if fired else RANK["none"])
+    return LEVELS[min(i, RANK[lvl])]
+
+
+def rollup(regions, flows):
+    out = {}
+    groups = {}
+    for r in regions:
+        groups.setdefault((r["iso"], r["crop"]), []).append(r)
+    for (iso, crop), rs in sorted(groups.items()):
+        best, best_r = "no_data", None
+        for r in rs:
+            # area held by the regions at this level or worse (shares of separate boxes, summed)
+            sh = sum(x["share_of_national"] or 0 for x in rs if RANK[x["level"]] >= RANK[r["level"]]) \
+                if r["share_of_national"] is not None else None
+            fired = RANK[r["level"]] >= RANK["watch"]
+            if sh is None:
+                lv = r["level"] if len(rs) == 1 else _down(r["level"], 1, fired)
+            else:
+                lv = r["level"] if sh >= 25 else _down(r["level"], 1 if sh >= 10 else 2, fired)
+            if r["level"] == "no_data":
+                lv = "no_data"
+            if best_r is None or RANK[lv] > RANK[best] or (RANK[lv] == RANK[best] and (r["share_of_national"] or 0) > (best_r["share_of_national"] or 0)):
+                best, best_r = lv, r
+        known = [r["share_of_national"] for r in rs if r["share_of_national"] is not None]
+        flagged = sum(RANK[r["level"]] >= RANK["watch"] for r in rs)
+        rsn = best_r["reason"]
+        if len(rs) > 1:
+            sh = best_r["share_of_national"]
+            rsn = f"{best_r['area']}{f' ({sh}% of crop area)' if sh is not None else ''}: {rsn}"
+            if flagged > 1:
+                rsn += f" {flagged} of {len(rs)} regions flagged."
+        raw = "corn" if crop == "maize" else crop
+        hk = f"{iso}-{raw}"
+        out.setdefault(iso, []).append({
+            "crop": crop, "crop_label": best_r["crop_label"], "level": best, "regions": [r["id"] for r in rs],
+            "share_covered": round(min(sum(known), 100), 1) if known else None,
+            "share_unknown_regions": len(rs) - len(known), "reason": rsn,
+            "harvest_months": best_r["harvest_months"], "next_harvest": best_r["next_harvest"],
+            "as_of": best_r["as_of"],
+            "regions_with_data": sum(r["level"] != "no_data" for r in rs), "driver": best_r["id"],
+            "basis_mix": sorted({s.get("basis") for r in rs for s in r["signals"].values() if isinstance(s, dict) and s.get("basis") not in (None, "no_data")}),
+            "trade": trade(iso, raw, flows),
+            "links": {"country": f"?tab=country&country={iso}", "ew": f"?tab=earlywarning#ew-{best_r['id']}",
+                      "satellite": best_r["report_href"], "elnino": f"?tab=elnino&sub=ensoharvest&h={hk}",
+                      "elnino_has_pair": bool(best_r["signals"].get("enso")),
+                      "commodity": f"?tab=commodities&commodity={FLOW_KEY.get(raw, raw)}"},
+        })
+    for iso in out:
+        out[iso].sort(key=lambda x: -RANK[x["level"]])
+    return out
+
+
+def trade(iso, crop, flows):
+    c = flows.get(FLOW_KEY.get(crop, crop)) or {}
+    bal = c.get("balances") or {}
+    b = bal.get(iso)
+    if not isinstance(b, dict):
+        return None
+    tot = sum((_num(x.get("exp")) or 0) for k, x in bal.items() if isinstance(x, dict) and len(k) == 3)
+    exp, imp, cons = _num(b.get("exp")), _num(b.get("imp")), _num(b.get("cons"))
+    return {"exports_share": round(100 * exp / tot, 1) if exp is not None and tot else None,
+            "imports_dependency": round(100 * imp / cons, 1) if imp is not None and cons else None,
+            "exports_kt": exp, "imports_kt": imp, "year": b.get("year"), "unit": c.get("unit", "kt"),
+            "source": b.get("src"), "basis": "published",
+            "note": "exports_share = share of exports summed over the countries in commodity_flows.json; imports_dependency = imports / consumption"}
+
+
+def crop_summary(regions, cc, pink, pinkm):
+    out = {}
+    for r in regions:
+        c = out.setdefault(r["crop"], {"crop_label": r["crop_label"], "level_counts": {k: 0 for k in LEVELS}, "region_count": 0})
+        c["level_counts"][r["level"]] += 1
+        c["region_count"] += 1
+    for crop, c in out.items():
+        rows = [(iso, x) for iso, xs in cc.items() for x in xs if x["crop"] == crop]
+        rows.sort(key=lambda t: (-RANK[t[1]["level"]], -(t[1]["share_covered"] or 0)))
+        c["top"] = [{"iso": iso, "level": x["level"], "reason": x["reason"]} for iso, x in rows[:5]]
+        raw = "corn" if crop == "maize" else crop
+        s = ((pink or {}).get("series") or {}).get(PINK.get(raw, ""))
+        c["price"] = None
+        h = [x for x in (s or {}).get("history") or [] if _num(x.get("value"))]
+        today = date.today()
+        if h and (today.year * 12 + today.month) - (int(h[-1]["month"][:4]) * 12 + int(h[-1]["month"][5:7])) > 3:
+            c["price"] = {"world_bank": None, "note": f"series stopped {h[-1]['month']}"}
+        elif len(h) >= 4:
+            c["price"] = {"world_bank": {"series": s.get("label"), "change_pct": round(100 * (h[-1]["value"] / h[-4]["value"] - 1), 1),
+                                         "since": h[-4]["month"], "as_of": h[-1]["month"], "basis": "observed"}}
+    return out
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

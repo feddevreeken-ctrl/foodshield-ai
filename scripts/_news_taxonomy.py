@@ -617,6 +617,17 @@ EXTRA_SYNONYMS = {
                    "oilseed meal"],
     "liveanimals": ["live export", "live sheep", "live cattle export"],
     "sheepgoat":  ["lamb", "mutton", "sheepmeat", "sheep meat", "goat meat"],
+    # 2026-12-15: commodities added to the Commodities tab (keys = COMMODITY_META dataKey).
+    "cassava":    ["cassava", "gari", "tapioca"],
+    "millet":     ["millet", "pearl millet", "finger millet"],
+    "soyoil":     ["soybean oil", "soyoil", "soy oil", "soya oil"],
+    "sunoil":     ["sunflower oil", "sunoil", "sunflower-seed oil"],
+    "rapeoil":    ["rapeseed oil", "canola oil"],
+    "coconutoil": ["coconut oil", "copra"],
+    "urea":       ["urea"],
+    "dap":        ["diammonium phosphate", "dap fertilizer", "dap fertiliser", "phosphate fertilizer",
+                   "phosphate fertiliser"],
+    "potash":     ["potash", "potassium chloride", "muriate of potash"],
 }
 
 # Same false-positive discipline as NEGATIVE. Kept small and specific.

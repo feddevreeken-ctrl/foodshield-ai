@@ -40,6 +40,7 @@
     '.fsrl-c{margin-top:5px;}.fsrl-m{font-size:11px;color:var(--t2);margin-top:4px;}.fsrl-m a{color:var(--accent);}' +
     '.fsrl-v{font:10.5px/1.5 "Geist Mono",monospace;color:var(--t2);margin-top:4px;}.fsrl-v em{font-style:normal;color:var(--t-meta);}' +
     '.fsrl-i{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:5px;}' +
+    '.fsrl-s{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:6px;}.fsrl-sl{display:inline-block;margin-right:2px;vertical-align:1px;}' +
     '.fsrl-a{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;margin-top:5px;}.fsrl-a a,.fsrl-a button{color:var(--accent);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none;}' +
     '.fsrl-a a:hover,.fsrl-a button:hover{text-decoration:underline;}' +
     '.fsrl-more{font-size:10.5px;color:var(--t-meta);margin:6px 0 0;}' +
@@ -65,8 +66,10 @@
   function load() {
     if (X.p) return X.p;
     if (!window.FSSatReport || !FSSatReport.data) return Promise.reject(new Error('report module missing'));
-    X.p = Promise.all([FSSatReport.data(), getJ('data/enso.json', 'enso'), getJ('data/openmeteo_flood.json', 'flood')]).then(function (r) {
-      X.D = r[0]; X.enso = r[1]; X.flood = r[2];
+    /* 2026-12-15: the crop-signal levels (window.FSCrop) load with the rest, so each item can say what struggles there. */
+    X.p = Promise.all([FSSatReport.data(), getJ('data/enso.json', 'enso'), getJ('data/openmeteo_flood.json', 'flood'),
+                       window.FSCrop ? FSCrop.load().catch(function (e) { X.fail.crop = String((e && e.message) || e); }) : null]).then(function (r) {
+      X.D = r[0]; X.enso = r[1]; X.flood = r[2]; X.crop = r[3] || null;
     });
     return X.p;
   }
@@ -124,9 +127,15 @@
     return '<li class="fsrl-it"><div class="fsrl-t"><button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' +
       esc(cropName(r.crop).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + r.area) + '</button></div><div class="fsrl-row">' +
       (chip ? '<div class="fsrl-c"><span class="fsr-c" style="--c:' + esc(chip[0]) + '"><i></i>' + esc(chip[1]) + '</span></div>' : '') +
-      '<div class="fsrl-m">' + ctry + (timing ? ' · ' + esc(timing) : '') + '</div>' +
+      '<div class="fsrl-m">' + ctry + (timing ? ' · ' + esc(timing) : '') + '</div>' + struggle(r) +
       (vals.length ? '<div class="fsrl-v">' + vals.join('<br>') + '</div>' : '') +
       (impl ? '<div class="fsrl-i">' + esc(impl) + '</div>' : '') + links(r, withEnso) + '</div></li>';
+  }
+  /* What struggles here, in the shared crop-signal words (js/fs-crop-signal.js), when the region is flagged. */
+  function struggle(r) {
+    var c = window.FSCrop && FSCrop.region(r.id);
+    if (!c || !({ alert: 1, warning: 1, watch: 1 })[c.level]) return '';
+    return '<div class="fsrl-s"><span class="fsrl-sl">' + FSCrop.chip(c) + '</span> ' + esc(c.reason || '') + '</div>';
   }
   var tag = function (t) { return '<em>' + esc(t) + ':</em> '; };
   function list(items, left) {
@@ -271,11 +280,16 @@
     var rn = cnt(function (r) { var x = (r.satellite || {}).spi; return x && RSEV[x.class] != null && inSeason(r); });
     var fi = cnt(function (r) { var x = (r.satellite || {}).fires; return x && x.class === 'much_higher'; });
     var ht = cnt(function (r) { return inSeason(r) && fired(r, 'sat_tci'); });
-    var w = (X.enso.data || {}).weekly_nino34 || {};
+    var w = (X.enso.data || {}).weekly_nino34 || {}, fl = null, nfc = 0;
+    if (X.crop && X.crop.country_crops) {
+      fl = 0;
+      Object.keys(X.crop.country_crops).forEach(function (iso) { var n = X.crop.country_crops[iso].filter(function (x) { return ({ alert: 1, warning: 1, watch: 1 })[x.level]; }).length; fl += n; if (n) nfc++; });
+    }
     var b = function (k, n, t) { return '<button type="button" class="fsrl-ov" data-fsrail-layer="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
     return { basis: 'Observed', sub: 'covered crop regions: ' + all.length,
       lede: 'Satellites watch ' + all.length + ' crop regions in ' + Object.keys(all.reduce(function (s, r) { s[r.iso] = 1; return s; }, {})).length + ' countries. Pick a reading for its ranked list.',
-      body: b('ndvi', v, 'in-season regions with stressed vegetation (VHI, ' + day(D.veg.data_date) + ')') + b('lst', ht, 'in-season regions under thermal stress (TCI)') +
+      body: (fl != null ? '<button type="button" class="fsrl-ov" data-fsmode-go="warning"><b>' + fl + '</b><span>crops flagged by the crop-signal rules in ' + nfc + ' countries (open Early warning)</span></button>' : '') +
+        b('ndvi', v, 'in-season regions with stressed vegetation (VHI, ' + day(D.veg.data_date) + ')') + b('lst', ht, 'in-season regions under thermal stress (TCI)') +
         b('rain', rn, 'in-season regions with 30-day rain off normal (CHIRPS, ' + day(D.rain.data_date) + ')') + b('fires', fi, 'regions with far more fires than last year (FIRMS)') +
         (w.anom != null ? b('sst', (w.anom > 0 ? '+' : '') + w.anom.toFixed(1) + '\u00a0°C', 'Niño 3.4 this week (NOAA CPC)') : ''),
       src: 'All observed by satellite except where an item says modelled. Classes come from each collector, not from this page.' };

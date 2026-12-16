@@ -57,7 +57,33 @@ SERIES_MAP = {
     "phosphate_rock": "PHOSROCK",
     "dap": "DAP",
     "beef": "BEEF",
+    # 2026-12-15 (Commodities tab, more commodities): further food and input benchmarks from the same
+    # workbook. The workbook has no code row, so each value is the label normalised by _norm_code.
+    "coffee_robusta": "COFFEE_ROBUSTA",
+    "tea": "TEA_AVG_3_AUCTIONS",
+    "coconut_oil": "COCONUT_OIL",
+    "groundnuts": "GROUNDNUTS",
+    "groundnut_oil": "GROUNDNUT_OIL",
+    "fish_meal": "FISH_MEAL",
+    "soybean_oil": "SOYBEAN_OIL",
+    "soybean_meal": "SOYBEAN_MEAL",
+    "rapeseed_oil": "RAPESEED_OIL",
+    "sunflower_oil": "SUNFLOWER_OIL",
+    "barley": "BARLEY",
+    "sorghum": "SORGHUM",
+    "wheat_hrw": "WHEAT_US_HRW",
+    "banana": "BANANA_EUROPE",
+    "orange": "ORANGE",
+    "chicken": "CHICKEN",
+    "lamb": "LAMB",
+    "shrimp": "SHRIMPS_MEXICAN",
+    "tsp": "TSP",
+    "potash": "POTASSIUM_CHLORIDE",
 }
+# A series whose last published month trails the workbook's latest month by more than this is flagged
+# discontinued (barley, sorghum and Mexican shrimp print "..." for recent months), so no page shows an old
+# print as the current price.
+STALE_MONTHS = 3
 
 
 # v38 — worldbank.org WAFs the default FoodShield bot UA; use a browser UA.
@@ -241,7 +267,6 @@ def main():
     }
 
     out = {}
-    as_of_months = []
     for key, source_code in SERIES_MAP.items():
         aliases = CODE_ALIASES.get(source_code, [source_code])
         idx = next((col_by_code[_norm_code(a)] for a in aliases if _norm_code(a) in col_by_code), None)
@@ -255,7 +280,6 @@ def main():
         change = None
         if previous_value not in (None, 0):
             change = round((latest_value - previous_value) / previous_value * 100, 2)
-        as_of_months.append(latest_month)
         out[key] = {
             "label": labels[idx],
             "unit": units[idx],
@@ -273,10 +297,23 @@ def main():
     if not out:
         raise RuntimeError("Pink Sheet parser found zero usable commodity benchmarks")
 
+    as_of_months = [r["latest_month"] for r in out.values()]
+    newest = max(as_of_months)
+    ny, nm = int(newest[:4]), int(newest[5:7])
+    for key, rec in out.items():
+        y, m = int(rec["latest_month"][:4]), int(rec["latest_month"][5:7])
+        lag = (ny - y) * 12 + (nm - m)
+        if lag > STALE_MONTHS:
+            rec["discontinued"] = True
+            rec["note"] = f"No print since {rec['latest_month']}; the workbook's latest month is {newest}."
+    missing = sorted(set(SERIES_MAP) - set(out))
+    if missing:
+        print(f"  [warn] Pink Sheet series not found in the workbook: {', '.join(missing)}")
+
     write_json(
         "worldbank_pink_sheet.json",
         {
-            "as_of_month": max(as_of_months) if as_of_months else None,
+            "as_of_month": newest,
             "dataset_updated_on": dataset_updated_on,
             "series": out,
         },

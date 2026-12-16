@@ -50,6 +50,38 @@ MAX_SERIES_AGE_DAYS = 150   # a monthly series that stopped >5 months ago is not
 POOL_WINDOW_MONTHS = 2      # pool series within 2 months of the country's newest month
 BATCH = 80                  # uuids per FpmaSeriePrice request (~1 MB, ~4 s)
 SOFT_BUDGET_S = 210         # stay well inside safe_run's 300 s wall-clock cap
+# 2026-12-15: per-crop medians for the Commodities tab. Millet, sorghum and cassava have no World Bank
+# benchmark; these local market series are the only price evidence FoodShield has for them.
+CROP_RE = {
+    "millet": re.compile(r"\bmillet\b", re.I),
+    "sorghum": re.compile(r"\bsorghum\b", re.I),
+    "cassava": re.compile(r"\b(cassava|gari|manioc)\b", re.I),
+    "maize": re.compile(r"\b(maize|corn)\b", re.I),
+    "rice": re.compile(r"\brice\b", re.I),
+    "wheat": re.compile(r"\bwheat\b|^flour\b|\bbread\b", re.I),
+}
+
+
+def _by_crop(pool):
+    """{crop: {yoy_pct, real_yoy_pct, n_series, month}} from the same pool as the country median."""
+    out = {}
+    # Each series counts for one crop only: a name matching two crops ("Maize flour (wheat blend)") is skipped, and
+    # wheat takes bread and plain "Flour" but never "Rice flour" or "Cassava flour".
+    def crops_of(name):
+        hits = [c for c, rx in CROP_RE.items() if rx.search(name or "")]
+        return hits[1:] and [h for h in hits if h != "wheat"] or hits
+    for crop in CROP_RE:
+        rows = [r for r in pool if crops_of(r["commodity"]) == [crop]]
+        if not rows:
+            continue
+        reals = [r["real"] for r in rows if r["real"] is not None]
+        out[crop] = {
+            "yoy_pct": round(statistics.median(r["yoy"] for r in rows), 1),
+            "real_yoy_pct": round(statistics.median(reals), 1) if reals else None,
+            "n_series": len(rows),
+            "month": max(r["month"] for r in rows),
+        }
+    return out
 
 
 def _month_index(iso_date):
@@ -172,6 +204,7 @@ def main():
             "n_series": len(pool),
             "n_markets": len({r["market"] for r in pool}),
             "commodities": sorted({r["commodity"] for r in pool})[:12],
+            "by_crop": _by_crop(pool),
             "series_sources": [k for k, _ in sorted(srcs.items(), key=lambda kv: -kv[1])][:3],
             "method": "median across series of latest-month vs same-month-last-year price",
             "source": SOURCE,

@@ -32,6 +32,7 @@ import refresh_comtrade
 import refresh_feeding_america
 import refresh_openmeteo
 import refresh_openmeteo_flood
+import build_flood_hotspots
 import refresh_crop_stress   # EC46 heat-day and dry-spell outlook at El Nino-exposed growing areas (Open-Meteo)
 import refresh_ew_weather    # early-warning weather at 56 growing areas: EC46 odds and frost vs NASA POWER 1991-2020; ERA5 soil and season rain
 import refresh_sat_vegetation  # NOAA STAR Vegetation Health, cropland averages per country and province (keyless)
@@ -111,6 +112,7 @@ import build_nowcast
 import build_source_manifest
 import build_daily_summary
 import build_early_warning   # region x crop early-warning table (rules over the feeds above; no network)
+import build_crop_signals    # shared crop-signal table for every page (early warning + satellite regions; no network)
 import build_market_briefs   # 2026-12-14: rule-based market briefs per crop and region (Pink Sheet, USDA PSD bulk cached in data/ref)
 import build_alerts   # rule-based alert feed (data/alerts.json + Atom data/alerts.xml) over the feeds above
 import build_companies
@@ -144,6 +146,7 @@ STEPS = [
     ("Feeding America",        refresh_feeding_america.main,    "feeding_america_states.json"),
     ("Open-Meteo Weather",     refresh_openmeteo.main,          "openmeteo.json"),
     ("Open-Meteo Flood",       refresh_openmeteo_flood.main,    "openmeteo_flood.json"),
+    ("Flood water hotspots",   build_flood_hotspots.main,       "flood_hotspots.json"),
     ("Field weather outlook",  refresh_crop_stress.main,        "crop_stress.json"),
     ("Early-warning weather",  refresh_ew_weather.main,         "ew_weather.json"),
     # Satellite crop signals at the same rows (scripts/_sat_regions.py), read by build_early_warning.py.
@@ -269,6 +272,8 @@ STEPS = [
     # satellite files above) for crop condition now, which feeds the displayed score. All its inputs run above.
     # Still before Market briefs and Alerts, which read its Warning/Alert rows.
     ("Early warning",          build_early_warning.main,        "early_warning.json"),
+    # 2026-12-15: after Early warning (reads its rows) and the satellite, El Niño and price steps above.
+    ("Crop signals",           build_crop_signals.main,         "crop_signals.json"),
     ("Countries dataset",      build_countries_dataset.main,    "countries.json"),
     # v23 — re-verify trade fields (suppliers/supPct/imports/exports) from the
     # Comtrade pulls, patching countries.json AFTER it's built. Must run after

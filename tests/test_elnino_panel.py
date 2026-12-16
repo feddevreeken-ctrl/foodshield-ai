@@ -264,6 +264,8 @@ def main() -> int:
         # every other view (2026-09-22), so read both.
         hero = page.locator("#enso-hero").text_content() + page.locator("#enso-status-home").text_content()
         val = ("%+.2f" % feed["anom"])
+        # 2026-12-15 pass 3 (owner: "reprioritize ... what it says on all el nino tabs"): the band now states three plain facts;
+        # RONI and ONI moved into the hero's "The index readings" fold, which textContent still reads.
         check("hero leads with the CPC outlook and distinguishes the observed indices",
               all(t in hero for t in ("RONI", "ONI", "more than 90%"))
               and all(("%+.2f" % next(r["value"] for r in indices if r["key"] == key)) in hero
@@ -1177,7 +1179,8 @@ def main() -> int:
             const T = (await (await fetch('data/enso_strengths.json')).json()).data;
             const li = document.querySelector('#enso-agency-status > li'), t = li.textContent.replace(/\\s+/g, ' ');
             const odds = T.seasons.filter(x => x.classes['very strong El Niño'] > 0).map(x => x.classes['very strong El Niño'] + '%');
-            return t.startsWith('CPC’s very-strong odds by season:') && odds.every(x => t.includes(x)) && !/beats every event/.test(t);
+            // 2026-12-15 pass 3 (owner: "reprioritize ... what it says"): the bullet reads as NOAA's odds in plain words, then when neutral is most likely.
+            return t.startsWith('NOAA’s odds that it stays very strong:') && odds.every(x => t.includes(x)) && !/beats every event/.test(t);
         }"""))
         check("Ocean audit: the twelve months adds the map's forecasts by region and stays within 14 rows", page.evaluate("""async () => {
             const J = await (await fetch('data/enso_outlook_events.json')).json(), E = (J.data || J).events || [];
@@ -2645,7 +2648,11 @@ def main() -> int:
             const li = [...document.querySelectorAll('#tab-elnino .enso-view-heading .enso-lens-lede > li')].map(x => x.textContent.replace(/\s+/g, ' '));
             const head = down * 2 > sa.length ? 'Staple prices are down in ' + down + ' of ' + sa.length + ' southern African countries since March' : up * 2 > sa.length ? 'Staple prices are up in ' + up + ' of ' + sa.length + ' southern African countries since March' : 'Staple prices are mixed in southern Africa since March';
             const E = (await (await fetch('data/enso_econ.json')).json()).data, pk = E.record.peaks, upk = pk.filter(q => q.prev6m > 0 && q.yoy > 0).length;
-            return li.length === 2 && li[0].startsWith(head) && /(no El Niño price surge yet|median [+−-]?\d+% across \d+ countries)\.$/.test(li[0])
+            // 2026-12-15 pass 3: the lens H2 now states the answer ("No El Niño price surge yet: x of y ... cost more than in March");
+            // the first bullet keeps only what the heading does not say (the biggest risers elsewhere).
+            const h2 = (document.querySelector('#tab-elnino .enso-view-heading h2') || {}).textContent || '';
+            const viaHead = /^No El Niño price surge yet: \d+ of \d+ southern African staples cost more than in March$/.test(h2) && h2.includes(up + ' of ' + sa.length) && /^Biggest rises elsewhere:/.test(li[0] || '');
+            return li.length === 2 && (viaHead || (li[0].startsWith(head) && /(no El Niño price surge yet|median [+−-]?\d+% across \d+ countries)\.$/.test(li[0])))
                 && li[1].includes(upk + ' of ' + pk.length + ' past El Niños') && !/2026 so far|FAO food index/.test(li[1]);
         }"""))
 
@@ -2898,7 +2905,8 @@ def main() -> int:
             const lede = document.querySelector('.enso-outlook-plate .enso-ol-lede').textContent;
             const pn = document.getElementById('subview-ensoharvest'), kids = [...pn.children];
             const order = kids[0] && kids[0].id === 'enso-outlook' || (kids[0] && kids[0].id === 'enso-dist' && kids[1] && kids[1].id === 'enso-outlook');
-            const mapAfter = document.getElementById('enso-hindcast').nextElementSibling === pn.querySelector(':scope > .enso-mapgrid');
+            // 2026-12-15 pass 3 (owner: "add more crops ... link everything"): the crops-El-Niño-can-hit list sits between the answer's track record and the map.
+            const mapAfter = document.getElementById('enso-hindcast').nextElementSibling === document.getElementById('enso-hitlist') && document.getElementById('enso-hitlist').nextElementSibling === pn.querySelector(':scope > .enso-mapgrid');
             return {ok: grain === pairs && lede.includes(fk(D.total.change_kt.p50)) && order && mapAfter, grain, pairs, order, mapAfter};
         }""")
         check("Harvests total sums only the main table's grain rows, printed in the lede; the answer leads and the map follows", tot["ok"], str(tot))

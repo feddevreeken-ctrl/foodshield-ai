@@ -18,6 +18,7 @@ import refresh_crop_stress as _cs
 # The early-warning list is owned by refresh_ew_weather.py. An import failure must surface: silently falling back to
 # an empty list would drop every early-warning region from the satellite files and blank their indicators.
 from refresh_ew_weather import EW_POINTS as _EW
+import _crop_regions as _CR
 
 if not _EW:
     raise RuntimeError("refresh_ew_weather.EW_POINTS is empty; the satellite feeds would lose every early-warning region")
@@ -56,9 +57,19 @@ EXTRA_COUNTRIES = ["CAN", "MEX", "KAZ", "TUR", "IRN", "PAK", "BGD", "MMR", "PHL"
                    "MDG", "AGO", "PRY", "URY", "DEU", "POL", "ESP"]
 
 
+# 2026-12-15: NOAA province of each scripts/_crop_regions.py row (spelled as the row gives it)
+for _t in _CR.REGIONS:
+    if _t[6]:
+        VHP_ADMIN1.setdefault(_t[0], _t[6])
+
+
 def rows() -> list[dict]:
     out = [{"id": i, "iso": iso, "crop": crop, "area": area, "lat": lat, "lon": lon, "from": "early_warning"}
            for i, iso, crop, area, lat, lon in _EW]
+    ids = {r["id"] for r in out}
+    # the wider crop-region list (satellite feeds only; scripts/_crop_regions.py)
+    out += [{"id": t[0], "iso": t[1], "crop": t[2], "area": t[3], "lat": t[4], "lon": t[5], "from": "crop_regions"}
+            for t in _CR.REGIONS if t[0] not in ids]
     have = {(r["iso"], r["crop"], r["lat"], r["lon"]) for r in out}
     for iso, crop, area, lat, lon in _cs.POINTS:
         if (iso, crop, lat, lon) in have:

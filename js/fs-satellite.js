@@ -68,7 +68,8 @@
   };
   var LABELS = { url: 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
                  attribution: 'Esri', credit: 'Labels: Esri World Boundaries and Places' };
-  var LEVELS = { alert: { c: '#c44b3c', t: 'Alert' }, warning: { c: '#d27a3e', t: 'Warning' }, watch: { c: '#c9a957', t: 'Watch' }, none: { c: '#8a887e', t: 'No flag' }, no_data: { c: '#6b6b6b', t: 'No data' } };
+  var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
+  var LEVELS = { alert: { c: LC.alert, t: 'Alert' }, warning: { c: LC.warning, t: 'Warning' }, watch: { c: LC.watch, t: 'Watch' }, none: { c: LC.none, t: 'No flag' }, no_data: { c: LC.no_data, t: 'No data' } };
   var RISK_MAX = 6;
 
   /* 2026-12-15: flat ground under data layers, the Sources popover, the no-reading swatch. */
@@ -85,6 +86,7 @@
       '.fssat-x{background:none;border:1px solid var(--b2);color:var(--t1);width:24px;height:24px;border-radius:3px;cursor:pointer;}' +
       '.fssat-nr{margin-top:6px;}' +
       '.fssat-nino{color:#f2f2f2;font:600 11px/16px Geist,sans-serif;text-align:center;text-shadow:0 1px 2px #000;}' +
+      '.fssat-fhot span{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:2px;background:rgb(250,30,36);border:2px solid rgba(20,8,8,.85);cursor:pointer;}.fssat-fhot.is-seasonal span{background:rgba(250,30,36,.55);}' +
       '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2px solid #0b0d10;cursor:pointer;}' +
       '.fssat-gauge span.is-flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0d10;}.fssat-gauge:focus-visible{outline:2px solid var(--accent);border-radius:50%;}' +
       '.fssat-gtipw{padding:8px 10px;}.fssat-gtip{font:11px/1.45 Geist,sans-serif;min-width:180px;}.fssat-gtip b{font-weight:600;}' +
@@ -293,7 +295,8 @@
   var FloodTile = null;
   function floodTile(url, opts) {
     FloodTile = FloodTile || L.TileLayer.extend({ createTile: function (coords, done) {
-      var c = document.createElement('canvas'), z = coords.z, deep = z < 6, k = deep ? 2 : 1, W = 256 * k;
+      /* 2026-12-15 (owner: "floods barely show"): two levels deeper at zoom 3 and below (zoom 5 holds about 4x the flood pixels of zoom 4) */
+      var c = document.createElement('canvas'), z = coords.z, deep = z < 6, lv = z <= 3 ? 2 : deep ? 1 : 0, k = 1 << lv, W = 256 * k;
       c.width = 256; c.height = 256;
       var src = document.createElement('canvas'); src.width = W; src.height = W;
       var sx = src.getContext('2d'), left = k * k, ok = 0;
@@ -313,7 +316,7 @@
           }
           /* Flood water grows by 2 px at zoom 3 and below, 1 px at 4-5; recurring flood (context, not this week's water) by
              1 px at zoom 3 and below only, and is drawn at 65% so new flood water stands out. */
-          var rr = [0, deep && z <= 3 ? 1 : 0, !deep ? 0 : z <= 3 ? 2 : 1], out = cls;
+          var rr = [0, deep && z <= 3 ? 1 : 0, !deep ? 0 : z <= 3 ? 3 : z === 4 ? 2 : 1], out = cls;
           if (deep) {
             out = new Uint8Array(65536);
             for (y = 0; y < 256; y++) for (x = 0; x < 256; x++) {
@@ -322,7 +325,10 @@
             }
           }
           var cx = c.getContext('2d'), img = cx.createImageData(256, 256), d = img.data;
-          for (i = 0; i < 65536; i++) { var cl = out[i]; if (!cl) continue; var rgb = FLOOD_RGB[cl]; d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = cl === 2 ? 255 : 166; }
+          for (i = 0; i < 65536; i++) { var cl = out[i]; if (!cl || (cl === 1 && z < 5)) continue; /* recurring flood only from zoom 5: at world scale its specks read as floods */ var rgb = FLOOD_RGB[cl]; d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = cl === 2 ? 255 : 166; }
+          /* dark 1 px rim round new flood water, so red patches read against bright imagery */
+          if (deep) for (y = 1; y < 255; y++) for (x = 1; x < 255; x++) { i = y * 256 + x; if (out[i]) continue;
+            if (out[i - 1] === 2 || out[i + 1] === 2 || out[i - 256] === 2 || out[i + 256] === 2) { d[i * 4] = 20; d[i * 4 + 1] = 10; d[i * 4 + 2] = 10; d[i * 4 + 3] = 200; } }
           cx.putImageData(img, 0, 0);
         } catch (e) {}
         done(null, c);
@@ -331,7 +337,7 @@
         var im = new Image(); im.crossOrigin = 'anonymous';
         im.onload = function () { ok++; sx.drawImage(im, dx * 256, dy * 256, 256, 256); fin(); };
         im.onerror = fin;
-        im.src = tpl.replace('{z}', z + (deep ? 1 : 0)).replace('{y}', coords.y * k + dy).replace('{x}', coords.x * k + dx);
+        im.src = tpl.replace('{z}', z + lv).replace('{y}', coords.y * k + dy).replace('{x}', coords.x * k + dx);
       })(dx, dy);
       return c;
     } });
@@ -416,7 +422,8 @@
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
     Promise.all([S.gdacs ? S.gdacs : get('gdacs.json').then(function (j) { S.gdacs = j; return j; }).catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
-      S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function (e) { S.glofasErr = String(e.message || e); return { data: {} }; })])
+      S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function (e) { S.glofasErr = String(e.message || e); return { data: {} }; }),
+      S.fhot ? S.fhot : get('flood_hotspots.json').then(function (j) { S.fhot = j; return j; }).catch(function (e) { S.fhotErr = String(e.message || e); return { data: {} }; })])
       .then(function (both) { var j = both[0];
       if (S.overlay !== 'flood' || S.mode !== 'satellite' || S.floodLayer) return;
       var ev = (j && j.data) || {}, marks = [], nAlert = 0;
@@ -444,9 +451,22 @@
         gm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
         marks.push(gm);
       });
+      /* 2026-12-15 (owner: "floods barely show on map"): flood water hotspots from a daily scan of the zoom-6 VIIRS tiles
+         (scripts/build_flood_hotspots.py). Fixed-size red squares, observed; a click zooms in to where the pixels show. */
+      var fh = (both[2] && both[2].data) || {}, nSpot = 0;
+      (fh.spots || []).forEach(function (sp) {
+        var la = +sp.lat, lo = +sp.lon; if (!isFinite(la) || !isFinite(lo)) return; nSpot++;
+        var seasonal = sp.recurring_px > sp.flood_px;
+        var hm = L.marker([la, lo], { keyboard: true, zIndexOffset: 300, title: 'Flood water seen by satellite',
+          icon: L.divIcon({ className: 'fssat-fhot' + (seasonal ? ' is-seasonal' : ''), iconSize: [14, 14], iconAnchor: [7, 7], html: '<span aria-hidden="true"></span>' }) });
+        hm.bindTooltip('<b>Flood water seen</b> (VIIRS, 3 days to ' + esc(fh.date || '') + ')<br>' + sp.flood_px + ' flood pixels in this ' + (360 / 64).toFixed(1) + '° tile (zoom-6 index, not km²)' +
+          (seasonal ? '<br>Mostly where it floods most years (wetland, lake edge)' : '') + '<br>Can include reservoirs and wetlands above their usual extent. Click to zoom in.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
+        hm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
+        marks.push(hm);
+      });
       S.floodLayer = L.layerGroup(marks).addTo(m);
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
-      S.floodNote = (S.gdacsErr ? 'GDACS alert feed unavailable. ' : nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (≈ marks). ' : 'No GDACS flood alert is current' + (gd ? ' (' + gd.slice(0, 10) + ')' : '') + '. ') +
+      S.floodNote = (S.fhotErr ? 'Flood water scan unavailable. ' : nSpot + ' places with flood water seen by satellite (red squares, 3 days to ' + (fh.date || 'n/a') + '). ') + (S.gdacsErr ? 'GDACS alert feed unavailable. ' : nAlert ? nAlert + ' current GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (≈ marks). ' : 'No GDACS flood alert is current' + (gd ? ' (' + gd.slice(0, 10) + ')' : '') + '. ') +
         (S.glofasErr ? 'River gauge feed unavailable. ' : nGauge + ' river points, modelled: ' + (nHigh ? nHigh + ' flagged high.' : 'none flagged high.') + ' ') +
         (nLow ? nLow + ' point' + (nLow > 1 ? 's' : '') + ' under 20 m³/s not drawn (off the main channel). ' : '') +
         'Small flood patches are enlarged below zoom 6 so they show; zoom in for true size.';
@@ -478,6 +498,7 @@
     var m = map(); if (!m) return;
     if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
     if (S.mode !== 'warning' || !S.ew) return;
+    if (window.FSWarnMap) return;  /* 2026-12-15: js/fs-warning.js draws the Early warning marks from FSCrop */
     var g = L.layerGroup();
     S.ew.rows.forEach(function (r) {
       var geo = r.geo || {}, bb = geo.bbox, lat = +(geo.lat != null ? geo.lat : r.lat), lon = +(geo.lon != null ? geo.lon : r.lon);
@@ -812,7 +833,8 @@
     } else {
       var ew = S.ew;
       body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu + '<div class="fssat-note">Imagery dimmed so the regions read first.</div></div>';
-      if (!ew) {
+      if (window.FSWarnMap) body += FSWarnMap.panelHtml();  /* 2026-12-15: level key from js/fs-warning.js; the ranked list is in the right rail */
+      else if (!ew) {
         body += '<div class="fssat-sec"><p class="fssat-empty">' + (S.ewErr ? 'The early-warning table is not published yet (data/early_warning.json: ' + esc(S.ewErr) + '). Nothing is drawn rather than a guess.' : 'Loading crop regions…') + '</p></div>';
       } else {
         var n = { alert: 0, warning: 0, watch: 0, none: 0, no_data: 0 }; ew.rows.forEach(function (r) { n[LEVELS[r.level] ? r.level : 'none']++; });

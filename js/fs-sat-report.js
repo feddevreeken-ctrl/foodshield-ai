@@ -13,7 +13,8 @@
   var fmt = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? String(s || 'n/a') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   var fmtShort = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? String(s || 'n/a') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
-  var LV = { alert: ['Alert', '#c44b3c'], warning: ['Warning', '#d27a3e'], watch: ['Watch', '#c9a957'], none: ['No flag', '#8a887e'], no_data: ['No data', '#6b6b6b'] };
+  var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
+  var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
   var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'oil palm', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };
 
@@ -281,11 +282,29 @@
       ' · <button type="button" class="fsr-go" data-ew-open="">Early warning</button></p>';
   }
   /* ---------- reports ---------- */
+  /* 2026-12-15 (owner: "the country reports need to be improved"): verdict first (level and reason from window.FSCrop,
+     via js/fs-sat-crops.js), then each crop with its signals and as-of dates, then what it means for trade. The older
+     blocks (satellite classes, calendar, early-warning odds, trade lists, news) stay, folded, for detail. Without the
+     crop-signal file the report falls back to the earlier layout. */
+  function foldSec(h, body, open) { return '<details class="fsr-fold"' + (open ? ' open' : '') + '><summary>' + esc(h) + '</summary>' + body + '</details>'; }
   function report(iso, focus) {
     var ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), regCrops = D.rows.filter(function (x) { return x.iso === iso; }).map(function (x) { return x.crop; });
-    var cr = cropsHtml(iso);
-    return { cr: cr, html: lead(iso, focus) + sec('What satellites say now', satNow(iso, focus)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
+    var cr = cropsHtml(iso), C = window.FSSatCrops && FSSatCrops.ok() ? FSSatCrops : null;
+    if (!C) return { cr: cr, html: lead(iso, focus) + sec('What satellites say now', satNow(iso, focus)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
       sec('Trade and price context', ctxHtml(iso, cr.crops.concat(regCrops))) + sec('News', newsHtml(iso, null, null)) + foot(iso, cr.crops.concat(regCrops)) };
+    var mn = C.means(iso, cname(iso));
+    return { cr: cr, html: C.verdict(iso, focus, cname(iso), fdrsLine(iso)) + sec('Each crop', C.crops(iso, focus)) + (mn ? sec('What it means', mn) : '') +
+      foldSec('Satellite classes by region', satNow(iso, focus)) + foldSec('Crop calendar this month', cr.html) + foldSec('Early-warning rows and 46-day rain odds', ewHtml(ews)) +
+      foldSec('Trade lists and prices', ctxHtml(iso, cr.crops.concat(regCrops))) + foldSec('News and disaster alerts', newsHtml(iso, null, null)) +
+      foldSec('Sources', '<ul class="fsr-ul">' + C.sources() + '<li>' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '.</li><li>Trade: USDA PSD (crop rows), UN Comtrade and FAOSTAT (lists). Calendars: USDA IPAD and cited sources.</li></ul>') +
+      foot(iso, cr.crops.concat(regCrops)) };
+  }
+  /* The FDRS line, kept as context under the crop verdict. */
+  function fdrsLine(iso) {
+    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
+    if (v == null) return '';
+    var band = typeof riskLabel === 'function' ? (riskLabel(+v) || '') : '';
+    return '<p class="fsc-fdrs">Country risk score (FDRS, modelled): ' + esc(v) + '/100' + (band ? ', ' + esc(band) : '') + ', as of ' + esc(fmt(c.fdrs_displayed_at)) + '.</p>';
   }
   function regionReport(id, note) {
     var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return countryReport(id);
@@ -312,7 +331,7 @@
     if (m) m.flyTo([p.lat, p.lon], 6, { duration: 0.6 });
   }
   function open(q) {
-    return load().then(load2).then(function () {
+    return load().then(load2).then(function () { return window.FSCrop ? FSCrop.load().catch(function () {}) : null; }).then(function () {
       if (!q) return;
       if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(q);
     });
