@@ -206,8 +206,9 @@
     '.ewm-why{margin:5px 0 0 21px;font-size:12px;line-height:1.45;color:var(--t1);}' +
     '.ewm-m{margin:4px 0 0 21px;font-size:11px;line-height:1.45;color:var(--t2);}' +
     '.ewm-a{display:flex;flex-wrap:wrap;gap:2px 12px;margin:5px 0 0 21px;font-size:11px;}' +
-    '.ewm-a a,.ewm-a button{color:var(--accent);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none;}' +
-    '.ewm-a a:hover,.ewm-a button:hover{text-decoration:underline;}' +
+    '.ewm-lw{flex:none;font-size:11.5px;font-weight:600;margin-left:auto;}.ewm-q{color:var(--t-meta);}.ewm-why b{font-weight:600;}.ewm-n a{text-decoration:none;}.ewm-n a:hover{text-decoration:underline;}.ewm-at{color:var(--t-meta);}' +
+    '.ewm-a a,.ewm-a button{color:var(--t2);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--b2);text-underline-offset:2px;}' +
+    '.ewm-a a:hover,.ewm-a button:hover{color:var(--t1);text-decoration-color:currentColor;}' +
     '.ewm-more{font-size:10.5px;color:var(--t-meta);margin:6px 0 0;}' +
     '.ewm-src{font-size:10.5px;line-height:1.45;color:var(--t-meta);margin:8px 0 0;border-top:1px solid var(--b1);padding-top:7px;}' +
     '.ewm-key{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:12px;color:var(--t2);}' +
@@ -252,7 +253,28 @@
     var q = satQ(reg), opt = reg ? { region: reg.id } : {};
     return '<div class="ewm-a">' + (window.FSCrop && FSCrop.linksHtml ? FSCrop.linksHtml(row.iso, row.crop || (reg && reg.crop), opt) : (typeof fsCountryLink === 'function' ? fsCountryLink(row.iso, 'Country & Flows') : '')) + '</div>';
   }
+  /* Round 5 card: what the reading means at this stage (FSSatCrops.implication, written stage x reading rules), the reading
+     in plain words, how much it matters (area share, place in world trade), then quiet links. No per-row source tag. */
+  var lvWord = function (lv) { return FLAG[lv] ? '<span class="ewm-lw" style="color:' + col(lv) + '">' + esc(word(lv)) + '</span>' : ''; };
+  var cropL = function (c, label) { return FSCrop.cropLink ? FSCrop.cropLink(c, label) : esc(label); };
+  var ctyL = function (iso) { return typeof fsCountryLink === 'function' ? fsCountryLink(iso, cname(iso)) : esc(cname(iso)); };
+  function readHtml(reg) {
+    var C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null;
+    if (!C || !reg) return '<p class="ewm-why">' + esc(reg ? reg.reason || '' : '') + '</p>';
+    var im = C.implication(reg), wt = C.weight(reg);
+    return '<p class="ewm-why"><b>' + esc(im.text) + '</b></p>' + (im.plain ? '<p class="ewm-m">' + esc(cap(im.plain)) + '.</p>' : '') +
+      (wt.text ? '<p class="ewm-m">' + esc(cap(wt.text)) + (wt.src ? ' <span class="ewm-q">(' + esc(wt.src) + ')</span>' : '') + '.</p>' : '');
+  }
   function itemHtml(row) {
+    var wr = worstRegion(row).r;
+    if (window.FSSatCrops && FSSatCrops.implication && wr) {
+      var crop = row.crop_label || row.crop;
+      return '<li class="ewm-it" id="ewm-' + esc(row.iso + '-' + row.crop) + '"><div class="ewm-t">' + icon(row.level) + '<span class="ewm-n">' + cropL(row.crop, cap(crop)) + ', ' + ctyL(row.iso) + '</span>' + lvWord(row.level) + '</div>' +
+        '<p class="ewm-m ewm-at">' + esc(wr.place || wr.area) + ' · ' + esc(wr.stage || 'stage n/a') + (row.next_harvest ? ' · harvest ' + esc(row.next_harvest) : '') + '</p>' + readHtml(wr) + linksHtml(row, wr) + '</li>';
+    }
+    return itemHtmlOld(row);
+  }
+  function itemHtmlOld(row) {
     var crop = row.crop_label || row.crop, wr = worstRegion(row).r;
     var meta = [cap(tradeLine(row.trade, crop))].filter(Boolean);
     /* The region mark on the map can sit a level above the country row (small share of the crop area): say so. */
@@ -293,6 +315,9 @@
   /* ---------- map marks ---------- */
   function popHtml(r) {
     var cr = (FSCrop.country(r.iso) || []).filter(function (x) { return x.crop === r.crop; })[0] || { iso: r.iso, links: {} };
+    if (window.FSSatCrops && FSSatCrops.implication) return '<div class="fssat-pop ewm-pop"><div class="ewm-t">' + icon(r.level) + '<b class="ewm-n">' + cropL(r.crop, cap(r.crop_label || r.crop)) + ', ' + esc(r.area) + '</b>' + lvWord(r.level) + '</div>' +
+      readHtml(r) + '<p class="ewm-m ewm-at">' + ctyL(r.iso) + ' · ' + esc(r.stage || 'stage n/a') + (r.next_harvest ? ' · harvest ' + esc(r.next_harvest) : '') + ' · observed, as of ' + esc(day(r.as_of)) + '</p>' +
+      linksHtml(Object.assign({ iso: r.iso }, cr), r) + '</div>';
     return '<div class="fssat-pop ewm-pop"><div class="ewm-t">' + icon(r.level) + '<b class="ewm-n">' + esc(cap(r.crop_label || r.crop)) + ', ' + esc(r.area) + '</b>' + FSCrop.chip(r) + '</div>' +
       '<p class="ewm-why">' + esc(r.reason || '') + '</p><div class="ewm-m">' + esc(cname(r.iso)) + ' · ' + esc(r.stage || 'stage n/a') + (r.share_of_national != null ? ' · ' + esc(r.share_of_national) + '% of national area' : '') + ' · as of ' + esc(day(r.as_of)) + '</div>' +
       linksHtml(Object.assign({ iso: r.iso }, cr), r) + '</div>';

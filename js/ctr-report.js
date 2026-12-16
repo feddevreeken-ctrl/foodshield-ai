@@ -179,6 +179,13 @@
     var srcTxt = !mon.length ? 'Harvest months: USDA IPAD crop calendars. No growing area is monitored, so there is no observed reading.' : CR.src === 'fscrop'
       ? 'FoodShield crop signals' + (asOf ? ', as of ' + esc(_cnDate(asOf)) : '') + '. Levels are written rules over satellite and gauge readings; forecast inputs are modelled. Harvest months: USDA IPAD crop calendars.'
       : 'Early-warning rules' + (M.ewAsOf ? ' as of ' + esc(_cnDate(M.ewAsOf)) : '') + ' over NOAA STAR vegetation health, CHIRPS rain and NASA FIRMS, plus a 46-day ECMWF forecast (modelled). Harvest months: USDA IPAD crop calendars.' + (M.ewKept ? ' The table was kept from an earlier run because its inputs failed at the last refresh.' : '');
+    /* Round 5: the lede is the shared read (js/fs-sat-crops.js FSSatCrops.now), the same three lines as the satellite
+       report and the Risk-score panel; the national VHI stays as one bullet under it. */
+    var N = window.FSSatCrops && FSSatCrops.now && FSSatCrops.ok() && CR.src === 'fscrop' ? FSSatCrops.now(c.iso, c, { noSrc: true }) : null;
+    if (N) return N.html + (sc ? '<ul class="cn-bul">' + bl.filter(function (x) { return /vegetation health/.test(x); }).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + (shown.length ? cropTable(c, shown) : '')
+      + (tail.length ? '<p class="cc-tail">' + tail.join(' ') + ' <button type="button" class="ctr-link" onclick="showTab(\'warning\')">All growing areas in Early warning</button></p>' : '')
+      + _cnProv('observed', srcTxt + (N.src ? ' Trade and score: ' + esc(N.src.replace(/^crop readings observed, as of [^;]*; /, '')) + '.' : ''));
     return '<p class="ctr-lead">' + lead + '</p>' + (bl.length ? '<ul class="cn-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
       + (shown.length ? cropTable(c, shown) : '')
       + (tail.length ? '<p class="cc-tail">' + tail.join(' ') + ' <button type="button" class="ctr-link" onclick="showTab(\'warning\')">All growing areas in Early warning</button></p>' : '<p class="cc-tail"><button type="button" class="ctr-link" onclick="showTab(\'warning\')">All growing areas in Early warning</button></p>')
@@ -228,6 +235,13 @@
         + (cm.length > 10 ? '<p class="ctr-note">The 10 largest moves of ' + cm.length + ' items. Bars cap at ' + mx.toFixed(0) + '%.</p>' : '');
     }
     var world = ctrNowMarkets(c, M).replace(_cnSec('Markets'), '');
+    /* Round 5: the lede is the shared read (js/fs-sat-crops.js FSSatCrops.now), the same three lines as the satellite
+       report and the Risk-score panel; the national VHI stays as one bullet under it. */
+    var N = window.FSSatCrops && FSSatCrops.now && FSSatCrops.ok() && CR.src === 'fscrop' ? FSSatCrops.now(c.iso, c, { noSrc: true }) : null;
+    if (N) return N.html + (sc ? '<ul class="cn-bul">' + bl.filter(function (x) { return /vegetation health/.test(x); }).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + (shown.length ? cropTable(c, shown) : '')
+      + (tail.length ? '<p class="cc-tail">' + tail.join(' ') + ' <button type="button" class="ctr-link" onclick="showTab(\'warning\')">All growing areas in Early warning</button></p>' : '')
+      + _cnProv('observed', srcTxt + (N.src ? ' Trade and score: ' + esc(N.src.replace(/^crop readings observed, as of [^;]*; /, '')) + '.' : ''));
     return '<p class="ctr-lead">' + lead + '</p>' + (bl.length ? '<ul class="cn-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + chart
       + '<details class="ctr-more"><summary>World prices and stocks for ' + nm + '\'s main imports and exports</summary><div class="ctr-more-body">' + world + '</div></details>'
       + ((fp || wp) ? _cnProv('observed', [fp ? 'FAO GIEWS FPMA, median of ' + fp.n_series + ' series in ' + fp.n_markets + ' markets, ' + esc(_cnDate(fp.latest_month)) + ' vs a year earlier (' + _cnSrc('source', fp.source_url) + ')' : '', wp ? 'WFP VAM via HDX, median of ' + wp.n_series + ' series in ' + wp.n_markets + ' markets, ' + esc(_cnDate(wp.month)) + ', derived by FoodShield (' + _cnSrc('source', wp.source_url) + ')' : ''].filter(Boolean).join('; ') + '. Nominal local currency unless marked after inflation.') : '');

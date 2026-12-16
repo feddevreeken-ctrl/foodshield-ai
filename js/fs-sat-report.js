@@ -20,54 +20,7 @@
   var cropA = function (c, label) { return window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(c, label) : (typeof fsCropLink === 'function' ? fsCropLink(c, label) : esc(label)); };
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };
 
-  var CSS = '#sat-search{position:relative;width:260px;}' +
-    '#map-canvas:not(.fs-sat-search-on) #sat-search{display:none;}' +
-    '#sat-search input{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--b2);color:var(--t1);font:500 12px/1 Geist,sans-serif;padding:9px 10px;border-radius:3px;min-height:34px;}' +
-    '#sat-search input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '#sat-sugg{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:990;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;max-height:320px;overflow:auto;box-shadow:var(--shadow-md);}' +
-    '#sat-sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--b1);color:var(--t1);padding:8px 10px;cursor:pointer;font:12px/1.35 Geist,sans-serif;}' +
-    '#sat-sugg button:hover,#sat-sugg button:focus-visible{background:var(--bg3);outline:none;}' +
-    '#sat-sugg button span{display:block;font-size:10.5px;color:var(--t-meta);}' +
-    '.fsr-wait{padding:6px 10px;}' +
-    '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 180px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
-    '#sat-report[hidden]{display:none;}#sat-report.is-region{width:400px;}' +
-    '.fsr-head{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--b1);z-index:1;}' +
-    '.fsr-head h3{margin:0;font-size:14px;font-weight:600;}.fsr-sub{font-size:11px;color:var(--t-meta);}' +
-    '.fsr-x{background:none;border:1px solid var(--b2);color:var(--t1);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;flex:none;}' +
-    '.fsr-body{padding:4px 12px 12px;}.fsr-sec{border-top:1px solid var(--b1);padding:8px 0;}.fsr-sec:first-child{border-top:0;}' +
-    '.fsr-sec h4{margin:0 0 6px;font:500 10px/1.3 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t-meta);}' +
-    '.fsr-rd{margin-bottom:9px;}.fsr-rh{display:flex;justify-content:space-between;align-items:center;gap:8px;}' +
-    '.fsr-rv{font:11px/1.45 "Geist Mono",monospace;color:var(--t2);margin-top:2px;}.fsr-m{margin-top:3px;color:var(--t1);}' +
-    '.fsr-s{font-size:10.5px;color:var(--t-meta);}.fsr-s a,.fsr-n a,.fsr-foot a{color:var(--accent);}' +
-    '.fsr-c,.ew-satc{display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 Geist,sans-serif;color:var(--t1);border:1px solid var(--b2);border-radius:2px;padding:3px 6px;white-space:nowrap;}' +
-    '.fsr-c i,.ew-satc i{width:9px;height:9px;background:var(--c);border:1px solid rgba(0,0,0,.35);flex:none;}' +
-    '.fsr-c.is-none{color:var(--t-meta);}' +
-    '.ew-satcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}' +
-    'a.ew-satc{text-decoration:none;cursor:pointer;}a.ew-satc:hover{border-color:var(--accent);}.ew-satc small{color:var(--t3);font-size:10px;}' +
-    '.ew-drv span.ew-satcs{display:flex;}.ew-drv span.ew-satc{display:inline-flex;font-size:10.5px;}' +
-    '.fsr-lv{display:inline-block;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent);border:1px solid var(--c);}' +
-    '.fsr-ew{margin-bottom:8px;}.fsr-n{margin-bottom:6px;}.fsr-ul{margin:0;padding-left:16px;}.fsr-ul li{margin-bottom:4px;}' +
-    '.fsr-go{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:left;}' +
-    '.fsr-l{margin-top:6px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 11px Geist,sans-serif;padding:6px 9px;border-radius:3px;cursor:pointer;}' +
-    '.fsr-note{border-left:3px solid var(--accent);padding:6px 9px;background:var(--bg1);margin:8px 0;}' +
-    '.fsr-e{color:var(--t-meta);margin:0;}.fsr-t{margin:0 0 3px;}.fsr-foot{font-size:10.5px;color:var(--t-meta);margin:8px 0 0;}' +
-    '.fsr-key{margin-top:7px;border-top:1px solid var(--b1);padding-top:6px;}.fsr-key .fssat-kh span{text-transform:none;letter-spacing:0;color:var(--t-meta);}' +
-    '.fsr-ksw{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--t2);}.fsr-ksw i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0d10;box-shadow:0 0 0 1px rgba(255,255,255,.25);margin-right:6px;vertical-align:0;}' +
-    '#sat-report{overflow-x:hidden;overscroll-behavior:contain;}.fsr-body{overflow-wrap:anywhere;}' +
-    '.fsr-lede{margin:8px 0 4px;font-size:12.5px;line-height:1.5;}.fsr-lb{margin:0 0 4px;color:var(--t2);}' +
-    '.fsr-rv{font:10.5px/1.45 "Geist Mono",monospace;color:var(--t2);margin-top:4px;}.fsr-rv a{color:var(--accent);}.fsr-row{padding:6px 0;border-top:1px dashed var(--b1);}.fsr-sec h4+.fsr-row,.fsr-row.is-all{border-top:0;}' +
-    '.fsr-rt{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;}.fsr-rt b{font-weight:500;}' +
-    '.fsr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;}' +
-    '.fsr-src{font-size:10.5px;line-height:1.45;color:var(--t-meta);margin-top:6px;}' +
-    '.fsr-odds{position:relative;display:flex;height:8px;margin-top:6px;border-radius:1px;overflow:visible;background:var(--bg1);}' +
-    '.fsr-odds span{height:100%;}.fsr-odds .is-d{background:#c98a3e;}.fsr-odds .is-m{background:#4a4f57;}.fsr-odds .is-w{background:#4f8fc6;}' +
-    '.fsr-odds i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--t1);opacity:.7;}' +
-    '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:10px/1.4 "Geist Mono",monospace;color:var(--t2);margin-top:2px;}' +
-    '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
-    '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:9.5px;}' +
-    '#sat-report,#sat-report.is-region{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
-  (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = CSS; document.head.appendChild(st); })();
+  /* Styles: js/fs-sat-crops.js (FSSatCrops.reportCss), injected there before this file runs. */
   var D = { p: null, p2: null, meta: {}, cal: {}, calMeta: {}, mkt: {}, enso: {}, fail: {}, kept: {}, veg: {}, rain: {}, fires: {}, ew: {}, eww: {}, cc: {}, news: [], gdacs: [], rows: [], idx: [] };
   var R = { layer: null, open: null, last: 0, timer: 0, hover: null };
 
@@ -170,16 +123,6 @@
       '<div class="fsr-chips">' + chip(rec('veg', x.id), D.fail.sat_vegetation ? 'feed unavailable' : '', 'VHI') + chip(rec('rain', x.id), D.fail.sat_rain ? 'feed unavailable' : '', 'Rain') + chip(rec('fires', x.id), D.fail.sat_fires ? 'feed unavailable' : '', 'Fires') + '</div>' +
       (focus ? detail(x.id) : '') + (w.m ? '<div class="fsr-m">' + esc(w.m) + '</div>' : '') + '</div>';
   }
-  function satNow(iso, focus) {
-    var cv = (D.veg.countries || {})[iso], regs = D.rows.filter(function (x) { return x.iso === iso; });
-    regs.sort(function (a, b) { return (focus && a.id === focus ? -1 : 0) - (focus && b.id === focus ? -1 : 0) || worst(a.id).k - worst(b.id).k || String(a.area).localeCompare(String(b.area)); });
-    var out = cv ? '<div class="fsr-row is-all"><div class="fsr-rt"><b>All cropland</b><span class="fsr-s">country average</span></div><div class="fsr-chips">' + chip(cv, '', 'VHI') +
-      (cv.vhi != null ? '<span class="fsr-s">VHI ' + Math.round(cv.vhi) + (cv.vhi_pct_1991_2020 != null ? ', percentile ' + Math.round(cv.vhi_pct_1991_2020) + ' for the week' : '') + '</span>' : '') + '</div></div>'
-      : (D.fail.sat_vegetation ? '<p class="fsr-e">Vegetation feed unavailable.</p>' : '<p class="fsr-e">NOAA publishes no cropland VHI series we read for this country.</p>');
-    out += regs.length ? regs.map(function (x) { return regionRow(x, x.id === focus); }).join('') : '<p class="fsr-e">No covered crop region in this country.</p>';
-    return out + '<div class="fsr-src">' + esc([srcVeg(), srcRain(), srcFire()].join(' · ')) + '. Classes: NOAA drought classes, WMO SPI classes, FoodShield fire rule.</div>' +
-      feedLine('sat_vegetation', 'Vegetation feed') + feedLine('sat_rain', 'Rain feed') + feedLine('sat_fires', 'Fire feed');
-  }
   /* Stage from the USDA IPAD calendar months: harvest, planting, growing (between them) or out of season. */
   function stageOf(cal, m) {
     var P = cal.plant || [], H = cal.harvest || [];
@@ -266,21 +209,10 @@
     return (down ? '<p class="fsr-e">' + esc(down) + ' feed unavailable.</p>' : '') + all.map(function (n) { return '<div class="fsr-n"><a href="' + esc(/^https?:/.test(n.u || '') ? n.u : '#') + '" target="_blank" rel="noopener">' + esc(n.t) + '</a><div class="fsr-s">' + esc(n.s || '') + ' · ' + esc(fmt(n.d)) + '</div></div>'; }).join('');
   }
   function sec(h, body) { return '<section class="fsr-sec"><h4>' + esc(h) + '</h4>' + body + '</section>'; }
-  function lead(iso, focus) {
-    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
-    var band = v != null && typeof riskLabel === 'function' ? (riskLabel(+v) || (+v > 88 ? 'Severe' : '')) : '';
-    var cc = c.crop_condition, ccv = cc && cc.value != null ? Math.round(cc.value) : null;
-    var line = '<p class="fsr-lede"><b>' + esc(cname(iso)) + '</b>: FDRS ' + (v != null ? '<b>' + esc(v) + '</b>/100' + (band ? ', ' + esc(band) : '') : 'n/a') + ' <span class="fsr-s">(modelled, as of ' + esc(fmt(c.fdrs_displayed_at)) + ')</span>. ' +
-      (ccv != null ? 'Crop-condition term <b>' + ccv + '</b>/100 <span class="fsr-s">(as of ' + esc(fmt(cc.as_of)) + ')</span>.' : '<span class="fsr-s">No crop-condition term: no covered early-warning region.</span>') + '</p>';
-    var regs = D.rows.filter(function (x) { return x.iso === iso; }), ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), b = [];
-    if (regs.length && regs.every(function (x) { return rec('veg', x.id) && worst(x.id).k >= 6; })) b.push('Satellites: no drought, rain or fire flag in the ' + regs.length + ' covered region' + (regs.length > 1 ? 's' : '') + ' (VHI week to ' + esc(fmtShort(D.veg.data_date)) + ')');
-    else if (regs.length) { var w = regs.slice().sort(function (a, b2) { return worst(a.id).k - worst(b2.id).k; })[0], ww = worst(w.id); b.push('Worst satellite reading: ' + esc(w.area) + ', ' + esc(cropName(w.crop)) + (ww.l ? ': ' + esc(ww.l) + (ww.d ? ' (' + esc(fmtShort(ww.d)) + ')' : '') : '')); }
-    if (ews.length) { var top = ews.slice().sort(function (a, b2) { return lvo(a.level) - lvo(b2.level); })[0], n = ews.filter(function (x) { return x.level === top.level; }).length; b.push('Highest early-warning level: ' + esc((LV[top.level] || LV.none)[0]) + (n > 1 ? ' (' + n + ' rows)' : '') + ', as of ' + esc(fmtShort(D.ew.as_of))); }
-    return line + (b.length ? '<ul class="fsr-ul fsr-lb">' + b.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : '');
-  }
   function foot(iso, crops) {
     var cl = crops.filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return cropA(c, cropName(c)); }).filter(function (h) { return /<a /.test(h); });
-    return '<p class="fsr-foot">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Country & Flows: ' + cname(iso)) : '') + (cl.length ? ' · Crop pages: ' + cl.join(', ') : '') +
+    return '<p class="fsr-foot">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Country & Flows') : '') +
+      ' · <button type="button" class="fsr-go" data-fsr-risk="' + esc(iso) + '">Risk score panel</button>' + (cl.length ? ' · Crop pages: ' + cl.join(', ') : '') +
       ' · <button type="button" class="fsr-go" data-ew-open="">Early warning</button></p>';
   }
   /* ---------- reports ---------- */
@@ -288,12 +220,13 @@
      the trade consequence (js/fs-sat-crops.js). Provenance is a footer line per block; the 46-day odds and the trade
      lists and news sit in two folds. A region opens the region view (js/fs-region-view.js). Without the crop-signal
      file the report falls back to the earlier layout. */
+  /* "Risk score panel": the Risk-score mode with this country's side panel open (js/ctry-panel.js), same crop lines. */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-fsr-risk]'); if (!t || typeof openPanel !== 'function' || typeof byISO !== 'function') return;
+    var c = byISO(t.getAttribute('data-fsr-risk')); if (!c) return;
+    ev.preventDefault(); close(); if (window.FSSat && FSSat.setMode) FSSat.setMode('risk'); openPanel(c);
+  });
   function foldSec(h, body, open) { return '<details class="fsr-fold"' + (open ? ' open' : '') + '><summary>' + esc(h) + '</summary>' + body + '</details>'; }
-  function fdrsOf(iso) {
-    var c = D.cc[iso] || {}, v = (c.fdrs_displayed && typeof c.fdrs_displayed === 'object') ? c.fdrs_displayed.value : c.fdrs_displayed;
-    if (v == null) return null;
-    return { v: v, band: typeof riskLabel === 'function' ? (riskLabel(+v) || '') : '', at: String(c.fdrs_displayed_at || '').slice(0, 10) };
-  }
   /* ERA5 coverage of the early-warning points (soil and heat): {ok, total} from ew_weather.json, or null. */
   function ewCover() {
     var ids = Object.keys(D.eww); if (!ids.length) return null;
@@ -302,10 +235,10 @@
   function report(iso) {
     var ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), regCrops = D.rows.filter(function (x) { return x.iso === iso; }).map(function (x) { return x.crop; });
     var cr = cropsHtml(iso), C = window.FSSatCrops && FSSatCrops.ok() ? FSSatCrops : null;
-    if (!C) return { cr: cr, html: lead(iso) + sec('What satellites say now', satNow(iso)) + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) +
-      sec('Trade and price context', ctxHtml(iso, cr.crops.concat(regCrops))) + sec('News', newsHtml(iso, null, null)) + foot(iso, cr.crops.concat(regCrops)) };
-    var b = C.brief(iso, { cname: cname(iso), fdrs: fdrsOf(iso), ew: ewCover() });
-    return { cr: cr, html: b.verdict + (b.crops ? sec('Each crop', b.crops) : '') + (b.means ? sec('What it means for trade', b.means) : '') +
+    if (!C) return { cr: cr, html: '<p class="fsr-e">The crop-signal file did not load (data/crop_signals.json), so there is no crop read.</p>' + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) + foot(iso, cr.crops.concat(regCrops)) };
+    var b = C.brief(iso, { cname: cname(iso), ew: ewCover() });
+    return { cr: cr, html: b.verdict + (b.crops ? sec('Each crop', b.crops) : '') +
+      (b.method ? foldSec('Method and coverage', b.method) : '') +
       (ews.length ? foldSec('Rain odds for the next 46 days', ewHtml(ews)) : '') +
       foldSec('Imports, exports, prices and news', ctxHtml(iso, cr.crops.concat(regCrops)) + '<div style="margin-top:8px">' + newsHtml(iso, null, null) + '</div>') +
       foot(iso, cr.crops.concat(regCrops)) };
@@ -352,7 +285,7 @@
       return q && !/^(iso|crop|place):/.test(q) && window.FSRegionView ? FSRegionView.load().catch(function () {}) : null;
     }).then(function () {
       if (!q) return;
-      if (/^iso:/.test(q)) countryReport(q); else if (/^crop:/.test(q)) cropReport(q); else regionReport(resolve(q));
+      if (/^iso:/.test(q)) return (typeof loadCountryTrade === 'function' ? loadCountryTrade(q.slice(4)).catch(function () {}) : Promise.resolve()).then(function () { countryReport(q); }); else if (/^crop:/.test(q)) cropReport(q); else regionReport(resolve(q));
     });
   }
 

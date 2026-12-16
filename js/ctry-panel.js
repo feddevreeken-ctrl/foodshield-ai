@@ -48,7 +48,15 @@
   }
 
   /* ── 2. Crops now: up to 4 rows worst first; the rest collapse into one line ── */
+  /* Crops now: the shared read (js/fs-sat-crops.js FSSatCrops.now), word for word the satellite report and the Country &
+     Flows crop section: what the crops say, what it means for the food supply, how it moves this score. */
   function crops(c, M, rows) {
+    var N = window.FSSatCrops && FSSatCrops.now && FSSatCrops.ok() ? FSSatCrops.now(c.iso, c, { strips: 4 }) : null;
+    if (N) {
+      var un = rows.filter(function (r) { return r.level === 'unmonitored'; });
+      return '<section class="spb-sec spb-cnow">' + head('Crops now') + N.html
+        + (un.length ? '<p class="spb-note">Not monitored: ' + un.slice(0, 5).map(function (r) { return cropA(r.crop, r.label); }).join(', ') + (un.length > 5 ? ' and ' + (un.length - 5) + ' more' : '') + ' (harvest months only).</p>' : '') + '</section>';
+    }
     if (!M.loaded) return '<section class="spb-sec">' + head('Crops now') + '<p class="spb-wait">Loading crop signals...</p></section>';
     var mon = rows.filter(function (r) { return r.level !== 'unmonitored'; }), un = rows.filter(function (r) { return r.level === 'unmonitored'; });
     var bad = mon.filter(function (r) { return RANK[r.level] >= 1; });
@@ -292,6 +300,18 @@
     }
     return el;
   }
+  /* The "Crop condition now" bar (index.html cropConditionRowHTML) lists early-warning rows of its own; its note becomes the
+     shared score line, so the bar and Crops now say the same thing. */
+  function patchCC(c) {
+    var box = document.getElementById('sp-comp-list'); if (!box || !window.FSSatCrops || !FSSatCrops.now || !FSSatCrops.ok()) return;
+    var row = Array.prototype.filter.call(box.querySelectorAll('.comp-row'), function (r) { var l = r.querySelector('.comp-label'); return l && /^Crop condition now/.test(l.textContent.trim()); })[0];
+    if (!row) return;
+    var N = FSSatCrops.now(c.iso, c, { noSrc: true }); if (!N || !N.score) return;
+    var n = row.nextElementSibling;
+    while (n && !n.classList.contains('comp-row') && !n.classList.contains('spb-ccl')) { var x = n.nextElementSibling; n.remove(); n = x; }
+    if (n && n.classList.contains('spb-ccl')) n.remove();
+    row.insertAdjacentHTML('afterend', '<p class="spb-ccl">' + N.score + ' Crops now, below, has the readings.</p>');
+  }
   function draw(c) {
     var sp = document.getElementById('sidepanel'); if (!sp) return;
     slots(sp);
@@ -302,6 +322,7 @@
     /* The peer block is created by openPanel beside the score strip; keep it in the score slot. */
     var pe = document.getElementById('sp-score-peers'), sc = document.getElementById('spb-score');
     if (pe && sc && pe.parentNode !== sc) sc.appendChild(pe);
+    safe(patchCC, [c]);
     document.getElementById('spb-mid').innerHTML = safe(crops, [c, M, rows]) + safe(trade, [c, M]) + safe(staple, [c]);
     document.getElementById('spb-risk').innerHTML = safe(risks, [c, M]);
     document.getElementById('spb-wfso').innerHTML = safe(wfso, [c]);
@@ -339,8 +360,16 @@
     '.spb-name{margin:0 0 10px;font-size:20px;font-weight:600;color:var(--t1);line-height:1.2;padding-right:36px}',
     '.spb-name small{display:block;font-size:12px;font-weight:400;color:var(--t3);margin-top:2px}',
     '.spb{padding:2px 18px 18px;font-size:13px;line-height:1.5;color:var(--t2);min-width:0;overflow-wrap:break-word}',
-    '.spb-sec{padding:14px 0 12px;border-bottom:1px solid var(--b1)}',
-    '.spb-h{margin:0 0 4px;font-size:13.5px;font-weight:600;color:var(--t1)}',
+    '.spb-sec{padding:18px 0 14px;border-bottom:1px solid var(--b1)}',
+    '.spb-h{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--t1);letter-spacing:-0.005em}',
+    '.spb-ccl{margin:2px 0 10px;font-size:11.5px;line-height:1.45;color:var(--t2)}.spb-ccl .fsc-q{font-size:11px}',
+    '.spb-cnow .fsc-imp{margin-top:2px}',
+    /* Less boxed chrome (round 5): the anchors card, the atlas rule and the peer chips lose their boxes; numbers align. */
+    '#sidepanel #sp-anchors{background:none!important;border:0!important;border-radius:0!important;padding:0 0 10px!important;margin:0 0 6px!important}',
+    '#sidepanel #trade-atlas-cta{border-left:0!important;padding-left:0!important;background:none!important}',
+    '#sidepanel .sp-peer-chips a{background:none!important;border:0!important;padding:0 10px 0 0!important;border-radius:0!important}',
+    '#sidepanel .sp-peer-chips a span:first-child{text-decoration:underline;text-decoration-color:var(--b2);text-underline-offset:2px}',
+    '#sidepanel #sp-comp-list .comp-val,#sidepanel #sp-comp-list .comp-weight{text-align:right;font-variant-numeric:tabular-nums}',
     '.spb-v{display:flex;align-items:baseline;gap:12px}',
     '.spb-n{font-family:"Geist Mono",monospace;font-size:32px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}',
     '.spb-v p{margin:0;color:var(--t1);font-size:14px;line-height:1.45}',

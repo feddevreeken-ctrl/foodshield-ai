@@ -131,7 +131,8 @@
     var wkd = /^(\d{2})([A-Z]{3})(\d{4})$/.exec(wk.date || ''), wkText = wkd ? (+wkd[1]) + ' ' + wkd[2].charAt(0) + wkd[2].slice(1).toLowerCase() : '';
     var c23 = sameDay2023();
     var head = '<div class="fsmur-head"><span class="fsmur-stamp"><b>Sea surface, daily</b> · ' + (st.date ? 'as of ' + esc(dtext(st.date)) + (st.cmp ? ' <em class="fsmur-then">2023-24 El Niño</em>' : '') : st.datesFailed ? 'NASA GIBS did not answer; the map shows NOAA OISST instead' : 'loading dates from NASA GIBS') + '</span>' +
-      (typeof wk.anom === 'number' ? '<span class="fsmur-read">Central Pacific <b>' + sgn(wk.anom) + ' °C</b> <span>NOAA weekly, week of ' + esc(wkText) + '</span></span>' : '') + '</div>';
+      /* 2026-12-16 (owner: "take away double stuff"): the four CPC boxes sit once, in the readout row under this bar. */
+      '</div>';
     var ramp = leg.ramp ? '<div class="fsmur-key"><span class="fsmur-ramp" style="background:' + leg.ramp + '"></span><span class="fsmur-ticks">' + TICKS.map(function (t) {
       return '<i style="left:' + ((t - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100) + '%">' + (t === RANGE[0] ? '≤ ' + t : t === RANGE[1] ? '≥ +' + t : (t > 0 ? '+' : '') + t) + '</i>'; }).join('') + '</span><span class="fsmur-unit">°C against 2003-2014</span></div>' : '';
     var scrub = d.length ? '<div class="fsmur-scrub"><button type="button" class="fsmur-play" aria-label="Play the last 90 days">▶</button>' +

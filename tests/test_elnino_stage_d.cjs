@@ -298,7 +298,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
   minus.onclick();assert.equal(m.getZoom(),2);plus.onclick();reset.onclick();assert.equal(m.getZoom(),2);
   for(let i=0;i<4;i++)plus.onclick();assert(plus.disabled);reset.onclick();assert(!plus.disabled);
  });
- const expected={elnino:'sst',ensoharvest:'harvest27',ensowater:'none',ensomoney:'staple',ensolive:'rain'};
+ const expected={elnino:'sst',ensoharvest:'harvest27',ensowater:'none',ensomoney:'staple',ensolive:'none'};  /* 2026-12-16 (coordinator: People map opens on hazards plus confirmed only; the Rain lens owns the rain pattern) */
  for(let cycle=0;cycle<2;cycle++) for(const [view,mode] of Object.entries(expected)) {
   node('scroller').scrollTop=1400;
   await ctx.window.ensoInit(view);pending.splice(0).forEach(fn=>fn());
@@ -326,7 +326,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    /* 2026-12-15 (owner: "el nino tabs need major improving", round 2: Reported legend of 3 rows or fewer): the pattern filter and
       the colour key moved into the key's fold, so they are read from the whole legend; the rain rows stay in the visible key. */
    assert.equal(legend.textContent.includes('Does it fit the usual pattern?'),view==='ensolive');
-   if(view==='ensolive'){for(const label of ['usually drier in El Niño years','usually wetter'])assert(key.includes(label),label+' | '+key.slice(0,600));
+   if(view==='ensolive'){/* 2026-12-16 (coordinator: drop the rain pattern on People, the Rain lens owns it): hazard and confirmed rows, no rain key */for(const label of ['Disc: hazard','Confirmed:'])assert(key.includes(label),label+' | '+key.slice(0,600));assert(!key.includes('usually drier in El Niño years'),key.slice(0,600));
      for(const label of ['a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(legend.textContent.includes(label),label);}
    if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name.replace(/[\u2013\u2212]/g,'-')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */

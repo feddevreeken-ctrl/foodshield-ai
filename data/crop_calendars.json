@@ -1,11 +1,22 @@
 {
  "_meta": {
   "alignment_boundary_warnings": [
+   "ARM/barley",
+   "ARM/wheat",
+   "BEN/corn",
+   "BLR/barley",
    "BOL/barley",
+   "CIV/corn",
+   "GEO/corn",
+   "GEO/wheat",
+   "GHA/corn",
    "GTM/corn",
    "GTM/sorghum",
    "IND/sorghum",
+   "ITA/corn",
+   "JPN/rice",
    "KAZ/barley",
+   "KGZ/corn",
    "MEX/sorghum",
    "NGA/corn",
    "NGA/rice",
@@ -13,9 +24,11 @@
    "NPL/corn",
    "PHL/corn",
    "POL/barley",
+   "TGO/corn",
+   "UKR/barley",
    "UKR/millet"
   ],
-  "generated_at": "2026-09-01T10:29:30.800701+00:00",
+  "generated_at": "2026-12-16T22:23:32.426304+00:00",
   "next_review_due": "2027-09-01",
   "notes": "harvest months drive the ENSO seasonal alignment in build_enso_model.py: harvest Jan-Aug uses ONI DJF(Y), Sep-Dec uses DJF(Y+1)",
   "notes_2026_12_14": "Added sourced calendars for El Nino-sensitive cash and root crops (sugarcane, coffee, cocoa, palm_oil, groundnuts, beans, cotton) and PRY soybeans, BGD rice. Perennial and ratoon crops carry perennial: true and no sowing months. Pairs asked for but left out because no citable calendar was found: sugarcane IND THA AUS PHL IDN ZAF; coffee VNM IDN BRA ETH HND GTM; cassava IDN THA NGA MWI MOZ; groundnuts NGA ZAF; beans GTM ETH.",
@@ -43,7 +56,8 @@
   "version": "v1",
   "notes_2026_12_15": "Added sourced calendars for the owner's El Nino crop list (cocoa SLE BRA; coffee BRA VNM ETH; sugarcane AUS; tea IND KEN LKA; groundnuts NER MLI BFA TCD NGA SDN; sorghum SEN NER MLI BFA TCD SDN). IPAD West Africa bars read from the Wayback copy, about one month of error at bar ends. Asked for but left out because no citable calendar was opened: coffee IDN; sugarcane IND THA.",
   "notes_2026_12_15b": "Added for the crop-signal regions (scripts/_crop_regions.py), read from archived USDA FAS IPAD charts (Wayback 2021-2022 snapshots; bar edges measured against the month gridlines, a month listed when the bar covers 35% or more of it): CHN/rice, CHN/soybeans, CAN/wheat, CAN/barley, RUS/barley, DEU/wheat, DEU/barley, ESP/wheat, ESP/barley, UGA/corn, UGA/millet, SSD/sorghum, SOM/sorghum, SOM/corn, SYR/wheat, SYR/barley, YEM/sorghum, MDG/rice, MMR/rice, KHM/rice, HTI/corn, HTI/rice. Main season only; extra seasons (CHN early/late rice, UGA northern and second seasons, SOM Deyr, MMR and KHM dry rice, HTI second and third seasons, BGD aman rice) left out. No IPAD chart has a potato row; AFG has no IPAD chart.",
-  "notes_2026_12_16": "Added from the FAO Crop Calendar database (scripts/build_fao_crop_calendars.py; most common first-season window across FAO's agro-ecological zones): 71 pairs in 40 countries, for top-3 staples by harvested area and top-15 exporters (data/ref/crop_region_targets.json)."
+  "notes_2026_12_16": "Added from the FAO Crop Calendar database (scripts/build_fao_crop_calendars.py; most common first-season window across FAO's agro-ecological zones): 71 pairs in 40 countries, for top-3 staples by harvested area and top-15 exporters (data/ref/crop_region_targets.json).",
+  "notes_2026_12_16b": "Added 46 pairs in 35 countries from FAO GIEWS country briefs (archive PDFs, text read, quote string-matched) and USDA FAS GAIN annual reports (ITA corn, JPN wheat and rice). Months come only from the quoted text; where planting and harvest sit in different years' briefs the note says so, and several pairs name the crop within 'coarse grains' (SEN, TCD) or 'cereals' (BWA sorghum). Left out as too thin: LSO corn and sorghum (planting given only as the start of a delayed season), USA groundnuts (state table, no national row), SLE sorghum (quote not found). The rest of the 298 pairs have no GIEWS or GAIN text with both a sowing and a harvest window, or no GIEWS brief at all."
  },
  "data": {
   "AGO": {
@@ -605,6 +619,21 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/CI/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 2 of 4 agro-ecological zones FAO lists (Sudano-Guinean Zone 2; Sudanese Zone); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/CIV/pdf_archive/CIV_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main season maize in south; planting start given as Feb/March (March used), end April; harvest Aug-Sep.",
+    "quote": "planting of the 2018 \nmain season maize and yams crops in the south started in \nFebruary/March [...] planting of the 2019 \nmain season maize was completed in April and harvesting \noperations are expected to start in August [...] harvesting of the \n2024 main season maize crop concluded in September 2024"
    }
   },
   "CMR": {
@@ -961,6 +990,22 @@
     "plant": [],
     "source": "https://icco.org/faq/",
     "source_label": "ICCO main-crop months"
+   },
+   "corn": {
+    "plant": [
+     2,
+     3,
+     4
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GHA/pdf_archive/GHA_Archive.pdf#page=10",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Southern main season. Planting Feb/Mar (p14) completed end April; harvest from Aug, main-season harvest concludes Sep (p1). Northern single season ignored.",
+    "quote": "planting of maize is ongoing and will be completed by the end of April. Harvesting operations of both yams and maize crops are expected to start in August."
    }
   },
   "GTM": {
@@ -2121,6 +2166,39 @@
     ],
     "source": "https://web.archive.org/web/2021id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/ssa_pa_calendar.png",
     "source_label": "USDA IPAD calendar (FAO/GIEWS)"
+   },
+   "corn": {
+    "plant": [
+     1,
+     2
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/PRY/pdf_archive/PRY_Archive.pdf#page=17",
+    "source_label": "FAO GIEWS country brief",
+    "note": "2020 brief; main (zafrina) season; minor zafra season (planted Aug-Oct, harvested Dec-Jan) is ~10% of output",
+    "quote": "Harvesting of the main season maize crop started in mid-June and is expected to conclude by the end of August 2020. The main season maize crop was planted in January and February"
+   },
+   "wheat": {
+    "plant": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/PRY/pdf_archive/PRY_Archive.pdf#page=17",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Plant window from 2020 brief; harvest start mid-Sep (2021 brief) and end Nov (2024 brief), all same archive PDF",
+    "quote": "The 2020 wheat crop, planted in the May-July period [...] Planting of the wheat crop, to be harvested from mid-September, recently concluded in June [...] Harvesting of the 2024 wheat crop is currently starting and will end in November"
    }
   },
   "ROU": {
@@ -2236,6 +2314,22 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/SN/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 1 of 3 agro-ecological zones FAO lists (VALLEY RIVER); other zones split evenly, so the first zone FAO lists sets it; FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/SEN/pdf_archive/SEN_Archive.pdf#page=6",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Coarse grains (maize, millet, sorghum) text; harvest start late Sep-early Oct (2021 brief), completion Nov (2017 brief); maize not isolated",
+    "quote": "Planting of the 2021 coarse grain crops (maize, millet and sorghum), to be harvested from late September to early October, started on time in June in some areas in South-East and is expected to finalize in July [...] Harvesting of maize and millet, the major coarse grains produced in the country, was completed in November 2016"
    }
   },
   "SLV": {
@@ -2459,6 +2553,22 @@
      9
     ],
     "source": "https://web.archive.org/web/20210321024352id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/umb_up_cenwest_calendar.png"
+   },
+   "barley": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/UKR/pdf_archive/UKR_Archive.pdf#page=16",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Spring barley (2021 briefs); winter barley also grown but not given a window in GIEWS",
+    "quote": "Harvesting of other spring cereals (mainly barley), planted between April and June, finished in September [...] the harvest is expected to take place in August and September"
    }
   },
   "URY": {
@@ -2911,6 +3021,21 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/LK/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 2 of 2 agro-ecological zones FAO lists (Dry Zone; Intermediate Zone); FAO last updated 05/07/2023."
+   },
+   "rice": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     2,
+     3
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/LKA/pdf_archive/LKA_Archive.pdf#page=24",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main Maha paddy season; archived brief describes the 2019 crop.",
+    "quote": "harvested\nbetween February and March, started in October and finalized at\nthe end of November."
    }
   },
   "NER": {
@@ -3060,6 +3185,40 @@
     "note": "Single rainy-season crop, read from the USDA IPAD bar chart.",
     "source": "https://ipad.fas.usda.gov/rssiws/al/crop_calendar/wafrica.aspx",
     "source_label": "USDA IPAD West Africa crop calendar (Chad)"
+   },
+   "corn": {
+    "plant": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/TCD/pdf_archive/TCD_Archive.pdf#page=12",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Coarse grains incl maize; planting May-Jul (2021 brief), harvest from Sep (2021 brief) to Nov (2025 brief); start and end from different briefs",
+    "quote": "Following a timely onset of seasonal rains in the Sudanian zone in May and in the Sahelian zone in June, planting of the 2021 coarse grain crops (maize, millet, sorghum and rice) are ongoing and will be completed in July [...] The conditions of crops to be harvested from September [...] Harvesting operations of the 2025 coarse grain and rice crops concluded in November and December 2025, respectively"
+   },
+   "millet": {
+    "plant": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/TCD/pdf_archive/TCD_Archive.pdf#page=12",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Coarse grains incl millet; Sahelian millet planting starts May (2024 brief); harvest start Sep (2021) and end Nov (2025) from different briefs",
+    "quote": "Following a timely onset of seasonal rains in the Sudanian zone in May and in the Sahelian zone in June, planting of the 2021 coarse grain crops (maize, millet, sorghum and rice) are ongoing and will be completed in July [...] The conditions of crops to be harvested from September [...] Harvesting operations of the 2025 coarse grain and rice crops concluded in November and December 2025, respectively"
    }
   },
   "SDN": {
@@ -3107,6 +3266,22 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/SD/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 2 of 2 agro-ecological zones FAO lists (Desert & Semi-desert Zone; Poor and Dense Savanna Zone); FAO last updated 26/02/2021."
+   },
+   "millet": {
+    "plant": [
+     6,
+     7
+    ],
+    "harvest": [
+     11,
+     12,
+     1
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/SDN/pdf_archive/SDN_Archive.pdf#page=38",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Rainfed main season; harvest start Nov (2017 brief), completion Jan 2026 (2026 brief); from the same archive PDF",
+    "quote": "Sorghum and millet crops, planted in June-July, will be harvested from November [...] The harvest of the 2025 coarse grains crops (sorghum and millet) was completed in January 2026"
    }
   },
   "CHN": {
@@ -3384,6 +3559,21 @@
     "source": "https://web.archive.org/web/20210322093137id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/metu_ym_calendar.png",
     "note": "Chart row 'Sorghum'. Bars measured from image pixels against the day-proportional month gridlines (month units, 4.00 = 1 Apr, 4.50 = mid Apr): plant 3.07-6.02, harvest 9.07-12.03. A month is listed when the bar covers >=35% of it.",
     "added": "2026-12-15"
+   },
+   "wheat": {
+    "plant": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/YEM/pdf_archive/YEM_Archive.pdf#page=17",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Southern Uplands single-season wheat; Central Highlands has two seasons (planted Jul/Dec). Chosen as only zone with a clean plant+harvest window",
+    "quote": "In Southern Uplands, with only one rainy season, planting of the 2020 wheat crop, for harvest from mid-October, will start in early June and will continue until mid-July [...] In Southern uplands, with one rainy season, the wheat and maize harvest was completed in November"
    }
   },
   "MDG": {
@@ -3446,6 +3636,25 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/MM/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 5 of 6 agro-ecological zones FAO lists (A. Bago, Kachin River-Side Land; C. Delta and Coastal Lowland; D. Kachin and Coastal Upland...); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "harvest": [
+     10,
+     11,
+     12,
+     1
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/MMR/pdf_archive/MMR_Archive.pdf#page=6",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main season maize. Planting May-Aug (p6, 2025 brief); harvest end Oct to Jan (p8, 2024 brief).",
+    "quote": "Planting of the 2025 main season paddy and maize crops normally takes place between May and August. ... Harvesting of the 2024 main maize crop is expected to start at the end of October and finalize in January 2025"
    }
   },
   "KHM": {
@@ -3464,6 +3673,21 @@
     "source": "https://web.archive.org/web/20210321154628id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/seasia_cb_calendar.png",
     "note": "Chart row 'Rice (Long Wet)'. Bars measured from image pixels against the day-proportional month gridlines (month units, 4.00 = 1 Apr, 4.50 = mid Apr): plant 6.07-9.01, harvest 11.05-12.98+1.03-2.97. A month is listed when the bar covers >=35% of it. Long-wet-season rice chosen as the main crop. Medium Wet (plant 8.52-10.01, harvest 11.55-12.98 + 1.03-2.97) is similar. Short Wet and Dry are separate entries.",
     "added": "2026-12-15"
+   },
+   "corn": {
+    "plant": [
+     5,
+     6
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/KHM/pdf_archive/KHM_Archive.pdf#page=17",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main wet season maize (about 80 pct of output). Planting from p22 (2017 brief), harvest from p17 (2018 brief); two passages joined.",
+    "quote": "Planting of the 2017 main season maize crop is also underway, with the bulk already planted between May and June under favourable weather conditions. ... Harvesting of the 2018 main maize crop is nearing completion, with the bulk already harvested between September and October."
    }
   },
   "HTI": {
@@ -3628,6 +3852,22 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/CV/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 1 of 1 agro-ecological zones FAO lists (Areas sub-humid and wet altitude); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     7,
+     8
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/CPV/pdf_archive/CPV_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Single rainfed maize season; harvest window from the 2010 brief.",
+    "quote": "Planting of the 2025 maize crop, virtually the only cereal grown in \nthe country, took place between July and August [...] The 2009 maize crop, harvested between October and December last \nyear"
    }
   },
   "CHL": {
@@ -3707,6 +3947,22 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/KP/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 2 of 2 agro-ecological zones FAO lists (Western lowlands; Eastern coastal); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/PRK/pdf_archive/PRK_Archive.pdf#page=1",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main season (about 90 pct of output). Planting Apr-mid Jun (2014 brief p49); harvest starts Sept (p1) and finalized Oct (p1).",
+    "quote": "Planting of the 2014 main season rice and maize crops normally starts in April and continues until mid-June. ... ahead of the start of the main season harvest in September. ... finalized last October."
    }
   },
   "ERI": {
@@ -3754,6 +4010,24 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/GN/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 1 of 6 agro-ecological zones FAO lists (coastal area); other zones split evenly, so the first zone FAO lists sets it; FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GIN/pdf_archive/GIN_Archive.pdf#page=11",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Planting Feb-Mar in south, completed nationwide in June; harvest from Oct, maize harvest completed in Nov (p15: 'Harvesting of maize, millet, sorghum and rice crops was completed in November 2018').",
+    "quote": "Planting operations of the 2019 rice and coarse grain crops (maize, millet and sorghum), to be harvested from October, started on time in February-March in the southern part of the country and were completed across the country in June."
    }
   },
   "GNB": {
@@ -3861,6 +4135,23 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/KG/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 3 of 8 agro-ecological zones FAO lists (Northen Uplands; North-West Uplands; South-East Uplands); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/KGZ/pdf_archive/KGZ_Archive.pdf#page=7",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Maize harvest Aug to end Oct (this quote). Planting of spring cereals (mainly maize) from April (p22/p30), finalized in June (p5).",
+    "quote": "The harvest of the maize crops started in August and will finalize by the end of October"
    }
   },
   "LBR": {
@@ -4103,6 +4394,21 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/TG/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 2 of 3 agro-ecological zones FAO lists (wet savannah; littoral); FAO last updated 26/02/2021."
+   },
+   "corn": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/TGO/pdf_archive/TGO_Archive.pdf#page=1",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Southern bimodal main season; plant from 2025 brief, harvest start Aug (2018 brief), end Sep (2024 brief). Second season maize (Sep plant, Dec-Jan harvest) ignored",
+    "quote": "planting of the 2025 main season maize crop took place in March and April [...] harvesting operations are expected to start in August [...] harvesting of the 2024 main season maize crop concluded in September"
    }
   },
   "TUN": {
@@ -4185,6 +4491,493 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/UZ/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 3 of 4 agro-ecological zones FAO lists (East Coast Plain areas; Central Coast Plain areas; North-West Coast Plain areas); FAO last updated 26/02/2021."
+   }
+  },
+  "GEO": {
+   "wheat": {
+    "plant": [
+     10
+    ],
+    "harvest": [
+     7,
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country.jsp?code=GEO",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat; October sowing for the following July-September harvest.",
+    "quote": "to be harvested between July and September, took place last October."
+   },
+   "corn": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GEO/pdf_archive/GEO_Archive.pdf#page=17",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Planting starts April (this quote), finalized in June (2021 brief p9: 'planting of the 2021 maize crop finalized in June'); harvest Aug-Sep.",
+    "quote": "Planting of the 2020 maize crops, for harvest in August and September, is expected to start in April."
+   }
+  },
+  "SAU": {
+   "wheat": {
+    "plant": [
+     11,
+     12
+    ],
+    "harvest": [
+     4,
+     5
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/SAU/pdf_archive/SAU_Archive.pdf#page=1",
+    "source_label": "FAO GIEWS country brief",
+    "note": "2024/25 irrigated wheat season; brief dated 2 June 2025.",
+    "quote": "end-April 2025 and was completed by May. Wheat was planted between mid-November and mid-December 2024"
+   }
+  },
+  "DOM": {
+   "rice": {
+    "plant": [
+     12,
+     1,
+     2,
+     3
+    ],
+    "harvest": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/DOM/pdf_archive/DOM_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main 2025 paddy crop; planting on page 4 and harvest on page 1.",
+    "quote": "started in December and are about to be concluded in March. [...] harvested from April to\nAugust 2025"
+   }
+  },
+  "AFG": {
+   "corn": {
+    "plant": [
+     5,
+     6
+    ],
+    "harvest": [
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/AFG/pdf_archive/AFG_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Planting from 2025 brief, harvest from 2016 brief (only August stated, no window end).",
+    "quote": "Planting of maize and rice crops \nbegan in early May and will continue until June [...] A small maize crop is usually harvested in August"
+   },
+   "wheat": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     5,
+     6,
+     7
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/AFG/pdf_archive/AFG_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main winter wheat; planting and harvest from two different archived briefs. Spring wheat is minor.",
+    "quote": "winter wheat and barley crops, planted in October and \nNovember 2018 [...] Harvesting of the 2020 winter wheat and barley started in May in \nthe eastern part of the country and will be completed by July"
+   }
+  },
+  "ARM": {
+   "wheat": {
+    "plant": [
+     9,
+     10,
+     11
+    ],
+    "harvest": [
+     7,
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/ARM/pdf_archive/ARM_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat; harvest start July and end September taken from two sentences of the same brief.",
+    "quote": "Planting of the 2022 winter crops, mainly wheat, to be harvested \nfrom July, took place between September and November 2021 [...] Harvesting of the 2021 cereal crops, mainly wheat, finalized last \nSeptember"
+   },
+   "barley": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/ARM/pdf_archive/ARM_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Spring barley; planting start (April) and end (June) from different briefs; harvest Aug-Sep.",
+    "quote": "Planting of the 2020 spring cereals has just started in April [...] planting of the 2021 spring crops, mostly barley, finalized in \nJune and harvesting is expected to begin in August [...] Planting of 2022 spring cereals, mainly barley, to be harvested in \nAugust and September"
+   }
+  },
+  "BLR": {
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BLR/pdf_archive/BLR_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat; harvest start early July and end August from two briefs.",
+    "quote": "Sowing of the 2023 winter cereal crops, mainly wheat and \ntriticale, took place between mid-September and early \nOctober 2022 [...] to be harvested \nfrom early July next year, started in mid-September [...] Harvesting of the 2021 winter crops, mainly wheat and triticale, \nfinalized in August"
+   },
+   "barley": {
+    "plant": [
+     3,
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BLR/pdf_archive/BLR_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Spring barley; planting start (end March, earlier than usual) and end (May) from different briefs.",
+    "quote": "Planting of spring cereals started earlier than usual, at the \nend of March [...] Planting of the 2022 spring cereals, mainly barley and maize, \nfinalized in May [...] the barley crop was collected in August and September"
+   }
+  },
+  "BTN": {
+   "rice": {
+    "plant": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BTN/pdf_archive/BTN_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Paddy; planting from 2014 brief, harvest start Oct and end Dec from 2023 and 2025 briefs (rice and maize main crops).",
+    "quote": "Plantings of the 2014 maize crop was completed in March, while \nthat of rice and millet started in early May and will continue into \nAugust [...] Harvesting of the 2023 main cereal crops, primarily rice and \nmaize, accounting for 90 percent of the annual production, is \nexpected to start in October [...] is underway and is expected to conclude by \nDecember"
+   }
+  },
+  "BWA": {
+   "corn": {
+    "plant": [
+     11,
+     12,
+     1
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BWA/pdf_archive/BWA_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main summer season; cereal crops sorghum and maize named together in each passage.",
+    "quote": "the bulk of the planting for the 2014 cereal crops, \nprincipally sorghum and maize, began in November [...] Planting of the 2021 cereal crops, mainly sorghum and maize, \nconcluded in January and harvesting activities are expected to \nstart in late April [...] Harvesting of the 2021 cereal crops, mainly sorghum and maize, \nwas completed in June"
+   },
+   "sorghum": {
+    "plant": [
+     11,
+     12,
+     1
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BWA/pdf_archive/BWA_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main summer season; cereal crops sorghum and maize named together in each passage.",
+    "quote": "the bulk of the planting for the 2014 cereal crops, \nprincipally sorghum and maize, began in November [...] Planting of the 2021 cereal crops, mainly sorghum and maize, \nconcluded in January and harvesting activities are expected to \nstart in late April [...] Harvesting of the 2021 cereal crops, mainly sorghum and maize, \nwas completed in June"
+   }
+  },
+  "BEN": {
+   "corn": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/BEN/pdf_archive/BEN_Archive.pdf",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main season maize in southern bimodal areas; harvest Aug-Sep from two briefs.",
+    "quote": "planting of the \n2025 main season maize crop took place in March and April [...] planting of maize and yams started in February/March and \nharvesting operations are expected to start in August [...] Harvesting of the 2024 main season maize crop concluded in \nSeptember"
+   }
+  },
+  "GAB": {
+   "corn": {
+    "plant": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "harvest": [
+     12,
+     1
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GAB/pdf_archive/GAB_Archive.pdf#page=3",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main season maize: sown Jul to early Oct; harvest from late Dec, finalized Jan (brief of 2025-04, p1: 'finalized last January'). Secondary season Jan-Mar ignored.",
+    "quote": "Sowing of the 2024 main season maize crops, to be harvested from late December, started in July and it was completed by early October 2024."
+   }
+  },
+  "GMB": {
+   "corn": {
+    "plant": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GMB/pdf_archive/GMB_Archive.pdf#page=13",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Maize planting begins May; all planting completed by end-July (p20); harvest from September (p20), maize harvest ended in October (p22).",
+    "quote": "planting of the 2020 crops is expected to begin in May for the maize crop and in June-July for the other crops"
+   },
+   "millet": {
+    "plant": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GMB/pdf_archive/GMB_Archive.pdf#page=13",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Millet planted Jun-Jul; harvest 'in October and November' (p7: 'Sowing of rice, millet and sorghum, to be harvested in October and November'); completed end Nov (p22).",
+    "quote": "planting of the 2020 crops is expected to begin in May for the maize crop and in June-July for the other crops"
+   },
+   "rice": {
+    "plant": [
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/GMB/pdf_archive/GMB_Archive.pdf#page=13",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Rice planted Jun-Jul; harvest Oct-Nov (p7: 'Sowing of rice, millet and sorghum, to be harvested in October and November'); completed end Nov (p22).",
+    "quote": "planting of the 2020 crops is expected to begin in May for the maize crop and in June-July for the other crops"
+   }
+  },
+  "IRQ": {
+   "wheat": {
+    "plant": [
+     11,
+     12
+    ],
+    "harvest": [
+     5,
+     6,
+     7
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/IRQ/pdf_archive/IRQ_Archive.pdf#page=70",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat planted early Nov to mid-Dec (this quote); harvest mid-May to July (p1: 'Winter cereal harvest started in mid-May and was completed in July 2026').",
+    "quote": "Planting of winter barley for harvesting from April 2018 started in mid-October, and that of winter wheat in early November. Planting usually continues up to mid-December."
+   }
+  },
+  "ITA": {
+   "corn": {
+    "plant": [
+     3,
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://apps.fas.usda.gov/newgainapi/api/report/downloadreportbyfilename?filename=Italian+Grain+and+Feed++Report+2012_Rome_Italy_5-9-2012.pdf#page=7",
+    "source_label": "USDA FAS GAIN Italian Grain and Feed Report 2012",
+    "note": "Plant end of March to mid-May; harvest late Aug-early Sep through end Oct.",
+    "quote": "Corn is planted in Italy between the end of March and mid-May while the harvest season begins in late August-early September and runs through the end of October."
+   }
+  },
+  "JPN": {
+   "wheat": {
+    "plant": [
+     9,
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://gain.fas.usda.gov/Recent%20GAIN%20Publications/Grain%20and%20Feed%20Annual_Tokyo_Japan_3-23-2018.pdf#page=9",
+    "source_label": "USDA FAS GAIN Japan Grain and Feed Annual 2018",
+    "note": "Winter wheat (nearly all Japanese wheat); spring wheat Mar/Apr-Aug/Sep is minor (about 8 pct).",
+    "quote": "Nearly all wheat produced in Japan is winter wheat which is planted between September and December and harvested between May and August."
+   },
+   "rice": {
+    "plant": [
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-16",
+    "source": "https://gain.fas.usda.gov/Recent%20GAIN%20Publications/Grain%20and%20Feed%20Annual_Tokyo_Japan_3-23-2018.pdf#page=2",
+    "source_label": "USDA FAS GAIN Japan Grain and Feed Annual 2018",
+    "note": "Seeds sown in March in nurseries; seedlings transplanted May-June (field planting used).",
+    "quote": "seedlings are transplanted in Japan between May and June and harvested between August and October."
+   }
+  },
+  "LAO": {
+   "rice": {
+    "plant": [
+     5,
+     6
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/LAO/pdf_archive/LAO_Archive.pdf#page=1",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Main wet season paddy (about 90 pct). Planting months from 2025 brief (p1), harvest Oct-Dec from 2010 brief (p55); main crop harvested by December.",
+    "quote": "Between May and June 2025, low precipitation amounts hindered planting operations and multiple replanting of crops were required in many areas. ... Wet season paddy, harvested from October to December,"
+   }
+  },
+  "MDA": {
+   "wheat": {
+    "plant": [
+     9
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/MDA/pdf_archive/MDA_Archive.pdf#page=3",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat sown September, harvested July-August.",
+    "quote": "Sowing of the 2025 winter cereal crops, mainly wheat, took place in September 2024 under favourable weather conditions. Crops are currently in dormancy phase and snow cover was reported to be sufficient to protect crops from frosts and to secure good soil moisture levels for their growth and for planting the 2025 spring crops. The harvest of winter crops is expected to take place between July and August 2025."
+   },
+   "corn": {
+    "plant": [
+     5
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/MDA/pdf_archive/MDA_Archive.pdf#page=25",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Spring maize planted May, harvested October-November.",
+    "quote": "Planting of the 2019 maize crop took place in May and crops are expected to be harvested in October and November."
+   }
+  },
+  "LBN": {
+   "wheat": {
+    "plant": [
+     11
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/LBN/pdf_archive/LBN_Archive.pdf#page=27",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat. Planting in November (generic winter cereals, 2019 brief p27, planting can run to Jan); harvest early June-mid Aug (2017 brief p33).",
+    "quote": "Most of the 2020 winter cereals will be planted in November ... Harvesting of the 2017 winter wheat crop started in early June and will continue until mid-August."
+   }
+  },
+  "SWZ": {
+   "corn": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/SWZ/pdf_archive/SWZ_Archive.pdf#page=37",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Planting window from 2011/12 brief (maize-dominated cereals); harvest Apr-Jun from 2020 brief; same archive PDF",
+    "quote": "impacting planting activities that normally take place between October and November [...] Planting of the 2020 cereal crops, mainly maize, started in October and crops are expected to be harvested between April and June next year"
+   }
+  },
+  "TKM": {
+   "wheat": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-16",
+    "source": "https://www.fao.org/giews/countrybrief/country/TKM/pdf_archive/TKM_Archive.pdf#page=7",
+    "source_label": "FAO GIEWS country brief",
+    "note": "Winter wheat; planted Oct-Nov, harvested Jun-Aug; same archive PDF (2019 and 2020 briefs)",
+    "quote": "Crops were planted in mid-November [...] Conditions of the 2019 winter wheat crops, to be harvested between June and August 2019 [...] Harvesting of the 2020 wheat crops, planted in October and November last year"
    }
   }
  }
