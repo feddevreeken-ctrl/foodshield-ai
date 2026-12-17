@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-17T04:14:34.728917+00:00",
+    "generated_at": "2026-12-17T12:20:15.608994+00:00",
     "source": "NOAA CPC; BoM Australia; IRI/Columbia; JMA; ENFEN (Peru); WMO",
     "notes": "Agency products, not press coverage — the news view keeps them in their own strip. Every item carries the date its agency published it, parsed from the page; an undated item is dropped rather than stamped with the collection time. Items past their cadence are flagged stale rather than hidden. NOAA Climate.gov's ENSO blog is probed every run and deliberately excluded: it returns 200 with a fresh Last-Modified while its newest post is more than a year old.",
     "version": "v23",
@@ -30,7 +30,9 @@
         "published": "2026-12-15T00:00:00+00:00",
         "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2253&refresh=6b2361a24cc571797480866",
         "age_days": 2,
-        "stale": false
+        "stale": false,
+        "carried_over": true,
+        "fetch_failed": "RuntimeError: GET https://enfen.imarpe.gob.pe/ failed after 3 attempts: 403 Client Error: Forbidden for url: https://enf"
       },
       {
         "agency": "WMO",
@@ -90,11 +92,16 @@
         "summary": "",
         "published": "2026-10-26T13:13:11+01:00",
         "url": "https://wmo.int/media/news/wmo-global-seasonal-climate-outlook-informs-humanitarian-action",
-        "age_days": 51,
+        "age_days": 52,
         "stale": false
       }
     ],
     "unavailable": [
+      {
+        "key": "enfen_monthly",
+        "reason": "RuntimeError: GET https://enfen.imarpe.gob.pe/ failed after 3 attempts: 403 Client Error: Forbidden for url: https://enfen.imarpe.gob.pe/",
+        "carried_over": 1
+      },
       {
         "key": "climate_gov_enso_blog",
         "url": "https://www.climate.gov/news-features/department/enso-blog",
