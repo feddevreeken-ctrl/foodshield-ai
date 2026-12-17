@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-17T12:12:25.205447+00:00",
+    "generated_at": "2026-12-17T17:48:29.660468+00:00",
     "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
     "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
     "version": "v23",
@@ -2579,8 +2579,27 @@
           }
         },
         "observed": {
-          "status": "no_history",
-          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+          "latest_day": "2026-12-11",
+          "soil": {
+            "value": 0.224,
+            "unit": "m3/m3",
+            "from": "2026-12-05",
+            "to": "2026-12-11",
+            "share_years_drier": 0.733,
+            "history_p50": 0.204,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 110.3,
+            "from": "2026-11-01",
+            "to": "2026-12-11",
+            "history_p50_mm": 127.2,
+            "share_years_drier": 0.2,
+            "share_years_wetter": 0.8,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -4245,7 +4264,7 @@
     ],
     "coverage": {
       "forecast_ok": 56,
-      "observed_ok": 17,
+      "observed_ok": 18,
       "total": 56,
       "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
     }

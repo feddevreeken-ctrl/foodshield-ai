@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-17T12:56:23.069090+00:00",
+    "generated_at": "2026-12-17T18:39:27.146981+00:00",
     "source": "groq/openai/gpt-oss-120b (build-time) over committed commodity_news.json",
     "notes": "One note per news item that has corridor facts of its own; items with no mapped corridor are absent by design rather than given generic prose. Keyed by the item's dedup_key. Written from the HEADLINE ONLY — no article body is fetched or stored, so a note never describes an article's contents, and the headline is referred to as a publisher claim. Every figure is computed in Python and passed as a locked block; returned text is regex-validated so no number can originate from the model. Text failing validation is replaced by a deterministic sentence. Exposure means a headline TOUCHES a corridor — no causal claim about prices is made or implied.",
     "version": "v23",
@@ -8,7 +8,7 @@
   },
   "data": {
     "7ffaf28512956832": {
-      "note": "Maize benchmark falls to $211.8/mt month‑on‑month, while exposure is concentrated on MEX 23,784 kt via USA.",
+      "note": "Maize exposure sees a benchmark 211.8 $/mt price down 3.9% MoM, concentrated in MEX 23,784 kt via USA.",
       "facts": {
         "commodities_matched": [
           "maize"
@@ -54,7 +54,161 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "f01a62a0742a7d97": {
+      "note": "A tariff on apples touches multiple corridors, most exposure — 349 kt — flowing to MEX via USA, with smaller links to IND and CAN.",
+      "facts": {
+        "commodities_matched": [
+          "apples"
+        ],
+        "event_type": "tariff",
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "USA",
+          "IND"
+        ],
+        "corridor_count": 4,
+        "corridors": [
+          {
+            "country": "MEX",
+            "tonnage_kt": 349,
+            "role": "downstream",
+            "reached_via": "USA"
+          },
+          {
+            "country": "IND",
+            "tonnage_kt": 157,
+            "role": "direct",
+            "reached_via": "IRN"
+          },
+          {
+            "country": "CAN",
+            "tonnage_kt": 142,
+            "role": "downstream",
+            "reached_via": "USA"
+          }
+        ],
+        "largest_corridor_kt": 349,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "924a1207d02a01b7": {
+      "note": "Exposure is concentrated, with MEX receiving the largest share of 349 kt via USA.",
+      "facts": {
+        "commodities_matched": [
+          "apples"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "USA"
+        ],
+        "corridor_count": 3,
+        "corridors": [
+          {
+            "country": "MEX",
+            "tonnage_kt": 349,
+            "role": "downstream",
+            "reached_via": "USA"
+          },
+          {
+            "country": "CAN",
+            "tonnage_kt": 142,
+            "role": "downstream",
+            "reached_via": "USA"
+          },
+          {
+            "country": "TWN",
+            "tonnage_kt": 64,
+            "role": "downstream",
+            "reached_via": "USA"
+          }
+        ],
+        "largest_corridor_kt": 349,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "d43879b416228b6f": {
+      "note": "Sugar benchmark falls to $0.39/kg month‑on‑month, and exposure is fully concentrated on IND via BRA.",
+      "facts": {
+        "commodities_matched": [
+          "sugar"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "IND"
+        ],
+        "corridor_count": 1,
+        "corridors": [
+          {
+            "country": "IND",
+            "tonnage_kt": 3342,
+            "role": "direct",
+            "reached_via": "BRA"
+          }
+        ],
+        "largest_corridor_kt": 3342,
+        "price": {
+          "commodity": "Sugar",
+          "benchmark_price": 0.39,
+          "price_unit": "($/kg)",
+          "price_month": "2026-11",
+          "price_change_mom_pct": -9.3
+        }
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -68,7 +222,7 @@
       }
     },
     "5ca8931d10809648": {
-      "note": "Palm oil price sits at $1086/mt, down 3.5% MoM, and exposure is concentrated in IND 4,596 kt via IDN.",
+      "note": "Palm oil price sits at $1086/mt, down 3.5% MoM, while exposure runs primarily through IND 4,596 kt via IDN.",
       "facts": {
         "commodities_matched": [
           "palm_oil"
@@ -113,7 +267,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -127,7 +281,7 @@
       }
     },
     "03faf692188cac57": {
-      "note": "Maize benchmark falls to $211.8/mt month‑on‑month and the Brazil‑linked exposure is heavily weighted to CHN, which receives the bulk of shipments.",
+      "note": "Maize benchmark falls to $211.8/mt month‑on‑month and exposure is heavily weighted to CHN, which receives the bulk of the 74,647 kt flow.",
       "facts": {
         "commodities_matched": [
           "maize",
@@ -173,7 +327,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -186,46 +340,124 @@
         "unlisted_outlets": []
       }
     },
-    "26605c30d9206502": {
-      "note": "Maize benchmark falls to $211.8/mt month‑on‑month, exposing the trade exposure.",
+    "802c0819c0354240": {
+      "note": "Exposure is concentrated, with the largest corridor delivering 294 kt to MYS via CHN.",
       "facts": {
         "commodities_matched": [
-          "maize"
+          "vegetables"
         ],
         "event_type": null,
         "chokepoint": null,
         "countries_named_in_headline": [
-          "USA",
-          "KEN"
+          "MYS"
+        ],
+        "corridor_count": 2,
+        "corridors": [
+          {
+            "country": "MYS",
+            "tonnage_kt": 294,
+            "role": "direct",
+            "reached_via": "CHN"
+          },
+          {
+            "country": "SGP",
+            "tonnage_kt": 120,
+            "role": "downstream",
+            "reached_via": "MYS"
+          }
+        ],
+        "largest_corridor_kt": 294,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "026e8808b1313b03": {
+      "note": "Exposure is concentrated in IND (267 kt) while spanning six corridors.",
+      "facts": {
+        "commodities_matched": [
+          "nuts"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "USA"
         ],
         "corridor_count": 6,
         "corridors": [
           {
-            "country": "MEX",
-            "tonnage_kt": 23784,
+            "country": "IND",
+            "tonnage_kt": 267,
             "role": "downstream",
             "reached_via": "USA"
           },
           {
-            "country": "JPN",
-            "tonnage_kt": 11685,
-            "role": "downstream",
-            "reached_via": "USA"
+            "country": "USA",
+            "tonnage_kt": 158,
+            "role": "direct",
+            "reached_via": "VNM"
           },
           {
-            "country": "COL",
-            "tonnage_kt": 6794,
+            "country": "TUR",
+            "tonnage_kt": 100,
             "role": "downstream",
             "reached_via": "USA"
           }
         ],
-        "largest_corridor_kt": 23784,
+        "largest_corridor_kt": 267,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "bc707219734e5e94": {
+      "note": "An export ban on rice coincides with the benchmark price at $512/mt, up 4.7% month‑on‑month.",
+      "facts": {
+        "commodities_matched": [
+          "rice"
+        ],
+        "event_type": "export ban",
+        "chokepoint": null,
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
         "price": {
-          "commodity": "Maize",
-          "benchmark_price": 211.8,
+          "commodity": "Rice",
+          "benchmark_price": 512.0,
           "price_unit": "($/mt)",
           "price_month": "2026-11",
-          "price_change_mom_pct": -3.9
+          "price_change_mom_pct": 4.7
         }
       },
       "is_ai_generated_interpretation": true,
@@ -233,7 +465,48 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "62437c03541f813a": {
+      "note": "Exposure is concentrated in a single corridor, with 117 kt of apples reaching IND via TUR.",
+      "facts": {
+        "commodities_matched": [
+          "apples"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "TUR"
+        ],
+        "corridor_count": 1,
+        "corridors": [
+          {
+            "country": "IND",
+            "tonnage_kt": 117,
+            "role": "downstream",
+            "reached_via": "TUR"
+          }
+        ],
+        "largest_corridor_kt": 117,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -247,7 +520,7 @@
       }
     },
     "64ac2a0196841808": {
-      "note": "Fertilizer (urea benchmark) sits at $414.4/mt, down 1.3% month‑on‑month, and exposure is concentrated in Brazil with 11,391 kt via Russia.",
+      "note": "Fertilizer (urea benchmark) at $414.4/mt fell 1.3% MoM, and exposure runs primarily via BRA 11,391 kt.",
       "facts": {
         "commodities_matched": [
           "fertilizer"
@@ -292,7 +565,39 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "bf6c95ec413c81be": {
+      "note": "The exposure runs through the strait of hormuz.",
+      "facts": {
+        "commodities_matched": [],
+        "event_type": null,
+        "chokepoint": "strait of hormuz",
+        "countries_named_in_headline": [
+          "IRN"
+        ],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -306,7 +611,7 @@
       }
     },
     "7cac9b182510b020": {
-      "note": "Exposure is concentrated through JPN, the largest corridor at 1,141 kt, with remaining shipments spread across BEL and PAK.",
+      "note": "Exposure is concentrated, with the largest downstream corridor to JPN at 1,141 kt and smaller flows to BEL and PAK.",
       "facts": {
         "commodities_matched": [
           "oilseeds"
@@ -346,7 +651,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -360,7 +665,7 @@
       }
     },
     "32d04819b408bc40": {
-      "note": "Rice price at $512/mt is up month‑on‑month, while exposure is spread across several downstream corridors, largest to SAU 1,385 kt via IND.",
+      "note": "Rice price at $512/mt is up 4.7% MoM, while exposure is spread across several downstream corridors, largest to SAU 1,385 kt via IND.",
       "facts": {
         "commodities_matched": [
           "rice"
@@ -405,7 +710,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -419,7 +724,7 @@
       }
     },
     "10d43a279064ec88": {
-      "note": "Exposure is concentrated in a single downstream corridor to CHN, moving 153 kt of fish via IND.",
+      "note": "Exposure is concentrated through CHN, the sole downstream corridor handling 153 kt of fish via IND.",
       "facts": {
         "commodities_matched": [
           "fish"
@@ -446,147 +751,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "e559181790722708": {
-      "note": "Wheat price benchmark $239.4/mt fell 8% month‑on‑month while exposure is concentrated, with IND 98 kt via AUS dominating the two corridors.",
-      "facts": {
-        "commodities_matched": [
-          "wheat"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "IND"
-        ],
-        "corridor_count": 2,
-        "corridors": [
-          {
-            "country": "IND",
-            "tonnage_kt": 98,
-            "role": "direct",
-            "reached_via": "AUS"
-          },
-          {
-            "country": "NPL",
-            "tonnage_kt": 70,
-            "role": "downstream",
-            "reached_via": "IND"
-          }
-        ],
-        "largest_corridor_kt": 98,
-        "price": {
-          "commodity": "Wheat",
-          "benchmark_price": 239.4,
-          "price_unit": "($/mt)",
-          "price_month": "2026-11",
-          "price_change_mom_pct": -8.0
-        }
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "0c652180832388b0": {
-      "note": "Exposure is concentrated, with IND receiving the largest share of 267 kt via USA.",
-      "facts": {
-        "commodities_matched": [
-          "nuts"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "USA"
-        ],
-        "corridor_count": 6,
-        "corridors": [
-          {
-            "country": "IND",
-            "tonnage_kt": 267,
-            "role": "downstream",
-            "reached_via": "USA"
-          },
-          {
-            "country": "TUR",
-            "tonnage_kt": 100,
-            "role": "downstream",
-            "reached_via": "USA"
-          },
-          {
-            "country": "ESP",
-            "tonnage_kt": 92,
-            "role": "downstream",
-            "reached_via": "USA"
-          }
-        ],
-        "largest_corridor_kt": 267,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "28240305353b1823": {
-      "note": "Touches MDA via an export quota on grapes.",
-      "facts": {
-        "commodities_matched": [
-          "grapes"
-        ],
-        "event_type": "export quota",
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "MDA"
-        ],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -600,7 +765,7 @@
       }
     },
     "0308c9c0f796a01c": {
-      "note": "Exposure runs through the strait of hormuz.",
+      "note": "The exposure runs through the strait of hormuz, indicating vulnerability at this chokepoint.",
       "facts": {
         "commodities_matched": [],
         "event_type": null,
@@ -616,116 +781,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "5eb87ab6c4e1ac86": {
-      "note": "Exposure is concentrated in UZB 170 kt via PAK, with smaller downstream flows to LKA and MYS via IND.",
-      "facts": {
-        "commodities_matched": [
-          "potatoes",
-          "vegetables"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "BGD",
-          "PAK",
-          "IND"
-        ],
-        "corridor_count": 3,
-        "corridors": [
-          {
-            "country": "UZB",
-            "tonnage_kt": 170,
-            "role": "downstream",
-            "reached_via": "PAK"
-          },
-          {
-            "country": "LKA",
-            "tonnage_kt": 124,
-            "role": "downstream",
-            "reached_via": "IND"
-          },
-          {
-            "country": "MYS",
-            "tonnage_kt": 113,
-            "role": "downstream",
-            "reached_via": "IND"
-          }
-        ],
-        "largest_corridor_kt": 170,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "c7077e6b05a64caa": {
-      "note": "Exposure is concentrated, with DEU receiving the largest share of 257 kt via ITA.",
-      "facts": {
-        "commodities_matched": [
-          "apples"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "ITA"
-        ],
-        "corridor_count": 3,
-        "corridors": [
-          {
-            "country": "DEU",
-            "tonnage_kt": 257,
-            "role": "downstream",
-            "reached_via": "ITA"
-          },
-          {
-            "country": "ESP",
-            "tonnage_kt": 95,
-            "role": "downstream",
-            "reached_via": "ITA"
-          },
-          {
-            "country": "SAU",
-            "tonnage_kt": 61,
-            "role": "downstream",
-            "reached_via": "ITA"
-          }
-        ],
-        "largest_corridor_kt": 257,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -739,7 +795,7 @@
       }
     },
     "0a20378580fae35d": {
-      "note": "Palm oil benchmark $/mt 1086.0 falls and exposure concentrates on IND 4,596 kt via IDN.",
+      "note": "Palm oil benchmark at $1086/mt fell month‑on‑month while exposure concentrates on IND 4,596 kt via IDN.",
       "facts": {
         "commodities_matched": [
           "palm_oil",
@@ -773,7 +829,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -786,19 +842,27 @@
         "unlisted_outlets": []
       }
     },
-    "4a31bb09b54690e2": {
-      "note": "Touches the Strait of Hormuz, indicating exposure to any disruption there.",
+    "fdc46a55bc7f7285": {
+      "note": "Exposure is concentrated in USA 2,533 kt via MEX.",
       "facts": {
-        "commodities_matched": [],
-        "event_type": null,
-        "chokepoint": "strait of hormuz",
-        "countries_named_in_headline": [
-          "GHA",
-          "IRN"
+        "commodities_matched": [
+          "vegetables"
         ],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "USA"
+        ],
+        "corridor_count": 1,
+        "corridors": [
+          {
+            "country": "USA",
+            "tonnage_kt": 2533,
+            "role": "direct",
+            "reached_via": "MEX"
+          }
+        ],
+        "largest_corridor_kt": 2533,
         "price": null
       },
       "is_ai_generated_interpretation": true,
@@ -806,40 +870,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "29a49d44a07688be": {
-      "note": "Touches the strait of hormuz, indicating exposure runs through that chokepoint.",
-      "facts": {
-        "commodities_matched": [],
-        "event_type": null,
-        "chokepoint": "strait of hormuz",
-        "countries_named_in_headline": [
-          "PAK",
-          "IRN"
-        ],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -853,7 +884,7 @@
       }
     },
     "0182768690222604": {
-      "note": "Sugar price benchmark at $0.39/kg fell 9.3% month‑on‑month, and exposure is heavily concentrated through IND’s 3,342 kt direct corridor.",
+      "note": "Exposure is concentrated on IND (3342 kt) with sugar benchmark at $0.39/kg, down 9.3% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "sugar"
@@ -898,7 +929,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -936,7 +967,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -966,7 +997,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -980,7 +1011,7 @@
       }
     },
     "28122a0790a10900": {
-      "note": "Exposure is concentrated in a single corridor, with 174 kt of poultry reaching PHL directly via BRA.",
+      "note": "Exposure is concentrated through BRA, delivering 174 kt to PHL.",
       "facts": {
         "commodities_matched": [
           "poultry"
@@ -1007,60 +1038,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "5ce408050c57a808": {
-      "note": "Exposure is concentrated, with the largest downstream corridor to DEU at 339 kt, while the remaining volume is split between GBR and FRA.",
-      "facts": {
-        "commodities_matched": [
-          "vegetables"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "ESP"
-        ],
-        "corridor_count": 6,
-        "corridors": [
-          {
-            "country": "DEU",
-            "tonnage_kt": 339,
-            "role": "downstream",
-            "reached_via": "ESP"
-          },
-          {
-            "country": "GBR",
-            "tonnage_kt": 195,
-            "role": "downstream",
-            "reached_via": "ESP"
-          },
-          {
-            "country": "FRA",
-            "tonnage_kt": 187,
-            "role": "downstream",
-            "reached_via": "ESP"
-          }
-        ],
-        "largest_corridor_kt": 339,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1074,7 +1052,7 @@
       }
     },
     "3528e2801004165a": {
-      "note": "Price benchmark $239.4/mt falls 8% month‑on‑month, and exposure is concentrated in BRA with the largest corridor of 4,197 kt.",
+      "note": "Price falls to $239.4/mt and the wheat exposure is concentrated in BRA, which carries the largest corridor of 4,197 kt.",
       "facts": {
         "commodities_matched": [
           "wheat"
@@ -1119,7 +1097,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1133,7 +1111,7 @@
       }
     },
     "80c3418040015e9c": {
-      "note": "Sugar benchmark falls to $0.39/kg, down 9.3% month‑on‑month, and exposure is concentrated in a single corridor delivering 3,342 kt directly to IND via BRA.",
+      "note": "Touches IND 3,342 kt via BRA, with sugar benchmark at $0.39/kg falling 9.3% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "sugar"
@@ -1166,7 +1144,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1180,7 +1158,7 @@
       }
     },
     "0c13180940811c84": {
-      "note": "An import ban on pork targets the sole corridor, sending 204 kt directly to PHL via BRA.",
+      "note": "An import ban on pork targets the sole corridor, touching PHL 204 kt via BRA.",
       "facts": {
         "commodities_matched": [
           "pork"
@@ -1207,7 +1185,95 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "002f84181158839f": {
+      "note": "Touches ESP 56 kt via ARG.",
+      "facts": {
+        "commodities_matched": [
+          "shrimp"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "ARG"
+        ],
+        "corridor_count": 1,
+        "corridors": [
+          {
+            "country": "ESP",
+            "tonnage_kt": 56,
+            "role": "downstream",
+            "reached_via": "ARG"
+          }
+        ],
+        "largest_corridor_kt": 56,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "20cfd2113430e498": {
+      "note": "Exposure is concentrated in LKA (124 kt) with a secondary link to MYS.",
+      "facts": {
+        "commodities_matched": [
+          "vegetables"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "IND"
+        ],
+        "corridor_count": 2,
+        "corridors": [
+          {
+            "country": "LKA",
+            "tonnage_kt": 124,
+            "role": "downstream",
+            "reached_via": "IND"
+          },
+          {
+            "country": "MYS",
+            "tonnage_kt": 113,
+            "role": "downstream",
+            "reached_via": "IND"
+          }
+        ],
+        "largest_corridor_kt": 124,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1221,7 +1287,7 @@
       }
     },
     "10966fa794f3405d": {
-      "note": "Fertilizer (urea benchmark) sits at $414.4/mt, down 1.3% month‑on‑month, and exposure is fully concentrated on IND 1,279 kt via CAN.",
+      "note": "Fertilizer (urea benchmark) at $414.4/mt fell 1.3% month‑on‑month, touching IND 1,279 kt via CAN.",
       "facts": {
         "commodities_matched": [
           "fertilizer",
@@ -1256,7 +1322,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1270,7 +1336,7 @@
       }
     },
     "3fcaf59d82f4bd4c": {
-      "note": "A shortage of vegoils is reported, highlighting exposure to supply‑chain disruptions for that commodity.",
+      "note": "A shortage of vegoils is reported, highlighting exposure to supply constraints for that commodity.",
       "facts": {
         "commodities_matched": [
           "vegoils"
@@ -1288,7 +1354,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1301,60 +1367,11 @@
         "unlisted_outlets": []
       }
     },
-    "50241c059487e408": {
-      "note": "Exposure is concentrated in CAN, receiving 452 kt, with a smaller downstream flow to MEX.",
+    "e559181790722708": {
+      "note": "Price for wheat benchmark $239.4/mt fell 8% month‑on‑month, while exposure is concentrated in IND 98 kt (via AUS) versus NPL 70 kt downstream.",
       "facts": {
         "commodities_matched": [
-          "vegetables"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "USA",
-          "VNM"
-        ],
-        "corridor_count": 2,
-        "corridors": [
-          {
-            "country": "CAN",
-            "tonnage_kt": 452,
-            "role": "downstream",
-            "reached_via": "USA"
-          },
-          {
-            "country": "MEX",
-            "tonnage_kt": 119,
-            "role": "downstream",
-            "reached_via": "USA"
-          }
-        ],
-        "largest_corridor_kt": 452,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "0741facd935674bc": {
-      "note": "Touches IND 98 kt via AUS and NPL 70 kt via IND, with wheat benchmark at $239.4/mt falling 8% month‑on‑month.",
-      "facts": {
-        "commodities_matched": [
-          "wheat",
-          "oilseeds"
+          "wheat"
         ],
         "event_type": null,
         "chokepoint": null,
@@ -1390,7 +1407,77 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "06e834511908425e": {
+      "note": "Freight rates pressure exposure runs through vegetables.",
+      "facts": {
+        "commodities_matched": [
+          "vegetables"
+        ],
+        "event_type": null,
+        "chokepoint": "freight rates",
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "383913079d09c0ca": {
+      "note": "Beef benchmark price sits at $7.02/kg, up 2.8% month‑on‑month.",
+      "facts": {
+        "commodities_matched": [
+          "beef"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": {
+          "commodity": "Beef",
+          "benchmark_price": 7.02,
+          "price_unit": "($/kg)",
+          "price_month": "2026-11",
+          "price_change_mom_pct": 2.8
+        }
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1404,7 +1491,7 @@
       }
     },
     "1cc6280695399549": {
-      "note": "A quota event impacts beef and the benchmark price is $7.02/kg, up 2.8% month‑on‑month.",
+      "note": "A quota event on beef coincides with the benchmark price at $7.02 per kg, up 2.8% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "beef"
@@ -1428,7 +1515,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1442,7 +1529,7 @@
       }
     },
     "3004fc51bc81ac30": {
-      "note": "Rice benchmark price sits at $512/mt, up 4.7% month‑on‑month.",
+      "note": "Rice benchmark price is $512/mt, up 4.7% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "rice"
@@ -1466,7 +1553,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1480,7 +1567,7 @@
       }
     },
     "efc2b72914950e5a": {
-      "note": "Touches the Strait of Hormuz, exposing food‑security shipments to disruption at that chokepoint.",
+      "note": "Touches the strait of hormuz, indicating exposure runs through this chokepoint.",
       "facts": {
         "commodities_matched": [],
         "event_type": null,
@@ -1496,7 +1583,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1534,7 +1621,49 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "e85b247a0f4a78b5": {
+      "note": "Exposure is concentrated in a single corridor, with BRA receiving 108 kt via CHL.",
+      "facts": {
+        "commodities_matched": [
+          "fish",
+          "salmon"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [
+          "BRA"
+        ],
+        "corridor_count": 1,
+        "corridors": [
+          {
+            "country": "BRA",
+            "tonnage_kt": 108,
+            "role": "direct",
+            "reached_via": "CHL"
+          }
+        ],
+        "largest_corridor_kt": 108,
+        "price": null
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1548,7 +1677,7 @@
       }
     },
     "10100228218383c2": {
-      "note": "Soybeans benchmark price sits at $508/mt, down 1.4% month‑on‑month.",
+      "note": "Soybeans benchmark $508/mt fell month‑on‑month, exposing the market to lower meal output.",
       "facts": {
         "commodities_matched": [
           "soybeans"
@@ -1572,7 +1701,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1586,7 +1715,7 @@
       }
     },
     "acb825a786db646a": {
-      "note": "Beef price sits at $7.02/kg, up 2.8% month‑on‑month, indicating exposure for the commodity.",
+      "note": "Beef price sits at $7.02/kg, up 2.8 % month‑over‑month, indicating exposure.",
       "facts": {
         "commodities_matched": [
           "beef"
@@ -1610,7 +1739,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1624,7 +1753,7 @@
       }
     },
     "40a4f9ebc57b5233": {
-      "note": "Exposure is concentrated, with the largest downstream corridor to CHN at 558 kt among six corridors.",
+      "note": "Exposure is concentrated in CHN (558 kt) while also reaching ARE and JPN, indicating a dominant downstream corridor through Brazil.",
       "facts": {
         "commodities_matched": [
           "poultry"
@@ -1663,128 +1792,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "461042a0148b09a6": {
-      "note": "Exposure is concentrated in IND, receiving 157 kt via IRN.",
-      "facts": {
-        "commodities_matched": [
-          "apples"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "USA",
-          "IND"
-        ],
-        "corridor_count": 1,
-        "corridors": [
-          {
-            "country": "IND",
-            "tonnage_kt": 157,
-            "role": "direct",
-            "reached_via": "IRN"
-          }
-        ],
-        "largest_corridor_kt": 157,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "26e43007e90a44f9": {
-      "note": "Exposure is concentrated in KOR 149 kt via CHN.",
-      "facts": {
-        "commodities_matched": [
-          "vegetables"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [
-          "KOR"
-        ],
-        "corridor_count": 1,
-        "corridors": [
-          {
-            "country": "KOR",
-            "tonnage_kt": 149,
-            "role": "direct",
-            "reached_via": "CHN"
-          }
-        ],
-        "largest_corridor_kt": 149,
-        "price": null
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "00b24307bc801810": {
-      "note": "Rice price is $512/mt, up 4.7% month‑on‑month.",
-      "facts": {
-        "commodities_matched": [
-          "rice"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
-        "price": {
-          "commodity": "Rice",
-          "benchmark_price": 512.0,
-          "price_unit": "($/mt)",
-          "price_month": "2026-11",
-          "price_change_mom_pct": 4.7
-        }
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1798,7 +1806,7 @@
       }
     },
     "0800898504791041": {
-      "note": "Exposure is concentrated, with the largest corridor delivering 177 kt of poultry directly to GBR.",
+      "note": "Exposure is concentrated, with the largest corridor to GBR at 177 kt and a smaller direct link to HKG at 61 kt.",
       "facts": {
         "commodities_matched": [
           "poultry"
@@ -1833,7 +1841,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1847,7 +1855,7 @@
       }
     },
     "dc9905858cafce2b": {
-      "note": "The report notes maize at $211.8/mt, down 3.9% month‑on‑month.",
+      "note": "The report shows maize priced at $211.8/mt, falling 3.9% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "maize",
@@ -1872,7 +1880,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1886,7 +1894,7 @@
       }
     },
     "f5bd87a74cad4ea9": {
-      "note": "Maize benchmark price sits at $211.8/mt, down 3.9% month‑on‑month.",
+      "note": "Maize benchmark falls to 211.8 $/mt, down 3.9 % month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "maize",
@@ -1911,45 +1919,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "37e42ed89900051b": {
-      "note": "Beef benchmark price sits at $7.02/kg, up 2.8% month‑on‑month.",
-      "facts": {
-        "commodities_matched": [
-          "beef"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
-        "price": {
-          "commodity": "Beef",
-          "benchmark_price": 7.02,
-          "price_unit": "($/kg)",
-          "price_month": "2026-11",
-          "price_change_mom_pct": 2.8
-        }
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -1963,7 +1933,7 @@
       }
     },
     "8411100304803414": {
-      "note": "Rice benchmark sits at $512/mt, up 4.7% month‑on‑month.",
+      "note": "Rice benchmark price sits at $512/mt, rising 4.7% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "rice"
@@ -1989,45 +1959,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
-      "validation": {
-        "model_used": true,
-        "rejected": false,
-        "reason": null,
-        "unsupported_numbers": [],
-        "sign_inversions": [],
-        "word_quantities": [],
-        "field_names": [],
-        "advice": [],
-        "unlisted_outlets": []
-      }
-    },
-    "0e9ca21211e885dd": {
-      "note": "Beef benchmark price sits at $7.02/kg, up 2.8% month‑on‑month.",
-      "facts": {
-        "commodities_matched": [
-          "beef"
-        ],
-        "event_type": null,
-        "chokepoint": null,
-        "countries_named_in_headline": [],
-        "corridor_count": 0,
-        "corridors": [],
-        "largest_corridor_kt": null,
-        "price": {
-          "commodity": "Beef",
-          "benchmark_price": 7.02,
-          "price_unit": "($/kg)",
-          "price_month": "2026-11",
-          "price_change_mom_pct": 2.8
-        }
-      },
-      "is_ai_generated_interpretation": true,
-      "content_type": "ai_interpretation",
-      "not_a_forecast": true,
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -2066,7 +1998,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -2105,7 +2037,7 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
@@ -2119,7 +2051,7 @@
       }
     },
     "35562b9a9cbd1670": {
-      "note": "The wheat benchmark price dropped to $239.4/mt, indicating exposure for wheat.",
+      "note": "Wheat benchmark sits at $239.4/mt, down 8.0% month‑on‑month.",
       "facts": {
         "commodities_matched": [
           "wheat",
@@ -2144,7 +2076,122 @@
       "not_a_forecast": true,
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "generated_at": "2026-12-17T12:44:28.394586+00:00",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "173f3d321f7ee779": {
+      "note": "Beef benchmark price sits at $7.02/kg, up 2.8% month‑on‑month.",
+      "facts": {
+        "commodities_matched": [
+          "beef",
+          "dairy"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": {
+          "commodity": "Beef",
+          "benchmark_price": 7.02,
+          "price_unit": "($/kg)",
+          "price_month": "2026-11",
+          "price_change_mom_pct": 2.8
+        }
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "3c68d35977161fcc": {
+      "note": "Beef benchmark sits at $7.02/kg, up 2.8% month‑on‑month.",
+      "facts": {
+        "commodities_matched": [
+          "beef"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": {
+          "commodity": "Beef",
+          "benchmark_price": 7.02,
+          "price_unit": "($/kg)",
+          "price_month": "2026-11",
+          "price_change_mom_pct": 2.8
+        }
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
+      "validation": {
+        "model_used": true,
+        "rejected": false,
+        "reason": null,
+        "unsupported_numbers": [],
+        "sign_inversions": [],
+        "word_quantities": [],
+        "field_names": [],
+        "advice": [],
+        "unlisted_outlets": []
+      }
+    },
+    "4f0000292ccb82a4": {
+      "note": "Fertilizer (urea benchmark) sits at $414.4/mt, down 1.3% month‑on‑month.",
+      "facts": {
+        "commodities_matched": [
+          "fertilizer"
+        ],
+        "event_type": null,
+        "chokepoint": null,
+        "countries_named_in_headline": [],
+        "corridor_count": 0,
+        "corridors": [],
+        "largest_corridor_kt": null,
+        "price": {
+          "commodity": "Fertilizer (urea benchmark)",
+          "benchmark_price": 414.4,
+          "price_unit": "($/mt)",
+          "price_month": "2026-11",
+          "price_change_mom_pct": -1.3
+        }
+      },
+      "is_ai_generated_interpretation": true,
+      "content_type": "ai_interpretation",
+      "not_a_forecast": true,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "generated_at": "2026-12-17T18:24:30.855788+00:00",
       "validation": {
         "model_used": true,
         "rejected": false,
