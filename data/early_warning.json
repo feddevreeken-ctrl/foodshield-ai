@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-18T12:48:50.294276+00:00",
+    "generated_at": "2026-12-18T17:56:40.687301+00:00",
     "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
     "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
     "version": "v23",
@@ -2464,22 +2464,6 @@
             "fired": false,
             "strong": false,
             "stage_ok": true
-          },
-          {
-            "key": "soil",
-            "label": "Root-zone soil moisture",
-            "basis": "observed",
-            "direction": "soil_wet",
-            "value_text": "0.498 m3/m3 at 0-100 cm, 2026-12-06 to 2026-12-12 (normal 0.412)",
-            "percentile_text": "0 of 30 years wetter on the same week in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-12)",
-            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-12",
-            "threshold": "driest or wettest 10% of 1991-2020",
-            "fired": true,
-            "strong": true,
-            "stage_ok": false
           },
           {
             "key": "sat_vhi",
@@ -11580,22 +11564,6 @@
             "stage_ok": true
           },
           {
-            "key": "soil",
-            "label": "Root-zone soil moisture",
-            "basis": "observed",
-            "direction": "soil_dry",
-            "value_text": "0.149 m3/m3 at 0-100 cm, 2026-12-06 to 2026-12-12 (normal 0.178)",
-            "percentile_text": "6 of 30 years drier on the same week in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-12)",
-            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-12",
-            "threshold": "driest or wettest 10% of 1991-2020",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -11759,8 +11727,8 @@
           }
         ],
         "what_would_change": [
-          "Warning if root-zone soil moisture falls into the driest 10% of 1991-2020 (now 6 of 30 years drier on the same week in 1991-2020 (ERA5))",
           "Warning if forecast heat reaches 30% (now 18%)",
+          "Warning if world price, 3 months reaches 15% (now -5%)",
           "No flag if forecast excess rain falls back below its threshold: 40% of runs (strong 60%)"
         ],
         "field_outlook_point": true,
@@ -12359,22 +12327,6 @@
             "fired": false,
             "strong": false,
             "stage_ok": true
-          },
-          {
-            "key": "soil",
-            "label": "Root-zone soil moisture",
-            "basis": "observed",
-            "direction": "soil_dry",
-            "value_text": "0.358 m3/m3 at 0-100 cm, 2026-12-06 to 2026-12-12 (normal 0.482)",
-            "percentile_text": "1 of 30 years drier on the same week in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-12)",
-            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-12",
-            "threshold": "driest or wettest 10% of 1991-2020",
-            "fired": true,
-            "strong": true,
-            "stage_ok": false
           },
           {
             "key": "sat_vhi",
@@ -19818,12 +19770,12 @@
     },
     "rules": "Indicators fire on these thresholds:\n  forecast dry     share of EC46 runs below the driest fifth of 1991-2020 for the same in-season days >= 40% (strong >= 60%; normal 20%)\n  forecast wet     share of runs above the wettest fifth >= 40% (strong >= 60%; normal 20%)\n  forecast heat    share of runs with more days at or above the crop heat limit than the hottest tenth of 1991-2020 >= 30% (strong >= 50%; normal 10%)\n  forecast frost   share of runs with a day below 0 C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)\n  season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet\n  season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)\n  root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet\n  satellite VHI   NOAA STAR class moderate drought or worse (VHI < 36), strong at severe or worse (VHI < 26), in a week\n                   where VHI is at or below its 20th percentile for that week in 1991-2020. Classes: NOAA STAR VH\n                   (exceptional 0-5, extreme 6-15, severe 16-25, moderate 26-35, stressed under 40, favorable over 60)\n  satellite TCI    TCI below 25 in a week where TCI is at or below its 10th percentile (unusual canopy heat; same NOAA\n                   product as VHI: counted once with it, never strong)\n  satellite VCI    VCI below its 20th percentile for 3 or more weeks (same NOAA product as VHI: counted once with it)\n  satellite rain   CHIRPS 30-day SPI, WMO SPI classes: moderately dry (<= -1) or wet (>= +1) fires, severely dry\n                   (<= -1.5) or very wet (>= +1.5) is strong; also fires (not strong) when season rain so far is 40% or\n                   more below normal (dry) or 60% or more above (wet) after 6 or more pentads, where CHIRPS has no\n                   season-length SPI (counted once with the ERA5 season rain)\n  satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level\n  El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI\n  policy           an export measure on record as official, with no end date passed, on this crop from this country\n  market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year\nEach weather indicator counts only when the crop stage it falls in is sensitive to it:\n  planting: dry, wet, frost, soil | vegetative: dry, frost, soil | mid-season and flowering: dry, heat, frost, soil, satellite\n  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none\n  year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite\nLevels:\n  Alert    a forecast and an observed (or satellite) indicator fire in the same direction at a sensitive stage;\n           or two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at\n           sensitive stages; or two strong indicators fire at sensitive stages; or VCI below p20 for 3+ weeks with\n           forecast dry >= 40%\n  Warning  one strong indicator at a sensitive stage (so VHI severe or worse at flowering, mid-season, grain fill or\n           year-round, or 30-day SPI <= -1.5 in season); or two indicators at sensitive stages; or one indicator plus\n           the El Niño model pointing to a loss\n  Watch    any one indicator at a sensitive stage; or a weather indicator outside a sensitive stage; or the El Niño\n           model pointing to a loss within the next season; or a policy or market indicator\n           (out of season and dormant rows list their readings but do not rise on weather alone)\n  No flag  nothing fired\n  No data  no weather or satellite reading for the row (an input is missing, kept from an earlier run or stale)",
     "inputs": {
-      "ew_weather": "2026-12-18T11:56:06.612784+00:00",
-      "crop_stress": "2026-12-18T11:53:30.925712+00:00",
+      "ew_weather": "2026-12-18T17:19:58.820281+00:00",
+      "crop_stress": "2026-12-18T17:12:17.500821+00:00",
       "satellite": {
-        "sat_vegetation": "2026-12-18T11:56:34.656440+00:00",
-        "sat_rain": "2026-12-18T12:04:25.870340+00:00",
-        "sat_fires": "2026-12-18T12:05:36.923800+00:00"
+        "sat_vegetation": "2026-12-18T17:21:07.947703+00:00",
+        "sat_rain": "2026-12-18T17:28:58.684682+00:00",
+        "sat_fires": "2026-12-18T17:30:33.952814+00:00"
       }
     },
     "inputs_stale": []
