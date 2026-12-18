@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-17T22:04:45.506369+00:00",
+    "generated_at": "2026-12-18T03:38:27.656916+00:00",
     "source": "Derived (no network): data/ipc.json, fews.json, giews_crea.json, hapi_conflict.json, asap.json, gdacs.json, fpma_prices.json, hapi_idps.json",
     "notes": "Rule-based standing crises for the Disturbances board; every sentence is one feed row with its source and date. Rules:\n(points):\n  ipc_famine    IPC/CH (data/ipc.json): any population in Phase 5, analysis period not yet ended        3\n  ipc_crisis    IPC/CH: Phase 3+ share >= 25% of the analysed population and >= 1 million people,\n                analysis period not yet ended                                                          2\n  fews          FEWS NET (data/fews.json): current phase 4 (Emergency) or 5 (Famine), period <= 9 months\n                old                                                                             2 (5 -> 3)\n  giews         FAO GIEWS (data/giews_crea.json): on the external-assistance list as \"exceptional\n                shortfall\" or \"widespread lack of access\"                                              1\n  conflict      ACLED via HDX HAPI (data/hapi_conflict.json): >= 500 conflict deaths in the window\n                (>= 2,000 -> 2 points)                                                               1-2\n  crop          JRC ASAP (data/asap.json): \"major hotspot\"                                             1\n  drought       GDACS (data/gdacs.json): current drought alert, Orange or Red, naming the country\n                among at most 10 affected countries                                                    1\n  prices        FAO GIEWS FPMA (data/fpma_prices.json): staple price >= 50% above a year earlier,\n                month within the last 4 months                                                         1\n  displacement  HDX HAPI (data/hapi_idps.json): >= 1 million internally displaced, round within 24 months 1\n\nA country is a standing crisis when it has at least one hunger signal (ipc_famine, ipc_crisis, fews, giews) and\n3 points or more, or an IPC Phase 5 population on its own. Severity: critical with Phase 5 (IPC or FEWS) or 6+\npoints; high with 4-5 points; otherwise medium. The card type follows the strongest signal family. At most 14 cards,\nmost points first.",
     "version": "v23",
@@ -11,25 +11,29 @@
       "id": "standing_SDN",
       "type": "famine",
       "severity": "critical",
-      "title": "Standing crisis: Sudan (hunger, conflict, crop stress)",
+      "title": "Standing crisis: Sudan (hunger, conflict, crop stress, price shock)",
       "country": "Sudan",
       "iso": "SDN",
       "lat": 15.5,
       "lng": 32.56,
-      "detail": "71,424 people in IPC Phase 5 (Catastrophe); 4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed). Source: IPC/CH (IPC - Jan 2026, period Oct 2026 - Jan 2027 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/sudan. 4,515 conflict deaths and 1,113 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (conflict, high food prices). Source: FAO GIEWS, List of November 2026. JRC ASAP rates it a major agricultural hotspot (16 crop and 14 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 8.6 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "71,424 people in IPC Phase 5 (Catastrophe); 4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed). Source: IPC/CH (IPC - Jan 2026, period Oct 2026 - Jan 2027 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/sudan. 4,515 conflict deaths and 1,113 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (conflict, high food prices). Source: FAO GIEWS, List of November 2026. JRC ASAP rates it a major agricultural hotspot (16 crop and 14 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. Staple food prices +307% on a year earlier (Millet, Sorghum, Wheat (flour); median of 21 series, 2026-11). Source: FAO GIEWS FPMA. 8.6 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
         "SDN"
       ],
       "affectedLabels": [
-        "Sudan: conflict, crop, displacement, fews, giews, ipc_famine (10 points under the written rules)"
+        "Sudan: conflict, crop, displacement, fews, giews, ipc_famine, prices (11 points under the written rules)"
       ],
       "duration": "IPC analysis period: Oct 2026 - Jan 2027 (2nd Projection).",
       "foodImpact": "JRC ASAP assessment 2026-11-11: At harvesting time of the main season in Sudan, production is expected to be strongly negatively affected by crop failure and low planted areas due to a combination of delayed rainfall onset, prolonged moisture deficits and exceptionally high temperatures in most areas of the country. These conditions have further compounded conflict-related pressures on agriculture in terms of access restrictions to fields and to agricultural inputs. Poor harvests are likely to limit seasonal improvements in food availability at harvest time and reduce household stocks in areas already facing extreme food insecurity. Continued displacement, destruction of agricultural assets, market disruption and restricted humanitarian access further undermine livelihoods. IPC analysis is ongoing, but already the May 2026 IPC analysis estimated 19.5 million people facing Crisis or worse. A subsequent partial-coverage update for June-September identified a risk of famine in 14 areas across North Darfur, South Darfur and South Kordofan under a reasonable worst-case scenario characterized by intensified conflict and further restrictions on humanitarian access and the movement of goods and people.",
-      "commoditiesAffected": [],
+      "commoditiesAffected": [
+        "Millet",
+        "Sorghum",
+        "Wheat (flour)"
+      ],
       "peopleAffected": "4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed), 71,424 in Phase 5",
       "signals": [
         {
@@ -53,11 +57,15 @@
           "points": 1
         },
         {
+          "key": "prices",
+          "points": 1
+        },
+        {
           "key": "displacement",
           "points": 1
         }
       ],
-      "points": 10
+      "points": 11
     },
     {
       "id": "standing_HTI",
@@ -68,9 +76,9 @@
       "iso": "HTI",
       "lat": 18.55,
       "lng": -72.34,
-      "detail": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed). Source: IPC/CH (Analyse de l'insécurité alimentaire aiguë - HT septembre 2026 - Oct 2026, period Sep 2026 - Feb 2027 (Current), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/haiti. FAO GIEWS lists it as requiring external assistance: widespread lack of access (civil insecurity, adverse weather conditions, high food prices). Source: FAO GIEWS, List of November 2026. 1,024 conflict deaths and 385 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. 1.5 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed). Source: IPC/CH (Analyse de l'insécurité alimentaire aiguë - HT septembre 2026 - Oct 2026, period Sep 2026 - Feb 2027 (Current), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/haiti. FAO GIEWS lists it as requiring external assistance: widespread lack of access (civil insecurity, adverse weather conditions, high food prices). Source: FAO GIEWS, List of November 2026. 1,024 conflict deaths and 385 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. 1.5 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -116,9 +124,9 @@
       "iso": "SOM",
       "lat": 2.04,
       "lng": 45.34,
-      "detail": "5.3 million in IPC Phase 3 or worse (27% of the 19.8 million analysed). Source: IPC/CH (IPC - Nov 2026, period Oct 2026 - Dec 2026 (Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/somalia. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (floods, high food prices, civil insecurity). Source: FAO GIEWS, List of November 2026. 1,858 conflict deaths and 1,506 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. JRC ASAP rates it a major agricultural hotspot (1 crop and 1 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11.",
+      "detail": "5.3 million in IPC Phase 3 or worse (27% of the 19.8 million analysed). Source: IPC/CH (IPC - Nov 2026, period Oct 2026 - Dec 2026 (Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/somalia. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (floods, high food prices, civil insecurity). Source: FAO GIEWS, List of November 2026. 1,858 conflict deaths and 1,506 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. JRC ASAP rates it a major agricultural hotspot (1 crop and 1 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -164,9 +172,9 @@
       "iso": "YEM",
       "lat": 15.37,
       "lng": 44.19,
-      "detail": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed). Source: IPC/CH (IPC - Apr 2026, period Oct 2026 - Dec 2026 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/yemen. 12,096 conflict deaths and 6,299 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic deterioration). Source: FAO GIEWS, List of November 2026.",
+      "detail": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed). Source: IPC/CH (IPC - Apr 2026, period Oct 2026 - Dec 2026 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/yemen. 12,096 conflict deaths and 6,299 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic deterioration). Source: FAO GIEWS, List of November 2026.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -208,9 +216,9 @@
       "iso": "NGA",
       "lat": 9.06,
       "lng": 7.49,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/nigeria. 4,454 conflict deaths and 3,042 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, macroeconomic challenges, adverse weather conditions). Source: FAO GIEWS, List of November 2026. 2.4 million people internally displaced (round of 2026-03-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/nigeria. 4,454 conflict deaths and 3,042 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, macroeconomic challenges, adverse weather conditions). Source: FAO GIEWS, List of November 2026. 2.4 million people internally displaced (round of 2026-03-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -252,9 +260,9 @@
       "iso": "SSD",
       "lat": 4.85,
       "lng": 31.58,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 995 conflict deaths and 386 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 995 conflict deaths and 386 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -300,9 +308,9 @@
       "iso": "PSG",
       "lat": 31.5,
       "lng": 34.47,
-      "detail": "1.4 million in IPC Phase 3 or worse (67% of the 2.1 million analysed). Source: IPC/CH (IPC - May 2026, period Jul 2026 - Dec 2026 (Projection), via WFP HungerMap). Palestine as a whole: FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic collapse). Source: FAO GIEWS, List of November 2026. Palestine as a whole: 679 conflict deaths and 6,573 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17.",
+      "detail": "1.4 million in IPC Phase 3 or worse (67% of the 2.1 million analysed). Source: IPC/CH (IPC - May 2026, period Jul 2026 - Dec 2026 (Projection), via WFP HungerMap). Palestine as a whole: FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic collapse). Source: FAO GIEWS, List of November 2026. Palestine as a whole: 679 conflict deaths and 6,573 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -340,9 +348,9 @@
       "iso": "UKR",
       "lat": 50.45,
       "lng": 30.52,
-      "detail": "16,010 conflict deaths and 25,415 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict). Source: FAO GIEWS, List of November 2026. 3.5 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "16,010 conflict deaths and 25,415 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict). Source: FAO GIEWS, List of November 2026. 3.5 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -382,7 +390,7 @@
       "lng": 69.17,
       "detail": "19.2 million in IPC Phase 3 or worse (38% of the 50.6 million analysed). Source: IPC/CH (IPC - Sep 2026, period Nov 2026 - Apr 2027 (Projection), via WFP HungerMap). 3.1 million people internally displaced (round of 2026-01-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -418,7 +426,7 @@
       "lng": 18.56,
       "detail": "1.9 million in IPC Phase 3 or worse (27% of the 7.0 million analysed). Source: IPC/CH (IPC - Oct 2026, period Sep 2026 - Mar 2027 (Current), via WFP HungerMap). FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, high food prices). Source: FAO GIEWS, List of November 2026.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -452,9 +460,9 @@
       "iso": "COD",
       "lat": -4.32,
       "lng": 15.31,
-      "detail": "FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict). Source: FAO GIEWS, List of November 2026. 1,331 conflict deaths and 901 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. 5.3 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict). Source: FAO GIEWS, List of November 2026. 1,331 conflict deaths and 901 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. 5.3 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -492,9 +500,9 @@
       "iso": "ETH",
       "lat": 9.03,
       "lng": 38.74,
-      "detail": "2,596 conflict deaths and 999 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17. FAO GIEWS lists it as requiring external assistance: widespread lack of access (adverse weather conditions, conflict, high food prices). Source: FAO GIEWS, List of November 2026.",
+      "detail": "2,596 conflict deaths and 999 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18. FAO GIEWS lists it as requiring external assistance: widespread lack of access (adverse weather conditions, conflict, high food prices). Source: FAO GIEWS, List of November 2026.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
@@ -528,9 +536,9 @@
       "iso": "MLI",
       "lat": 12.64,
       "lng": -8.0,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/mali. 1,315 conflict deaths and 575 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-17.",
+      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/mali. 1,315 conflict deaths and 575 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-18.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "live": true,
       "derived": true,
       "affectedISOs": [
