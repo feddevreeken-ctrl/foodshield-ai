@@ -1,26 +1,26 @@
 {
   "_meta": {
-    "generated_at": "2026-12-18T22:05:03.771303+00:00",
+    "generated_at": "2026-12-19T03:37:33.853132+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
-      "worldbank_pink_sheet.json": "2026-12-18T21:23:57.256757+00:00",
-      "early_warning.json": "2026-12-18T22:04:56.211854+00:00",
+      "worldbank_pink_sheet.json": "2026-12-19T02:50:38.074043+00:00",
+      "early_warning.json": "2026-12-19T03:37:25.519715+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-18T22:04:34.007642+00:00",
+      "enso_outlook.json": "2026-12-19T03:37:16.420403+00:00",
       "trade_matrix.json": "2026-12-15T14:56:56.454762+00:00",
       "tm_staples.json": "2026-12-15T14:56:56.252482+00:00",
-      "fx_rates.json": "2026-12-18T21:50:25.146464+00:00",
-      "fpma_prices.json": "2026-12-18T21:50:06.197610+00:00",
-      "rtfp.json": "2026-12-18T21:44:17.679209+00:00",
-      "enso_price_outlook.json": "2026-12-18T17:56:39.543287+00:00",
+      "fx_rates.json": "2026-12-19T03:20:08.161374+00:00",
+      "fpma_prices.json": "2026-12-19T03:18:44.817028+00:00",
+      "rtfp.json": "2026-12-19T03:13:50.523684+00:00",
+      "enso_price_outlook.json": "2026-12-19T03:37:24.767510+00:00",
       "data/ref/market_psd_world.json": "2026-12-16T21:25:58+00:00"
     }
   },
   "data": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-19",
     "crop_order": [
       "wheat",
       "maize",
@@ -671,6 +671,25 @@
           "label": "Exports from origins with an active flag",
           "rows": [
             {
+              "iso": "AUS",
+              "name": "Australia",
+              "exports_kt": 24500.0,
+              "share_pct": 11.8,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "aus-wheat-wa",
+                  "area": "Western Australia wheatbelt",
+                  "rated_areas": 2,
+                  "text": "Warning in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-19"
+                }
+              ]
+            },
+            {
               "iso": "IND",
               "name": "India",
               "exports_kt": 1500.0,
@@ -685,7 +704,7 @@
                   "text": "Warning in Punjab; 1 of 2 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -695,10 +714,11 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
+                "Australia",
                 "India"
               ],
-              "exports_kt": 1500.0,
-              "share_pct": 0.7
+              "exports_kt": 26000.0,
+              "share_pct": 12.5
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -725,11 +745,11 @@
               "text": "El Niño model: +6,397 kt (11.7%), harvest Jul-Aug 2027",
               "basis": "modelled (FoodShield El Niño harvest model)",
               "source": "FoodShield El Niño harvest model",
-              "as_of": "2026-12-18"
+              "as_of": "2026-12-19"
             }
           ],
-          "volume_kt": 1500.0,
-          "share_pct": 0.7,
+          "volume_kt": 26000.0,
+          "share_pct": 12.5,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
@@ -789,20 +809,29 @@
         },
         "drivers": [
           {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Australia (11.8% of world exports): warning in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
+            "number": 11.8,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-19",
+            "basis": "rules over observed and forecast weather"
+          },
+          {
             "rule": "el_nino_gain",
             "direction": "downward",
             "evidence": "United States (9.8% of world exports): El Niño model: +6,397 kt (11.7%), harvest Jul-Aug 2027",
             "number": 6397.0,
             "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "modelled"
           }
         ],
         "balance_of_drivers": {
-          "upward": 0,
+          "upward": 1,
           "downward": 1,
           "watch": 0,
-          "text": "0 upward, 1 downward",
+          "text": "1 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Wheat (Wheat, US SRW) averaged $239.4/t in Nov 2026, 60th percentile of the last 10 years and 6.3% above a year earlier. USDA puts 2026/27 world stocks at 34.3% of use, above the 5-year average of 34.2%."
@@ -1452,7 +1481,7 @@
                   "text": "Warning in Parana safrinha maize (west); 1 of 2 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             },
@@ -1469,7 +1498,7 @@
                   "tier": "moderate",
                   "basis": "modelled (FoodShield El Niño harvest model)",
                   "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             },
@@ -1502,7 +1531,7 @@
                   "tier": "supported",
                   "basis": "modelled (FoodShield El Niño harvest model)",
                   "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -1622,7 +1651,7 @@
             "evidence": "Brazil (21.0% of world exports): warning in Parana safrinha maize (west); 1 of 2 rated areas, one point per area, not area-weighted",
             "number": 21.0,
             "source": "FoodShield early warning",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "rules over observed and forecast weather"
           },
           {
@@ -1631,7 +1660,7 @@
             "evidence": "South Africa (1.1% of world exports): El Niño model: -6,985 kt (-40.9%), harvest Jun-Jul 2027",
             "number": -6985.0,
             "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "modelled"
           },
           {
@@ -2284,25 +2313,6 @@
           "label": "Exports from origins with an active flag",
           "rows": [
             {
-              "iso": "THA",
-              "name": "Thailand",
-              "exports_kt": 7300.0,
-              "share_pct": 12.2,
-              "flags": [
-                {
-                  "type": "early_warning",
-                  "level": "warning",
-                  "id": "tha-rice",
-                  "area": "Central Plain",
-                  "rated_areas": 1,
-                  "text": "Warning in Central Plain; the only rated area, one point, not area-weighted",
-                  "basis": "rules over observed and forecast weather",
-                  "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
-                }
-              ]
-            },
-            {
               "iso": "BRA",
               "name": "Brazil",
               "exports_kt": 1400.0,
@@ -2315,7 +2325,7 @@
                   "tier": "exploratory",
                   "basis": "modelled (FoodShield El Niño harvest model)",
                   "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             },
@@ -2334,7 +2344,7 @@
                   "text": "Warning in East Java; the only rated area, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -2344,11 +2354,10 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
-                "Thailand",
                 "Indonesia"
               ],
-              "exports_kt": 7300.0,
-              "share_pct": 12.2
+              "exports_kt": 0,
+              "share_pct": 0.0
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -2368,8 +2377,8 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 8700.0,
-          "share_pct": 14.5,
+          "volume_kt": 1400.0,
+          "share_pct": 2.3,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
@@ -2427,21 +2436,12 @@
             "basis": "USDA estimate"
           },
           {
-            "rule": "exporter_warning",
-            "direction": "upward",
-            "evidence": "Thailand (12.2% of world exports): warning in Central Plain; 1 of 1 rated areas, one point per area, not area-weighted",
-            "number": 12.2,
-            "source": "FoodShield early warning",
-            "as_of": "2026-12-18",
-            "basis": "rules over observed and forecast weather"
-          },
-          {
             "rule": "el_nino_loss",
             "direction": "upward",
             "evidence": "Brazil (2.3% of world exports): El Niño model: -594 kt (-8.0%), harvest Feb-May 2027",
             "number": -594.0,
             "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "modelled"
           },
           {
@@ -2455,10 +2455,10 @@
           }
         ],
         "balance_of_drivers": {
-          "upward": 3,
+          "upward": 2,
           "downward": 0,
           "watch": 1,
-          "text": "3 upward, 0 downward, 1 to watch",
+          "text": "2 upward, 0 downward, 1 to watch",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Rice (Rice, Thai 5%) averaged $512.0/t in Nov 2026, 79th percentile of the last 10 years and 39.1% above a year earlier. USDA puts 2026/27 world stocks at 36.7% of use, above the 5-year average of 36.0%."
@@ -3108,7 +3108,7 @@
                   "text": "Alert in Parana (west); 1 of 3 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 },
                 {
                   "type": "early_warning",
@@ -3119,7 +3119,7 @@
                   "text": "Warning in Mato Grosso; 1 of 3 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 },
                 {
                   "type": "early_warning",
@@ -3130,26 +3130,7 @@
                   "text": "Warning in Rio Grande do Sul; 1 of 3 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
-                }
-              ]
-            },
-            {
-              "iso": "ARG",
-              "name": "Argentina",
-              "exports_kt": 6750.0,
-              "share_pct": 3.5,
-              "flags": [
-                {
-                  "type": "early_warning",
-                  "level": "warning",
-                  "id": "arg-soy",
-                  "area": "southern Cordoba and Santa Fe",
-                  "rated_areas": 1,
-                  "text": "Warning in southern Cordoba and Santa Fe; the only rated area, one point, not area-weighted",
-                  "basis": "rules over observed and forecast weather",
-                  "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -3159,11 +3140,10 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
-                "Brazil",
-                "Argentina"
+                "Brazil"
               ],
-              "exports_kt": 124750.0,
-              "share_pct": 64.6
+              "exports_kt": 118000.0,
+              "share_pct": 61.1
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -3181,8 +3161,8 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 124750.0,
-          "share_pct": 64.6,
+          "volume_kt": 118000.0,
+          "share_pct": 61.1,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
@@ -3196,7 +3176,7 @@
             "evidence": "Brazil (61.1% of world exports): alert and warning in Parana (west), Mato Grosso, Rio Grande do Sul; 3 of 3 rated areas, one point per area, not area-weighted",
             "number": 61.1,
             "source": "FoodShield early warning",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "rules over observed and forecast weather"
           },
           {
@@ -3879,7 +3859,7 @@
                   "text": "Alert in eastern Sabah (Kinabatangan); 1 of 2 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -3959,7 +3939,7 @@
             "evidence": "Malaysia (37.0% of world exports): alert in eastern Sabah (Kinabatangan); 1 of 2 rated areas, one point per area, not area-weighted",
             "number": 37.0,
             "source": "FoodShield early warning",
-            "as_of": "2026-12-18",
+            "as_of": "2026-12-19",
             "basis": "rules over observed and forecast weather"
           },
           {
@@ -9357,7 +9337,7 @@
                   "text": "Warning in Groundnut Basin (Kaolack); the only rated area, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
-                  "as_of": "2026-12-18"
+                  "as_of": "2026-12-19"
                 }
               ]
             }
@@ -11562,7 +11542,7 @@
             "bill_now_usd_m": 10591.1,
             "bill_change_usd_m": 628.2,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 8.1,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11592,7 +11572,7 @@
             "bill_now_usd_m": 4170.2,
             "bill_change_usd_m": 1172.9,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 16.4,
+            "from_flagged_pct": 0.1,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11607,7 +11587,7 @@
             "bill_now_usd_m": 6236.2,
             "bill_change_usd_m": 761.1,
             "price_basis": "Soybeans, 2026-11 vs a year earlier",
-            "from_flagged_pct": 46.8,
+            "from_flagged_pct": 46.2,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11719,88 +11699,88 @@
         "import_bill_change_usd_m": 4712.6,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 1.7,
+          "median_depr_12m_pct": 1.8,
           "n": 15,
           "by_country": {
             "ARE": 0.0,
             "DZA": 5.9,
             "EGY": 8.7,
-            "IRN": 4432.4,
+            "IRN": 4565.3,
             "IRQ": 15.6,
             "JOR": 0.0,
-            "KWT": 1.7,
+            "KWT": 1.8,
             "LBN": -0.2,
             "LBY": 19.9,
-            "MAR": 11.6,
+            "MAR": 11.7,
             "OMN": -0.1,
             "QAT": 0.0,
             "SAU": 0.0,
-            "TUN": 4.4,
-            "YEM": -3.2
+            "TUN": 4.2,
+            "YEM": -3.1
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 7.0,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": 0.3,
           "food_yoy_median_pct": 10.7,
           "n_fpma": 10,
           "n_food": 3,
           "by_country": {
             "DZA": {
               "staple_yoy_pct": 7.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.6,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "EGY": {
               "staple_yoy_pct": 4.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.9,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "IRN": {
               "staple_yoy_pct": 124.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 16.6,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "IRQ": {
               "staple_yoy_pct": 9.1,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 2.2,
               "staple_month": "2026-11",
               "food_yoy_pct": 10.7,
               "food_as_of": "2026-11-15"
             },
             "JOR": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -2.5,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "LBN": {
               "staple_yoy_pct": 17.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 1.8,
               "staple_month": "2026-10",
               "food_yoy_pct": 6.3,
               "food_as_of": "2026-10-15"
             },
             "LBY": {
               "staple_yoy_pct": 3.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 1.7,
               "staple_month": "2026-10",
               "food_yoy_pct": 20.8,
               "food_as_of": "2026-10-15"
             },
             "SAU": {
               "staple_yoy_pct": 0.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.1,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -11838,11 +11818,11 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 1.7% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 1.8% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
         "id": "west_africa",
@@ -11925,7 +11905,7 @@
             "bill_now_usd_m": 5862.4,
             "bill_change_usd_m": 1648.8,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 21.0,
+            "from_flagged_pct": 4.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12052,67 +12032,67 @@
         "import_bill_change_usd_m": 2317.3,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 5.6,
+          "median_depr_12m_pct": 5.8,
           "n": 15,
           "by_country": {
-            "BEN": 5.6,
-            "BFA": 5.6,
-            "CIV": 5.6,
-            "GHA": 16.4,
-            "GIN": 2.8,
+            "BEN": 5.8,
+            "BFA": 5.8,
+            "CIV": 5.8,
+            "GHA": 16.7,
+            "GIN": 3.0,
             "GMB": 3.2,
-            "GNB": 5.6,
+            "GNB": 5.8,
             "LBR": -19.2,
-            "MLI": 5.6,
+            "MLI": 5.8,
             "MRT": 3.3,
-            "NER": 5.6,
-            "NGA": -12.5,
-            "SEN": 5.6,
+            "NER": 5.8,
+            "NGA": -12.3,
+            "SEN": 5.8,
             "SLE": 0.8,
-            "TGO": 5.6
+            "TGO": 5.8
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": -1.9,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -7.6,
           "food_yoy_median_pct": 4.3,
           "n_fpma": 12,
           "n_food": 10,
           "by_country": {
             "BEN": {
               "staple_yoy_pct": -12.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -15.3,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BFA": {
               "staple_yoy_pct": -15.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -18.8,
               "staple_month": "2026-09",
               "food_yoy_pct": 1.5,
               "food_as_of": "2026-10-15"
             },
             "CIV": {
               "staple_yoy_pct": -7.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -9.2,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "GIN": {
               "staple_yoy_pct": -3.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -8.8,
               "staple_month": "2026-10",
               "food_yoy_pct": 6.9,
               "food_as_of": "2026-10-15"
             },
             "GMB": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.4,
               "staple_month": "2026-09",
               "food_yoy_pct": 5.9,
               "food_as_of": "2026-08-01"
@@ -12126,28 +12106,28 @@
             },
             "LBR": {
               "staple_yoy_pct": -13.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -15.3,
               "staple_month": "2026-08",
               "food_yoy_pct": 11.2,
               "food_as_of": "2026-08-01"
             },
             "MLI": {
               "staple_yoy_pct": 1.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -2.7,
               "staple_month": "2026-11",
               "food_yoy_pct": 4.3,
               "food_as_of": "2026-10-15"
             },
             "MRT": {
               "staple_yoy_pct": 7.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -3.1,
               "staple_month": "2026-11",
               "food_yoy_pct": 11.1,
               "food_as_of": "2026-11-15"
             },
             "NER": {
               "staple_yoy_pct": 7.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 3.2,
               "staple_month": "2026-11",
               "food_yoy_pct": 2.6,
               "food_as_of": "2026-10-15"
@@ -12161,21 +12141,21 @@
             },
             "SEN": {
               "staple_yoy_pct": -0.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -2.0,
               "staple_month": "2026-11",
               "food_yoy_pct": 0.0,
               "food_as_of": "2026-10-15"
             },
             "SLE": {
               "staple_yoy_pct": -4.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -18.3,
               "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "TGO": {
               "staple_yoy_pct": 1.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -2.0,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -12215,11 +12195,11 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $2,317 m higher than at prices a year ago (this year's USDA volumes); median currency 5.6% weaker against the dollar; 1 growing area at Alert or Warning."
+        "headline": "Staple import bill $2,317 m higher than at prices a year ago (this year's USDA volumes); median currency 5.8% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "east_africa",
@@ -12264,7 +12244,7 @@
             "bill_now_usd_m": 2729.2,
             "bill_change_usd_m": 161.9,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 1.9,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12294,7 +12274,7 @@
             "bill_now_usd_m": 1254.4,
             "bill_change_usd_m": 352.8,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 1.4,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12418,69 +12398,69 @@
         "import_bill_change_usd_m": 1087.8,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 1.1,
+          "median_depr_12m_pct": 1.2,
           "n": 10,
           "by_country": {
-            "BDI": 1.4,
+            "BDI": 1.5,
             "DJI": -0.2,
             "ERI": 0.0,
-            "ETH": 19.3,
-            "KEN": 0.8,
-            "RWA": 4.5,
-            "SDN": -14.8,
+            "ETH": 19.1,
+            "KEN": 0.9,
+            "RWA": 4.6,
+            "SDN": -14.9,
             "SOM": 0.1,
-            "TZA": 1.8,
-            "UGA": 14.5
+            "TZA": 1.9,
+            "UGA": 11.5
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 7.9,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -1.7,
           "food_yoy_median_pct": 14.8,
           "n_fpma": 10,
           "n_food": 7,
           "by_country": {
             "BDI": {
               "staple_yoy_pct": 7.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.1,
               "staple_month": "2026-10",
               "food_yoy_pct": 2.7,
               "food_as_of": "2026-10-15"
             },
             "DJI": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.7,
               "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ETH": {
               "staple_yoy_pct": 40.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 21.1,
               "staple_month": "2026-11",
               "food_yoy_pct": 25.0,
               "food_as_of": "2026-11-15"
             },
             "KEN": {
               "staple_yoy_pct": 1.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -5.8,
               "staple_month": "2026-11",
               "food_yoy_pct": 4.0,
               "food_as_of": "2026-11-15"
             },
             "RWA": {
               "staple_yoy_pct": 7.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -12.6,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SDN": {
               "staple_yoy_pct": 306.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 193.6,
               "staple_month": "2026-11",
               "food_yoy_pct": 198.7,
               "food_as_of": "2026-11-15"
@@ -12494,21 +12474,21 @@
             },
             "SSD": {
               "staple_yoy_pct": 15.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -44.6,
               "staple_month": "2026-11",
               "food_yoy_pct": 42.9,
               "food_as_of": "2026-11-15"
             },
             "TZA": {
               "staple_yoy_pct": 0.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -3.8,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "UGA": {
               "staple_yoy_pct": 8.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 2.4,
               "staple_month": "2026-10",
               "food_yoy_pct": 14.8,
               "food_as_of": "2026-10-15"
@@ -12527,7 +12507,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $1,088 m higher than at prices a year ago (this year's USDA volumes); median currency 1.1% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $1,088 m higher than at prices a year ago (this year's USDA volumes); median currency 1.2% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
         "id": "southern_africa",
@@ -12572,7 +12552,7 @@
             "bill_now_usd_m": 1460.3,
             "bill_change_usd_m": 86.6,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 14.6,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12602,7 +12582,7 @@
             "bill_now_usd_m": 1868.8,
             "bill_change_usd_m": 525.6,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 48.2,
+            "from_flagged_pct": 0.1,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12729,48 +12709,48 @@
         "import_bill_change_usd_m": 912.0,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 1.1,
+          "median_depr_12m_pct": 1.4,
           "n": 10,
           "by_country": {
-            "AGO": 1.0,
-            "LSO": 5.4,
+            "AGO": 1.4,
+            "LSO": 5.8,
             "MDG": 1.3,
             "MOZ": -0.0,
-            "MWI": 0.4,
-            "NAM": 5.4,
-            "SWZ": 5.4,
-            "ZAF": 5.4,
-            "ZMB": -19.1,
-            "ZWE": -2.0
+            "MWI": 0.6,
+            "NAM": 5.8,
+            "SWZ": 5.8,
+            "ZAF": 5.8,
+            "ZMB": -18.6,
+            "ZWE": -2.1
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": -3.2,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -7.4,
           "food_yoy_median_pct": -1.0,
           "n_fpma": 10,
           "n_food": 3,
           "by_country": {
             "AGO": {
               "staple_yoy_pct": 4.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -3.5,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BWA": {
               "staple_yoy_pct": 1.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -7.8,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "LSO": {
               "staple_yoy_pct": -5.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -7.4,
               "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -12784,49 +12764,49 @@
             },
             "MOZ": {
               "staple_yoy_pct": -12.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -17.5,
               "staple_month": "2026-10",
               "food_yoy_pct": -2.2,
               "food_as_of": "2026-08-01"
             },
             "MWI": {
               "staple_yoy_pct": -3.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -18.0,
               "staple_month": "2026-11",
               "food_yoy_pct": 0.0,
               "food_as_of": "2026-11-15"
             },
             "NAM": {
               "staple_yoy_pct": 0.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -4.3,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SWZ": {
               "staple_yoy_pct": 3.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ZAF": {
               "staple_yoy_pct": -2.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -7.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ZMB": {
               "staple_yoy_pct": -16.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -20.8,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ZWE": {
               "staple_yoy_pct": -4.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -7.4,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -12874,7 +12854,7 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [
           {
@@ -12921,7 +12901,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.1% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.4% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
         "id": "south_asia",
@@ -12956,7 +12936,7 @@
             "bill_now_usd_m": 3435.4,
             "bill_change_usd_m": 203.8,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 1.1,
+            "from_flagged_pct": 3.2,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12986,7 +12966,7 @@
             "bill_now_usd_m": 988.2,
             "bill_change_usd_m": 277.9,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.4,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13113,65 +13093,65 @@
         "import_bill_change_usd_m": 4488.6,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 2.2,
+          "median_depr_12m_pct": 2.5,
           "n": 6,
           "by_country": {
-            "AFG": -4.1,
+            "AFG": -4.0,
             "BGD": 2.0,
-            "IND": 2.4,
-            "LKA": 11.0,
-            "NPL": 8.1,
-            "PAK": -2.1
+            "IND": 3.1,
+            "LKA": 11.1,
+            "NPL": 8.2,
+            "PAK": -2.0
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 3.5,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -3.8,
           "food_yoy_median_pct": 4.0,
           "n_fpma": 6,
           "n_food": 3,
           "by_country": {
             "AFG": {
               "staple_yoy_pct": 7.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -0.7,
               "staple_month": "2026-11",
               "food_yoy_pct": 6.9,
               "food_as_of": "2026-11-15"
             },
             "BGD": {
               "staple_yoy_pct": 1.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.1,
               "staple_month": "2026-11",
               "food_yoy_pct": 4.0,
               "food_as_of": "2026-10-15"
             },
             "IND": {
               "staple_yoy_pct": 4.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.5,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "LKA": {
               "staple_yoy_pct": 0.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -8.2,
               "staple_month": "2026-10",
               "food_yoy_pct": 3.0,
               "food_as_of": "2026-08-01"
             },
             "NPL": {
               "staple_yoy_pct": 5.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 56.9,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PAK": {
               "staple_yoy_pct": 2.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -13219,11 +13199,11 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $4,489 m higher than at prices a year ago (this year's USDA volumes); median currency 2.2% weaker against the dollar; 1 growing area at Alert or Warning."
+        "headline": "Staple import bill $4,489 m higher than at prices a year ago (this year's USDA volumes); median currency 2.5% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "southeast_asia",
@@ -13262,7 +13242,7 @@
             "bill_now_usd_m": 7708.7,
             "bill_change_usd_m": 457.2,
             "price_basis": "Wheat, US SRW, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.0,
+            "from_flagged_pct": 27.9,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13292,7 +13272,7 @@
             "bill_now_usd_m": 5813.8,
             "bill_change_usd_m": 1635.1,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 19.7,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13307,7 +13287,7 @@
             "bill_now_usd_m": 5969.0,
             "bill_change_usd_m": 728.5,
             "price_basis": "Soybeans, 2026-11 vs a year earlier",
-            "from_flagged_pct": 47.4,
+            "from_flagged_pct": 47.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13419,39 +13399,39 @@
         "import_bill_change_usd_m": 4048.3,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 3.3,
+          "median_depr_12m_pct": 3.4,
           "n": 8,
           "by_country": {
-            "IDN": 10.4,
+            "IDN": 10.1,
             "KHM": 1.8,
-            "LAO": 4.3,
+            "LAO": 4.0,
             "MMR": -0.2,
-            "MYS": 2.4,
-            "PHL": 9.5,
-            "THA": 8.3,
-            "VNM": 0.6
+            "MYS": 2.7,
+            "PHL": 9.3,
+            "THA": 8.8,
+            "VNM": 0.4
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 23.4,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": 12.7,
           "food_yoy_median_pct": 7.1,
           "n_fpma": 6,
           "n_food": 3,
           "by_country": {
             "IDN": {
               "staple_yoy_pct": 3.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.0,
               "staple_month": "2026-10",
               "food_yoy_pct": 2.5,
               "food_as_of": "2026-11-15"
             },
             "LAO": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -7.1,
               "staple_month": "2026-08",
               "food_yoy_pct": 7.1,
               "food_as_of": "2026-08-01"
@@ -13465,21 +13445,21 @@
             },
             "PHL": {
               "staple_yoy_pct": 21.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 12.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "THA": {
               "staple_yoy_pct": 36.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 32.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "VNM": {
               "staple_yoy_pct": 27.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 20.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -13490,7 +13470,7 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 2,
+          "warning": 1,
           "watch": 2,
           "rows": [
             {
@@ -13507,14 +13487,6 @@
               "country": "Indonesia",
               "crop": "rice",
               "area": "East Java",
-              "level": "warning"
-            },
-            {
-              "id": "tha-rice",
-              "iso": "THA",
-              "country": "Thailand",
-              "crop": "rice",
-              "area": "Central Plain",
               "level": "warning"
             },
             {
@@ -13535,7 +13507,7 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [
           {
@@ -13566,7 +13538,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.3% weaker against the dollar; 3 growing areas at Alert or Warning."
+        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.4% weaker against the dollar; 2 growing areas at Alert or Warning."
       },
       {
         "id": "latin_america",
@@ -13653,7 +13625,7 @@
             "bill_now_usd_m": 2009.6,
             "bill_change_usd_m": 565.2,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 18.3,
+            "from_flagged_pct": 5.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13668,7 +13640,7 @@
             "bill_now_usd_m": 7929.9,
             "bill_change_usd_m": 967.8,
             "price_basis": "Soybeans, 2026-11 vs a year earlier",
-            "from_flagged_pct": 9.2,
+            "from_flagged_pct": 8.3,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13780,137 +13752,137 @@
         "import_bill_change_usd_m": 3443.3,
         "import_bill_note": "Current-year USDA import volumes times the change in the World Bank benchmark price over 12 months, for wheat, maize, rice, soybeans, palm oil, soybean oil and sugar. Constant volumes; landed costs, freight and contracts differ.",
         "fx": {
-          "median_depr_12m_pct": 3.1,
+          "median_depr_12m_pct": 2.6,
           "n": 15,
           "by_country": {
-            "ARG": 40.0,
+            "ARG": 40.4,
             "BOL": 70.7,
-            "BRA": 3.2,
-            "CHL": 8.1,
-            "COL": -15.9,
+            "BRA": 2.6,
+            "CHL": 7.9,
+            "COL": -15.6,
             "CUB": 0.0,
             "DOM": 4.4,
-            "GTM": -0.5,
+            "GTM": -0.4,
             "HND": 3.1,
             "HTI": 0.1,
-            "MEX": 10.6,
+            "MEX": 11.4,
             "NIC": -0.2,
-            "PER": -4.9,
-            "PRY": -21.9,
-            "VEN": 888.2
+            "PER": -4.8,
+            "PRY": -22.0,
+            "VEN": 895.1
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 0.8,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -3.7,
           "food_yoy_median_pct": -5.0,
           "n_fpma": 15,
           "n_food": 2,
           "by_country": {
             "ARG": {
               "staple_yoy_pct": 22.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -8.1,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BOL": {
               "staple_yoy_pct": -0.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -8.6,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BRA": {
               "staple_yoy_pct": 0.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -4.0,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "CHL": {
               "staple_yoy_pct": -2.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "COL": {
               "staple_yoy_pct": -0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "DOM": {
               "staple_yoy_pct": 0.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -3.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ECU": {
               "staple_yoy_pct": 12.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 11.2,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "GTM": {
               "staple_yoy_pct": 5.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.6,
               "staple_month": "2026-11",
               "food_yoy_pct": -8.5,
               "food_as_of": "2026-08-01"
             },
             "HND": {
               "staple_yoy_pct": 13.1,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 5.7,
               "staple_month": "2026-08",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "HTI": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -13.9,
               "staple_month": "2026-10",
               "food_yoy_pct": -1.6,
               "food_as_of": "2026-08-01"
             },
             "MEX": {
               "staple_yoy_pct": 1.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.4,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "NIC": {
               "staple_yoy_pct": 7.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 2.0,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PER": {
               "staple_yoy_pct": 4.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.4,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PRY": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SLV": {
               "staple_yoy_pct": -20.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -24.2,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -13921,8 +13893,8 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 4,
-          "watch": 2,
+          "warning": 3,
+          "watch": 3,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -13931,14 +13903,6 @@
               "crop": "soybeans",
               "area": "Parana (west)",
               "level": "alert"
-            },
-            {
-              "id": "arg-soy",
-              "iso": "ARG",
-              "country": "Argentina",
-              "crop": "soybeans",
-              "area": "southern Cordoba and Santa Fe",
-              "level": "warning"
             },
             {
               "id": "bra-corn-pr",
@@ -13973,6 +13937,14 @@
               "level": "watch"
             },
             {
+              "id": "arg-soy",
+              "iso": "ARG",
+              "country": "Argentina",
+              "crop": "soybeans",
+              "area": "southern Cordoba and Santa Fe",
+              "level": "watch"
+            },
+            {
               "id": "col-coffee",
               "iso": "COL",
               "country": "Colombia",
@@ -13982,7 +13954,7 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [
@@ -14003,7 +13975,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 3.1% weaker against the dollar; 5 growing areas at Alert or Warning."
+        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.6% weaker against the dollar; 4 growing areas at Alert or Warning."
       },
       {
         "id": "black_sea",
@@ -14178,36 +14150,36 @@
           "by_country": {
             "KAZ": -9.5,
             "RUS": 3.8,
-            "UKR": 8.7
+            "UKR": 8.6
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 3.7,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -2.6,
           "food_yoy_median_pct": null,
           "n_fpma": 3,
           "n_food": 0,
           "by_country": {
             "KAZ": {
               "staple_yoy_pct": -6.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -14.1,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "RUS": {
               "staple_yoy_pct": 3.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -2.6,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "UKR": {
               "staple_yoy_pct": 15.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 3.1,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -14394,14 +14366,14 @@
           }
         ],
         "fx": {
-          "median_depr_12m_pct": 4.7,
+          "median_depr_12m_pct": 4.6,
           "n": 1,
           "by_country": {
-            "CAN": 4.7
+            "CAN": 4.6
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": null,
@@ -14601,49 +14573,49 @@
           }
         ],
         "fx": {
-          "median_depr_12m_pct": 1.7,
+          "median_depr_12m_pct": 1.4,
           "n": 4,
           "by_country": {
-            "ARG": 40.0,
-            "BRA": 3.2,
-            "PRY": -21.9,
+            "ARG": 40.4,
+            "BRA": 2.6,
+            "PRY": -22.0,
             "URY": 0.2
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 7.2,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": -3.0,
           "food_yoy_median_pct": null,
           "n_fpma": 4,
           "n_food": 0,
           "by_country": {
             "ARG": {
               "staple_yoy_pct": 22.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -8.1,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BRA": {
               "staple_yoy_pct": 0.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -4.0,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PRY": {
               "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "URY": {
               "staple_yoy_pct": 13.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 8.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -14654,8 +14626,8 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 4,
-          "watch": 1,
+          "warning": 3,
+          "watch": 2,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -14664,14 +14636,6 @@
               "crop": "soybeans",
               "area": "Parana (west)",
               "level": "alert"
-            },
-            {
-              "id": "arg-soy",
-              "iso": "ARG",
-              "country": "Argentina",
-              "crop": "soybeans",
-              "area": "southern Cordoba and Santa Fe",
-              "level": "warning"
             },
             {
               "id": "bra-corn-pr",
@@ -14704,10 +14668,18 @@
               "crop": "maize",
               "area": "northern Buenos Aires and southern Santa Fe",
               "level": "watch"
+            },
+            {
+              "id": "arg-soy",
+              "iso": "ARG",
+              "country": "Argentina",
+              "crop": "soybeans",
+              "area": "southern Cordoba and Santa Fe",
+              "level": "watch"
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [
@@ -14728,7 +14700,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 68.4% of world soybeans exports and 61.4% of world soybean oil exports; 5 growing areas at Alert or Warning."
+        "headline": "Ships 68.4% of world soybeans exports and 61.4% of world soybean oil exports; 4 growing areas at Alert or Warning."
       },
       {
         "id": "eu",
@@ -14921,184 +14893,184 @@
           }
         ],
         "fx": {
-          "median_depr_12m_pct": 9.4,
+          "median_depr_12m_pct": 9.5,
           "n": 27,
           "by_country": {
-            "AUT": 9.4,
-            "BEL": 9.4,
-            "BGR": 9.4,
-            "CYP": 9.4,
-            "CZE": 9.8,
-            "DEU": 9.4,
+            "AUT": 9.5,
+            "BEL": 9.5,
+            "BGR": 9.5,
+            "CYP": 9.5,
+            "CZE": 10.3,
+            "DEU": 9.5,
             "DNK": 9.5,
-            "ESP": 9.4,
-            "EST": 9.4,
-            "FIN": 9.4,
-            "FRA": 9.4,
-            "GRC": 9.4,
-            "HRV": 9.4,
-            "HUN": 3.1,
-            "IRL": 9.4,
-            "ITA": 9.4,
-            "LTU": 9.4,
-            "LUX": 9.4,
-            "LVA": 9.4,
-            "MLT": 9.4,
-            "NLD": 9.4,
-            "POL": 15.8,
-            "PRT": 9.4,
+            "ESP": 9.5,
+            "EST": 9.5,
+            "FIN": 9.5,
+            "FRA": 9.5,
+            "GRC": 9.5,
+            "HRV": 9.5,
+            "HUN": 3.5,
+            "IRL": 9.5,
+            "ITA": 9.5,
+            "LTU": 9.5,
+            "LUX": 9.5,
+            "LVA": 9.5,
+            "MLT": 9.5,
+            "NLD": 9.5,
+            "POL": 15.4,
+            "PRT": 9.5,
             "ROU": 15.0,
-            "SVK": 9.4,
-            "SVN": 9.4,
-            "SWE": 13.5
+            "SVK": 9.5,
+            "SVN": 9.5,
+            "SWE": 13.2
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 17.2,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": 11.0,
           "food_yoy_median_pct": null,
           "n_fpma": 20,
           "n_food": 0,
           "by_country": {
             "AUT": {
               "staple_yoy_pct": 12.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 8.6,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "BGR": {
               "staple_yoy_pct": 9.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 3.0,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "CZE": {
               "staple_yoy_pct": 11.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 9.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "DEU": {
               "staple_yoy_pct": 21.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 18.6,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ESP": {
               "staple_yoy_pct": 17.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 12.6,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "EST": {
               "staple_yoy_pct": 21.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 16.1,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "FIN": {
               "staple_yoy_pct": 21.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 18.3,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "FRA": {
               "staple_yoy_pct": 24.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 20.3,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "GRC": {
               "staple_yoy_pct": -14.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -18.6,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "HRV": {
               "staple_yoy_pct": -0.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -4.7,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "HUN": {
               "staple_yoy_pct": 9.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 7.7,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ITA": {
               "staple_yoy_pct": 10.5,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 5.3,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "LTU": {
               "staple_yoy_pct": 21.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 13.0,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "LVA": {
               "staple_yoy_pct": 30.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 26.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "POL": {
               "staple_yoy_pct": 20.2,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 15.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PRT": {
               "staple_yoy_pct": 18.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 14.8,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "ROU": {
               "staple_yoy_pct": 16.7,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 9.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SVK": {
               "staple_yoy_pct": 7.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 4.5,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SVN": {
               "staple_yoy_pct": 3.8,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.5,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "SWE": {
               "staple_yoy_pct": 22.1,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 20.9,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -15283,14 +15255,14 @@
           }
         ],
         "fx": {
-          "median_depr_12m_pct": 2.7,
+          "median_depr_12m_pct": 2.2,
           "n": 1,
           "by_country": {
-            "AUS": 2.7
+            "AUS": 2.2
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": null,
@@ -15304,8 +15276,8 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 0,
-          "watch": 2,
+          "warning": 1,
+          "watch": 1,
           "rows": [
             {
               "id": "aus-sorghum",
@@ -15316,28 +15288,28 @@
               "level": "alert"
             },
             {
+              "id": "aus-wheat-wa",
+              "iso": "AUS",
+              "country": "Australia",
+              "crop": "wheat",
+              "area": "Western Australia wheatbelt",
+              "level": "warning"
+            },
+            {
               "id": "aus-wheat-nsw",
               "iso": "AUS",
               "country": "Australia",
               "crop": "wheat",
               "area": "central New South Wales",
               "level": "watch"
-            },
-            {
-              "id": "aus-wheat-wa",
-              "iso": "AUS",
-              "country": "Australia",
-              "crop": "wheat",
-              "area": "Western Australia wheatbelt",
-              "level": "watch"
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Ships 11.8% of world wheat exports and 9.9% of world cotton exports; 1 growing area at Alert or Warning."
+        "headline": "Ships 11.8% of world wheat exports and 9.9% of world cotton exports; 2 growing areas at Alert or Warning."
       },
       {
         "id": "asia_exporters",
@@ -15513,58 +15485,58 @@
           }
         ],
         "fx": {
-          "median_depr_12m_pct": 2.4,
+          "median_depr_12m_pct": 2.9,
           "n": 6,
           "by_country": {
-            "IDN": 10.4,
-            "IND": 2.4,
-            "MYS": 2.4,
-            "PAK": -2.1,
-            "THA": 8.3,
-            "VNM": 0.6
+            "IDN": 10.1,
+            "IND": 3.1,
+            "MYS": 2.7,
+            "PAK": -2.0,
+            "THA": 8.8,
+            "VNM": 0.4
           },
           "note": "Local currency against the US dollar over 12 months; positive = local currency weaker.",
           "source": "open.er-api.com + Frankfurter (data/fx_rates.json)",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 4.6,
-          "staple_real_yoy_median_pct": null,
+          "staple_real_yoy_median_pct": 0.0,
           "food_yoy_median_pct": 2.5,
           "n_fpma": 5,
           "n_food": 1,
           "by_country": {
             "IDN": {
               "staple_yoy_pct": 3.3,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 0.0,
               "staple_month": "2026-10",
               "food_yoy_pct": 2.5,
               "food_as_of": "2026-11-15"
             },
             "IND": {
               "staple_yoy_pct": 4.6,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -1.5,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "PAK": {
               "staple_yoy_pct": 2.4,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": -6.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "THA": {
               "staple_yoy_pct": 36.9,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 32.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             },
             "VNM": {
               "staple_yoy_pct": 27.0,
-              "staple_real_yoy_pct": null,
+              "staple_real_yoy_pct": 20.7,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -15575,7 +15547,7 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 3,
+          "warning": 2,
           "watch": 5,
           "rows": [
             {
@@ -15600,14 +15572,6 @@
               "country": "India",
               "crop": "wheat",
               "area": "Punjab",
-              "level": "warning"
-            },
-            {
-              "id": "tha-rice",
-              "iso": "THA",
-              "country": "Thailand",
-              "crop": "rice",
-              "area": "Central Plain",
               "level": "warning"
             },
             {
@@ -15652,7 +15616,7 @@
             }
           ],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-18"
+          "as_of": "2026-12-19"
         },
         "restrictions": [
           {
@@ -15683,7 +15647,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 4 growing areas at Alert or Warning."
+        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 3 growing areas at Alert or Warning."
       }
     ],
     "rules": [
