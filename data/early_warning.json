@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-19T12:11:30.146187+00:00",
+    "generated_at": "2026-12-19T17:09:37.821041+00:00",
     "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
     "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
     "version": "v23",
@@ -942,11 +942,12 @@
         },
         "level": "alert",
         "why": [
-          "forecast and observed agree (wet): Forecast excess rain and Satellite rain (CHIRPS)"
+          "forecast and observed agree (wet): Forecast excess rain and Season rain so far"
         ],
         "drivers": [
           "fc_wet",
-          "sat_rain",
+          "obs_rain",
+          "soil",
           "sat_vci"
         ],
         "indicators": [
@@ -1012,6 +1013,38 @@
             "threshold": "30% of runs and 20 points above history",
             "fired": false,
             "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "wet",
+            "value_text": "768.4 mm since the first planting month (normal 413.9 mm)",
+            "percentile_text": "0 of 30 years wetter in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_wet",
+            "value_text": "0.500 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.411)",
+            "percentile_text": "0 of 30 years wetter on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
             "stage_ok": true
           },
           {
@@ -1436,6 +1469,22 @@
             "fired": false,
             "strong": false,
             "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.478 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.411)",
+            "percentile_text": "25 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
           },
           {
             "key": "sat_vhi",
@@ -2130,6 +2179,22 @@
             "stage_ok": true
           },
           {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_wet",
+            "value_text": "0.500 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.411)",
+            "percentile_text": "0 of 30 years wetter on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": false
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -2341,6 +2406,423 @@
             ]
           },
           "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 44% of all 39 seasons (mean -0.5% vs trend; 5 or more by chance: p = 0.23). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+        }
+      },
+      {
+        "id": "bra-soy-mt",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Mato Grosso",
+        "lat": -12.5,
+        "lon": -55.7,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "crop_label": "soybeans",
+        "production_share": 0.047,
+        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
+        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
+        "country": "Brazil",
+        "region": "Americas",
+        "geo": {
+          "lat": -12.5,
+          "lon": -55.7,
+          "bbox": [
+            -56.7,
+            -13.5,
+            -54.7,
+            -11.5
+          ],
+          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
+        },
+        "stage_now": "planting",
+        "stages_next_6w": [
+          "planting",
+          "mid-season"
+        ],
+        "satellite": {
+          "vhi": {
+            "class": "normal",
+            "class_label": "no stress",
+            "colour": "#b5d99c",
+            "trend": "steady",
+            "meaning": "Mato Grosso soy cropland shows no stress during planting.",
+            "data_date": "2026-12-16",
+            "value_text": "VHI 54: no stress, +1 in 4 weeks (steady)",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "fired": false,
+            "strong": false
+          },
+          "spi": {
+            "class": "near_normal",
+            "class_label": "near normal",
+            "colour": "#e6e6e6",
+            "trend": "steady",
+            "meaning": "Rain over the last 30 days in Mato Grosso was near normal for soy during planting; season so far 82% of normal.",
+            "data_date": "2026-12-15",
+            "value_text": "30-day SPI -0.3: near normal; season so far 82% of normal",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "fired": false,
+            "strong": false
+          },
+          "fires": {
+            "class": "few",
+            "class_label": "few fires",
+            "colour": "#f0f0f0",
+            "trend": null,
+            "meaning": "Few fires near Mato Grosso: 6 detections in 7 days, 9 in the same week last year.",
+            "data_date": "2026-12-18",
+            "value_text": "6 VIIRS detections, 9 in the same week last year",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "fired": false,
+            "strong": false
+          }
+        },
+        "level": "warning",
+        "why": [
+          "strong root-zone soil moisture at a sensitive stage"
+        ],
+        "drivers": [
+          "soil",
+          "obs_heat"
+        ],
+        "indicators": [
+          {
+            "key": "fc_dry",
+            "label": "Forecast dry spell",
+            "basis": "forecast",
+            "direction": "dry",
+            "value_text": "33% of runs below the driest fifth (median 317.1 mm vs normal 368.2 mm)",
+            "percentile_text": "20% of runs in a normal year (ERA5 1991-2020)",
+            "lead": "2026-12-19 to 2027-02-01",
+            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-19",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_wet",
+            "label": "Forecast excess rain",
+            "basis": "forecast",
+            "direction": "wet",
+            "value_text": "4% of runs above the wettest fifth",
+            "percentile_text": "20% normal (ERA5 1991-2020)",
+            "lead": "2026-12-19 to 2027-02-01",
+            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-19",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_frost",
+            "label": "Forecast frost",
+            "basis": "forecast",
+            "direction": "frost",
+            "value_text": "0% of runs with a day below 0 C (lowest Tmin, median run 21.8 C)",
+            "percentile_text": "0% of 1991-2020 years had one on the same days (NASA POWER)",
+            "lead": "2026-12-19 to 2027-02-01",
+            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-19",
+            "threshold": "30% of runs and 20 points above history",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "dry",
+            "value_text": "356.9 mm since 2026-10-01 (normal 435.3 mm)",
+            "percentile_text": "7 of 30 years drier in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-14)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-14",
+            "threshold": "driest 10% of 1991-2020 (strong 5%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_heat",
+            "label": "Hot days so far",
+            "basis": "observed",
+            "direction": "heat",
+            "value_text": "11 days at or above 35 C (mean 2.2)",
+            "percentile_text": "0 of 30 years hotter in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-14)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-14",
+            "threshold": "hotter than 90% of 1991-2020",
+            "fired": true,
+            "strong": false,
+            "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.361 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.484)",
+            "percentile_text": "0 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true
+          },
+          {
+            "key": "sat_vhi",
+            "label": "Vegetation health (VHI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VHI 54: no stress, +1 in 4 weeks (steady)",
+            "percentile_text": "percentile 79 for the same week in 1991-2020",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "class": "normal",
+            "class_label": "no stress",
+            "colour": "#b5d99c",
+            "trend": "steady",
+            "meaning": "Mato Grosso soy cropland shows no stress during planting.",
+            "evidence": "vhp",
+            "critical_stage": false
+          },
+          {
+            "key": "sat_tci",
+            "label": "Thermal condition (TCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "TCI 26 (NOAA thermal stress, TCI under 40)",
+            "percentile_text": "percentile 14 for the same week (1982-2025)",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "TCI < 25 and at or below percentile 10 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_vci",
+            "label": "Vegetation condition (VCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VCI 82, 0 weeks below p20",
+            "percentile_text": "percentile 95 for the same week",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
+            "as_of": "2026-12-16",
+            "threshold": "below the 20th percentile for 3+ weeks",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "persist": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_rain",
+            "label": "Satellite rain (CHIRPS)",
+            "basis": "satellite",
+            "direction": "dry",
+            "value_text": "30-day SPI -0.3: near normal; season so far 82% of normal",
+            "percentile_text": "percentile 39 of 1991-2020",
+            "lead": "last 30 days",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "as_of": "2026-12-15",
+            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true,
+            "observed": true,
+            "data_date": "2026-12-15",
+            "class": "near_normal",
+            "class_label": "near normal",
+            "colour": "#e6e6e6",
+            "trend": "steady",
+            "meaning": "Rain over the last 30 days in Mato Grosso was near normal for soy during planting; season so far 82% of normal.",
+            "evidence": "season_rain",
+            "season_pct_of_normal": 82.0
+          },
+          {
+            "key": "sat_fires",
+            "label": "Fire detections, 7 days",
+            "basis": "satellite",
+            "direction": "context",
+            "value_text": "6 VIIRS detections, 9 in the same week last year",
+            "percentile_text": null,
+            "lead": "last 7 days",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "as_of": "2026-12-18",
+            "threshold": "context only: fires do not set the level",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-18",
+            "class": "few",
+            "class_label": "few fires",
+            "colour": "#f0f0f0",
+            "trend": null,
+            "meaning": "Few fires near Mato Grosso: 6 detections in 7 days, 9 in the same week last year.",
+            "evidence": "fires",
+            "last_year_7d": 9.0
+          },
+          {
+            "key": "enso",
+            "label": "El Niño fitted yield change",
+            "basis": "modelled",
+            "direction": "context",
+            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
+            "percentile_text": null,
+            "lead": null,
+            "source": "FoodShield El Niño model",
+            "url": "https://www.foodshield.nl/elnino/harvests",
+            "as_of": "2026-12-19",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "enso_lit",
+            "label": "El Niño teleconnection (published)",
+            "basis": "published",
+            "direction": "context",
+            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
+            "percentile_text": null,
+            "lead": null,
+            "source": "Published ENSO literature compiled in data/enso_regions.json",
+            "url": "https://www.foodshield.nl/elnino",
+            "as_of": "2026-12-19",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "market_world",
+            "label": "World price, 3 months",
+            "basis": "market",
+            "direction": "context",
+            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
+            "percentile_text": null,
+            "lead": null,
+            "source": "World Bank Pink Sheet",
+            "url": "https://www.worldbank.org/en/research/commodity-markets",
+            "as_of": "2026-11",
+            "threshold": "+15% over 3 months",
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          }
+        ],
+        "what_would_change": [
+          "Alert if forecast dry spell reaches 40% (now 33%)",
+          "Alert if world price, 3 months reaches 15% (now 5%)",
+          "Watch if root-zone soil moisture falls back below its threshold: driest or wettest 10% of 1991-2020"
+        ],
+        "field_outlook_point": true,
+        "next_critical": {
+          "stage": "mid-season",
+          "from": "2027-01-01",
+          "days": 13
+        },
+        "skill": {
+          "status": "ok",
+          "years": "1982-2020",
+          "n_seasons": 39,
+          "base_rate_below_trend": 0.49,
+          "dry": {
+            "flagged": 8,
+            "below_trend": 5,
+            "mean_yield_anomaly_pct": 0.7,
+            "years": [
+              1984,
+              2001,
+              2014,
+              2015,
+              2016,
+              2017,
+              2019,
+              2020
+            ],
+            "p_chance": 0.336
+          },
+          "heat": {
+            "flagged": 1,
+            "below_trend": 1,
+            "mean_yield_anomaly_pct": -5.0,
+            "years": [
+              2016
+            ]
+          },
+          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 49% of all 39 seasons (mean +0.7% vs trend; 5 or more by chance: p = 0.34). Driest fifth of mid-season rain, weather known; not a test of the forecast."
         }
       },
       {
@@ -2837,6 +3319,22 @@
             "as_of": "2026-12-14",
             "threshold": "hotter than 90% of 1991-2020",
             "fired": true,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.312 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.378)",
+            "percentile_text": "6 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
             "strong": false,
             "stage_ok": true
           },
@@ -3901,6 +4399,7 @@
         "drivers": [
           "sat_rain",
           "fc_wet",
+          "obs_rain",
           "enso"
         ],
         "indicators": [
@@ -3951,6 +4450,38 @@
             "fired": false,
             "strong": false,
             "stage_ok": false
+          },
+          {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "wet",
+            "value_text": "969.1 mm last 90 days (normal 721.1 mm)",
+            "percentile_text": "1 of 30 years wetter in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.476 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.490)",
+            "percentile_text": "7 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
           },
           {
             "key": "sat_vhi",
@@ -4116,8 +4647,8 @@
           }
         ],
         "what_would_change": [
+          "Alert if root-zone soil moisture falls into the driest 10% of 1991-2020 (now 7 of 30 years drier on the same week in 1991-2020 (ERA5))",
           "Alert if world price, 3 months reaches 15% (now -4%)",
-          "Alert if forecast dry spell reaches 40% (now 0%)",
           "Watch if satellite rain (chirps) falls back below its threshold: 30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads"
         ],
         "field_outlook_point": false,
@@ -4635,6 +5166,22 @@
             "fired": false,
             "strong": false,
             "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.223 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.208)",
+            "percentile_text": "21 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
           },
           {
             "key": "sat_vhi",
@@ -5491,6 +6038,22 @@
             "fired": true,
             "strong": false,
             "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.302 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.311)",
+            "percentile_text": "12 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
           },
           {
             "key": "sat_vhi",
@@ -6374,406 +6937,6 @@
         "field_outlook_point": false,
         "skill": {
           "status": "not back-tested"
-        }
-      },
-      {
-        "id": "bra-soy-mt",
-        "iso": "BRA",
-        "crop": "soybeans",
-        "area": "Mato Grosso",
-        "lat": -12.5,
-        "lon": -55.7,
-        "calendar": {
-          "plant": [
-            10,
-            11,
-            12
-          ],
-          "harvest": [
-            3,
-            4,
-            5
-          ],
-          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
-          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
-        },
-        "season": {
-          "start": "2026-10-01",
-          "end": "2027-05-31",
-          "in_season": true,
-          "stages": [
-            {
-              "stage": "planting",
-              "from": "2026-10-01",
-              "to": "2026-12-31"
-            },
-            {
-              "stage": "mid-season",
-              "from": "2027-01-01",
-              "to": "2027-02-28"
-            },
-            {
-              "stage": "harvest",
-              "from": "2027-03-01",
-              "to": "2027-05-31"
-            }
-          ]
-        },
-        "crop_label": "soybeans",
-        "production_share": 0.047,
-        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
-        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
-        "country": "Brazil",
-        "region": "Americas",
-        "geo": {
-          "lat": -12.5,
-          "lon": -55.7,
-          "bbox": [
-            -56.7,
-            -13.5,
-            -54.7,
-            -11.5
-          ],
-          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
-        },
-        "stage_now": "planting",
-        "stages_next_6w": [
-          "planting",
-          "mid-season"
-        ],
-        "satellite": {
-          "vhi": {
-            "class": "normal",
-            "class_label": "no stress",
-            "colour": "#b5d99c",
-            "trend": "steady",
-            "meaning": "Mato Grosso soy cropland shows no stress during planting.",
-            "data_date": "2026-12-16",
-            "value_text": "VHI 54: no stress, +1 in 4 weeks (steady)",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "fired": false,
-            "strong": false
-          },
-          "spi": {
-            "class": "near_normal",
-            "class_label": "near normal",
-            "colour": "#e6e6e6",
-            "trend": "steady",
-            "meaning": "Rain over the last 30 days in Mato Grosso was near normal for soy during planting; season so far 82% of normal.",
-            "data_date": "2026-12-15",
-            "value_text": "30-day SPI -0.3: near normal; season so far 82% of normal",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "fired": false,
-            "strong": false
-          },
-          "fires": {
-            "class": "few",
-            "class_label": "few fires",
-            "colour": "#f0f0f0",
-            "trend": null,
-            "meaning": "Few fires near Mato Grosso: 6 detections in 7 days, 9 in the same week last year.",
-            "data_date": "2026-12-18",
-            "value_text": "6 VIIRS detections, 9 in the same week last year",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "fired": false,
-            "strong": false
-          }
-        },
-        "level": "watch",
-        "why": [
-          "hot days so far fired, but the crop stage now is not sensitive to it"
-        ],
-        "drivers": [
-          "obs_heat"
-        ],
-        "indicators": [
-          {
-            "key": "fc_dry",
-            "label": "Forecast dry spell",
-            "basis": "forecast",
-            "direction": "dry",
-            "value_text": "33% of runs below the driest fifth (median 317.1 mm vs normal 368.2 mm)",
-            "percentile_text": "20% of runs in a normal year (ERA5 1991-2020)",
-            "lead": "2026-12-19 to 2027-02-01",
-            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-19",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_wet",
-            "label": "Forecast excess rain",
-            "basis": "forecast",
-            "direction": "wet",
-            "value_text": "4% of runs above the wettest fifth",
-            "percentile_text": "20% normal (ERA5 1991-2020)",
-            "lead": "2026-12-19 to 2027-02-01",
-            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-19",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_frost",
-            "label": "Forecast frost",
-            "basis": "forecast",
-            "direction": "frost",
-            "value_text": "0% of runs with a day below 0 C (lowest Tmin, median run 21.8 C)",
-            "percentile_text": "0% of 1991-2020 years had one on the same days (NASA POWER)",
-            "lead": "2026-12-19 to 2027-02-01",
-            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-19",
-            "threshold": "30% of runs and 20 points above history",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "obs_rain",
-            "label": "Season rain so far",
-            "basis": "observed",
-            "direction": "dry",
-            "value_text": "356.9 mm since 2026-10-01 (normal 435.3 mm)",
-            "percentile_text": "7 of 30 years drier in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-14)",
-            "source": "ERA5 reanalysis via Open-Meteo",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-14",
-            "threshold": "driest 10% of 1991-2020 (strong 5%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "obs_heat",
-            "label": "Hot days so far",
-            "basis": "observed",
-            "direction": "heat",
-            "value_text": "11 days at or above 35 C (mean 2.2)",
-            "percentile_text": "0 of 30 years hotter in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-14)",
-            "source": "ERA5 reanalysis via Open-Meteo",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-14",
-            "threshold": "hotter than 90% of 1991-2020",
-            "fired": true,
-            "strong": false,
-            "stage_ok": false
-          },
-          {
-            "key": "sat_vhi",
-            "label": "Vegetation health (VHI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VHI 54: no stress, +1 in 4 weeks (steady)",
-            "percentile_text": "percentile 79 for the same week in 1991-2020",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "class": "normal",
-            "class_label": "no stress",
-            "colour": "#b5d99c",
-            "trend": "steady",
-            "meaning": "Mato Grosso soy cropland shows no stress during planting.",
-            "evidence": "vhp",
-            "critical_stage": false
-          },
-          {
-            "key": "sat_tci",
-            "label": "Thermal condition (TCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "TCI 26 (NOAA thermal stress, TCI under 40)",
-            "percentile_text": "percentile 14 for the same week (1982-2025)",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=11&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "TCI < 25 and at or below percentile 10 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_vci",
-            "label": "Vegetation condition (VCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VCI 82, 0 weeks below p20",
-            "percentile_text": "percentile 95 for the same week",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
-            "as_of": "2026-12-16",
-            "threshold": "below the 20th percentile for 3+ weeks",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "persist": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_rain",
-            "label": "Satellite rain (CHIRPS)",
-            "basis": "satellite",
-            "direction": "dry",
-            "value_text": "30-day SPI -0.3: near normal; season so far 82% of normal",
-            "percentile_text": "percentile 39 of 1991-2020",
-            "lead": "last 30 days",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "as_of": "2026-12-15",
-            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true,
-            "observed": true,
-            "data_date": "2026-12-15",
-            "class": "near_normal",
-            "class_label": "near normal",
-            "colour": "#e6e6e6",
-            "trend": "steady",
-            "meaning": "Rain over the last 30 days in Mato Grosso was near normal for soy during planting; season so far 82% of normal.",
-            "evidence": "season_rain",
-            "season_pct_of_normal": 82.0
-          },
-          {
-            "key": "sat_fires",
-            "label": "Fire detections, 7 days",
-            "basis": "satellite",
-            "direction": "context",
-            "value_text": "6 VIIRS detections, 9 in the same week last year",
-            "percentile_text": null,
-            "lead": "last 7 days",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "as_of": "2026-12-18",
-            "threshold": "context only: fires do not set the level",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-18",
-            "class": "few",
-            "class_label": "few fires",
-            "colour": "#f0f0f0",
-            "trend": null,
-            "meaning": "Few fires near Mato Grosso: 6 detections in 7 days, 9 in the same week last year.",
-            "evidence": "fires",
-            "last_year_7d": 9.0
-          },
-          {
-            "key": "enso",
-            "label": "El Niño fitted yield change",
-            "basis": "modelled",
-            "direction": "context",
-            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
-            "percentile_text": null,
-            "lead": null,
-            "source": "FoodShield El Niño model",
-            "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-19",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "enso_lit",
-            "label": "El Niño teleconnection (published)",
-            "basis": "published",
-            "direction": "context",
-            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
-            "percentile_text": null,
-            "lead": null,
-            "source": "Published ENSO literature compiled in data/enso_regions.json",
-            "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-19",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "market_world",
-            "label": "World price, 3 months",
-            "basis": "market",
-            "direction": "context",
-            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
-            "percentile_text": null,
-            "lead": null,
-            "source": "World Bank Pink Sheet",
-            "url": "https://www.worldbank.org/en/research/commodity-markets",
-            "as_of": "2026-11",
-            "threshold": "+15% over 3 months",
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          }
-        ],
-        "what_would_change": [
-          "Warning if forecast dry spell reaches 40% (now 33%)",
-          "Warning if world price, 3 months reaches 15% (now 5%)",
-          "No flag if hot days so far falls back below its threshold: hotter than 90% of 1991-2020"
-        ],
-        "field_outlook_point": true,
-        "next_critical": {
-          "stage": "mid-season",
-          "from": "2027-01-01",
-          "days": 13
-        },
-        "skill": {
-          "status": "ok",
-          "years": "1982-2020",
-          "n_seasons": 39,
-          "base_rate_below_trend": 0.49,
-          "dry": {
-            "flagged": 8,
-            "below_trend": 5,
-            "mean_yield_anomaly_pct": 0.7,
-            "years": [
-              1984,
-              2001,
-              2014,
-              2015,
-              2016,
-              2017,
-              2019,
-              2020
-            ],
-            "p_chance": 0.336
-          },
-          "heat": {
-            "flagged": 1,
-            "below_trend": 1,
-            "mean_yield_anomaly_pct": -5.0,
-            "years": [
-              2016
-            ]
-          },
-          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 5 times, against 49% of all 39 seasons (mean +0.7% vs trend; 5 or more by chance: p = 0.34). Driest fifth of mid-season rain, weather known; not a test of the forecast."
         }
       },
       {
@@ -7769,6 +7932,38 @@
             "stage_ok": false
           },
           {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "dry",
+            "value_text": "838.3 mm last 90 days (normal 754.1 mm)",
+            "percentile_text": "21 of 30 years drier in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest 10% of 1991-2020 (strong 5%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.460 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.466)",
+            "percentile_text": "12 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -7949,7 +8144,7 @@
         ],
         "what_would_change": [
           "Warning if world price, 3 months reaches 15% (now -4%)",
-          "Warning if forecast dry spell reaches 40% (now 0%)",
+          "Warning if root-zone soil moisture falls into the driest 10% of 1991-2020 (now 12 of 30 years drier on the same week in 1991-2020 (ERA5))",
           "No flag if thermal condition (tci) falls back below its threshold: TCI < 25 and at or below percentile 10 for the week"
         ],
         "field_outlook_point": false,
@@ -9541,6 +9736,22 @@
             "stage_ok": false
           },
           {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.361 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.397)",
+            "percentile_text": "5 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -9704,8 +9915,8 @@
           }
         ],
         "what_would_change": [
+          "Warning if root-zone soil moisture falls into the driest 10% of 1991-2020 (now 5 of 30 years drier on the same week in 1991-2020 (ERA5))",
           "Warning if forecast dry spell reaches 40% (now 28%)",
-          "Warning if world price, 3 months reaches 15% (now -5%)",
           "No flag if satellite rain (chirps) falls back below its threshold: 30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads"
         ],
         "field_outlook_point": true,
@@ -9958,6 +10169,22 @@
             "url": "https://open-meteo.com/en/docs/historical-weather-api",
             "as_of": "2026-12-14",
             "threshold": "hotter than 90% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.273 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.271)",
+            "percentile_text": "16 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
             "fired": false,
             "strong": false,
             "stage_ok": true
@@ -11021,6 +11248,22 @@
             "stage_ok": true
           },
           {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.153 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.177)",
+            "percentile_text": "8 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -11184,8 +11427,8 @@
           }
         ],
         "what_would_change": [
+          "Warning if root-zone soil moisture falls into the driest 10% of 1991-2020 (now 8 of 30 years drier on the same week in 1991-2020 (ERA5))",
           "Warning if world price, 3 months reaches 15% (now -5%)",
-          "Warning if forecast heat reaches 30% (now 8%)",
           "No flag if forecast excess rain falls back below its threshold: 40% of runs (strong 60%)"
         ],
         "field_outlook_point": true,
@@ -11784,6 +12027,22 @@
             "fired": false,
             "strong": false,
             "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.361 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.484)",
+            "percentile_text": "0 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": false
           },
           {
             "key": "sat_vhi",
@@ -16671,6 +16930,38 @@
             "stage_ok": true
           },
           {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "dry",
+            "value_text": "281.9 mm since the first planting month (normal 311.8 mm)",
+            "percentile_text": "13 of 30 years drier in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest 10% of 1991-2020 (strong 5%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.398 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.384)",
+            "percentile_text": "19 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -18979,6 +19270,22 @@
             "stage_ok": true
           },
           {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.390 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.410)",
+            "percentile_text": "12 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -19374,6 +19681,22 @@
             "stage_ok": false
           },
           {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_dry",
+            "value_text": "0.193 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.219)",
+            "percentile_text": "12 of 30 years drier on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-13)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-13",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
             "key": "sat_vhi",
             "label": "Vegetation health (VHI)",
             "basis": "satellite",
@@ -19582,19 +19905,19 @@
     ],
     "counts": {
       "alert": 5,
-      "warning": 8,
-      "watch": 18,
+      "warning": 9,
+      "watch": 17,
       "none": 25,
       "no_data": 0
     },
     "rules": "Indicators fire on these thresholds:\n  forecast dry     share of EC46 runs below the driest fifth of 1991-2020 for the same in-season days >= 40% (strong >= 60%; normal 20%)\n  forecast wet     share of runs above the wettest fifth >= 40% (strong >= 60%; normal 20%)\n  forecast heat    share of runs with more days at or above the crop heat limit than the hottest tenth of 1991-2020 >= 30% (strong >= 50%; normal 10%)\n  forecast frost   share of runs with a day below 0 C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)\n  season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet\n  season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)\n  root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet\n  satellite VHI   NOAA STAR class moderate drought or worse (VHI < 36), strong at severe or worse (VHI < 26), in a week\n                   where VHI is at or below its 20th percentile for that week in 1991-2020. Classes: NOAA STAR VH\n                   (exceptional 0-5, extreme 6-15, severe 16-25, moderate 26-35, stressed under 40, favorable over 60)\n  satellite TCI    TCI below 25 in a week where TCI is at or below its 10th percentile (unusual canopy heat; same NOAA\n                   product as VHI: counted once with it, never strong)\n  satellite VCI    VCI below its 20th percentile for 3 or more weeks (same NOAA product as VHI: counted once with it)\n  satellite rain   CHIRPS 30-day SPI, WMO SPI classes: moderately dry (<= -1) or wet (>= +1) fires, severely dry\n                   (<= -1.5) or very wet (>= +1.5) is strong; also fires (not strong) when season rain so far is 40% or\n                   more below normal (dry) or 60% or more above (wet) after 6 or more pentads, where CHIRPS has no\n                   season-length SPI (counted once with the ERA5 season rain)\n  satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level\n  El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI\n  policy           an export measure on record as official, with no end date passed, on this crop from this country\n  market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year\nEach weather indicator counts only when the crop stage it falls in is sensitive to it:\n  planting: dry, wet, frost, soil | vegetative: dry, frost, soil | mid-season and flowering: dry, heat, frost, soil, satellite\n  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none\n  year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite\nLevels:\n  Alert    a forecast and an observed (or satellite) indicator fire in the same direction at a sensitive stage;\n           or two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at\n           sensitive stages; or two strong indicators fire at sensitive stages; or VCI below p20 for 3+ weeks with\n           forecast dry >= 40%\n  Warning  one strong indicator at a sensitive stage (so VHI severe or worse at flowering, mid-season, grain fill or\n           year-round, or 30-day SPI <= -1.5 in season); or two indicators at sensitive stages; or one indicator plus\n           the El Niño model pointing to a loss\n  Watch    any one indicator at a sensitive stage; or a weather indicator outside a sensitive stage; or the El Niño\n           model pointing to a loss within the next season; or a policy or market indicator\n           (out of season and dormant rows list their readings but do not rise on weather alone)\n  No flag  nothing fired\n  No data  no weather or satellite reading for the row (an input is missing, kept from an earlier run or stale)",
     "inputs": {
-      "ew_weather": "2026-12-19T11:21:57.921654+00:00",
-      "crop_stress": "2026-12-19T11:15:13.886040+00:00",
+      "ew_weather": "2026-12-19T16:21:17.726048+00:00",
+      "crop_stress": "2026-12-19T16:14:52.719153+00:00",
       "satellite": {
-        "sat_vegetation": "2026-12-19T11:22:45.451368+00:00",
-        "sat_rain": "2026-12-19T11:30:38.602067+00:00",
-        "sat_fires": "2026-12-19T11:31:45.947295+00:00"
+        "sat_vegetation": "2026-12-19T16:22:12.401713+00:00",
+        "sat_rain": "2026-12-19T16:30:37.220176+00:00",
+        "sat_fires": "2026-12-19T16:31:30.546214+00:00"
       }
     },
     "inputs_stale": []

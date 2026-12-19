@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-19T12:11:36.107099+00:00",
+    "generated_at": "2026-12-19T17:09:45.530689+00:00",
     "source": "FoodShield rule-based alerts over its own feeds (see data.rules)",
     "notes": "Deterministic. One written rule per alert; every alert carries its feed's source and date. No LLM.",
     "version": "v23",
@@ -56,7 +56,7 @@
         "country": "Brazil",
         "commodity": "soybeans",
         "title": "Alert: soybeans in Parana (west), Brazil (planting)",
-        "detail": "Forecast excess rain: 65% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Vegetation condition (VCI): VCI 36, 6 weeks below p20 (percentile 5 for the same week); Satellite rain (CHIRPS): 30-day SPI +2.6: extremely wet; season so far 210% of normal (percentile 100 of 1991-2020). Rule: forecast and observed agree (wet): Forecast excess rain and Satellite rain (CHIRPS).",
+        "detail": "Forecast excess rain: 65% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Season rain so far: 768.4 mm since the first planting month (normal 413.9 mm) (0 of 30 years wetter in 1991-2020 (ERA5)); Root-zone soil moisture: 0.500 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.411) (0 of 30 years wetter on the same week in 1991-2020 (ERA5)). Rule: forecast and observed agree (wet): Forecast excess rain and Season rain so far.",
         "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
         "url": "https://www.foodshield.nl/#ew-bra-soy-pr",
         "as_of": "2026-12-19"
@@ -244,6 +244,19 @@
         "as_of": "2026-12-19"
       },
       {
+        "id": "ew-bra-soy-mt-2026-12-19",
+        "kind": "observed",
+        "severity": "watch",
+        "iso": "BRA",
+        "country": "Brazil",
+        "commodity": "soybeans",
+        "title": "Warning: soybeans in Mato Grosso, Brazil (planting)",
+        "detail": "Hot days so far: 11 days at or above 35 C (mean 2.2) (0 of 30 years hotter in 1991-2020 (ERA5)); Root-zone soil moisture: 0.361 m3/m3 at 0-100 cm, 2026-12-07 to 2026-12-13 (normal 0.484) (0 of 30 years drier on the same week in 1991-2020 (ERA5)). Rule: strong root-zone soil moisture at a sensitive stage.",
+        "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
+        "url": "https://www.foodshield.nl/#ew-bra-soy-mt",
+        "as_of": "2026-12-19"
+      },
+      {
         "id": "ew-col-coffee-2026-12-19",
         "kind": "forecast",
         "severity": "watch",
@@ -303,7 +316,7 @@
         "country": "Malaysia",
         "commodity": "palm oil",
         "title": "Warning: palm oil in Johor, Peninsular Malaysia, Malaysia (year-round)",
-        "detail": "Forecast excess rain: 49% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Satellite rain (CHIRPS): 30-day SPI -1.1: moderately dry (percentile 14 of 1991-2020); El Niño fitted yield change: -9.6% yield vs ENSO-neutral for the Jan-Dec 2027 harvest (90% range -15 to -4%) (model tier: supported). Rule: one indicator plus the El Niño model pointing to a loss.",
+        "detail": "Forecast excess rain: 49% of runs above the wettest fifth (20% normal (NASA POWER 1991-2020)); Season rain so far: 969.1 mm last 90 days (normal 721.1 mm) (1 of 30 years wetter in 1991-2020 (ERA5)); Satellite rain (CHIRPS): 30-day SPI -1.1: moderately dry (percentile 14 of 1991-2020). Rule: one indicator plus the El Niño model pointing to a loss.",
         "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
         "url": "https://www.foodshield.nl/#ew-mys-palm",
         "as_of": "2026-12-19"
@@ -333,31 +346,6 @@
         "source": "FoodShield early warning (EC46, ERA5, NASA POWER, NOAA VHI, CHIRPS; rules in data/early_warning.json)",
         "url": "https://www.foodshield.nl/#ew-zwe-corn",
         "as_of": "2026-12-19"
-      },
-      {
-        "id": "gdacs-DR_1023877-17",
-        "kind": "observed",
-        "severity": "watch",
-        "iso": "BRA",
-        "country": "Brazil",
-        "affected_iso3": [
-          "BRA",
-          "COL",
-          "PER",
-          "VEN",
-          "BOL",
-          "PAN",
-          "GUY",
-          "SUR",
-          "ABW",
-          "GUF"
-        ],
-        "title": "Drought in Brazil, Colombia, Peru +7 more countries",
-        "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1704569 km2",
-        "source": "GDACS",
-        "url": "https://www.gdacs.org/report.aspx?eventid=1023877&episodeid=17&eventtype=DR",
-        "as_of": "2026-12-17",
-        "commodity": null
       },
       {
         "id": "gdacs-DR_1018332-30",
@@ -425,6 +413,31 @@
         "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1594788 km2",
         "source": "GDACS",
         "url": "https://www.gdacs.org/report.aspx?eventid=1018545&episodeid=23&eventtype=DR",
+        "as_of": "2026-12-17",
+        "commodity": null
+      },
+      {
+        "id": "gdacs-DR_1023877-17",
+        "kind": "observed",
+        "severity": "watch",
+        "iso": "BRA",
+        "country": "Brazil",
+        "affected_iso3": [
+          "BRA",
+          "COL",
+          "PER",
+          "VEN",
+          "BOL",
+          "PAN",
+          "GUY",
+          "SUR",
+          "ABW",
+          "GUF"
+        ],
+        "title": "Drought in Brazil, Colombia, Peru +7 more countries",
+        "detail": "GDACS Orange alert. Medium impact for agricultural drought in 1704569 km2",
+        "source": "GDACS",
+        "url": "https://www.gdacs.org/report.aspx?eventid=1023877&episodeid=17&eventtype=DR",
         "as_of": "2026-12-17",
         "commodity": null
       },
