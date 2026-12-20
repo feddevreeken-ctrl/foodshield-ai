@@ -255,10 +255,77 @@ def test_build_null_model(fails):
             fails.append(f"build: with no world pass-through the El Niño-effect path must equal the plain replay ({lab})")
 
 
+def test_fetch_failure(fails):
+    """2026-12-20: a connection reset must not file ZAF/THA as "no current CPI-deflated monthly series". The batch
+    error is retried one by one; a series that stays empty is a failed fetch, kept from the last good file as stale."""
+    calls, waits = [], []
+    real_fetch = b._fetch_into
+
+    def fake(out, uuids, timeout=120, retries=3):
+        calls.append(tuple(uuids))
+        if len(uuids) > 1:
+            raise ConnectionResetError("Connection reset by peer")
+        if uuids == ["u-ok"]:
+            out["u-ok"] = [{"date": "2026-11-01", "price_value": 1, "price_value_real": 1}]
+        elif uuids == ["u-empty"]:
+            out["u-empty"] = []
+        else:
+            raise TimeoutError("read timed out")
+    b._fetch_into = fake
+    try:
+        prices, failed = b.fetch_prices(["u-ok", "u-empty", "u-dead"], sleeps=(1, 2), sleep=waits.append)
+    finally:
+        b._fetch_into = real_fetch
+    if set(prices) != {"u-ok"} or set(failed) != {"u-empty", "u-dead"}:
+        fails.append(f"fetch: expected u-ok fetched, u-empty and u-dead failed; got {sorted(prices)} / {failed}")
+    if "empty" not in failed.get("u-empty", "") or "TimeoutError" not in failed.get("u-dead", ""):
+        fails.append(f"fetch: failure reasons must say what happened: {failed}")
+    if waits != [1, 2] or calls.count(("u-dead",)) != 2:
+        fails.append(f"fetch: failed series must be retried once per backoff step: waits {waits}, calls {calls}")
+    if set(b.hard_failures(failed)) != {"u-dead"}:
+        fails.append(f"fetch: an empty answer is not a hard failure, a raised request is: {failed}")
+    ticks = iter([0, 0, 500])
+    b._fetch_into = fake
+    try:
+        _p, f2 = b.fetch_prices(["u-dead", "u-ok"], sleeps=(1, 2), sleep=lambda w: None, deadline_s=100, clock=lambda: next(ticks))
+    finally:
+        b._fetch_into = real_fetch
+    if "u-dead" not in f2 or "batch request failed" not in f2.get("u-ok", "batch request failed") and "u-ok" in f2:
+        fails.append(f"fetch: past the deadline the retries stop and the series stay failed: {f2}")
+    if b.failed_countries([{"uuid": "u-empty", "iso3_country_code": "zaf"}], failed) != ["?", "ZAF"]:
+        fails.append("fetch: failed_countries must map uuids to ISO3 and keep unknown ones")
+
+    uid = "u-zaf"
+    listing = [{"uuid": uid, "iso3_country_code": "ZAF", "country_name": "South Africa", "market_name": "Randfontein",
+                "commodity_name": "Maize (white)", "price_type": "WHOLESALE",
+                "periodicity": [{"period": "monthly", "start_date": "2000-01-01", "end_date": "2026-11-01"}]}]
+    enso_hist = hist([(2003, 0.9), (2010, 1.47), (2016, 2.5), (2019, 0.99), (2024, 1.84)])
+    outlook = {"cases": {"observed": {"oni": 1.8, "label": "x"}},
+               "rows_all": [{"iso": "ZAF", "crop": "corn", "status": "shown", "slope_pct_per_oni": -21.0, "q_nino": 0.02}]}
+    prev = {"iso3": "ZAF", "country": "South Africa", "commodity": "Maize (white)", "series": {}, "aftermath": {},
+            "analog": None, "skill": None, "model": {"p50": 9.9}, "latest": {"month": "2026-11", "real_value": 1.0}}
+    args = (listing, {}, enso_hist, {}, outlook, [], [])
+    out = b.build(*args, today=date(2026, 12, 20), failed={uid: "ConnectionResetError"}, previous=[prev])
+    rows = out["rows"]
+    if len(rows) != 1 or not rows[0].get("stale") or rows[0]["stale"]["as_of"] != "2026-11" or rows[0]["model"] is not None:
+        fails.append(f"build: a failed fetch must keep the last good row, stale, as of its own month, no model: {rows}")
+    elif "_stale" in rows[0] or "fetch failed" not in rows[0]["stale"]["reason"]:
+        fails.append(f"build: stale row must say the fetch failed and carry no internal flag: {rows[0]}")
+    old = {**prev, "latest": {"month": "2026-01", "real_value": 1.0}}
+    out = b.build(*args, today=date(2026, 12, 20), failed={uid: "ConnectionResetError"}, previous=[old])
+    zx = [e for e in out["excluded"] if e.get("iso3") == "ZAF" and e.get("fetch_failed")]
+    if out["rows"] or not zx or "age limit" not in zx[0]["reason"] or out["fit_excluded"] != ["ZAF:Maize (white)"]:
+        fails.append(f"build: a last good row past the age limit is dropped, named, and listed as left out of the fit: {zx}")
+    out = b.build(*args, today=date(2026, 12, 20), failed={uid: "ConnectionResetError"}, previous=[])
+    ex = [e for e in out["excluded"] if e.get("iso3") == "ZAF"]
+    if out["rows"] or not ex or not ex[0].get("fetch_failed") or "CPI-deflated" in ex[0]["reason"]:
+        fails.append(f"build: a failed fetch with no earlier row is a failed fetch, never 'no series': {ex}")
+
+
 def main():
     fails = []
     for t in (test_events, test_analog_band, test_gate, test_climatology, test_seasonal_normal, test_beta_gate,
-              test_build_null_model):
+              test_build_null_model, test_fetch_failure):
         t(fails)
     for f in fails:
         print("FAIL", f)

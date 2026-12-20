@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16",
+ "built": "2026-12-20",
  "method": "Hand-run (numpy, shapely; network only for NOAA's province lists): place a crop region for every country x crop\ncalendar in data/crop_calendars.json that has none yet.\n\nMethod, the same for every pair:\n  1. MIRCA2000 v1.1 harvested area (irrigated + rainfed, 5 arc-minutes, about 2000; Portmann, Siebert and Doell 2010,\n     doi:10.1029/2008GB003435) of the crop class, inside the country (MIRCA's unit-code grid).\n  2. Summed by admin-1 unit (Natural Earth 1:10m admin-1, public domain): the unit with the most harvested area of the\n     crop is the region; a second region is added where that unit holds under 25% of the national area.\n     share = the unit's area / the country's area of the crop. The point is the area-weighted centre of the unit's\n     crop cells (rounded to 0.1 degree), or its densest cell when that centre falls outside the unit.\n  3. The NOAA STAR province of the same name (NOAA's own list, folded) is its vegetation series. No match: the\n     country's cropland series, which the satellite record then says.\n  4. CHIRPS picks its 2.5-degree cell from the point (refresh_sat_rain.py).\nBeans have no MIRCA class of their own: they sit in class 17 (pulses), and in Central America beans are most of it.\nA pair with no MIRCA area in the country is not placed; the reason is written out and shipped by build_crop_signals.",
  "rows": [
   {
@@ -145,6 +145,22 @@
    "area_ha_admin1": 336,
    "area_ha_country": 2611,
    "mirca_class": 1
+  },
+  {
+   "id": "arg-groundnuts-m",
+   "iso": "ARG",
+   "crop": "groundnuts",
+   "area": "Córdoba (main MIRCA2000 groundnuts province)",
+   "lat": -33.3,
+   "lon": -63.9,
+   "noaa_admin1": "Córdoba",
+   "noaa_note": null,
+   "admin1_ne": "Córdoba",
+   "share": 0.769,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 212225,
+   "area_ha_country": 275808,
+   "mirca_class": 16
   },
   {
    "id": "arg-millet-m",
@@ -515,6 +531,22 @@
    "mirca_class": 14
   },
   {
+   "id": "bgd-corn-m",
+   "iso": "BGD",
+   "crop": "corn",
+   "area": "Dhaka (main MIRCA2000 corn province)",
+   "lat": 24.6,
+   "lon": 90.2,
+   "noaa_admin1": "Dhaka",
+   "noaa_note": null,
+   "admin1_ne": "Dhaka",
+   "share": 0.295,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 1099,
+   "area_ha_country": 3720,
+   "mirca_class": 2
+  },
+  {
    "id": "bgd-potatoes-m",
    "iso": "BGD",
    "crop": "potatoes",
@@ -769,6 +801,22 @@
    "area_ha_admin1": 2072,
    "area_ha_country": 9651,
    "mirca_class": 12
+  },
+  {
+   "id": "brn-rice-m",
+   "iso": "BRN",
+   "crop": "rice",
+   "area": "Belait (main MIRCA2000 rice province)",
+   "lat": 4.5,
+   "lon": 114.4,
+   "noaa_admin1": "Belait",
+   "noaa_note": null,
+   "admin1_ne": "Belait",
+   "share": 0.438,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 184,
+   "area_ha_country": 420,
+   "mirca_class": 3
   },
   {
    "id": "btn-rice-m",
@@ -1281,6 +1329,38 @@
    "area_ha_admin1": 26594,
    "area_ha_country": 47904,
    "mirca_class": 12
+  },
+  {
+   "id": "cub-rice-m",
+   "iso": "CUB",
+   "crop": "rice",
+   "area": "Camagüey (main MIRCA2000 rice province)",
+   "lat": 21.3,
+   "lon": -77.9,
+   "noaa_admin1": "Camagüey",
+   "noaa_note": null,
+   "admin1_ne": "Camagüey",
+   "share": 0.162,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 32194,
+   "area_ha_country": 198739,
+   "mirca_class": 3
+  },
+  {
+   "id": "cub-rice-m2",
+   "iso": "CUB",
+   "crop": "rice",
+   "area": "Villa Clara (second MIRCA2000 rice province)",
+   "lat": 22.5,
+   "lon": -80.0,
+   "noaa_admin1": "Villa Clara",
+   "noaa_note": null,
+   "admin1_ne": "Villa Clara",
+   "share": 0.105,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 20784,
+   "area_ha_country": 198739,
+   "mirca_class": 3
   },
   {
    "id": "cub-sugarcane-m",
@@ -2259,6 +2339,22 @@
    "mirca_class": 1
   },
   {
+   "id": "guy-rice-m",
+   "iso": "GUY",
+   "crop": "rice",
+   "area": "Mahaica-Berbice (main MIRCA2000 rice province)",
+   "lat": 6.1,
+   "lon": -57.3,
+   "noaa_admin1": "Mahaica-Berbice",
+   "noaa_note": null,
+   "admin1_ne": "Mahaica-Berbice",
+   "share": 0.25,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 34146,
+   "area_ha_country": 136522,
+   "mirca_class": 3
+  },
+  {
    "id": "guy-sugarcane-m",
    "iso": "GUY",
    "crop": "sugarcane",
@@ -2387,6 +2483,38 @@
    "mirca_class": 12
   },
   {
+   "id": "irl-potatoes-m",
+   "iso": "IRL",
+   "crop": "potatoes",
+   "area": "Cork (main MIRCA2000 potatoes province)",
+   "lat": 51.9,
+   "lon": -8.7,
+   "noaa_admin1": "Cork",
+   "noaa_note": null,
+   "admin1_ne": "Cork",
+   "share": 0.231,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 3748,
+   "area_ha_country": 16237,
+   "mirca_class": 10
+  },
+  {
+   "id": "irl-potatoes-m2",
+   "iso": "IRL",
+   "crop": "potatoes",
+   "area": "Wexford (second MIRCA2000 potatoes province)",
+   "lat": 52.4,
+   "lon": -6.6,
+   "noaa_admin1": "Wexford",
+   "noaa_note": null,
+   "admin1_ne": "Wexford",
+   "share": 0.087,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 1420,
+   "area_ha_country": 16237,
+   "mirca_class": 10
+  },
+  {
    "id": "irn-barley-m",
    "iso": "IRN",
    "crop": "barley",
@@ -2483,6 +2611,38 @@
    "mirca_class": 3
   },
   {
+   "id": "irq-corn-m",
+   "iso": "IRQ",
+   "crop": "corn",
+   "area": "Wasit (main MIRCA2000 corn province)",
+   "lat": 32.6,
+   "lon": 45.6,
+   "noaa_admin1": "Wasit",
+   "noaa_note": null,
+   "admin1_ne": "Wasit",
+   "share": 0.127,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 9675,
+   "area_ha_country": 76263,
+   "mirca_class": 2
+  },
+  {
+   "id": "irq-corn-m2",
+   "iso": "IRQ",
+   "crop": "corn",
+   "area": "Diyala (second MIRCA2000 corn province)",
+   "lat": 33.9,
+   "lon": 45.0,
+   "noaa_admin1": "Diyala",
+   "noaa_note": null,
+   "admin1_ne": "Diyala",
+   "share": 0.1,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 7657,
+   "area_ha_country": 76263,
+   "mirca_class": 2
+  },
+  {
    "id": "irq-wheat-m",
    "iso": "IRQ",
    "crop": "wheat",
@@ -2512,6 +2672,22 @@
    "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
    "area_ha_admin1": 91380,
    "area_ha_country": 717000,
+   "mirca_class": 1
+  },
+  {
+   "id": "isr-wheat-m",
+   "iso": "ISR",
+   "crop": "wheat",
+   "area": "Northern (main MIRCA2000 wheat province)",
+   "lat": 32.8,
+   "lon": 35.4,
+   "noaa_admin1": "HaZafon",
+   "noaa_note": null,
+   "admin1_ne": "Northern",
+   "share": 0.433,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 13194,
+   "area_ha_country": 30467,
    "mirca_class": 1
   },
   {
@@ -2673,6 +2849,38 @@
    "area_ha_admin1": 109394,
    "area_ha_country": 1820344,
    "mirca_class": 3
+  },
+  {
+   "id": "jpn-soybeans-m",
+   "iso": "JPN",
+   "crop": "soybeans",
+   "area": "Hokkaidō (main MIRCA2000 soybeans province)",
+   "lat": 43.1,
+   "lon": 142.8,
+   "noaa_admin1": "Hokkaido",
+   "noaa_note": null,
+   "admin1_ne": "Hokkaidō",
+   "share": 0.141,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 17749,
+   "area_ha_country": 126275,
+   "mirca_class": 8
+  },
+  {
+   "id": "jpn-soybeans-m2",
+   "iso": "JPN",
+   "crop": "soybeans",
+   "area": "Miyagi Prefecture (second MIRCA2000 soybeans province)",
+   "lat": 38.5,
+   "lon": 141.0,
+   "noaa_admin1": "Miyagi",
+   "noaa_note": null,
+   "admin1_ne": "Miyagi Prefecture",
+   "share": 0.056,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 7056,
+   "area_ha_country": 126275,
+   "mirca_class": 8
   },
   {
    "id": "jpn-wheat-m",
@@ -2881,6 +3089,22 @@
    "area_ha_admin1": 3603,
    "area_ha_country": 6238,
    "mirca_class": 12
+  },
+  {
+   "id": "lbn-potatoes-m",
+   "iso": "LBN",
+   "crop": "potatoes",
+   "area": "Beqaa (main MIRCA2000 potatoes province)",
+   "lat": 34.0,
+   "lon": 36.1,
+   "noaa_admin1": "Beqaa",
+   "noaa_note": null,
+   "admin1_ne": "Beqaa",
+   "share": 0.684,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 9862,
+   "area_ha_country": 14416,
+   "mirca_class": 10
   },
   {
    "id": "lbn-wheat-m",
@@ -3651,6 +3875,22 @@
    "mirca_class": 22
   },
   {
+   "id": "mys-rice-m",
+   "iso": "MYS",
+   "crop": "rice",
+   "area": "Sabah (main MIRCA2000 rice province)",
+   "lat": 5.4,
+   "lon": 117.3,
+   "noaa_admin1": "Sabah",
+   "noaa_note": null,
+   "admin1_ne": "Sabah",
+   "share": 0.271,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 189103,
+   "area_ha_country": 697783,
+   "mirca_class": 3
+  },
+  {
    "id": "nam-sorghum-m",
    "iso": "NAM",
    "crop": "sorghum",
@@ -3809,6 +4049,38 @@
    "area_ha_admin1": 6173,
    "area_ha_country": 49979,
    "mirca_class": 12
+  },
+  {
+   "id": "nor-barley-m",
+   "iso": "NOR",
+   "crop": "barley",
+   "area": "Østfold (main MIRCA2000 barley province)",
+   "lat": 59.4,
+   "lon": 11.1,
+   "noaa_admin1": null,
+   "noaa_note": "no NOAA province name matches Østfold; the region reads the country cropland series",
+   "admin1_ne": "Østfold",
+   "share": 0.15,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 18913,
+   "area_ha_country": 125756,
+   "mirca_class": 4
+  },
+  {
+   "id": "nor-barley-m2",
+   "iso": "NOR",
+   "crop": "barley",
+   "area": "Hedmark (second MIRCA2000 barley province)",
+   "lat": 60.6,
+   "lon": 11.6,
+   "noaa_admin1": "Hedmark",
+   "noaa_note": null,
+   "admin1_ne": "Hedmark",
+   "share": 0.136,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 17100,
+   "area_ha_country": 125756,
+   "mirca_class": 4
   },
   {
    "id": "npl-millet-m",
@@ -4163,6 +4435,38 @@
    "mirca_class": 2
   },
   {
+   "id": "pry-rice-m",
+   "iso": "PRY",
+   "crop": "rice",
+   "area": "Caazapá (main MIRCA2000 rice province)",
+   "lat": -26.2,
+   "lon": -56.0,
+   "noaa_admin1": "Caazapá",
+   "noaa_note": null,
+   "admin1_ne": "Caazapá",
+   "share": 0.17,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 4806,
+   "area_ha_country": 28222,
+   "mirca_class": 3
+  },
+  {
+   "id": "pry-rice-m2",
+   "iso": "PRY",
+   "crop": "rice",
+   "area": "Itapúa (second MIRCA2000 rice province)",
+   "lat": -27.0,
+   "lon": -55.8,
+   "noaa_admin1": "Itapúa",
+   "noaa_note": null,
+   "admin1_ne": "Itapúa",
+   "share": 0.158,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 4457,
+   "area_ha_country": 28222,
+   "mirca_class": 3
+  },
+  {
    "id": "pry-wheat-m",
    "iso": "PRY",
    "crop": "wheat",
@@ -4225,6 +4529,22 @@
    "area_ha_admin1": 52366,
    "area_ha_country": 139134,
    "mirca_class": 7
+  },
+  {
+   "id": "sau-potatoes-m",
+   "iso": "SAU",
+   "crop": "potatoes",
+   "area": "Jazan (main MIRCA2000 potatoes province)",
+   "lat": 17.0,
+   "lon": 42.8,
+   "noaa_admin1": "Jizan",
+   "noaa_note": null,
+   "admin1_ne": "Jazan",
+   "share": 0.431,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 6725,
+   "area_ha_country": 15590,
+   "mirca_class": 10
   },
   {
    "id": "sau-wheat-m",
@@ -5043,6 +5363,38 @@
    "mirca_class": 8
   },
   {
+   "id": "twn-rice-m",
+   "iso": "TWN",
+   "crop": "rice",
+   "area": "Yunlin (main MIRCA2000 rice province)",
+   "lat": 23.7,
+   "lon": 120.4,
+   "noaa_admin1": null,
+   "noaa_note": "no NOAA province name matches Yunlin; the region reads the country cropland series",
+   "admin1_ne": "Yunlin",
+   "share": 0.122,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 53747,
+   "area_ha_country": 440492,
+   "mirca_class": 3
+  },
+  {
+   "id": "twn-rice-m2",
+   "iso": "TWN",
+   "crop": "rice",
+   "area": "Tainan (second MIRCA2000 rice province)",
+   "lat": 23.2,
+   "lon": 120.3,
+   "noaa_admin1": null,
+   "noaa_note": "no NOAA province name matches Tainan / Tainan City; the region reads the country cropland series",
+   "admin1_ne": "Tainan",
+   "share": 0.109,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 48091,
+   "area_ha_country": 440492,
+   "mirca_class": 3
+  },
+  {
    "id": "tza-millet-m",
    "iso": "TZA",
    "crop": "millet",
@@ -5377,6 +5729,38 @@
    "area_ha_admin1": 14775,
    "area_ha_country": 55412,
    "mirca_class": 22
+  },
+  {
+   "id": "ven-rice-m",
+   "iso": "VEN",
+   "crop": "rice",
+   "area": "Guárico State (main MIRCA2000 rice province)",
+   "lat": 8.9,
+   "lon": -67.3,
+   "noaa_admin1": "Guárico",
+   "noaa_note": null,
+   "admin1_ne": "Guárico State",
+   "share": 0.158,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 24952,
+   "area_ha_country": 158000,
+   "mirca_class": 3
+  },
+  {
+   "id": "ven-rice-m2",
+   "iso": "VEN",
+   "crop": "rice",
+   "area": "Zulia (second MIRCA2000 rice province)",
+   "lat": 10.6,
+   "lon": -71.7,
+   "noaa_admin1": "Zulia",
+   "noaa_note": null,
+   "admin1_ne": "Zulia",
+   "share": 0.156,
+   "share_basis": "harvested area in the admin-1 unit, MIRCA2000 (about 2000)",
+   "area_ha_admin1": 24618,
+   "area_ha_country": 158000,
+   "mirca_class": 3
   },
   {
    "id": "vnm-sugarcane-m",
@@ -5732,6 +6116,16 @@
   {
    "iso": "PYF",
    "crop": "sugarcane",
+   "reason": "MIRCA2000 maps no harvested area of this crop in the country (about 2000)"
+  },
+  {
+   "iso": "SDS",
+   "crop": "corn",
+   "reason": "MIRCA2000 maps no harvested area of this crop in the country (about 2000)"
+  },
+  {
+   "iso": "SDS",
+   "crop": "sorghum",
    "reason": "MIRCA2000 maps no harvested area of this crop in the country (about 2000)"
   },
   {

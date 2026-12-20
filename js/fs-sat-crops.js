@@ -356,9 +356,11 @@
   function scoreLine(iso, c) {
     var cn = cty(iso);
     if (!c) return { html: '', pts: null };
-    var cc = c.crop_condition, p = (c._provenance || {}).crop_condition || {}, sp = p.sub_provenance || {}, F = window.FoodShieldScore;
-    if (!(typeof cc === 'number' && isFinite(cc))) return { html: 'No crop-condition term: no early-warning area in ' + esc(cn) + ', so crops leave its score' + (c.fdrs != null ? ' of ' + esc(c.fdrs) : '') + ' unchanged.', pts: null };
-    var cv = Array.isArray(c.c) ? c.c.slice() : null, after = cv ? cv[4] : null, src = (sp.n_rows ? ' <span class="fsc-q">(' + sp.n_rows + ' early-warning area' + (sp.n_rows > 1 ? 's' : '') + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ')</span>' : '');
+    var cc = c.crop_condition, F = window.FoodShieldScore;
+    if (!(typeof cc === 'number' && isFinite(cc))) return { html: 'No crop-condition term: no food-crop region read in ' + esc(cn) + ', so crops leave its score' + (c.fdrs != null ? ' of ' + esc(c.fdrs) : '') + ' unchanged.', pts: null };
+    /* 2026-12-20: the term is built from the same crop_signals.json regions as the lines above (scripts/_crop_condition.py),
+       so the count note that flagged the early-warning rows as a different set is gone. */
+    var cv = Array.isArray(c.c) ? c.c.slice() : null, after = cv ? cv[4] : null, src = '';
     if (!F || !cv || typeof after !== 'number' || !isFinite(after) || cc >= 100) return { html: 'Crop condition ' + Math.round(cc) + '/100 feeds the Climate part of the score.' + src, pts: null };
     var before = Math.max(0, (after - cc) / (1 - cc / 100)), cv0 = cv.slice(); cv0[4] = before;
     var d1 = F.decomposition(cv, c._sce), d0 = F.decomposition(cv0, c._sce), pts = (d1.base + d1.amp) - (d0.base + d0.amp);

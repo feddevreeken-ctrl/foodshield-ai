@@ -479,8 +479,12 @@ def main() -> int:
             const under = new Set(shown.filter(r => r.in_season).map(r => r.iso)).size;
             const wrap = ['enso-map', 'enso-maptag', 'enso-legend', 'enso-map-ranking'].map(id => document.getElementById(id).textContent).join(' '), wcOni = O.cases[O.who_pays_case].oni, obs = O.cases.observed.oni;
             const cls = k => document.querySelectorAll('#enso-map path.enso-mod-' + k).length;
-            return {mode: document.getElementById('enso-mode').value, isos: isos.length, fall: cls('fall'), rise: cls('rise'), wantFall: isos.filter(i => dirOf(i) === 'fall').length,
-                    wantRise: isos.filter(i => dirOf(i) === 'rise').length, light: document.querySelectorAll('#enso-map path.enso-pub-fall, #enso-map path.enso-pub-rise, #enso-map path.enso-pub-mixed').length,
+            // 2026-12-20 (gate r15: Cambodia maize arrived with the new calendars as an exploratory-only row): the 2026-10-05 court rule (C3)
+            // says exploratory rows are not headline figures, and the page hatches only countries with a non-exploratory fitted row.
+            const fitIsos = isos.filter(i => shown.some(r => r.iso === i && !(r.model_quality && r.model_quality.tier === 'exploratory')));
+            const dirFit = iso => { const rs = shown.filter(r => r.iso === iso && !(r.model_quality && r.model_quality.tier === 'exploratory')).sort((a, b) => ((a.crop_group === 'cash_root') - (b.crop_group === 'cash_root')) || Math.abs(b.change_kt_record || 0) - Math.abs(a.change_kt_record || 0) || Math.abs(b.change_pct_record) - Math.abs(a.change_pct_record)); return rs[0].change_pct_record < 0 ? 'fall' : rs[0].change_pct_record > 0 ? 'rise' : null; };
+            return {mode: document.getElementById('enso-mode').value, isos: fitIsos.length, fall: cls('fall'), rise: cls('rise'), wantFall: fitIsos.filter(i => dirFit(i) === 'fall').length,
+                    wantRise: fitIsos.filter(i => dirFit(i) === 'rise').length, light: document.querySelectorAll('#enso-map path.enso-pub-fall, #enso-map path.enso-pub-rise, #enso-map path.enso-pub-mixed').length,
                     calls: calls.length, shown: boxes.length, want: rows.length, click: document.querySelectorAll('#enso-map .enso-flab.is-call').length, overlap, inside,
                     plateNums: rows.every(r => calls.some(c => c.textContent.includes(fk(r.change_kt_record)) && c.textContent.includes(r.harvest.replace(/[\u2013\u2212]/g, '-')))),
                     lines: document.querySelectorAll('#enso-map path.enso-flow').length, pressed: document.querySelectorAll('#enso-map .enso-follow [aria-pressed="true"]').length,
@@ -1085,7 +1089,9 @@ def main() -> int:
         # 2026-12-16 round 4 (owner: "keep the gatun lake model unfolded", lanes "restricted now ... important", Rain "doesnt open anything"):
         # Shipping now opens the lane table and the Gatún model, Rain is its own lens, People gained the dated timeline and decision strip;
         # measured at 1440x1000: Ocean 2416, Rain 2396, Harvests 2861, Shipping 4184, Prices 2335, People 2498. About 8% above that.
-        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 3100, 'ensowater': 4520, 'ensomoney': 2500, 'ensolive': 2700}
+        # 2026-12-20 (gate r15, data): the threads file now holds five confirmed impacts (two Paraguay floods added, was three); after
+        # trimming each row to one line People measures 2699 at 1440x1000, so its ceiling moves to 2850 for one or two more rows.
+        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 3100, 'ensowater': 4520, 'ensomoney': 2500, 'ensolive': 2850}
         check("no lens grows past its height ceiling", all(heights.get(k, 0) <= v for k, v in CEIL.items()), str(heights))
         # 2026-09-30 (crop belt): the "Is the expected pattern showing up?" plate weights the 30-day SPI by harvested crop area
         # (data/ref/crop_area_2p5.json.gz, MIRCA2000). Weights sum to 1 per region and crop, and every status is recomputed here from the file.
@@ -2748,6 +2754,25 @@ def main() -> int:
                 && notes.includes('Price-risk band: seasonality and pull back toward the 3-year level, not an El Niño forecast.')
                 && oni && notes.includes('Ranges first published ') && notes.includes(first.slice(0, 4)) && notes.includes(String(+first.slice(8, 10))) && notes.includes('checked against prices as months arrive');
         }"""))
+        # 2026-12-20: a series whose FPMA fetch failed keeps its last good row, marked stale with no model numbers; the rail says
+        # so on the row, prints "-" where it has no number, and a kept-last-good outlook is named once on the data line.
+        check("Prices rail: every stale row shows 'last good reading <Mon YYYY>, fetch failed <date>' and no model number or band; a kept outlook says so once", page.evaluate("""async () => {
+            const P = (await (await fetch('data/enso_price_outlook.json')).json()).data;
+            const rows = P.rows.map(r => Object.assign({}, r)), z = rows.find(r => r.aftermath.now && typeof r.aftermath.now.pct === 'number');
+            if (!z || !window.__ensoPoutRail) return false;
+            Object.assign(z, { model: null, stale: { reason: 'FPMA price fetch failed: ConnectionResetError', as_of: '2026-11', since: '2026-12-20' } });
+            z.aftermath = Object.assign({}, z.aftermath); delete z.aftermath['2023-24'];
+            const box = document.createElement('div');
+            box.innerHTML = window.__ensoPoutRail(rows, { generated_at: '2026-12-19T03:00:00+00:00', kept_last_good: { since: '2026-12-20T12:00:00+00:00', reason: 'GET https://fred.stlouisfed.org/graph/fredgraph.csv failed: 403' } });
+            const tr = [...box.querySelectorAll('tbody tr')], st = tr.filter(t => t.querySelector('.enso-pr-stale'));
+            const want = rows.filter(r => r.stale && r.aftermath.now && typeof r.aftermath.now.pct === 'number').length;
+            const kept = [...box.querySelectorAll('.enso-pout-kept')].map(p => p.textContent);
+            const clean = document.createElement('div'); clean.innerHTML = window.__ensoPoutRail(P.rows.filter(r => !r.stale), {});
+            return st.length === want && want === 1 && st.every(t => t.querySelector('.enso-pr-stale').textContent === 'last good reading Nov 2026, fetch failed 20 Dec 2026'
+                    && t.cells[2].textContent === '-' && t.cells[3].textContent === '-' && !t.querySelector('.enso-pr-band, svg'))
+                && kept.length === 1 && kept[0] === 'Outlook kept from 19 Dec 2026: US CPI (FRED) refused the refresh since 20 Dec 2026.'
+                && !clean.querySelector('.enso-pr-stale, .enso-pout-kept');
+        }"""))
         # the status sentence leads the lens head, computed from the rows (southern African maize panel countries, biggest risers)
         check("Prices lens head opens with the status sentence from the data, then the world-price finding", page.evaluate("""async () => {
             const P = (await (await fetch('data/enso_price_outlook.json')).json()).data, A = (await (await fetch('data/enso_price_analogs.json')).json()).data;
@@ -3186,10 +3211,15 @@ def main() -> int:
         _xf = (_gx.get('extracted') or {}).get('fields', {})
         _a36 = _gx['id'] != 'A-36-2026' or (_xf['draft_ft']['value'] == 49.0 and _xf['neopanamax_slots']['value'] == 10 and _xf['total_slots']['value'] == 33
                                             and _xf['first_booking_date']['value'] == '2026-10-15' and _xf['advisory_date']['value'] == '2026-09-28')
-        # 2026-12-16: A-44-2026 came back with only its date read; with no draft or slot field the page prints no extracted line, which is right.
+        # 2026-12-20: A-44-2026 had come back date-only (the news-item fallback puts feet first and gives no year); the parser
+        # now reads both orders, so an advisory whose title is about the draft must yield a draft, and the page must show it.
+        _a44 = _gx['id'] != 'A-44-2026' or (_xf['draft_ft']['value'] == 49.0 and _xf['draft_effective']['value'] == '2026-12-27')
+        _draft_adv = 'draft' in _gx['title'].lower()
+        _has_op = any(_xf.get(k, {}).get('value') is not None for k in ('draft_ft', 'neopanamax_slots', 'total_slots'))
         check("ACP advisory: the newest one is read into draft, slots and booking date with the source sentence; marked pending review; the curated live_2026 draft is untouched",
-              _a36 and _gx['extracted']['status'] == 'automated extraction, pending review' and all(v['snippet'] for k, v in _xf.items() if v['value'] is not None)
-              and bool(intel and intel['x'] and ('pending review' in intel['xh'] or (not intel['xh'] and not any(_xf.get(k, {}).get('value') is not None for k in ('draft_ft', 'neopanamax_slots', 'total_slots')))) and intel['x']['curated_draft_ft'] == float(__import__('re').search(r'\((\d{2}(?:\.\d)?)\s*ft\)', next(l for l in _pjson.load(open(ROOT / 'data' / 'enso_lanes.json'))['data']['lanes'] if l['id'] == 'panama')['live_2026']['draft']).group(1))), str(intel and intel['xh'][:160]))
+              _a36 and _a44 and (not _draft_adv or _xf.get('draft_ft', {}).get('value') is not None)
+              and _gx['extracted']['status'] == 'automated extraction, pending review' and all(v['snippet'] for k, v in _xf.items() if v['value'] is not None)
+              and bool(intel and intel['x'] and ('pending review' in intel['xh'] if _has_op else not intel['xh']) and intel['x']['curated_draft_ft'] == float(__import__('re').search(r'\((\d{2}(?:\.\d)?)\s*ft\)', next(l for l in _pjson.load(open(ROOT / 'data' / 'enso_lanes.json'))['data']['lanes'] if l['id'] == 'panama')['live_2026']['draft']).group(1))), str(intel and intel['xh'][:160]))
         check("evidence cards: five claims, each with the same seven checks and a High, Moderate or Low word from the written rule, no em dash",
               bool(intel) and set(intel['cards']) == {'panama', 'nino_forecast', 'zimbabwe_maize', 'pattern_sa', 'food_access'}
               and all(c and c['rating'] in ('High', 'Moderate', 'Low') and c['n'] == 7 and c['kinds'] == 'source,age,validation,coverage,fvo,attr,confirm' and not c['dash']

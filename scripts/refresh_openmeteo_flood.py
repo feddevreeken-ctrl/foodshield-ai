@@ -33,8 +33,17 @@ URL = "https://flood-api.open-meteo.com/v1/flood"
 # 2026-12-15: re-snapped to the GloFAS main channel. Most points sat on small side cells (Yangtze at Wuhan read 12 m3/s,
 # the Mississippi 1 m3/s). Each point moved to the cell with the largest 30-day mean discharge within 0.25 deg of the old
 # point (0.5 deg for Patna, Irrawaddy, Mekong delta, Chao Phraya, Zambezi), checked against known flows: Mississippi
-# about 10,000 m3/s, Yangtze at Wuhan about 16,000, Parana about 25,000. Amazon (Manaus), Shire and Mangoky were NOT
-# re-snapped: the Open-Meteo daily request limit was hit; their old points stay and the map hides points under 20 m3/s.
+# about 10,000 m3/s, Yangtze at Wuhan about 16,000, Parana about 25,000.
+# 2026-12-20: the last three re-snapped to the GloFAS cell centre (0.05 deg grid, centres at .025/.075) with the largest
+# 30-day mean discharge within about 10 km of the named gauge or town (the script has no upstream-area layer; on these
+# reaches the largest discharge is the main stem):
+#   Amazon (Manaus)  -3.10, -60.00 (2.8 m3/s, a side cell)  -> -3.125, -59.925, the Amazon just below the Negro-Solimoes
+#                    confluence, about 10 km east of Manaus: about 54,700 m3/s in Dec 2026.
+#   Shire            -16.05, 35.13 (0.3 m3/s, ~35 km east of the river) -> -16.075, 34.775, the Shire at the Chikwawa
+#                    gauge (-16.03, 34.80): about 1,600 m3/s.
+#   Mangoky          -21.42, 43.66 (~40 km north of the river) -> -21.825, 44.025, the Mangoky at the Banian gauge
+#                    (-21.9, 44.02, RivDIS/PANGAEA): about 17 m3/s at the end of the dry season. This is the main
+#                    channel (every cell along the lower Mangoky reads 16-22 m3/s now), so it is still hidden under 20.
 RIVER_GAUGES = [
     ("BGD", "Ganges/Padma",   23.60, 90.00),
     ("PAK", "Indus",           25.15, 68.25),
@@ -55,7 +64,7 @@ RIVER_GAUGES = [
     ("NER", "Niger (Niamey)",  13.51, 2.01),
     ("MLI", "Niger (Mopti)",   14.75, -4.15),
     ("USA", "Mississippi (Baton Rouge)", 30.70, -91.43),
-    ("BRA", "Amazon (Manaus)", -3.10, -60.00),
+    ("BRA", "Amazon (Manaus)", -3.125, -59.925),
     ("PER", "Amazon (Iquitos)", -3.65, -73.25),
     ("COL", "Magdalena",       4.40, -74.85),
     ("ARG", "Paraná",          -27.35, -58.73),
@@ -64,8 +73,8 @@ RIVER_GAUGES = [
     ("HTI", "Artibonite",      19.17, -72.75),
     ("PHL", "Cagayan",         17.87, 121.62),
     ("IDN", "Solo",            -7.50, 112.25),
-    ("MWI", "Shire",           -16.05, 35.13),
-    ("MDG", "Mangoky",         -21.42, 43.66),
+    ("MWI", "Shire (Chikwawa)", -16.075, 34.775),
+    ("MDG", "Mangoky (Banian)", -21.825, 44.025),
 ]
 
 
@@ -163,7 +172,8 @@ def main():
         notes=(
             "River discharge anomalies for 30 flood-exposed countries (GloFAS model). "
             "flood_flag = 7d mean discharge >+75% vs 30d baseline and at least 20 m3/s. "
-            "off_channel = 30-day mean under 20 m3/s: the point is off the named river, so no anomaly is given."
+            "off_channel = 30-day mean under 20 m3/s: no anomaly is given and the map does not draw it (a side cell, "
+            "or a main channel at its dry-season low, as the Mangoky at Banian in December)."
         ),
         status="partial" if failed else "ok",
         meta={"failed": sorted(set(failed)), "n_ok": len(out), "n_points": len(RIVER_GAUGES)},

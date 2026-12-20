@@ -23,6 +23,7 @@ Output: data/enso_price_analogs.json
 import statistics
 
 from _common import http_get, keep_last_good, write_json
+from build_enso_price_outlook import failed_countries, fetch_prices, hard_failures
 
 API = "https://fpma.fao.org/giews/v4/global/price_module/api/v1"
 TOOL_URL = "https://fpma.fao.org/giews/fpmat4/"
@@ -95,9 +96,12 @@ def main():
     if not picked:
         raise RuntimeError("FPMA series list matched none of the analog series")
 
-    body = http_get(f"{API}/FpmaSeriePrice/", params={"uuid__in": ",".join(s["uuid"] for s in picked.values()),
-                                                      "periodicity": "monthly", "format": "json"}, timeout=120).json()
-    rows = {r.get("uuid"): r.get("datapoints") or [] for r in (body.get("results") if isinstance(body, dict) else body) or []}
+    # Shared FPMA fetch (retries series one by one); a failed fetch keeps the last good file, never drops a country.
+    rows, failed = fetch_prices([s["uuid"] for s in picked.values()])
+    hard = hard_failures(failed)
+    if hard:
+        keep_last_good("enso_price_analogs.json", f"FPMA price fetch failed for {len(hard)} of {len(picked)} analog series "
+                                                  f"({', '.join(failed_countries(list(picked.values()), hard))})")
 
     countries, per_event = [], {label: [] for label, _ in EVENTS}
     for iso, _, _, _ in SERIES:

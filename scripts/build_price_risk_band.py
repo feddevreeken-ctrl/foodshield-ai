@@ -37,7 +37,7 @@ import math
 import statistics
 from datetime import date
 
-from _common import DATA_DIR, http_get, stamp_inputs, write_json
+from _common import DATA_DIR, http_get, keep_last_good, stamp_inputs, write_json
 import build_enso_price_outlook as bo
 
 try:
@@ -574,7 +574,14 @@ def fetch_series():
     want = {(i, m, c, t) for i, m, c, t, _ in bo.SERIES}
     uuids = [s["uuid"] for s in listing if ((s.get("iso3_country_code") or "").upper(), s.get("market_name"),
                                             s.get("commodity_name"), (s.get("price_type") or "").upper()) in want]
-    dps = bo.fetch_prices(uuids)
+    dps, failed = bo.fetch_prices(uuids)
+    # The band is one pooled fit: a series lost to a failed fetch would silently change every other series' band.
+    hard = bo.hard_failures(failed)
+    if hard:
+        keep_last_good("enso_price_risk.json", f"FPMA price fetch failed for {len(hard)} of {len(uuids)} series "
+                                               f"({', '.join(bo.failed_countries(listing, hard))})")
+    if failed:
+        print(f"[price risk][WARN] FPMA answered with no datapoints for {', '.join(bo.failed_countries(listing, failed))}")
     out = []
     for iso, market, commodity, ptype, staple in bo.SERIES:
         hits = [s for s in listing if (s.get("iso3_country_code") or "").upper() == iso and s.get("market_name") == market

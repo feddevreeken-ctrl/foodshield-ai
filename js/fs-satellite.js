@@ -402,8 +402,9 @@
       '<polyline points="' + p.slice(n - 7).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>' +
       '<circle cx="' + X(n - 1) + '" cy="' + Y(s[n - 1]) + '" r="2.2" fill="' + col + '"/></svg>';
   }
-  /* A river point whose 30-day mean is under 20 m³/s sits on a side channel, not the named river (2026-12-15: Yangtze at
-     Wuhan read 12 m³/s before the points were re-snapped): it is not drawn, and the key counts it. */
+  /* A river point whose 30-day mean is under 20 m³/s is not drawn, and the key names it (2026-12-15: Yangtze at Wuhan read
+     12 m³/s on a side channel before the points were re-snapped; 2026-12-20: the Mangoky at Banian is on its main channel
+     but reads about 17 m³/s at the end of the dry season). */
   function gaugeOk(g) {
     var m = g && g.discharge_30d_m3s != null ? g.discharge_30d_m3s : null, s = (g && g.series) || [];
     if (m == null && s.length) m = s.reduce(function (a, b) { return a + (+b || 0); }, 0) / s.length;

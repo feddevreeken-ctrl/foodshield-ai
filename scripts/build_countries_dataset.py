@@ -60,7 +60,7 @@ STRUCTURAL_FIELDS = [
     # Pinned original 2030 projection + the score it was authored against; f2030
     # itself is re-based onto the current structural score in publish_displayed().
     "f2030_heritage",
-    # 2026-12-14 -- crop condition now (early warning + satellite), 0-100; js/fdrs.js folds it into
+    # 2026-12-14 -- crop condition now (crop-signal regions + satellite, since 2026-12-20), 0-100; js/fdrs.js folds it into
     # Climate (c[4]). Rebuilt every run by scripts/_crop_condition.py; absent = not covered.
     "crop_condition",
 ]
@@ -101,10 +101,10 @@ FIELD_DESCRIPTIONS = {
     "exportDests": "Structural export-destination ranking used by the dashboard.",
     "suppliers": "Structural top supplier countries used by the dashboard.",
     "supPct": "Supplier concentration share weights paired with suppliers[].",
-    "crop_condition": ("Crop condition now, 0-100 (early-warning levels + NOAA VHI percentile at the country's "
-                       "early-warning rows). js/fdrs.js adds it to Climate (c[4]) at display time: "
-                       "climate + crop x (100 - climate) / 100. "
-                       "Absent where the country has no early-warning row."),
+    "crop_condition": ("Crop condition now, 0-100 (crop-signal region levels + in-season NOAA VHI percentile at the "
+                       "regions in data/crop_signals.json, weighted by national area share). js/fdrs.js adds it to "
+                       "Climate (c[4]) at display time: climate + crop x (100 - climate) / 100. "
+                       "Absent where the country has no food-crop region read."),
 }
 
 LEGACY_SOURCE = "FoodShield embedded country dataset"
@@ -774,7 +774,7 @@ def main():
     print(f"[v2] recomputed FDRS for {v2_applied} countries; "
           f"Economic Access sourced(>=3/4): {ea_sourced}; Grain Buffer sourced: {gb_sourced}")
 
-    # Crop condition now: recomputed from this run's early-warning and satellite files, never carried
+    # Crop condition now: recomputed from this run's crop_signals.json, never carried
     # over from last run's countries.json (a stale "now" reading must drop out, not linger).
     from _crop_condition import compute as _crop_condition
     cc_rows, cc_summary = _crop_condition()
@@ -783,6 +783,9 @@ def main():
         if iso in cc_rows:
             row["crop_condition"] = cc_rows[iso]
     print(f"[crop condition] {cc_summary}")
+    if cc_summary.get("status") != "ok":
+        # Every country loses the term, so Climate drops back to its structural value everywhere: say so loudly.
+        print(f"[crop condition][ERROR] no crop-condition term for any country this run: {cc_summary.get('status')}")
 
     trade_changes = normalize_trade_surface(countries)
 

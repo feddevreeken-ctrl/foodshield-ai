@@ -14137,6 +14137,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-tier-ramp .enso-tier-l:first-child { margin-left:0; }
 /* People: confirmed-impact marks (two or more publishers) */
 #tab-elnino .enso-cf-tab { display:inline-block; padding:1px 6px; font:600 11px/1.5 'Geist',sans-serif; color:#0b1017; background:#e0864a; border-radius:2px; white-space:nowrap; cursor:pointer; box-shadow:0 0 0 1px #0b1017; }
+/* People: confirmed-impact titles on one line, full title on hover (2026-12-20, gate r15: five rows ran past 820 px) */
+@media (min-width:761px) { #tab-elnino #subview-ensolive .p4-timeline:not(.p4-decisions) .p4-name > b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
 /* Ocean: the monthly time bar folds under the key */
 #tab-elnino #enso-sst-dock.enso-sst-fold { border-top:1px solid var(--grid); padding:0 24px; }
 #tab-elnino #enso-sst-dock.enso-sst-fold > summary { cursor:pointer; padding:12px 0; font:400 13px/1.4 'Geist',sans-serif; color:var(--t2); }
@@ -30146,10 +30148,10 @@ function openPanel(c, skipDrilldown) {
   function cropConditionRowHTML(c) {
     if (!c || !c.iso || c.iso.startsWith('US-')) return '';
     const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-    const label = 'Crop condition now (early warning + satellite)';
+    const label = 'Crop condition now (crop regions + satellite)';
     const v = c.crop_condition, p = (c._provenance || {}).crop_condition || {};
     if (!(typeof v === 'number' && isFinite(v))) return `
-    <div class="comp-row" style="opacity:.55" title="No early-warning row for this country: not scored, Climate left as it is.">
+    <div class="comp-row" style="opacity:.55" title="No food-crop region read for this country: not scored, Climate left as it is.">
       <div class="comp-label">${label}<span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:var(--t3);background:var(--bg3);padding:1px 4px;border-radius:3px;margin-left:4px;letter-spacing:.04em;">NO DATA · not scored</span></div>
       <div class="comp-weight">in Climate</div>
       <div class="comp-track" style="position:relative;"><div class="comp-fill" style="width:0%"></div></div>
@@ -30160,7 +30162,7 @@ function openPanel(c, skipDrilldown) {
     const rows = (Array.isArray(p.rows) ? p.rows : []).slice(0, 3).map(r =>
       `<li>${e(c.name)} ${e(r.crop)}, ${e(r.area)}: ${lvl(r.level)}, as of ${e(p.as_of)}${typeof r.vhi_pct === 'number' ? `; VHI ${ord(r.vhi_pct)} percentile, as of ${e(r.vhi_as_of)}` : '; no fresh VHI'}</li>`).join('');
     const badge = (typeof provenanceBadge === 'function') ? provenanceBadge(p.quality_flag || 'modeled') : '';
-    const tip = 'Early-warning levels (none 0, watch 1, warning 2, alert 3) and the satellite VHI percentile at this country\'s growing-area rows, weighted by each region\'s share of national ' + ((p.sub_provenance || {}).share_basis || 'crop area') + '. Adds to Climate: climate + crop x (100 - climate) / 100. At most 9 points on the score.' + (p.note ? ' ' + p.note + '.' : '');
+    const tip = 'Crop-region levels (none 0, watch 1, warning 2, alert 3, the regions the crop report shows) and the in-season satellite VHI percentile, weighted by each region\'s share of national ' + ((p.sub_provenance || {}).share_basis || 'crop area') + '. Adds to Climate: climate + crop x (100 - climate) / 100. At most 9 points on the score.' + (p.note ? ' ' + p.note + '.' : '');
     return `
     <div class="comp-row" title="${e(tip)}">
       <div class="comp-label">${label}${badge}</div>
@@ -50340,6 +50342,16 @@ function fsReportMailHref() {
   function poutName(r) { return String(r.commodity || r.staple || '').replace(/\s*\(.*$/, '').toLowerCase(); }
   function poutSeries(r) { var s = r.series || {}; return (s.market === 'National Average' ? 'national average' : s.market) + ', ' + (s.price_type || '') + (s.real ? ', after inflation' : ', local currency'); }
   function poutMon(ym) { var i = monIdx(ym); return i == null ? '' : monTxt(i); }
+  /* 2026-12-20: a series whose FPMA fetch failed keeps its last good row, marked stale and without model numbers
+     (scripts/build_enso_price_outlook.py); the page says so on the row. */
+  function poutDay(x) { var d = new Date(String(x || '').slice(0, 10)); return isNaN(d) ? '' : d.getUTCDate() + ' ' + MON3[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function poutStale(r) { var s = r && r.stale; return s ? 'last good reading ' + poutMon(s.as_of) + ', fetch failed ' + poutDay(s.since) : ''; }
+  function poutStaleTag(r) { return r && r.stale ? '<span class="enso-pr-stale" style="display:block;font-size:10px;color:#8b8980;font-weight:400">' + esc(poutStale(r)) + '</span>' : ''; }
+  /* The whole outlook kept from an earlier run (e.g. FRED refused the US CPI series): said once, on the Prices data line. */
+  function poutKept() {
+    var m = (S.meta && S.meta.pout) || {}, k = m.kept_last_good; if (!k) return '';
+    return 'Outlook kept from ' + poutDay(m.generated_at) + ': ' + (/fred|CPIAUCSL/i.test(k.reason || '') ? 'US CPI (FRED) refused the refresh' : 'the refresh failed') + ' since ' + poutDay(k.since) + '.';
+  }
   /* 2026-09-30 court verdict, Prices lens. The map and rail say what happened: observed prices since March, after
      inflation, against the last El Niño at the same stage. The only forward view is the grey price-risk band from
      data/enso_price_risk.json: a pooled quantile regression on seasonality and the pull back toward the 3-year level,
@@ -50497,6 +50509,12 @@ function fsReportMailHref() {
   /* The rail on Since March is one ranked table (2026-09-30 verdict): Now (the fill), the last El Niño at the same stage,
      the grey 12-month price-risk range where the series passed its test (else "no reliable band"), and the next dated
      thing to watch. The notes under it carry the band's label, the ONI finding and the forecast-log line. */
+  /* Gate hook (tests/test_elnino_panel.py): the Prices rail rendered with given rows and _meta, then put back. */
+  window.__ensoPoutRail = function (rows, meta) {
+    var keepP = S.pout, keepM = S.meta.pout;
+    try { S.pout = Object.assign({}, keepP || {}, { rows: rows }); S.meta.pout = meta || keepM; return sinceRail(); }
+    finally { S.pout = keepP; S.meta.pout = keepM; }
+  };
   function sinceRail() {
     var ev = pastEv(), yr = poutNowYear(), isos = {};
     poutRows().forEach(function (r) { isos[r.iso3] = 1; });
@@ -50510,10 +50528,10 @@ function fsReportMailHref() {
       var a = (r.aftermath || {})[ev], b = riskBand(r, 12), reach = riskReach(r), e = riskOf(r), x12 = e && e.h && e.h['12'], w = nextWatch(r.iso3, r.staple);
       var why = b ? '12-month price-risk band (80% range): ' + riskText(b) + ', median ' + poutPct(b.p50) + '. Seasonality and pull back toward the 3-year level, not an El Niño forecast.'
         : 'No reliable band: ' + (x12 ? x12.why : 'not tested') + '.' + (reach ? ' A ' + reach + '-month band passed its test.' : '');
-      return '<tr><th scope="row"><button type="button" data-map-country="' + esc(r.iso3) + '" aria-pressed="' + (S.sel === r.iso3) + '"><b>' + esc(nameFor(r.iso3)) + '</b> <span>' + esc(poutName(r)) + '</span></button></th>' +
+      return '<tr><th scope="row"><button type="button" data-map-country="' + esc(r.iso3) + '" aria-pressed="' + (S.sel === r.iso3) + '"><b>' + esc(nameFor(r.iso3)) + '</b> <span>' + esc(poutName(r)) + '</span></button>' + poutStaleTag(r) + '</th>' +
         '<td class="enso-pt-now" data-label="Now">' + esc(poutPct(poutVal(r, 'now'))) + '</td>' +
-        '<td class="enso-pt-then" data-label="' + esc('In ' + ev) + '">' + (a && typeof a.pct === 'number' ? esc(poutPct(a.pct)) : '<span class="enso-pr-none">none</span>') + '</td>' +
-        '<td class="enso-pt-range" data-label="12-month range" title="' + esc(why) + '">' + (b ? '<span class="enso-pr-txt">' + esc(riskText(b)) + '</span>' + mini(b) : '<span class="enso-pr-none">no reliable band</span>') + '</td>' +
+        '<td class="enso-pt-then" data-label="' + esc('In ' + ev) + '">' + (a && typeof a.pct === 'number' ? esc(poutPct(a.pct)) : r.stale ? '-' : '<span class="enso-pr-none">none</span>') + '</td>' +
+        (r.stale ? '<td class="enso-pt-range" data-label="12-month range">-</td>' : '<td class="enso-pt-range" data-label="12-month range" title="' + esc(why) + '">' + (b ? '<span class="enso-pr-txt">' + esc(riskText(b)) + '</span>' + mini(b) : '<span class="enso-pr-none">no reliable band</span>') + '</td>') +
         '<td class="enso-pt-watch" data-label="Next watch"' + (w ? ' title="' + esc(w.text) + '"' : '') + '>' + (w ? esc(shortDate(w.t, w.day)) : '<span class="enso-pr-none">no date</span>') + '</td></tr>' +
 '';
     };
@@ -50524,6 +50542,7 @@ function fsReportMailHref() {
       ? table(rows.slice(0, 5)) + '<details class="enso-rank-more enso-ptable-more"><summary>' + (rows.length - 5) + ' more staples</summary>' + table(rows.slice(5)) + '</details>'
       : table(rows);
     return '<div class="enso-legend-t">Since March ' + esc(yr) + ' · ' + poutRows().length + ' staples, ' + Object.keys(isos).length + ' countries</div>' +
+      (poutKept() ? '<p class="enso-rank-missing enso-pout-kept">' + esc(poutKept()) + '</p>' : '') +
       ledger +
       bulletList([riskLabel(), riskOniLine(), riskLogLine()].filter(Boolean), 'enso-pt-notes') +
       (gap.length ? '<p class="enso-rank-missing">No series in ' + esc(yr) + ': ' + esc(gap.map(function (r) { return nameFor(r.iso3) + ' ' + poutName(r); }).join(', ')) + '.</p>' : '') +
@@ -51709,11 +51728,11 @@ function fsReportMailHref() {
       if (!prs.length) return parts[0] + '<br><span style="color:#8b8980">' + (ex ? esc(ex.reason) + '.' : 'Outside the countries where El Niño’s harvest damage is documented.') + '</span>';
       prs.forEach(function (r) {
         var a = r.aftermath || {}, now = a.now, bd = riskBand(r, 12), d = decompOf(r), e = riskOf(r), x12 = e && e.h && e.h['12'], reach = riskReach(r);
-        parts.push('<b>' + esc(r.commodity) + '</b> <span style="color:#8b8980">' + esc(poutSeries(r)) + '</span>' +
+        parts.push('<b>' + esc(r.commodity) + '</b> <span style="color:#8b8980">' + esc(poutSeries(r)) + '</span>' + poutStaleTag(r) +
           (now ? '<br>' + esc(poutPct(now.pct)) + ' since ' + esc(poutMon(now.from)) + ' (to ' + esc(poutMon(now.to)) + '), after inflation' : '') +
-          '<br>Last El Niño, same stage: ' + ['2015-16', '2023-24'].map(function (k) { return k + ' ' + (a[k] ? esc(poutPct(a[k].pct)) : 'no series'); }).join(' · ') +
-          (d ? '<br><span style="color:#8b8980">Since March: ' + esc(decompNote(d)) + '</span><br>' + decompBar(d, 200) : '') +
-          '<br><span style="color:#8b8980">' + (bd ? '12-month price-risk range ' + esc(riskText(bd)) + ' (median ' + esc(poutPct(bd.p50)) + '), not an El Niño forecast.' : 'No reliable price-risk band' + (x12 ? ': ' + esc(x12.why) : '') + (reach ? '; a ' + reach + '-month band passed its test' : '') + '.') + '</span>' +
+          '<br>Last El Niño, same stage: ' + ['2015-16', '2023-24'].map(function (k) { return k + ' ' + (a[k] ? esc(poutPct(a[k].pct)) : r.stale ? '-' : 'no series'); }).join(' · ') +
+          (d && !r.stale ? '<br><span style="color:#8b8980">Since March: ' + esc(decompNote(d)) + '</span><br>' + decompBar(d, 200) : '') +
+          (r.stale ? '' : '<br><span style="color:#8b8980">' + (bd ? '12-month price-risk range ' + esc(riskText(bd)) + ' (median ' + esc(poutPct(bd.p50)) + '), not an El Niño forecast.' : 'No reliable price-risk band' + (x12 ? ': ' + esc(x12.why) : '') + (reach ? '; a ' + reach + '-month band passed its test' : '') + '.') + '</span>') +
           (r.iso3 === 'THA' ? '<br><span style="color:#8b8980">Bangkok wholesale, an export price.</span>' : '') +
           (r.series && r.series.gap ? '<br><span style="color:#8b8980">This series has a ' + esc(r.series.gap.months) + '-month gap (' + esc(poutMon(r.series.gap.from)) + ' to ' + esc(poutMon(r.series.gap.to)) + '), so its history is thin.</span>' : '') +
           (r.series && r.series.trimmed_tail && r.series.trimmed_tail.length ? '<br><span style="color:#8b8980">Its last ' + esc(r.series.trimmed_tail.length) + ' months are left out: the inflation adjustment there looks extrapolated.</span>' : ''));
@@ -54073,6 +54092,12 @@ function fsReportMailHref() {
     var fitted = hcallFitted();
     items.sort(function (a, b) { return a._flab - b._flab; }).forEach(function (l) {
       var icon = l._icon, el = icon.querySelector && icon.querySelector('.enso-flab-b'); if (!el || !el.style) return;
+      /* 2026-12-20 (gate r15: a callout ran 26 px past the map edge after its crop-status chip arrived): a label that changes
+         size after it was placed (a status chip, a late feed) is placed again at its new size. */
+      if (typeof ResizeObserver === 'function') {
+        if (!S._flabRO) S._flabRO = new ResizeObserver(function () { if (S._flabRaf) return; S._flabRaf = requestAnimationFrame(function () { S._flabRaf = null; placeFollowLabels(); }); });
+        if (!el._flabObs) { el._flabObs = true; S._flabRO.observe(el); }
+      }
       var old = icon.querySelector('.enso-leader'); if (old && old.parentNode) old.parentNode.removeChild(old);
       el.style.transform = '';
       var w = el.offsetWidth, h = el.offsetHeight, p0 = S.map.latLngToContainerPoint(l.getLatLng()), p = p0, best = null;
@@ -54167,7 +54192,7 @@ function fsReportMailHref() {
     if (S.showElsewhere) S.contextPins.forEach(function (m) { m.addTo(S.map); });
     if (hlOn) { drawHeadlines(); S.headlinePins.forEach(function (m) { m.addTo(S.map); }); spreadMarks(); }
     drawCallouts();
-    if (S.sub === 'ensolive') { paint(); try { renderMapRanking(); } catch (e) {} try { renderLive(); } catch (e) {} }
+    if (S.sub === 'ensolive') { paint(); try { renderMapRanking(); } catch (e) {} try { renderLive(); liveFold(); } catch (e) {} }
   }
 
   /* Called by loadDisturbanceData() whenever the hazard list is replaced (a late feed, its self-healing retry, a refresh):
@@ -56356,8 +56381,10 @@ function fsReportMailHref() {
             var label = String(c.publisher || 'Report') + ' · ' + String(c.date);
             var attrs = ' class="p4-report" style="left:' + impactAxis.pos(date) + '%" title="' + esc(label) + '" aria-label="' + esc(label) + '"';
             return c.url ? '<a' + attrs + ' href="' + esc(safeUrl(c.url)) + '" target="_blank" rel="noopener"></a>' : '<span' + attrs + '></span>';
-          }).join('') + '</div><div class="p4-dates">' + esc(fmtDate(t.start)) + ' to ' + esc(fmtDate(t.end || t.last_dated_report)) + '</div></div>' +
-          '<div class="p4-status"><b>' + esc(t.event_confidence.n_independent) + ' sources</b><span>' + esc(STATE[t.state] || t.state) + '</span></div></div>';
+          /* 2026-12-20 (gate r15: five confirmed rows ran the plate past 820 px): the date span joins the status column instead of a
+             line of its own under the bar; the state word stays only where it says more than "Confirmed". */
+          }).join('') + '</div></div>' +
+          '<div class="p4-status"><b>' + esc(t.event_confidence.n_independent) + ' sources</b><span>' + (String(t.start).slice(0, 10) === String(t.end || t.last_dated_report).slice(0, 10) ? esc(fmtDate(t.start)) : esc(fmtDate(t.start).replace(/ \d{4}$/, '')) + ' to ' + esc(fmtDate(t.end || t.last_dated_report))) + (t.state !== 'confirmed' ? ' · ' + esc(STATE[t.state] || t.state) : '') + '</span></div></div>';
       }).join('') + '</div>';
       var confirmed = '<figure class="enso-plate is-published enso-threads-plate" data-kind="published">' +
         plateHead('Confirmed impacts', SRC, stamp(metaDate('evthreads')), 'published') +
@@ -56829,14 +56856,7 @@ function fsReportMailHref() {
         var tail = pn.querySelector(':scope > #enso-live-pastneed'); if (tail) storyPut(ev, tail);
         /* People answers who is hit now: confirmed impacts and export decisions stay open; single-source signals,
            the press feed and the country ledger go in the fold (renderLive redraws #enso-live, so stale copies go first). */
-        if (sub === 'ensolive') {
-          var lv = document.getElementById('enso-live');
-          ['.enso-rq-early-plate', '.enso-wire-plate', '.enso-rq-ledger-fold'].forEach(function (sel) {
-            var n = lv && lv.querySelector(':scope > ' + sel); if (!n) return;
-            ev.querySelectorAll(':scope > ' + sel).forEach(function (o) { o.remove(); });
-            storyPut(ev, n);
-          });
-        }
+        if (sub === 'ensolive') liveFold();
         ev.hidden = false;
       } catch (e) { console.error('story ' + sub, e && e.stack); }
     });
@@ -56851,6 +56871,17 @@ function fsReportMailHref() {
         evA.appendChild(src);
       }
     }
+  }
+  /* 2026-12-20 (gate r15: People showed Early signals and the press feed twice, open and folded): renderLive redraws #enso-live
+     whenever the People map's marks change (a toggle, a zoom), so the move into the fold runs after every redraw, not only
+     with the story pass. */
+  function liveFold() {
+    var ev = document.getElementById('enso-evfold-ensolive'), lv = document.getElementById('enso-live'); if (!ev || !lv) return;
+    ['.enso-rq-early-plate', '.enso-wire-plate', '.enso-rq-ledger-fold'].forEach(function (sel) {
+      var n = lv.querySelector(':scope > ' + sel); if (!n) return;
+      ev.querySelectorAll(':scope > ' + sel).forEach(function (o) { o.remove(); });
+      storyPut(ev, n);
+    });
   }
   function finishPlates() {
     var panel = document.getElementById('subview-' + S.sub); if (!panel) return;
@@ -58376,7 +58407,7 @@ function fsReportMailHref() {
     feats.forEach(function (f) { var i = isoOf(f), pr = f.properties || {}; if (i && (!S.names[i] || pr.ADM0_A3 === i)) S.names[i] = pr.name || i; });
       }
     }
-    if (!S.drawn.live) { renderLive(); S.drawn.live = true; }
+    if (!S.drawn.live) { renderLive(); liveFold(); S.drawn.live = true; }
 
     /* The hero and the limits live outside the sub-views, so they render once
        regardless of which view is open. */
@@ -58416,7 +58447,7 @@ function fsReportMailHref() {
            that prints one has to be rebuilt here, or it ships raw ISO codes. */
         renderControls(); renderCalendar(); renderOutlook(); renderHindcast(); renderDist(); try { renderHvDrill(); } catch (e) { console.error('hvdrill', e && e.stack); } try { renderHitList(); } catch (e) { console.error('hitlist', e && e.stack); } renderFields();
         try { renderChain(); } catch (e) {} try { renderExAbs(); } catch (e) { console.error("exabs", e && e.stack); }
-        if (S.drawn.live) renderLive();
+        if (S.drawn.live) { renderLive(); liveFold(); }
         if (S.drawn.water) renderWater();
         if (S.drawn.money) { renderPriceAnalog(); renderWhoPays(); renderPriceWatch(); renderMoney(); }
         if (S.drawn.mech) { renderMechanism(); renderPacific(); }

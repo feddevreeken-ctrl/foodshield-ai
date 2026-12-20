@@ -356,7 +356,15 @@ def main():
     if not uuids:
         raise RuntimeError("FPMA series list matched none of the counterfactual series")
     enso = json.loads((DATA_DIR / "enso.json").read_text())["data"]["history"]
-    out = build(listing, po.fetch_prices(uuids), enso, world_maize())
+    prices, failed = po.fetch_prices(uuids)
+    # A failed fetch is not a missing series: never rebuild on fewer markets than FPMA lists (the last good file stays).
+    hard = po.hard_failures(failed)
+    if hard:
+        keep_last_good("enso_price_counterfactual.json",
+                       f"FPMA price fetch failed for {len(hard)} of {len(uuids)} series "
+                       f"({', '.join(po.failed_countries(listing, hard))})")
+    # Series FPMA answered with no datapoints flow on, loudly; the thinner-than-committed guard below keeps the last good file.
+    out = build(listing, prices, enso, world_maize())
     # FPMA's API has served thin real-price series at times (2 of 8 markets, 2026-09-30): never replace a fuller
     # committed file with a thinner run; the last good file stays and the page keeps its own dates.
     try:

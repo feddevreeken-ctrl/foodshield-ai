@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "generated_at": "2026-12-14T22:32:50.878597+00:00",
+  "generated_at": "2026-12-20T21:16:02.714484+00:00",
   "version": "v3",
   "method_version": "v3",
   "method": "Each El Niño winter (DJF ONI of +1.0 or more) is left out in turn and the fit is redone on the other years. A harvest is measured against the average of up to 8 earlier harvests, so no later year informs it, and the left-out harvest is also taken out of the averages the other years are measured against. Because yields trend upward, that average runs low. The yardstick is the same fit without its El Niño term (the average of the other years), which carries that trend. 'Sign right' means the fit and the harvest both landed on the same side of the yardstick; beating it means the El Niño term moved the forecast closer to what happened. The 90% band includes year-to-year noise.",
@@ -8,12 +8,12 @@
   "caveat": "Nine winters per pair at most, and none above ONI +2.5, so this tests direction and rough size in past events, not the size of a stronger winter.",
   "method_forward": "Forward walk: each El Niño winter is scored with a fit on earlier harvests only (at least 15); winters with fewer earlier harvests are abstentions, listed per pair. The pairs themselves were chosen on the full record and that selection is not re-run, and the winter's observed ONI is used, so this is a conditional hindcast, not a vintage forecast.",
   "inputs": {
-   "enso_outlook.json": "2026-12-14T22:32:22.737217+00:00"
+   "enso_outlook.json": "2026-12-20T21:12:27.525678+00:00"
   },
   "hand_run": true,
   "builder": "scripts/build_enso_hindcast.py",
   "hand_run_why": "imports build_enso_model (scipy) and reads the FAOSTAT QCL bulk",
-  "next_review_due": "2027-01-13"
+  "next_review_due": "2027-01-19"
  },
  "data": {
   "pairs": {
@@ -1947,6 +1947,189 @@
        "predicted_pct": -8.8,
        "baseline_pct": 12.3,
        "sign_right": true,
+       "in_band": true
+      }
+     ],
+     "abstained_years": [
+      1972
+     ]
+    }
+   },
+   "KHM/corn": {
+    "iso": "KHM",
+    "crop": "corn",
+    "events": 8,
+    "sign_right": 4,
+    "in_band": 8,
+    "mae_log_pts": 14.1,
+    "mae_no_change_log_pts": 14.9,
+    "beats_no_change": true,
+    "held_out": [
+     {
+      "harvest_year": 1972,
+      "djf_oni": 1.55,
+      "actual_pct": 5.8,
+      "predicted_pct": 4.1,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": -5.0,
+      "elnino_predicted_log_pts": -6.7,
+      "sign_right": true,
+      "in_band": true
+     },
+     {
+      "harvest_year": 1982,
+      "djf_oni": 2.14,
+      "actual_pct": -26.4,
+      "predicted_pct": 3.9,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": -41.4,
+      "elnino_predicted_log_pts": -6.9,
+      "sign_right": true,
+      "in_band": true
+     },
+     {
+      "harvest_year": 1986,
+      "djf_oni": 1.18,
+      "actual_pct": 20.9,
+      "predicted_pct": 7.6,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": 8.3,
+      "elnino_predicted_log_pts": -3.4,
+      "sign_right": false,
+      "in_band": true
+     },
+     {
+      "harvest_year": 1991,
+      "djf_oni": 1.54,
+      "actual_pct": 11.6,
+      "predicted_pct": 4.5,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": 0.3,
+      "elnino_predicted_log_pts": -6.3,
+      "sign_right": false,
+      "in_band": true
+     },
+     {
+      "harvest_year": 1997,
+      "djf_oni": 2.22,
+      "actual_pct": -2.5,
+      "predicted_pct": -1.4,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": -13.2,
+      "elnino_predicted_log_pts": -12.1,
+      "sign_right": true,
+      "in_band": true
+     },
+     {
+      "harvest_year": 2009,
+      "djf_oni": 1.47,
+      "actual_pct": 28.5,
+      "predicted_pct": 3.8,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": 14.4,
+      "elnino_predicted_log_pts": -6.9,
+      "sign_right": false,
+      "in_band": true
+     },
+     {
+      "harvest_year": 2015,
+      "djf_oni": 2.5,
+      "actual_pct": -17.6,
+      "predicted_pct": -0.2,
+      "baseline_pct": 11.3,
+      "elnino_actual_log_pts": -30.0,
+      "elnino_predicted_log_pts": -10.9,
+      "sign_right": true,
+      "in_band": true
+     },
+     {
+      "harvest_year": 2023,
+      "djf_oni": 1.84,
+      "actual_pct": 18.2,
+      "predicted_pct": -0.2,
+      "baseline_pct": 11.1,
+      "elnino_actual_log_pts": 6.2,
+      "elnino_predicted_log_pts": -10.7,
+      "sign_right": false,
+      "in_band": true
+     }
+    ],
+    "forward": {
+     "events": 7,
+     "sign_right": 2,
+     "in_band": 5,
+     "mae_log_pts": 20.4,
+     "mae_no_change_log_pts": 16.7,
+     "beats_no_change": false,
+     "held_out": [
+      {
+       "harvest_year": 1982,
+       "djf_oni": 2.14,
+       "train_years": 16,
+       "actual_pct": -26.4,
+       "predicted_pct": 7.7,
+       "baseline_pct": -7.8,
+       "sign_right": false,
+       "in_band": false
+      },
+      {
+       "harvest_year": 1986,
+       "djf_oni": 1.18,
+       "train_years": 20,
+       "actual_pct": 20.9,
+       "predicted_pct": -11.5,
+       "baseline_pct": -9.0,
+       "sign_right": false,
+       "in_band": false
+      },
+      {
+       "harvest_year": 1991,
+       "djf_oni": 1.54,
+       "train_years": 25,
+       "actual_pct": 11.6,
+       "predicted_pct": -5.6,
+       "baseline_pct": -4.1,
+       "sign_right": false,
+       "in_band": true
+      },
+      {
+       "harvest_year": 1997,
+       "djf_oni": 2.22,
+       "train_years": 31,
+       "actual_pct": -2.5,
+       "predicted_pct": -4.4,
+       "baseline_pct": -2.1,
+       "sign_right": true,
+       "in_band": true
+      },
+      {
+       "harvest_year": 2009,
+       "djf_oni": 1.47,
+       "train_years": 43,
+       "actual_pct": 28.5,
+       "predicted_pct": 2.9,
+       "baseline_pct": 9.6,
+       "sign_right": false,
+       "in_band": true
+      },
+      {
+       "harvest_year": 2015,
+       "djf_oni": 2.5,
+       "train_years": 49,
+       "actual_pct": -17.6,
+       "predicted_pct": -3.4,
+       "baseline_pct": 9.5,
+       "sign_right": true,
+       "in_band": true
+      },
+      {
+       "harvest_year": 2023,
+       "djf_oni": 1.84,
+       "train_years": 57,
+       "actual_pct": 18.2,
+       "predicted_pct": -0.1,
+       "baseline_pct": 10.9,
+       "sign_right": false,
        "in_band": true
       }
      ],

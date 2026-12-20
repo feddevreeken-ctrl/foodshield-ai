@@ -41,6 +41,7 @@ import json
 import math
 import re
 import statistics
+import time
 from datetime import date
 
 from _common import DATA_DIR, http_get, keep_last_good, stamp_inputs, write_json
@@ -113,6 +114,14 @@ GAP_MIN_MONTHS = 12          # a run of missing months this long inside a series
 # One year is thin, but a higher floor dropped MWI 2023-24, the model's worst miss, from every table (model MAE 25.9 -> 24.4).
 CLIM_MIN_YEARS = 1
 REPLAY_NO_SKILL = "no demonstrated skill against a climatology baseline"
+# 2026-12-20: a connection reset left ZAF and THA with no datapoints and they were filed as "no current CPI-deflated
+# monthly series". A fetch that fails (error, timeout or an empty answer) is now retried series by series, then the
+# last good row is kept and marked stale; past this many countries the build stops and the last good file stays.
+FETCH_RETRY_SLEEPS = (10, 30, 60)
+FETCH_DEADLINE_S = 200        # the run_all step cap is 300 s; past this the retries stop and the series stay failed
+MAX_FETCH_FAILED_COUNTRIES = 3
+EMPTY_ANSWER = "empty answer (no datapoints)"
+FETCH_FAILED = "FPMA price fetch failed"
 
 
 def mi(iso):
@@ -487,8 +496,12 @@ def _monthly(s):
     return "", ""
 
 
-def build(listing, datapoints, enso_hist, model, outlook, regions, effects, today=None, world=None):
-    """world: {staple: {month index: world real price}} (see world_real); None leaves pass-through at 0."""
+def build(listing, datapoints, enso_hist, model, outlook, regions, effects, today=None, world=None,
+          failed=None, previous=None):
+    """world: {staple: {month index: world real price}} (see world_real); None leaves pass-through at 0.
+    failed: {uuid: reason} from fetch_prices; previous: rows of the last good output. A series whose fetch failed keeps
+    its previous row (its own latest month, marked stale, no model numbers) or is excluded as a failed fetch."""
+    failed, prev_rows = failed or {}, {(r.get("iso3"), r.get("commodity")): r for r in previous or []}
     today_m = mi((today or date.today()).isoformat())
     events = el_nino_events(enso_hist)
     bad = nino_years(enso_hist)
@@ -516,6 +529,19 @@ def build(listing, datapoints, enso_hist, model, outlook, regions, effects, toda
             excluded.append({"iso3": iso, "commodity": commodity, "reason": "series no longer listed by FPMA"})
             continue
         s = max(hits, key=lambda h: _monthly(h)[1])
+        if s["uuid"] in failed:
+            why = f"{FETCH_FAILED}: {failed[s['uuid']]}"
+            prev = prev_rows.get((iso, commodity))
+            prev_m = (prev or {}).get("latest", {}).get("month")
+            if prev and prev_m and today_m - mi(prev_m) <= MAX_AGE_MONTHS:
+                rows.append({**prev, "model": None, "_stale": True,
+                             "stale": {"reason": why, "as_of": (prev.get("latest") or {}).get("month"),
+                                       "since": (prev.get("stale") or {}).get("since") or (today or date.today()).isoformat()}})
+            else:
+                excluded.append({"iso3": iso, "commodity": commodity, "fetch_failed": True,
+                                 "reason": why + ("; the last good series is older than the age limit" if prev else
+                                                  "; no earlier series on file")})
+            continue
         dps = datapoints.get(s["uuid"]) or []
         real = {mi(d["date"]): d["price_value_real"] for d in dps
                 if d.get("date") and isinstance(d.get("price_value_real"), (int, float)) and d["price_value_real"] > 0}
@@ -590,6 +616,8 @@ def build(listing, datapoints, enso_hist, model, outlook, regions, effects, toda
     usable = [s for s in samples if s["x"] is not None]
     beta = ols([s["x"] for s in usable], [s["y"] for s in usable]) if status == "ok" else None
     for r in rows:
+        if r.pop("_stale", False):
+            continue
         key = f"{r['iso3']}:{r['commodity']}"
         rk = replay_key.get(key)
         r["effect_replay"]["skill"] = ({k: rk[k] for k in rk if k.startswith(("mae_", "hits_", "n"))} if rk else None)
@@ -613,6 +641,10 @@ def build(listing, datapoints, enso_hist, model, outlook, regions, effects, toda
             r["model"] = None
     return {
         "rows": rows,
+        # Series whose FPMA fetch failed this run: their rows (if any) are stale copies, and the pooled fit, skill table
+        # and replay skill above were computed without them.
+        "fit_excluded": sorted({f"{e['iso3']}:{e['commodity']}" for e in excluded if e.get("fetch_failed")}
+                               | {f"{r['iso3']}:{r['commodity']}" for r in rows if r.get("stale")}),
         "model_status": status,
         "skill": pooled,
         "replay_skill": replay_pooled,
@@ -661,15 +693,73 @@ def build(listing, datapoints, enso_hist, model, outlook, regions, effects, toda
     }
 
 
-def fetch_prices(uuids):
-    out, url = {}, f"{API}/FpmaSeriePrice/"
-    params = {"uuid__in": ",".join(uuids), "periodicity": "monthly", "format": "json"}
+def _fetch_into(out, uuids, timeout=120, retries=3):
+    """One paged FpmaSeriePrice request; fills out[uuid] page by page, so pages read before a failure are kept."""
+    url, params = f"{API}/FpmaSeriePrice/", {"uuid__in": ",".join(uuids), "periodicity": "monthly", "format": "json"}
     while url:
-        body = http_get(url, params=params, timeout=120).json()
-        for r in (body.get("results") if isinstance(body, dict) else body) or []:
-            out[r.get("uuid")] = r.get("datapoints") or []
+        body = http_get(url, params=params, timeout=timeout, retries=retries).json()
+        rows = body.get("results") if isinstance(body, dict) else body
+        if not isinstance(rows, list):
+            raise RuntimeError(f"FPMA price response has no series list (got {type(rows).__name__})")
+        for r in rows:
+            if isinstance(r, dict) and r.get("uuid"):
+                out[r["uuid"]] = r.get("datapoints") or []
         url, params = (body.get("next") if isinstance(body, dict) else None), None
-    return out
+
+
+def fetch_prices(uuids, sleeps=FETCH_RETRY_SLEEPS, sleep=time.sleep, deadline_s=FETCH_DEADLINE_S, clock=time.monotonic):
+    """FPMA monthly datapoints for uuids. Returns (prices, failed): prices {uuid: datapoints} holds only series that came
+    back with datapoints; failed {uuid: reason} holds every series the API did not deliver (an error, a timeout, a
+    missing uuid or an empty datapoint list), after a batch request and one-by-one retries with backoff. A failed fetch
+    says nothing about whether FPMA has the series: callers must not file it as "no series"."""
+    got, failed, batch_error, t0 = {}, {}, None, clock()
+    try:
+        _fetch_into(got, uuids)
+    except Exception as e:  # noqa: BLE001 - every series not yet read is retried one by one below
+        batch_error = f"{type(e).__name__}: {str(e)[:200]}"
+        print(f"[FPMA][WARN] batch price request failed ({len(uuids)} series): {batch_error}")
+    todo = [u for u in uuids if not got.get(u)]
+    for u in todo:
+        failed[u] = f"batch request failed ({batch_error})" if batch_error and u not in got else EMPTY_ANSWER
+    for wait in sleeps:
+        if not todo:
+            break
+        if clock() - t0 + wait > deadline_s:
+            print(f"[FPMA][WARN] retry budget of {deadline_s}s spent; {len(todo)} series stay failed")
+            break
+        print(f"[FPMA][WARN] {len(todo)} series came back without datapoints; retrying one by one in {wait}s")
+        sleep(wait)
+        still = []
+        for u in todo:
+            one = {}
+            try:
+                _fetch_into(one, [u], timeout=60, retries=2)
+            except Exception as e:  # noqa: BLE001 - recorded in failed, reported below, never dropped silently
+                failed[u] = f"{type(e).__name__}: {str(e)[:200]}"
+                still.append(u)
+                continue
+            if one.get(u):
+                got[u] = one[u]
+                failed.pop(u, None)
+            else:
+                failed[u] = EMPTY_ANSWER
+                still.append(u)
+        todo = still
+    for u, why in failed.items():
+        print(f"[FPMA][ERROR] price fetch failed for series {u}: {why}")
+    return {u: d for u, d in got.items() if d}, failed
+
+
+def hard_failures(failed):
+    """The failed series whose request raised (network error, timeout, bad body), as opposed to an API that answered
+    with no datapoints. Callers that rebuild one pooled file stop on these; an empty answer is logged and flows on."""
+    return {u: why for u, why in failed.items() if why != EMPTY_ANSWER}
+
+
+def failed_countries(listing, failed):
+    """ISO3 codes of the listed series whose price fetch failed."""
+    by_uuid = {s.get("uuid"): (s.get("iso3_country_code") or "").upper() for s in listing}
+    return sorted({by_uuid.get(u) or "?" for u in failed})
 
 
 def world_real():
@@ -706,15 +796,28 @@ def main():
                                             s.get("commodity_name"), (s.get("price_type") or "").upper()) in want]
     if not uuids:
         raise RuntimeError("FPMA series list matched none of the outlook series")
-    prices = fetch_prices(uuids)
+    prices, failed = fetch_prices(uuids)
     # 2026-10-04: FPMA answered with real (CPI-deflated) prices ending mid-2025 for nearly every series; all were "excluded"
     # and an empty outlook went out with status ok. An outage keeps the last good file (safe_run) and says so in its _meta,
     # which check_consistency reads.
-    if not any(prices.get(u) for u in uuids):
+    if not prices:
         keep_last_good("enso_price_outlook.json", f"FPMA returned no datapoints for any of the {len(uuids)} outlook series")
+    bad = failed_countries(listing, failed)
+    if len(bad) > MAX_FETCH_FAILED_COUNTRIES:
+        keep_last_good("enso_price_outlook.json", f"FPMA price fetch failed for {len(bad)} countries ({', '.join(bad)}), "
+                                                  f"more than {MAX_FETCH_FAILED_COUNTRIES}")
+    try:
+        previous = _load("enso_price_outlook.json").get("rows") or []
+    except (OSError, ValueError, KeyError, AttributeError) as e:
+        print(f"[price outlook][WARN] no readable last good file for stale rows: {e}")
+        previous = []
     out = build(listing, prices, _load("enso.json")["history"], _load("enso_model.json"),
                 _load("enso_outlook.json"), _load("enso_regions.json")["regions"], _load("enso_published_effects.json"),
-                world=world_real())
+                world=world_real(), failed=failed, previous=previous)
+    stale = [f"{r['iso3']} {r['commodity']} (as of {r['stale']['as_of']})" for r in out["rows"] if r.get("stale")]
+    if failed:
+        print(f"[price outlook][ERROR] FPMA fetch failed for {len(failed)} series in {', '.join(bad)}; kept stale: "
+              f"{'; '.join(stale) or 'none'}")
     if not out["rows"] and sum(e["reason"] == "no current CPI-deflated monthly series" for e in out["excluded"]) * 2 >= len(uuids):
         keep_last_good("enso_price_outlook.json", "FPMA served no current CPI-deflated monthly prices for most outlook series")
     sk = out["skill"] or {}
@@ -733,6 +836,10 @@ def main():
                       "it passes its leave-one-event-out skill gate against no change, the analog average and a "
                       "leave-one-year-out climatology; see data.method."))
     env = json.loads(path.read_text())
+    if stale:
+        env["_meta"]["stale_series"] = stale
+    if out["fit_excluded"]:
+        env["_meta"]["fetch_failed"] = out["fit_excluded"]
     env["_meta"].update({"method": out["method"], "universe_rule": UNIVERSE_RULE, "sources": [
         {"name": "FAO GIEWS FPMA Tool", "url": TOOL_URL, "api": API},
         {"name": "FoodShield El Niño harvest model", "file": "data/enso_model.json, data/enso_outlook.json"},

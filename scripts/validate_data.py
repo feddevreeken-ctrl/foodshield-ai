@@ -427,7 +427,12 @@ def _check_enso_price_outlook(text, data):
     if status != 'ok' and data.get('coefficients') is not None:
         return False, f"coefficients published while model_status is {status}"
     n_model = sum(r['model'] is not None for r in data['rows'])
-    return True, f"ok — {len(data['rows'])} rows, model {status} ({n_model} rows with model numbers)"
+    stale = [f"{r['iso3']} {r['commodity']}" for r in data['rows'] if r.get('stale')]
+    for r in data['rows']:
+        if r.get('stale') and r['model'] is not None:
+            return False, f"{r['iso3']} {r['commodity']}: a stale row (FPMA fetch failed) carries model numbers"
+    return True, (f"ok — {len(data['rows'])} rows, model {status} ({n_model} rows with model numbers)"
+                  + (f"; WARNING stale after a failed FPMA fetch: {', '.join(stale)}; fit without {data.get('fit_excluded')}" if stale or data.get('fit_excluded') else ""))
 
 
 def _check_enso_price_risk(text, data):

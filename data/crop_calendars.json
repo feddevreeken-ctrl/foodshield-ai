@@ -28,7 +28,7 @@
    "UKR/barley",
    "UKR/millet"
   ],
-  "generated_at": "2026-12-16T22:23:32.426304+00:00",
+  "generated_at": "2026-12-20T21:10:10.901849+00:00",
   "next_review_due": "2027-09-01",
   "notes": "harvest months drive the ENSO seasonal alignment in build_enso_model.py: harvest Jan-Aug uses ONI DJF(Y), Sep-Dec uses DJF(Y+1)",
   "notes_2026_12_14": "Added sourced calendars for El Nino-sensitive cash and root crops (sugarcane, coffee, cocoa, palm_oil, groundnuts, beans, cotton) and PRY soybeans, BGD rice. Perennial and ratoon crops carry perennial: true and no sowing months. Pairs asked for but left out because no citable calendar was found: sugarcane IND THA AUS PHL IDN ZAF; coffee VNM IDN BRA ETH HND GTM; cassava IDN THA NGA MWI MOZ; groundnuts NGA ZAF; beans GTM ETH.",
@@ -57,7 +57,8 @@
   "notes_2026_12_15": "Added sourced calendars for the owner's El Nino crop list (cocoa SLE BRA; coffee BRA VNM ETH; sugarcane AUS; tea IND KEN LKA; groundnuts NER MLI BFA TCD NGA SDN; sorghum SEN NER MLI BFA TCD SDN). IPAD West Africa bars read from the Wayback copy, about one month of error at bar ends. Asked for but left out because no citable calendar was opened: coffee IDN; sugarcane IND THA.",
   "notes_2026_12_15b": "Added for the crop-signal regions (scripts/_crop_regions.py), read from archived USDA FAS IPAD charts (Wayback 2021-2022 snapshots; bar edges measured against the month gridlines, a month listed when the bar covers 35% or more of it): CHN/rice, CHN/soybeans, CAN/wheat, CAN/barley, RUS/barley, DEU/wheat, DEU/barley, ESP/wheat, ESP/barley, UGA/corn, UGA/millet, SSD/sorghum, SOM/sorghum, SOM/corn, SYR/wheat, SYR/barley, YEM/sorghum, MDG/rice, MMR/rice, KHM/rice, HTI/corn, HTI/rice. Main season only; extra seasons (CHN early/late rice, UGA northern and second seasons, SOM Deyr, MMR and KHM dry rice, HTI second and third seasons, BGD aman rice) left out. No IPAD chart has a potato row; AFG has no IPAD chart.",
   "notes_2026_12_16": "Added from the FAO Crop Calendar database (scripts/build_fao_crop_calendars.py; most common first-season window across FAO's agro-ecological zones): 71 pairs in 40 countries, for top-3 staples by harvested area and top-15 exporters (data/ref/crop_region_targets.json).",
-  "notes_2026_12_16b": "Added 46 pairs in 35 countries from FAO GIEWS country briefs (archive PDFs, text read, quote string-matched) and USDA FAS GAIN annual reports (ITA corn, JPN wheat and rice). Months come only from the quoted text; where planting and harvest sit in different years' briefs the note says so, and several pairs name the crop within 'coarse grains' (SEN, TCD) or 'cereals' (BWA sorghum). Left out as too thin: LSO corn and sorghum (planting given only as the start of a delayed season), USA groundnuts (state table, no national row), SLE sorghum (quote not found). The rest of the 298 pairs have no GIEWS or GAIN text with both a sowing and a harvest window, or no GIEWS brief at all."
+  "notes_2026_12_16b": "Added 46 pairs in 35 countries from FAO GIEWS country briefs (archive PDFs, text read, quote string-matched) and USDA FAS GAIN annual reports (ITA corn, JPN wheat and rice). Months come only from the quoted text; where planting and harvest sit in different years' briefs the note says so, and several pairs name the crop within 'coarse grains' (SEN, TCD) or 'cereals' (BWA sorghum). Left out as too thin: LSO corn and sorghum (planting given only as the start of a delayed season), USA groundnuts (state table, no national row), SLE sorghum (quote not found). The rest of the 298 pairs have no GIEWS or GAIN text with both a sowing and a harvest window, or no GIEWS brief at all.",
+  "notes_2026_12_20": "Added 18 pairs read from FEWS NET livelihood-zone text, USDA FAS GAIN reports (some via APEDA mirrors), FAO Rice Information 2002 country pages, JIRCAS, NIBIO, Teagasc, CFI Argentina and LEBTRADE; each carries source URL, quote string-matched against the fetched page, and a note. Months come only from the quoted text; where a source gave several seasons the note names the one used. Left out: pairs with only a start or an end (partial source), quotes not found on the fetched page (LSO corn and sorghum, SAU sorghum), overlapping windows (AFG rice, PYF potatoes)."
  },
  "data": {
   "AGO": {
@@ -220,6 +221,23 @@
      8
     ],
     "source": "https://web.archive.org/web/20210322082016id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/ssa_ar_calendar.png"
+   },
+   "groundnuts": {
+    "plant": [
+     9,
+     10,
+     11
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ],
+    "added": "2026-12-20",
+    "source": "https://cfi.org.ar/assets/docs/ManiInformeREGIONCENTRO.pdf",
+    "source_label": "Consejo Federal de Inversiones (CFI), Estrategia logistica para la Region Centro - Cadena logistica Mani, Informe final",
+    "note": "Main groundnut crop (Cordoba-centred), sown spring Sep-Nov, harvested Apr-Jun.",
+    "quote": "La siembra del maní generalmente se realiza en primavera, entre los meses de septiembre y noviembre. ... durante los meses de cosecha (abril - junio)"
    }
   },
   "AUS": {
@@ -368,6 +386,21 @@
     "source": "https://api-cropcalendar.apps.fao.org/api/v1/countries/BD/cropCalendar?language=en",
     "source_label": "FAO Crop Calendar database",
     "note": "First season in 5 of 5 agro-ecological zones FAO lists (1. Old Himalayan, Piedmont Plain; 25. Level Barind Tract; 15. Arial Bil...); FAO last updated 09/06/2020."
+   },
+   "corn": {
+    "plant": [
+     11,
+     12
+    ],
+    "harvest": [
+     3,
+     4
+    ],
+    "added": "2026-12-20",
+    "source": "https://agriexchange.apeda.gov.in/MarketReport/100270605202642115132557.pdf",
+    "source_label": "USDA FAS GAIN Bangladesh Grain and Feed Annual BG2026-0002 (APEDA mirror)",
+    "note": "Winter (main, ~85% of output) corn season.",
+    "quote": "Winter corn is sown in November and December and harvested between March and April, while summer corn is planted in March and April and harvested from August to September."
    }
   },
   "BOL": {
@@ -1777,6 +1810,21 @@
     "plant": [],
     "source": "https://web.archive.org/web/2024id_/https://ipad.fas.usda.gov/highlights/2016/08/malaysia/index.htm",
     "source_label": "USDA FAS IPAD palm oil highlights"
+   },
+   "rice": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     1,
+     2
+    ],
+    "added": "2026-12-20",
+    "source": "https://agriexchange.apeda.gov.in/MarketReport/1024506052026427115524148.pdf",
+    "source_label": "USDA FAS GAIN Malaysia Grain and Feed Annual MY2026-0005 (APEDA mirror)",
+    "note": "Main season; off-season is plant 3-4, harvest 7-8.",
+    "quote": "The main season typically begins between September and October, with harvesting occurring between January and February, while the off-season planting starts around March to April, with harvesting between July and August."
    }
   },
   "NGA": {
@@ -2199,6 +2247,24 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Plant window from 2020 brief; harvest start mid-Sep (2021 brief) and end Nov (2024 brief), all same archive PDF",
     "quote": "The 2020 wheat crop, planted in the May-July period [...] Planting of the wheat crop, to be harvested from mid-September, recently concluded in June [...] Harvesting of the 2024 wheat crop is currently starting and will end in November"
+   },
+   "rice": {
+    "plant": [
+     9,
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     1,
+     2,
+     3
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.fao.org/4/y4347e/y4347e1e.htm",
+    "source_label": "FAO Rice Information Vol. 3 (Dec 2002), Paraguay page",
+    "note": "Single main season (table values read as months, page has no unit note).",
+    "quote": "In most cases, rice is planted once in a year. Cropping season Planting Harvesting Main season 9-12 1-3"
    }
   },
   "ROU": {
@@ -4541,6 +4607,20 @@
     "source_label": "FAO GIEWS country brief",
     "note": "2024/25 irrigated wheat season; brief dated 2 June 2025.",
     "quote": "end-April 2025 and was completed by May. Wheat was planted between mid-November and mid-December 2024"
+   },
+   "potatoes": {
+    "plant": [
+     9
+    ],
+    "harvest": [
+     1,
+     2
+    ],
+    "added": "2026-12-20",
+    "source": "https://agriexchange.apeda.gov.in/MarketReport/1135102022026821113657246.pdf",
+    "source_label": "USDA FAS GAIN Saudi Arabia potato report (APEDA mirror)",
+    "note": "First season used; second season plant 12-1, harvest 5-6.",
+    "quote": "Saudi Arabia has two potato production seasons each year, depending on the region and potato variety. The first season starts in September, and harvest occurs between January and February. The second growing season begins in December-January, and the harvest runs from May until the end of June."
    }
   },
   "DOM": {
@@ -4821,6 +4901,20 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Winter wheat planted early Nov to mid-Dec (this quote); harvest mid-May to July (p1: 'Winter cereal harvest started in mid-May and was completed in July 2026').",
     "quote": "Planting of winter barley for harvesting from April 2018 started in mid-October, and that of winter wheat in early November. Planting usually continues up to mid-December."
+   },
+   "corn": {
+    "plant": [
+     7
+    ],
+    "harvest": [
+     11,
+     12
+    ],
+    "added": "2026-12-20",
+    "source": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Annual_Baghdad_Iraq_IZ2023-0002.pdf",
+    "source_label": "USDA FAS, Iraq Grain and Feed Annual 2023",
+    "note": "Autumn yellow-corn season; quotation excerpts omit intervening words.",
+    "quote": "Autumn corn planting takes place in the first half of July ... harvested in the second half of November until the end of December."
    }
   },
   "ITA": {
@@ -4877,6 +4971,20 @@
     "source_label": "USDA FAS GAIN Japan Grain and Feed Annual 2018",
     "note": "Seeds sown in March in nurseries; seedlings transplanted May-June (field planting used).",
     "quote": "seedlings are transplanted in Japan between May and June and harvested between August and October."
+   },
+   "soybeans": {
+    "plant": [
+     6
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.jircas.go.jp/sites/default/files/publication/tars/tars17-_95-102.pdf",
+    "source_label": "JIRCAS Tropical Agriculture Research Series 17, soybean in Japan (p.97-98)",
+    "note": "Central and western Japan (main area) used; text OCR typos corrected; older publication. Quote is the page text as extracted (OCR errors kept).",
+    "quote": "In the central and western pans of japan they arc sown in June and hanested in October and November"
    }
   },
   "LAO": {
@@ -4942,6 +5050,21 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Winter wheat. Planting in November (generic winter cereals, 2019 brief p27, planting can run to Jan); harvest early June-mid Aug (2017 brief p33).",
     "quote": "Most of the 2020 winter cereals will be planted in November ... Harvesting of the 2017 winter wheat crop started in early June and will continue until mid-August."
+   },
+   "potatoes": {
+    "plant": [
+     2,
+     3
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-20",
+    "source": "https://staging.lebtrade.gov.lb/product/potatoes/",
+    "source_label": "LEBTRADE, Promising Markets for Potatoes",
+    "note": "Spring crop in the Bekaa Valley.",
+    "quote": "Planting of the spring crop occurs in February through March, with harvest in June through July."
    }
   },
   "SWZ": {
@@ -4978,6 +5101,175 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Winter wheat; planted Oct-Nov, harvested Jun-Aug; same archive PDF (2019 and 2020 briefs)",
     "quote": "Crops were planted in mid-November [...] Conditions of the 2019 winter wheat crops, to be harvested between June and August 2019 [...] Harvesting of the 2020 wheat crops, planted in October and November last year"
+   }
+  },
+  "IRL": {
+   "potatoes": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-20",
+    "source": "https://teagasc.ie/crops/horticulture/vegetables/potatoes-veg-growing-guide/",
+    "source_label": "Teagasc potato growing guide (vegetables)",
+    "note": "Maincrop potatoes, Ireland; harvest months from Teagasc earlies/second early/maincrop classification, haulm dies back allowing lifting in October.",
+    "quote": "Main crops are planted in April to early May. ... Maincrop (September-October)"
+   }
+  },
+  "NOR": {
+   "barley": {
+    "plant": [
+     5
+    ],
+    "harvest": [
+     8
+    ],
+    "added": "2026-12-20",
+    "source": "https://nibio.no/tema/mat/korn-og-frovekster/korn/_/attachment/inline/f4150361-9043-4231-b92b-ff5707b09103:b13621e38b35571a4289c3713052e55496de1fc2/NIBIO_POP_2025_11_45_Temaark_1.pdf",
+    "source_label": "NIBIO POP 2025 Temaark 1 (korn og frovekster)",
+    "note": "Spring barley, normal sowing around 1 May; harvest-ripe 20-25 August (single dates, so one month each). Quote as on the page (PDF line break removed).",
+    "quote": "Ved såing omkring 1. mai og normale temperaturer og vekstforhold, vil bygg være treskemodent omkring 20.–25. august."
+   }
+  },
+  "SDS": {
+   "corn": {
+    "plant": [
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-20",
+    "source": "https://fews.net/sites/default/files/documents/reports/Livelihoods%20Zone%20Map%20and%20Descriptions%20for%20South%20Sudan.pdf",
+    "source_label": "FEWS NET South Sudan Livelihood Zone Map and Descriptions (Aug 2018), zone SS09 seasonal calendar",
+    "note": "Zone SS09 North-western Nile Basin Cattle and Maize; main harvest Oct-Nov (green maize Aug-Sep not included).",
+    "quote": "Land preparation for all crops is done in March and April, followed by planting in May to July, depending on the type and variety of crop. Maize is harvested green in August and September, while the main harvests of all crops are in October and November."
+   },
+   "sorghum": {
+    "plant": [
+     5,
+     6
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-20",
+    "source": "https://fews.net/sites/default/files/documents/reports/Livelihoods%20Zone%20Map%20and%20Descriptions%20for%20South%20Sudan.pdf",
+    "source_label": "FEWS NET South Sudan Livelihood Zone Map and Descriptions (Aug 2018), zone SS11 seasonal calendar",
+    "note": "Zone SS11 Northern Sorghum and Livestock; main sorghum crop, single rainy season.",
+    "quote": "This is followed by planting, which occupies the rest of May as well as June. The harvest of the main crop, sorghum, is mostly in October and November, however some varieties are harvested in late September and others in December."
+   }
+  },
+  "ISR": {
+   "wheat": {
+    "plant": [
+     11
+    ],
+    "harvest": [
+     4,
+     5,
+     6
+    ],
+    "added": "2026-12-20",
+    "source": "https://agriexchange.apeda.gov.in/MarketReport/121950605202632594811161.pdf",
+    "source_label": "USDA FAS GAIN Israel Grain and Feed Annual MY2026/27 (APEDA mirror)",
+    "note": "Main rainfed winter wheat season.",
+    "quote": "In Israel, wheat is generally planted in November and harvested in late April through early June."
+   }
+  },
+  "BRN": {
+   "rice": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     3
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.jircas.go.jp/sites/default/files/publication/jarq/22-4-334-336_0.pdf",
+    "source_label": "JIRCAS/TARC, Technical Strategies to Increase Rice Yields in the Wasan Rice Project (1989)",
+    "note": "Traditional rainfed single-crop rice, Wasan (Brunei) project report 1989: sowing September, transplanting October (planting read as both months), harvest March.",
+    "quote": "sowing is generally done in September, transplanting in October, and harvesting in March."
+   }
+  },
+  "TWN": {
+   "rice": {
+    "plant": [
+     1,
+     2
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-20",
+    "source": "https://apps.fas.usda.gov/newgainapi/api/Report/DownloadReportByFileName?fileName=Grain+and+Feed+Annual_Taipei_Taiwan_TW2026-0012",
+    "source_label": "USDA FAS, Taiwan Grain and Feed Annual 2026",
+    "note": "First of Taiwan’s two main rice seasons.",
+    "quote": "the first crop planted in January-February and harvested in June-July"
+   }
+  },
+  "CUB": {
+   "rice": {
+    "plant": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "harvest": [
+     10,
+     11,
+     12
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.fao.org/4/y4347e/y4347e0j.htm",
+    "source_label": "FAO Rice Information Vol. 3 (Dec 2002), Cuba page",
+    "note": "Spring/wet season used (table values read as months); dry season is planting 12-3, harvest 4-7.",
+    "quote": "There are two rice-cropping seasons in a year Cropping season Planting Harvesting Spring/Wet season 4-7 10-12 Dry season 12-3 4-7"
+   }
+  },
+  "GUY": {
+   "rice": {
+    "plant": [
+     1,
+     2
+    ],
+    "harvest": [
+     5,
+     6
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.fao.org/4/y4347e/y4347e0v.htm",
+    "source_label": "FAO Rice Information Vol. 3 (Dec 2002), Guyana page",
+    "note": "Main season used (table values read as months, page has no unit note); second season is planting 6-8, harvest 12-1.",
+    "quote": "Rice is planted in two seasons Cropping season Planting Harvesting Main season 1-2 5-6 Second season 6-8 12-1"
+   }
+  },
+  "VEN": {
+   "rice": {
+    "plant": [
+     7,
+     8
+    ],
+    "harvest": [
+     11,
+     12
+    ],
+    "added": "2026-12-20",
+    "source": "https://www.fao.org/4/y4347e/y4347e1t.htm",
+    "source_label": "FAO Rice Information Vol. 3 (Dec 2002), Venezuela page",
+    "note": "Wet season used; dry season is planting Nov-Dec, harvest May-Jun.",
+    "quote": "Two rice crops are grown in a year Cropping season Planting Harvesting Wet season jul-aug nov-dec Dry season nov-dec may-jun"
    }
   }
  }

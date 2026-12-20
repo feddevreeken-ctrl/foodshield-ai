@@ -584,19 +584,49 @@ def _advisory_news_text(adv: dict) -> tuple[str, str, str, str] | None:
 
 def extract_advisory(adv: dict, max_no: int = 0) -> dict:
     text, method, src = None, None, adv["url"]
-    pub = ""
+    pub, pdf_error = "", "pypdf not installed"
     try:
         text = _advisory_pdf_text(adv["url"])
         method = "ACP advisory PDF (pypdf)"
-    except Exception as e:  # noqa: BLE001
-        print(f"  note pdf read failed for {adv['id']}: {e}")
+        if text is not None and len(text.strip()) < 200:
+            pdf_error = f"PDF gave {len(text.strip())} characters of text"
+    except Exception as e:  # noqa: BLE001 -- recorded in the method line below; the news item is the fallback
+        pdf_error = f"{type(e).__name__}: {str(e)[:160]}"
+        print(f"  WARN pdf read failed for {adv['id']}: {pdf_error}")
     if not text or len(text.strip()) < 200:
         news = _advisory_news_text(adv) if adv.get("number") == max_no else None
         if not news:
-            return {"status": "text unavailable", "reason": "PDF reader not installed or unreadable, and no ACP news item matched",
+            return {"status": "text unavailable", "reason": f"PDF not read ({pdf_error}) and no ACP news item matched",
                     "fields": {}}
         text, src, pub, how = news
-        method = f"ACP news item (fallback, PDF text not read; {how})"
+        method = f"ACP news item (fallback, PDF text not read: {pdf_error}; {how})"
+    return {"status": "automated extraction, pending review", "method": method, "source_url": src,
+            "fields": parse_advisory_text(text, adv["id"], pub)}
+
+
+# Draft limit in either order: "14.94 m (49.0 feet)" (the advisory PDFs) or "49 feet (14.94 meters)" (the news items).
+_DRAFT_M_FT = re.compile(r"(\d{2}\.\d{1,2})\s*m(?:etres|eters)?\s*\((\d{2}(?:\.\d)?)\s*(?:feet|ft)")
+_DRAFT_FT_M = re.compile(r"(\d{2}(?:\.\d)?)\s*(?:feet|ft)\.?\s*\((\d{2}\.\d{1,2})\s*m(?:etres|eters)?\b")
+_MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+_DRAFT_START = re.compile(r"\b(?:effective|beginning|starting)\s+(immediately|" + _MONTH + r"\s+\d{1,2}(?:,\s+20\d\d)?)", re.I)
+
+
+def _start_date(token: str, advisory_date: str | None) -> tuple[str | None, str | None]:
+    """'December 27, 2026' -> 2026-12-27. A date with no year (the news items: 'beginning December 27') takes the
+    advisory's year, or the next year when that month is earlier than the advisory's month. Returns (iso, note)."""
+    if re.search(r",\s*20\d\d$", token):
+        return _iso(token), None
+    m = re.match(r"([A-Za-z]+)\s+(\d{1,2})$", token.strip())
+    if not m or not advisory_date or m.group(1).title() not in _MONTHS:
+        return None, None
+    year, adv_month = int(advisory_date[:4]), int(advisory_date[5:7])
+    if _MONTHS[m.group(1).title()] < adv_month:
+        year += 1
+    return _iso(f"{m.group(1)} {m.group(2)}, {year}"), "the text gives no year; taken from the advisory date"
+
+
+def parse_advisory_text(text: str, adv_id: str, pub: str = "") -> dict:
+    """Operational fields from an advisory's text (PDF or news item), each with the sentence it came from."""
     flat = re.sub(r"\s+", " ", text)
     sents = _sentences(text)
     fields: dict = {}
@@ -623,23 +653,31 @@ def extract_advisory(adv: dict, max_no: int = 0) -> dict:
                 note="publication day of the ACP news item; the advisory itself is dated the same day or earlier")
         except ValueError:
             pass
-    # New draft: a sentence about the draft limit that gives metres and feet.
+    # New draft: a sentence about the draft limit that gives metres and feet, in either order.
     for sn in sents:
-        if re.search(r"\bdraft\b", sn, re.I):
-            d = re.search(r"(\d{2}\.\d{1,2})\s*m(?:etres|eters)?\s*\((\d{2}(?:\.\d)?)\s*(?:feet|ft)", sn)
-            if d and re.search(r"maximum (?:authori[sz]ed|allowable)? ?draft", sn, re.I):
-                ft = float(d.group(2))
-                snip = around(sn, d, 160, 40)
-                put("draft_ft", ft, snip)
-                put("draft_m", float(d.group(1)), snip)
-                e = re.search(r"effective (immediately|" + _DATE[1:-1] + ")", sn)
-                if e:
-                    put("draft_effective", "immediately" if e.group(1) == "immediately" else _iso(e.group(1)), around(sn, e, 20, 60))
-                if re.search(r"until further notice", sn, re.I):
-                    put("draft_until", "further notice", snip)
-                if re.search(r"remain(?:s)? in effect|postpon", sn, re.I):
-                    put("draft_kind", "unchanged or postponed, not a new limit", snip)
-                break
+        if not re.search(r"maximum (?:authori[sz]ed|allowable)? ?draft", sn, re.I):
+            continue
+        # The new limit is the last figure in the sentence ("from 48 feet (14.63 meters) to 49 feet (14.94 meters)").
+        hits = [(m, False) for m in _DRAFT_M_FT.finditer(sn)] + [(m, True) for m in _DRAFT_FT_M.finditer(sn)]
+        if not hits:
+            continue
+        d, ft_first = max(hits, key=lambda h: h[0].start())
+        ft, metres = (float(d.group(1)), float(d.group(2))) if ft_first else (float(d.group(2)), float(d.group(1)))
+        snip = around(sn, d, 160, 40)
+        put("draft_ft", ft, snip)
+        put("draft_m", metres, snip)
+        e = _DRAFT_START.search(sn)
+        if e and e.group(1) == "immediately":
+            put("draft_effective", "immediately", around(sn, e, 20, 60))
+        elif e:
+            when, note = _start_date(e.group(1).title() if e.group(1)[0].islower() else e.group(1), (fields.get("advisory_date") or {}).get("value"))
+            if when:
+                put("draft_effective", when, around(sn, e, 20, 60), **({"note": note} if note else {}))
+        if re.search(r"until further notice", sn, re.I):
+            put("draft_until", "further notice", snip)
+        if re.search(r"remain(?:s)? in effect|postpon", sn, re.I):
+            put("draft_kind", "unchanged or postponed, not a new limit", snip)
+        break
     # Daily capacity and first booking date.
     m = re.search(r"from (\w+) to (\w+) (?:daily )?slots", flat) or re.search(r"increase to (\w+) the number of daily", flat, re.I)
     if m:
@@ -664,13 +702,13 @@ def extract_advisory(adv: dict, max_no: int = 0) -> dict:
             note="'effective immediately' read as the advisory date")
     # Supersedes: only what the text says about an earlier advisory or a scheduled step it replaces.
     for sn in sents:
-        o = [x for x in re.findall(r"A-\d+-\d{4}", sn) if x != adv["id"]]
+        o = [x for x in re.findall(r"A-\d+-\d{4}", sn) if x != adv_id]
         if o and re.search(r"supersed|replac|postpone|cancel|amend|as announced|modif", sn, re.I):
             put("supersedes", o[0], sn)
             break
     else:
         fields["supersedes"] = {"value": None, "snippet": "", "note": "the text names no earlier advisory it replaces"}
-    return {"status": "automated extraction, pending review", "method": method, "source_url": src, "fields": fields}
+    return fields
 
 
 def main() -> int:

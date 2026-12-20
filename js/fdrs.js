@@ -129,7 +129,7 @@ function commodityTradeDependency(c, commodity, live, menus) {
     if (asap.stress_score != null) parts.push({v:clip(asap.stress_score),w:0.20});
     if (ccp.warming_c != null) parts.push({v:clip(ccp.warming_c*50),w:0.20});
     if (ndg.food_vulnerability != null && parts.length >= 2) cv[4]=Math.round(original[4]*0.4+composite(parts)*0.6);
-    /* Crop condition now (early warning + satellite; scripts/_crop_condition.py, stored in countries.json) fills
+    /* Crop condition now (crop-signal regions + satellite; scripts/_crop_condition.py, stored in countries.json) fills
        Climate's remaining headroom in proportion: climate' = climate + crop x (100 - climate) / 100. It only adds
        stress (crop 0 = no warning at the covered rows leaves Climate as it is), and Climate weighs 9%, so it can
        move the score by at most 9 points (10 when only 90% of the weight is observed). No reading: unchanged. */

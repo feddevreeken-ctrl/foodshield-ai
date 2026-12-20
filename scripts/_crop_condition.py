@@ -1,27 +1,31 @@
-"""Crop condition now: a country-level 0-100 signal from the early-warning table and NOAA satellite
-vegetation health. Read by build_countries_dataset.py, which stores it per country as `crop_condition`;
+"""Crop condition now: a country-level 0-100 signal from the crop-signal regions (data/crop_signals.json) and their
+NOAA satellite vegetation health. Read by build_countries_dataset.py, which stores it per country as `crop_condition`;
 js/fdrs.js folds it into the Climate component of the displayed score.
 
-Generic over whatever rows data/early_warning.json carries (no row list here). Formula, per country:
+2026-12-20: built from the same regions the satellite report, Country & Flows and the risk panel show
+(crop_signals.json regions), not from the 56-row early-warning table: Brazil's score read 6 crops while the reports
+showed 10. Formula, per country:
 
-  points    none 0, watch 1, warning 2, alert 3 (no_data and unknown levels: row left out)
+  points    region level none 0, watch 1, warning 2, alert 3 (no_data and unknown levels: region left out)
   ew_row    100 * points / 3
-  sat_row   clip(2 * (50 - VHI percentile), 0, 100) from sat_vegetation.json regions[row id] (percentile for the
-            same week in 1991-2020, vhi_pct_1991_2020; the all-years vhi_pct where that is missing), only when the
-            file passes load_input's age limit and the record's as_of is at most SAT_RECORD_MAX_DAYS old;
-            otherwise no satellite term for that row (never a 0)
-  row weight  the row's share of its crop in the country, as early_warning.json gives it in production_share
-            (read defensively). Its basis comes from production_share_basis and is carried into the provenance:
-            today it is a share of national HARVESTED AREA (MIRCA2000 grid, about 2000), not of output, and is
-            never called a production share. If any row of that crop in that country has no share, every row of
-            that crop gets equal weight and the country is flagged "partial"
-  per crop  EW_k = sum(w * ew_row) / sum(w); SAT_k the same over rows with a satellite term
+  sat_row   clip(2 * (50 - VHI percentile), 0, 100) from the region's own signals.vhi (same-week percentile against
+            1991-2020), only at growing and grain fill (the stages where crop_signals scores vegetation), only for a
+            province reading (a national cropland average is not the region's own) and only when the reading is at
+            most SAT_RECORD_MAX_DAYS old; otherwise no satellite term for that region (never a 0)
+  row weight  the region's share_of_national, its share of national HARVESTED AREA of that crop (MIRCA2000 grid,
+            about 2000), not of output, and never called a production share. If any region of that crop in that
+            country has no share, every region of that crop gets equal weight and the country is flagged "partial"
+  per crop  EW_k = sum(w * ew_row) / sum(w); SAT_k the same over regions with a satellite term
   per country  EW = mean of EW_k over crops (equal crop weights: there is no per-crop calorie share for
             most of these crops), SAT = mean of SAT_k over crops that have one
   crop_condition = 0.75 * EW + 0.25 * SAT, or EW alone when no satellite term is fresh
 
+Off-season regions carry level "none" in crop_signals.json (not scored) and count as 0 here, by area share: the term
+reads the whole national crop area, so a stressed region in season weighs only its own share of it.
+
 Non-food crops (NON_FOOD_CROPS) are left out: the score measures food supply. A country with no
-scorable row gets no entry (the page reads that as missing, never as 0)."""
+scorable region gets no entry (the page reads that as missing, never as 0). A stale, missing or kept-last-good
+crop_signals.json leaves every country out (a stale "now" reading must drop out, not linger)."""
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
@@ -30,22 +34,21 @@ from _common import load_input
 
 LEVEL_POINTS = {"none": 0, "watch": 1, "warning": 2, "alert": 3}
 NON_FOOD_CROPS = {"cotton", "coffee", "cocoa", "cacao", "tobacco", "rubber"}
+SAT_STAGES = {"growing", "grain fill"}
 EW_SHARE = 0.75
 SAT_SHARE = 0.25
 EW_MAX_AGE_DAYS = 7
 SAT_FILE_MAX_AGE_DAYS = 10
 SAT_RECORD_MAX_DAYS = 21
-SHARE_KEYS = ("production_share", "share_of_national_production", "national_production_share",
-              "prod_share", "share_national")
 
-SOURCE = ("FoodShield early-warning table (data/early_warning.json) + NOAA STAR Vegetation Health "
-          "(data/sat_vegetation.json)")
-METHOD_TEMPLATE = ("Rows of the early-warning table for this country: level points none 0, watch 1, warning 2, "
+SOURCE = ("FoodShield crop signals (data/crop_signals.json: region levels and NOAA STAR Vegetation Health), "
+          "the regions the satellite report and Country & Flows show")
+METHOD_TEMPLATE = ("Crop-signal regions for this country: level points none 0, watch 1, warning 2, "
           "alert 3, scaled 0-100; weighted by each region's share of national {basis} of its crop "
           "(equal weights within a crop where a share is missing); crops averaged with equal weight. "
-          "Satellite term: 2 x (50 - VHI percentile for the same week in 1991-2020), clipped 0-100, only for VHI readings at most "
-          f"{SAT_RECORD_MAX_DAYS} days old. crop_condition = {EW_SHARE} x early warning + "
-          f"{SAT_SHARE} x satellite (early warning alone without a fresh satellite reading).")
+          "Satellite term: 2 x (50 - VHI percentile for the same week in 1991-2020), clipped 0-100, at growing and "
+          f"grain fill only, for province VHI readings at most {SAT_RECORD_MAX_DAYS} days old. crop_condition = "
+          f"{EW_SHARE} x region levels + {SAT_SHARE} x satellite (levels alone without a fresh satellite reading).")
 
 
 def _basis_label(bases):
@@ -63,20 +66,10 @@ def _num(v):
 
 
 def _share(row):
-    """Production share as a fraction 0-1, or None. Accepts a number (fraction, or percent when > 1)
-    or a dict carrying value/pct/share."""
-    for k in SHARE_KEYS:
-        v = row.get(k)
-        if isinstance(v, dict):
-            v = next((v.get(kk) for kk in ("value", "share", "pct", "fraction") if _num(v.get(kk)) is not None), None)
-        v = _num(v)
-        if v is None or v < 0:
-            continue
-        if v > 1:
-            v = v / 100.0
-        if 0 < v <= 1:
-            return v
-    return None
+    """The region's share of national crop area as a fraction 0-1, or None. crop_signals.json gives share_of_national
+    in percent always (0.8 means 0.8%, not 80%)."""
+    v = _num(row.get("share_of_national"))
+    return v / 100.0 if v is not None and 0 < v <= 100 else None
 
 
 def _age_days(as_of, today):
@@ -90,39 +83,33 @@ def compute(now=None):
     """Return ({iso: field_meta}, summary). field_meta follows countries.json's {value, source, ...}."""
     now = now or datetime.now(timezone.utc)
     today = now.date()
-    ew, ew_meta, ew_prob = load_input("early_warning.json", EW_MAX_AGE_DAYS, now=now)
-    if ew_prob is not None or not isinstance(ew, dict) or not isinstance(ew.get("rows"), list):
-        return {}, {"status": f"early_warning.json {ew_prob or 'unreadable'}: crop condition left out for every country"}
-    sat, sat_meta, sat_prob = load_input("sat_vegetation.json", SAT_FILE_MAX_AGE_DAYS, now=now)
-    sat_regions = (sat or {}).get("regions") if sat_prob is None and isinstance(sat, dict) else None
-    sat_regions = sat_regions if isinstance(sat_regions, dict) else {}
-    ew_as_of = ew.get("as_of") or str(ew_meta.get("generated_at", ""))[:10]
+    cs, cs_meta, cs_prob = load_input("crop_signals.json", EW_MAX_AGE_DAYS, now=now)
+    if cs_prob is not None or not isinstance(cs, dict) or not isinstance(cs.get("regions"), list):
+        return {}, {"status": f"crop_signals.json {cs_prob or 'unreadable'}: crop condition left out for every country"}
+    ew_as_of = cs.get("as_of_date") or str(cs_meta.get("generated_at", ""))[:10]
 
     by_iso = {}
-    for r in ew["rows"]:
+    for r in cs["regions"]:
         if not isinstance(r, dict):
             continue
         iso, crop, level = r.get("iso"), str(r.get("crop") or "").lower(), r.get("level")
         if not iso or level not in LEVEL_POINTS or not crop or crop in NON_FOOD_CROPS:
             continue
         pts = LEVEL_POINTS[level]
-        rec = sat_regions.get(r.get("id")) if r.get("id") else None
-        # same-week rank against 1991-2020, the base the early-warning VHI class rule uses (scripts/_sat_interpret.py);
-        # the older all-years rank only where a record lacks it
-        vhi_pct = _num((rec or {}).get("vhi_pct_1991_2020"))
-        if vhi_pct is None:
-            vhi_pct = _num((rec or {}).get("vhi_pct"))
-        age = _age_days((rec or {}).get("as_of"), today) if rec else None
+        vhi = ((r.get("signals") or {}).get("vhi") or {})
+        vhi_pct = _num(vhi.get("pct"))
+        age = _age_days(vhi.get("as_of"), today) if vhi else None
         sat_row = None
-        if vhi_pct is not None and age is not None and 0 <= age <= SAT_RECORD_MAX_DAYS:
+        if (vhi_pct is not None and age is not None and 0 <= age <= SAT_RECORD_MAX_DAYS
+                and r.get("stage") in SAT_STAGES and vhi.get("basis_scope", vhi.get("scope")) == "province"):
             sat_row = max(0.0, min(100.0, 2 * (50 - vhi_pct)))
         by_iso.setdefault(iso, {}).setdefault(crop, []).append({
-            "id": r.get("id"), "crop": r.get("crop_label") or crop, "area": r.get("area"),
+            "id": r.get("id"), "crop": r.get("crop_label") or crop, "area": r.get("place") or r.get("area"),
             "country": r.get("country"), "level": level, "points": pts, "ew": 100.0 * pts / 3,
-            "share": _share(r), "share_basis": r.get("production_share_basis"),
-            "share_source": r.get("production_share_source"), "sat": sat_row,
+            "share": _share(r), "share_basis": r.get("share_basis"),
+            "share_source": r.get("share_source"), "sat": sat_row,
             "vhi_pct": vhi_pct if sat_row is not None else None,
-            "vhi_as_of": (rec or {}).get("as_of") if sat_row is not None else None,
+            "vhi_as_of": vhi.get("as_of") if sat_row is not None else None,
         })
 
     out = {}
@@ -163,7 +150,7 @@ def compute(now=None):
             "note": "; ".join(filter(None, [
                 ("No area share on file for " + ", ".join(sorted(equal_crops)) +
                  ": its rows weigh equally") if equal_crops else None,
-                "No fresh satellite reading: early-warning levels only" if sat_c is None else None,
+                "No fresh in-season satellite reading: region levels only" if sat_c is None else None,
             ])) or None,
             "sub_provenance": {
                 "ew_component": round(ew_c, 1),
@@ -181,8 +168,8 @@ def compute(now=None):
                                "weight_in_country")}
                      for x in rows_out],
         }
-    return out, {"status": "ok", "countries": len(out), "ew_as_of": ew_as_of,
-                 "sat_status": sat_prob or "ok"}
+    return out, {"status": "ok", "countries": len(out), "as_of": ew_as_of,
+                 "regions": sum(m["sub_provenance"]["n_rows"] for m in out.values())}
 
 
 if __name__ == "__main__":

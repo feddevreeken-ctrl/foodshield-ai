@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "blocking": "ONE limitation is real and unresolved: the production-weighted AGGREGATE has not been scored as an aggregate. Each fitted pair HAS been held out and scored (see data/enso_hindcast.json: leave-one-winter-out and a forward walk, direction and rough size), but no past winter exceeded ONI +2.5, so the size of a stronger winter cannot be tested. Until that is settled the aggregate is a direction with a rough size, and the UI renders it rounded to the whole percent and paints it in banded steps for that reason. The second limitation is now RESOLVED: pairs whose phase slope passes on its own but whose ENSO signal does not survive the Indian Ocean Dipole control are no longer inside the production-weighted sum. They are reported separately under shared_iod_levels / shared_iod_commodities and are never added to the ENSO figure (El Niño side: BRA wheat, IDN corn, MAR barley; La Niña side: none). A country whose only modelled crop was one of them now correctly reports no ENSO coverage rather than a number.",
+  "blocking": "ONE limitation is real and unresolved: the production-weighted AGGREGATE has not been scored as an aggregate. Each fitted pair HAS been held out and scored (see data/enso_hindcast.json: leave-one-winter-out and a forward walk, direction and rough size), but no past winter exceeded ONI +2.5, so the size of a stronger winter cannot be tested. Until that is settled the aggregate is a direction with a rough size, and the UI renders it rounded to the whole percent and paints it in banded steps for that reason. The second limitation is now RESOLVED: pairs whose phase slope passes on its own but whose ENSO signal does not survive the Indian Ocean Dipole control are no longer inside the production-weighted sum. They are reported separately under shared_iod_levels / shared_iod_commodities and are never added to the ENSO figure (El Niño side: BRA wheat, IDN corn; La Niña side: none). A country whose only modelled crop was one of them now correctly reports no ENSO coverage rather than a number.",
   "blocking_superseded": "PREVIOUS TEXT, KEPT FOR AUDIT -- every claim in it was false against the current model: \"Inherits data/enso_model.json's unresolved seasonal alignment: coefficients are selected by fit rather than pre-registered from a crop calendar, and 9 of the 15 surviving pairs flip sign between the two candidate alignments. NOT wired into the UI.\" Alignment is fixed from published harvest calendars and never chosen by fit; there are 28 surviving pairs, not 15; and the file has been wired into the UI for some time.",
   "caveats": [
    "ENSO shifts the odds of a yield outcome; it does not determine any single country-season.",
@@ -8,8 +8,8 @@
    "Fitted on yield. Where ENSO transmits through AREA harvested instead -- Indonesian and Philippine rice are the documented cases -- this model is blind by construction and reports no signal.",
    "National aggregates can cancel real sub-national effects. El Nino wets Ethiopia's Oct-Dec Deyr rains while drying the JJAS kiremt that supplies most of its food."
   ],
-  "countries": 42,
-  "generated_at": "2026-12-20T17:10:42.757889+00:00",
+  "countries": 104,
+  "generated_at": "2026-12-20T21:12:27.256114+00:00",
   "index": "ONI (CPC oni.ascii.txt, ERSSTv6 lineage)",
   "index_note": "Scenario levels are ONI as published in CPC's oni.ascii.txt, the series the coefficients were fit on. CPC's OFFICIAL index is now RONI and BoM uses relative Nino3.4; the same July 2026 ocean reads +1.4 (CPC relative), +2.03 (IRI traditional) and +2.20 (BoM relative). Do not compare these levels against a number from another index.",
   "maturity": {
@@ -20,7 +20,7 @@
    "portfolio_total": "conditionally_backtested_not_vintage",
    "production_2027": "scenario_not_forecast"
   },
-  "method": "Per country, the production-weighted sum of fitted per-commodity yield changes, exp(b·ONI) − 1, at each ONI level. El Niño levels use the El Niño slope of pairs whose El Niño slope passes on its own (nino_signal); La Niña levels use the La Niña slope of pairs whose La Niña slope passes on its own (nina_signal). Both are Benjamini-Hochberg q < 0.10 across all 148 fitted pairs, and pairs that are not ENSO-specific against the Indian Ocean Dipole are kept apart. The denominator covers all commodities with production, so the percentage is deliberately diluted by unmodelled output; `coverage` (El Niño side) and `coverage_la_nina` report how much of production is actually characterised.",
+  "method": "Per country, the production-weighted sum of fitted per-commodity yield changes, exp(b·ONI) − 1, at each ONI level. El Niño levels use the El Niño slope of pairs whose El Niño slope passes on its own (nino_signal); La Niña levels use the La Niña slope of pairs whose La Niña slope passes on its own (nina_signal). Both are Benjamini-Hochberg q < 0.10 across all 266 fitted pairs, and pairs that are not ENSO-specific against the Indian Ocean Dipole are kept apart. The denominator covers all commodities with production, so the percentage is deliberately diluted by unmodelled output; `coverage` (El Niño side) and `coverage_la_nina` report how much of production is actually characterised.",
   "production_ready": false,
   "ready_when": "Stays false. Read maturity instead: portfolio_total is conditionally_backtested_not_vintage (enso_portfolio_hindcast.json, enso_replay.json), not a vintage forecast. The non-ENSO-specific pairs are already excluded.",
   "scenario_levels": {
@@ -37,11 +37,84 @@
   "version": "v1",
   "why_no_price": "No world price is modelled. World agricultural prices rose in only one of six El Nino episodes 1980-2014; the record 2015-16 event coincided with the FAO Food Price Index at a seven-year low in the month the ONI peaked; and both modern price spikes peaked under La Nina. Ubilava (2017) finds wheat prices FALL after El Nino. The defensible ENSO impact is physical availability, which needs no elasticity assumption.",
   "inputs": {
-   "enso_model.json": "2026-12-15T13:55:07.655207+00:00",
+   "enso_model.json": "2026-12-20T21:12:27.011921+00:00",
    "usda_psd.json": "2026-12-20T16:53:33.166942+00:00"
   }
  },
  "data": {
+  "AFG": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 10249.0,
+   "total_production_kt": 4713.1,
+   "unmodelled_commodities": [
+    "corn",
+    "wheat"
+   ]
+  },
   "AGO": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -195,6 +268,79 @@
     "wheat"
    ]
   },
+  "ARM": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 741.0,
+   "total_production_kt": 288.3,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
   "AUS": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -269,6 +415,79 @@
     "millet",
     "rice",
     "sorghum",
+    "wheat"
+   ]
+  },
+  "AZE": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 3655.0,
+   "total_production_kt": 2830.2,
+   "unmodelled_commodities": [
+    "barley",
     "wheat"
    ]
   },
@@ -411,9 +630,83 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 56345.0,
-   "total_production_kt": 55780.3,
+   "total_production_kt": 59398.2,
    "unmodelled_commodities": [
+    "corn",
     "rice"
+   ]
+  },
+  "BLR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5625.0,
+   "total_production_kt": 3808.5,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
    ]
   },
   "BOL": {
@@ -483,11 +776,13 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 5904.0,
-   "total_production_kt": 1936.4,
+   "total_production_kt": 6071.3,
    "unmodelled_commodities": [
     "barley",
     "corn",
     "rice",
+    "sorghum",
+    "soybeans",
     "wheat"
    ]
   },
@@ -616,6 +911,1086 @@
     "soybeans"
    ]
   },
+  "BRN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 46.0,
+   "total_production_kt": 3.1,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "BTN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 81.0,
+   "total_production_kt": 58.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "BWA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 315.0,
+   "total_production_kt": 70.5,
+   "unmodelled_commodities": [
+    "corn",
+    "sorghum"
+   ]
+  },
+  "CAN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 27400.0,
+   "total_production_kt": 40564.5,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
+  "CHL": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 6340.0,
+   "total_production_kt": 2253.1,
+   "unmodelled_commodities": [
+    "corn",
+    "wheat"
+   ]
+  },
+  "CHN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 752800.0,
+   "total_production_kt": 227668.0,
+   "unmodelled_commodities": [
+    "rice",
+    "soybeans"
+   ]
+  },
+  "CIV": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 6204.0,
+   "total_production_kt": 3120.2,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
+  "CMR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 4171.0,
+   "total_production_kt": 1186.0,
+   "unmodelled_commodities": [
+    "sorghum"
+   ]
+  },
+  "COL": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 14980.0,
+   "total_production_kt": 4207.9,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
+  "CPV": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 28.0,
+   "total_production_kt": 1.7,
+   "unmodelled_commodities": [
+    "corn"
+   ]
+  },
+  "CUB": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1075.0,
+   "total_production_kt": 296.9,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "DEU": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 0.0,
+   "total_production_kt": 33348.8,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
+  "DOM": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 3325.0,
+   "total_production_kt": 930.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "DZA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 20645.0,
+   "total_production_kt": 4031.1,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
+  "ECU": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5285.0,
+   "total_production_kt": 2671.8,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
   "EGY": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -688,6 +2063,79 @@
     "barley",
     "corn",
     "rice",
+    "wheat"
+   ]
+  },
+  "ESP": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 2324.0,
+   "total_production_kt": 14582.5,
+   "unmodelled_commodities": [
+    "barley",
     "wheat"
    ]
   },
@@ -842,6 +2290,443 @@
     "wheat"
    ]
   },
+  "GAB": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 206.0,
+   "total_production_kt": 45.4,
+   "unmodelled_commodities": [
+    "corn"
+   ]
+  },
+  "GEO": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 935.0,
+   "total_production_kt": 326.4,
+   "unmodelled_commodities": [
+    "corn",
+    "wheat"
+   ]
+  },
+  "GHA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 7145.0,
+   "total_production_kt": 2754.5,
+   "unmodelled_commodities": [
+    "corn"
+   ]
+  },
+  "GIN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 4960.0,
+   "total_production_kt": 3498.9,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
+  "GMB": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 400.0,
+   "total_production_kt": 116.1,
+   "unmodelled_commodities": [
+    "corn",
+    "millet",
+    "rice"
+   ]
+  },
+  "GNB": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 445.0,
+   "total_production_kt": 221.3,
+   "unmodelled_commodities": [
+    "rice",
+    "sorghum"
+   ]
+  },
   "GTM": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -915,6 +2800,133 @@
     "rice",
     "sorghum",
     "wheat"
+   ]
+  },
+  "GUY": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 0.0,
+   "total_production_kt": 983.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "HTI": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 0.0,
+   "total_production_kt": 360.0,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
    ]
   },
   "IDN": {
@@ -1189,6 +3201,296 @@
     "wheat"
    ]
   },
+  "IRQ": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 12970.0,
+   "total_production_kt": 4156.5,
+   "unmodelled_commodities": [
+    "corn",
+    "wheat"
+   ]
+  },
+  "ISR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 4402.0,
+   "total_production_kt": 121.7,
+   "unmodelled_commodities": [
+    "wheat"
+   ]
+  },
+  "ITA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 2372.0,
+   "total_production_kt": 6030.0,
+   "unmodelled_commodities": [
+    "corn"
+   ]
+  },
+  "JOR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 2470.0,
+   "total_production_kt": 76.2,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
   "KAZ": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -1339,6 +3641,443 @@
     "wheat"
    ]
   },
+  "KGZ": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1935.0,
+   "total_production_kt": 1738.8,
+   "unmodelled_commodities": [
+    "barley",
+    "corn",
+    "wheat"
+   ]
+  },
+  "KHM": {
+   "coverage": 0.08,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": 3.86,
+     "oni": 2.5,
+     "production_shock_kt": -221.7,
+     "production_shock_pct": -1.79
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": 1.66,
+     "oni": 1.0,
+     "production_shock_kt": -95.5,
+     "production_shock_pct": -0.77
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": 2.43,
+     "oni": 1.5,
+     "production_shock_kt": -139.7,
+     "production_shock_pct": -1.13
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": 3.16,
+     "oni": 2.0,
+     "production_shock_kt": -181.7,
+     "production_shock_pct": -1.47
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": 0.85,
+     "oni": 0.5,
+     "production_shock_kt": -49.0,
+     "production_shock_pct": -0.4
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [
+    "corn"
+   ],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5750.0,
+   "total_production_kt": 12385.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "LAO": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 2195.0,
+   "total_production_kt": 3802.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "LBN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1580.0,
+   "total_production_kt": 133.2,
+   "unmodelled_commodities": [
+    "wheat"
+   ]
+  },
+  "LBR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 685.0,
+   "total_production_kt": 278.4,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "LKA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5350.0,
+   "total_production_kt": 4569.1,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
   "MAR": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -1400,63 +4139,161 @@
    },
    "modelled_commodities": [],
    "modelled_commodities_la_nina": [],
-   "shared_iod_commodities": [
-    "barley"
-   ],
+   "shared_iod_commodities": [],
    "shared_iod_commodities_la_nina": [],
-   "shared_iod_coverage": 0.255,
+   "shared_iod_coverage": 0.0,
    "shared_iod_coverage_la_nina": 0.0,
-   "shared_iod_levels": {
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 13935.0,
+   "total_production_kt": 6528.1,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
+  "MDA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
     "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 2.5,
-     "production_shock_kt": -655.6,
-     "production_shock_pct": -10.04
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
     },
     "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 1.0,
-     "production_shock_kt": -302.1,
-     "production_shock_pct": -4.63
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
     },
     "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 1.5,
-     "production_shock_kt": -432.0,
-     "production_shock_pct": -6.62
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
     },
     "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 2.0,
-     "production_shock_kt": -549.4,
-     "production_shock_pct": -8.42
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
     },
     "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 0.5,
-     "production_shock_kt": -158.6,
-     "production_shock_pct": -2.43
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
     },
     "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": -1.0,
      "production_shock_kt": 0.0,
      "production_shock_pct": 0.0
     },
     "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": -1.5,
      "production_shock_kt": 0.0,
      "production_shock_pct": 0.0
     },
     "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": -0.5,
      "production_shock_kt": 0.0,
      "production_shock_pct": 0.0
     },
     "neutral": {
+     "import_need_pct_of_consumption": -0.0,
      "oni": 0.0,
      "production_shock_kt": 0.0,
      "production_shock_pct": 0.0
     }
    },
-   "staple_consumption_kt": 13935.0,
-   "total_production_kt": 6528.1,
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1400.0,
+   "total_production_kt": 2636.0,
    "unmodelled_commodities": [
+    "corn",
     "wheat"
+   ]
+  },
+  "MDG": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 4148.0,
+   "total_production_kt": 4283.9,
+   "unmodelled_commodities": [
+    "rice"
    ]
   },
   "MEX": {
@@ -1608,6 +4445,79 @@
     "sorghum"
    ]
   },
+  "MMR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 9895.0,
+   "total_production_kt": 28893.9,
+   "unmodelled_commodities": [
+    "corn",
+    "rice"
+   ]
+  },
   "MOZ": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -1675,11 +4585,85 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 4424.0,
-   "total_production_kt": 1835.2,
+   "total_production_kt": 2012.6,
    "unmodelled_commodities": [
     "corn",
+    "rice",
     "sorghum",
     "wheat"
+   ]
+  },
+  "MRT": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1280.0,
+   "total_production_kt": 415.3,
+   "unmodelled_commodities": [
+    "rice",
+    "sorghum"
    ]
   },
   "MWI": {
@@ -1757,6 +4741,150 @@
     "wheat"
    ]
   },
+  "MYS": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 10020.0,
+   "total_production_kt": 2440.1,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "NAM": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 465.0,
+   "total_production_kt": 3.9,
+   "unmodelled_commodities": [
+    "sorghum"
+   ]
+  },
   "NER": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -1824,8 +4952,9 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 666.0,
-   "total_production_kt": 1871.8,
+   "total_production_kt": 1995.0,
    "unmodelled_commodities": [
+    "rice",
     "sorghum"
    ]
   },
@@ -1976,6 +5105,78 @@
     "corn",
     "rice",
     "sorghum"
+   ]
+  },
+  "NOR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1405.0,
+   "total_production_kt": 561.7,
+   "unmodelled_commodities": [
+    "barley"
    ]
   },
   "NPL": {
@@ -2131,6 +5332,78 @@
     "wheat"
    ]
   },
+  "PER": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 11857.0,
+   "total_production_kt": 3357.0,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
   "PHL": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -2278,6 +5551,80 @@
     "wheat"
    ]
   },
+  "PRK": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 4123.0,
+   "total_production_kt": 4726.4,
+   "unmodelled_commodities": [
+    "corn",
+    "rice",
+    "soybeans"
+   ]
+  },
   "PRY": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -2345,9 +5692,12 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 7590.0,
-   "total_production_kt": 9614.2,
+   "total_production_kt": 16564.0,
    "unmodelled_commodities": [
-    "soybeans"
+    "corn",
+    "rice",
+    "soybeans",
+    "wheat"
    ]
   },
   "ROU": {
@@ -2425,6 +5775,223 @@
     "wheat"
    ]
   },
+  "RUS": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 61415.0,
+   "total_production_kt": 19311.9,
+   "unmodelled_commodities": [
+    "barley"
+   ]
+  },
+  "RWA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 970.0,
+   "total_production_kt": 620.4,
+   "unmodelled_commodities": [
+    "corn",
+    "sorghum"
+   ]
+  },
+  "SAU": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 12222.0,
+   "total_production_kt": 712.2,
+   "unmodelled_commodities": [
+    "wheat"
+   ]
+  },
   "SEN": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -2492,9 +6059,229 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 4175.0,
-   "total_production_kt": 306.6,
+   "total_production_kt": 3127.9,
    "unmodelled_commodities": [
+    "corn",
+    "millet",
+    "rice",
     "sorghum"
+   ]
+  },
+  "SLE": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1557.0,
+   "total_production_kt": 1164.2,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "SWZ": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 235.0,
+   "total_production_kt": 88.1,
+   "unmodelled_commodities": [
+    "corn"
+   ]
+  },
+  "SYR": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5160.0,
+   "total_production_kt": 3482.2,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
    ]
   },
   "TCD": {
@@ -2564,8 +6351,10 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 918.0,
-   "total_production_kt": 916.3,
+   "total_production_kt": 1979.7,
    "unmodelled_commodities": [
+    "corn",
+    "millet",
     "sorghum"
    ]
   },
@@ -2640,6 +6429,288 @@
    "unmodelled_commodities": [
     "corn",
     "rice"
+   ]
+  },
+  "TJK": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.144,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": 1.26,
+     "oni": -1.0,
+     "production_shock_kt": -36.1,
+     "production_shock_pct": -3.55
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": 1.77,
+     "oni": -1.5,
+     "production_shock_kt": -50.6,
+     "production_shock_pct": -4.98
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": 0.68,
+     "oni": -0.5,
+     "production_shock_kt": -19.3,
+     "production_shock_pct": -1.9
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [
+    "barley"
+   ],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 2860.0,
+   "total_production_kt": 1016.4,
+   "unmodelled_commodities": [
+    "wheat"
+   ]
+  },
+  "TKM": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 1096.0,
+   "total_production_kt": 1380.0,
+   "unmodelled_commodities": [
+    "wheat"
+   ]
+  },
+  "TLS": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 0.0,
+   "total_production_kt": 62.4,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
+  "TUN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5100.0,
+   "total_production_kt": 1466.8,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
    ]
   },
   "TUR": {
@@ -2719,6 +6790,78 @@
     "wheat"
    ]
   },
+  "TWN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 9870.0,
+   "total_production_kt": 1665.5,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
   "TZA": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -2794,6 +6937,81 @@
     "sorghum"
    ]
   },
+  "UGA": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5872.0,
+   "total_production_kt": 4254.6,
+   "unmodelled_commodities": [
+    "corn",
+    "millet",
+    "rice",
+    "sorghum"
+   ]
+  },
   "UKR": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -2861,8 +7079,9 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 19757.0,
-   "total_production_kt": 55963.7,
+   "total_production_kt": 63541.5,
    "unmodelled_commodities": [
+    "barley",
     "corn",
     "millet",
     "wheat"
@@ -3014,6 +7233,151 @@
     "soybeans"
    ]
   },
+  "UZB": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 10260.0,
+   "total_production_kt": 6449.7,
+   "unmodelled_commodities": [
+    "barley",
+    "wheat"
+   ]
+  },
+  "VEN": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5669.0,
+   "total_production_kt": 603.6,
+   "unmodelled_commodities": [
+    "rice"
+   ]
+  },
   "VNM": {
    "coverage": 0.0,
    "coverage_la_nina": 0.0,
@@ -3084,6 +7448,79 @@
    "total_production_kt": 43473.5,
    "unmodelled_commodities": [
     "rice"
+   ]
+  },
+  "YEM": {
+   "coverage": 0.0,
+   "coverage_la_nina": 0.0,
+   "levels": {
+    "el_nino_extreme": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_very_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 2.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "el_nino_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_moderate": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_strong": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -1.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "la_nina_weak": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": -0.5,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    },
+    "neutral": {
+     "import_need_pct_of_consumption": -0.0,
+     "oni": 0.0,
+     "production_shock_kt": 0.0,
+     "production_shock_pct": 0.0
+    }
+   },
+   "modelled_commodities": [],
+   "modelled_commodities_la_nina": [],
+   "shared_iod_commodities": [],
+   "shared_iod_commodities_la_nina": [],
+   "shared_iod_coverage": 0.0,
+   "shared_iod_coverage_la_nina": 0.0,
+   "shared_iod_levels": {},
+   "staple_consumption_kt": 5600.0,
+   "total_production_kt": 294.5,
+   "unmodelled_commodities": [
+    "sorghum",
+    "wheat"
    ]
   },
   "ZAF": {
@@ -3231,47 +7668,48 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 4015.0,
-   "total_production_kt": 3036.7,
+   "total_production_kt": 3390.9,
    "unmodelled_commodities": [
     "corn",
     "millet",
     "sorghum",
+    "soybeans",
     "wheat"
    ]
   },
   "ZWE": {
-   "coverage": 0.842,
+   "coverage": 0.818,
    "coverage_la_nina": 0.0,
    "levels": {
     "el_nino_extreme": {
      "import_need_pct_of_consumption": 15.64,
      "oni": 2.5,
      "production_shock_kt": -541.1,
-     "production_shock_pct": -41.4
+     "production_shock_pct": -40.26
     },
     "el_nino_moderate": {
      "import_need_pct_of_consumption": 7.55,
      "oni": 1.0,
      "production_shock_kt": -261.2,
-     "production_shock_pct": -19.98
+     "production_shock_pct": -19.44
     },
     "el_nino_strong": {
      "import_need_pct_of_consumption": 10.62,
      "oni": 1.5,
      "production_shock_kt": -367.4,
-     "production_shock_pct": -28.11
+     "production_shock_pct": -27.34
     },
     "el_nino_very_strong": {
      "import_need_pct_of_consumption": 13.3,
      "oni": 2.0,
      "production_shock_kt": -460.2,
-     "production_shock_pct": -35.21
+     "production_shock_pct": -34.24
     },
     "el_nino_weak": {
      "import_need_pct_of_consumption": 4.03,
      "oni": 0.5,
      "production_shock_kt": -139.5,
-     "production_shock_pct": -10.67
+     "production_shock_pct": -10.38
     },
     "la_nina_moderate": {
      "import_need_pct_of_consumption": -0.0,
@@ -3309,8 +7747,9 @@
    "shared_iod_coverage_la_nina": 0.0,
    "shared_iod_levels": {},
    "staple_consumption_kt": 3460.0,
-   "total_production_kt": 1307.1,
+   "total_production_kt": 1344.0,
    "unmodelled_commodities": [
+    "millet",
     "wheat"
    ]
   }
