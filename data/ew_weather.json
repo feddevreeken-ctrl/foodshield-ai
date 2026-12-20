@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-20T11:24:01.472144+00:00",
+    "generated_at": "2026-12-20T16:37:27.863041+00:00",
     "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
     "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
     "version": "v23",
@@ -784,27 +784,8 @@
           }
         },
         "observed": {
-          "latest_day": "2026-12-14",
-          "soil": {
-            "value": 0.386,
-            "unit": "m3/m3",
-            "from": "2026-12-08",
-            "to": "2026-12-14",
-            "share_years_drier": 0.667,
-            "history_p50": 0.369,
-            "years": 30
-          },
-          "season_rain": {
-            "rain_mm": 313.6,
-            "from": "2026-09-01",
-            "to": "2026-12-14",
-            "history_p50_mm": 330.0,
-            "share_years_drier": 0.433,
-            "share_years_wetter": 0.567,
-            "years": 30,
-            "basis": "since the first planting month"
-          },
-          "status": "ok"
+          "status": "error",
+          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
         },
         "status": "ok"
       },
@@ -2378,27 +2359,8 @@
           }
         },
         "observed": {
-          "latest_day": "2026-12-14",
-          "soil": {
-            "value": 0.31,
-            "unit": "m3/m3",
-            "from": "2026-12-08",
-            "to": "2026-12-14",
-            "share_years_drier": 0.2,
-            "history_p50": 0.332,
-            "years": 30
-          },
-          "season_rain": {
-            "rain_mm": 250.4,
-            "from": "2026-09-01",
-            "to": "2026-12-14",
-            "history_p50_mm": 189.3,
-            "share_years_drier": 0.867,
-            "share_years_wetter": 0.133,
-            "years": 30,
-            "basis": "since the first planting month"
-          },
-          "status": "ok"
+          "status": "error",
+          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
         },
         "status": "ok"
       },
@@ -3286,8 +3248,17 @@
           "status": "out_of_season"
         },
         "observed": {
-          "status": "no_history",
-          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+          "latest_day": "2026-12-14",
+          "soil": {
+            "value": 0.227,
+            "unit": "m3/m3",
+            "from": "2026-12-08",
+            "to": "2026-12-14",
+            "share_years_drier": 0.167,
+            "history_p50": 0.239,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -4377,7 +4348,7 @@
     ],
     "coverage": {
       "forecast_ok": 56,
-      "observed_ok": 25,
+      "observed_ok": 24,
       "total": 56,
       "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
     }

@@ -1,20 +1,20 @@
 {
   "_meta": {
-    "generated_at": "2026-12-20T12:21:57.674325+00:00",
+    "generated_at": "2026-12-20T17:11:03.135595+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
-      "worldbank_pink_sheet.json": "2026-12-20T11:16:23.039047+00:00",
-      "early_warning.json": "2026-12-20T12:21:52.042675+00:00",
+      "worldbank_pink_sheet.json": "2026-12-20T16:24:04.991595+00:00",
+      "early_warning.json": "2026-12-20T17:10:54.773562+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-20T12:21:36.697868+00:00",
+      "enso_outlook.json": "2026-12-20T17:10:42.864175+00:00",
       "trade_matrix.json": "2026-12-15T14:56:56.454762+00:00",
       "tm_staples.json": "2026-12-15T14:56:56.252482+00:00",
-      "fx_rates.json": "2026-12-20T12:01:09.946159+00:00",
-      "fpma_prices.json": "2026-12-20T11:58:54.054763+00:00",
-      "rtfp.json": "2026-12-20T11:52:19.556609+00:00",
+      "fx_rates.json": "2026-12-20T17:06:10.259239+00:00",
+      "fpma_prices.json": "2026-12-20T17:04:45.421344+00:00",
+      "rtfp.json": "2026-12-20T16:58:27.619837+00:00",
       "enso_price_outlook.json": "2026-12-20T03:17:36.111315+00:00",
       "data/ref/market_psd_world.json": "2026-12-16T21:25:58+00:00"
     }
@@ -678,11 +678,11 @@
               "flags": [
                 {
                   "type": "early_warning",
-                  "level": "warning",
+                  "level": "alert",
                   "id": "aus-wheat-wa",
                   "area": "Western Australia wheatbelt",
                   "rated_areas": 2,
-                  "text": "Warning in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
+                  "text": "Alert in Western Australia wheatbelt; 1 of 2 rated areas, one point, not area-weighted",
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
                   "as_of": "2026-12-20"
@@ -707,6 +707,25 @@
                   "as_of": "2026-12-20"
                 }
               ]
+            },
+            {
+              "iso": "MAR",
+              "name": "Morocco",
+              "exports_kt": 125.0,
+              "share_pct": 0.1,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "mar-wheat",
+                  "area": "Chaouia",
+                  "rated_areas": 1,
+                  "text": "Warning in Chaouia; the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
+                }
+              ]
             }
           ],
           "by_type": {
@@ -715,9 +734,10 @@
               "basis": "rules over observed and forecast weather",
               "origins": [
                 "Australia",
-                "India"
+                "India",
+                "Morocco"
               ],
-              "exports_kt": 26000.0,
+              "exports_kt": 26125.0,
               "share_pct": 12.5
             },
             "el_nino": {
@@ -748,7 +768,7 @@
               "as_of": "2026-12-20"
             }
           ],
-          "volume_kt": 26000.0,
+          "volume_kt": 26125.0,
           "share_pct": 12.5,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
@@ -811,7 +831,7 @@
           {
             "rule": "exporter_warning",
             "direction": "upward",
-            "evidence": "Australia (11.8% of world exports): warning in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
+            "evidence": "Australia (11.8% of world exports): alert in Western Australia wheatbelt; 1 of 2 rated areas, one point per area, not area-weighted",
             "number": 11.8,
             "source": "FoodShield early warning",
             "as_of": "2026-12-20",
@@ -1517,6 +1537,17 @@
               "share_pct": 0,
               "flags": [
                 {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "zwe-corn",
+                  "area": "Mashonaland West",
+                  "rated_areas": 1,
+                  "text": "Warning in Mashonaland West; the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
+                },
+                {
                   "type": "el_nino",
                   "text": "El Niño model: -503 kt (-49.9%), harvest May-Jun 2027",
                   "change_kt": -503.0,
@@ -1533,7 +1564,8 @@
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
               "origins": [
-                "South Africa"
+                "South Africa",
+                "Zimbabwe"
               ],
               "exports_kt": 2200.0,
               "share_pct": 1.1
@@ -2311,13 +2343,34 @@
                   "as_of": "2026-12-20"
                 }
               ]
+            },
+            {
+              "iso": "IDN",
+              "name": "Indonesia",
+              "exports_kt": 0,
+              "share_pct": 0,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "idn-rice",
+                  "area": "East Java",
+                  "rated_areas": 1,
+                  "text": "Warning in East Java; the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
+                }
+              ]
             }
           ],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
-              "origins": [],
+              "origins": [
+                "Indonesia"
+              ],
               "exports_kt": 0,
               "share_pct": 0.0
             },
@@ -3842,6 +3895,17 @@
                   "basis": "rules over observed and forecast weather",
                   "source": "FoodShield early warning",
                   "as_of": "2026-12-20"
+                },
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "mys-palm",
+                  "area": "Johor, Peninsular Malaysia",
+                  "rated_areas": 2,
+                  "text": "Warning in Johor, Peninsular Malaysia; 1 of 2 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
                 }
               ]
             }
@@ -3918,7 +3982,7 @@
           {
             "rule": "exporter_warning",
             "direction": "upward",
-            "evidence": "Malaysia (37.0% of world exports): alert in eastern Sabah (Kinabatangan); 1 of 2 rated areas, one point per area, not area-weighted",
+            "evidence": "Malaysia (37.0% of world exports): alert and warning in eastern Sabah (Kinabatangan), Johor, Peninsular Malaysia; 2 of 2 rated areas, one point per area, not area-weighted",
             "number": 37.0,
             "source": "FoodShield early warning",
             "as_of": "2026-12-20",
@@ -5981,14 +6045,36 @@
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
-          "rows": [],
+          "rows": [
+            {
+              "iso": "COL",
+              "name": "Colombia",
+              "exports_kt": 758.4,
+              "share_pct": 7.9,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "col-coffee",
+                  "area": "Eje Cafetero (Caldas)",
+                  "rated_areas": 1,
+                  "text": "Warning in Eje Cafetero (Caldas); the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
+                }
+              ]
+            }
+          ],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
-              "origins": [],
-              "exports_kt": 0,
-              "share_pct": 0.0
+              "origins": [
+                "Colombia"
+              ],
+              "exports_kt": 758.4,
+              "share_pct": 7.9
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -6006,8 +6092,8 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 0,
-          "share_pct": 0.0,
+          "volume_kt": 758.4,
+          "share_pct": 7.9,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-16"
@@ -6032,13 +6118,22 @@
             "source": "USDA PSD bulk file",
             "as_of": "2026-12-16",
             "basis": "USDA estimate"
+          },
+          {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Colombia (7.9% of world exports): warning in Eje Cafetero (Caldas); 1 of 1 rated areas, one point per area, not area-weighted",
+            "number": 7.9,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-20",
+            "basis": "rules over observed and forecast weather"
           }
         ],
         "balance_of_drivers": {
-          "upward": 1,
+          "upward": 2,
           "downward": 1,
           "watch": 0,
-          "text": "1 upward, 1 downward",
+          "text": "2 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Coffee (Coffee, Arabica) averaged $7.05/kg in Nov 2026, 82nd percentile of the last 10 years and 22.1% below a year earlier. USDA puts 2026/27 world stocks at 14.2% of use, below the 5-year average of 15.1%."
@@ -7326,14 +7421,36 @@
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
-          "rows": [],
+          "rows": [
+            {
+              "iso": "COL",
+              "name": "Colombia",
+              "exports_kt": 758.4,
+              "share_pct": 7.9,
+              "flags": [
+                {
+                  "type": "early_warning",
+                  "level": "warning",
+                  "id": "col-coffee",
+                  "area": "Eje Cafetero (Caldas)",
+                  "rated_areas": 1,
+                  "text": "Warning in Eje Cafetero (Caldas); the only rated area, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-20"
+                }
+              ]
+            }
+          ],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
-              "origins": [],
-              "exports_kt": 0,
-              "share_pct": 0.0
+              "origins": [
+                "Colombia"
+              ],
+              "exports_kt": 758.4,
+              "share_pct": 7.9
             },
             "el_nino": {
               "label": "El Niño model loss",
@@ -7351,8 +7468,8 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 0,
-          "share_pct": 0.0,
+          "volume_kt": 758.4,
+          "share_pct": 7.9,
           "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-16"
@@ -7377,13 +7494,22 @@
             "source": "USDA PSD bulk file",
             "as_of": "2026-12-16",
             "basis": "USDA estimate"
+          },
+          {
+            "rule": "exporter_warning",
+            "direction": "upward",
+            "evidence": "Colombia (7.9% of world exports): warning in Eje Cafetero (Caldas); 1 of 1 rated areas, one point per area, not area-weighted",
+            "number": 7.9,
+            "source": "FoodShield early warning",
+            "as_of": "2026-12-20",
+            "basis": "rules over observed and forecast weather"
           }
         ],
         "balance_of_drivers": {
-          "upward": 1,
+          "upward": 2,
           "downward": 1,
           "watch": 0,
-          "text": "1 upward, 1 downward",
+          "text": "2 upward, 1 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Robusta coffee (Coffee, Robusta) averaged $3.32/kg in Nov 2026, 72nd percentile of the last 10 years and 30.0% below a year earlier. USDA puts 2026/27 world stocks at 14.2% of use, below the 5-year average of 15.1%."
@@ -11805,8 +11931,8 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 0,
-          "watch": 1,
+          "warning": 1,
+          "watch": 0,
           "rows": [
             {
               "id": "mar-wheat",
@@ -11814,7 +11940,7 @@
               "country": "Morocco",
               "crop": "wheat",
               "area": "Chaouia",
-              "level": "watch"
+              "level": "warning"
             }
           ],
           "source": "FoodShield early warning",
@@ -11822,7 +11948,7 @@
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 1.8% weaker against the dollar; no growing area at Alert or Warning."
+        "headline": "Staple import bill $4,713 m higher than at prices a year ago (this year's USDA volumes); median currency 1.8% weaker against the dollar; 1 growing area at Alert or Warning."
       },
       {
         "id": "west_africa",
@@ -11905,7 +12031,7 @@
             "bill_now_usd_m": 5862.4,
             "bill_change_usd_m": 1648.8,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 3.9,
+            "from_flagged_pct": 4.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12783,8 +12909,8 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 1,
-          "watch": 3,
+          "warning": 2,
+          "watch": 2,
           "rows": [
             {
               "id": "zaf-corn",
@@ -12792,6 +12918,14 @@
               "country": "South Africa",
               "crop": "maize",
               "area": "Free State and North West maize belt",
+              "level": "warning"
+            },
+            {
+              "id": "zwe-corn",
+              "iso": "ZWE",
+              "country": "Zimbabwe",
+              "crop": "maize",
+              "area": "Mashonaland West",
               "level": "warning"
             },
             {
@@ -12808,14 +12942,6 @@
               "country": "Malawi",
               "crop": "maize",
               "area": "Southern Region",
-              "level": "watch"
-            },
-            {
-              "id": "zwe-corn",
-              "iso": "ZWE",
-              "country": "Zimbabwe",
-              "crop": "maize",
-              "area": "Mashonaland West",
               "level": "watch"
             }
           ],
@@ -12867,7 +12993,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.2% weaker against the dollar; 1 growing area at Alert or Warning."
+        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.2% weaker against the dollar; 2 growing areas at Alert or Warning."
       },
       {
         "id": "south_asia",
@@ -13129,7 +13255,7 @@
         "warnings": {
           "alert": 0,
           "warning": 1,
-          "watch": 3,
+          "watch": 4,
           "rows": [
             {
               "id": "ind-wheat",
@@ -13153,6 +13279,14 @@
               "country": "India",
               "crop": "sugarcane",
               "area": "western Uttar Pradesh (Muzaffarnagar)",
+              "level": "watch"
+            },
+            {
+              "id": "ind-wheat-mp",
+              "iso": "IND",
+              "country": "India",
+              "crop": "wheat",
+              "area": "Madhya Pradesh",
               "level": "watch"
             },
             {
@@ -13422,8 +13556,8 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 0,
-          "watch": 3,
+          "warning": 2,
+          "watch": 1,
           "rows": [
             {
               "id": "mys-palm-sabah",
@@ -13434,20 +13568,12 @@
               "level": "alert"
             },
             {
-              "id": "idn-palm",
-              "iso": "IDN",
-              "country": "Indonesia",
-              "crop": "palm oil",
-              "area": "Riau, Sumatra",
-              "level": "watch"
-            },
-            {
               "id": "idn-rice",
               "iso": "IDN",
               "country": "Indonesia",
               "crop": "rice",
               "area": "East Java",
-              "level": "watch"
+              "level": "warning"
             },
             {
               "id": "mys-palm",
@@ -13455,6 +13581,14 @@
               "country": "Malaysia",
               "crop": "palm oil",
               "area": "Johor, Peninsular Malaysia",
+              "level": "warning"
+            },
+            {
+              "id": "idn-palm",
+              "iso": "IDN",
+              "country": "Indonesia",
+              "crop": "palm oil",
+              "area": "Riau, Sumatra",
               "level": "watch"
             }
           ],
@@ -13490,7 +13624,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.4% weaker against the dollar; 1 growing area at Alert or Warning."
+        "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.4% weaker against the dollar; 3 growing areas at Alert or Warning."
       },
       {
         "id": "latin_america",
@@ -13845,8 +13979,8 @@
         },
         "warnings": {
           "alert": 2,
-          "warning": 2,
-          "watch": 4,
+          "warning": 3,
+          "watch": 5,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -13881,6 +14015,14 @@
               "level": "warning"
             },
             {
+              "id": "col-coffee",
+              "iso": "COL",
+              "country": "Colombia",
+              "crop": "coffee",
+              "area": "Eje Cafetero (Caldas)",
+              "level": "warning"
+            },
+            {
               "id": "arg-corn",
               "iso": "ARG",
               "country": "Argentina",
@@ -13897,6 +14039,14 @@
               "level": "watch"
             },
             {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
               "id": "bra-corn-pr",
               "iso": "BRA",
               "country": "Brazil",
@@ -13905,11 +14055,11 @@
               "level": "watch"
             },
             {
-              "id": "col-coffee",
-              "iso": "COL",
-              "country": "Colombia",
-              "crop": "coffee",
-              "area": "Eje Cafetero (Caldas)",
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
               "level": "watch"
             }
           ],
@@ -13935,7 +14085,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.6% weaker against the dollar; 4 growing areas at Alert or Warning."
+        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.6% weaker against the dollar; 5 growing areas at Alert or Warning."
       },
       {
         "id": "black_sea",
@@ -14582,7 +14732,7 @@
         "warnings": {
           "alert": 2,
           "warning": 2,
-          "watch": 3,
+          "watch": 5,
           "rows": [
             {
               "id": "bra-soy-pr",
@@ -14633,11 +14783,27 @@
               "level": "watch"
             },
             {
+              "id": "bra-coffee",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "coffee",
+              "area": "south Minas Gerais",
+              "level": "watch"
+            },
+            {
               "id": "bra-corn-pr",
               "iso": "BRA",
               "country": "Brazil",
               "crop": "maize",
               "area": "Parana safrinha maize (west)",
+              "level": "watch"
+            },
+            {
+              "id": "bra-sugar",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "sugarcane",
+              "area": "Sao Paulo (Ribeirao Preto)",
               "level": "watch"
             }
           ],
@@ -15238,8 +15404,8 @@
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 1,
-          "warning": 1,
+          "alert": 2,
+          "warning": 0,
           "watch": 1,
           "rows": [
             {
@@ -15256,7 +15422,7 @@
               "country": "Australia",
               "crop": "wheat",
               "area": "Western Australia wheatbelt",
-              "level": "warning"
+              "level": "alert"
             },
             {
               "id": "aus-wheat-nsw",
@@ -15496,8 +15662,8 @@
         },
         "warnings": {
           "alert": 1,
-          "warning": 1,
-          "watch": 6,
+          "warning": 3,
+          "watch": 5,
           "rows": [
             {
               "id": "mys-palm-sabah",
@@ -15508,6 +15674,14 @@
               "level": "alert"
             },
             {
+              "id": "idn-rice",
+              "iso": "IDN",
+              "country": "Indonesia",
+              "crop": "rice",
+              "area": "East Java",
+              "level": "warning"
+            },
+            {
               "id": "ind-wheat",
               "iso": "IND",
               "country": "India",
@@ -15516,19 +15690,19 @@
               "level": "warning"
             },
             {
+              "id": "mys-palm",
+              "iso": "MYS",
+              "country": "Malaysia",
+              "crop": "palm oil",
+              "area": "Johor, Peninsular Malaysia",
+              "level": "warning"
+            },
+            {
               "id": "idn-palm",
               "iso": "IDN",
               "country": "Indonesia",
               "crop": "palm oil",
               "area": "Riau, Sumatra",
-              "level": "watch"
-            },
-            {
-              "id": "idn-rice",
-              "iso": "IDN",
-              "country": "Indonesia",
-              "crop": "rice",
-              "area": "East Java",
               "level": "watch"
             },
             {
@@ -15548,11 +15722,11 @@
               "level": "watch"
             },
             {
-              "id": "mys-palm",
-              "iso": "MYS",
-              "country": "Malaysia",
-              "crop": "palm oil",
-              "area": "Johor, Peninsular Malaysia",
+              "id": "ind-wheat-mp",
+              "iso": "IND",
+              "country": "India",
+              "crop": "wheat",
+              "area": "Madhya Pradesh",
               "level": "watch"
             },
             {
@@ -15596,7 +15770,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 2 growing areas at Alert or Warning."
+        "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; 4 growing areas at Alert or Warning."
       }
     ],
     "rules": [
