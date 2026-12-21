@@ -2146,15 +2146,19 @@ def main() -> int:
         _mp.evaluate("() => document.getElementById('enso-map').scrollIntoView({block:'center'})")
         try:
             _mp.wait_for_function(
-                "() => window.FSEnsoSST && FSEnsoSST.active() && [...document.querySelectorAll('#enso-map img.leaflet-tile')]"
-                ".some(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src) && i.complete && i.naturalWidth > 0)", timeout=25000)
+                "() => window.FSEnsoSST && FSEnsoSST.active() && ([...document.querySelectorAll('#enso-map img.leaflet-tile')]"
+                ".some(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src) && i.complete && i.naturalWidth > 0)"
+                " || !!document.querySelector('#enso-map canvas.leaflet-tile[data-src*=\"gibs.earthdata.nasa.gov\"][data-ok=\"1\"]'))", timeout=25000)
         except Exception:
             pass
         _mp.wait_for_timeout(800)
         _mur = _mp.evaluate("""() => {
-            const tiles = [...document.querySelectorAll('#enso-map img.leaflet-tile')].filter(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src));
+            // The recoloured sea map draws canvas tiles (js/fs-enso-sst.js); the plain fallback keeps img tiles. Accept both.
+            const imgs = [...document.querySelectorAll('#enso-map img.leaflet-tile')].filter(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src));
+            const cans = [...document.querySelectorAll('#enso-map canvas.leaflet-tile[data-src*="gibs.earthdata.nasa.gov"]')];
+            const tiles = imgs.concat(cans);
             const leg = document.getElementById('enso-legend').textContent;
-            return {active: !!(window.FSEnsoSST && FSEnsoSST.active()), tiles: tiles.length, ok: tiles.filter(i => i.complete && i.naturalWidth > 0).length,
+            return {active: !!(window.FSEnsoSST && FSEnsoSST.active()), tiles: tiles.length, ok: imgs.filter(i => i.complete && i.naturalWidth > 0).length + cans.filter(c => c.dataset.ok === '1').length,
                     boxes: document.querySelectorAll('#enso-weekly b').length, daily: /Sea surface, daily/.test((document.getElementById('enso-mur-bar') || {}).textContent || ''),
                     oisstKey: /Sea-surface anomaly, °C, .* mean/.test(leg), timeBar: /Time bar: central Pacific/.test(leg)};
         }""")

@@ -12,11 +12,10 @@
 (function () {
   'use strict';
   var K = window.CmdKit; if (!K) return;
-  var esc = K.esc, pct = K.pct, mon = K.mon, day = K.day, clink = K.clink, S = K.S;
+  var esc = K.esc, pct = K.pct, mon = K.mon, day = K.day, clink = K.clink, S = K.S, cleanPlace = K.cleanPlace;
   /* dataKey -> assets/crops photo key (CREDITS.json). No credit, no photo. */
   var PHOTO = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', coffee: 'coffee', cocoa: 'cocoa',
     tea: 'tea', sorghum: 'sorghum', barley: 'barley', groundnuts: 'groundnuts', millet: 'millet', cassava: 'cassava', pulses: 'beans', soyoil: 'soybeans' };
-  var GROUP_WORD = {}; K.GROUPS.forEach(function (g) { g[1].forEach(function (c) { GROUP_WORD[c] = g[0]; }); });
   var sec = function (o, extraCls) {
     return '<section class="cp-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + o.id + '" aria-labelledby="' + o.id + '-h"><h3 id="' + o.id + '-h">' + esc(o.label) + '</h3>'
       + (o.verdict ? '<p class="cp-vl">' + (o.plainVerdict ? esc(o.verdict) : o.verdict) + '</p>' : '') + (o.html || '') + (o.prov ? '<p class="cp-prov">' + o.prov + '</p>' : '') + '</section>';
@@ -55,7 +54,7 @@
   function verdict(r, rs) {
     var p = r.p, name = K.title(r.m), sp = r.sup, why = [], out;
     if (p) out = esc(name) + ' is ' + (p.chg12 == null ? 'at ' + K.money(p, p.value) : (p.chg12 >= 0 ? 'up ' : 'down ') + pct(Math.abs(p.chg12)).replace('+', '') + ' on the year at ' + K.money(p, p.value)) + ' (' + esc(mon(p.month)) + ')';
-    else out = esc(name) + (r.stopped ? ' has no current world price (series stopped after ' + esc(mon(r.stopped.month)) + ')' : ' has no world price benchmark');
+    else out = esc(name) + (r.stopped ? ' has no current world price (series ended ' + esc(mon(r.stopped.month)) + ')' : ' has no world price benchmark');
     if (sp && sp.rows.length) { var w = worst(r); why.push(esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + list(w.slice(0, 3).map(function (x) { return clink(x.iso); })) + (w.length > 3 ? ' and ' + (w.length - 3) + ' more' : '')); }
     if (rs.on.length) why.push(list(rs.on.map(function (x) { return clink(x.iso); })) + ' export ' + (rs.on.length > 1 ? 'measures' : esc(String(rs.on[0].measure).replace(/^export\s+/, ''))) + ' in force');
     if (r.enso && r.enso.word && r.enso.regs.length && r.enso.word !== 'Low') why.push(esc(r.enso.word.toLowerCase()) + ' El Niño exposure');
@@ -68,10 +67,9 @@
     return out;
   }
   function header(r, rs, ph) {
-    var m = r.m, p = r.p, grp = GROUP_WORD[K.GROUP_OF[m.dataKey] || m.cat];
+    var m = r.m, p = r.p;
     var kv = p ? '<dl class="cp-dh-kv"><div><dt>' + esc(p.label) + ', ' + esc(mon(p.month)) + '</dt><dd class="cp-big">' + K.money(p, p.value) + '</dd></div><div><dt>1 month</dt><dd>' + K.chg(p.chg1) + '</dd></div><div><dt>12 months</dt><dd>' + K.chg(p.chg12) + '</dd></div></dl>' : '';
-    return '<header class="cp-dh"><div class="cp-dh-main">' + (grp ? '<p class="cp-kicker">' + esc(grp) + '</p>' : '')
-      + '<h2 id="cp-title">' + esc(K.title(m)) + (r.sup && r.sup.worst ? ' <span class="cp-dh-lv">' + K.lv(r.sup.worst) + '</span>' : '') + '</h2>' + kv
+    return '<header class="cp-dh"><div class="cp-dh-main"><h2 id="cp-title">' + esc(K.title(m)) + (r.sup && r.sup.worst ? ' <span class="cp-dh-lv">' + K.lv(r.sup.worst) + '</span>' : '') + '</h2>' + kv
       + '<p class="cp-answer">' + verdict(r, rs) + '</p></div>'
       + (ph ? '<figure class="cp-photo">' + ph.img + '<figcaption>Photo: ' + ph.credit + '</figcaption></figure>' : '') + '</header>';
   }
@@ -79,7 +77,7 @@
   /* ---------- Price ---------- */
   function price(r, rs) {
     var p = r.p, o = { id: 'cp-s-price', label: 'Price' }, B = K.briefs(), bc = B && K.BRIEF[r.m.dataKey] && B.crops && B.crops[K.BRIEF[r.m.dataKey]];
-    if (!p) return Object.assign(o, { verdict: !LIVE.pink_sheet ? 'The World Bank price file did not load in this session; reload to retry.' : 'No world price benchmark' + (r.stopped ? ': the World Bank stopped ' + esc(r.stopped.label) + ' after ' + esc(mon(r.stopped.month)) : ' for ' + esc(K.lower(r.m))) + '.', html: local(r) });
+    if (!p) return Object.assign(o, { verdict: !LIVE.pink_sheet ? 'The World Bank price file did not load in this session; reload to retry.' : 'No world price benchmark' + (r.stopped ? ': the World Bank series for ' + esc(r.stopped.label) + ' ended ' + esc(mon(r.stopped.month)) : ' for ' + esc(K.lower(r.m))) + '.', html: local(r) });
     var c = CmdChart.model(p, { enso: K.ENSO[r.m.dataKey] ? CmdChart.ensoSpans(S.enso) : [], meas: CmdChart.measures(K.lower(r.m), p.month).spans }), e = c && c.pts[c.pts.length - 1];
     var pos = e && e.hi != null ? (e.v > e.hi ? 'above' : e.v < e.lo ? 'below' : 'inside') + ' its ' + c.from + '-' + c.to + ' ' + K.MON[+e.month.slice(5) - 1] + ' range' : null;
     var pc = bc && bc.price && bc.price.percentile_10y;
@@ -88,12 +86,22 @@
     var html = c ? '<div class="cp-seg" role="group" aria-label="Chart period"><button type="button" data-cpmode="12m" aria-pressed="' + (mode === '12m') + '">12 months against ' + c.from + '-' + c.to.slice(2) + '</button><button type="button" data-cpmode="5y" aria-pressed="' + (mode === '5y') + '">5 years</button></div>'
       + '<figure class="cp-chart" data-cpchart="1" data-mode="' + mode + '"><div class="cp-svg"></div><div class="cp-tip" hidden></div><figcaption class="cp-legend"></figcaption></figure>' : '';
     var dr = ((bc && bc.drivers) || []).filter(function (d) { return d.direction !== 'watch'; }).slice(0, 3);
-    if (dr.length) html += '<h4>Drivers on file</h4><ul class="cp-bul">' + dr.map(function (d) { return '<li><span class="cp-dir">' + (d.direction === 'upward' ? 'Up' : d.direction === 'downward' ? 'Down' : esc(d.direction)) + '</span> ' + esc(K.dash(d.evidence)) + '</li>'; }).join('') + '</ul>';
+    if (dr.length) html += '<h4>Drivers on file</h4><ul class="cp-bul">' + dr.map(driver).join('') + '</ul>';
     if (r.live.length > 1) html += '<p class="cp-quiet">Also: ' + r.live.slice(1).map(function (s) { return esc(s.label) + ' ' + K.money(s, s.value) + ', ' + pct(s.chg12) + ' on the year'; }).join('; ') + '.</p>';
     html += local(r);
-    o.prov = 'World Bank Pink Sheet monthly averages, nominal US dollars, observed; no futures feed.' + (dr.length ? ' Drivers: written rules in the market brief (USDA PSD, World Bank), not a forecast.' : '');
+    o.prov = 'World Bank Pink Sheet monthly averages, nominal US dollars, observed; no futures feed.' + (dr.length ? ' Drivers: written rules in the market brief (USDA PSD, World Bank, the El Niño scenario), each tagged; not a forecast.' : '');
     o._chart = c;
     return Object.assign(o, { verdict: v, html: html });
+  }
+  /* One driver from the rule-based brief. Tagged observed or modelled; a modelled figure is rounded to whole numbers and the
+     El Niño harvest model is called a scenario, never a forecast. A USDA estimate is the agency's own projection: tagged so. */
+  function driver(d) {
+    var model = d.basis === 'modelled', obs = d.basis === 'observed';
+    var ev = K.dash(d.evidence).replace(/El Niño model/g, 'El Niño scenario');
+    if (model) ev = ev.replace(/-\d[\d,]*\.\d+(?=%)/g, function (n) { return String(Math.round(parseFloat(n.replace(/,/g, '')))); }).replace(/(-?)(\d{1,3}(?:,\d{3})+|\d{4,})(\s*kt)/g, function (m, sg, n, u) { return sg + (Math.round(+n.replace(/,/g, '') / 100) * 100).toLocaleString('en-GB') + u; });
+    var dir = d.direction === 'upward' ? 'Pushes price up' : d.direction === 'downward' ? 'Pushes price down' : d.direction;
+    var tag = model ? 'modelled scenario' : obs ? 'observed' : 'modelled, USDA';
+    return '<li class="cp-drv' + (model ? ' is-modelled' : '') + '"><span class="cp-tag' + (model || !obs ? ' is-modelled' : '') + '">' + tag + '</span> ' + esc(ev) + ' <span class="cp-mute cp-nw">(' + esc(dir.toLowerCase()) + ')</span></li>';
   }
   function local(r) {
     if (!r.loc) return K.LOCAL[r.m.dataKey] && S.st.fpma !== 'ok' ? K.failed('fpma') : '';
@@ -117,7 +125,7 @@
     var v = n ? n + ' countr' + (n > 1 ? 'ies' : 'y') + ' flagged across ' + sp.areas + ' monitored growing areas; worst ' + esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + list(worst(r).slice(0, 3).map(function (x) { return clink(x.iso); })) + '.'
       : sp.areas + ' ' + esc(name) + ' growing areas checked, none flagged.';
     var tr = function (g) {
-      var why = K.dash(String(g.reason || '').split(/;\s*/)[0]).replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, '');
+      var why = cleanPlace(K.dash(String(g.reason || '').split(/;\s*/)[0]).replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, ''));
       return '<tr><th scope="row">' + K.regLink(g) + '<small>' + clink(g.iso) + (xs[g.iso] >= 1 ? ' <span class="cp-num">' + Math.round(xs[g.iso]) + '% of world exports</span>' : '') + (g.share_of_national ? ' <span class="cp-num cp-mute">' + Math.round(g.share_of_national) + '% of national area</span>' : '') + '</small></th>'
         + '<td>' + K.lv(g.level) + (why ? '<small>' + esc(why) + '</small>' : '') + '</td><td class="cp-hm cp-season">' + (/^(.)\1{11}$/.test(g.season_strip || '') ? '<span class="cp-mute">year-round</span>' : window.FSSatCrops ? FSSatCrops.strip(g.season_strip) : '') + '</td><td class="cp-num">' + esc(g.next_harvest || '-') + '</td></tr>';
     };

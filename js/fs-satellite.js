@@ -47,12 +47,59 @@
              swatches: [['rgb(47,140,255)', 'Flood water, last 3 days'], ['rgba(150,180,205,.6)', 'Recurring flood (floods most years)']] },
     /* 2026-12-15 (owner: "show the water temp live on the satellite"): GHRSST MUR L4 daily anomaly vs the 2003-2014 mean.
        L4 is gap-filled from several satellites and buoys, so the ocean has no cloud holes. The Nino 3.4 box is outlined. */
-    sst:   { id: 'GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'GHRSST_Sea_Surface_Temperature_Anomalies',
+    sst: (function () {
+      // Keep the SST-specific integration here; other overlays retain their existing loaders.
+      var baseDates = loadDates, baseLegend = loadLegend, baseDraw = drawOverlay, request = 0;
+      loadDates = function (key, o) {
+        if (key !== 'sst') return baseDates(key, o);
+        var helper = window.FSEnsoSST;
+        if (!helper) return Promise.resolve([]);
+        return Promise.all([baseDates(key, o), helper.resolveDate()]).then(function (r) {
+          var date = r[1];
+          S.dates[key] = date ? r[0].filter(function (day) { return day < date; }).concat(date) : [];
+          return S.dates[key];
+        });
+      };
+      loadLegend = function (key, o) {
+        if (key !== 'sst' || !window.FSEnsoSST) return baseLegend(key, o);
+        return window.FSEnsoSST.loadLegend().then(function (legend) {
+          if (!legend.entries) {
+            S.legends[key] = Object.assign({}, legend, { units: '°C', ticks: o.ticks.map(function (v) {
+              return { p: (v - o.range[0]) / (o.range[1] - o.range[0]) * 100, l: String(v) };
+            }) });
+            return S.legends[key];
+          }
+          S.legends[key] = Object.assign({}, legend, { ticks: legend.ticks.map(function (v) {
+            return { p: (v + 5) * 10, l: (v > 0 ? '+' : '') + v };
+          }) });
+          return S.legends[key];
+        });
+      };
+      drawOverlay = function () {
+        var token = ++request;
+        if (S.overlay !== 'sst') return baseDraw();
+        var helper = window.FSEnsoSST, m = map(), wanted = S.date.sst;
+        if (!helper || !m || !wanted) return;
+        helper.resolveDate(wanted).then(function (date) {
+          if (token !== request || S.overlay !== 'sst' || S.mode !== 'satellite' || S.date.sst !== wanted) return;
+          if (!date) return;
+          S.date.sst = date;
+          if (S.layers.data) m.removeLayer(S.layers.data);
+          S.layers.data = helper.createLayer(date, { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true,
+            keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS', maxNativeZoom: 7, maxZoom: 19 }, S.legends.sst);
+          S.layers.data._fsKey = 'sst'; S.layers.data.addTo(m);
+          floodEvents(); ninoBox(); refreshAttr(); renderPanel(); syncUrl(); renderState();
+          var caption = document.getElementById('map-state');
+          if (caption) caption.textContent = caption.textContent.replace('as of ' + date, 'as of ' + fmtDate(date));
+        });
+      };
+      return { id: 'GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'GHRSST_Sea_Surface_Temperature_Anomalies',
              name: 'Sea temp', long: 'Sea-surface temperature anomaly, daily', basis: 'observed', basisText: 'Observed by satellite and buoys, gap-filled',
              range: [-3, 3], ticks: [-3, -1.5, 0, 1.5, 3], nino34: true,
              note: 'Sea surface on the date minus the 2003-2014 average for that month. Red is warmer than normal. The box marks Niño 3.4 (5°S-5°N, 170°W-120°W), the area NOAA uses to call El Niño.',
-             keyNote: 'Analysed foundation temperature (GHRSST MUR L4): satellites and buoys merged onto a 1 km grid each day, so there are no cloud gaps. One day behind.',
-             credit: 'GHRSST MUR L4 sea-surface temperature anomaly (JPL), via NASA GIBS', noReading: 'No colour: land, sea ice' },
+             keyNote: 'Analysed foundation temperature (GHRSST MUR L4): satellites and buoys merged onto a 1 km grid each day, so there are no cloud gaps. Newest available day, checked before loading.',
+             credit: 'GHRSST MUR L4 sea-surface temperature anomaly (JPL), via NASA GIBS', noReading: 'No colour: land, sea ice' };
+    })(),
   };
   var OVERLAY_ORDER = ['ndvi', 'lst', 'soil', 'rain', 'sst', 'fires', 'flood'];
   /* Ground layers. maxNative: deepest real tile level; max: how far the map may zoom on it. */
@@ -115,7 +162,7 @@
       '.fssat-means{margin-top:8px;padding:9px 10px;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;font-size:11.5px;line-height:1.5;color:var(--t2);}' +
       '.fssat-means[hidden]{display:none;}.fssat-mn-l{margin:0;color:var(--t1);font-size:12px;}.fssat-means ul{margin:6px 0 0;padding-left:15px;}.fssat-means li{margin-top:4px;}.fssat-means li b{color:var(--t1);font-weight:500;}' +
       '.fssat-means .fssat-more{margin-top:8px;}' +
-      '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn{display:none;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
+      '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn,#sat-key .fssat-north,#sat-key .fssat-ramp,#sat-key .fssat-ax{display:none;}#sat-key .fssat-imgh{margin-top:6px;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
     document.head.appendChild(st);
   })();
   var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
@@ -575,6 +622,7 @@
   function openEwRow(id) {
     if (typeof showTab === 'function') showTab('warning');
     var tries = 0, go = function () {
+      var fold = document.getElementById('ew-table-fold'); if (fold && !fold.open) fold.open = true;   /* the 56-row table sits in a fold */
       /* The table's rows are #ew-<row id>; a closed row opens through its summary ([data-ewopen]). */
       var el = document.getElementById('ew-' + id);
       if (el && !el.classList.contains('is-open')) { var sum = el.querySelector('[data-ewopen]'); if (sum) { sum.click(); el = document.getElementById('ew-' + id) || el; } }
@@ -703,6 +751,7 @@
   function focusOn(c, z) {
     var m = map(); if (!m || !c) return;
     S.focus = { c: c, z: z }; S.userMoved = true; S.fitPending = false;
+    if (!m._loaded) { m.whenReady(function () { if (S.focus && S.focus.c === c) focusOn(c, z); }); return; }   /* a fly before the map has a view throws in Leaflet */
     if (m.getSize().x > 0 && m.getSize().y > 0) m.flyTo(c, z, { duration: 0.6 }); else m.setView(c, z, { animate: false });
   }
   function unfocus() { var had = !!S.focus; S.focus = null; if (had && S.mode && S.mode !== 'risk') { S.userMoved = false; fitCropBelt(); } }
@@ -716,7 +765,7 @@
   function syncUrl() {
     if (S.applying || typeof updateURL !== 'function') return;
     var t = (typeof readURLState === 'function') ? readURLState().tab : null;
-    if (t && t !== 'global') return;
+    if (t && !/^(global|map|satellite)$/.test(t)) return;   /* ?tab=map is the map too (2026-12-21) */
     var d = S.mode === 'satellite' && S.overlay ? S.date[S.overlay] : null;
     try {
       /* Satellite is the default view (2026-12-20), so it needs no mode; Risk score writes mode=risk. */
@@ -798,19 +847,24 @@
     var cv = canvas(); if (!cv) return;
     var el = document.getElementById('sat-key');
     if (!el) { el = document.createElement('div'); el.id = 'sat-key'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Satellite layer key and date'); cv.appendChild(el); }
-    var html = '';
+    var html = '', marks = '';
+    /* 2026-12-21 court map spec: the marks legend leads (boxes, tick, dashed, no mark), then the imagery colours and date. */
+    if (S.mode === 'satellite' && window.FSSatDots && FSSatDots.keyLine) { try { marks = FSSatDots.keyLine() || ''; } catch (e) {} }
+    var dotsOn = window.FSSatDots && FSSatDots.layer;  /* its legend replaces the region-report key */
+    if (S.mode === 'satellite' && !dotsOn && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();
+    if (marks) html += marks;
     if (S.mode === 'satellite' && S.overlay) {
       var o = OVERLAYS[S.overlay];
-      html = '<div class="fssat-kh"><b>' + esc(o.name) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
+      html += '<div class="fssat-kh fssat-imgh"><b>Imagery: ' + esc(o.name) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
         legendHtml(S.overlay) + dateHtml(S.overlay);
     }
     if (S.mode === 'satellite' && !S.overlay && S.base === 'daily') {
-      html = '<div class="fssat-kh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily') + northNote('daily');
+      html += '<div class="fssat-kh fssat-imgh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily') + northNote('daily');
     }
-    var dotsOn = window.FSSatDots && FSSatDots.layer && (FSSatDots.layer === 'none' || FSSatDots.count);  /* their key replaces the region-report key */
-    if (S.mode === 'satellite' && !dotsOn && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();
-    /* 2026-12-20 (owner: "switching from these maps should show other things like dots"): js/fs-sat-dots.js says what its dots are. */
-    if (S.mode === 'satellite' && window.FSSatDots && FSSatDots.keyLine) { try { html += FSSatDots.keyLine() || ''; } catch (e) {} }
+    /* Desktop: the legend sits inside the one panel, under the layer list. Phone: a compact strip above the panel bar. */
+    var slot = document.getElementById('fssat-keyslot'), inPanel = slot && !window.matchMedia('(max-width:600px)').matches;
+    if (slot) { slot.hidden = !(inPanel && html); slot.innerHTML = inPanel ? html : ''; }
+    if (inPanel) html = '';
     el.hidden = !html; el.innerHTML = html;
     layout();
   }
@@ -891,27 +945,27 @@
     var b = BASES[S.base], baseNote = S.base === 's2' ? b.asOf + ', 10 m pixels to zoom 14' : S.base === 'daily' ? '' : 'Street map, zoom to 19';
     var body = '', about = [];
     if (S.mode === 'satellite') {
-      /* 2026-12-15 (owner: panel too tall, label clipped at 1280x800): the choices stay, the descriptions move into one
-         "How to read it" fold at the end of the panel. */
+      /* 2026-12-21 court map spec: one panel. The layer list comes first (one column, sentence case, never clipped), then
+         this layer's legend (the marks, then the imagery colours and date), then the layer settings and the ground. The
+         ranked list lives only in the right rail (js/fs-sat-rail.js). The descriptions sit in the "What this means" fold. */
       if (baseNote) about.push('Ground: ' + esc(b.label) + ', ' + esc(baseNote) + '.');
-      body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu +
-        (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
-        (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '') + '</div>';
-      body += '<div class="fssat-sec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
+      body += '<div class="fssat-sec fssat-laysec"><div class="fssat-h">Satellite layer</div><div class="fssat-chips is-list" role="radiogroup" aria-label="Satellite data layer">' +
         '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">All signals</button>' +
         OVERLAY_ORDER.map(function (k) { return '<button type="button" role="radio" data-fslayer="' + k + '" aria-checked="' + (S.overlay === k) + '">' + esc(OVERLAYS[k].name) + '</button>'; }).join('') +
-        '</div>@@MEANS@@';
+        '</div></div><div class="fssat-sec fssat-keysec" id="fssat-keyslot" hidden></div><div class="fssat-sec">@@MEANS@@';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
-        body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div>' +
-          '<div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show the ground in muted colour"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
+        body += '<div class="fssat-layer"><div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show the ground in muted colour"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label></div>' +
           '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
-        about.push(esc(o.basisText) + '. ' + esc(o.note) + ' Colour key and date: bottom left of the map.');
+        about.push(esc(o.basisText) + '. ' + esc(o.long) + ': ' + esc(o.note));
         about.push('Imagery under data off: pixels without a reading show as flat grey, so a gap is not mistaken for ground.');
         about.push('Source: ' + esc(o.credit) + '. Layer <code>' + esc(o.id) + '</code>.');
         var lgd = S.legends[S.overlay] || {}, ug = UNIT_GLOSS[lgd.units] || (S.overlay === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
         if (ug || lgd.log) about.push('Units: ' + esc((lgd.units ? lgd.units + ', ' : '') + ug + (lgd.log ? (ug ? '; ' : '') + 'the colour steps widen with the value' : '')) + '.');
       }
+      body += '</div><div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu +
+        (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
+        (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '');
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     } else {
       var ew = S.ew;
@@ -928,10 +982,10 @@
           '<button type="button" class="fssat-link" data-ew-open="">Open the Early warning table</button></div>';
       }
     }
-    body += (S.mode === 'satellite' ? '' : '<div class="fssat-sec">') + '<label class="fssat-sl">Risk score <input type="range" min="0" max="100" step="10" value="' + Math.round(S.score * 100) + '" data-fsscore aria-label="Risk score overlay opacity"><output>' + Math.round(S.score * 100) + '%</output></label>';
+    /* 2026-12-21: no Risk score slider in Satellite mode (it sat half-clipped at the panel foot); Risk score is its own view. */
+    if (S.mode !== 'satellite') body += '<div class="fssat-sec">' + '<label class="fssat-sl">Risk score <input type="range" min="0" max="100" step="10" value="' + Math.round(S.score * 100) + '" data-fsscore aria-label="Risk score overlay opacity"><output>' + Math.round(S.score * 100) + '%</output></label>';
     if (S.mode === 'satellite') {
-      about.push('Dots: covered crop regions in their NOAA VHI class colour; the 2° box around each shows from zoom 4 or on hover. Click a dot or any country for its report.');
-      about.push('Risk score: the modelled FoodShield score by country, drawn over the imagery at the opacity set here.');
+      about.push('Boxes: each layer draws its own footprint (the 2° crop box, or the 2.5° CHIRPS cell for rain). Brown is worse than normal, blue-teal outline is much wetter, a small grey tick is a region read as normal, and no mark means no reading. Heat and soil read only at early-warning points, so they are dots. Click a box for its region.');
       /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
          it" fold is merged in as "Source and method", so nothing is said twice. */
@@ -952,9 +1006,9 @@
   function renderState() {
     var st = document.getElementById('map-state'); if (!st) return false;
     if (S.mode === 'risk') return false;
-    var b = BASES[S.base], parts = [b.label + (S.base === 'daily' && S.date.daily ? ' ' + S.date.daily : '')];
-    if (S.mode === 'satellite' && S.overlay) parts.push(OVERLAYS[S.overlay].basisText + ': ' + OVERLAYS[S.overlay].long + (S.date[S.overlay] ? ', as of ' + S.date[S.overlay] : '') + '. Source: NASA GIBS');
-    if (S.mode === 'warning') parts.push(S.ew ? 'Early warning levels as of ' + (S.ew.as_of || 'n/a') + ', rule-based on modelled forecasts and observed data' : 'Early-warning table not available');
+    var b = BASES[S.base], parts = [b.label + (S.base === 'daily' && S.date.daily ? ' ' + fmtDate(S.date.daily) : '')];
+    if (S.mode === 'satellite' && S.overlay) parts.push(OVERLAYS[S.overlay].basisText + ': ' + OVERLAYS[S.overlay].long + (S.date[S.overlay] ? ', as of ' + fmtDate(S.date[S.overlay]) : '') + '. Source: NASA GIBS');
+    if (S.mode === 'warning') parts.push(S.ew ? 'Early warning levels as of ' + (S.ew.as_of ? fmtDate(S.ew.as_of) : 'n/a') + ', rule-based on modelled forecasts and observed data' : 'Early-warning table not available');
     if (S.score > 0) parts.push('Risk score (modelled) at ' + Math.round(S.score * 100) + '%');
     st.textContent = parts.join(' · ') + '.';
     return true;
@@ -1080,7 +1134,7 @@
       else { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }); io.observe(cv); }
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
-  window.FSSat = { focusOn: focusOn, unfocus: unfocus, setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
+  window.FSSat = { openEwRow: openEwRow, focusOn: focusOn, unfocus: unfocus, setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
                    get mode() { return S.mode; }, get overlay() { return S.overlay; }, setLayer: function (k) { if (S.mode === 'satellite') { setOverlay(k || null); renderState(); } },
                    loadGdacs: loadGdacs, floodMarkers: floodMarkers, spark: spark, gaugeCol: gaugeCol, gaugeOk: gaugeOk, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {

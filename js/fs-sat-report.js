@@ -321,7 +321,7 @@
     try {
       var u = new URL(location.href), reg = q && !/^(iso|crop):/.test(q);
       u.searchParams.delete('sat_q'); u.searchParams.delete('region');
-      if (q) { u.searchParams.set(reg ? 'region' : 'sat_q', q); if (reg) { u.searchParams.set('tab', 'map'); u.searchParams.delete('mode'); } }
+      if (q) { if (reg) { u.searchParams.delete('tab'); u.searchParams.set('tab', 'map'); u.searchParams.delete('mode'); } u.searchParams.set(reg ? 'region' : 'sat_q', q); }   /* ?tab=map&region=<id>, the canonical order */
       history.replaceState(history.state, '', u);
     } catch (e) {}
   }
@@ -330,7 +330,7 @@
   function searchBox() {
     var wrap = document.getElementById('map-mode'); if (!wrap || document.getElementById('sat-search')) return;
     var el = document.createElement('div'); el.id = 'sat-search'; el.setAttribute('role', 'search');
-    el.innerHTML = '<input type="search" id="sat-q" placeholder="Find a region, country or crop" aria-label="Find a region, country, crop or place" autocomplete="off" aria-controls="sat-sugg" aria-expanded="false">' +
+    el.innerHTML = '<input type="search" id="sat-q" placeholder="' + (window.matchMedia && window.matchMedia('(max-width:600px)').matches ? 'Search' : 'Find a region, country or crop') + '" aria-label="Find a region, country, crop or place" autocomplete="off" aria-controls="sat-sugg" aria-expanded="false">' +
       '<div id="sat-sugg" role="listbox" hidden></div>';
     wrap.appendChild(el);
     var inp = el.querySelector('input'), box = el.querySelector('#sat-sugg');
@@ -391,10 +391,21 @@
       var on = function () { rect.setStyle({ opacity: 0.9, weight: 2.5, fillOpacity: 0.12 }); }, off = function () { if (R.open !== r.id) rect.setStyle({ opacity: boxes ? 0.9 : 0, weight: 1, fillOpacity: 0 }); };
       var hit = boxes ? rect : L.circleMarker([r.lat, r.lon], { pane: 'fsSatReport', radius: 4, color: '#0b0d10', weight: 1.5, fillColor: col, fillOpacity: 1, bubblingMouseEvents: false });
       hit.bindTooltip(tip, { sticky: boxes, direction: 'top', className: 'fssat-tip' });
-      hit.on('mouseover', on); hit.on('mouseout', off); hit.on('click', function () { regionReport(r.id); });
+      hit.on('mouseover', on); hit.on('mouseout', off); hit.on('click', function (e) { regionReport(pickBox(e.latlng, r.id)); });
       if (!boxes) g.addLayer(hit);
     });
     R.layer = g.addTo(m); highlight();
+  }
+  /* The 2-degree boxes overlap: a click inside several opens the one whose centre is nearest. */
+  function pickBox(latlng, id) {
+    if (!R.boxes || !R.byId || !latlng) return id;
+    var best = id, bd = Infinity, cs = Math.cos(latlng.lat * Math.PI / 180);
+    Object.keys(R.byId).forEach(function (k) {
+      var bb = R.byId[k].getBounds(); if (!bb.contains(latlng)) return;
+      var c = bb.getCenter(), d = Math.pow(latlng.lat - c.lat, 2) + Math.pow((latlng.lng - c.lng) * cs, 2);
+      if (d < bd) { bd = d; best = k; }
+    });
+    return best;
   }
   function highlight() {
     if (!R.layer || !R.byId) return;
@@ -439,7 +450,18 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-satq],[data-satclose],[data-satshare]'); if (!t) return;
     if (t.hasAttribute('data-satclose')) return close();
-    if (t.hasAttribute('data-satshare')) { try { navigator.clipboard.writeText(location.href); t.textContent = 'Link copied'; } catch (e) {} return; }
+    if (t.hasAttribute('data-satshare')) {
+      /* The canonical link (/?tab=map&region=<id>), not whatever path the address bar shows. */
+      var link = R.open ? new URL(satHref(R.open), location.href).href : location.href;
+      var failed = function () {
+        t.textContent = 'Copy failed, link selected';
+        var box = t.parentNode && t.parentNode.querySelector('.fsr-linkbox');
+        if (!box) { box = document.createElement('input'); box.type = 'text'; box.readOnly = true; box.className = 'fsr-linkbox'; box.setAttribute('aria-label', 'Link to this report'); box.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:11px/1.3 "Geist Mono",monospace;'; t.after(box); }
+        box.value = link; box.focus(); box.select(); try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { t.textContent = 'Link copied'; }, failed); else failed();
+      return;
+    }
     var q = t.getAttribute('data-satq'), box = document.getElementById('sat-sugg'); if (box) box.hidden = true;
     if (/^place:/.test(q)) return load().then(function () { placeReport({ lat: +t.getAttribute('data-lat'), lon: +t.getAttribute('data-lon'), name: t.getAttribute('data-name') }); });
     open(q);

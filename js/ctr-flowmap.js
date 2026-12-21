@@ -1,6 +1,6 @@
 /* Country snapshot and trade bands. FSTrade owns coverage; FSCrop owns levels.
-   2026-12-21 (r7c): snapshot fits the country's own polygon and lists flagged regions in a column to its right with leader lines;
-   the flow diagram is one combined picture of the top 4 imports and top 2 exports, the rest is a lazy table (allTable). */
+   2026-12-21 (r9): the snapshot is a fixed-frame country map with short labels for flagged growing regions (the crop rows beside it come from
+   js/ctr-report.js); the flow diagram is one picture on a shared spine, top 4 imports left and top 2 exports right, the rest a lazy table (allTable). */
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
@@ -64,92 +64,110 @@
       if (active && window.CtrReport) CtrReport.fill(active);
     });
   }
+  /* "Food prices 17.5% lower than a year ago, after inflation (easing)": says which way it is going, not just a signed number (r8). */
+  function priceNote(m) {
+    if (!m || !Number.isFinite(m.real_change_pct)) return '';
+    var v = m.real_change_pct, what = v === 0 ? 'unchanged on a year ago, after inflation' : esc(Math.abs(v)) + '% ' + (v > 0 ? 'higher' : 'lower') + ' than a year ago, after inflation (' + (v > 0 ? 'rising' : 'easing') + ')';
+    return '<p class="ctr-note">Food prices ' + what + ' (' + esc(m.source) + ', as of ' + esc(dt(m.as_of)) + ').</p>';
+  }
   var isMod = function (p) { return /modelled|mirror/.test(p.kind); };
   var flagged = function (r) { return r.level === 'alert' || r.level === 'warning' || r.level === 'watch'; };
+  var LV = { none: 0, no_data: 0, watch: 1, warning: 2, alert: 3 };
+  /* A region's place without a repeat of its crop ("Para cassava" for cassava reads "Para"). */
+  function place(r) {
+    var a = clean(r && r.area), k = String(r && (r.crop_label || r.crop) || '').toLowerCase();
+    return k && a.toLowerCase().slice(-k.length - 1) === ' ' + k ? a.slice(0, -k.length - 1) : a;
+  }
+  /* Short place for a map label: "Manica and Sofala" reads "Manica-Sofala"; bracketed detail is dropped. */
+  function shortPlace(r) { return place(r).replace(/\s*\([^)]*\)/g, '').replace(/\s+and\s+/g, '-'); }
+  function cropAsOf(rows) {
+    var d = rows.map(function (r) { return r.as_of; }).filter(Boolean).sort().pop();
+    return d || (cropData && cropData.as_of_date) || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at) || '';
+  }
+  /* The country map (r9, 21 Dec 2026): a fixed frame (680 x 420 on desktop, 360 x 280 on a phone) that the country is fitted into, so it never
+     overflows. Boxes are filled by level, unflagged boxes are grey outlines. Flagged boxes get a short label in one column to the right of the
+     country, inside the frame, with a leader line. The crop rows sit beside the map (js/ctr-report.js), so the labels stay short. */
   function snapshot(c, M) {
     loadSnapshot(c);
-    var rows = regionRows(c), counts = { alert: 0, warning: 0, watch: 0 }, dates = [];
-    rows.forEach(function (r) { if (counts[r.level] != null) counts[r.level]++; if (r.as_of) dates.push(r.as_of); });
-    var date = dates.sort().pop() || (cropData && cropData.as_of_date) || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at);
-    var lead = rows.length ? rows.length + ' crop regions: ' + counts.alert + ' alert, ' + counts.warning + ' warning, ' + counts.watch + ' watch. Satellite and reanalysis readings, level as of ' + dt(date) + '.' :
-      (!M.loaded || !window.FSCrop || (FSCrop.meta && !FSCrop.meta()) ? 'Crop region feed unavailable.' : 'No crop region tracked here.');
+    var rows = regionRows(c), date = cropAsOf(rows);
+    if (!rows.length && (!M.loaded || !window.FSCrop || (FSCrop.meta && !FSCrop.meta()))) return '<p class="ctr-note">Crop region feed unavailable.</p>';
     var land = geo || (typeof window.fsLand === 'function' ? fsLand() : []);
     var feature = land.find(function (f) { var p = f.properties || {}; return [p.ISO_A3, p.ISO_A3_EH, p.ADM0_A3, p.iso_a3].indexOf(c.iso) >= 0 || p.ADMIN === c.name || p.name === c.name; });
-    var visual = '<p class="ctr-note">Country outline unavailable.</p>', side = '';
-    if (feature && window.d3) {
-      var narrow = typeof window.innerWidth === 'number' && window.innerWidth <= 719;
-      var fit = feature, centre = d3.geoCentroid(feature), note = '';
-      // Fit the largest polygon for the US: Alaska must not shrink the contiguous states.
-      if (c.iso === 'USA' && feature.geometry.type === 'MultiPolygon') {
-        var polys = feature.geometry.coordinates.map(function (p) { return { type: 'Polygon', coordinates: p }; });
-        fit = polys.sort(function (a, b) { return d3.geoArea(b) - d3.geoArea(a); })[0]; centre = d3.geoCentroid(fit);
-        note = ' Main landmass shown; outlying regions remain linked below.';
-      }
-      /* Layout: the country on the left, one label block per flagged region in a column to its right. The view box is cut to the
-         country's own outline plus that column, so nothing else of the continent takes space. */
-      /* A country with distant islands (the Netherlands and its Caribbean parts) is fitted to its main landmass: polygons under 3% of its area are left out of the fit. */
-      if (feature.geometry.type === 'MultiPolygon' && c.iso !== 'USA') {
-        var ps = feature.geometry.coordinates.map(function (p) { return { type: 'Polygon', coordinates: p }; }), ar = ps.map(function (p) { return d3.geoArea(p); });
-        var tot = ar.reduce(function (a, b) { return a + b; }, 0), keep = ps.filter(function (p, i) { return ar[i] >= tot * 0.03; });
-        if (keep.length && keep.length < ps.length) { fit = { type: 'MultiPolygon', coordinates: keep.map(function (p) { return p.coordinates; }) }; centre = d3.geoCentroid(fit); note = ' Main landmass shown.'; }
-      }
-      var LH = 13, blockH = (narrow ? 3 : 2) * LH + 4, labelW = narrow ? 150 : 210, gapW = narrow ? 30 : 64;
-      var nFlag = rows.filter(function (r) { return flagged(r) && (cropBox(r, M) || (Number.isFinite(r.lon) && Number.isFinite(r.lat))); }).length;
-      var minH = nFlag * (blockH + 6) + 12;
-      var projection = d3.geoMercator().rotate([-centre[0], 0]).fitExtent([[16, 16], [narrow ? 250 : 520, (narrow ? 400 : 380) + 16]], fit);
-      var path = d3.geoPath(projection), pb = path.bounds(fit);
-      var t = projection.translate(); projection.translate([t[0], t[1] - (pb[0][1] - 16)]); pb = path.bounds(fit);
-      var Hv = Math.max(Math.ceil(pb[1][1]) + 16, minH, 160), vx = Math.floor(pb[0][0]) - 16, xl = Math.ceil(pb[1][0]) + gapW, Wv = xl + labelW - vx;
-      projection.clipExtent([[vx - 2, -2], [vx + Wv + 2, Hv + 2]]);
-      path = d3.geoPath(projection);
-      visual = '<svg class="cf-snapshot" viewBox="' + vx + ' 0 ' + Wv + ' ' + Hv + '" style="height:auto;max-width:' + Math.round(Wv * (narrow ? 1 : rows.length ? 1.15 : 0.7)) + 'px;overflow:visible" role="img" aria-label="' + esc(c.name + ' crop regions') + '"><title>' + esc(c.name) + ' crop regions</title>';
-      /* Neighbouring land fades out toward the edges of the view box (a blurred mask), so it never ends in a hard cut; the country itself stays crisp. */
-      visual += '<defs><filter id="cf-fadeblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter><mask id="cf-fade" maskUnits="userSpaceOnUse" x="' + vx + '" y="0" width="' + Wv + '" height="' + Hv + '"><rect x="' + (vx + 16) + '" y="16" width="' + (Wv - 32) + '" height="' + (Hv - 32) + '" fill="#fff" filter="url(#cf-fadeblur)"/></mask></defs><g mask="url(#cf-fade)">';
-      land.forEach(function (f) {
-        if (f === feature) return;
-        var b0 = path.bounds(f); if (!(b0[1][0] > vx && b0[0][0] < vx + Wv && b0[1][1] > 0 && b0[0][1] < Hv)) return;
-        visual += '<path d="' + (path(f) || '') + '" fill="#171b1e" stroke="#697078" stroke-opacity=".25"/>';
-      });
-      visual += '</g><path d="' + (path(feature) || '') + '" fill="#30363a" stroke="#697078"/>';
-      var labels = [];
-      rows.forEach(function (r) {
-        var b = cropBox(r, M), col = colours[r.level] || colours.none, fl = flagged(r), mark = '';
-        var xy = Number.isFinite(r.lon) && Number.isFinite(r.lat) ? projection([r.lon, r.lat]) : b ? projection([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]) : null;
-        if (b) {
-          var box = { type: 'Polygon', coordinates: [[[b[0], b[1]], [b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]]] };
-          mark = '<path class="cf-region-box" d="' + (path(box) || '') + '"';
-        } else if (xy) mark = '<circle class="cf-region-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="3"';
-        if (!mark) return;
-        var area = clean(r.area), nm = cap(clean(r.crop_label || r.crop));
-        visual += '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(nm + ', ' + area + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + r.as_of) + '</title>' + mark + ' pointer-events="all" fill="' + (fl ? col : 'none') + '" fill-opacity=".35" stroke="' + col + '" stroke-width="1.5"/></a>';
-        if (fl && xy && Number.isFinite(xy[0]) && Number.isFinite(xy[1])) labels.push({ r: r, xy: xy, col: col, nm: nm, area: area });
-      });
-      /* Stack the labels in one column, in the order of their regions from the top, with a minimum gap between blocks. */
-      labels.sort(function (a, b) { return a.xy[1] - b.xy[1]; });
-      labels.forEach(function (l) { l.y = l.xy[1] - blockH / 2; });
-      labels.forEach(function (l, i) { if (i) l.y = Math.max(l.y, labels[i - 1].y + blockH + 6); });
-      if (labels.length) {
-        var over = labels[labels.length - 1].y + blockH - (Hv - 6);
-        if (over > 0) labels[labels.length - 1].y -= over;
-        for (var i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - blockH - 6);
-        labels.forEach(function (l) { l.y = Math.max(4, l.y); });
-      }
-      labels.forEach(function (l) {
-        var cy = l.y + blockH / 2 - 2, lines = narrow ? [trunc(l.nm, 24), trunc(l.area, 24)] : [trunc(l.nm + ', ' + l.area, 36)];
-        visual += '<a href="' + esc(CtrReport.regionHref(l.r.id)) + '" data-satgo="' + esc(l.r.id) + '"><polyline points="' + l.xy[0] + ',' + l.xy[1] + ' ' + (xl - 6) + ',' + cy + '" fill="none" stroke="' + l.col + '" stroke-opacity=".8" stroke-width="1" vector-effect="non-scaling-stroke"/>'
-          + '<circle cx="' + l.xy[0] + '" cy="' + l.xy[1] + '" r="2" fill="' + l.col + '"/>';
-        lines.forEach(function (s, k) { visual += '<text x="' + xl + '" y="' + (l.y + 11 + k * LH) + '" fill="#eee">' + esc(s) + '</text>'; });
-        visual += '<text x="' + xl + '" y="' + (l.y + 11 + lines.length * LH) + '" fill="' + l.col + '">' + esc(WORDS[l.r.level] || l.r.level) + '</text></a>';
-      });
-      visual += '</svg>';
-      var rest = rows.filter(function (r) { return !flagged(r); });
-      if (rest.length) side = '<div class="cf-noflag"><b>Tracked, no flag</b><ul>' + rest.map(function (r) {
-        return '<li><a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + esc(cap(clean(r.crop_label || r.crop)) + ', ' + clean(r.area)) + '</a></li>'; }).join('') + '</ul></div>';
+    if (!feature || !window.d3) return '<p class="ctr-note">Country outline unavailable.</p>';
+    var narrow = typeof window.innerWidth === 'number' && window.innerWidth <= 719;
+    var fit = feature, centre = d3.geoCentroid(feature), note = '';
+    // Fit the largest polygon for the US: Alaska must not shrink the contiguous states.
+    if (c.iso === 'USA' && feature.geometry.type === 'MultiPolygon') {
+      var polys = feature.geometry.coordinates.map(function (p) { return { type: 'Polygon', coordinates: p }; });
+      fit = polys.sort(function (a, b) { return d3.geoArea(b) - d3.geoArea(a); })[0]; centre = d3.geoCentroid(fit);
+      note = ' Main landmass shown.';
     }
-    var market = cropData && cropData.market && cropData.market[c.iso];
-    return '<p class="ctr-lead">' + esc(lead) + '</p><figure class="cf-figure"><div class="cf-snapgrid">' + visual + side + '</div><figcaption>Boxes are the growing areas FoodShield reads: filled and labelled when flagged, grey outline when not. Satellite and weather data (NOAA, CHIRPS, ERA5), as of ' + esc(dt(date)) + '. Outline: Natural Earth 1:50m.' + esc(note) + '</figcaption></figure>'
-      + (market && Number.isFinite(market.real_change_pct) ? '<p class="ctr-note">Food prices ' + (market.real_change_pct > 0 ? '+' : '') + esc(market.real_change_pct) + '% on a year after inflation (' + esc(market.source) + ', as of ' + esc(dt(market.as_of)) + ').</p>' : '');
+    /* A country with distant islands (the Netherlands and its Caribbean parts) is fitted to its main landmass: polygons under 3% of its area are left out of the fit. */
+    if (feature.geometry.type === 'MultiPolygon' && c.iso !== 'USA') {
+      var ps = feature.geometry.coordinates.map(function (p) { return { type: 'Polygon', coordinates: p }; }), ar = ps.map(function (p) { return d3.geoArea(p); });
+      var tot = ar.reduce(function (a, b) { return a + b; }, 0), keep = ps.filter(function (p, i) { return ar[i] >= tot * 0.03; });
+      if (keep.length && keep.length < ps.length) { fit = { type: 'MultiPolygon', coordinates: keep.map(function (p) { return p.coordinates; }) }; centre = d3.geoCentroid(fit); note = ' Main landmass shown.'; }
+    }
+    var W = narrow ? 330 : 680, H = narrow ? 270 : 420, LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 172, gapW = narrow ? 18 : 44;
+    var located = rows.filter(function (r) { return cropBox(r, M) || (Number.isFinite(r.lon) && Number.isFinite(r.lat)); });
+    var nFlag = located.filter(flagged).length, maxLab = Math.max(1, Math.floor((H - 8) / (blockH + 6)));
+    var right = nFlag ? W - labelW - gapW : W - 16;
+    var projection = d3.geoMercator().rotate([-centre[0], 0]).fitExtent([[16, 16], [right, H - 16]], fit);
+    var path = d3.geoPath(projection), pb = path.bounds(fit);
+    var xl = nFlag ? Math.min(Math.ceil(pb[1][0]) + gapW, W - labelW) : W;
+    projection.clipExtent([[-2, -2], [W + 2, H + 2]]);
+    path = d3.geoPath(projection);
+    var visual = '<svg class="cf-snapshot" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(c.name + ' growing regions by level') + '"><title>' + esc(c.name) + ' growing regions</title>';
+    /* Neighbouring land fades out toward the edges of the frame (a blurred mask), so it never ends in a hard cut; the country itself stays crisp. */
+    visual += '<defs><filter id="cf-fadeblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter><mask id="cf-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><rect x="16" y="16" width="' + (W - 32) + '" height="' + (H - 32) + '" fill="#fff" filter="url(#cf-fadeblur)"/></mask></defs><g mask="url(#cf-fade)">';
+    land.forEach(function (f) {
+      if (f === feature) return;
+      var b0 = path.bounds(f); if (!(b0[1][0] > 0 && b0[0][0] < W && b0[1][1] > 0 && b0[0][1] < H)) return;
+      visual += '<path d="' + (path(f) || '') + '" fill="#171b1e" stroke="#697078" stroke-opacity=".25"/>';
+    });
+    visual += '</g><path d="' + (path(feature) || '') + '" fill="#30363a" stroke="#697078"/>';
+    var labels = [];
+    /* Boxes overlap: draw the lowest level first and the higher level, then the larger share of the national crop, on top. */
+    rows.slice().sort(function (a, b) { return (LV[a.level] || 0) - (LV[b.level] || 0) || (a.share_of_national || 0) - (b.share_of_national || 0); }).forEach(function (r) {
+      var b = cropBox(r, M), col = colours[r.level] || colours.none, fl = flagged(r), mark = '';
+      var xy = Number.isFinite(r.lon) && Number.isFinite(r.lat) ? projection([r.lon, r.lat]) : b ? projection([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]) : null;
+      if (b) {
+        var box = { type: 'Polygon', coordinates: [[[b[0], b[1]], [b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]]] };
+        mark = '<path class="cf-region-box" d="' + (path(box) || '') + '"';
+      } else if (xy) mark = '<circle class="cf-region-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="3"';
+      if (!mark) return;
+      var area = place(r), nm = cap(clean(r.crop_label || r.crop));
+      visual += '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(nm + ', ' + area + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + mark + ' pointer-events="all" fill="' + (fl ? col : 'none') + '" fill-opacity="' + (fl ? '.4' : '0') + '" stroke="' + col + '" stroke-opacity="' + (fl ? '1' : '.7') + '" stroke-width="1.5"/></a>';
+      if (fl && xy && Number.isFinite(xy[0]) && Number.isFinite(xy[1])) labels.push({ r: r, xy: xy, col: col, nm: nm, area: shortPlace(r) });
+    });
+    /* Too many flagged regions for the frame: keep the highest levels, the rest are in the crop list beside the map. */
+    var hidden = 0;
+    if (labels.length > maxLab) {
+      labels.sort(function (a, b) { return (LV[b.r.level] || 0) - (LV[a.r.level] || 0) || (b.r.share_of_national || 0) - (a.r.share_of_national || 0); });
+      hidden = labels.length - maxLab; labels = labels.slice(0, maxLab);
+    }
+    /* Stack the labels in one column, in the order of their regions from the top, with a minimum gap between blocks. */
+    labels.sort(function (a, b) { return a.xy[1] - b.xy[1]; });
+    labels.forEach(function (l) { l.y = l.xy[1] - blockH / 2; });
+    labels.forEach(function (l, i) { if (i) l.y = Math.max(l.y, labels[i - 1].y + blockH + 6); });
+    if (labels.length) {
+      var over = labels[labels.length - 1].y + blockH - (H - 4);
+      if (over > 0) labels[labels.length - 1].y -= over;
+      for (var i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - blockH - 6);
+      labels.forEach(function (l) { l.y = Math.max(4, l.y); });
+    }
+    labels.forEach(function (l) {
+      var cy = l.y + LH / 2 + 1, lines = narrow ? [trunc(l.nm, 18), trunc(l.area, 18)] : [trunc(l.nm + ', ' + l.area, 26)];
+      visual += '<a href="' + esc(CtrReport.regionHref(l.r.id)) + '" data-satgo="' + esc(l.r.id) + '"><polyline points="' + l.xy[0] + ',' + l.xy[1] + ' ' + (xl - 6) + ',' + cy + '" fill="none" stroke="' + l.col + '" stroke-opacity=".8" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+        + '<circle cx="' + l.xy[0] + '" cy="' + l.xy[1] + '" r="2" fill="' + l.col + '"/>';
+      lines.forEach(function (s, k) { visual += '<text x="' + xl + '" y="' + (l.y + 11 + k * LH) + '" fill="#eee">' + esc(s) + '</text>'; });
+      visual += '<text x="' + xl + '" y="' + (l.y + 11 + lines.length * LH) + '" fill="' + l.col + '">' + esc(WORDS[l.r.level] || l.r.level) + '</text></a>';
+    });
+    visual += '</svg>';
+    var cap1 = 'Filled box = flagged growing region, grey outline = tracked, no flag. ' + rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', as of ' + dt(date) + '.' + note + (hidden ? ' ' + hidden + ' more flagged in the list.' : '');
+    return '<figure class="cf-figure cf-mapfig">' + visual + '<figcaption>' + esc(cap1) + '</figcaption></figure>';
   }
+  function market(iso) { return cropData && cropData.market ? cropData.market[iso] || null : null; }
   // All listed tonnes plus the unknown remainder equal the row total. Unknown coverage never creates a share label.
   function bands(r) {
     var left = r.t, out = [], ps = r.partners.slice().sort(function (a,b) { return b.t-a.t; });
@@ -165,17 +183,20 @@
     if (left > 0) out.push({ name: 'not traced', kind: 'untraced', t: left });
     return out;
   }
-  /* The picture keeps up to three partners of 2% or more, then one Other band per evidence kind, then the untraced remainder. Tonnes still sum to the row total. */
+  /* The picture (r9): up to three named partners (the first always, the next only at 2% or more), then ONE "Other" band that merges every
+     remaining partner whatever its evidence basis, then the untraced remainder. Other and untraced bands under 2% of the flow are left out
+     of the picture (the caption says so); bands() still conserves the full total. Other is dashed when most of it is mirror or modelled. */
   function compact(r) {
-    var named = [], others = {}, order = [], untraced = null;
+    var named = [], other = null, untraced = null;
     bands(r).forEach(function (p) {
       if (p.kind === 'untraced') { untraced = p; return; }
       if (!p.other && named.length < 3 && (!named.length || p.t >= r.t * 0.02)) { named.push(p); return; }
-      var k = p.kind === 'modelled' || p.kind === 'mirror' ? p.kind : 'reported';
-      if (!others[k]) { others[k] = { name: 'Other', kind: k, t: 0, other: true }; order.push(k); }
-      others[k].t += p.t;
+      if (!other) other = { name: 'Other', kind: 'reported', t: 0, mod: 0, other: true };
+      other.t += p.t; if (isMod(p)) other.mod += p.t;
     });
-    return named.concat(order.map(function (k) { return others[k]; })).concat(untraced ? [untraced] : []);
+    if (other) { other.mixed = other.mod > 0; if (other.mod > other.t / 2) other.kind = 'mirror'; }
+    var small = function (p) { return p && p.t >= r.t * 0.02 ? [p] : []; };
+    return named.concat(small(other)).concat(small(untraced));
   }
   function flagFor(M, r, p) {
     var f = (M.flagged || []).find(function (x) { return x.iso === p.iso; });
@@ -183,58 +204,83 @@
     var g = item && item.flags.find(function (x) { return x.type === 'measure'; }) || item && item.flags.find(function (x) { return x.type === 'weather'; });
     return g ? { text: g.type === 'measure' ? (g.measure || 'Export measure').replace(/^./, function (x) { return x.toUpperCase(); }) : (g.level || 'watch').replace(/^./, function (x) { return x.toUpperCase(); }) + ': ' + (g.reason || g.area || 'weather'), colour: colours[g.level] || colours.warning } : null;
   }
-  /* One combined picture: origins on the left, the country's staples in the middle, destinations on the right.
-     Only the top 4 imports and top 2 exports by volume are drawn (exports only when they pass the 5% gate). */
-  function diagram(c, M) {
+  function pick(c) {
     var T = window.FSTrade, allIm = T.rows(c, 'import'), allEx = T.rows(c, 'export');
     var total = allIm.reduce(function (s, r) { return s + r.t; }, 0), exTotal = allEx.reduce(function (s, r) { return s + r.t; }, 0);
-    var imports = allIm.slice(0, 4), exports = (!exTotal || exTotal < total * .05) ? [] : allEx.slice(0, 2);
+    return { imports: allIm.slice(0, 4), exports: (!exTotal || exTotal < total * .05) ? [] : allEx.slice(0, 2) };
+  }
+  /* Where the drawn figures come from, for the page's source list in "How this is built". */
+  function flowSource(c) {
+    var T = window.FSTrade; if (!T || !T.ready(c.iso)) return '';
+    var pk = pick(c), all = pk.imports.concat(pk.exports), years = [], psdYears = [], sources = [];
+    all.forEach(function (r) { if (r.year && years.indexOf(r.year) < 0) years.push(r.year); if (r.benchYear && psdYears.indexOf(r.benchYear) < 0) psdYears.push(r.benchYear); r.partners.forEach(function (p) { if (p.kind === 'modelled' && sources.indexOf(p.note || p.src) < 0) sources.push(p.note || p.src); }); });
+    return 'FAOSTAT reported trade ' + (years.sort().join(', ') || '(year unavailable)') + '; totals checked against USDA PSD' + (psdYears.length ? ' ' + psdYears.sort().join(', ') : '') + ' where available. Mirror = the partner\'s own report of the flow.' + (sources.length ? ' Modelled partners from ' + sources.join('; ') + '.' : '');
+  }
+  /* One picture on a shared spine (r9): imports stack down the left of the spine, exports down the right, each side from the top, so a
+     country with few exports leaves no empty band across the page. Commodity names sit flush against the spine on their side.
+     Only the top 4 imports and top 2 exports by volume are drawn (exports only when they pass the 5% gate). */
+  function diagram(c, M) {
+    var T = window.FSTrade, pk = pick(c), imports = pk.imports, exports = pk.exports;
     var all = imports.concat(exports), max = Math.max.apply(null, all.map(function (r) { return r.t; }).concat([1]));
-    var keys = []; all.forEach(function (r) { if (keys.indexOf(r.key) < 0) keys.push(r.key); });
-    var RH = 15.5, BAR = 44, LX = 335, BX = 450, BW = 24, RX = 630, y = 30, svg = '', phone = '';
-    var modelled = isMod;
+    var RH = 16, BAR = 44, BX = 450, BW = 22, LX = 300, RX = 600, phoneRows = [];
+    var modelled = function (p) { return isMod(p) || (p.other && p.kind !== 'reported'); };
     var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
-    keys.forEach(function (key) {
-      var im = imports.find(function (r) { return r.key === key; }), ex = exports.find(function (r) { return r.key === key; });
-      var sides = [im ? compact(im) : [], ex ? compact(ex) : []], rws = [im, ex];
-      var ws = sides.map(function (ps) { return ps.map(function (p) { return Math.max(1.5, p.t / max * BAR); }); });
-      var hb = Math.max(4, sum(ws[0]), sum(ws[1])), rowsH = Math.max(Math.max(sides[0].length, sides[1].length) * RH, hb + 6);
-      var top = y + 13, barTop = top + (rowsH - hb) / 2, label = (im || ex).label;
-      svg += '<text x="' + (BX + BW / 2) + '" y="' + (y + 10) + '" text-anchor="middle" fill="#eee" font-weight="600">' + esc(label) + '</text><rect x="' + BX + '" y="' + barTop + '" width="' + BW + '" height="' + hb + '" fill="#d5b9ae"/>';
-      phone += '<div class="cf-mobile-row"><b>' + esc(label) + '</b>';
-      [0, 1].forEach(function (side) {
-        var r = rws[side], parts = sides[side]; if (!r) return;
-        phone += '<p>' + (side ? 'Exports from ' : 'Imports to ') + esc(c.name) + ': ' + T.kt(r.t) + '</p><div class="cf-bar">';
-        parts.forEach(function (p) { phone += '<span class="' + (p.kind === 'untraced' ? 'cf-hatch' : 'cf-seg') + '" style="width:' + (p.t / r.t * 100) + '%;background-color:#bb8f80;opacity:' + (modelled(p) ? '.45' : '1') + '"></span>'; });
-        phone += '</div><ul>';
+    var lab = function (r, p) { return p.name + ' ' + T.kt(p.t) + (r.canState ? ', ' + T.pct(p.t / r.t) : '') + (!p.other && isMod(p) ? ' (' + p.kind + ')' : ''); };
+    var anyMixed = false;
+    function side(list, isEx) {
+      var y = 34, svg = '';
+      list.forEach(function (r) {
+        var parts = compact(r), ws = parts.map(function (p) { return Math.max(1.5, p.t / max * BAR); });
+        parts.forEach(function (p) { if (p.mixed) anyMixed = true; });
+        var hb = Math.max(4, sum(ws)), rowsH = Math.max(parts.length * RH, hb + 6), top = y + 8, barTop = top + (rowsH - hb) / 2;
+        var nx = isEx ? BX + 1 : BX - BW - 1;
+        svg += '<text x="' + (isEx ? BX + 6 : BX - 6) + '" y="' + (y + 2) + '" text-anchor="' + (isEx ? 'start' : 'end') + '" fill="#eee" font-weight="600">' + esc(r.label) + '</text>'
+          + '<rect x="' + nx + '" y="' + barTop + '" width="' + BW + '" height="' + hb + '" fill="#d5b9ae"/>';
         var used = 0, rowTop = top + (rowsH - parts.length * RH) / 2;
         parts.forEach(function (p, i) {
-          var w = ws[side][i], ly = rowTop + i * RH + RH / 2, cy = barTop + used + w / 2; used += w;
-          var lab = p.name + ' ' + T.kt(p.t) + (r.canState ? ', ' + T.pct(p.t / r.t) : '') + (modelled(p) ? ' (' + p.kind + ')' : '');
-          var flag = !side && flagFor(M, r, p), mid = (BX - LX - 8) / 2;
-          var d = side ? 'M' + (BX + BW) + ',' + cy + 'C' + (BX + BW + 60) + ',' + cy + ' ' + (RX - 70) + ',' + ly + ' ' + (RX - 8) + ',' + ly
-            : 'M' + (LX + 8) + ',' + ly + 'C' + (LX + 8 + mid) + ',' + ly + ' ' + (BX - mid) + ',' + cy + ' ' + BX + ',' + cy;
+          var w = ws[i], ly = rowTop + i * RH + RH / 2, cy = barTop + used + w / 2; used += w;
+          var flag = !isEx && flagFor(M, r, p), L = lab(r, p);
+          var d = isEx ? 'M' + (nx + BW) + ',' + cy + 'C' + (nx + BW + 55) + ',' + cy + ' ' + (RX - 55) + ',' + ly + ' ' + (RX - 8) + ',' + ly
+            : 'M' + (LX + 8) + ',' + ly + 'C' + (LX + 63) + ',' + ly + ' ' + (nx - 55) + ',' + cy + ' ' + nx + ',' + cy;
           var fill = p.kind === 'untraced' ? 'url(#cf-untraced)' : '#bb8f80';
-          svg += '<g data-tonnes="' + p.t + '" data-staple="' + esc(key) + '" data-direction="' + r.dir + '">';
+          svg += '<g data-tonnes="' + p.t + '" data-staple="' + esc(r.key) + '" data-direction="' + r.dir + '">';
           if (flag) svg += '<a href="#ctr-s-stress"><path d="' + d + '" fill="none" stroke="' + flag.colour + '" stroke-width="' + (w + 3) + '"/></a>';
-          svg += '<path d="' + d + '" fill="none" stroke="' + fill + '" stroke-width="' + w + '"' + (modelled(p) ? ' opacity=".45" stroke-dasharray="5 3"' : '') + '><title>' + esc(lab) + '</title></path>';
-          var txt = '<text x="' + (side ? RX : LX) + '" y="' + (ly + 4) + '" text-anchor="' + (side ? 'start' : 'end') + '" fill="#eee">' + esc(lab) + (flag ? '<tspan fill="' + flag.colour + '"> - ' + esc(trunc(flag.text, 26)) + '</tspan>' : '') + '</text>';
-          svg += flag ? '<a href="#ctr-s-stress">' + txt + '</a>' : txt;
-          svg += '</g>';
-          phone += '<li>' + esc(lab) + (flag ? ' <a href="#ctr-s-stress" style="color:' + flag.colour + '">' + esc(flag.text) + '</a>' : '') + '</li>';
+          svg += '<path d="' + d + '" fill="none" stroke="' + fill + '" stroke-width="' + w + '"' + (modelled(p) ? ' opacity=".5" stroke-dasharray="5 3"' : '') + '><title>' + esc(L) + '</title></path>';
+          var txt = '<text x="' + (isEx ? RX : LX) + '" y="' + (ly + 4) + '" text-anchor="' + (isEx ? 'start' : 'end') + '" fill="' + (p.kind === 'untraced' || p.other ? '#a9a9a9' : '#eee') + '">' + esc(L) + (flag ? '<tspan fill="' + flag.colour + '"> - ' + esc(trunc(flag.text.replace(/\s*\(.*$/, ''), 26)) + '</tspan>' : '') + '</text>';
+          svg += (flag ? '<a href="#ctr-s-stress">' + txt + '</a>' : txt) + '</g>';
         });
-        phone += '</ul>';
+        y = top + rowsH + 22;
       });
-      phone += '</div>'; y = top + rowsH + 9;
+      return { svg: svg, h: y };
+    }
+    var L = side(imports, false), R = side(exports, true), H = Math.ceil(Math.max(L.h, R.h) - 10);
+    /* Phones get one block per commodity: a bar and one wrapped line of partners per side, not a list (r8: the report was 4,300 px). */
+    var keys = []; all.forEach(function (r) { if (keys.indexOf(r.key) < 0) keys.push(r.key); });
+    keys.forEach(function (key) {
+      var rws = [imports.find(function (r) { return r.key === key; }), exports.find(function (r) { return r.key === key; })];
+      var label = (rws[0] || rws[1]).label, one = !(rws[0] && rws[1]), ph = '<div class="cf-mobile-row"><b>' + esc(label) + '</b>';
+      [0, 1].forEach(function (sd) {
+        var r = rws[sd]; if (!r) return;
+        var parts = compact(r), pl = [];
+        ph += (one ? ' <span class="cf-dir">' + (sd ? 'exports from ' : 'imports to ') + esc(c.name) + ': ' + T.kt(r.t) + '</span>' : '<p>' + (sd ? 'Exports from ' : 'Imports to ') + esc(c.name) + ': ' + T.kt(r.t) + '</p>') + '<div class="cf-bar">';
+        parts.forEach(function (p) { ph += '<span class="' + (p.kind === 'untraced' ? 'cf-hatch' : 'cf-seg') + '" style="width:' + (p.t / r.t * 100) + '%;background-color:#bb8f80;opacity:' + (modelled(p) ? '.45' : '1') + '"></span>'; });
+        ph += '</div>';
+        parts.forEach(function (p) {
+          var flag = !sd && flagFor(M, r, p);
+          pl.push(esc((p.other || p.kind === 'untraced') && r.canState ? p.name + ' ' + T.pct(p.t / r.t) : lab(r, p)) + (flag ? ' <a href="#ctr-s-stress" style="color:' + flag.colour + '">' + esc(flag.text) + '</a>' : ''));
+        });
+        ph += '<p class="cf-parts">' + pl.join(' &middot; ') + '</p>';
+      });
+      phoneRows.push(ph + '</div>');
     });
-    var years = [], psdYears = [], sources = [];
-    all.forEach(function (r) { if (r.year && years.indexOf(r.year) < 0) years.push(r.year); if (r.benchYear && psdYears.indexOf(r.benchYear) < 0) psdYears.push(r.benchYear); r.partners.forEach(function (p) { if (p.kind === 'modelled' && sources.indexOf(p.note || p.src) < 0) sources.push(p.note || p.src); }); });
-    var source = 'FAOSTAT reported trade ' + (years.sort().join(', ') || '(year unavailable)') + '; totals checked against USDA PSD' + (psdYears.length ? ' ' + psdYears.sort().join(', ') : '') + ' where available.' + (sources.length ? ' Modelled partners from ' + sources.join('; ') + '.' : '');
-    var cpMeta = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows || {})._meta || {};
-    var cp = chokes(c).filter(function (x) { return x.canState; }).slice(0, 1).map(function (x) { return Math.round(x.share) + '% of ' + x.commodity + ' imports pass the ' + x.name + ' (modelled routes, as of ' + dt(cpMeta.live_refreshed_at || cpMeta.generated) + ').'; }).join('');
-    var plural = function (n, w) { return n === 1 ? 'The largest ' + w : 'The ' + n + ' largest ' + w + 's'; };
-    var shown = plural(imports.length, 'import') + (exports.length ? ' and ' + plural(exports.length, 'export').toLowerCase() : '') + ' ' + (imports.length + exports.length === 1 ? 'is' : 'are') + ' drawn.';
-    return '<figure class="cf-figure"><svg class="cf-flow" viewBox="0 0 900 ' + Math.ceil(y) + '" style="max-width:960px;margin:0 auto" role="img" aria-label="' + esc(c.name) + ' imports and exports"><defs><pattern id="cf-untraced" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#303136"/><path d="M0,6L6,0" stroke="#aaa"/></pattern></defs><g font-size="11.5"><text x="' + LX + '" y="12" text-anchor="end" fill="#aaa">Supplier origins</text>' + (exports.length ? '<text x="' + RX + '" y="12" fill="#aaa">Export destinations</text>' : '') + svg + '</g></svg><div class="cf-mobile">' + phone + '</div><figcaption>' + shown + ' Band width = kt. Solid = reported; lighter or dashed = modelled or mirror; hatch = not traced. ' + esc(source) + '</figcaption></figure>' + (cp ? '<p class="ctr-note">' + esc(cp) + '</p>' : '');
+    var phone = phoneRows.slice(0, 2).join('') + (phoneRows.length > 2 ? '<details class="ctr-more"><summary>' + (phoneRows.length - 2) + ' more of the drawn flows</summary><div class="ctr-more-body">' + phoneRows.slice(2).join('') + '</div></details>' : '');
+    var two = exports.length > 0, vbW = two ? 900 : 480;
+    var caption = 'Band width = volume. Solid = reported (observed), dashed = mirror or modelled, hatch = not traced. Bands under 2% left out.';
+    return '<figure class="cf-figure cf-flowfig"><svg class="cf-flow" viewBox="0 0 ' + vbW + ' ' + H + '" style="max-width:' + Math.round(vbW * 1.05) + 'px" role="img" aria-label="' + esc(c.name) + ' imports and exports">'
+      + '<defs><pattern id="cf-untraced" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#303136"/><path d="M0,6L6,0" stroke="#aaa"/></pattern></defs>'
+      + '<g font-size="12"><line x1="' + BX + '" x2="' + BX + '" y1="20" y2="' + H + '" stroke="#3a3d42"/>'
+      + '<text x="' + LX + '" y="12" text-anchor="end" fill="#a9a9a9">Imports, by origin</text>' + (two ? '<text x="' + RX + '" y="12" fill="#a9a9a9">Exports, by destination</text>' : '')
+      + L.svg + R.svg + '</g></svg><div class="cf-mobile">' + phone + '</div><figcaption>' + esc(caption) + (anyMixed ? ' Other includes mirror flows.' : '') + '</figcaption></figure>';
   }
   /* Every commodity the country trades, as a compact table (built when the fold is opened). */
   function tradedKeys(c) {
@@ -253,5 +299,20 @@
         return '<tr><td>' + esc(r.label) + '</td><td>' + (r.dir === 'export' ? 'Export' : 'Import') + '</td><td>' + T.kt(r.t) + '</td><td>' + (p ? esc(p.name) + ' ' + (r.canState ? T.pct(p.share) : T.kt(p.t)) + esc(q) : 'not recorded') + '</td><td>' + (r.cov == null ? 'not checked' : T.pct(r.cov)) + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="ctr-note">FAOSTAT reported trade ' + esc(years.sort().join(', ') || '(year unavailable)') + '; totals checked against USDA PSD where available. A share is shown only where the traced partners cover half of the flow or more; otherwise the partner shows tonnes.</p>';
   }
-  window.CtrFlowMap = { snapshot: snapshot, regionRows: regionRows, cropBox: cropBox, bands: bands, compact: compact, diagram: diagram, allTable: allTable, tradedKeys: tradedKeys, chokes: chokes, staples: STAPLES, clean: clean, cap: cap };
+  /* A press inside several overlapping boxes opens the one whose centre is nearest: before the click, the anchor under the pointer is pointed at that region. */
+  document.addEventListener('pointerdown', function (ev) {
+    var box = ev.target && ev.target.closest ? ev.target.closest('svg.cf-snapshot path.cf-region-box') : null, a = box && box.parentNode;
+    var svg = box && box.ownerSVGElement, ctm = svg && svg.getScreenCTM(); if (!ctm || !a || !a.getAttribute) return;
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; pt = pt.matrixTransform(ctm.inverse());
+    var best = null, bd = Infinity;
+    Array.prototype.forEach.call(svg.querySelectorAll('path.cf-region-box'), function (p) {
+      var bb = p.getBBox(); if (pt.x < bb.x || pt.x > bb.x + bb.width || pt.y < bb.y || pt.y > bb.y + bb.height) return;
+      var d = Math.pow(pt.x - (bb.x + bb.width / 2), 2) + Math.pow(pt.y - (bb.y + bb.height / 2), 2);
+      if (d < bd) { bd = d; best = p.parentNode; }
+    });
+    var own = function (n) { return n.__sg || (n.__sg = [n.getAttribute('data-satgo'), n.getAttribute('href')]); };   /* the anchor's own region, kept before any rewrite */
+    own(a); if (!best) return;
+    a.setAttribute('data-satgo', own(best)[0]); a.setAttribute('href', own(best)[1]);
+  }, true);
+  window.CtrFlowMap = { priceNote: priceNote, snapshot: snapshot, market: market, flowSource: flowSource, shortPlace: shortPlace, place: place, colours: colours, words: WORDS, regionRows: regionRows, cropBox: cropBox, bands: bands, compact: compact, diagram: diagram, allTable: allTable, tradedKeys: tradedKeys, chokes: chokes, staples: STAPLES, clean: clean, cap: cap };
 })();

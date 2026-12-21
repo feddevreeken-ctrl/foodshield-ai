@@ -74,9 +74,9 @@
     var conf = s.confirmation || {};
     var recs = (conf.records || []).map(function (r) {
       var link = r.feed === 'early_warning' && r.row_id
-        ? '<a href="?tab=warning" data-ew-open="' + esc(r.row_id) + '">' + esc(r.label) + '</a>'
+        ? '<a href="/?tab=warning&amp;ew=' + encodeURIComponent(r.row_id) + '" data-ew-open="' + esc(r.row_id) + '">' + esc(r.label) + '</a>'
         : (safeUrl(r.url) ? '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.label) + '</a>'
-          : (r.url && r.url.indexOf('?tab=warning') === 0 ? '<a href="?tab=warning" data-ew-open="">' + esc(r.label) + '</a>' : esc(r.label)));
+          : (r.url && r.url.indexOf('?tab=warning') === 0 ? '<a href="/?tab=warning" data-ew-open="">' + esc(r.label) + '</a>' : esc(r.label)));
       return '<li>' + link + (r.date ? ' <span class="fsn-m">' + esc(r.date) + '</span>' : '') + '</li>';
     }).join('');
     var top = (s.exposed || [])[0];
@@ -90,7 +90,7 @@
     var ctry = (s.countries || [])[0];
     var ewRow = (conf.records || []).filter(function (r) { return r.feed === 'early_warning' && r.row_id; })[0];
     var links = '<div class="fsn-links">' +
-      '<a href="?tab=warning" data-ew-open="' + esc(ewRow ? ewRow.row_id : '') + '">Early warning</a>' +
+      '<a href="/?tab=warning' + (ewRow ? '&amp;ew=' + encodeURIComponent(ewRow.row_id) : '') + '" data-ew-open="' + esc(ewRow ? ewRow.row_id : '') + '">Early warning</a>' +
       (cm ? '<a href="?tab=commodities&amp;commodity=' + encodeURIComponent(cm) + '">' + esc(commodityLabel(cm)) + ' brief</a>' : '') +
       (ctry ? '<a href="#" data-fsn-country="' + esc(ctry) + '">' + esc(nameOf(ctry)) + '</a>' : '') + '</div>';
     return '<article class="fsn-card">' +

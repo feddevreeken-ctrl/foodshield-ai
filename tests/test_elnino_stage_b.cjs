@@ -100,7 +100,7 @@ test('prices show past El Niños as one dot plot and no duplicate food-inflation
 });
 test('all eight limits and the entire rejected-claims register remain',()=>{
  api.renderLimits();const out=nodes['enso-limits'].innerHTML;assert.equal((out.match(/class="enso-lim"/g)||[]).length,8);
- assert.equal((out.match(/class="enso-reg-row"/g)||[]).length,S.econ.do_not_publish.rows.length);assert(out.includes('How to read'));assert(out.includes('id="enso-gate"'));
+ assert.equal((out.match(/class="enso-reg-row"/g)||[]).length,S.econ.do_not_publish.rows.length);assert(out.includes('How to read: limits of this tab'));assert(out.includes('id="enso-gate"'));
 });
 test('native controls coexist with observed mode, nine rungs and labelled instruments',()=>{
  api.renderControls();const out=nodes['enso-controls'].innerHTML;assert.equal((out.match(/data-native="enso-level"/g)||[]).length,10);

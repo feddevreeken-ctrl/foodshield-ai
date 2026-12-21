@@ -41,7 +41,10 @@
     if (rs.on.length) html += '<table class="cp-mini"><thead><tr><th scope="col">Country</th><th scope="col">Measure</th><th scope="col">Since</th><th scope="col">Until</th><th scope="col" class="cp-hm">Source</th></tr></thead><tbody>'
       + rs.on.map(function (x) { return '<tr><td>' + clink(x.iso) + '</td><td>' + esc(x.measure) + '</td><td class="cp-num">' + ym(x.effective_date || x.announced_date) + '</td><td class="cp-num">' + (x.ends_date ? esc(day(x.ends_date)) : 'no end date') + '</td><td class="cp-hm">' + srcLink(x) + (x.confirmed_date ? ' <span class="cp-mute">checked ' + esc(day(x.confirmed_date)) + '</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
     else html += '<p class="cp-quiet">None in force on record for ' + esc(name) + '.</p>';
-    if (rs.off.length) html += '<p class="cp-quiet">Lifted or expired, on record: ' + rs.off.map(function (x) { return clink(x.iso, x.country) + ' ' + esc(x.measure) + ' (' + ym(x.effective_date || x.announced_date) + (/^https?:\/\//i.test(x.source_url || '') ? ', <a href="' + esc(x.source_url) + '" target="_blank" rel="noopener">source</a>' : '') + ')'; }).join('; ') + '.</p>';
+    var gone = rs.off.filter(function (x) { return x.lifted_date || x.ends_date || String(x.status || '').toLowerCase() === 'historical'; }), stale = rs.off.filter(function (x) { return gone.indexOf(x) < 0; });
+    var cite = function (x) { return /^https?:\/\//i.test(x.source_url || '') ? ', <a href="' + esc(x.source_url) + '" target="_blank" rel="noopener">source</a>' : ''; };
+    if (stale.length) html += '<p class="cp-quiet">Lapsed or not reconfirmed: ' + stale.map(function (x) { return clink(x.iso, x.country) + ' ' + esc(x.measure) + ' (last confirmed ' + esc(x.confirmed_date ? day(x.confirmed_date) : 'date unavailable') + cite(x) + ')'; }).join('; ') + '. Not counted as in force.</p>';
+    if (gone.length) html += '<p class="cp-quiet">Lifted or expired, on record: ' + gone.map(function (x) { return clink(x.iso, x.country) + ' ' + esc(x.measure) + ' (' + ym(x.effective_date || x.announced_date) + cite(x) + ')'; }).join('; ') + '.</p>';
     /* Chokepoints */
     html += '<h4>Chokepoints</h4>';
     var rtS = rt.filter(function (x) { return x.ex.length; }), rtN = rt.filter(function (x) { return !x.ex.length; });
@@ -76,25 +79,36 @@
     if (!a) return '9999-99';
     return (a > b ? y - 1 : y) + '-' + ('0' + a).slice(-2);
   }
+  /* Order: alert, then warning, then watch, then the rest; inside a level, the country's share of world trade in this commodity
+     (FAOSTAT exports, else imports); the date only breaks ties. Share by country, 0 when the matrix does not list it. */
+  function tradeShare(r) {
+    var mx = r.mx || {}, out = {}, w = mx.world_t || 0;
+    (mx.top_importers || []).forEach(function (e) { if (w && e.t) out[e.iso] = 100 * e.t / w; });
+    (mx.top_exporters || []).forEach(function (e) { out[e.iso] = Math.max(out[e.iso] || 0, e.share_pct || 0); });
+    return out;
+  }
   function watch(r, regs) {
-    var items = [], seen = {};
-    (regs || []).filter(function (g) { return g.next_harvest && /\d{4}/.test(g.next_harvest); }).sort(function (a, b) { return (K.LV_ORD[a.level] == null) - (K.LV_ORD[b.level] == null) || (b.share_of_national || 0) - (a.share_of_national || 0); })
-      .forEach(function (g) {
-        var k = g.iso + g.next_harvest; if (seen[k] || items.length >= 6) return; seen[k] = 1;
-        var fl = K.LV_ORD[g.level] != null;
-        items.push({ when: g.next_harvest, key: sortKey(g.next_harvest), html: clink(g.iso) + ', ' + K.regLink(g) + (fl ? ' <span class="cp-wlv">now ' + K.lv(g.level) + '</span>' : ''), short: K.cname(g.iso) + ' ' + K.lower(r.m) + ' harvest' });
-      });
-    restrictions(r).on.forEach(function (x) { if (x.ends_date) items.push({ when: day(x.ends_date), key: String(x.ends_date).slice(0, 7), html: clink(x.iso) + ' ' + esc(x.measure) + ' due to end', short: K.cname(x.iso) + ' ' + x.measure + ' ends' }); });
+    var items = [], seen = {}, sh = tradeShare(r), lvl = function (l) { return K.LV_ORD[l] != null ? K.LV_ORD[l] : 3; };
+    (regs || []).filter(function (g) { return g.next_harvest && /\d{4}/.test(g.next_harvest); }).forEach(function (g) {
+      var k = g.iso + g.next_harvest; if (seen[k] && (lvl(seen[k].lv) < lvl(g.level) || (lvl(seen[k].lv) === lvl(g.level) && seen[k].nat >= (g.share_of_national || 0)))) return;
+      var fl = K.LV_ORD[g.level] != null;
+      var it = { when: g.next_harvest, key: sortKey(g.next_harvest), lv: g.level, rank: lvl(g.level), share: sh[g.iso] || 0, nat: g.share_of_national || 0, html: clink(g.iso) + ', ' + K.regLink(g) + (fl ? ' <span class="cp-wlv">now ' + K.lv(g.level) + '</span>' : ''), short: K.cname(g.iso) + ' ' + K.lower(r.m) + ' harvest' };
+      if (seen[k]) items.splice(items.indexOf(seen[k]), 1);
+      seen[k] = it; items.push(it);
+    });
+    restrictions(r).on.forEach(function (x) { if (x.ends_date) items.push({ when: day(x.ends_date), key: String(x.ends_date).slice(0, 7), rank: 3, share: sh[x.iso] || 0, nat: 0, html: clink(x.iso) + ' ' + esc(x.measure) + ' due to end', short: K.cname(x.iso) + ' ' + x.measure + ' ends' }); });
+    var byKey = function (a, b2) { return a.key < b2.key ? -1 : a.key > b2.key ? 1 : 0; };
+    items.sort(function (a, b2) { return a.rank - b2.rank || b2.share - a.share || b2.nat - a.nat || byKey(a, b2); });
+    var nx = items.slice().sort(byKey)[0];   // earliest date, for the verdict only
+    items = items.slice(0, 6);
     var B = K.briefs(), c = B && K.BRIEF[r.m.dataKey] && B.crops && B.crops[K.BRIEF[r.m.dataKey]];
     var notes = ((c && c.drivers) || []).filter(function (d) { return d.direction === 'watch'; }).map(function (d) { return esc(K.dash(d.evidence)) + (d.source ? ' <span class="cp-mute">(' + esc(d.source) + ')</span>' : ''); });
     var es = (regs || []).map(function (g) { return g.outlook && g.outlook.enso_state; }).filter(Boolean)[0];
     if (es && K.ENSO[r.m.dataKey]) notes.unshift('El Niño: ' + esc(K.dash(es)) + '.');
-    items.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
     var html = (items.length ? '<ol class="cp-watch">' + items.map(function (i) { return '<li><span class="cp-when">' + esc(i.when) + '</span><span>' + (i.short && / harvest$/.test(i.short) ? '<span class="cp-mute">Harvest </span>' : '') + i.html + '</span></li>'; }).join('') + '</ol>' : '<p class="cp-quiet">No dated harvest or measure on file for ' + esc(K.lower(r.m)) + '.</p>')
       + (notes.length ? '<ul class="cp-bul">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '');
-    var nx = items[0];
-    return { id: 'cp-s-watch', label: 'What to watch', verdict: nx ? items.length + ' dated item' + (items.length > 1 ? 's' : '') + '; next: ' + esc(nx.short) + ', ' + esc(nx.when) + '.' : 'Nothing dated on file.', html: html,
-      prov: 'Harvest windows: crop calendars in crop_signals.json (USDA FAS, FAO GIEWS). Watch notes: the rule-based market brief.' };
+    return { id: 'cp-s-watch', label: 'What to watch', verdict: nx ? items.length + ' dated item' + (items.length > 1 ? 's' : '') + ', worst level first; earliest: ' + esc(nx.short) + ', ' + esc(nx.when) + '.' : 'Nothing dated on file.', html: html,
+      prov: 'Harvest windows: crop calendars in crop_signals.json (USDA FAS, FAO GIEWS). Order: crop-monitor level, then the country\'s share of world trade in this commodity (FAOSTAT). Watch notes: the rule-based market brief.' };
   }
 
   function news(r) {

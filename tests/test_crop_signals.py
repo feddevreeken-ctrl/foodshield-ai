@@ -1,4 +1,5 @@
 """Rules of scripts/build_crop_signals.py: stage gating, and no level on modelled or published data alone."""
+import json
 import sys
 from pathlib import Path
 
@@ -301,6 +302,16 @@ def test_ew_alert_feed_reads_the_crop_signal_reason():
     finally:
         E.OUT = out0
         tmp.unlink(missing_ok=True)
+
+
+def test_place_names_are_plain_and_source_kept():
+    assert B.plain_area("Zambezia (main MIRCA2000 rice province)") == "Zambezia"
+    assert B.plain_area("Farah (second MIRCA2000 corn province)") == "Farah"
+    assert B.plain_area("Corn Belt (central Iowa)") == "Corn Belt (central Iowa)"   # other parentheses stay
+    assert B.place(B.plain_area("Herat (main MIRCA2000 wheat province)"), "wheat") == "Herat"
+    out = json.loads((Path(__file__).resolve().parents[1] / "data" / "crop_signals.json").read_text())["data"]["regions"]
+    assert out and all("MIRCA" not in r["area"] and "MIRCA" not in r["place"] and "area_source" in r for r in out)
+    assert any("MIRCA2000" in r["area_source"] for r in out)
 
 
 if __name__ == "__main__":   # plain `python3 tests/test_crop_signals.py` runs every test (no pytest needed)

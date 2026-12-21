@@ -126,6 +126,12 @@
   /* Shares in Risks follow the coverage rule too (js/fs-trade.js): a supplier's or a chokepoint's share of an import is
      stated only where known partners cover half of that import or more. */
   function known(c, key) { var r = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.row(c, key, 'import') : null; return r && r.canState ? r : null; }
+  /* A supplier's share of one import, from FSTrade (the basis the flow diagram and the import bars use), or null where it cannot be stated.
+     The flagged-supplier model (rankedDependencies) uses another basis and gave 90% where the bars said 81% (r8). */
+  function supShare(c, key, iso) {
+    var r = known(c, key), p = r && r.partners.filter(function (x) { return x.iso === iso; })[0];
+    return p ? p.share : null;
+  }
   /* Absolute, so a middle-click from /countryflows/<slug> opens the right tab (a bare "?tab=" resolves to the country page). Stays relative on file:. */
   function abs(h) { return h.charAt(0) === '?' && typeof location !== 'undefined' && location.protocol !== 'file:' ? '/' + h : h; }
   function regionHref(id) { return abs(window.FSSatReport && FSSatReport.href ? FSSatReport.href(id) : '?tab=map&region=' + encodeURIComponent(id)); }
@@ -134,7 +140,7 @@
     if (!M.loaded) return '<section class="spb-sec">' + head('Risks') + '<p class="spb-wait">Loading supplier flags...</p></section>';
     var li = [], held = {};
     (M.flagged || []).slice(0, 3).forEach(function (f) {
-      var what = f.items.map(function (i) { return esc(i.dep.label.toLowerCase()) + (known(c, i.dep.key) ? ', ' + pc(i.share) + ' of imports' : ''); }).join(', ');
+      var what = f.items.map(function (i) { var sh = supShare(c, i.dep.key, f.iso); return esc(i.dep.label.toLowerCase()) + (sh != null ? ', ' + pc(sh) + ' of imports' : ''); }).join(', ');
       var why = [];
       /* A weather flag names one growing area: its text opens that area's satellite report on the map (?tab=map&region=<id>),
          and a small Early warning link opens its row. The Early warning URL has no country filter, so the row id is the only deep link. */
@@ -149,7 +155,7 @@
     var live = hits.filter(function (h) { return fn('_cnLive') ? _cnLive(h.r) : true; });
     live.slice(0, 3).forEach(function (h) {
       var r = h.r, u = fn('_safeUrl') ? _safeUrl(r.source_url) : '', com = String(r.commodity || '').toLowerCase();
-      li.push('<b>Export measure</b> ' + ctyA(r.iso, r.country || r.iso) + ', ' + esc(r.measure || 'export measure') + ' on ' + esc(com) + (known(c, com) ? ': ' + h.share_pct + '% of ' + esc(c.name) + '\'s imports of it' : ': a reported supplier') + (u ? ' (<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">source</a>)' : '') + '.');
+      li.push('<b>Export measure</b> ' + ctyA(r.iso, r.country || r.iso) + ', ' + esc(r.measure || 'export measure') + ' on ' + esc(com) + (supShare(c, com, r.iso) != null ? ': ' + Math.round(supShare(c, com, r.iso) * 100) + '% of ' + esc(c.name) + '\'s imports of it' : ': a reported supplier') + (u ? ' (<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">source</a>)' : '') + '.');
     });
     var cpd = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows.chokepoints) || {};
     var cps = [];
@@ -445,5 +451,5 @@
   var st = document.createElement('style'); st.id = 'spb-css'; st.textContent = css; document.head.appendChild(st);
 
   /* riskItems(c, M): the Risks lines for the Country & Flows Exposure block, same rule as the panel. */
-  window.FSCtryPanel = { render: render, riskItems: function (c, M) { return risks(c, M, true); } };
+  window.FSCtryPanel = { render: render, riskItems: function (c, M) { return risks(c, M, true); }, supShare: supShare };
 })();

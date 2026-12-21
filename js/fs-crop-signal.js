@@ -137,11 +137,11 @@
     };
     if (q) add('satellite', 'Satellite report', hrefSat(q), ' data-satgo="' + esc(q) + '"');
     if (iso) add('country', 'Country & Flows', hrefCountry(iso), ' data-country="' + esc(iso) + '"', 'fs-ent');
-    if (rid) add('ew', 'Early warning', '?tab=warning', ' data-ew-open="' + esc(rid) + '"');
+    if (rid) add('ew', 'Early warning', (location.protocol === 'file:' ? '' : '/') + '?tab=warning&ew=' + encodeURIComponent(rid), ' data-ew-open="' + esc(rid) + '"');
     var ckey = commodityKey(ck);
     if (ckey) add('commodity', 'Commodity page', hrefCommodity(ckey), ' data-crop="' + esc(ckey) + '"', 'fs-ent');
     var en = opts.elnino !== undefined ? opts.elnino : (L.elnino && L.elnino_has_pair ? L.elnino : null);
-    if (en) add('elnino', 'El Niño harvest', '/' + String(en).replace(/^\//, ''), '');
+    if (en) { var hm = /[?&]h=([^&#]+)/.exec(String(en)); add('elnino', 'El Niño harvest', '/' + String(en).replace(/^\//, ''), hm ? ' data-enso-h="' + esc(decodeURIComponent(hm[1])) + '"' : ''); }
     return out;
   }
   function linksHtml(iso, crop, opts) { return links(iso, crop, opts).map(function (x) { return x.html; }).join(''); }

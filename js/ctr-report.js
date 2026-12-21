@@ -1,6 +1,6 @@
-/* Country & Flows report, snapshot layout of 2026-12-21 (revised r7c: observed-first lede, short rows, one combined flow picture).
-   The page answers for one country, in this order (2026-12-20): verdict, imports and suppliers, exposure, crops now, prices, what to watch,
-   with a sticky rail of quick facts and a "struggles here" list.
+/* Country & Flows report (r9, 21 Dec 2026). The page answers for one country, in this order: the verdict and a row of four facts,
+   Crops at home (map and flagged crops), Through suppliers and routes (observed first), Imports and exports (one flow picture),
+   price folds, and every source line in "How this is built".
    Crop rows come from FSCrop (js/fs-crop-signal.js over data/crop_signals.json) when it is loaded.
    Until then they come from the early-warning rows and USDA crop calendars already in data/.
    Every block states its source and as-of date. Observed and modelled are labelled. Nothing is a forecast.
@@ -33,15 +33,21 @@
     var eo = (typeof LIVE !== 'undefined' && LIVE.enso_outlook) || null;
     return !!(eo && Array.isArray(eo.drill) && eo.drill.some(function (d) { return d.iso === iso && d.crop === crop; }));
   }
-  function ensoHref(iso, crop) { return '?tab=elnino&sub=ensoharvest&h=' + encodeURIComponent(iso + '-' + crop); }
+  /* Absolute, so the link never inherits country= from /countryflows/egypt; data-enso-h makes a plain click switch in page (index.html). */
+  function ensoHref(iso, crop) { return abs('?tab=elnino&sub=ensoharvest&h=' + encodeURIComponent(iso + '-' + crop)); }
+  function ensoLink(iso, crop) { return '<a class="ctr-link" href="' + esc(ensoHref(iso, crop)) + '" data-enso-h="' + esc(iso + '-' + crop) + '">El Niño harvest</a>'; }
   /* Links are absolute ("/?tab=..."): from /countryflows/egypt a relative "?tab=" resolves to the country page, so a middle-click opened the wrong tab.
      On file: previews the relative form stays. */
   function abs(h) { h = String(h == null ? '' : h); return h.charAt(0) === '?' && typeof location !== 'undefined' && location.protocol !== 'file:' ? '/' + h : h; }
   var clean = function (s) { return window.CtrFlowMap && CtrFlowMap.clean ? CtrFlowMap.clean(s) : String(s == null ? '' : s); };
+  var placeOf = function (r) { return window.CtrFlowMap && CtrFlowMap.place ? CtrFlowMap.place(r) : clean(r && r.area); };
   var cap = function (s) { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); };
+  /* Possessive: a name ending in s takes a bare apostrophe ("United States'", "Netherlands'"). */
+  var poss = function (name) { return /s$/i.test(String(name || '').trim()) ? '\'' : '\'s'; };
   var lowerFirst = function (s) { return /^El Ni/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); };
   /* First clause of a reason, without bracketed jargon or the start date: "Rain 32% below normal since Oct 2026; ..." gives "Rain 32% below normal". */
-  var firstClause = function (s) { return String(s || '').split(/;\s*/)[0].replace(/\s*\([^)]*\)/g, '').replace(/\s+since\s+[A-Z][a-z]{2}\s+\d{4}.*$/, '').replace(/[.\s]+$/, ''); };
+  var noParen = function (t) { t = String(t || ''); for (var i = 0; i < 4 && /\([^()]*\)/.test(t); i++) t = t.replace(/\s*\([^()]*\)/g, ''); return t.replace(/[()]/g, ''); };
+  var firstClause = function (s) { return noParen(String(s || '').split(/;\s*/)[0]).replace(/\s+since\s+[A-Z][a-z]{2}\s+\d{4}.*$/, '').replace(/[.\s]+$/, ''); };
   var shortCom = function (l) { return String(l || '').toLowerCase().replace(/\s*\([^)]*\)/g, '').trim(); };
   function satHref(iso) { return abs('?tab=global&mode=satellite&sat_q=' + encodeURIComponent('iso:' + iso)); }
   /* Per-region links (2026-12-21). A region id opens that growing area's satellite report on the map: ?tab=map&region=<id>
@@ -51,8 +57,13 @@
   function regionLink(id, html, cls) {
     return id ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(regionHref(id)) + '" data-satgo="' + esc(id) + '" title="Open the satellite report for this growing area on the map">' + html + '</a>' : html;
   }
+  /* Only regions that are a row of the Early warning table (region.early_warning_row, 56 of the growing regions) have a row to open; any other
+     region links to its own region report instead of a row that does not exist. */
   function ewLink(id, cls) {
-    return id ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(abs('?tab=warning')) + '" data-ew-open="' + esc(id) + '">Early warning</a>' : '';
+    if (!id) return '';
+    var rg = window.FSCrop && FSCrop.region ? FSCrop.region(id) : null, c = cls ? ' class="' + cls + '"' : '';
+    if (rg && rg.early_warning_row) return '<a' + c + ' href="' + esc(abs('?tab=warning&ew=' + encodeURIComponent(id))) + '" data-ew-open="' + esc(id) + '">Early warning</a>';
+    return '<a' + c + ' href="' + esc(regionHref(id)) + '" data-satgo="' + esc(id) + '" title="Open the satellite report for this growing area on the map">Region report</a>';
   }
   /* A row's own region id, or '' when it only has a country-level report. */
   function rowRegion(r) { return r && r.satQ && String(r.satQ).indexOf('iso:') !== 0 ? r.satQ : (r && r.ewId) || ''; }
@@ -152,21 +163,87 @@
     b.setAttribute('data-done', '1');
     try { b.innerHTML = CtrFlowMap.allTable(tradeC); } catch (e) { console.warn('[FoodShield] trade table failed', e); b.innerHTML = '<p class="ctr-note">The table failed to draw.</p>'; }
   }
-  function snapshot(c, M) { return window.CtrFlowMap ? CtrFlowMap.snapshot(c, M) : _cnWait('country outline'); }
+  /* ── Crops at home (r9): the country map on the left, one row per flagged crop on the right, the quiet crops in a fold. ──
+     A crop is one country_crops row of crop_signals. Its row names its worst growing region, and the level shown is that region's level
+     when it is higher than the crop's own, so the row, the map label and the headline agree. One link per row: "Region report". */
+  var stripPlace = function (t) { return String(t || '').replace(/^[A-Z][^:;]{0,60}:\s+/, ''); };
+  function homeCrops(c) {
+    var crops = window.FSCrop && typeof FSCrop.country === 'function' ? (FSCrop.country(c.iso) || []) : [];
+    return crops.map(function (x) {
+      var regs = (x.regions || []).map(function (id) { return FSCrop.region(id); }).filter(Boolean)
+        .sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0) || (b.share_of_national || 0) - (a.share_of_national || 0); });
+      var w = regs[0] || null, cl = String(x.level || 'none').toLowerCase(), useR = w && (RANK[w.level] || 0) >= (RANK[cl] || 0);
+      var src = useR ? w : x, lvl = String((useR ? w.level : cl) || 'none').toLowerCase();
+      var more = regs.filter(function (r) { return (RANK[r.level] || 0) >= 1; }).length - 1;
+      var hm = src.harvest_months || x.harvest_months || (w && w.harvest_months), nh = nextHarvest(hm);
+      return { crop: cap(clean(x.crop_label || x.crop || (w && (w.crop_label || w.crop)) || '')), level: lvl, id: w ? w.id : '',
+        place: w ? placeOf(w) + (more > 0 && (RANK[lvl] || 0) >= 1 ? ' +' + more + ' more' : '') : '',
+        why: firstClause(stripPlace(src.reason || x.reason)), one: !!((src.score && src.score.one_signal) || /rests on one signal/i.test(src.reason || '')),
+        harvest: nh ? (nh.inMonths === 0 ? 'harvest now (' + monthsLabel(hm) + ')' : 'harvest ' + nh.label) : '', share: w ? w.share_of_national || 0 : 0 };
+    }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0) || b.share - a.share; });
+  }
+  /* Phones (r9: the page must stay under 3,200 px at 390): fewer open rows, the rest in folds. */
+  var isNarrow = function () { return typeof window.innerWidth === 'number' && window.innerWidth <= 719; };
+  var listWords = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  function cropsAnswer(c, M, rows) {
+    var date = esc(_cnDate((window.CtrFlowMap ? CtrFlowMap.regionRows(c) : []).map(function (r) { return r.as_of; }).filter(Boolean).sort().pop() || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at)));
+    if (!rows.length) return !M.loaded || !window.FSCrop ? 'Crop signals are loading.' : 'No crop in ' + esc(c.name) + ' is tracked by FoodShield\'s crop signals, so there is no growing region to map.';
+    var fl = rows.filter(function (r) { return (RANK[r.level] || 0) >= 1; });
+    if (!fl.length) return 'None of the ' + rows.length + ' tracked crops is flagged (' + date + ').';
+    var parts = ['alert', 'warning', 'watch'].map(function (l) {
+      var n = fl.filter(function (r) { return r.level === l; }).map(function (r) { return esc(r.crop.toLowerCase()); });
+      return !n.length ? '' : (n.length > 3 ? n.length + ' crops' : listWords(n)) + ' at ' + cap(lvlWord(l));
+    }).filter(Boolean);
+    return fl.length + ' of ' + rows.length + ' tracked crop' + (rows.length === 1 ? '' : 's') + ' flagged: ' + parts.join(', ') + ' (' + date + ').';
+  }
+  function homeRow(r) {
+    var link = r.id ? '<a class="ctr-link" href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '" title="Open the satellite report for this growing region on the map">Region report</a>' : '';
+    return '<li class="ch-row"><div class="ch-h"><b>' + esc(r.crop) + (r.place ? ', ' + esc(r.place) : '') + '</b><span class="ch-lv is-' + esc(r.level) + '"><i></i>' + esc(cap(lvlWord(r.level))) + '</span></div>'
+      + (r.why ? '<p class="ch-why">' + esc(r.why) + (r.one ? ' <span class="cn-tag">one signal</span>' : '') + '</p>' : '')
+      + '<p class="ch-m">' + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + link + '</p></li>';
+  }
+  function snapshot(c, M) {
+    var rows = homeCrops(c), fl = rows.filter(function (r) { return (RANK[r.level] || 0) >= 1; }), quiet = rows.filter(function (r) { return !((RANK[r.level] || 0) >= 1); });
+    /* No tracked crop: the answer line alone; an empty country outline says nothing. */
+    if (!rows.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>';
+    var map = window.CtrFlowMap ? CtrFlowMap.snapshot(c, M) : _cnWait('country outline');
+    var capN = isNarrow() ? 3 : 99, extra = fl.slice(capN);
+    var side = (fl.length ? '<ul class="ch-list">' + fl.slice(0, capN).map(homeRow).join('') + '</ul>' : '')
+      + (extra.length ? '<details class="ctr-more ch-quiet"><summary>' + extra.length + ' more flagged</summary><ul class="ch-list">' + extra.map(homeRow).join('') + '</ul></details>' : '')
+      + (quiet.length ? '<details class="ctr-more ch-quiet"' + (fl.length ? '' : ' open') + '><summary>' + quiet.length + ' tracked, no flag</summary><ul class="ch-q">' + quiet.map(function (r) {
+        var nm = esc(r.crop) + (r.place ? ', ' + esc(r.place) : '');
+        return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + nm + '</a>' : nm) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></details>' : '');
+    return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p><div class="ch-grid"><div class="ch-map">' + map + '</div>' + (side ? '<div class="ch-side">' + side + '</div>' : '') + '</div>';
+  }
 
-  /* ── 4. Prices: local FPMA and WFP first, world prices folded ── */
+  /* ── Prices (r9): the one-line answer sits in the header's fact row (priceFact); this block is folds only: the WFP change by item when
+     there is one, and world prices for what the country trades. Sources go to "How this is built" (priceSource). ── */
+  var num = function (v) { return typeof v === 'number' && isFinite(v); };
+  function priceWords(v, basis) {
+    var r = Math.round(Math.abs(v) * 10) / 10;
+    return v === 0 ? 'unchanged on a year ago' + (basis ? ', ' + basis : '') : r + '% ' + (v > 0 ? 'higher' : 'lower') + ' than a year ago' + (basis ? ', ' + basis : '');
+  }
+  function priceFact(c, M) {
+    var fp = (LIVE.fpma_prices || {})[c.iso] || null, wp = M.F && M.F.wp && M.F.wp.data ? (M.F.wp.data[c.iso] || null) : null;
+    var mk = window.CtrFlowMap && CtrFlowMap.market ? CtrFlowMap.market(c.iso) : null, when = function (d) { return d ? ' <span class="cv-when">' + esc(_cnDate(d)) + '</span>' : ''; };
+    if (fp && num(fp.staple_price_real_yoy_pct)) return esc(cap(priceWords(fp.staple_price_real_yoy_pct, 'after inflation'))) + when(fp.latest_month);
+    if (mk && num(mk.real_change_pct)) return esc(cap(priceWords(mk.real_change_pct, 'after inflation'))) + when(mk.as_of);
+    if (fp && num(fp.staple_price_yoy_pct)) return esc(cap(priceWords(fp.staple_price_yoy_pct, 'in local currency'))) + when(fp.latest_month);
+    if (wp && num(wp.food_inflation_pct)) return esc(cap(priceWords(wp.food_inflation_pct, 'WFP, local currency'))) + when(wp.month);
+    return '<span class="cv-none">No local price series</span>';
+  }
+  function priceSource(c, M) {
+    var fp = (LIVE.fpma_prices || {})[c.iso] || null, wp = M.F && M.F.wp && M.F.wp.data ? (M.F.wp.data[c.iso] || null) : null;
+    var worldSrc = ''; try { worldSrc = provText(ctrNowMarkets(c, M)); } catch (e) { worldSrc = ''; }
+    return [fp ? 'FAO GIEWS FPMA, median of ' + fp.n_series + ' series in ' + fp.n_markets + ' markets, ' + esc(_cnDate(fp.latest_month)) + ' vs a year earlier (' + _cnSrc('source', fp.source_url) + ')' : '',
+      wp ? 'WFP VAM via HDX, median of ' + wp.n_series + ' series in ' + wp.n_markets + ' markets, ' + esc(_cnDate(wp.month)) + ', derived by FoodShield (' + _cnSrc('source', wp.source_url) + ')' : '',
+      !fp && !wp ? 'FAO GIEWS FPMA and WFP: no local price series' : ''].filter(Boolean).join('; ') + '. ' + worldSrc;
+  }
   function prices(c, M) {
     if (!M.loaded) return _cnWait('market prices');
-    var nm = esc(c.name), fp = (LIVE.fpma_prices || {})[c.iso] || null, F = M.F;
-    var wp = F.wp && F.wp.data ? (F.wp.data[c.iso] || null) : null;
+    var nm = esc(c.name), F = M.F, wp = F.wp && F.wp.data ? (F.wp.data[c.iso] || null) : null;
     var sg = function (v) { return (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%'; };
-    var lead, bl = [], num = function (v) { return typeof v === 'number' && isFinite(v); };
-    if (fp && fp.staple_price_yoy_pct != null) {
-      lead = 'Staple prices in ' + nm + '\'s markets are <b class="cn-num">' + sg(fp.staple_price_yoy_pct) + '</b> on a year in local currency' + (fp.staple_price_real_yoy_pct != null ? ', <b class="cn-num">' + sg(fp.staple_price_real_yoy_pct) + '</b> after inflation' : '') + ' (' + esc(_cnDate(fp.latest_month)) + ').';
-    } else if (wp && num(wp.food_inflation_pct)) lead = 'WFP-monitored food prices in ' + nm + ' are <b class="cn-num">' + sg(wp.food_inflation_pct) + '</b> on a year (' + esc(_cnDate(wp.month)) + ').';
-    else if (wp) lead = '';
-    else lead = 'Neither FAO GIEWS FPMA nor WFP publishes local market prices for ' + nm + '. World prices for what it trades are below.';
-    if (wp && num(wp.food_inflation_pct) && fp && fp.staple_price_yoy_pct != null) bl.push('WFP-monitored food prices <span class="cn-num">' + sg(wp.food_inflation_pct) + '</span> on a year (' + esc(_cnDate(wp.month)) + ').');
     /* Signed-log dot plot: fixed-size marks, uncapped values, one shared symmetric scale. */
     var chart = '';
     var cm = wp && wp.commodity_median_pct ? Object.keys(wp.commodity_median_pct).map(function (k) { return { k: k, v: wp.commodity_median_pct[k] }; }).filter(function (x) { return typeof x.v === 'number' && isFinite(x.v); }) : [];
@@ -175,7 +252,6 @@
       cm.sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); });
       var shown = cm.slice(0, 10).sort(function (a, b) { return b.v - a.v; });
       var log = function (v) { return Math.sign(v) * Math.log10(1 + Math.abs(v)); };
-      var mx = Math.max(10, Math.max.apply(null, shown.map(function (x) { return Math.abs(x.v); })));
       /* The axis spans the data and 0 only, so an all-rise list uses the full width (2026-12-21). */
       var lo = Math.min(0, Math.min.apply(null, shown.map(function (x) { return x.v; }))), hi = Math.max(0, Math.max.apply(null, shown.map(function (x) { return x.v; })));
       if (hi - lo < 10) hi = lo + 10;
@@ -184,8 +260,7 @@
       var ticks = [0];
       [10, -10, 50, -50, 100, 300, -90].forEach(function (v) { if (v >= lo && v <= hi && ticks.every(function (t) { return Math.abs(pos(t) - pos(v)) >= 8; })) ticks.push(v); });
       ticks.sort(function (a, b) { return a - b; });
-      chart = '<div class="cn-sub">Year-on-year change by item, WFP, ' + esc(_cnDate(wp.month)) + '</div>'
-        + '<div class="pz-row pz-axis"><span></span><span class="pz-bar">' + ticks.map(function (v, i) { return '<span style="left:' + pos(v) + '%">' + (v > 0 ? '+' : '') + v + '%</span>'; }).join('') + '</span><span></span></div>'
+      chart = '<div class="pz-row pz-axis"><span></span><span class="pz-bar">' + ticks.map(function (v) { return '<span style="left:' + pos(v) + '%">' + (v > 0 ? '+' : '') + v + '%</span>'; }).join('') + '</span><span></span></div>'
         + '<div class="pz-list" role="table" aria-label="' + esc(c.name + ' food price change on a symmetric log scale') + '">'
         + shown.map(function (x) {
           var end = pos(x.v), up = x.v > 0;
@@ -195,12 +270,10 @@
             + '<i class="pz-dot" style="left:' + end + '%"></i></span><span class="pz-v cn-num" role="cell">' + sg(x.v) + '</span></div>';
         }).join('') + '</div>' + (cm.length > 10 ? '<p class="ctr-note">The 10 largest moves of ' + cm.length + ' items.</p>' : '');
     }
-    var worldRaw = ctrNowMarkets(c, M), worldSrc = provText(worldRaw);
-    var world = withoutProv(worldRaw).replace(_cnSec('Markets'), '');
-    /* 2026-12-20: a copy of the crops lede sat here and referenced crops-only names, so Prices drew "could not be drawn". */
-    return (lead ? '<p class="ctr-lead">' + lead + '</p>' : '') + (bl.length ? '<ul class="cn-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + chart
-      + '<details class="ctr-more"><summary>World prices and stocks for ' + nm + '\'s main imports and exports</summary><div class="ctr-more-body">' + world + '</div></details>'
-      + ((fp || wp) ? _cnProv('observed', [fp ? 'FAO GIEWS FPMA, median of ' + fp.n_series + ' series in ' + fp.n_markets + ' markets, ' + esc(_cnDate(fp.latest_month)) + ' vs a year earlier (' + _cnSrc('source', fp.source_url) + ')' : '', wp ? 'WFP VAM via HDX, median of ' + wp.n_series + ' series in ' + wp.n_markets + ' markets, ' + esc(_cnDate(wp.month)) + ', derived by FoodShield (' + _cnSrc('source', wp.source_url) + ')' : ''].filter(Boolean).join('; ') + '. Nominal local currency unless marked after inflation. ' + worldSrc) : _cnProv('observed', 'FAO GIEWS FPMA and WFP: no local price series. ' + worldSrc));
+    var world = withoutProv(ctrNowMarkets(c, M)).replace(_cnSec('Markets'), '');
+    var nmP = nm + poss(c.name);
+    return (chart ? '<details class="ctr-more"><summary>Food price change by item (WFP, ' + esc(_cnDate(wp.month)) + ')</summary><div class="ctr-more-body">' + chart + '</div></details>' : '')
+      + '<details class="ctr-more"><summary>World prices for ' + nmP + ' main trade</summary><div class="ctr-more-body">' + world + '</div></details>';
   }
 
   /* ── 5. What to watch (revised 2026-12-21): one lede, one short list, then headlines. Each fact appears once. ──
@@ -214,39 +287,48 @@
   var ago = function (s) { var t = Date.parse(s || ''); if (!isFinite(t)) return 'date unknown'; var h = (Date.now() - t) / 36e5; return h < 1 ? 'just now' : h < 24 ? Math.round(h) + 'h ago' : Math.round(h / 24) === 1 ? 'yesterday' : Math.round(h / 24) + ' days ago'; };
   var DISTURBANCES = '<a class="ctr-link" href="' + esc(abs('?tab=disturbances')) + '" onclick="if(typeof showTab===\'function\'){showTab(\'disturbances\');return false;}">Disturbances</a>';
   var plain = function (h) { return String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  /* One basis for every supplier share on the page: FSTrade's partner share, the one the flow diagram and import bars use.
+     Null where the share cannot be stated (coverage gate) or the supplier is not among the traced partners. (r8: El Nino said 90%, the bars 81%.) */
+  var supShare = function (c, key, iso) {
+    var T = window.FSTrade;
+    try {
+      var r = T && T.ready(c.iso) && T.chokeOk(c, key).ok ? T.row(c, key, 'import') : null, p = r && r.partners.filter(function (x) { return x.iso === iso; })[0];
+      return p ? p.share : null;
+    } catch (e) { return null; }
+  };
   var isStated = function (c, key) { var T = window.FSTrade; try { return !!(T && T.ready(c.iso) && T.chokeOk(c, key).ok); } catch (e) { return false; } };
   /* FoodShield's own early-warning alerts reach the disturbance feed too; At home already shows the same regions at their current level. */
   var ownAlert = function (d) { return /early warning|crop signal/i.test(String(d.source || '')) || /#ew-/.test(String(d.url || '')) || /^ew-/.test(String(d.id || '')); };
   function watchItems(c, M) {
-    var nm = esc(c.name), items = [];
+    var nm = esc(c.name), nmP = nm + poss(c.name), items = [];
     var stated = function (key) { return isStated(c, key); };
     (M.flagged || []).forEach(function (f) {
       f.items.forEach(function (i) {
         var m = i.flags.filter(function (g) { return g.type === 'measure'; })[0]; if (!m) return;
-        var com = esc(shortCom(i.dep.label)), st = stated(i.dep.key), src = safeUrl(m.url);
-        items.push({ kind: 'measure', rank: 1, impact: i.share, type: 'Export measure',
+        var com = esc(shortCom(i.dep.label)), sh = supShare(c, i.dep.key, f.iso), st = sh != null, src = safeUrl(m.url);
+        items.push({ kind: 'measure', rank: 1, impact: sh || 0, type: 'Export measure',
           what: cty(f.iso, f.name) + ': ' + esc(m.measure || 'export measure') + ' on ' + com,
-          why: st ? Math.round(i.share * 100) + '% of ' + nm + '\'s ' + com + ' imports' : 'a reported supplier of ' + nm + '\'s ' + com,
+          why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier of ' + nmP + ' ' + com,
           date: m.asOf ? esc(_cnDate(m.asOf)) : 'in force',
           links: DISTURBANCES + (src ? '<a class="ctr-link" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source</a>' : ''),
-          lede: cty(f.iso, f.name) + ' restricts ' + com + ' exports' + (m.measure ? ' (' + esc(m.measure) + ')' : '') + '; ' + (st ? 'it supplies ' + Math.round(i.share * 100) + '% of ' + nm + '\'s ' + com + ' imports.' : 'it is a reported supplier of ' + nm + '\'s ' + com + '.') });
+          lede: cty(f.iso, f.name) + ' restricts ' + com + ' exports' + (m.measure ? ' (' + esc(m.measure) + ')' : '') + '; ' + (st ? 'it supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports.' : 'it is a reported supplier of ' + nmP + ' ' + com + '.') });
       });
     });
     (M.eoSup || []).forEach(function (x) {
-      var com = esc(shortCom(x.dep.label)), st = stated(x.dep.key), ch = Math.round(x.row.change_pct_observed), big = st && x.origin.share >= 0.2, who = cty(x.origin.iso, x.origin.name);
-      items.push({ kind: 'enso', rank: big ? 4 : 6, impact: x.origin.share * Math.abs(ch), type: 'El Niño, modelled',
+      var com = esc(shortCom(x.dep.label)), sh = supShare(c, x.dep.key, x.origin.iso), st = sh != null, ch = Math.round(x.row.change_pct_observed), big = st && sh >= 0.2, who = cty(x.origin.iso, x.origin.name);
+      items.push({ kind: 'enso', rank: big ? 4 : 6, impact: (sh || 0) * Math.abs(ch), type: 'El Niño, modelled',
         what: who + ' ' + com + ' ' + sgn(ch) + '% at ONI +2.5',
-        why: st ? Math.round(x.origin.share * 100) + '% of ' + nm + '\'s ' + com + ' imports' : 'a reported supplier, share not stated',
+        why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier, share not stated',
         date: 'harvest ' + esc(x.row.harvest || 'date unknown'),
-        links: '<a class="ctr-link" href="' + esc(ensoHref(x.origin.iso, x.row.crop)) + '">El Niño harvest</a>',
-        lede: 'El Niño scenario (modelled, not a forecast): ' + who + '\'s ' + com + ' harvest ' + sgn(ch) + '% at ONI +2.5; ' + (st ? who + ' supplies ' + Math.round(x.origin.share * 100) + '% of ' + nm + '\'s ' + com + ' imports.' : who + ' is a reported supplier of ' + nm + '\'s ' + com + ' imports.') });
+        links: ensoLink(x.origin.iso, x.row.crop),
+        lede: 'El Niño scenario (modelled, not a forecast): ' + who + poss(x.origin.name) + ' ' + com + ' harvest ' + sgn(ch) + '% at ONI +2.5; ' + (st ? 'it supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports.' : who + ' is a reported supplier of ' + nmP + ' ' + com + ' imports.') });
     });
     (M.eoShown || []).forEach(function (r, k) {
       var cov = M.ex && M.ex.coverage > 0 && k === 0 ? '; modelled crops are ' + (M.ex.coverage * 100).toFixed(1) + '% of its staple use' : '', ch = Math.round(r.change_pct_observed), cr = esc(String(r.crop).replace(/_/g, ' '));
       items.push({ kind: 'enso', own: true, rank: 6, impact: Math.abs(r.change_pct_observed) / 100, type: 'El Niño, modelled',
         what: cr + ' ' + sgn(ch) + '% at ONI +2.5', why: 'own crop' + cov,
-        date: 'harvest ' + esc(r.harvest || 'date unknown'), links: '<a class="ctr-link" href="' + esc(ensoHref(c.iso, r.crop)) + '">El Niño harvest</a>',
-        lede: 'El Niño scenario (modelled, not a forecast): ' + nm + '\'s own ' + cr + ' harvest ' + sgn(ch) + '% at ONI +2.5.' });
+        date: 'harvest ' + esc(r.harvest || 'date unknown'), links: ensoLink(c.iso, r.crop),
+        lede: 'El Niño scenario (modelled, not a forecast): ' + nmP + ' own ' + cr + ' harvest ' + sgn(ch) + '% at ONI +2.5.' });
     });
     var regs = window.CtrFlowMap ? CtrFlowMap.regionRows(c) : [];
     regs.filter(function (r) { return RANK[r.level] >= 1; }).forEach(function (r) {
@@ -254,66 +336,101 @@
       var crop = cap(clean(r.crop_label || r.crop)), short = firstClause(r.reason), full = clean(r.reason);
       var one = !!((r.score && r.score.one_signal) || /rests on one signal/i.test(r.reason || ''));
       var harv = nh ? (nh.inMonths === 0 ? 'harvest now (' + monthsLabel(r.harvest_months) + ')' : 'harvest ' + nh.label) : '';
-      items.push({ kind: 'harvest', own: true, rank: strong ? 2 : 4.5, impact: RANK[r.level] * 100 - (nh && nh.inMonths != null ? nh.inMonths : 12) + (one ? 0 : 20), type: 'Harvest',
+      items.push({ kind: 'harvest', own: true, rid: id, rank: strong ? 2 : 4.5, impact: RANK[r.level] * 100 - (nh && nh.inMonths != null ? nh.inMonths : 12) + (one ? 0 : 20), type: 'Harvest',
         what: (id ? regionLink(id, esc(crop)) : esc(crop)) + (area ? ', ' + esc(area) : '') + ': ' + esc(lvl),
         why: esc(short), tag: one, full: esc(full), date: nh ? esc(nh.label) : 'no calendar', links: ewLink(id, 'ctr-link'),
         lede: esc(lvl) + ': ' + (id ? regionLink(id, esc(lowerFirst(crop))) : esc(lowerFirst(crop))) + (area ? ' in ' + esc(area) : '') + (short ? ', ' + esc(lowerFirst(short)) : '') + (harv ? '; ' + esc(harv) + '.' : '.') });
     });
+    /* Supplier weather: one row per supplier and crop, in the same row style as the rest (r8). */
+    (M.flagged || []).forEach(function (f) {
+      f.items.forEach(function (i) {
+        var ws = i.flags.filter(function (g) { return g.type === 'weather'; }).sort(function (a, b) { return RANK[b.level] - RANK[a.level]; }), g = ws[0]; if (!g) return;
+        var com = shortCom(i.dep.label), sh = supShare(c, i.dep.key, f.iso), who = cty(f.iso, f.name), lvl = cap(lvlWord(g.level)), strong = sh != null && RANK[g.level] >= 2;
+        var ewr = (M.ewRows || []).filter(function (r) { return r.id === g.id; })[0], reason = firstClause(ewr && ewr.why && ewr.why[0]) || 'weather flag' + (g.area ? ' in ' + clean(g.area) : '');
+        var share = sh != null ? 'supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + esc(com) + ' imports.' : 'a reported supplier of ' + nmP + ' ' + esc(com) + '.';
+        items.push({ kind: 'weather', rank: strong ? 3 : 5.5, impact: sh || 0, type: 'Supplier weather',
+          what: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl), why: '(' + esc(lowerFirst(reason)) + '); ' + share,
+          date: 'as of ' + esc(_cnDate(M.ewAsOf)), links: ewLink(g.id, 'ctr-link'),
+          lede: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl) + ' (' + esc(lowerFirst(reason)) + '); ' + share });
+      });
+    });
     (M.dist || []).filter(function (d) { return !ownAlert(d); }).forEach(function (d, k) {
       var u = safeUrl(d.url);
-      items.push({ kind: 'shock', rank: 5, impact: 1 - k / 100, type: 'Shock',
+      items.push({ kind: 'shock', src: String(d.source || ''), rank: 5, impact: 1 - k / 100, type: 'Shock',
         what: u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + '</a>' : esc(d.title),
         why: esc(d.kind) + ', ' + esc(d.source), date: esc(_cnDate(d.date)), links: DISTURBANCES,
         lede: (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + '</a>' : esc(d.title)) + ' (' + esc(d.source) + ', ' + esc(_cnDate(d.date)) + ').' });
     });
     return items.sort(function (a, b) { return a.rank - b.rank || b.impact - a.impact; });
   }
-  function watchRow(x) {
-    return '<li class="cw-row"><span class="cw-t">' + x.type + '</span><span class="cw-b"><b>' + x.what + '</b> <span class="cw-w">' + x.why + '</span>' + (x.tag ? ' <span class="cn-tag">one signal</span>' : '')
-      + (x.links ? ' <span class="cw-l">' + x.links + '</span>' : '') + (x.full && x.full !== x.why ? '<details class="cw-full"><summary>Full reason</summary><p>' + x.full + '</p></details>' : '') + '</span><span class="cw-d">' + x.date + '</span></li>';
+  /* ── Through suppliers and routes (r9): what can hit the country from outside, observed first. ──
+     Groups in a fixed order: Supplier (crop flags at suppliers, observed) > Export measure (published) > Route (chokepoints, modelled) >
+     Scenario (El Niño, modelled, not a forecast) > Forecast (FoodShield's own modelled weather alerts) > News (third-party reports). One row each: a label, one sentence with its reason, the date right.
+     The country's own crops are not repeated here: they are the rows of Crops at home. */
+  var cutWords = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; var k = t.lastIndexOf(' ', n); return t.slice(0, k > n * 0.6 ? k : n).replace(/[\s,;:.-]+$/, '').replace(/\s+(?:and|or|of|the|to|for|in|on|at|a|an|with)$/i, '') + '…'; };
+  var MODEL_TAG = function (t) { return ' <span class="cn-tag is-model">' + t + '</span>'; };
+  function routeItems(c) {
+    if (!window.CtrFlowMap || typeof LIVE === 'undefined' || !LIVE.chokepoint_flows) return [];
+    var meta = LIVE.chokepoint_flows._meta || {}, d = meta.live_refreshed_at || meta.generated;
+    /* Chokepoints on one route (Black Sea ports, then the Turkish Straits) carry the same share of the same commodity: one row names both. */
+    var groups = [];
+    CtrFlowMap.chokes(c).filter(function (x) { return x.canState; }).forEach(function (x) {
+      var g = groups.find(function (y) { return y.commodity === x.commodity && Math.round(y.share) === Math.round(x.share); });
+      if (g) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; } else groups.push({ commodity: x.commodity, share: x.share, names: [x.name], noalt: x.noalt });
+    });
+    return groups.map(function (x) {
+      return { kind: 'route', sent: Math.round(x.share) + '% of its ' + esc(x.commodity) + ' imports pass ' + listWords(x.names.map(function (n) { return 'the ' + esc(n); })) + (x.noalt ? ', with no practical alternative route.' : '.') + MODEL_TAG('modelled route'),
+        date: d ? esc(_cnDate(d)) : '' };
+    });
+  }
+  function rowHtml(label, x) {
+    return '<li class="cw-row"><span class="cw-t">' + label + '</span><span class="cw-b">' + x.sent + (x.links ? ' <span class="cw-l">' + x.links + '</span>' : '') + '</span><span class="cw-d">' + (x.date || '') + '</span></li>';
   }
   function newsBlock(c, M) {
-    var nm = esc(c.name), st = M.news;
+    var st = M.news;
     if (st == null) return '<p class="ctr-note">The news feed did not load. That is a delivery failure on our side, not an absence of news.</p>';
-    if (!st.length) return '<p class="ctr-note">No story in the current pull names ' + nm + ' or reaches it through a mapped corridor (publisher RSS' + (M.newsGen ? ', pulled ' + esc(_cnDate(M.newsGen)) : '') + ').</p>';
+    if (!st.length) return '';
     var major = st.filter(function (s) { return s.tier === 'Major' || s.tier === 'Notable'; });
     var li = function (s) {
-      var u = safeUrl(s.url), cm = (s.commodities || [])[0];
-      return '<li class="cw-nw">' + (u ? '<a class="cn-hl" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(s.title) + '</a>' : '<span class="cn-hl">' + esc(s.title) + '</span>')
-        + '<span class="cw-m">' + esc(s.source || 'publisher') + ' · ' + esc(ago(s.last_seen || s.first_seen)) + '</span>' + (cm ? '<span class="cn-tag">' + esc(String(cm).replace(/_/g, ' ')) + '</span>' : '') + '</li>';
+      var u = safeUrl(s.url), cm = (s.commodities || [])[0], t = esc(cutWords(s.title, 90));
+      return '<li class="cw-nw">' + (u ? '<a class="cn-hl" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + t + '</a>' : '<span class="cn-hl">' + t + '</span>')
+        + '<span class="cw-m">' + esc(s.source || 'publisher') + ' · ' + esc(ago(s.last_seen || s.first_seen)) + (cm ? ' · ' + esc(String(cm).replace(/_/g, ' ')) : '') + '</span></li>';
     };
     var ul = function (l) { return '<ul class="cw-news">' + l.slice(0, 3).map(li).join('') + '</ul>'; };
-    return major.length ? '<div class="cn-sub">Headlines rated Major or Notable</div>' + ul(major)
-      : '<details class="ctr-more"><summary>Recent headlines (' + st.length + ')</summary><div class="ctr-more-body">' + ul(st) + '</div></details>';
+    return '<details class="ctr-more"><summary>' + (major.length ? 'Headlines rated Major or Notable (' + major.length + ')' : 'Recent headlines (' + st.length + ')') + '</summary><div class="ctr-more-body">' + ul(major.length ? major : st) + '</div></details>';
   }
+  function newsSource(c, M) {
+    var st = M.news;
+    return st && !st.length ? 'News: no story in the current pull names ' + esc(c.name) + ' or reaches it through a mapped corridor (publisher RSS' + (M.newsGen ? ', pulled ' + esc(_cnDate(M.newsGen)) : '') + ').' : 'News: publisher RSS' + (M.newsGen ? ', pulled ' + esc(_cnDate(M.newsGen)) : '') + '; events from GDACS and ReliefWeb, dated in each row.';
+  }
+  /* FoodShield's own weather-forecast alerts (ECMWF EC46 via Open-Meteo) reach the disturbance feed: they are modelled forecasts, not news. */
+  var isForecast = function (x) { return /EC46|ECMWF|Open-Meteo/i.test(x.src || x.why || ''); };
   function stresses(c, M) {
     if (!M.loaded) return _cnWait('crop and supplier stresses');
-    injectFactsCss();
     var items = watchItems(c, M), seen = {};
-    // Reuse linked supplier weather rows, excluding measures already in watchItems and chokepoints in flows.
-    if (window.FSCtryPanel) (M.flagged || []).forEach(function (f) {
-      var weather = Object.assign({}, f, { items: f.items.map(function (i) { return Object.assign({}, i, { flags: i.flags.filter(function (g) { return g.type === 'weather'; }) }); }).filter(function (i) { return i.flags.length; }) });
-      if (!weather.items.length) return;
-      var wm = Object.assign({}, M, { flagged: [weather] });
-      var result = FSCtryPanel.riskItems(c, wm);
-      /* Rank 3 only for a Warning or Alert at a supplier whose share of the import is stated; anything weaker sits below the shocks. */
-      var strong = weather.items.some(function (i) { return isStated(c, i.dep.key) && i.flags.some(function (g) { return RANK[g.level] >= 2; }); });
-      if (result && result.li[0]) items.push({ kind: 'weather', rank: strong ? 3 : 5.5, impact: 0, type: 'Supplier weather', what: result.li[0], why: '', date: 'as of ' + esc(_cnDate(M.ewAsOf)), links: '', lede: result.li[0] });
-    });
-    items.sort(function (a, b) { return a.rank - b.rank || b.impact - a.impact; });
     items = items.filter(function (x) { var key = x.kind + ':' + x.what; if (seen[key]) return false; seen[key] = true; return true; });
-    var hi = headlineInfo(c, M), hp = plain(hi.text);
-    var top = items.find(function (x) { var lp = plain(x.lede); return lp !== hp && lp.indexOf(hp) < 0; });
-    var lead = top ? '<p class="ctr-lead">' + top.lede + (top.links ? ' <span class="cw-l">' + top.links + '</span>' : '') + '</p>' : '<p class="ctr-lead">No crop or supplier stress in the loaded feeds.</p>';
-    var rest = items.filter(function (x) { return x !== top; }), shown = rest.slice(0, 6), html = '';
-    [['At home', function (x) { return x.kind === 'harvest' || (x.kind === 'enso' && x.own); }],
-     ['Through suppliers', function (x) { return x.kind === 'measure' || x.kind === 'weather' || (x.kind === 'enso' && !x.own); }],
-     ['Coming up', function (x) { return x.kind === 'shock'; }]].forEach(function (g) {
-       var rows = shown.filter(g[1]); if (rows.length) html += '<h3 class="cn-sub">' + g[0] + '</h3><ul class="cw-list">' + rows.map(watchRow).join('') + '</ul>';
-     });
-    var cropAsOf = (window.CtrFlowMap ? CtrFlowMap.regionRows(c) : []).map(function (r) { return r.as_of; }).filter(Boolean).sort().pop();
-    return lead + html + (rest.length > 6 ? '<p class="ctr-note">' + (rest.length - 6) + ' further items are not shown. ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
-      + _cnProv('observed', 'Observed: FoodShield crop signals (NOAA vegetation, CHIRPS rain, ERA5 weather)' + (cropAsOf ? ', level as of ' + esc(_cnDate(cropAsOf)) : '') + '; supplier early-warning rules as of ' + esc(_cnDate(M.ewAsOf)) + '; export measures and GDACS / ReliefWeb events dated above. Modelled: FoodShield El Niño harvest scenarios at ONI +2.5, as of ' + esc(_cnDate(M.eo && M.eo.as_of || M.F.ee && M.F.ee.meta && M.F.ee.meta.generated_at)) + '. Scenarios are not forecasts.')
+    items.forEach(function (x) {
+      if (x.kind === 'enso') x.sent = String(x.lede).replace(/^El Niño scenario \(modelled, not a forecast\):\s*/, '').replace(/^./, function (m) { return m.toUpperCase(); }) + MODEL_TAG('scenario, not a forecast');
+      else if (x.kind === 'shock' && isForecast(x)) x.sent = x.what.replace(/>([^<]*)<\/a>$/, function (m, t) { return '>' + esc(cutWords(t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'), 90)) + '</a>'; }) + MODEL_TAG('modelled forecast');
+      else if (x.kind === 'shock') x.sent = x.what.replace(/>([^<]*)<\/a>$/, function (m, t) { return '>' + esc(cutWords(t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'), 90)) + '</a>'; }) + ' <span class="cw-w">' + String(x.why).split(/ via |;/)[0] + '</span>';
+      else x.sent = x.lede.replace(/\(([^()<>]*)\(([^()<>]*)\)\)/, function (m, p1, p2) { return '(' + p1.trim() + ', ' + p2.trim() + ')'; });
+      /* One link per measure row: the published source where there is one. */
+      if (x.kind === 'measure' && /target="_blank"/.test(x.links || '')) x.links = x.links.replace(DISTURBANCES, '');
+      if (x.kind === 'shock') x.links = '';
+      if (x.kind === 'weather') x.date = x.date.replace(/^as of /, '');
+      if (x.kind === 'enso') x.date = x.date.replace(/^harvest /, 'Harvest ');
+    });
+    var of = function (k) { return items.filter(function (x) { return x.kind === k; }); };
+    var shocks = of('shock'), fc = shocks.filter(isForecast), news = shocks.filter(function (x) { return !isForecast(x); });
+    var nw = isNarrow() ? 1 : 2, groups = [['Supplier', of('weather'), nw + 1], ['Export measure', of('measure'), nw + 1], ['Route', routeItems(c), nw], ['Scenario', of('enso'), nw], ['Forecast', fc, nw], ['News', news, nw]];
+    var html = '', more = 0;
+    groups.forEach(function (g) {
+      more += Math.max(0, g[1].length - g[2]);
+      g[1].slice(0, g[2]).forEach(function (x) { html += rowHtml(g[0], x); });
+      if (g[0] === 'Supplier' && !g[1].length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
+    });
+    return '<ul class="cw-list">' + html + '</ul>'
+      + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
       + newsBlock(c, M);
   }
 
@@ -327,10 +444,29 @@
   function fallbackHeadline(ds) {
     return ds.length ? 'Exposure comes mostly from ' + ds.slice(0, 2).map(function (d) { return d.label.toLowerCase(); }).join(' and ') + '.' : 'No sourced components are available to identify a binding constraint.';
   }
-  /* The headline and which case fired: 'choke', 'supplier', 'exporter' or 'drivers'. The quick facts use it to avoid repeating the headline. */
+  /* The headline and which case fired: 'crop', 'giews', 'choke', 'supplier', 'exporter' or 'drivers'. The quick facts use it to avoid repeating the headline.
+     Priority (r8): the country's own crop at Warning or Alert, with the FAO GIEWS external-assistance listing joined when both hold; then the listing alone;
+     then a supplier or chokepoint constraint. The chokepoint stays a quick fact. `rid` is the region the headline names, so the lede does not repeat it. */
   function headlineInfo(c, M) {
     var ds = drivers(c), T = window.FSTrade;
-    if (!M.loaded || !T || !T.ready(c.iso) || typeof LIVE === 'undefined' || !LIVE.chokepoint_flows) return { kind: 'drivers', text: fallbackHeadline(ds) };
+    if (!M.loaded) return { kind: 'drivers', text: fallbackHeadline(ds) };
+    var giews = typeof LIVE !== 'undefined' && LIVE.giews_crea ? LIVE.giews_crea[c.iso] : null;
+    giews = giews && giews.category ? giews : null;
+    var listed = giews ? 'FAO lists ' + c.name + ' as needing external food assistance' : '';
+    var regs = window.CtrFlowMap ? CtrFlowMap.regionRows(c).filter(function (r) { return RANK[r.level] >= 2; })
+      .sort(function (a, b) { return RANK[b.level] - RANK[a.level] || (b.share_of_national || 0) - (a.share_of_national || 0); }) : [];
+    if (regs.length) {
+      /* Up to two flagged crops, one per crop name; "Rice in Zambezia and maize in Manica and Sofala are at Warning". */
+      var seenCrop = {}, top2 = regs.filter(function (r) { var k = _cnKey(r.crop); if (seenCrop[k]) return false; seenCrop[k] = 1; return true; }).slice(0, 2);
+      var named = function (r) { var ar = placeOf(r); return lowerFirst(cap(clean(r.crop_label || r.crop))) + (ar ? ' in ' + ar : ''); };
+      var lv = function (r) { return cap(lvlWord(r.level)); };
+      var ar0 = placeOf(top2[0]), one = lowerFirst(cap(clean(top2[0].crop_label || top2[0].crop)));
+      var what = top2.length === 1 ? cap(one) + ' is at ' + lv(top2[0]) + (ar0 ? ' in ' + ar0 : '') : top2[0].level === top2[1].level ? cap(named(top2[0])) + ' and ' + named(top2[1]) + ' are at ' + lv(top2[0])
+        : cap(named(top2[0])) + ' is at ' + lv(top2[0]) + (top2[1] ? ' and ' + named(top2[1]) + ' is at ' + lv(top2[1]) : '');
+      return { kind: 'crop', rid: top2[0].id, rids: top2.map(function (r) { return r.id; }), text: what + (giews ? '; ' + listed + '.' : '.') };
+    }
+    if (giews) return { kind: 'giews', text: listed + ': ' + String(giews.category).replace(/^./, function (x) { return x.toLowerCase(); }) + '.' };
+    if (!T || !T.ready(c.iso) || typeof LIVE === 'undefined' || !LIVE.chokepoint_flows) return { kind: 'drivers', text: fallbackHeadline(ds) };
     var cp = window.CtrFlowMap ? CtrFlowMap.chokes(c).find(function (x) { return x.staple && x.canState && x.share >= 50; }) : null;
     if (cp) return { kind: 'choke', text: Math.round(cp.share) + '% of its ' + cp.commodity + ' imports pass the ' + cp.name + (cp.noalt ? ', with no practical alternative route.' : '.') };
     var staples = window.CtrFlowMap ? CtrFlowMap.staples : ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
@@ -357,7 +493,7 @@
     }
     if (M.loaded) {
       var n = (M.flagged || []).length;
-      var txt = n ? n + ' supplier origin' + (n === 1 ? ' carries' : 's carry') + ' an early-warning flag' : 'No supplier origin flagged';
+      var txt = n ? n + ' supplier origin' + (n === 1 ? ' carries' : 's carry') + ' an early-warning flag' : 'None of its main suppliers has a crop flagged';
       /* The worst weather flag among them opens its growing area's satellite report on the map. */
       var wf = null;
       (M.flagged || []).forEach(function (f) { f.items.forEach(function (i) { i.flags.forEach(function (g) { if (g.type === 'weather' && g.id && (!wf || RANK[g.level] > RANK[wf.level])) wf = g; }); }); });
@@ -365,40 +501,45 @@
     }
     return out.slice(0, 3);
   }
-  var FACTS_CSS = '#tab-country .cv-facts{list-style:none;margin:6px 0 0;padding:0;font:12px/1.5 Geist,sans-serif;color:var(--t3)}'
-    + '#tab-country .cv-facts:empty{display:none}#tab-country .cv-facts li{margin:0;padding:0}'
-    + '#tab-country .cv-facts li::before{content:"-";margin-right:6px;color:var(--t4)}'
-    + '#tab-country .cw-list,#tab-country .cw-news{list-style:none;margin:0 0 12px;padding:0}'
-    + '#tab-country .cw-row{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:4px 14px;padding:7px 0;border-top:1px solid var(--t4);font-size:13px;line-height:1.5;color:var(--t2)}'
-    + '#tab-country .cw-t{font-size:11px;color:var(--t3);padding-top:1px}#tab-country .cw-b b{color:var(--t1);font-weight:500}'
-    + '#tab-country .cw-w{color:var(--t3)}#tab-country .cw-l a{margin-left:8px;font-size:12px}#tab-country .cw-d{font-size:12px;color:var(--t3);white-space:nowrap}'
-    + '#tab-country .cw-nw{padding:6px 0;border-top:1px solid var(--t4);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}'
-    + '#tab-country .cw-m{font-size:12px;color:var(--t3)}#tab-country .cw-empty{margin:0 0 6px;font-size:12px}'
-    + '#tab-country .cw-full{display:inline-block;vertical-align:top;margin:0 0 0 10px}#tab-country .cw-full summary{cursor:pointer;font-size:12px;color:var(--t3)}#tab-country .cw-full p{margin:4px 0 0;font-size:12.5px;color:var(--t3)}'
-    + '#tab-country .cw-b .cn-tag{margin-left:4px}'
-    + '#tab-country .cf-snapgrid{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:flex-start}#tab-country .cf-snapgrid .cf-snapshot{flex:1 1 380px;min-width:0}'
-    + '#tab-country .cf-noflag{flex:0 1 260px;font-size:12.5px;color:var(--t3)}#tab-country .cf-noflag b{display:block;font-weight:500;color:var(--t2);margin-bottom:4px}'
-    + '#tab-country .cf-noflag ul{list-style:none;margin:0;padding:0}#tab-country .cf-noflag li{padding:2px 0}'
-    + '#tab-country .cf-all{width:100%;border-collapse:collapse;font-size:12.5px}#tab-country .cf-all th{text-align:left;font-weight:500;color:var(--t3);padding:4px 10px 4px 0;border-bottom:1px solid var(--b1)}'
-    + '#tab-country .cf-all td{padding:4px 10px 4px 0;border-bottom:1px solid var(--t4);color:var(--t2)}'
-    /* The report rail holds nothing, so the main column takes the width. */
-    + '#tab-country .ctr-grid:has(#ctr-rail-live:empty){grid-template-columns:minmax(0,1fr)}#tab-country .ctr-rail:has(#ctr-rail-live:empty){display:none}'
-    + '@media(max-width:640px){#tab-country .cw-row{grid-template-columns:1fr}}';
-  var factsCss = false;
-  function injectFactsCss() {
-    if (factsCss || typeof document === 'undefined' || !document.head) return;
-    factsCss = true;
-    var st = document.createElement('style'); st.id = 'ctr-facts-css'; st.textContent = FACTS_CSS; document.head.appendChild(st);
-  }
+  /* The old quick-facts list (#ctr-facts) is no longer on the page (r9: its facts moved to the fact row, the flow diagram and the Route rows);
+     facts() stays for the side panel and the tests, and fill() writes it only where the element exists. */
+  var MONF = { January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun', July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec' };
+  var shortPeriod = function (p) { return String(p || '').replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, function (m) { return MONF[m]; }); };
+  /* ── Header (r9): the verdict sentence under the country name, then a row of four facts. ── */
   function verdict(c, d1, d2) {
-    var band = typeof riskLabel === 'function' ? riskLabel(c.fdrs) : '', col = riskColor(c.fdrs);
-    var lede = '<div class="cv-lede"><span class="cn-num" style="color:' + col + '">FDRS ' + c.fdrs + '/100</span><div><b class="cv-band">' + esc(band) + '</b><p id="ctr-headline">' + esc(fallbackHeadline([d1, d2].filter(Boolean))) + '</p><ul class="cv-facts" id="ctr-facts"></ul></div></div>';
-    var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {}, u = a && a.undernourishment_pct, bl = [];
-    if (u != null) bl.push('Undernourished: ' + (u <= 2.5 ? '&lt;2.5' : u) + '% (FAO), measured apart from this score.');
-    var comp = c._completeness;
-    if (comp && comp.real < comp.total) bl.push(comp.real + ' of ' + comp.total + ' components sourced. Missing: ' + esc((comp.missing || []).join(', ')) + '.');
-    return lede + '<ul class="cn-bul cv-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
-      + _cnProv('modelled', 'FoodShield FDRS, as of ' + esc((function (t) { return t ? _cnDate(t) : 'the source dates in How this score is built'; })(typeof sourceManifestSummary === 'function' && (sourceManifestSummary() || {}).loaded_at)) + '. Trade constraints use FAOSTAT / USDA PSD; chokepoint routes are modelled from geography.');
+    return '<p class="cv-verdict" id="ctr-headline">' + esc(fallbackHeadline([d1, d2].filter(Boolean))) + '</p>';
+  }
+  function factRow(c) {
+    var band = typeof riskLabel === 'function' ? riskLabel(c.fdrs) : '';
+    var G = typeof LIVE !== 'undefined' && LIVE.giews_crea ? LIVE.giews_crea : null, g = G ? G[c.iso] : null;
+    var anyP = G ? (Object.keys(G).map(function (k) { return G[k] && G[k].list_period; }).filter(Boolean)[0] || '') : '';
+    var gu = g && g.brief_url ? safeUrl(g.brief_url) : '';
+    var giews = !G ? '<span class="cv-none">List not loaded</span>'
+      : g && g.category ? (gu ? '<a href="' + esc(gu) + '" target="_blank" rel="noopener noreferrer" title="' + esc(g.category + ((g.main_reasons || []).length ? ': ' + g.main_reasons.join(', ') : '')) + '">Needs external food assistance</a>' : 'Needs external food assistance') + ', ' + esc(shortPeriod(g.list_period || anyP))
+      : 'Not on the list' + (anyP ? ', ' + esc(shortPeriod(anyP)) : '');
+    var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {}, u = a && a.undernourishment_pct;
+    var cell = function (k, v, id) { return '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
+    return '<dl class="cv-row">'
+      + cell('Risk score', '<a class="cv-mod" href="#ctr-s-method" title="Modelled by FoodShield: open How this is built" onclick="var m=document.getElementById(\'ctr-s-method\');if(m)m.open=true;">' + esc(c.fdrs) + '/100 ' + esc(band) + '</a>')
+      + cell('FAO GIEWS', giews)
+      + cell('Undernourished', u != null ? (u <= 2.5 ? '&lt;2.5' : esc(u)) + '% <span class="cv-when">(FAO)</span>' : '<span class="cv-none">No FAO figure</span>')
+      + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>';
+  }
+  /* ── "How this is built": every observed / modelled source line of the page, in one list. ── */
+  function sources(c, M) {
+    var li = [], add = function (k, t) { if (t) li.push('<li><b>' + k + '</b> ' + t + '</li>'); };
+    var t = typeof sourceManifestSummary === 'function' && (sourceManifestSummary() || {}).loaded_at, comp = c._completeness;
+    add('Risk score (modelled):', 'FoodShield FDRS, as of ' + esc(t ? _cnDate(t) : 'the source dates below') + '. Trade constraints use FAOSTAT / USDA PSD; chokepoint routes are modelled from geography.'
+      + (comp && comp.real < comp.total ? ' ' + comp.real + ' of ' + comp.total + ' components sourced; missing: ' + esc((comp.missing || []).join(', ')) + '.' : ''));
+    if (!M.loaded) return '<ul class="cv-src">' + li.join('') + '</ul>';
+    var cropAsOf = (window.CtrFlowMap ? CtrFlowMap.regionRows(c) : []).map(function (r) { return r.as_of; }).filter(Boolean).sort().pop();
+    add('Crops at home:', 'Observed: FoodShield crop signals (NOAA vegetation, CHIRPS rain, ERA5 weather)' + (cropAsOf ? ', level as of ' + esc(_cnDate(cropAsOf)) : '') + '. Boxes are 2-degree growing regions; outline Natural Earth 1:50m.');
+    add('Suppliers and routes:', 'Observed: supplier early-warning rules as of ' + esc(_cnDate(M.ewAsOf)) + '; export measures and GDACS / ReliefWeb events dated in each row. Modelled: chokepoint routes from geography; FoodShield El Niño harvest scenarios at ONI +2.5, as of '
+      + esc(_cnDate(M.eo && M.eo.as_of || M.F && M.F.ee && M.F.ee.meta && M.F.ee.meta.generated_at)) + '. Scenarios are not forecasts.');
+    add('Imports and exports (observed):', window.CtrFlowMap && CtrFlowMap.flowSource ? esc(CtrFlowMap.flowSource(c)) : '');
+    add('Prices (observed):', priceSource(c, M));
+    add('', newsSource(c, M));
+    return '<ul class="cv-src">' + li.join('') + '</ul>';
   }
   function provText(html) {
     var box = document.createElement('div'); box.innerHTML = html;
@@ -428,10 +569,12 @@
     var info = null;
     if (h) { try { info = headlineInfo(c, M); h.textContent = info.text; } catch (e) { console.warn('[FoodShield] country headline failed', e); } }
     var fl = document.getElementById('ctr-facts');
-    if (fl) { try { injectFactsCss(); fl.innerHTML = facts(c, M, info && info.kind).map(function (x) { return '<li>' + x + '</li>'; }).join(''); } catch (e) { fl.innerHTML = ''; console.warn('[FoodShield] country facts failed', e); } }
-    [['ctr-now-snapshot', snapshot, 'Country snapshot'], ['ctr-now-stress', stresses, 'What is under stress'], ['ctr-now-prices', prices, 'Local prices'], ['ctr-now-flows', flows, 'Imports and exports']]
+    if (fl) { try { fl.innerHTML = facts(c, M, info && info.kind).map(function (x) { return '<li>' + x + '</li>'; }).join(''); } catch (e) { fl.innerHTML = ''; console.warn('[FoodShield] country facts failed', e); } }
+    var fp = document.getElementById('ctr-fact-price');
+    if (fp && M.loaded) { try { fp.innerHTML = priceFact(c, M); } catch (e) { fp.textContent = 'Unavailable'; console.warn('[FoodShield] price fact failed', e); } }
+    [['ctr-now-snapshot', snapshot, 'Crops at home'], ['ctr-now-stress', stresses, 'Through suppliers and routes'], ['ctr-now-flows', flows, 'Imports and exports'], ['ctr-now-prices', prices, 'Prices'], ['ctr-now-sources', sources, 'Sources']]
       .forEach(function (s) { var el = document.getElementById(s[0]); if (el) el.innerHTML = safe(s[1], s[2], c, M); });
     plainText();
   }
-  window.CtrReport = { fillTrade: fillTrade, abs: abs, clean: clean, fill: fill, verdict: verdict, headline: headline, headlineInfo: headlineInfo, watchItems: watchItems, regionHref: regionHref, facts: facts, stresses: stresses, cropRows: cropRows, nextHarvest: nextHarvest };
+  window.CtrReport = { fillTrade: fillTrade, abs: abs, clean: clean, fill: fill, verdict: verdict, factRow: factRow, priceFact: priceFact, sources: sources, homeCrops: homeCrops, headline: headline, headlineInfo: headlineInfo, watchItems: watchItems, regionHref: regionHref, facts: facts, stresses: stresses, cropRows: cropRows, nextHarvest: nextHarvest };
 })();

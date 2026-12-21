@@ -6,7 +6,10 @@
    region's point and its 2.5-degree CHIRPS rain cell; there is no field outline in the data), the crop's share of
    national area, the season strip with today marked, and the season so far as sparklines against 1991-2020 (weekly
    VHI, 30-day rain) from data/crop_history.json (scripts/build_crop_history.py). A null in the history is drawn as a
-   gap, never bridged. Soil and heat keep no history: their newest reading only, or why there is none. */
+   gap, never bridged. Soil and heat keep no history: their newest reading only, or why there is none.
+   2026-12-21 phone (600 px and below): the panel is a bottom sheet at 50% of the map with a drag handle (tap or swipe to go
+   full height), and the map is fitted to the region's 2-degree box with paddingBottom = the sheet height, so the region
+   stays visible above it. The rain number is stated once, in Why; the answer line names the signal without it. */
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -37,6 +40,11 @@
     '.frv-fold{margin-top:14px;font-size:11.5px;color:var(--t-meta);}.frv-fold summary{cursor:pointer;color:var(--t2,#b9b7ae);}.frv-fold .frv-src{margin:6px 0 0;padding-left:16px;line-height:1.5;}' +
     '.frv-ans{font-size:14.5px;}.frv-ans .fsc-lv{margin-right:0;}.frv-why{margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--t1);}.frv-why li{margin:3px 0;}.frv-why b{font-weight:600;}.frv-more .frv-sp:first-of-type{margin-top:6px;}' +
     '.frv-dots{font-size:11px;}.frv-w{font-size:12px;color:var(--t2);}.frv-w span{color:var(--t-meta);}.frv-miss{margin-top:12px;}.frv-lv b{font-weight:600;}' +
+    '@media (max-width:600px){#sat-report.is-region{height:50%;max-height:50%;transition:height .2s ease,max-height .2s ease;}#sat-report.is-region.is-full{height:calc(100% - 110px);max-height:calc(100% - 110px);}' +
+    '#sat-report.is-region .fsr-head{top:22px;}.frv-grab{position:sticky;top:0;z-index:2;display:block;width:100%;height:22px;padding:0;margin:0;border:0;background:var(--bg2);cursor:grab;touch-action:none;}' +
+    '#map-canvas:has(#sat-report.is-region:not([hidden])) #map-mode{display:none;}' +
+    '.frv-grab::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--t-meta);margin:9px auto 0;}.frv-grab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}}' +
+    '@media (min-width:601px){.frv-grab{display:none;}}' +
     '.frv-links{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;margin-top:10px;}.frv-links a,.frv-links .fsr-go{color:var(--accent);text-decoration:none;font-size:12px;}.frv-links a:hover,.frv-links .fsr-go:hover{text-decoration:underline;}';
   (function () { var st = document.createElement('style'); st.id = 'fs-region-view-styles'; st.textContent = CSS; document.head.appendChild(st); })();
 
@@ -126,8 +134,15 @@
     if (!RULE_HEADS) { RULE_HEADS = []; var R = (window.FSSatCrops && FSSatCrops.rules) || {}; Object.keys(R).forEach(function (st) { Object.keys(R[st]).forEach(function (k) { var x = String(R[st][k]).split(/[;:{]/)[0]; if (x) RULE_HEADS.push(x); }); }); }
     return RULE_HEADS.some(function (x) { return t.indexOf(x) === 0; });
   }
+  /* True when why() prints a "Rain N% of normal" bullet (the same test), so the answer line must not repeat the number. */
+  function rainInWhy(cr) {
+    var r = (cr.signals || {}).rain || {};
+    return r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10);
+  }
   function answer(cr, im, wt, lvh, flag) {
     var crop = cr.crop_label || cr.crop, where = cr.place || cr.area, parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
+    /* "Rain 32% below normal since Oct 2026" -> "Rain below normal since Oct 2026": the figure lives in Why. */
+    if (rainInWhy(cr)) parts = parts.map(function (t) { return t.replace(/^(Rain) \d+(?:\.\d+)?% (below|above) normal/i, '$1 $2 normal'); });
     var clause = parts.shift() || '', rest = parts.join('; '), rule = ruleHead(clause), nh = cr.next_harvest && !/\bharvest\b/i.test(clause) ? cr.next_harvest : '';
     if (rest && cr.next_harvest && rest.indexOf(cr.next_harvest) >= 0) rest = '';
     var lead = (flag ? lvh + '<b>: ' + esc(crop) : '<b>' + esc(cap(crop))) + ' in ' + esc(where);
@@ -152,7 +167,7 @@
       (v.value < 40 && !nat ? hit : calm).push(li('<b>Vegetation ' + esc(v.value) + '</b>' + (nrm != null ? ', normal ' + esc(nrm) + ' for the week' : ', no 1991-2020 normal') + ' (stress under 40)' + (nat ? ', national average, province series pending' : '') + '.',
         'NOAA VHI, week to ' + esc(day(v.as_of)) + ', observed'));
     }
-    if (r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10))
+    if (rainInWhy(cr))
       hit.push(li('<b>Rain ' + Math.round(r.pct_of_normal) + '% of normal</b>' + (r.mm != null && r.normal_mm != null ? ', ' + Math.round(r.mm) + ' vs ' + Math.round(r.normal_mm) + ' mm' : '') + ' over ' + esc(!r.window || r.window === 'last 30 days' ? '30 days' : r.window) + '.',
         'CHIRPS v3, to ' + esc(day(r.as_of)) + ', observed'));
     ['soil', 'heat'].forEach(function (k) { var x = s[k] || {}; if (x.basis === 'observed' && x.fired && x.value_text) hit.push(li(era5Main(k, x), 'ERA5, ' + esc(day(x.as_of)) + ', observed')); });
@@ -210,9 +225,47 @@
         '</ul>' + (miss.length ? '<p class="frv-meta frv-miss">Not on file here: ' + esc(miss.join('; ')) + '.</p>' : '') + '</details>' +
       '<div class="frv-links">' + FSCrop.linksHtml(cr.iso, cr.crop, { skip: ['satellite'], region: cr.id }) + '<button type="button" class="fsr-go" data-satq="iso:' + esc(cr.iso) + '">All crops in ' + esc(cr.country || cr.iso) + '</button></div>';
   }
+  /* Phone bottom sheet: a handle (tap or swipe up/down) toggles half and full height; the map is refitted so the region sits in
+     the visible top half. A fit is skipped once the reader has moved the map themselves. */
+  var PHONE = '(max-width:600px)', SH = { moved: false, hooked: null };
+  function fitRegion(el, cr, tries) {
+    var m = window.Globe && Globe.state && Globe.state.map; if (!m || !m._loaded || !window.L || !window.matchMedia(PHONE).matches) return;
+    if (SH.moved || !el || el.hidden || el.classList.contains('is-full')) return;
+    var h = el.offsetHeight, sz = m.getSize();
+    if ((!h || sz.y < 2) && tries < 6) { setTimeout(function () { fitRegion(el, cr, tries + 1); }, 200); return; }
+    if (!h || h > sz.y * 0.75) return;
+    m.stop(); m.invalidateSize();
+    /* The map-mode controls (Satellite / Risk score tabs, News, search) float over the top of the map and are hidden while the sheet is open (CSS above); if they show anyway, keep the box clear of them. */
+    var cv = m.getContainer().getBoundingClientRect(), mm = document.getElementById('map-mode'), top = mm && mm.offsetParent ? Math.max(0, mm.getBoundingClientRect().bottom - cv.top) : 0;
+    if (top + h + 80 > sz.y) top = 0;
+    m.fitBounds(L.latLngBounds([[cr.lat - 1, cr.lon - 1], [cr.lat + 1, cr.lon + 1]]), { paddingTopLeft: [16, top + 12], paddingBottomRight: [16, h + 12], maxZoom: 6, animate: false });
+  }
+  function sheet(el, cr) {
+    var old = el.querySelector('.frv-grab'); if (old) old.parentNode.removeChild(old);
+    var g = document.createElement('button'); g.type = 'button'; g.className = 'frv-grab'; g.setAttribute('aria-expanded', 'false'); g.setAttribute('aria-label', 'Expand the region report to full height');
+    el.insertBefore(g, el.firstChild);
+    var set = function (full) {
+      el.classList.toggle('is-full', full); g.setAttribute('aria-expanded', String(full));
+      g.setAttribute('aria-label', full ? 'Shrink the region report to half height' : 'Expand the region report to full height');
+      if (!full) setTimeout(function () { fitRegion(el, cr, 0); }, 230);
+    };
+    var y0 = null;
+    g.addEventListener('click', function () { set(!el.classList.contains('is-full')); });
+    g.addEventListener('touchstart', function (e) { y0 = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    g.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0]; if (y0 == null || !t) return;
+      var dy = t.clientY - y0; y0 = null;
+      if (Math.abs(dy) > 24) { set(dy < 0); e.preventDefault(); }
+    });
+    SH.moved = false;
+    var m = window.Globe && Globe.state && Globe.state.map;
+    if (m && SH.hooked !== m) { SH.hooked = m; m.on('dragstart', function () { SH.moved = true; }); m.getContainer().addEventListener('wheel', function () { SH.moved = true; }, { passive: true }); }
+    if (window.matchMedia(PHONE).matches) { fitRegion(el, cr, 0); setTimeout(function () { fitRegion(el, cr, 0); }, 700); }
+  }
   /* After the html is in the panel: the locator inset and the sparkline hover. */
   function mount(el, cr) {
     if (!el) return;
+    sheet(el, cr);
     Array.prototype.forEach.call(el.querySelectorAll('.frv-svg'), function (box) {
       var d; try { d = JSON.parse(box.getAttribute('data-frv')); } catch (e) { return; }
       var x = box.querySelector('.frv-x'), tip = box.querySelector('.frv-tip'), n = d.p.length;
@@ -239,7 +292,8 @@
     own.forEach(function (f) { var g = f.geometry || {}; (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []).forEach(function (c) { near.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: c } }); }); });
     near = near.filter(function (f) { var c = L.geoJSON(f).getBounds().getCenter(); return Math.abs(c.lat - cr.lat) < 12 && Math.abs(c.lng - cr.lon) < 14; });
     var b = near.length ? L.geoJSON({ type: 'FeatureCollection', features: near }).getBounds() : null;
-    var fit = function () { m.invalidateSize(); if (b && b.isValid()) { b = b.extend([cr.lat, cr.lon]); m.fitBounds(b, { padding: [10, 10], maxZoom: 6 }); } else m.setView([cr.lat, cr.lon], 4); };
+    /* The 120 ms refit and the fold's toggle can fire after the next report replaced this map (M.map.remove() above deletes its map pane): Leaflet then throws "_leaflet_pos" of undefined. Only a live, sized map is refitted. */
+    var fit = function () { if (M.map !== m || !m._loaded || !m._mapPane) return; m.invalidateSize(); var sz = m.getSize(); if (!(sz.x > 0 && sz.y > 0)) return; if (b && b.isValid()) { b = b.extend([cr.lat, cr.lon]); m.fitBounds(b, { padding: [10, 10], maxZoom: 6, animate: false }); } else m.setView([cr.lat, cr.lon], 4, { animate: false }); }   /* no zoom animation: its timer fires after a remove() and throws */;
     fit(); setTimeout(fit, 120);
     var fold = host.closest && host.closest('details'); if (fold) fold.addEventListener('toggle', function () { if (fold.open) fit(); });   /* the inset sits in the fold (round 6) */
   }

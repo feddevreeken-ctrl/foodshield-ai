@@ -325,6 +325,13 @@ def place(area, crop):
     return out or area
 
 
+def plain_area(area):
+    """Place name for the page: a parenthetical that cites MIRCA2000 ("Zambezia (main MIRCA2000 rice province)") is source jargon and is dropped.
+    The original stays in the region's area_source. No level logic reads the area."""
+    out = re.sub(r"\s*\([^)]*MIRCA2000[^)]*\)", "", area or "")
+    return re.sub(r"\s{2,}", " ", out).strip() or area
+
+
 def _plain(t):
     """Plain hyphens only on the page (owner rule): en/em dash and U+2212 become '-'."""
     return re.sub("[\u2012-\u2015\u2212]", "-", t) if isinstance(t, str) else t
@@ -729,7 +736,8 @@ def main() -> int:
             sh_src = share_src.replace("inside the 2-degree box", "inside the admin-1 unit (Natural Earth 1:10m)")
         regions.append({
             "id": rid, "iso": iso, "country": names.get(iso) or iso, "crop": CROP_KEY.get(crop, crop),
-            "crop_label": LABEL.get(crop, crop), "area": area, "place": place(area, crop), "lat": lat, "lon": lon,
+            "crop_label": LABEL.get(crop, crop), "area": plain_area(area), "area_source": area, "place": place(plain_area(area), crop),
+            "lat": lat, "lon": lon,
             "share_of_national": round(sh * 100, 1) if _num(sh) is not None else None,
             "share_basis": sh_basis if _num(sh) is not None else None,
             "share_source": sh_src if _num(sh) is not None else "no cited share for this region",

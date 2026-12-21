@@ -64,10 +64,16 @@
   var lower = function (m) { return title(m).toLowerCase(); };
   var href = function (dk) { return typeof fsCropHref === 'function' ? fsCropHref(dk) : '?tab=commodities&commodity=' + encodeURIComponent(dk); };
   function link(m, label, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(href(m.dataKey)) + '" data-cpgo="' + esc(m.dataKey) + '">' + esc(label || title(m)) + '</a>'; }
+  /* Source jargon in place names ("Zambezia (main MIRCA2000 rice province)", "second corn province") never shows: same rule as
+     ctr-flowmap.js clean, plus the bare main/second ... province pattern. */
+  var cleanPlace = function (s) {
+    return String(s == null ? '' : s).replace(/\s*\([^)]*(?:MIRCA\d*|crop signals|(?:main|second|third)\b[^)]*province)[^)]*\)/gi, '')
+      .replace(/\s*[,;:-]?\s*\b(?:main|second|third)\s+(?:[\w-]+\s+){0,3}province\b/gi, '').replace(/\s{2,}/g, ' ').replace(/[\s,;:-]+$/, '').trim();
+  };
   function regLink(rg) {
     if (!rg) return '';
     var href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/' + (rg.report_href || '');
-    return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '">' + esc(rg.area) + '</a>';
+    return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '">' + esc(cleanPlace(rg.area)) + '</a>';
   }
   var lv = function (l) { return '<span class="cp-lv" style="--c:' + ((window.FSCrop && FSCrop.colour[l]) || '#8a887e') + '"><i></i>' + esc((window.FSCrop && FSCrop.word[l]) || l) + '</span>'; };
 
@@ -172,11 +178,19 @@
   function overview(root) {
     var rows = all().map(row), wb = rows.filter(function (r) { return r.p; }), asOf = (LIVE.pink_sheet || {}).as_of_month, q = S.q.toLowerCase();
     var up = wb.filter(function (r) { return r.p.chg12 > 0; }).length, down = wb.filter(function (r) { return r.p.chg12 < 0; }).length;
-    var flagged = rows.filter(function (r) { return r.sup && r.sup.rows.length; }).sort(function (a, b) { return b.sup.rank - a.sup.rank; });
-    var names = flagged.slice(0, 3).map(function (r) { return link(r.m, lower(r.m)); });
+    var flagged = rows.filter(function (r) { return r.sup && r.sup.rows.length; });
+    var wt = function (r) { return (r.mx && r.mx.world_t) || 0; };
     var answer = LIVE.pink_sheet ? 'Prices: <b>' + up + ' up, ' + down + ' down</b> on the year to ' + esc(mon(asOf)) + '. ' : 'The World Bank price file did not load in this session; reload to retry. ';
-    answer += S.st.cs === 'ok' ? (names.length ? 'Supply flagged for ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + (flagged.length > 3 ? ' (' + flagged.length + ' commodities in all)' : '') + ', crop monitor as of ' + esc(day(csAsOf())) + '.' : 'No monitored crop is flagged, as of ' + esc(day(csAsOf())) + '.')
-      : S.st.cs === 'failed' ? 'The crop monitor did not load in this session.' : '';
+    if (S.st.cs === 'ok') {
+      if (!flagged.length) answer += 'No monitored crop is flagged, as of ' + esc(day(csAsOf())) + '.';
+      else {
+        /* Name the worst level present, every commodity at it when 9 or fewer, else the largest by world export tonnes (FAOSTAT). */
+        var topLv = flagged.reduce(function (a, r) { return Math.min(a, LV_ORD[r.sup.worst]); }, 9), word = (window.FSCrop && FSCrop.word[Object.keys(LV_ORD).filter(function (k) { return LV_ORD[k] === topLv; })[0]]) || 'Warning';
+        var atTop = flagged.filter(function (r) { return LV_ORD[r.sup.worst] === topLv; }).sort(function (a, b) { return wt(b) - wt(a) || title(a.m).localeCompare(title(b.m)); });
+        var nm = function (a) { var l = a.map(function (r) { return link(r.m, lower(r.m)); }); return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0]; };
+        answer += 'Crop monitor as of ' + esc(day(csAsOf())) + ': ' + (flagged.length > atTop.length ? flagged.length + ' commodities flagged, ' : '') + atTop.length + ' at ' + esc(word) + (atTop.length <= 9 ? ': ' + nm(atTop) : '; largest by world exports: ' + nm(atTop.slice(0, 3))) + '.';
+      }
+    } else if (S.st.cs === 'failed') answer += 'The crop monitor did not load in this session.';
     var match = function (r) { return !q || (title(r.m) + ' ' + r.m.dataKey + ' ' + r.m.key).toLowerCase().indexOf(q) >= 0; };
     var shown = 0;
     var th = function (k, l, cls) { var on = S.sort === k; return '<th scope="col" class="' + (cls || '') + '" aria-sort="' + (on ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-cpsort="' + k + '">' + l + (on ? (S.dir > 0 ? ' <span aria-hidden="true">&#8593;</span>' : ' <span aria-hidden="true">&#8595;</span>') : '') + '</button></th>'; };
@@ -186,7 +200,7 @@
       var rest = mine.filter(function (r) { return main.indexOf(r) < 0; }).sort(function (a, b) { return title(a.m).localeCompare(title(b.m)); });
       shown += mine.length; if (!mine.length) return '';
       return '<tbody><tr class="cp-grp"><th scope="rowgroup" colspan="9">' + esc(g[0]) + '</th></tr>' + main.map(function (r) {
-        var p = r.p, price = p ? money(p, p.value) : r.stopped ? '<span class="cp-mute" title="' + esc('World Bank stopped this series after ' + mon(r.stopped.month)) + '">stopped</span>' : '<span class="cp-mute">-</span>';
+        var p = r.p, price = p ? money(p, p.value) : r.stopped ? '<span class="cp-mute" title="' + esc('The World Bank ended this series after ' + mon(r.stopped.month)) + '">series ended ' + esc(mon(r.stopped.month)) + '</span>' : '<span class="cp-mute">-</span>';
         return '<tr data-cpopen="' + esc(r.m.dataKey) + '"><th scope="row">' + link(r.m, null, 'cp-rowlink') + (p ? '<small class="cp-mob">' + money(p, p.value) + '</small>' : '') + '</th>'
           + '<td class="cp-sp">' + (p ? spark(p) : '') + '</td><td class="n cp-hm">' + price + '</td><td class="n cp-hm">' + chg(p && p.chg1) + '</td><td class="n">' + chg(p && p.chg12) + '</td>'
           + '<td>' + supCell(r) + '</td><td class="cp-hm">' + (r.top ? clink(r.top.iso) + ' <span class="cp-num">' + Math.round(r.top.share_pct) + '%</span>' : '<span class="cp-mute">-</span>') + '</td>'
@@ -286,6 +300,6 @@
   /* Shared with the commodity-page modules. */
   window.CmdKit = { S: S, ROOT: ROOT, PRICE: PRICE, LOCAL: LOCAL, ENSO: ENSO, BRIEF: BRIEF, NEWS: NEWS, GROUPS: GROUPS, GROUP_OF: GROUP_OF, MON: MON, LV_ORD: LV_ORD, FAIL: FAIL,
     LINE: LINE, BAND: BAND, PRIOR: PRIOR, esc: esc, dash: dash, mon: mon, day: day, pct: pct, tonnes: tonnes, cname: cname, clink: clink, meta: meta, all: all,
-    title: title, lower: lower, link: link, href: href, regLink: regLink, lv: lv, failed: failed, briefs: briefs, tm: tm, csAsOf: csAsOf, money: money, chg: chg,
+    title: title, lower: lower, link: link, href: href, regLink: regLink, cleanPlace: cleanPlace, lv: lv, failed: failed, briefs: briefs, tm: tm, csAsOf: csAsOf, money: money, chg: chg,
     row: row, cropFor: cropFor };
 })();

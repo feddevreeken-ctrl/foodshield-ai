@@ -1,7 +1,7 @@
 /* FoodShield - El Niño Ocean map: live sea-surface temperature anomaly (2026-12-15).
    Owner: "on the main sentinel satellite map sea temp use this same logic and design for the el nino tab, but better".
    Same product and pattern as the Sea temp layer in js/fs-satellite.js (OVERLAYS.sst, ninoBox): GHRSST MUR L4 daily
-   anomaly from NASA GIBS over the Sentinel-2 cloudless ground, legend parsed from the GIBS colour map, -3 to +3 °C.
+   anomaly from NASA GIBS over the Sentinel-2 cloudless ground, canvas colours decoded from the GIBS colour map, blue-white-red over -5 to +5 °C.
    Added here: a day scrubber over the last 90 GIBS days with play, the same day in 2023 (the last El Niño; GIBS keeps
    MUR anomalies only from 23 Jul 2019, so 1997 and 2015 cannot be drawn from it), and a small ONI plume (observed
    solid, CPC forecast dashed). The Niño 3.4 number is CPC's weekly value from data/enso.json, never read from tile colours.
@@ -23,6 +23,76 @@
   function seasonWords(s) { var N = ['DJF','JFM','FMA','MAM','AMJ','MJJ','JJA','JAS','ASO','SON','OND','NDJ'], M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], i = N.indexOf(String(s || '').slice(0, 3)); return i < 0 ? s : M[(i + 11) % 12] + '-' + M[(i + 1) % 12]; }
   function tileUrl(date) { return GIBS + '/wmts/epsg3857/best/' + LAYER + '/default/' + date + '/' + TMS + '/{z}/{y}/{x}.png'; }
 
+  // Probe an ocean tile before attaching a layer. Cache successful dates for this page session.
+  var probes = {}, legendPromise, CanvasTile;
+  function resolveDate(date) {
+    /* 2026-12-21: GIBS fills the newest 1-2 days tile by tile (a probe tile loads while neighbours 404), so start 4 days
+       back, where the whole day is in. */
+    if (!date) date = iso(new Date(Date.now() - 4 * 864e5));
+    function probe(day, back) {
+      if (!probes[day]) probes[day] = new Promise(function (resolve) {
+        var img = new Image(), timer;
+        function finish(ok) { clearTimeout(timer); img.onload = img.onerror = null; resolve(ok); }
+        img.onload = function () { finish(true); };
+        img.onerror = function () { finish(false); };
+        timer = setTimeout(function () { finish(false); }, 8000);
+        img.src = tileUrl(day).replace('{z}', '3').replace('{y}', '4').replace('{x}', '0');
+      });
+      return probes[day].then(function (ok) {
+        if (ok) return day;
+        return back < 7 ? probe(iso(new Date(Date.parse(day + 'T00:00:00Z') - 864e5)), back + 1) : null;
+      });
+    }
+    return probe(date, 0);
+  }
+  function diverging(value) {
+    /* 2026-12-21: neutral water is the dark page tone, not white, so on the dark site only real anomalies carry
+       colour (a white midpoint lit the whole ocean). Ends: blue #4a8fd8 at -5 C, red #e0483c at +5 C; below 0.5 C reads as neutral,
+       full colour at 4 C, so the El Nino band stands out from the broad +1 C warmth. */
+    var mid = [32, 36, 44], end = value < 0 ? [74, 143, 216] : [224, 72, 60], t = Math.max(0, Math.min(1, (Math.abs(value) - 0.5) / 3.5));
+    return end.map(function (c, i) { return Math.round(mid[i] + (c - mid[i]) * t); });
+  }
+  function createLayer(date, options, legend) {
+    if (!legend || !legend.entries) return L.tileLayer(tileUrl(date), options);
+    CanvasTile = CanvasTile || L.TileLayer.extend({
+      createTile: function (coords, done) {
+        var canvas = document.createElement('canvas'), size = this.getTileSize(), img = new Image();
+        var palette = this.options.palette, cache = palette.cache;
+        canvas.width = size.x; canvas.height = size.y;
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          var ctx = canvas.getContext('2d');
+          try {
+            ctx.drawImage(img, 0, 0, size.x, size.y);
+            var pixels = ctx.getImageData(0, 0, size.x, size.y), data = pixels.data;
+            for (var i = 0; i < data.length; i += 4) {
+              if (!data[i + 3]) continue;
+              var key = data[i] * 65536 + data[i + 1] * 256 + data[i + 2], colour = cache[key];
+              if (!colour) {
+                var best = Infinity, entry;
+                palette.entries.forEach(function (e) {
+                  var distance = Math.pow(data[i] - e.rgb[0], 2) + Math.pow(data[i + 1] - e.rgb[1], 2) + Math.pow(data[i + 2] - e.rgb[2], 2);
+                  if (distance < best) { best = distance; entry = e; }
+                });
+                colour = cache[key] = diverging(entry.value);
+              }
+              data[i] = colour[0]; data[i + 1] = colour[1]; data[i + 2] = colour[2];
+            }
+            ctx.putImageData(pixels, 0, 0);
+            canvas.dataset.ok = '1';
+            done(null, canvas);
+          } catch (e) { done(e, canvas); }
+        };
+        img.onerror = function () { done(new Error('SST tile unavailable'), canvas); };
+        var src = this.getTileUrl(coords);
+        canvas.dataset.src = src;   /* the gate and tests find the recoloured GIBS tile by this; data-ok flips once it is drawn */
+        img.src = src;
+        return canvas;
+      }
+    });
+    return new CanvasTile(tileUrl(date), Object.assign({}, options, { palette: legend }));
+  }
+
   /* ---------- dates: GIBS DescribeDomains (same call as fs-satellite.js) ---------- */
   function expand(domain) {
     var out = [];
@@ -40,19 +110,19 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (x) {
       var m = /<Domain>([^<]*)<\/Domain>/.exec(x), all = expand(m && m[1]);
       if (!all.length) throw new Error('no dates');
-      /* 2026-12-21: GIBS lists a day before all its MUR tiles exist (20 Dec listed, its tiles 404 and the browser reports
-         them as CORS errors). Drop yesterday and today; the newest complete day is two days back.
-         Same day, later: 19 Dec also served a 404 tile at zoom 3 two days on, so the cut is three days back. */
-      var cut = iso(new Date(Date.now() - 3 * 864e5)), keep = all.filter(function (x) { return x <= cut; });
-      if (keep.length) all = keep;
-      st.all = all; st.dates = all.slice(-DAYS); return st.dates;
+      st.all = all;
+      return resolveDate().then(function (date) {
+        if (!date) throw new Error('no available tiles');
+        st.dates = all.filter(function (day) { return day < date; }).concat(date).slice(-DAYS);
+        return st.dates;
+      });
     }).catch(function () { st.datesFailed = true; return []; });  /* not cached: the next sync retries */
   }
 
   /* ---------- legend from the GIBS colour map, cut to -3..+3 (as fs-satellite.js) ---------- */
   function loadLegend() {
-    if (st.legend) return Promise.resolve(st.legend);
-    return fetch(GIBS + '/colormaps/v1.3/' + CM + '.xml').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (x) {
+    if (legendPromise) return legendPromise;
+    legendPromise = fetch(GIBS + '/colormaps/v1.3/' + CM + '.xml').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (x) {
       var doc = new DOMParser().parseFromString(x, 'text/xml'), maps = Array.prototype.slice.call(doc.getElementsByTagName('ColorMap'));
       var cm = maps.filter(function (m) { return m.getAttribute('units'); })[0] || maps[0]; if (!cm) throw new Error('no colour map');
       var ents = Array.prototype.slice.call(cm.getElementsByTagName('ColorMapEntry')).filter(function (e) { return e.getAttribute('transparent') !== 'true'; });
@@ -60,8 +130,23 @@
       var inr = ents.filter(function (e) { var k = lo(e); return isFinite(k) && k >= RANGE[0] && k <= RANGE[1]; });
       if (!inr.length) throw new Error('empty range');
       var stops = []; for (var j = 0; j < 24; j++) stops.push('rgb(' + inr[Math.round(j * (inr.length - 1) / 23)].getAttribute('rgb') + ')');
-      st.legend = { ramp: 'linear-gradient(90deg,' + stops.join(',') + ')' }; return st.legend;
-    }).catch(function () { st.legend = { failed: true }; return st.legend; });
+      var entries = ents.map(function (e) {
+        var bounds = (e.getAttribute('value') || '').replace(/[\[\]()]/g, '').split(',').map(Number);
+        var value = isFinite(bounds[0]) ? bounds[0] : bounds[1];
+        return { rgb: e.getAttribute('rgb').split(',').map(Number), value: value };
+      }).filter(function (e) { return isFinite(e.value) && e.rgb.length === 3 && e.rgb.every(isFinite); });
+      if (!entries.length) throw new Error('empty palette');
+      var cache = {};
+      entries.forEach(function (e) { cache[e.rgb[0] * 65536 + e.rgb[1] * 256 + e.rgb[2]] = diverging(e.value); });
+      st.legend = { ramp: 'linear-gradient(90deg,#4a8fd8,#20242c 44%,#20242c 56%,#e0483c)', entries: entries, cache: cache,
+        range: [-5, 5], ticks: [-4, -2, 0, 2, 4], units: '°C' };
+      return st.legend;
+    }).catch(function () {
+      // Preserve the original rainbow key when the XML cannot be read.
+      st.legend = { ramp: 'linear-gradient(90deg,#0000ff,#00ffff,#00ff00,#ffff00,#ff0000)', failed: true };
+      return st.legend;
+    });
+    return legendPromise;
   }
 
   /* ---------- the tile layer: the new day is added, the old one removed once the new tiles have loaded ---------- */
@@ -69,18 +154,20 @@
     if (!m.getPane('ensoMur')) { var p = m.createPane('ensoMur'); p.style.zIndex = 381; p.style.pointerEvents = 'none'; }
   }
   function show(date) {
-    var m = st.map; if (!m || !date || typeof L === 'undefined') return;
-    st.date = date; ensurePane(m);
-    var lyr = L.tileLayer(tileUrl(date), { pane: 'ensoMur', maxNativeZoom: 7, maxZoom: 19, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, className: 'fs-mur-tiles' });
-    var old = st.layer; st.layer = lyr; st.pending = lyr;
-    var swap = function () { if (old && m.hasLayer(old)) m.removeLayer(old); old = null; };
-    lyr.once('load', swap); setTimeout(swap, 2500);
-    /* a date whose tiles are still missing steps back one day, once per date (2026-12-21) */
-    lyr.once('tileerror', function () { var d = st.dates || [], i = d.indexOf(date); if (st.layer === lyr && !st.cmp && i > 0 && i === d.length - 1) { st.dates = d.slice(0, -1); show(d[i - 1]); } });
-    lyr.addTo(m); renderBar();
-    if (st.opts.onChange) try { st.opts.onChange(); } catch (e) {}
+    var m = st.map, token = st.request = (st.request || 0) + 1;
+    if (!m || !date || typeof L === 'undefined') return;
+    resolveDate(date).then(function (available) {
+      if (token !== st.request || !st.on || st.map !== m) return;
+      if (!available) { if (st.opts.onFail) st.opts.onFail(); return; }
+      st.date = available; ensurePane(m);
+      if (st.layer && m.hasLayer(st.layer)) m.removeLayer(st.layer);
+      st.layer = createLayer(available, { pane: 'ensoMur', maxNativeZoom: 7, maxZoom: 19, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, className: 'fs-mur-tiles' }, st.legend);
+      st.layer.addTo(m); renderBar();
+      if (st.opts.onChange) try { st.opts.onChange(); } catch (e) {}
+    });
   }
   function hide() {
+    st.request = (st.request || 0) + 1;
     stop();
     if (st.map && st.layer && st.map.hasLayer(st.layer)) st.map.removeLayer(st.layer);
     st.layer = null;
@@ -140,8 +227,9 @@
     var head = '<div class="fsmur-head"><span class="fsmur-stamp"><b>Sea surface, daily</b> · ' + (st.date ? 'as of ' + esc(dtext(st.date)) + (st.cmp ? ' <em class="fsmur-then">2023-24 El Niño</em>' : '') : st.datesFailed ? 'NASA GIBS did not answer; the map shows NOAA OISST instead' : 'loading dates from NASA GIBS') + '</span>' +
       /* 2026-12-16 (owner: "take away double stuff"): the four CPC boxes sit once, in the readout row under this bar. */
       '</div>';
-    var ramp = leg.ramp ? '<div class="fsmur-key"><span class="fsmur-ramp" style="background:' + leg.ramp + '"></span><span class="fsmur-ticks">' + TICKS.map(function (t) {
-      return '<i style="left:' + ((t - RANGE[0]) / (RANGE[1] - RANGE[0]) * 100) + '%">' + (t === RANGE[0] ? '≤ ' + t : t === RANGE[1] ? '≥ +' + t : (t > 0 ? '+' : '') + t) + '</i>'; }).join('') + '</span><span class="fsmur-unit">°C against 2003-2014</span></div>' : '';
+    var range = leg.range || RANGE, ticks = leg.ticks || TICKS;
+    var ramp = leg.ramp ? '<div class="fsmur-key"><span class="fsmur-ramp" style="background:' + leg.ramp + '"></span><span class="fsmur-ticks">' + ticks.map(function (t) {
+      return '<i style="left:' + ((t - range[0]) / (range[1] - range[0]) * 100) + '%">' + (t === RANGE[0] ? '≤ ' + t : t === RANGE[1] ? '≥ +' + t : (t > 0 ? '+' : '') + t) + '</i>'; }).join('') + '</span><span class="fsmur-unit">°C against 2003-2014</span></div>' : '';
     var scrub = d.length ? '<div class="fsmur-scrub"><button type="button" class="fsmur-play" aria-label="Play the last 90 days">▶</button>' +
       '<input type="range" class="fsmur-range" min="0" max="' + (d.length - 1) + '" step="1" value="' + (st.cmp ? d.length - 1 : Math.max(0, i)) + '" aria-label="Day shown, last ' + d.length + ' days">' +
       '<span class="fsmur-ends"><i>' + esc(dtext(d[0])) + '</i><i>' + esc(dtext(d[d.length - 1])) + '</i></span>' +
@@ -185,6 +273,7 @@
 
   /* ---------- entry point ---------- */
   window.FSEnsoSST = {
+    resolveDate: resolveDate, createLayer: createLayer, loadLegend: loadLegend,
     /* map: the El Niño Leaflet map; on: Ocean lens, sea layer, Now view; opts: {host, weekly, trajectory, outlook, onChange}. */
     sync: function (map, on, opts) {
       st.opts = opts || {};

@@ -32,14 +32,19 @@
     return out.reduce(function (a, s) { var l = a[a.length - 1]; if (l && s.from <= addM(l.to, 1)) { if (s.to > l.to) l.to = s.to; l.open = s.open; l.peak = Math.max(l.peak, s.peak); } else a.push(s); return a; }, []);
   }
   /* Export measures on record for this commodity with a start date; an open measure runs to the latest price month. */
-  var live = function (r) { return String(r.status || '').toLowerCase() !== 'historical' && !r.lifted_date && !(r.ends_date && Date.parse(r.ends_date + 'T23:59:59Z') < Date.now()); };
+  /* In force = FSRules.restrictionInForce (js/fs-rules.js): cited, not lifted or ended, and an open-ended measure
+     reconfirmed within 90 days. Nothing here decides that on its own. */
+  var live = function (r) { return !!(window.FSRules && FSRules.restrictionInForce(r, Date.now())); };
   function measures(name, last) {
     var n = String(name || '').toLowerCase(), L = (typeof LIVE !== 'undefined' && Array.isArray(LIVE.restrictions)) ? LIVE.restrictions : [];
     var mine = L.filter(function (r) { var c = String(r.commodity || '').toLowerCase(); return r.source_url && (c === n || c.indexOf(n + ' ') === 0 || (n === 'maize' && c === 'corn')); });
     return { all: mine, live: live, spans: mine.map(function (r) {
       var f = String(r.effective_date || r.announced_date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(f)) return null;
-      var e = String(r.lifted_date || r.ends_date || '').slice(0, 7), on = live(r);
-      return { from: f, to: /^\d{4}-\d{2}$/.test(e) ? e : on ? last : f, open: on && !e, label: (r.country || K.cname(r.iso)) + ' ' + String(r.measure || 'measure').replace(/\s*\(.*\)$/, ''), r: r };
+      var e = String(r.lifted_date || r.ends_date || '').slice(0, 7), on = live(r), cf = String(r.confirmed_date || '').slice(0, 7);
+      /* A measure no longer in force is drawn only up to its end, lift or last confirmation; the lane says which. */
+      var to = /^\d{4}-\d{2}$/.test(e) ? e : on ? last : /^\d{4}-\d{2}$/.test(cf) ? cf : f, why = on ? ', in force' : r.lifted_date ? ', lifted' : e ? ', ended' : ', not reconfirmed';
+      if (to < f) to = f;
+      return { from: f, to: to, open: on && !e, on: on, label: (r.country || K.cname(r.iso)) + ' ' + String(r.measure || 'measure').replace(/\s*\(.*\)$/, ''), why: why, r: r };
     }).filter(Boolean) };
   }
 
@@ -85,15 +90,15 @@
     }
     lab.push({ y: y(e.v), t: K.money(c.p, e.v), cls: 'tag' });
     lab.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (l, i, a) { if (i && l.y - a[i - 1].y < 14) l.y = a[i - 1].y + 14; });
-    var lanes = ms.map(function (s, i) { var q = xs(s), a = clamp(q[0]), bx = clamp(q[1]), yy = Hp + 2 + i * 24;
-      return '<text class="ms-t" x="' + (a > W / 2 ? bx : a).toFixed(1) + '" y="' + (yy + 9) + '" text-anchor="' + (a > W / 2 ? 'end' : 'start') + '">' + esc(s.label + (s.open ? ', in force' : '')) + '</text><rect class="ms" x="' + a.toFixed(1) + '" y="' + (yy + 13) + '" width="' + Math.max(4, bx - a).toFixed(1) + '" height="6"/>'; }).join('');
     var pid = 'cph' + Math.random().toString(36).slice(2, 7);
+    var lanes = ms.map(function (s, i) { var q = xs(s), a = clamp(q[0]), bx = clamp(q[1]), yy = Hp + 2 + i * 24;
+      return '<text class="ms-t" x="' + (a > W / 2 ? bx : a).toFixed(1) + '" y="' + (yy + 9) + '" text-anchor="' + (a > W / 2 ? 'end' : 'start') + '">' + esc(s.label + (s.why || '')) + '</text><rect class="ms' + (s.on ? '' : ' is-off') + '" x="' + a.toFixed(1) + '" y="' + (yy + 13) + '" width="' + Math.max(4, bx - a).toFixed(1) + '" height="6"/>'; }).join('');
     fig.querySelector('.cp-svg').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" width="' + W + '" height="' + Ht + '" role="img" aria-label="' + esc(c.p.label + ', monthly average, ' + mon(first) + ' to ' + mon(last) + (five ? '' : ', against the ' + c.from + '-' + c.to + ' range for each month')) + '">'
       + '<defs><pattern id="' + pid + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(210,122,62,.18)"/><line x1="0" y1="0" x2="0" y2="5" stroke="#d27a3e" stroke-width="2"/></pattern></defs>'
       + en + tk + band + (five ? '' : '<path class="ln prior" d="' + path('prev') + '"/>') + '<path class="ln" d="' + path('v') + '"/>'
       + '<circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(e.v).toFixed(1) + '" r="3.5" class="dot"/>'
       + lab.map(function (l) { return '<text class="' + l.cls + '" x="' + (W - R + 8) + '" y="' + (l.y + 4).toFixed(1) + '">' + esc(l.t) + '</text>'; }).join('')
-      + xt + lanes.replace(/class="ms"/g, 'class="ms" fill="url(#' + pid + ')"') + '<line class="xh" y1="' + T + '" y2="' + (Hp - B) + '" visibility="hidden"/></svg>';
+      + xt + lanes.replace(/class="ms( is-off)?"/g, 'class="ms" fill="url(#' + pid + ')"') + '<line class="xh" y1="' + T + '" y2="' + (Hp - B) + '" visibility="hidden"/></svg>';
     var svg = fig.querySelector('svg'), tip = fig.querySelector('.cp-tip'), xh = svg.querySelector('.xh');
     var move = function (ev) {
       var box = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - box.left) / box.width * W;
@@ -109,7 +114,7 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
     var lg = fig.querySelector('.cp-legend');
     if (lg) lg.innerHTML = '<span><i class="k-ln"></i>Price, observed</span>' + (five ? '' : '<span><i class="k-prior"></i>Year before</span><span><i class="k-band"></i>' + c.from + '-' + c.to + ' range for the month</span>')
-      + (en ? '<span><i class="k-en"></i>El Niño, ONI 0.5 or more</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure, published</span>' : '');
+      + (en ? '<span><i class="k-en"></i>El Niño, ONI 0.5 or more</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure, published (hatched)</span>' : '');
   }
   function mode(btn) {
     var fig = btn.closest('.cp-sec') && btn.closest('.cp-sec').querySelector('[data-cpchart]'); if (!fig) return;
