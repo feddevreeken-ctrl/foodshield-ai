@@ -126,6 +126,9 @@
   /* Shares in Risks follow the coverage rule too (js/fs-trade.js): a supplier's or a chokepoint's share of an import is
      stated only where known partners cover half of that import or more. */
   function known(c, key) { var r = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.row(c, key, 'import') : null; return r && r.canState ? r : null; }
+  /* Absolute, so a middle-click from /countryflows/<slug> opens the right tab (a bare "?tab=" resolves to the country page). Stays relative on file:. */
+  function abs(h) { return h.charAt(0) === '?' && typeof location !== 'undefined' && location.protocol !== 'file:' ? '/' + h : h; }
+  function regionHref(id) { return abs(window.FSSatReport && FSSatReport.href ? FSSatReport.href(id) : '?tab=map&region=' + encodeURIComponent(id)); }
   function risks(c, M, riskOnly) {
     if (riskOnly && !M.loaded) return null;
     if (!M.loaded) return '<section class="spb-sec">' + head('Risks') + '<p class="spb-wait">Loading supplier flags...</p></section>';
@@ -133,8 +136,14 @@
     (M.flagged || []).slice(0, 3).forEach(function (f) {
       var what = f.items.map(function (i) { return esc(i.dep.label.toLowerCase()) + (known(c, i.dep.key) ? ', ' + pc(i.share) + ' of imports' : ''); }).join(', ');
       var why = [];
-      f.items.forEach(function (i) { i.flags.forEach(function (g) { var w = g.type === 'measure' ? 'export measure in force' : 'weather ' + g.level + (g.area ? ' in ' + g.area : ''); if (why.indexOf(w) < 0) why.push(w); }); });
-      li.push(ctyA(f.iso, f.name) + ' (' + what + '): ' + esc(why.join('; ')) + '.');
+      /* A weather flag names one growing area: its text opens that area's satellite report on the map (?tab=map&region=<id>),
+         and a small Early warning link opens its row. The Early warning URL has no country filter, so the row id is the only deep link. */
+      f.items.forEach(function (i) { i.flags.forEach(function (g) {
+        var w = g.type === 'measure' ? 'export measure in force' : 'weather ' + g.level + (g.area ? ' in ' + g.area : '');
+        if (g.type === 'weather' && g.id) w = '<a href="' + esc(regionHref(g.id)) + '" data-satgo="' + esc(g.id) + '" title="Open the satellite report for this growing area on the map">' + esc(w) + '</a> <a href="' + esc(abs('?tab=warning')) + '" data-ew-open="' + esc(g.id) + '">Early warning</a>';
+        else w = esc(w);
+        if (why.indexOf(w) < 0) why.push(w); }); });
+      li.push(ctyA(f.iso, f.name) + ' (' + what + '): ' + why.join('; ') + '.');
     });
     var hits = fn('restrictionsAffecting') ? (restrictionsAffecting(c.iso) || []) : [];
     var live = hits.filter(function (h) { return fn('_cnLive') ? _cnLive(h.r) : true; });
@@ -205,13 +214,13 @@
     out.push('<a class="spb-l is-main fs-ent" data-country="' + esc(iso) + '" href="' + esc(href) + '">Full country report</a>');
     var lead = rows.filter(function (r) { return r.level !== 'unmonitored'; })[0];
     var satQ = (lead && lead.satQ) || ('iso:' + iso);
-    out.push('<a class="spb-l" href="?tab=global&amp;mode=satellite&amp;sat_q=' + esc(encodeURIComponent(satQ)) + '" data-satgo="' + esc(satQ) + '">Satellite report</a>');
+    out.push('<a class="spb-l" href="' + esc(abs('?tab=global&mode=satellite&sat_q=' + encodeURIComponent(satQ))) + '" data-satgo="' + esc(satQ) + '">Satellite report</a>');
     var ewId = null;
     rows.some(function (r) {
       var e = r.ewId || (r.raw && r.raw.links && r.raw.links.ew ? String(r.raw.links.ew).split('#ew-')[1] : null);
       if (e && r.level !== 'unmonitored') { ewId = e; return true; } return false;
     });
-    if (ewId) out.push('<a class="spb-l" href="?tab=earlywarning#ew-' + esc(ewId) + '" data-spb-ew="' + esc(ewId) + '">Early warning row</a>');
+    if (ewId) out.push('<a class="spb-l" href="' + esc(abs('?tab=earlywarning#ew-' + ewId)) + '" data-spb-ew="' + esc(ewId) + '">Early warning row</a>');
     var en = rows.filter(function (r) { return r.enso; })[0];
     if (en) out.push('<a class="spb-l" href="' + esc(en.enso) + '">El Niño harvest, ' + esc(en.label) + '</a>');
     var topKey = lead ? (lead.crop === 'corn' ? 'maize' : lead.crop) : (M.deps && M.deps[0] ? M.deps[0].key : null);

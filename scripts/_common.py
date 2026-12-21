@@ -161,6 +161,32 @@ def load_input(name, max_age_days=None, *, now=None):
     return data, meta, None
 
 
+def file_age_days(meta, *, now=None):
+    """Days since _meta.generated_at (one decimal), or None when it is missing or unreadable."""
+    try:
+        gen = datetime.fromisoformat(str((meta or {}).get("generated_at") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if gen.tzinfo is None:
+        gen = gen.replace(tzinfo=timezone.utc)
+    return round(((now or datetime.now(timezone.utc)) - gen).total_seconds() / 86400, 1)
+
+
+def kept_but_fresh(meta, max_age_days, *, now=None):
+    """True when a kept_last_good file is still within max_age_days of its generated_at: the producer failed this run,
+    but the file it kept is recent enough to use (2026-12-21: a 429 on one refresh no longer drops a day-old feed).
+    The caller's own per-record age checks still apply."""
+    if not isinstance(meta, dict) or not meta.get("kept_last_good") or max_age_days is None:
+        return False
+    try:
+        gen = datetime.fromisoformat(str(meta.get("generated_at") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if gen.tzinfo is None:
+        gen = gen.replace(tzinfo=timezone.utc)
+    return ((now or datetime.now(timezone.utc)) - gen).total_seconds() <= max_age_days * 86400
+
+
 def write_json(filename, payload, *, source=None, notes=None, status=None, meta=None, compact=False):
     """Write JSON to data/<filename> with a standard envelope.
 

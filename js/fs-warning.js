@@ -122,9 +122,15 @@
         return orig.apply(this, arguments);
       }
       var p = SCENARIO_PRESETS.filter(function (x) { return x.id === 'ew-today'; })[0];
-      loadEw().then(function (d) {
+      /* 2026-12-21: one public level. Each row's level is the crop-signal level of the same id (data/crop_signals.json). */
+      var csErr = null;
+      Promise.all([loadEw(), window.FSCrop ? FSCrop.load().catch(function (e) { csErr = e; console.warn('[FoodShield] crop-signal feed failed to load', e); return null; }) : null]).then(function (x) {
+        var d = x[0];
         if (!d) { note('<b>No early-warning table yet.</b> data/early_warning.json did not load (' + esc(EW.err || 'unknown') + '), so nothing was seeded.'); return; }
-        var rows = d.rows.filter(function (r) { return r.level === 'warning' || r.level === 'alert'; });
+        /* Never seed from the raw early-warning level: without the crop-signal file there is no public level. */
+        if (!x[1]) { note('<b>Crop-signal level unavailable (feed failed to load).</b> Nothing was seeded' + (csErr ? ' (' + esc(String((csErr && csErr.message) || csErr)) + ')' : '') + '.'); return; }
+        var rows = d.rows.map(function (r) { var c = FSCrop.region(r.id); return c ? Object.assign({}, r, { level: c.level }) : null; }).filter(Boolean)
+          .filter(function (r) { return r.level === 'warning' || r.level === 'alert'; });
         if (!rows.length) { note('<b>No Warning or Alert rows as of ' + esc(fmtDate(d.as_of || '')) + '.</b> Watch rows carry a 0% shock under this assumption, so there is nothing to seed.'); return; }
         if (typeof _SCN_ISO_SCOPES === 'undefined') { note('<b>Preset unavailable.</b> The stress test cannot target named countries in this build, so nothing was run (a global shock would overstate it).'); return; }
         /* A country with several rows takes its highest level. */
@@ -310,7 +316,7 @@
     el.innerHTML = '<div class="ewm-card">' + head + '<div class="ewm-sub">Country x crop · as of ' + esc(day(W.d.as_of_date)) + '</div><p class="ewm-lede">' + lede + '</p>' +
       (flagged.length ? filterHtml(flagged) : '') +
       (shown.length ? '<ol class="ewm-list">' + shown.map(itemHtml).join('') + '</ol>' : (flagged.length ? '<p class="ewm-more">No flagged crop matches this filter.</p>' : '')) +
-      '<p class="ewm-src">Levels: FoodShield rules on observed satellite and weather readings (NOAA VHI, CHIRPS, ERA5) and local prices (FAO FPMA); modelled El Niño and forecast signals only add weight. A country level is the worst region, stepped down when that region holds under 25% of the crop area. Trade: USDA PSD. Map marks are regions; this list is countries.</p></div>';
+      '<p class="ewm-src">Levels: FoodShield rules on observed satellite and reanalysis readings (NOAA VHI, CHIRPS, ERA5). Forecasts and El Niño can raise a level one step, never set one. Prices are shown apart. A country level is the worst region, stepped down when that region holds under 25% of the crop area. Trade: USDA PSD. Map marks are regions; this list is countries.</p></div>';
   }
   /* ---------- map marks ---------- */
   function popHtml(r) {
@@ -376,7 +382,7 @@
       var lv = ['alert', 'warning', 'watch', 'none'];
       return '<div class="fssat-sec"><div class="fssat-h">Crop region level <span>' + (W.d ? 'as of ' + esc(day(W.d.as_of_date)) : '') + '</span></div><div class="ewm-key">' +
         lv.map(function (k) { return '<span>' + icon(k) + esc(word(k)) + '</span>'; }).join('') + '</div>' +
-        '<p class="fssat-note">One mark per crop region, same size at every level. Observed readings set the level; modelled El Niño and forecasts only add weight. Click a mark for its reason.</p>' +
+        '<p class="fssat-note">One mark per crop region, same size at every level. Observed readings set the level; forecasts and El Niño can raise it one step, never set it. Prices are not part of the level. Click a mark for its reason.</p>' +
         (W.d && W.d.rules ? '<details class="fssat-more"><summary>The rules</summary><p style="white-space:pre-wrap">' + esc(W.d.rules) + '</p></details>' : '') + '</div>';
     },
     icon: icon, sync: sync

@@ -162,15 +162,21 @@
       '<div class="fsr-oddsl"><span>Dry ' + d + '%</span><span>' + esc(fmtShort(f.window.from)) + ' - ' + esc(fmtShort(f.window.to)) + '</span><span>Wet ' + wt + '%</span></div>' +
       (f.heat && f.heat.status === 'ok' ? '<div class="fsr-s">Heat: ' + Math.round(f.heat.share * 100) + '% of runs (normal 10%)</div>' : '');
   }
+  /* 2026-12-21: one public level. The level and its reason come from the crop-signal row with the same id
+     (data/crop_signals.json); the early-warning row only adds the stage and the forecast odds. */
+  /* No crop-signal row means no public level: never the raw early-warning level (2026-12-21). */
+  var csOf = function (r) { var c = window.FSCrop && FSCrop.region(r.id); return c ? { level: c.level, why: c.reason ? [c.reason] : [] } : { level: 'unavailable', why: [] }; };
+  var CS_DOWN = 'Crop-signal level unavailable (feed failed to load)';
   function ewHtml(rows) {
     if (!rows.length) return emptyOr('early_warning', 'No early-warning row in this country.');
-    rows = rows.slice().sort(function (a, b) { return lvo(a.level) - lvo(b.level); });
+    rows = rows.map(function (r) { var c = csOf(r); return Object.assign({}, r, { level: c.level, why: c.why }); }).sort(function (a, b) { return lvo(a.level) - lvo(b.level); });
     return rows.map(function (r) {
-      var lv = LV[r.level] || LV.none;
-      return '<div class="fsr-ew"><div class="fsr-rt"><span class="fsr-lv" style="--c:' + lv[1] + '">' + lv[0] + '</span><b>' + esc(r.crop_label || cropName(r.crop)) + ', ' + esc(r.area) + '</b></div>' +
-        '<div class="fsr-s">Stage now: ' + esc(r.stage_now || 'n/a') + '</div>' + (r.why && r.why.length ? '<div class="fsr-m">' + esc(r.why.join('; ')) + '</div>' : '') + oddsHtml(r.id) +
+      var down = r.level === 'unavailable', lv = LV[r.level] || LV.none;
+      return '<div class="fsr-ew"><div class="fsr-rt">' + (down ? '' : '<span class="fsr-lv" style="--c:' + lv[1] + '">' + lv[0] + '</span>') + '<b>' + esc(r.crop_label || cropName(r.crop)) + ', ' + esc(r.area) + '</b></div>' +
+        (down ? '<div class="fsr-s">' + CS_DOWN + '</div>' : '') + '<div class="fsr-s">Stage now: ' + esc(r.stage_now || 'n/a') + '</div>' + (r.why && r.why.length ? '<div class="fsr-m">' + esc(r.why.join('; ')) + '</div>' : '') + oddsHtml(r.id) +
         '<button type="button" class="fsr-go fsr-sm" data-ew-open="' + esc(r.id) + '">Open the row</button></div>';
-    }).join('') + '<div class="fsr-src">Levels: FoodShield written rules on observed and forecast indicators, as of ' + esc(fmt(D.ew.as_of)) + '. Odds: ECMWF EC46 (51 runs) via Open-Meteo against ERA5 1991-2020, issued ' + esc(fmt(D.ewwIssued)) + ', modelled. Bar: driest fifth, middle, wettest fifth; ticks at the normal 20%.</div>';
+    }).join('') + (D.ew.levels_from && D.ew.levels_from.used === false ? '<div class="fsr-s">Levels from fallback rules; crop-signal file was stale</div>' : '') +
+      '<div class="fsr-src">' + (rows.every(function (r) { return r.level === 'unavailable'; }) ? CS_DOWN + '.' : 'Levels: FoodShield crop-signal rules on observed satellite and reanalysis readings; forecasts and El Niño can raise a level one step, never set one.') + ' Table as of ' + esc(fmt(D.ew.as_of)) + '. Odds: ECMWF EC46 (51 runs) via Open-Meteo against ERA5 1991-2020, issued ' + esc(fmt(D.ewwIssued)) + ', modelled. Bar: driest fifth, middle, wettest fifth; ticks at the normal 20%.</div>';
   }
   var MKT = { wheat: 'wheat', maize: 'maize', corn: 'maize', rice: 'rice', soybeans: 'soybeans', 'palm oil': 'palm_oil', palm_oil: 'palm_oil', sugar: 'sugar', coffee: 'coffee', cocoa: 'cocoa', 'soybean oil': 'soybean_oil' };
   function ctxHtml(iso, crops) {
@@ -281,7 +287,7 @@
     if (m) m.flyTo([p.lat, p.lon], 6, { duration: 0.6 });
   }
   function open(q) {
-    return load().then(load2).then(function () { return window.FSCrop ? FSCrop.load().catch(function () {}) : null; }).then(function () {
+    return load().then(load2).then(function () { return window.FSCrop ? FSCrop.load().catch(function (e) { console.warn('[FoodShield] crop-signal feed failed to load', e); }) : null; }).then(function () {
       return q && !/^(iso|crop|place):/.test(q) && window.FSRegionView ? FSRegionView.load().catch(function () {}) : null;
     }).then(function () {
       if (!q) return;
@@ -305,10 +311,12 @@
       '<button type="button" class="fsr-l" data-satshare>Copy link to this report</button></div>';
     el.hidden = false; el.scrollTop = 0; if (window.FSSat && FSSat.layout) FSSat.layout();
     setUrl(R.open);
-    var m = map(); if (m && center) m.flyTo(center, Math.max(zoom || 6, Math.min(m.getZoom(), 7)), { duration: 0.6 });
+    var m = map();
+    if (m && center) { var z = Math.max(zoom || 6, Math.min(m.getZoom(), 7)); if (window.FSSat && FSSat.focusOn) FSSat.focusOn(center, z); else m.flyTo(center, z, { duration: 0.6 }); }
+    else if (window.FSSat && FSSat.unfocus) FSSat.unfocus();   /* a country or crop report has no point: back to the crop-belt fit */
     highlight();
   }
-  function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
+  function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); if (window.FSSat && FSSat.unfocus) FSSat.unfocus(); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
   function setUrl(q) {
     try {
       var u = new URL(location.href), reg = q && !/^(iso|crop):/.test(q);
@@ -462,7 +470,8 @@
   /* Open Map > Satellite with a report: a region id or iso:XXX (2026-12-15). Real hrefs (?tab=global&mode=satellite&sat_q=...) keep
      open-in-new-tab working; a plain click is routed here so the page does not reload. */
   /* 2026-12-16: a region id links to its region view, ?tab=map&region=<id>; a country or crop to its report. */
-  var satHref = function (q) { return /^(iso|crop):/.test(String(q)) ? '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q) : '?tab=map&region=' + encodeURIComponent(q); };
+  /* A leading "/" keeps the link valid from clean paths such as /countryflows/egypt (middle-click, new tab); file: previews stay relative. */
+  var satHref = function (q) { var b = location.protocol === 'file:' ? '' : '/'; return b + (/^(iso|crop):/.test(String(q)) ? '?tab=global&mode=satellite&sat_q=' + encodeURIComponent(q) : '?tab=map&region=' + encodeURIComponent(q)); };
   var SAFE_Q = /^[A-Za-z0-9:_ ,().'-]{2,120}$/;   /* ids, iso:/crop: keys, and "<area>, <country>" from older links */
   function go(q) {
     if (!q || !SAFE_Q.test(q)) return;

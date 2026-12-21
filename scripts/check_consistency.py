@@ -196,6 +196,21 @@ def check_all(reader=dag.read, now: datetime | None = None) -> list[tuple[str, s
                 r = shown.get(p["key"])
                 if r and p.get("production_kt") != r.get("production_kt"):
                     fail("distribution_baseline", f"distribution {p['key']} production {p.get('production_kt')} kt, outlook {r.get('production_kt')} kt")
+
+    # 2026-12-21: one public crop level. early_warning.json rows must carry the crop_signals.json level of the same id
+    # (build_early_warning.apply_cs_levels); when the builder could not use crop_signals.json it says so in
+    # data.levels_from.used = false, which is a warning (fallback rules), not a failure.
+    ew, cs = reader("early_warning.json"), reader("crop_signals.json")
+    if ew and cs:
+        eb, cb = dag.body_of(ew) or {}, dag.body_of(cs) or {}
+        lf = eb.get("levels_from") or {}
+        cl = {r.get("id"): r.get("level") for r in cb.get("regions") or [] if isinstance(r, dict)}
+        diff = [f"{r.get('id')} {r.get('level')} vs {cl.get(r.get('id'), 'no row')}" for r in eb.get("rows") or []
+                if isinstance(r, dict) and r.get("level") != cl.get(r.get("id"), "no_data")]
+        if lf.get("used") is False:
+            warn("ew_levels_fallback", f"early_warning.json levels are from its fallback rules: {lf.get('reason')}")
+        elif diff:
+            fail("ew_level_mismatch", f"{len(diff)} early-warning rows differ from crop_signals.json: {diff[:5]}")
     return out
 
 

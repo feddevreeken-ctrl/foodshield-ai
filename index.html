@@ -1046,7 +1046,13 @@ body {
 #tab-country input { caret-color: #e9b5ab; }
 #tab-country .ctr-method { margin-top: 40px; }
 #tab-country .cf-figure { margin: 18px 0 24px; }
-#tab-country .cf-map { display: block; width: 100%; height: auto; background: #0b0b0d; }
+#tab-country .cf-snapshot { display: block; width: 100%; height: 360px; background: #0b0b0d; }
+#tab-country .cf-flow { display: block; width: 100%; height: auto; }
+#tab-country .cf-mobile { display: none; }
+#tab-country .cf-mobile-row { padding: 14px 0; border-top: 1px solid var(--b1); }
+#tab-country .cf-mobile-row ul { padding-left: 18px; }
+#tab-country .cf-region-box, #tab-country .cf-region-dot { vector-effect: non-scaling-stroke; }
+#tab-country .cf-snapshot text { font-size: 11px !important; }
 #tab-country .cf-figure figcaption { margin-top: 8px; color: var(--t2); }
 #tab-country .cf-strips { margin: 20px 0 24px; }
 #tab-country .cf-strip-row { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--b1); }
@@ -1074,7 +1080,11 @@ body {
   #tab-country .cr-trade td { display: block; padding: 0 !important; border: 0 !important; text-align: left; }
   #tab-country .cr-trade td:nth-child(3) { grid-column: 1 / -1; margin-top: 3px; white-space: normal; }
 }
-@media (max-width: 719px) { #tab-country .cf-figure { display: none; } }
+@media (max-width: 719px) {
+  #tab-country .cf-snapshot { height: 260px; }
+  #tab-country .cf-flow { display: none; }
+  #tab-country .cf-mobile { display: block; }
+}
 @media (max-width: 720px) {
   #tab-country .ctr-grid { display: flex; flex-direction: column; gap: 0; }
   #tab-country .ctr-main { display: contents; }
@@ -1388,6 +1398,29 @@ body {
 #map-wrap { flex: 1; position: relative; overflow: hidden; background: #14141a;
             display: flex; flex-direction: column; min-width: 0; }
 #map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+/* 2026-12-21: "Now" strip above the map (js/fs-now-strip.js). Topbar tokens, text links, no cards. */
+#fs-now { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 56px; padding: 8px 20px;
+  background: var(--bg1); border-bottom: 1px solid var(--b1); font: 400 13px/1.35 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--t2); }
+#fs-now .fsn-line { flex: 1 1 300px; max-width: 380px; min-width: 0; margin: 0; color: var(--t1); }
+#fs-now .fsn-sels { display: flex; gap: 8px; flex: none; }
+#fs-now .fsn-sel { font-size: 13px; padding: 5px 24px 5px 9px; width: 132px; max-width: 100%; }
+#fs-now .fsn-chips { display: flex; flex-wrap: wrap; gap: 4px 24px; flex: 1 1 auto; min-width: 0; }
+#fs-now .fsn-chip { color: var(--t1); text-decoration: none; border-bottom: 1px solid var(--b3); padding-bottom: 1px; min-width: 0; }
+#fs-now .fsn-chip:hover, #fs-now .fsn-chip:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+#fs-now .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.rk-validation { margin-top: 4px; color: var(--t3); }
+.rk-validation .rk-val-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+.rk-validation .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; color: var(--t2); }
+/* 720px and below: line wraps inside the viewport, the two selects share one row 50/50, the chips scroll sideways on one row (about 32px). */
+@media (max-width: 720px) {
+  #fs-now { padding: 8px 14px; gap: 8px; min-height: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
+  #fs-now .fsn-line { flex: 1 1 100%; max-width: 100%; min-width: 0; font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  #fs-now .fsn-sels { flex: 1 1 100%; min-width: 0; }
+  #fs-now .fsn-sel { flex: 1 1 0; width: auto; min-width: 0; }
+  #fs-now .fsn-chips { flex: 1 1 100%; flex-wrap: nowrap; gap: 20px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; height: 32px; align-items: center; }
+  #fs-now .fsn-chips::-webkit-scrollbar { display: none; }
+  #fs-now .fsn-chip { flex: none; white-space: nowrap; }
+}
 #map { width: 100%; height: 100%; position: relative; background: #14141a; }
 /* v68.3 — scenario paint is an explicit temporary map mode. The banner sits
    inside #map-canvas so teardown can remove one DOM node and leave the map clean. */
@@ -14347,7 +14380,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <button class="subnav-btn" data-tab="score" data-sub-group="analyze" onclick="showTab('score',this)" title="FDRS formula, global ranking and the 2×2 dependency matrix: with side-by-side country comparison as a mode inside this tab.">Score &amp; compare</button>
   <button class="subnav-btn" data-tab="companies" data-sub-group="analyze" onclick="showTab('companies',this)" title="Company exposure to country-level food disruption risk: sourced from each trader's own published disclosures, with a modeled fallback for smaller players.">Companies<span class="subnav-modeled-pill" style="display:inline-block;margin-left:6px;padding:1px 5px;font-family:'Geist Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#c47a3c;background:rgba(196,122,60,0.14);border:1px solid rgba(196,122,60,0.35);border-radius:3px;">modeled</span></button>
   <!-- Live -->
-  <button class="subnav-btn" data-tab="warning" data-sub-group="live" onclick="showTab('warning',this)" title="Crop regions where forecasts or satellite and station data point to a harvest problem, each level from a written rule; plus this week's rule-based alerts.">Early warning</button>
+  <button class="subnav-btn" data-tab="warning" data-sub-group="live" onclick="showTab('warning',this)" title="Crop regions where satellite and station readings point to a harvest problem; forecasts can only raise a level one step. Each level from a written rule.">Early warning</button>
   <button class="subnav-btn" data-tab="disturbances" data-sub-group="live" onclick="showTab('disturbances',this)" title="Full list of live food-security disturbances with sources, dates, severity.">Disturbances</button>
   <button class="subnav-btn" data-tab="livedata" data-sub-group="live" onclick="showTab('livedata',this)" title="Market benchmarks, plus per-source health and last refresh for every data feed.">Sources<span class="subnav-audit-pill" id="datastatus-pill-count" style="display:none;margin-left:6px;padding:1px 5px;font-family:'Geist Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6ba36b;background:rgba(107,163,107,0.14);border:1px solid rgba(107,163,107,0.35);border-radius:3px;"></span></button>
   <!-- 2026-12-14: News is the "Trade news" sub-view of Disturbances; ?tab=news still opens it. -->
@@ -14369,6 +14402,16 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
          column on the left of the map. The same numbers are already shown
          in the in-map pill strip overlay (#map-overlay-stats). -->
     <div id="map-wrap">
+
+      <!-- 2026-12-21: "Now" strip. Built and filled by js/fs-now-strip.js from data/*.json; chips with no data stay hidden. -->
+      <div id="fs-now" role="region" aria-label="Now: live signals and quick links">
+        <p class="fsn-line">Live satellite and trade data that flag food-supply trouble early, by crop region and by country.</p>
+        <div class="fsn-sels">
+          <select class="fs-select fsn-sel" id="fsn-country" aria-label="Country report" hidden></select>
+          <select class="fs-select fsn-sel" id="fsn-commodity" aria-label="Commodity" hidden></select>
+        </div>
+        <div class="fsn-chips" id="fsn-chips"></div>
+      </div>
 
       <!-- v42 — one quiet summary line above the map. Body-scale, single row.
            Populated by updateOverlayStats() from the same canonical sovereign
@@ -14414,7 +14457,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
            Live disturbances → its sub-types; Export restrictions; Trade flows + selector.
            Rendered by renderMapLayers(); replaces the old inline toggle + commodity <select>. -->
       <div id="map-layers"></div>
-      <div id="map-state" role="status">Modelled: displayed FDRS by country; data date unavailable. Source: FoodShield countries.json.</div>
+      <div id="map-state" role="status">FDRS by country, modelled.</div>
 
       <!-- Disturbance overlay legend (shown when toggle is on) -->
       <div id="map-dist-legend"></div>
@@ -14685,6 +14728,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <div class="page-eyebrow">Rankings</div>
         <div class="page-title">The world by <em>risk score</em></div>
         <div class="page-sub">All 193 countries ranked by FDRS, with the formula behind it. Compare puts up to 4 side by side.</div>
+        <div class="page-sub rk-validation" id="rk-validation" hidden></div>
       </div>
       <div class="viewswitch" role="tablist" aria-label="Rankings views">
         <button class="viewswitch-btn active" id="viewbtn-score" role="tab" aria-selected="true" aria-controls="subview-score" onclick="showTab('score',this)">Score &amp; Ranking</button>
@@ -14870,7 +14914,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
       <div class="page-header">
         <div class="page-eyebrow">Watch</div>
         <div class="page-title" id="ew-title">Early <em>warning</em></div>
-        <div class="page-sub">Growing areas where the forecast or what satellites and stations already see points to a crop problem. Each level comes from a written rule, not a score. <span id="ew-asof" class="ew-asof"></span></div>
+        <div class="page-sub">Growing areas where satellites and weather records already show a crop problem. Each level comes from a written rule, not a score. <span id="ew-asof" class="ew-asof"></span>
+          <ul class="ew-rule-list" style="margin:6px 0 0;padding-left:18px;">
+            <li>Levels come from observed readings: NOAA satellite vegetation health, CHIRPS rain, ERA5 soil and heat.</li>
+            <li>A forecast or El Niño can raise a level by one step. It never sets one.</li>
+            <li>Prices are shown separately and never set a level.</li>
+          </ul></div>
       </div>
       <div id="ew-root"></div>
       <div id="fs-alerts"></div>
@@ -27692,6 +27741,7 @@ const TAB_SEO = {
   country: ["Country food-security reports · FoodShield", "Trade dependency, climate exposure, governance and conflict indicators for 193 countries and 50 US states, each figure with its source and date."],
   commodities: ["Staple crops: who depends on whom · FoodShield", "Producers, importers and supplier concentration for staple crops, from FAOSTAT bilateral trade and USDA supply data."],
   disturbances: ["Live food-supply disturbances · FoodShield", "Hazards, conflict and export restrictions that touch food supply, from GDACS, ReliefWeb and HDX, scheduled every six hours."],
+  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions where satellite readings point to a poor harvest; a forecast only raises a level one step. Each level has a written rule, source and date."],
   scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
   score: ["Rankings: every country by food disruption risk · FoodShield", "All 193 countries ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
@@ -33313,67 +33363,6 @@ function ctrNowMarkets(c, M) {
     + _cnProv('observed', `World Bank Pink Sheet monthly prices (nominal USD), USDA PSD balances (${_escFeed(_cnDate((lp && lp.balance && lp.balance.as_of) || mb.as_of))}). Written rules count fired drivers; they carry no weights.`);
 }
 
-function ctrNowEnso(c, M) {
-  const nm = _escFeed(c.name);
-  let h = _cnSec('El Niño exposure');
-  if (!M.eo) return h + `<p class="ctr-lead">The El Niño crop model has not loaded yet.</p>`;
-  const ex = M.ex, sh = M.eoShown;
-  let lead;
-  if (sh.length) lead = `<p class="ctr-lead">The model finds an El Niño signal in ${sh.length} of ${nm}'s crops. These are modelled changes in production at ONI +2.5, not forecasts.</p>`;
-  else if (M.eoIod.length) lead = `<p class="ctr-lead">No ${nm} crop shows an El Niño signal on its own. ${M.eoIod.length} crop${M.eoIod.length === 1 ? '' : 's'} move${M.eoIod.length === 1 ? 's' : ''} with the Indian Ocean Dipole as well, so ${M.eoIod.length === 1 ? 'it is' : 'they are'} not counted as El Niño.</p>`;
-  else if (M.eoRows.length) lead = `<p class="ctr-lead">The model tested ${M.eoRows.length} ${nm} crop${M.eoRows.length === 1 ? '' : 's'} and found no El Niño signal that survives its test.</p>`;
-  else lead = `<p class="ctr-lead">${nm} has no crop in the El Niño model, so there is no modelled exposure at home.</p>`;
-  const bl = [];
-  if (ex) bl.push(ex.coverage > 0 ? `Crops with a modelled signal make up <b>${(ex.coverage * 100).toFixed(1)}%</b> of ${nm}'s staple use.` : `Crops with a modelled signal make up <b>0%</b> of ${nm}'s staple use${(ex.unmodelled_commodities || []).length ? '; not modelled: ' + _escFeed(ex.unmodelled_commodities.join(', ')) : ''}.`);
-  if (M.eoSup.length) bl.push(`<b>Through suppliers:</b> ${M.eoSup.slice(0, 3).map(s => `${fsCountryLink(s.origin.iso, s.origin.name)} ${_escFeed(s.dep.label.toLowerCase())} (${window.FSTrade && FSTrade.ready(c.iso) && FSTrade.chokeOk(c, s.dep.key).ok ? Math.round(s.origin.share * 100) + '% of ' + nm + '\'s imports' : 'reported supplier; share withheld'}) ${s.row.change_pct_observed > 0 ? '+' : ''}${s.row.change_pct_observed}%, harvest ${_escFeed(s.row.harvest)}`).join('; ')}.`);
-  else if (M.deps.length) bl.push(`None of ${nm}'s main supplier origins has a modelled El Niño change in the crop it sells to ${nm}.`);
-  if (M.eoIod.length && sh.length) bl.push(`${M.eoIod.length} more crop${M.eoIod.length === 1 ? ' is' : 's are'} shared with the Indian Ocean Dipole and left out of the El Niño figures.`);
-  const dv = pct => { const v = Math.max(-60, Math.min(60, pct)), w = Math.abs(v) / 60 * 50, col = pct < 0 ? '#c44b3c' : '#6ba36b';
-    return `<span class="cn-dv" style="color:${col}" aria-hidden="true"><i class="zero"></i><i style="left:${pct < 0 ? (50 - w).toFixed(1) : 50}%;width:${w.toFixed(1)}%"></i></span>`; };
-  const tier = r => (r.model_quality && r.model_quality.tier) ? r.model_quality.tier : 'untested';
-  const row = r => { const lo = (r.change_pct_observed_90 || [])[0], hi = (r.change_pct_observed_90 || [])[1];
-    const kt = (r.crop_group === 'staple' && typeof r.change_kt_observed === 'number') ? `${r.change_kt_observed > 0 ? '+' : '-'}${_ctrKt(Math.abs(r.change_kt_observed))}` : 'tonnes not added to grain';
-    return `<tr><td class="nm">${fsCropLink(r.crop, String(r.crop).replace(/_/g, ' '))}<br><small style="color:var(--t3)">harvest ${_escFeed(r.harvest)}${r.headline ? '' : ' · context row, not in the headline total'}</small></td>
-      <td>${dv(r.change_pct_observed)}<span class="cn-num">${r.change_pct_observed > 0 ? '+' : ''}${r.change_pct_observed}%</span>${typeof lo === 'number' ? ` <small style="color:var(--t3)">90% range ${lo}% to ${hi}%</small>` : ''}<br><small style="color:var(--t3)">${kt}</small></td>
-      <td><span class="cn-tag is-model">modelled</span> <span class="cn-tag" title="Past-winter test: ${_escFeed((r.model_quality && r.model_quality.reason) || '')}">${_escFeed(tier(r))}</span></td></tr>`; };
-  const tbl = sh.length ? `<div class="ctr-tbl-wrap"><table class="ctr-tbl"><thead><tr><th>Crop</th><th>Change in production, ONI +2.5</th><th>Basis</th></tr></thead><tbody>${sh.map(row).join('')}</tbody></table></div>` : '';
-  const eo = M.eo, notes = (M.eoNone.length ? `<li>${M.eoNone.length} tested crop${M.eoNone.length === 1 ? '' : 's'} (${_escFeed(M.eoNone.map(r => String(r.crop).replace(/_/g, ' ')).join(', '))}) show no El Niño signal that passes the model's test.</li>` : '');
-  const fold = `<details class="ctr-more"><summary>How the El Niño numbers are made <span class="ctr-more-count">modelled, scenario not forecast</span></summary><div class="ctr-more-body"><ul class="cn-bul">${notes}<li>${_escFeed(eo.honesty || '')}</li><li>Tier comes from a past-winter test (${_escFeed((eo.model_quality_rule || '').slice(0, 220))}...).</li></ul></div></details>`;
-  const gen = M.F.ee && M.F.ee.meta && M.F.ee.meta.generated_at;
-  return h + lead + `<ul class="cn-bul">${bl.map(x => `<li>${x}</li>`).join('')}</ul>` + tbl + fold
-    + _cnProv('modelled', `FoodShield El Niño harvest model (enso_outlook.json, enso_exposure.json${gen ? ', ' + _escFeed(_cnDate(gen)) : ''}). A linear fit on December to February ONI, applied to a neutral-year baseline. Cash crops (cane, oil palm) are shown in percent only and never added to grain tonnes.`);
-}
-
-function ctrNowNews(c, M) {
-  const nm = _escFeed(c.name);
-  let h = _cnSec('News and disturbances');
-  if (!M.loaded) return h + _cnWait('news and alerts');
-  const ago = s => { const t = Date.parse(s || ''); if (!isFinite(t)) return 'date unknown'; const hh = (Date.now() - t) / 36e5; return hh < 1 ? 'just now' : hh < 24 ? Math.round(hh) + 'h ago' : Math.round(hh / 24) === 1 ? 'yesterday' : Math.round(hh / 24) + ' days ago'; };
-  const nws = M.news, nd = M.dist;
-  const nMajor = nws ? nws.filter(s => s.tier === 'Major' || s.tier === 'Notable').length : 0;
-  const lead = nws == null ? `<p class="ctr-lead">The news feed did not load. That is a delivery failure on our side, not an absence of news.</p>`
-    : `<p class="ctr-lead">${nws.length ? `${nws.length} stor${nws.length === 1 ? 'y' : 'ies'} in the current pull name ${nm} or reach it through a mapped corridor${nMajor ? `, ${nMajor} rated Major or Notable` : ', none rated above Background'}.` : `No story in the current pull names ${nm} or reaches it through a mapped corridor.`} Headlines are claims by their publishers.</p>`;
-  const stRow = s => {
-    const e = (s.exposed || []).find(x => x.iso === c.iso);
-    const href = (typeof _safeUrl === 'function') ? _safeUrl(s.url) : '';
-    const badge = (typeof FSNews !== 'undefined' && FSNews.tierBadge) ? FSNews.tierBadge(s, true) : '';
-    const cm = (s.commodities || [])[0];
-    return `<div class="cn-nw"><div class="cn-nw-k">${badge}${cm ? fsCropLink(cm, String(cm).replace(/_/g, ' ')) : ''}${s.event_label ? `<span class="cn-tag">${_escFeed(s.event_label)}</span>` : ''}</div>
-      ${href ? `<a class="cn-hl" href="${_escFeed(href)}" target="_blank" rel="noopener noreferrer nofollow">${_escFeed(s.title)}</a>` : `<span class="cn-hl">${_escFeed(s.title)}</span>`}
-      <div class="cn-nw-m">${_escFeed(s.source || '')} · ${_escFeed(ago(s.last_seen || s.first_seen))}${e && e.kt ? ` · reaches ${_ctrKt(e.kt)} of ${_escFeed(e.commodity || 'trade')}${e.via ? ' via ' + _escFeed(e.via) : ''} (trade atlas)` : ' · named in the headline'}</div></div>`;
-  };
-  const dRow = d => { const href = (typeof _safeUrl === 'function') ? _safeUrl(d.url) : '';
-    return `<div class="cn-nw"><div class="cn-nw-k"><span class="cn-tag">${_escFeed(d.kind)}</span><span style="color:var(--t3)">${_escFeed(d.source)}</span></div>
-      ${href ? `<a class="cn-hl" href="${_escFeed(href)}" target="_blank" rel="noopener noreferrer nofollow">${_escFeed(d.title)}</a>` : `<span class="cn-hl">${_escFeed(d.title)}</span>`}
-      <div class="cn-nw-m">${_escFeed(_cnDate(d.date))}</div></div>`; };
-  const part = (list, fn, n) => (list || []).slice(0, n).map(fn).join('') + ((list || []).length > n ? `<details class="ctr-more"><summary>${list.length - n} more</summary><div class="ctr-more-body">${list.slice(n, n + 8).map(fn).join('')}</div></details>` : '');
-  const stHtml = nws && nws.length ? `<div class="cn-sub">Latest stories</div>${part(nws, stRow, 4)}` : '';
-  const dHtml = nd == null ? '' : `<div class="cn-sub">Disturbances</div>${nd.length ? part(nd, dRow, 3) : `<p class="ctr-note">No current alert, GDACS event or ReliefWeb report names ${nm}.</p>`}`;
-  const gen = M.newsGen;
-  return h + lead + stHtml + dHtml
-    + _cnProv('claim', `Headlines: publisher RSS feeds${gen ? ', pulled ' + _escFeed(_cnDate(gen)) : ''}. Which country a headline names is a keyword match (modelled); corridor tonnage is from the trade atlas. Disturbances: FoodShield alert rules, GDACS (JRC/UN) and ReliefWeb. A headline touching a corridor is not a claim that it moves prices.`);
-}
-
 function renderCountryTab() {
   const requested = readURLState().country;
   if (requested && !byISO(requested)) {
@@ -33555,8 +33544,19 @@ function renderCountryTab() {
     <section id="ctr-s-verdict" class="ctr-now ctr-s">
       ${window.CtrReport ? CtrReport.verdict(c, d1, d2) : ''}
     </section>
+    <section id="ctr-s-snapshot" class="ctr-now ctr-s">
+      ${_cnSec('Country snapshot')}
+      <div id="ctr-now-snapshot">${_cnWait('crop regions')}</div>
+    </section>
+    <section id="ctr-s-stress" class="ctr-now ctr-s">
+      ${_cnSec('What is under stress')}
+      <div id="ctr-now-stress">${_cnWait('crop and supplier stresses')}</div>
+      <div id="ctr-s-prices">${_cnSec('Local prices')}
+        <div id="ctr-now-prices">${_cnWait('market prices')}</div>
+      </div>
+    </section>
     <section id="ctr-s-flows" class="ctr-now ctr-s">
-      ${_cnSec('Where its food comes from')}
+      ${_cnSec('Imports and exports')}
       <div id="ctr-now-flows">${_cnWait('trade partners')}</div>
     <!-- ═══ 03 · WHAT FLOWS ═══ -->
     ${/* 2026-12-20: the older trade views below (supply diagram, corridor bars, share tables, risk-ranked dependencies)
@@ -33862,30 +33862,9 @@ function renderCountryTab() {
     </div>
     </div>
     </section>
-
-    <section id="ctr-s-exposure" class="ctr-now ctr-s">
-      ${_cnSec('What breaks first')}
-      <div id="ctr-now-exposure">${_cnWait('supplier flags')}</div>
-    </section>
-
-    <section id="ctr-s-crops" class="ctr-now ctr-s">
-      ${_cnSec('Crops and harvests')}
-      <div id="ctr-now-crops">${_cnWait('crop signals')}</div>
-    </section>
-
-    <section id="ctr-s-prices" class="ctr-now ctr-s">
-      ${_cnSec('Prices')}
-      <div id="ctr-now-prices">${_cnWait('market prices')}</div>
-    </section>
-
-    <section id="ctr-s-watch" class="ctr-now ctr-s">
-      ${_cnSec('What to watch')}
-      <div id="ctr-now-watch">${_cnWait('harvests, El Niño and shocks')}</div>
-    </section>
 <details id="ctr-s-method" class="ctr-more ctr-method" ontoggle="_ctrRemount()">
     <summary>How this score is built</summary>
     <div class="ctr-more-body">
-    ${ctrScoreBar(c)}
     <div class="ctr-h">Components and arithmetic</div>
       <div class="ctr-more-body">
     ${ctrScoreComponentsChart(c, ctComp9, compLabels, compWeights, compW)}
@@ -38196,6 +38175,17 @@ function _fillLandingStats(){
 /* 2026-12-16 landing proof point: flagged crop-country pairs from data/crop_signals.json via FSCrop, with
    the file's own as-of date. FSCrop loads at the end of the body, so wait for it; hide the line if the data
    does not come, never show a fallback number. */
+/* One count of flagged crop-country pairs, shared by the welcome modal and the "Now" strip (js/fs-now-strip.js).
+   d = FSCrop.load() result. Returns null when nothing is flagged or the file has no as-of date. */
+function fsFlaggedHarvests(d) {
+  const lv = { alert: 0, warning: 0, watch: 0 }, isos = new Set(); let n = 0;
+  Object.keys((d && d.country_crops) || {}).forEach(iso => (d.country_crops[iso] || []).forEach(r => {
+    if (r && lv[r.level] != null) { lv[r.level]++; n++; isos.add(iso); }
+  }));
+  const asOf = d && d.as_of_date ? new Date(d.as_of_date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
+  return n && asOf ? { n, countries: isos.size, levels: lv, asOf } : null;
+}
+window.fsFlaggedHarvests = fsFlaggedHarvests;
 function _fillLandingProof(tries) {
   const el = document.getElementById('instr-proof');
   if (!el) return;
@@ -38204,14 +38194,11 @@ function _fillLandingProof(tries) {
     return;
   }
   FSCrop.load().then(d => {
-    const lv = { alert: 0, warning: 0, watch: 0 }, isos = new Set(); let n = 0;
-    Object.keys(d.country_crops || {}).forEach(iso => (d.country_crops[iso] || []).forEach(r => {
-      if (r && lv[r.level] != null) { lv[r.level]++; n++; isos.add(iso); }
-    }));
-    const asOf = d.as_of_date ? new Date(d.as_of_date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null;
-    if (!n || !asOf) { el.hidden = true; return; }
+    const f = fsFlaggedHarvests(d);
+    if (!f) { el.hidden = true; return; }
+    const { n, countries, levels: lv, asOf } = f;
     const parts = ['alert', 'warning', 'watch'].filter(k => lv[k]).map(k => lv[k] + ' ' + k);
-    el.innerHTML = `<b>${n} harvest${n === 1 ? '' : 's'} flagged in ${isos.size} countr${isos.size === 1 ? 'y' : 'ies'}</b> (${parts.join(', ')}), as of ${asOf}. ` +
+    el.innerHTML = `<b>${n} harvest${n === 1 ? '' : 's'} flagged in ${countries} countr${countries === 1 ? 'y' : 'ies'}</b> (${parts.join(', ')}), as of ${asOf}. ` +
       `<a href="/?tab=warning" onclick="event.preventDefault(); closeInstructions(); showTab('warning');">See the list</a>`;
     el.hidden = false;
   }).catch(() => { el.hidden = true; });
@@ -39340,9 +39327,11 @@ function renderExploreMapState() {
   var date = exploreScoreDate(), state = document.getElementById('map-state');
   var key = document.getElementById('map-legend-date');
   if (key) key.textContent = '';
+  /* 2026-12-21: no date known -> the date clause is left out, never "unavailable". A range reads "dated a to b". */
+  var known = /^\d{4}-\d{2}-\d{2}/.test(date), asOf = known ? (date.indexOf(' to ') > 0 ? 'Data dated ' : 'Data as of ') + date + '. ' : '';
   if (state) state.textContent = (typeof _scnPaintOn !== 'undefined' && _scnPaintOn)
-    ? 'Modelled: scenario FDRS change by country; baseline data date ' + date + '. Source: FoodShield scenario model.'
-    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. Structural baseline May 2026, live layer ' + date + '. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
+    ? 'Modelled: scenario FDRS change by country' + (known ? '; baseline data as of ' + date : '') + '. Source: FoodShield scenario model.'
+    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. FDRS by country, modelled. ' + asOf + 'Structural baseline May 2026. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
 }
 function renderMapLayers(){
   renderExploreMapState();
@@ -40646,7 +40635,7 @@ function renderMethodologyTab() {
           ['9%', 'Climate vulnerability', '#6ba36b', `60% sourced composite, 40% heritage. The composite averages what is present of ${ac('ND-GAIN')} food vulnerability (0.45), Aqueduct water stress (0.20, drought risk where missing), Aqueduct river flood (0.15), JRC ASAP crop stress (0.20) and World Bank ${ac('CCKP')} observed warming (0.20). Needs ND-GAIN and two more terms. Then crop condition now is added where the country has a reading (next card).`],
           ['in Climate', 'Crop condition now (early warning + satellite)', '#6ba36b', `<ul style="margin:0;padding-left:16px;">
             <li>Rows: every food-crop row of the early-warning table for the country (cotton, coffee and cocoa left out). No row: not scored, never 0.</li>
-            <li>Level points: none 0, watch 1, warning 2, alert 3, scaled to 0-100.</li>
+            <li>Level points: none 0, watch 1, warning 2, alert 3, scaled to 0-100. The level is the public crop-signal level: observed readings set it, a forecast or El Niño raises it one step at most, prices never.</li>
             <li>Satellite: 2 × (50 - VHI percentile), clipped 0-100, ${ac('NOAA')} STAR, only readings up to 21 days old.</li>
             <li>Weights: each region's share of national harvested area of its crop, MIRCA2000 (about 2000). An area share, not an output share. Equal within a crop where no share is on file (badged partial); crops weigh equally.</li>
             <li>crop = 0.75 × early warning + 0.25 × satellite (early warning alone without a fresh VHI).</li>
@@ -58941,6 +58930,8 @@ function fsReportMailHref() {
 <script src="js/fs-region-view.js"></script>
 <!-- 2026-12-15 — Satellite mode right rail ("What the satellite says now") + the "What this means" text (js/fs-sat-rail.js). -->
 <script src="js/fs-sat-rail.js"></script>
+<!-- 2026-12-21 — "Now" strip above the home map + the Rankings validation line (js/fs-now-strip.js; data/*.json at runtime). -->
+<script src="js/fs-now-strip.js"></script>
 <!-- 2026-12-14 — News overlay on the Explore map + story helpers (js/fs-news-map.js, data: commodity_news.json stories). -->
 <style id="fs-news-styles">
 .fsn-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--b2);color:var(--t2);font:500 12px/1 'Geist',sans-serif;padding:8px 11px;border-radius:3px;cursor:pointer;min-height:32px;white-space:nowrap;}

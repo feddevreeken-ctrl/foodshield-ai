@@ -119,7 +119,7 @@
     document.head.appendChild(st);
   })();
   var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
-            layers: {}, legends: {}, ew: null, ewLayer: null, ewErr: null, open: null, imgUnder: false };
+            layers: {}, legends: {}, ew: null, ewLayer: null, ewErr: null, userMoved: false, open: null, imgUnder: false };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var iso = function (d) { return d.toISOString().slice(0, 10); };
   var fmtDate = function (s) { var d = new Date(s + 'T00:00:00Z'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
@@ -453,32 +453,42 @@
   /* Scan spots locate flood water at world and regional scale; from zoom 8 the water itself resolves, so they step aside. */
   function floodSpotZoom() { var m = map(); if (!m || !S.floodLayer || !S.floodSpots) return; var on = m.getZoom() < 8;
     S.floodSpots.forEach(function (mk) { if (on && !S.floodLayer.hasLayer(mk)) S.floodLayer.addLayer(mk); if (!on && S.floodLayer.hasLayer(mk)) S.floodLayer.removeLayer(mk); }); }
+  function loadGdacs() {
+    if (S.gdacs) return Promise.resolve(S.gdacs);
+    if (!S.gdacsPromise) S.gdacsPromise = fetch('data/gdacs.json').then(function (r) { if (!r.ok) throw new Error('GDACS HTTP ' + r.status); return r.json(); })
+      .then(function (j) { S.gdacsErr = null; S.gdacs = j; return j; }).finally(function () { S.gdacsPromise = null; });
+    return S.gdacsPromise;
+  }
+  function floodMarkers(j, pane) {
+    var m = map(), ev = (j && j.data) || {}, marks = [];
+    Object.keys(ev).forEach(function (k) {
+      var e = ev[k] || {}, lat = +e.lat, lng = +e.lng;
+      /* is_current is a JSON boolean (gdacs.json); the old String(...) === 'True' test never matched, so no alert drew. */
+      if (e.event_type !== 'FL' || !(e.is_current === true || e.is_current === 'True') || !isFinite(lat) || !isFinite(lng)) return;
+      var lvl = String(e.alert_level || '').toLowerCase(), col = lvl === 'red' ? '#e0483b' : '#e8913a';
+      var since = e.from_date ? fmtDate(String(e.from_date).slice(0, 10)).replace(/ \d{4}$/, '') : '';
+      var mk = L.marker([lat, lng], { pane: pane || 'markerPane', keyboard: true, zIndexOffset: 600, title: 'GDACS ' + (e.alert_level || '') + ' flood alert: ' + (e.title || ''),
+        icon: L.divIcon({ className: 'fssat-flood', iconSize: [22, 22], iconAnchor: [11, 11],
+          html: '<span class="fssat-fl-b" style="--c:' + col + '" aria-hidden="true">' + waveSvg(13) + '</span>' + (since ? '<span class="fssat-fl-d" aria-hidden="true">since ' + esc(since) + '</span>' : '') }) });
+      mk.bindTooltip('<b>' + esc(e.title || 'Flood') + '</b><br>GDACS ' + esc(e.alert_level || '') + ' alert · ' + esc(e.from_date || '') + ' to ' + esc(e.to_date || '') +
+        '<br>Click to zoom to the flood area', { direction: 'top', offset: [0, -10], className: 'fssat-tip' });
+      mk.on('click', function () { m.flyTo([lat, lng], Math.max(m.getZoom(), 6), { duration: 0.8 }); });
+      marks.push(mk);
+    });
+    return marks;
+  }
   function floodEvents() {
     var m = map(); if (!m) return;
     if (!m._fsFloodZ) { m._fsFloodZ = true; m.on('zoomend', floodSpotZoom); }
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
-    Promise.all([S.gdacs ? S.gdacs : get('gdacs.json').then(function (j) { S.gdacs = j; return j; }).catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
+    Promise.all([loadGdacs().catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
       S.glofas ? S.glofas : get('openmeteo_flood.json').then(function (j) { S.glofas = j; return j; }).catch(function (e) { S.glofasErr = String(e.message || e); return { data: {} }; }),
       S.fhot ? S.fhot : get('flood_hotspots.json').then(function (j) { S.fhot = j; return j; }).catch(function (e) { S.fhotErr = String(e.message || e); return { data: {} }; })])
       .then(function (both) { var j = both[0];
       if (S.overlay !== 'flood' || S.mode !== 'satellite' || S.floodLayer) return;
-      var ev = (j && j.data) || {}, marks = [], nAlert = 0;
-      Object.keys(ev).forEach(function (k) {
-        var e = ev[k] || {}, lat = +e.lat, lng = +e.lng;
-        /* is_current is a JSON boolean (gdacs.json); the old String(...) === 'True' test never matched, so no alert drew. */
-        if (e.event_type !== 'FL' || !(e.is_current === true || e.is_current === 'True') || !isFinite(lat) || !isFinite(lng)) return;
-        var lvl = String(e.alert_level || '').toLowerCase(), col = lvl === 'red' ? '#e0483b' : '#e8913a';
-        var since = e.from_date ? fmtDate(String(e.from_date).slice(0, 10)).replace(/ \d{4}$/, '') : '';
-        var mk = L.marker([lat, lng], { keyboard: true, zIndexOffset: 600, title: 'GDACS ' + (e.alert_level || '') + ' flood alert: ' + (e.title || ''),
-          icon: L.divIcon({ className: 'fssat-flood', iconSize: [22, 22], iconAnchor: [11, 11],
-            html: '<span class="fssat-fl-b" style="--c:' + col + '" aria-hidden="true">' + waveSvg(13) + '</span>' + (since ? '<span class="fssat-fl-d" aria-hidden="true">since ' + esc(since) + '</span>' : '') }) });
-        mk.bindTooltip('<b>' + esc(e.title || 'Flood') + '</b><br>GDACS ' + esc(e.alert_level || '') + ' alert · ' + esc(e.from_date || '') + ' to ' + esc(e.to_date || '') +
-          '<br>Click to zoom to the flood pixels', { direction: 'top', offset: [0, -10], className: 'fssat-tip' });
-        mk.on('click', function () { m.flyTo([lat, lng], Math.max(m.getZoom(), 6), { duration: 0.8 }); });
-        marks.push(mk); nAlert++;
-      });
+      var marks = floodMarkers(j), nAlert = marks.length;
       var gz = (S.glofas && S.glofas.data) || {}, nGauge = 0, nHigh = 0, nLow = 0;
       Object.keys(gz).forEach(function (iso) {
         var g = gz[iso] || {}, la = +g.lat, lo = +g.lon;
@@ -644,7 +654,7 @@
         b.href = '#'; b.title = 'Reset view'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Reset view to the whole crop belt');
         b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
         L.DomEvent.disableClickPropagation(d);
-        L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); fitCropBelt(); });
+        L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); S.userMoved = false; fitCropBelt(); });
         return d;
       } }))();
       S.reset.addTo(m);
@@ -656,7 +666,7 @@
       m.getPane('overlayPane').style.opacity = String(S.score); m.getPane('overlayPane').style.zIndex = '425';
       if (mode === 'satellite') {
         if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
-        setOverlay(opts.layer !== undefined ? opts.layer : (S.overlay || 'ndvi'));
+        setOverlay(opts.layer !== undefined ? opts.layer : (S.overlay || ''));
       } else {
         if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
         loadEw().then(function () { drawEw(); renderPanel(); renderState(); });
@@ -665,7 +675,7 @@
     renderToggle(); renderPanel(); syncUrl(); refreshAttr();
     try { document.dispatchEvent(new CustomEvent('fssat:mode', { detail: mode })); } catch (e) {}
     if (typeof renderExploreMapState === 'function') renderExploreMapState();
-    setTimeout(function () { m.invalidateSize(); if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; fitCropBelt(); } if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
+    setTimeout(function () { m.invalidateSize(); if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) fitCropBelt(); } if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
   }
   /* 2026-12-15 (owner: the top third was empty dark): the view opens on the crop belt, 45°S to 62°N, with the Americas
      (105°W) just right of the left panel. Zoom comes from the width left of the panel; the spare height is split 10/90
@@ -686,8 +696,16 @@
     var spare = Math.max(0, room.y - (m.project(se, z).y - m.project(nw, z).y));
     var ctr = m.project(nw, z).add(size.divideBy(2)).subtract(L.point(tl.x, tl.y + spare * 0.1));
     var snap = m.options.zoomSnap; m.options.zoomSnap = 0.05;  /* zoomSnap is 0.25: a quarter-step would leave 12% of the width unused */
-    m.setView(m.unproject(ctr, z), z, { animate: false }); limitBounds(); m.options.zoomSnap = snap;
+    S.userMoved = false; m.setView(m.unproject(ctr, z), z, { animate: false }); limitBounds(); m.options.zoomSnap = snap;
   }
+  /* 2026-12-21: a region report (js/fs-sat-report.js) flies to its region and holds that view while it is open, so the
+     tab-return refit does not undo it; closing it goes back to the crop-belt fit. */
+  function focusOn(c, z) {
+    var m = map(); if (!m || !c) return;
+    S.focus = { c: c, z: z }; S.userMoved = true; S.fitPending = false;
+    if (m.getSize().x > 0 && m.getSize().y > 0) m.flyTo(c, z, { duration: 0.6 }); else m.setView(c, z, { animate: false });
+  }
+  function unfocus() { var had = !!S.focus; S.focus = null; if (had && S.mode && S.mode !== 'risk') { S.userMoved = false; fitCropBelt(); } }
   /* 75°S to 70°N, widened to hold the view as it is: a view taller than the bounds would be re-centred (and its zoom snapped). */
   function limitBounds() {
     var m = map(), vb = m.getBounds();
@@ -702,7 +720,7 @@
     var d = S.mode === 'satellite' && S.overlay ? S.date[S.overlay] : null;
     try {
       /* Satellite is the default view (2026-12-20), so it needs no mode; Risk score writes mode=risk. */
-      updateURL({ mode: S.mode === 'satellite' ? null : S.mode, layer: S.mode === 'satellite' && S.overlay ? S.overlay : null,  /* no layer = None, the opening view (2026-12-20) */
+      updateURL({ mode: S.mode === 'satellite' ? null : S.mode, layer: S.mode === 'satellite' && S.overlay ? S.overlay : null,  /* no layer = All signals, the opening view (2026-12-20) */
                   date: d || null, base: S.mode !== 'risk' && S.base !== 's2' ? S.base : null });
     } catch (e) {}
   }
@@ -789,7 +807,7 @@
     if (S.mode === 'satellite' && !S.overlay && S.base === 'daily') {
       html = '<div class="fssat-kh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily') + northNote('daily');
     }
-    var dotsOn = window.FSSatDots && FSSatDots.layer && FSSatDots.count;  /* their key replaces the region-report key */
+    var dotsOn = window.FSSatDots && FSSatDots.layer && (FSSatDots.layer === 'none' || FSSatDots.count);  /* their key replaces the region-report key */
     if (S.mode === 'satellite' && !dotsOn && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();
     /* 2026-12-20 (owner: "switching from these maps should show other things like dots"): js/fs-sat-dots.js says what its dots are. */
     if (S.mode === 'satellite' && window.FSSatDots && FSSatDots.keyLine) { try { html += FSSatDots.keyLine() || ''; } catch (e) {} }
@@ -880,8 +898,9 @@
         (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
         (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '') + '</div>';
       body += '<div class="fssat-sec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
+        '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">All signals</button>' +
         OVERLAY_ORDER.map(function (k) { return '<button type="button" role="radio" data-fslayer="' + k + '" aria-checked="' + (S.overlay === k) + '">' + esc(OVERLAYS[k].name) + '</button>'; }).join('') +
-        '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">None</button></div>@@MEANS@@';
+        '</div>@@MEANS@@';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
         body += '<div class="fssat-layer"><div class="fssat-lt">' + esc(o.long) + '</div>' +
@@ -1010,8 +1029,31 @@
     var m = map();
     if (!m || !canvas()) return setTimeout(boot, 200);
     ensurePanes(m); renderToggle();
-    m.on('resize', function () { if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; fitCropBelt(); } });  /* a fit skipped while hidden (2026-12-21) */
+    m.on('resize', function () { if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) fitCropBelt(); } });  /* a fit skipped while hidden (2026-12-21) */
     var cv = canvas(); cv.classList.add('fs-mode-risk');
+    m.on('dragstart boxzoomstart', function () { S.userMoved = true; });
+    /* Track input, not zoomstart: Leaflet fires zoomstart for programmatic fits too. */
+    m.getContainer().addEventListener('wheel', function () { S.userMoved = true; }, { passive: true });
+    m.getContainer().addEventListener('touchstart', function (e) { if (e.touches.length > 1) S.userMoved = true; }, { passive: true });
+    m.getContainer().addEventListener('keydown', function (e) { if (/^(Arrow.*|[+\-=])$/.test(e.key)) S.userMoved = true; });
+    m.getContainer().addEventListener('click', function (e) { if (e.target.closest('.leaflet-control-zoom')) S.userMoved = true; }, true);
+    m.getContainer().addEventListener('dblclick', function () { S.userMoved = true; });
+    /* showTab toggles #tab-global.active without dispatching an event. */
+    var page = document.getElementById('tab-global'), visible = page && page.classList.contains('active');
+    var tabVisible = function () {
+      var on = page.classList.contains('active') && cv.getBoundingClientRect().width > 0, returned = on && !visible; visible = on;
+      if (returned) requestAnimationFrame(function () {
+        m.invalidateSize();
+        if (S.mode === 'risk') return;
+        /* A region report is open: keep its view (re-apply it if the map was hidden when it flew); otherwise the crop-belt fit. */
+        if (S.focus) { if (m.getZoom() < S.focus.z - 1) m.setView(S.focus.c, S.focus.z, { animate: false }); }
+        else if (!S.userMoved) fitCropBelt();
+      });
+    };
+    if (page) {
+      new MutationObserver(tabVisible).observe(page, { attributes: true, attributeFilter: ['class'] });
+      if ('ResizeObserver' in window) new ResizeObserver(tabVisible).observe(cv);
+    }
     var p = new URLSearchParams(location.search), tab = (p.get('tab') || '').toLowerCase();
     var mode = (p.get('mode') || '').toLowerCase();
     if (!mode && (tab === 'satellite' || location.pathname === '/satellite')) mode = 'satellite';
@@ -1038,9 +1080,9 @@
       else { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }); io.observe(cv); }
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
-  window.FSSat = { setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
+  window.FSSat = { focusOn: focusOn, unfocus: unfocus, setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
                    get mode() { return S.mode; }, get overlay() { return S.overlay; }, setLayer: function (k) { if (S.mode === 'satellite') { setOverlay(k || null); renderState(); } },
-                   spark: spark, gaugeCol: gaugeCol, gaugeOk: gaugeOk, overlays: OVERLAYS, bases: BASES,
+                   loadGdacs: loadGdacs, floodMarkers: floodMarkers, spark: spark, gaugeCol: gaugeCol, gaugeOk: gaugeOk, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {
                      var o = OVERLAYS[key]; return GIBS + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + encodeURIComponent(o.id) +
                        '&STYLES=&CRS=EPSG:4326&BBOX=-60,-180,85,180&WIDTH=360&HEIGHT=145&FORMAT=image/png&TRANSPARENT=true&TIME=' + encodeURIComponent(d); } };

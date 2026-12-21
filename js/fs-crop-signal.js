@@ -66,7 +66,7 @@
     var r = row && row.signals ? row : (row && S.byId[row.driver || (row.regions || [])[0]]);
     if (!r || lvOf(row) === 'no_data') return 'none';
     var fams = (r.score && r.score.families) || [];
-    if (fams.length || (r.score && r.score.price)) return 'observed';
+    if (fams.length) return 'observed';
     var en = r.signals.enso;
     if (en && en.change_pct != null && en.change_pct <= -5) return en.basis;
     return 'observed';

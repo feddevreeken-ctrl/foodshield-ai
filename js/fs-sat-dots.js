@@ -4,8 +4,8 @@
    crop region, NOAA VHI against the same week in 1982-2025; hollow = the national average stands in), Rain = sat_rain.json
    (CHIRPS 30-day rain, class colours; grey = dry season), Heat and Soil moisture = early_warning.json indicators that read ERA5
    via Open-Meteo (only those points), Fires = sat_fires.json (7-day VIIRS count within 1 degree of the region, a fixed-size
-   badge, not a cropland count), Sea temp = the four CPC Nino boxes with the weekly anomaly from enso.json, None = crop_signals.json
-   level per region. Floods: the parent draws its own marks, so nothing here. Dots are fixed-size and never scaled; solid = an
+   badge, not a cropland count), Sea temp = the four CPC Nino boxes with the weekly anomaly from enso.json, All signals = crop_signals.json
+   level boxes plus fire spikes and current GDACS alerts. The Floods layer has its own marks in the parent. Dots are fixed-size and never scaled; solid = an
    observed reading, hollow = a fallback. A region with no reading gets no dot. A click opens the region view (FSSatReport.go).
    Thinned by a pixel grid at zoom 4 and below (flagged first), everything from zoom 5.
    window.FSSatDots = { drawsNino: true, keyLine(): HTML for the Satellite key (one line, '' when there are no dots), refresh(), layer }.
@@ -21,15 +21,17 @@
   var sgn = function (v, dp) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(dp); };
   var ok = function (v) { return typeof v === 'number' && isFinite(v); };
   var cropName = function (c) { return c === 'corn' ? 'maize' : String(c || '').replace(/_/g, ' '); };
+  var pl = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
   var ttl = function (r) { return (r.crop_label || cropName(r.crop)) + ', ' + (r.area || r.id); };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
-  var FILES = { veg: 'sat_vegetation', rain: 'sat_rain', fires: 'sat_fires', ew: 'early_warning', enso: 'enso' };
-  var NEED = { ndvi: ['veg'], rain: ['rain'], fires: ['fires'], lst: ['ew'], soil: ['ew'], sst: ['enso'], none: [] };
+  var FILES = { veg: 'sat_vegetation', rain: 'sat_rain', fires: 'sat_fires', ew: 'early_warning', enso: 'enso', crop: 'crop_signals' };
+  var NEED = { ndvi: ['veg'], rain: ['rain'], fires: ['fires'], lst: ['ew'], soil: ['ew'], sst: ['enso'], none: ['crop'] };
   var X = { d: {}, m: {}, err: {}, layer: null, pts: [], info: null, group: null, tok: 0, timer: 0, map: null };
 
   (function () {
     var st = document.createElement('style'); st.id = 'fs-sat-dots-styles';
     st.textContent =
+      '.fs-all-signals .leaflet-fsSatReport-pane path:not(.fsd-region){display:none;}' +
       '.fsdot{display:flex;align-items:center;justify-content:center;cursor:pointer;}' +
       '.fsd{display:block;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--c);border:1.5px solid #0b0d10;}' +
       '.fsd.is-h{width:12px;height:12px;background:rgba(11,13,16,.45);border:2px dashed var(--c);}' +
@@ -54,12 +56,13 @@
     if (X.d[k] || X.err[k]) return Promise.resolve();
     return fetch('data/' + FILES[k] + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { X.d[k] = (j && j.data) || j || {}; X.m[k] = (j && j._meta) || {}; })
-      .catch(function (e) { X.err[k] = String((e && e.message) || e); });
+      .catch(function (e) { X.err[k] = String((e && e.message) || e); console.warn('[FoodShield] sat-dots feed failed', k, e); });
   }
   function load(key) {
-    (NEED[key] || []).concat(key === 'none' ? ['crop'] : []).forEach(function (k) { delete X.err[k]; });  /* retry a feed that failed earlier (2026-12-21) */
-    var need = (NEED[key] || []).map(get);
-    if (key === 'none') need.push(!window.FSCrop ? Promise.resolve().then(function () { X.err.crop = 'FSCrop missing'; }) : FSCrop.load().then(function (d) { X.d.crop = d; }, function (e) { X.err.crop = String((e && e.message) || e); }));
+    var feeds = (NEED[key] || []).concat(key === 'none' ? ['fires', 'ew'] : []);
+    feeds.concat(['gdacs']).forEach(function (k) { delete X.err[k]; });
+    var need = feeds.map(get);
+    if (key === 'none') need.push(FSSat.loadGdacs().then(function (j) { X.d.gdacs = j.data || {}; X.m.gdacs = j._meta || {}; }, function (e) { X.err.gdacs = 'GDACS feed missing: ' + String((e && e.message) || e); console.warn('[FoodShield] sat-dots GDACS feed failed', e); }));
     return Promise.all(need);
   }
   var kept = function (k) { var q = X.m[k] && X.m[k].kept_last_good; return q ? ' (feed kept from ' + dmy(X.m[k].generated_at) + ')' : ''; };
@@ -84,7 +87,7 @@
            fb ? 'National average: NOAA has no sub-national cropland series for this region, so the country mean of ' + (r.name || r.iso) + ' stands in.' : 'Cropland mean of ' + (r.name || 'the province') + '.'],
           'NOAA STAR Vegetation Health, observed by satellite' + kept('veg')) });
     });
-    return { pts: pts, line: swatch(VEG.map(function (b) { return b[1]; })) + pts.length + ' crop regions, VHI against the same week in 1982-2025, ' + dm(last) + '. Dashed ring: ' + nat + ' use the national average.' };
+    return { pts: pts, line: swatch(VEG.map(function (b) { return b[1]; })) + pl(pts.length, 'crop region', 'crop regions') + ', VHI against the same week in 1982-2025, ' + dm(last) + '. Dashed ring: ' + nat + ' use the national average.' };
   }
   function bRain() {
     var R = X.d.rain.regions || {}, pts = [], dry = 0, last = '', cls = (((X.d.rain.classes || {}).classes) || []).map(function (c) { return c.colour; });
@@ -104,7 +107,7 @@
         tip: tip(base, num(d.mm) + ' mm' + (pct != null ? ' · ' + pct + '% of normal' : ''), r.colour,
           ['Normal ' + num(d.normal_mm) + ' mm for the same 6 pentads (CHIRPS 1991-2020); ' + r.class_label + (ok(d.spi) ? ' (SPI ' + sgn(d.spi, 2) + ')' : ''), when], src) });
     });
-    return { pts: pts, line: swatch(cls) + pts.length + ' crop-belt CHIRPS cells, 30-day rain against the 1991-2020 normal, ' + dm(last) + '. Grey: ' + dry + ' in dry season.' };
+    return { pts: pts, line: swatch(cls) + pl(pts.length, 'crop-belt CHIRPS cell', 'crop-belt CHIRPS cells') + ', 30-day rain against the 1991-2020 normal, ' + dm(last) + '. Grey: ' + dry + ' in dry season.' };
   }
   function bFires() {
     var R = X.d.fires.regions || {}, pts = [], seen = {}, last = '', hi = 0;
@@ -119,7 +122,7 @@
            'Counted within 1 degree of the region point, not on a cropland map: forest, grass, flares and towns are in the box.', '7 days to ' + dmy(r.to)],
           'NASA FIRMS VIIRS NOAA-20, observed by satellite' + kept('fires')) });
     });
-    return { pts: pts, line: pts.length + ' count badges: VIIRS fire detections in 7 days within 1 degree of a crop region, to ' + dm(last) + ' (' + hi + ' above last year). Not a cropland count.' };
+    return { pts: pts, line: pl(pts.length, 'count badge', 'count badges') + ': VIIRS fire detections in 7 days within 1 degree of a crop region, to ' + dm(last) + ' (' + hi + ' above last year). Not a cropland count.' };
   }
   /* Heat and Soil: only the early-warning rows that carry an ERA5 indicator for the variable. */
   function bEra(key) {
@@ -132,17 +135,32 @@
       pts.push({ id: r.id, lat: lat, lon: lon, col: col, flag: !!ind.fired, pri: (ind.fired ? 100 : 0) + (ind.strong ? 10 : 0), plain: ttl(r) + ': ' + what,
         tip: tip(ttl(r), what, ind.fired ? col : null, [ind.label + ': ' + ind.value_text, ind.percentile_text, 'Flag rule: ' + ind.threshold, 'To ' + dmy(ind.as_of)], ind.source + ', observed' + kept('ew')) });
     });
-    return { pts: pts, line: swatch(heat ? ['#ef4b2d', '#9aa0a8'] : ['#c98a3a', '#4aa3ff', '#9aa0a8']) + (heat ? 'Hot days' : 'Root-zone soil moisture') + ' from ERA5 via Open-Meteo, read at ' + pts.length + ' early-warning points only: ' + flagged + ' flagged (ring), to ' + dm(last) + '. No dot elsewhere.' };
+    return { pts: pts, line: swatch(heat ? ['#ef4b2d', '#9aa0a8'] : ['#c98a3a', '#4aa3ff', '#9aa0a8']) + (heat ? 'Hot days' : 'Root-zone soil moisture') + ' from ERA5 via Open-Meteo, read at ' + pl(pts.length, 'early-warning point', 'early-warning points') + ' only: ' + flagged + ' flagged (ring), to ' + dm(last) + '. No dot elsewhere.' };
+  }
+  function cropBox(r) {
+    var ew = ((X.d.ew || {}).rows || []).filter(function (e) { return e.id === r.id; })[0];
+    var b = r.bbox || (r.geo && r.geo.bbox) || (ew && ew.geo && ew.geo.bbox);
+    var f = r.box || ((((X.d.fires || {}).regions || {})[r.id] || {}).box);
+    if (!b && f) b = [f.w, f.s, f.e, f.n];
+    return Array.isArray(b) && b.length === 4 && b.every(ok) && b[0] < b[2] && b[1] < b[3] ? b : null;
   }
   function bLevel() {
-    var R = (X.d.crop || {}).regions || [], pts = [], none = 0, C = (window.FSCrop && FSCrop.colour) || {}, W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 4, warning: 3, watch: 2, none: 1 }, last = '';
+    var R = (X.d.crop || {}).regions || [], pts = [], C = (window.FSCrop && FSCrop.colour) || {}, W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 4, warning: 3, watch: 2, none: 1 }, last = '';
     R.forEach(function (r) {
-      if (!ok(r.lat) || !ok(r.lon)) return; if (!ORD[r.level]) { none++; return; }
+      /* 2026-12-21 (owner: "not too cluttered"): only watch, warning and alert are drawn; unflagged regions get no box. */
+      if (!ok(r.lat) || !ok(r.lon) || !(ORD[r.level] > 1)) return;
       if (r.as_of > last) last = r.as_of;
-      pts.push({ id: r.id, lat: r.lat, lon: r.lon, col: C[r.level] || '#8a887e', flag: r.level === 'alert' || r.level === 'warning', pri: ORD[r.level], plain: ttl(r) + ': ' + (W[r.level] || r.level),
+      pts.push({ id: r.id, lat: r.lat, lon: r.lon, box: cropBox(r), col: C[r.level] || '#8a887e', flag: r.level === 'alert' || r.level === 'warning', pri: ORD[r.level], plain: ttl(r) + ': ' + (W[r.level] || r.level),
         tip: tip(ttl(r), W[r.level] || r.level, C[r.level], [r.reason, r.stage ? 'Crop stage: ' + r.stage : '', 'As of ' + dmy(r.as_of)], 'FoodShield rules over NOAA VHI, CHIRPS, ERA5; observed inputs set the level') });
     });
-    return { pts: pts, line: swatch(['alert', 'warning', 'watch', 'none'].map(function (k) { return C[k]; })) + pts.length + ' crop regions by crop-signal level (alert, warning, watch, no flag), ' + dm(last) + (none ? '; ' + none + ' with no data are not drawn' : '') + '.' };
+    var count = pts.length, fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; });
+    X.floods = X.err.gdacs ? [] : FSSat.floodMarkers({ data: X.d.gdacs }, X.pane);
+    var dates = Object.keys((X.d.fires || {}).regions || {}).map(function (id) { return X.d.fires.regions[id].to || ''; }).sort();
+    var line = count + ' flagged crop ' + (count === 1 ? 'region' : 'regions') + ' (of ' + R.length + ' tracked), as of ' + dm(last || X.d.crop.as_of_date) +
+      (X.err.fires ? '; sat_fires feed missing' : '; ' + pl(fire.length, 'fire spike', 'fire spikes') + ' above last year (NASA FIRMS), ' + dm(dates[dates.length - 1]) + kept('fires')) +
+      (X.err.gdacs ? '; GDACS flood feed missing' : '; ' + pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at)) +
+      (X.err.ew ? '; early_warning box feed missing' : '') + '. Levels: FoodShield rules on NOAA VHI, CHIRPS, ERA5. Unflagged regions are not drawn.';
+    return { pts: pts.concat(fire), count: count + fire.length + X.floods.length, line: line };
   }
 
   /* ---------- sea temp: the four CPC Nino boxes ---------- */
@@ -170,7 +188,13 @@
   }
 
   /* ---------- drawing ---------- */
-  function clear() { var m = map(); if (X.group && m) m.removeLayer(X.group); X.group = null; }
+  function clear() {
+    (X.reused || []).forEach(function (r) {
+      r.layer.off('mouseover mouseout click', r.paint); r.layer.setStyle(r.style); r.layer.setBounds(r.bounds);
+      if (r.tip) r.layer.bindTooltip(r.tip, r.tipOptions); else r.layer.unbindTooltip();
+      var el = r.layer.getElement(); if (el) el.classList.remove('fsd-region');
+    }); X.reused = [];
+    var m = map(); if (X.group && m) m.removeLayer(X.group); X.group = null; }
   function iconFor(p) {
     return p.icon || (p.icon = p.badge ? L.divIcon({ className: 'fsdot', iconSize: [30, 20], html: '<span class="fsd-b' + (p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '">' + esc(p.badge) + '</span>' })
       : L.divIcon({ className: 'fsdot', iconSize: [20, 20], html: '<span class="fsd' + (p.hollow ? ' is-h' : '') + (p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '"></span>' }));
@@ -178,16 +202,38 @@
   function go(id) { if (window.FSSatReport && FSSatReport.go) FSSatReport.go(id); }
   function draw() {
     var m = map(); if (!m) return;
-    /* Below zoom 4 the region-report dots (fs-sat-report.js, VHI class) sat at the same places in another colour: they step
-       aside while this layer's dots are on; from zoom 4 their 2-degree boxes stay as the region outline. */
-    var rp = m.getPane('fsSatReport'); if (rp) rp.style.display = X.layer && X.pts.length && m.getZoom() < 4 ? 'none' : '';
+    if (X.layer !== 'sst') clear();
+    var all = X.layer === 'none', report = {}, rp = m.getPane('fsSatReport');
+    m.getContainer().classList.toggle('fs-all-signals', all);
+    if (rp) rp.style.display = all ? '' : X.layer && X.pts.length && m.getZoom() < 4 ? 'none' : '';
     if (!X.layer || X.layer === 'sst') return;
-    clear(); if (!X.pts.length) return;
-    var z = m.getZoom(), wide = X.layer === 'fires' ? 10 : 0, cell = z <= 3 ? 24 + wide : z < 5 ? 14 + wide : 0, b = m.getBounds().pad(0.08), seen = {}, g = L.layerGroup();
+    /* At regional zoom reuse the report's rectangles, restoring their styles/tooltips on exit.
+       Below zoom 4 its dots stay hidden and our feed bounds draw at every zoom. */
+    if (all && m.getZoom() >= 4) m.eachLayer(function (l) {
+      if (l.options && l.options.pane === 'fsSatReport' && l.getBounds && l._fsId) report[l._fsId] = l;  /* js/fs-sat-report.js tags each box with its region id */
+    });
+    var z = m.getZoom(), wide = X.layer === 'fires' ? 10 : 0, cell = all ? 0 : z <= 3 ? 24 + wide : z < 5 ? 14 + wide : 0, b = m.getBounds().pad(0.08), seen = {}, g = L.layerGroup();
     X.pts.forEach(function (p) {
-      if (p.lat < b.getSouth() || p.lat > b.getNorth()) return;
+      if (p.box ? p.box[3] < b.getSouth() || p.box[1] > b.getNorth() : p.lat < b.getSouth() || p.lat > b.getNorth()) return;
       for (var k = -2; k <= 2; k++) {
-        var lo = p.lon + 360 * k; if (lo < b.getWest() || lo > b.getEast()) continue;
+        var lo = p.lon + 360 * k, sh = 360 * k;
+        if (p.box ? p.box[2] + sh < b.getWest() || p.box[0] + sh > b.getEast() : lo < b.getWest() || lo > b.getEast()) continue;
+        if (p.box) {
+          var bounds = [[p.box[1], p.box[0] + sh], [p.box[3], p.box[2] + sh]];
+          var style = { color: p.col, weight: 1.5, opacity: 1, fillColor: p.col, fill: true, fillOpacity: 0.28, dashArray: null };
+          var rect = k === 0 && report[p.id] ? report[p.id] : null; if (rect) delete report[p.id];
+          if (rect) {
+            var old = rect.getTooltip(), paint = (function (r, st) { return function (e) { r.setStyle(st); if (e.type === 'click') later(); }; })(rect, style);
+            X.reused.push({ layer: rect, style: Object.assign({}, rect.options, { weight: 1, opacity: 0.9, fillOpacity: 0 }), bounds: rect.getBounds(), tip: old && old.getContent(), tipOptions: old && old.options, paint: paint });
+            rect.setBounds(bounds).setStyle(style); rect.on('mouseover mouseout click', paint);
+            var el = rect.getElement(); if (el) el.classList.add('fsd-region');
+          } else {
+            rect = L.rectangle(bounds, Object.assign({ pane: X.pane, bubblingMouseEvents: false }, style));
+            rect.on('click', (function (id) { return function () { go(id); }; })(p.id)); g.addLayer(rect);
+          }
+          rect.bindTooltip(p.tip, { sticky: true, direction: 'top', className: 'fssat-tip fsdot-tw' });
+          continue;
+        }
         if (cell) {  /* keep a point only when no kept point is within `cell` px: spacing is guaranteed, and flagged points are tried first */
           var q = m.project([p.lat, lo], z), cx = Math.floor(q.x / cell), cy = Math.floor(q.y / cell), near = false;
           for (var i = -1; i <= 1 && !near; i++) for (var j = -1; j <= 1 && !near; j++) (seen[(cx + i) + ':' + (cy + j)] || []).forEach(function (o) { if (Math.abs(o[0] - q.x) < cell && Math.abs(o[1] - q.y) < cell) near = true; });
@@ -200,6 +246,7 @@
         g.addLayer(mk);
       }
     });
+    if (all) (X.floods || []).forEach(function (mk) { g.addLayer(mk); });
     X.group = g.addTo(m);
   }
   var later = function () { clearTimeout(X.timer); X.timer = setTimeout(draw, 90); };
@@ -207,14 +254,15 @@
 
   function sync() {
     var m = map(), mode = window.FSSat && FSSat.mode, ov = window.FSSat && FSSat.overlay, key = mode === 'satellite' && ov !== 'flood' ? (ov || 'none') : null;
-    clear(); X.pts = []; X.info = null; X.layer = key; var tok = ++X.tok;
+    clear(); X.floods = []; X.pts = []; X.info = null; X.layer = key; var tok = ++X.tok;
     if (!m || !key || !(key in NEED)) { X.layer = null; draw(); fire(); return; }
     if (!X.pane) { X.pane = 'fsSatDots'; if (!m.getPane(X.pane)) { var el = m.createPane(X.pane); el.style.zIndex = 647; } }  /* above fsSatReport (646), whose own region dots sit under these */
-    if (X.map !== m) { X.map = m; m.on('moveend', later); }
+    if (X.map !== m) { X.map = m; m.on('moveend', later); m.on('layeradd', function (e) { if (e.layer.options && e.layer.options.pane === 'fsSatReport' && e.layer.getBounds && X.layer === 'none') later(); }); }
+    if (key !== 'sst') draw();
     load(key).then(function () {
       if (tok !== X.tok) return;
-      var need = (NEED[key] || []).concat(key === 'none' ? ['crop'] : []), bad = need.filter(function (k) { return X.err[k] || !X.d[k]; });
-      if (bad.length) { X.info = { n: 0, line: 'Dots unavailable: ' + bad.map(function (k) { return (FILES[k] || 'crop_signals') + ' feed missing'; }).join(', ') + '.' }; fire(); return; }
+      var need = NEED[key] || [], bad = need.filter(function (k) { return X.err[k] || !X.d[k] || (k === 'crop' && !(X.d.crop.regions || []).length); });
+      if (bad.length) { X.info = { n: 0, line: 'Signals unavailable: ' + bad.map(function (k) { return (FILES[k] || 'crop_signals') + ' feed missing'; }).join(', ') + '.' }; fire(); return; }
       var r = { ndvi: bVeg, rain: bRain, fires: bFires, lst: function () { return bEra('obs_heat'); }, soil: function () { return bEra('soil'); }, sst: bNino, none: bLevel }[key]();
       X.pts = r.pts.sort(function (a, b) { return b.pri - a.pri; }); X.info = { n: r.count != null ? r.count : r.pts.length, line: r.line };
       draw(); fire();

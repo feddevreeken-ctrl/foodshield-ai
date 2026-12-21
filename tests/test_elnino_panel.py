@@ -3112,6 +3112,19 @@ def main() -> int:
         check("Satellite layers bring their own points: fs-sat-dots.js is loaded, fixed-size, draws the Nino boxes, no dot without a reading",
               '<script src="js/fs-sat-dots.js">' in src and "drawsNino: true" in _dots and "FSSatDots.drawsNino" in _sat
               and "if (!ok(r.lat) || !ok(r.lon) || !ok(p) || !ok(r.vhi)) return;" in _dots and "circleMarker" not in _dots and "L.circle(" not in _dots)
+        check("Satellite defaults to All signals first, preserves explicit layers and leaves the layer URL empty",
+              "setOverlay(opts.layer !== undefined ? opts.layer : (S.overlay || ''))" in _sat
+              and _sat.index('>All signals</button>') < _sat.index('OVERLAY_ORDER.map')
+              and "layer: S.mode === 'satellite' && S.overlay ? S.overlay : null" in _sat)
+        check("All signals uses feed boxes, reuses report rectangles, and keeps only flagged fire badges",
+              "ew.geo.bbox" in _dots and "[f.w, f.s, f.e, f.n]" in _dots
+              and "report[l._fsId] = l" in _dots and "fillOpacity: 0.28" in _dots
+              and "!(ORD[r.level] > 1)) return;" in _dots
+              and "bFires().pts.filter(function (p) { return p.flag; })" in _dots)
+        check("All signals requires only crop data and counts current GDACS alerts through the shared loader",
+              "none: ['crop']" in _dots and "FSSat.loadGdacs()" in _dots
+              and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), '" in _dots
+              and "sat_fires feed missing" in _dots and "GDACS flood feed missing" in _dots)
         page.evaluate("showTab('ensoharvest')")
         page.wait_for_selector('#subview-ensoharvest.active .enso-subview-meta')
         # 2026-10-01 consolidation: only forecast-distribution pairs are rows; coverage distinctions moved to the literature fold.

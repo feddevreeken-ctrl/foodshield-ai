@@ -25,7 +25,7 @@
     '.frv-sp{margin-top:10px;}.frv-sph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;}.frv-sph b{font-weight:600;}.frv-sph span{font-variant-numeric:tabular-nums;color:var(--t1);}' +
     '.frv-svg{position:relative;margin-top:3px;}.frv-svg svg{display:block;width:100%;height:64px;overflow:visible;}' +
     '.frv-ax{display:flex;justify-content:space-between;font:10px/1.5 "Geist Mono",monospace;color:var(--t-meta);}' +
-    '.frv-y{position:absolute;left:0;font:9.5px/1 "Geist Mono",monospace;color:var(--t-meta);background:var(--bg2);padding:0 2px 0 0;pointer-events:none;}' +
+    '.frv-y{position:absolute;left:0;font:9.5px/1 "Geist Mono",monospace;color:var(--t-meta);background:var(--bg2);padding:0 2px 0 0;pointer-events:none;}.frv-y::before{content:attr(data-v);}' +
     '.frv-x{position:absolute;top:0;bottom:0;width:1px;background:var(--t2);pointer-events:none;display:none;}' +
     '.frv-tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--bg3,#24242c);border:1px solid var(--b2);border-radius:3px;padding:3px 6px;font-size:11px;white-space:nowrap;color:var(--t1);pointer-events:none;display:none;z-index:2;}' +
     '.frv-k{display:inline-block;width:14px;height:0;border-top:2px solid var(--t1);vertical-align:3px;margin-right:4px;}.frv-k.is-n{border-top:1.5px dashed #8a887e;}.frv-k.is-b{height:7px;border:0;background:rgba(138,136,126,.22);vertical-align:0;}' +
@@ -34,7 +34,8 @@
     '.frv-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;margin:10px 0 4px;}.frv-key span{display:block;font-size:11px;color:var(--t-meta);}.frv-key b{display:block;font:600 26px/1.15 "Geist Mono",monospace;font-variant-numeric:tabular-nums;color:var(--t1);}.frv-key.is-low b{color:#e2a35c;}.frv-key small{display:block;font-size:11px;color:var(--t2,#b9b7ae);line-height:1.35;}.frv-key small+small{color:var(--t-meta);}' +
     '.frv-play{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--t1);}.frv-play a{color:var(--accent);}' +
     '.frv-k.is-h{width:12px;height:8px;border:0;vertical-align:-1px;background:repeating-linear-gradient(45deg,#8a887e 0 1.5px,transparent 1.5px 4px);}' +
-    '.frv-fold{margin-top:14px;font-size:11.5px;color:var(--t-meta);}.frv-fold summary{cursor:pointer;color:var(--t2,#b9b7ae);}.frv-fold ul{margin:6px 0 0;padding-left:16px;line-height:1.5;}' +
+    '.frv-fold{margin-top:14px;font-size:11.5px;color:var(--t-meta);}.frv-fold summary{cursor:pointer;color:var(--t2,#b9b7ae);}.frv-fold .frv-src{margin:6px 0 0;padding-left:16px;line-height:1.5;}' +
+    '.frv-ans{font-size:14.5px;}.frv-ans .fsc-lv{margin-right:0;}.frv-why{margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--t1);}.frv-why li{margin:3px 0;}.frv-why b{font-weight:600;}.frv-more .frv-sp:first-of-type{margin-top:6px;}' +
     '.frv-dots{font-size:11px;}.frv-w{font-size:12px;color:var(--t2);}.frv-w span{color:var(--t-meta);}.frv-miss{margin-top:12px;}.frv-lv b{font-weight:600;}' +
     '.frv-links{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;margin-top:10px;}.frv-links a,.frv-links .fsr-go{color:var(--accent);text-decoration:none;font-size:12px;}.frv-links a:hover,.frv-links .fsr-go:hover{text-decoration:underline;}';
   (function () { var st = document.createElement('style'); st.id = 'fs-region-view-styles'; st.textContent = CSS; document.head.appendChild(st); })();
@@ -66,13 +67,13 @@
     var last = pts.filter(function (p) { return p[1] != null; }).pop();
     var dot = dots ? pts.map(function (p, i) { return p[1] == null ? '' : '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="2.6" fill="#ebe9e2" vector-effect="non-scaling-stroke"/>'; }).join('') : last ? '<circle cx="' + X(pts.indexOf(last)).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="3" fill="#ebe9e2" stroke="#1a1a21" stroke-width="2" vector-effect="non-scaling-stroke"/>' : '';
     var lab = key === 'vhi' ? 'VHI by week against 1991-2020' : '30-day rain against 1991-2020';
-    return '<div class="frv-svg" data-frv="' + esc(JSON.stringify({ k: key, u: unit, p: pts })) + '"><svg viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" role="img" aria-label="' + esc(lab + ', ' + day(pts[0][0]) + ' to ' + day(pts[n - 1][0])) + '">' +
+    return '<div class="frv-svg" data-frv="' + esc(JSON.stringify({ k: key, u: unit, p: pts })) + '"><svg viewBox="0 0 ' + W + ' ' + Ht + '" preserveAspectRatio="none" role="img" aria-label="' + esc(lab + ', ' + day(pts[0][0]) + ' to ' + day(pts[n - 1][0]) + ', axis ' + Math.round(y[0]) + unit + ' to ' + Math.round(y[1]) + unit) + '">' +
       '<defs><pattern id="' + id + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#55545e" stroke-width="1.5"/></pattern></defs>' +
       '<line x1="0" x2="' + W + '" y1="' + Ht + '" y2="' + Ht + '" stroke="#2d2d38" vector-effect="non-scaling-stroke"/>' + band + gaps + thr +
       '<path d="' + path(2) + '" fill="none" stroke="#8a887e" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>' +
       (dots ? '' : '<path d="' + path(1) + '" fill="none" stroke="#ebe9e2" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>') + dot +
-      '</svg><span class="frv-y" style="top:-2px">' + Math.round(y[1]) + unit + '</span><span class="frv-y" style="bottom:-2px">' + Math.round(y[0]) + unit + '</span><div class="frv-x"></div><div class="frv-tip"></div></div>' +
-      '<div class="frv-ax"><span>' + esc(day(pts[0][0])) + '</span><span>' + esc(day(pts[n - 1][0])) + '</span></div>';
+      '</svg><span class="frv-y" aria-hidden="true" style="top:-2px" data-v="' + esc(Math.round(y[1]) + unit) + '"></span><span class="frv-y" aria-hidden="true" style="bottom:-2px" data-v="' + esc(Math.round(y[0]) + unit) + '"></span><div class="frv-x"></div><div class="frv-tip"></div></div>' +
+      '<div class="frv-ax"><span>' + esc(day(pts[0][0])) + '</span> <span>' + esc(day(pts[n - 1][0])) + '</span></div>';
   }
   /* VHI axis: the data and its normal band with 10 points of room, always holding the 40 stress line, within 0-100 */
   function vRange(pts) {
@@ -90,20 +91,24 @@
   }
   function rainBlock(h, cr, miss) {
     var r = h && h.rain, s = (cr.signals || {}).rain || {};
-    var now = s.dry_season ? 'dry season, ' + s.mm_30d + ' mm' : s.pct_of_normal != null ? Math.round(s.pct_of_normal) + '% of normal' : s.spi_30d != null ? 'SPI ' + sgn(s.spi_30d, 1) : 'n/a';
+    /* Round 6: with no scored rain signal this run (basis no_data), the newest history point stands in, labelled as such. */
+    var lastR = ((r && r.points) || []).filter(function (p) { return p[1] != null; }).pop();
+    var now = s.dry_season ? 'dry season, ' + s.mm_30d + ' mm' : s.pct_of_normal != null ? Math.round(s.pct_of_normal) + '% of normal' : s.spi_30d != null ? 'SPI ' + sgn(s.spi_30d, 1) :
+      lastR ? Math.round(lastR[1]) + ' mm' + (lastR[2] != null ? ' vs ' + Math.round(lastR[2]) + ' normal' : '') : 'no reading for the latest 30 days';
+    var to = s.as_of || (lastR && lastR[0]), unscored = s.basis === 'no_data' && lastR ? ' Newest history point; the level did not use rain this run.' : '';
     if (r && r.sparse && r.points && r.points.some(function (p) { return p[1] != null; })) {
       var mx0 = Math.max.apply(null, r.points.map(function (p) { return Math.max(p[1] || 0, p[2] || 0); })) || 1;
       return '<div class="frv-sp"><div class="frv-sph"><b>Rain, 30-day total</b><span>' + esc(now) + '</span></div>' + spark('rain', r.points, [0, mx0 * 1.08], ' mm', true) +
-        '<p class="frv-meta"><i class="frv-k"></i>dots: the ' + r.have + ' complete 30-day totals cached so far <i class="frv-k is-n"></i>1991-2020 normal. History building since ' + esc(day(r.building_since)) + ': this CHIRPS cell was added recently, so the line fills in one pentad at a time.</p></div>';
+        '<p class="frv-meta"><i class="frv-k"></i>dots: the ' + r.have + ' complete 30-day totals cached so far <i class="frv-k is-n"></i>1991-2020 normal. CHIRPS v3, observed (preliminary), to ' + esc(day(to)) + '.' + unscored + ' History building since ' + esc(day(r.building_since)) + ': this CHIRPS cell was added recently, so the line fills in one pentad at a time.</p></div>';
     }
     if (!r || !r.points || !r.points.some(function (p) { return p[1] != null; })) { miss.push('rain history' + (h && h.rain_note ? ' (' + h.rain_note + ')' : '')); return ''; }
     var mx = Math.max.apply(null, r.points.map(function (p) { return Math.max(p[1] || 0, p[2] || 0); })) || 1, g = nGaps(r.points);
     return '<div class="frv-sp"><div class="frv-sph"><b>Rain, 30-day total</b><span>' + esc(now) + '</span></div>' + spark('rain', r.points, [0, mx * 1.08], ' mm') +
-      '<p class="frv-meta"><i class="frv-k"></i>30-day total, mm <i class="frv-k is-n"></i>1991-2020 normal of the same days. CHIRPS v3, 2.5-degree cell, observed (preliminary), to ' + esc(day(s.as_of)) + '.' + (g ? ' ' + g + ' of ' + r.points.length + ' points missing (pentads not cached), hatched.' : '') + '</p></div>';
+      '<p class="frv-meta"><i class="frv-k"></i>30-day total, mm <i class="frv-k is-n"></i>1991-2020 normal of the same days. CHIRPS v3, 2.5-degree cell, observed (preliminary), to ' + esc(day(to)) + '.' + unscored + (g ? ' ' + g + ' of ' + r.points.length + ' points missing (pentads not cached), hatched.' : '') + '</p></div>';
   }
   function era5Line(cr, k, ctx) {
     var s = (cr.signals || {})[k] || {}, ew = ctx.d && ctx.d.eww && ctx.d.eww[cr.id];
-    if (s.basis === 'observed' && s.value_text) return esc(s.value_text) + (s.fired ? ', flagged' : '') + ' <span class="frv-meta">(ERA5, ' + esc(day(s.as_of)) + ')</span>';
+    if (s.basis === 'observed' && s.value_text) return esc(days1(s.value_text)) + (s.fired ? ', flagged' : '') + ' <span class="frv-meta">(ERA5, ' + esc(day(s.as_of)) + ')</span>';
     if (!cr.early_warning_row) return '<span class="frv-meta">Not monitored: ERA5 is read only at the early-warning points.</span>';
     if (ew && (ew.observed || {}).status === 'no_history') return '<span class="frv-meta">Not read yet: this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run).</span>';
     return '<span class="frv-meta">No reading this run' + (k === 'heat' ? ' (heat days are counted only in season, for crops with a heat limit)' : '') + '.</span>';
@@ -111,41 +116,69 @@
   function title(cr) { return cap(cr.crop_label || cr.crop) + ' in ' + (cr.place || cr.area); }
   function sub(cr) { return (cr.country || cr.iso) + ' · region view'; }
   var sec = function (t, body) { return '<h4 class="frv-h">' + t + '</h4>' + body; };
-  /* Big numbers with the normal beside them: VHI, rain, and price where FPMA has one. */
-  function keys(cr, h) {
-    var s = cr.signals || {}, v = s.vhi || {}, r = s.rain || {}, out = [];
+  /* Round 6 (owner: "not too cluttered, the point on top", Minto order): the answer in one bold line, then why (2-4
+     evidence bullets: what fired first, then the 46-day forecast), then so what (price, El Nino once), the season
+     strip, one fold with the charts and sources, the links. Presentation only: levels and data selection unchanged. */
+  var days1 = function (t) { return String(t || '').replace(/^1 days\b/, '1 day'); };
+  var RULE_HEADS = null;
+  /* True when a clause opens like one of the written stage rules (FSSatCrops.rules), so it can be lower-cased safely. */
+  function ruleHead(t) {
+    if (!RULE_HEADS) { RULE_HEADS = []; var R = (window.FSSatCrops && FSSatCrops.rules) || {}; Object.keys(R).forEach(function (st) { Object.keys(R[st]).forEach(function (k) { var x = String(R[st][k]).split(/[;:{]/)[0]; if (x) RULE_HEADS.push(x); }); }); }
+    return RULE_HEADS.some(function (x) { return t.indexOf(x) === 0; });
+  }
+  function answer(cr, im, wt, lvh, flag) {
+    var crop = cr.crop_label || cr.crop, where = cr.place || cr.area, parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
+    var clause = parts.shift() || '', rest = parts.join('; '), rule = ruleHead(clause), nh = cr.next_harvest && !/\bharvest\b/i.test(clause) ? cr.next_harvest : '';
+    if (rest && cr.next_harvest && rest.indexOf(cr.next_harvest) >= 0) rest = '';
+    var lead = (flag ? lvh + '<b>: ' + esc(crop) : '<b>' + esc(cap(crop))) + ' in ' + esc(where);
+    var head = rule ? lead + (clause ? ', ' + esc(clause.replace(/^[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) : '') + (nh ? ', harvest ' + esc(nh) : '') + '.</b>'
+      : lead + '.</b> ' + esc(clause) + (clause ? '.' : '') + (nh ? ' Harvest ' + esc(nh) + '.' : '');
+    /* 2026-12-21: the reason (soil, El Nino, VHI) is in the Why bullets; this line keeps only the area weight and the date. */
+    var sub = [wt && wt.text ? cap(wt.text) : '', 'Level as of ' + day(cr.as_of)].filter(Boolean);
+    return '<p class="frv-lv frv-ans">' + head + '</p><p class="frv-meta frv-w">' + esc(sub.join('. ')) + '.</p>';
+  }
+  function era5Main(k, x) {
+    var t = days1(x.value_text), m = k === 'soil' && /^([\d.]+) (m3\/m3)\b.*\(normal ([\d.]+)\)\s*$/.exec(t);
+    return m ? '<b>Soil moisture ' + esc(m[1]) + '</b> vs normal ' + esc(m[3]) + ' ' + esc(m[2]) + '.' : '<b>' + (k === 'soil' ? 'Soil moisture' : 'Heat') + '</b>: ' + esc(t) + '.';
+  }
+  /* Why: the observed signals that fired (VHI under 40, rain under 70% of normal, ERA5 soil or heat flagged), then a
+     normal VHI as context, at most three; then the 46-day forecast. A quiet signal stays in the fold. */
+  function why(cr, h, fc) {
+    var s = cr.signals || {}, v = s.vhi || {}, r = s.rain || {}, hit = [], calm = [];
+    var li = function (main, src) { return '<li>' + main + ' <span class="frv-meta">' + src + '.</span></li>'; };
     if (v.value != null) {
       var last = h.vhi && h.vhi.points ? (h.vhi.points.filter(function (p) { return p[1] != null; }).pop() || []) : [];
-      var nrm = v.normal != null ? v.normal : last[2] != null ? Math.round(last[2]) : null;
-      out.push(['Vegetation (VHI)', v.value, nrm != null ? 'normal ' + nrm + ' this week' : 'no 1991-2020 normal', v.value < 40 && v.basis_scope !== 'national' ? 'is-low' : '',
-        v.basis_scope === 'national' ? 'national average, province series pending' : 'under 40 is stress']);
+      var nrm = v.normal != null ? v.normal : last[2] != null ? Math.round(last[2]) : null, nat = v.basis_scope === 'national';
+      (v.value < 40 && !nat ? hit : calm).push(li('<b>Vegetation ' + esc(v.value) + '</b>' + (nrm != null ? ', normal ' + esc(nrm) + ' for the week' : ', no 1991-2020 normal') + ' (stress under 40)' + (nat ? ', national average, province series pending' : '') + '.',
+        'NOAA VHI, week to ' + esc(day(v.as_of)) + ', observed'));
     }
-    if (r.dry_season) out.push(['Rain, 30 days', r.mm_30d + ' mm', 'normal ' + r.normal_mm_30d + ' mm, dry season', '', 'not scored in the dry season']);
-    else if (r.pct_of_normal != null) out.push(['Rain, ' + (r.window === 'last 30 days' ? '30 days' : r.window), Math.round(r.pct_of_normal) + '%', 'of normal' + (r.mm != null && r.normal_mm != null ? ', ' + Math.round(r.mm) + ' vs ' + Math.round(r.normal_mm) + ' mm' : ''),
-      r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10) ? 'is-low' : '', r.label ? cap(r.label) + (r.spi_30d != null && Math.abs(r.spi_30d) < 1 ? ', within the usual range' : '') : '']);
-    if (s.price && s.price.change_pct != null) out.push(['Staple price', sgn(s.price.change_pct, 1) + '%', 'on the year', '', 'FAO FPMA']);
-    return out.length ? '<div class="frv-keys">' + out.map(function (k) { return '<div class="frv-key ' + k[3] + '"><span>' + esc(k[0]) + '</span><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small>' + (k[4] ? '<small>' + esc(k[4]) + '</small>' : '') + '</div>'; }).join('') + '</div>' : '';
+    if (r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10))
+      hit.push(li('<b>Rain ' + Math.round(r.pct_of_normal) + '% of normal</b>' + (r.mm != null && r.normal_mm != null ? ', ' + Math.round(r.mm) + ' vs ' + Math.round(r.normal_mm) + ' mm' : '') + ' over ' + esc(!r.window || r.window === 'last 30 days' ? '30 days' : r.window) + '.',
+        'CHIRPS v3, to ' + esc(day(r.as_of)) + ', observed'));
+    ['soil', 'heat'].forEach(function (k) { var x = s[k] || {}; if (x.basis === 'observed' && x.fired && x.value_text) hit.push(li(era5Main(k, x), 'ERA5, ' + esc(day(x.as_of)) + ', observed')); });
+    var out = hit.concat(calm).slice(0, 3); if (fc) out.push(li(fc[0], fc[1]));
+    return out.length ? '<ul class="frv-why">' + out.join('') + '</ul>' : '';
   }
-  /* What could happen next: El Nino (modelled fit, else published effect), ENSO state, the 46-day forecast, and one
-     "if it plays out" line built only from those rows. Never a certainty: each line says modelled or published. */
+  /* The 46-day forecast bullet, the El Nino line (printed once: modelled fit, else the published sentence as written)
+     and the ENSO state for the fold. Never a certainty: each says modelled or published, not a forecast. */
   function next(cr, miss) {
-    var o = cr.outlook || {}, e = o.enso, s = cr.signals || {}, li = [], crop = cr.crop_label || cr.crop, where = cr.place || cr.area, play = '';
+    var o = cr.outlook || {}, e = o.enso, s = cr.signals || {}, crop = cr.crop_label || cr.crop, where = cr.place || cr.area, out = { fc: null, enso: '', state: '' };
+    if (s.forecast) {
+      var fx = ['dry', 'wet', 'heat'].filter(function (k) { return s.forecast[k] && s.forecast[k].fired; });
+      out.fc = ['<b>Next 46 days</b>: ' + (fx.length ? fx.map(function (k) { return esc(String(s.forecast[k].value_text || '').replace(/ of runs\b/, ' of forecast runs')); }).join('; ') : 'no dry, wet or heat signal in the forecast') + '.',
+        'ECMWF EC46' + (s.forecast.as_of ? ', issued ' + esc(day(s.forecast.as_of)) : '') + ', modelled'];
+    } else miss.push('46-day forecast (ECMWF EC46 is read only at the early-warning points)');
     if (e && e.basis === 'modelled') {
-      li.push(['<i class="frv-k is-n"></i>El Niño', 'National ' + esc(crop) + ' yield ' + sgn(e.change_pct, 1) + '% for the ' + esc(e.harvest || 'next') + ' harvest at ONI ' + esc(e.oni) + (e.clamped && e.oni_raw != null ? ' (capped from ' + Number(e.oni_raw).toFixed(1) + ', the top of the model\'s range)' : '') + ' (' + esc(e.scenario || 'scenario') + ')' +
-        ' <span class="frv-meta">(modelled: FoodShield fit of FAOSTAT yields on DJF ONI, ' + esc(e.years) + '; ' + (e.tier === 'supported' ? 'supported' : 'exploratory, weak evidence') + '. Not a forecast.)</span>']);
-      play = 'If El Niño plays out like the ' + esc(e.years) + ' record, the fit puts ' + esc(cr.country || cr.iso) + '\'s ' + esc(crop) + ' yield ' + (e.change_pct < 0 ? 'down ' : 'up ') + Math.abs(e.change_pct).toFixed(1) + '% for the ' + esc(e.harvest || 'next') + ' harvest, which ' + esc(where) + ' shares in' + (e.tier === 'supported' ? '' : '; the evidence is weak') + '.';
+      out.enso = '<i class="frv-k is-n"></i>If El Niño plays out like the ' + esc(e.years) + ' record, the fit puts ' + esc(cr.country || cr.iso) + '\'s ' + esc(crop) + ' yield ' + (e.change_pct < 0 ? 'down ' : 'up ') + Math.abs(e.change_pct).toFixed(1) + '% for the ' + esc(e.harvest || 'next') + ' harvest at ONI ' + esc(e.oni) + ', which ' + esc(where) + ' shares in.' +
+        ' <span class="frv-meta">(modelled, not a forecast: FoodShield fit of FAOSTAT yields on DJF ONI, ' + esc(e.years) + ', ' + esc(e.scenario || 'scenario') + '; ' + (e.tier === 'supported' ? 'supported' : 'exploratory, weak evidence') +
+        (e.clamped && e.oni_raw != null ? '; ONI capped from ' + Number(e.oni_raw).toFixed(1) + ', the top of the model\'s range' : '') + '.)</span>';
     } else if (e && e.basis === 'published') {
-      li.push(['<i class="frv-k is-h"></i>El Niño', esc(e.text) + (e.harvest ? ' <span class="frv-meta">Harvest: ' + esc(e.harvest) + '.</span>' : '') +
-        ' <span class="frv-meta">(published: ' + (e.url && /^https?:/.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(e.source) + '</a>' : esc(e.source)) + (e.match === 'cereals' ? '; about cereals, not this crop alone' : '') + '. Not a forecast.)</span>']);
-      play = 'If El Niño plays out as in the published work, ' + esc(where) + '\'s ' + esc(crop) + (cr.next_harvest ? ' harvest ' + esc(cr.next_harvest) : '') + ' is the one it would touch: ' + esc(String(e.text || '').replace(/\.$/, '').replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) + '.';
-    }
-    /* The ENSO state only where a link to this crop exists; otherwise one plain line. */
-    if (e && o.enso_state) li.push(['ENSO now', esc(o.enso_state)]);
-    if (s.forecast) { var fx = ['dry', 'wet', 'heat'].filter(function (k) { return s.forecast[k] && s.forecast[k].fired; }); li.push(['Next 46 days', (fx.length ? fx.map(function (k) { return esc(s.forecast[k].value_text); }).join('; ') : 'no dry, wet or heat signal in the forecast') + ' <span class="frv-meta">(ECMWF EC46, modelled)</span>']); }
-    else miss.push('46-day forecast (ECMWF EC46 is read only at the early-warning points)');
-    if (!e) return '<p class="frv-play">El Niño has no published effect on ' + esc(crop) + ' here.</p>' + (li.length ? '<ul class="frv-lines">' + li.map(function (x) { return '<li><em>' + x[0] + '</em><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' : '');
-    return '<ul class="frv-lines">' + li.map(function (x) { return '<li><em>' + x[0] + '</em><span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
-      (play ? '<p class="frv-play">' + play + (e && e.lookup ? ' <a href="' + esc(e.lookup) + '">El Niño harvest lookup</a>' : '') + '</p>' : '');
+      out.enso = '<i class="frv-k is-h"></i>El Niño: ' + esc(e.text) + (e.harvest ? ' Harvest: ' + esc(e.harvest) + '.' : '') +
+        ' <span class="frv-meta">(published, not a forecast: ' + (e.url && /^https?:/.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(e.source) + '</a>' : esc(e.source)) + (e.match === 'cereals' ? '; about cereals, not this crop alone' : '') + '.)</span>';
+    } else out.enso = 'El Niño has no published effect on ' + esc(crop) + ' here.';
+    if (e && e.lookup && out.enso) out.enso += ' <a href="' + esc(e.lookup) + '">El Niño harvest lookup</a>';
+    if (e && o.enso_state) out.state = esc(o.enso_state);
+    return out;
   }
   function html(cr, ctx) {
     var D = H.data || {}, e = (D.regions || {})[cr.id] || {}, h = { vhi: e.vhi ? (D.vhi || {})[e.vhi] : null, rain: e.rain ? (D.rain || {})[e.rain] : null, rain_note: e.rain_note }, s = cr.signals || {}, lv = FSCrop.colour[cr.level] ? cr.level : 'no_data';
@@ -153,27 +186,28 @@
     var rc = ctx.d && ctx.d.rain && (ctx.d.rain.regions || {})[cr.id], vg = ctx.d && ctx.d.veg && (ctx.d.veg.regions || {})[cr.id];
     M.cell = rc && rc.cell ? [rc.cell.center_lat, rc.cell.center_lon, rc.cell.size_deg] : null;
     var nm = ['soil', 'heat'].filter(function (k) { return !((s[k] || {}).basis === 'observed' && s[k].value_text); });
-    var era = ['soil', 'heat'].filter(function (k) { return nm.indexOf(k) < 0; }).map(function (k) { return '<li><em>' + cap(k) + '</em><span>' + era5Line(cr, k, ctx) + '</span></li>'; }).join('');
+    /* ERA5 lines in the fold: only the readings the Why bullets did not already give. */
+    var era = ['soil', 'heat'].filter(function (k) { return nm.indexOf(k) < 0 && !s[k].fired; }).map(function (k) { return '<li><em>' + cap(k) + '</em><span>' + era5Line(cr, k, ctx) + '</span></li>'; }).join('');
     var nmWhy = !cr.early_warning_row ? 'ERA5 is read only at the early-warning points' : ((ctx.d && ctx.d.eww && ctx.d.eww[cr.id] || {}).observed || {}).status === 'no_history' ? 'this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run)' : 'no ERA5 reading this run';
-    /* Round 5: one implication sentence first (FSSatCrops.implication, the written stage x reading rules), then how much
-       this region matters (area share, the country's place in world trade). */
     var C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, im = C ? C.implication(cr) : null, wt = C ? C.weight(cr) : null, miss = [];
     if (nm.length) miss.push(nm.join(' and ') + ' (' + nmWhy + ')');
-    var nx = next(cr, miss), season = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss);
-    var lead = im ? '<p class="frv-lv">' + (FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level) ? lvh + ' ' : '') + '<b>' + esc(im.text) + '</b></p>' +
-      '<p class="frv-meta frv-w">' + esc(cap(wt.text)) + (wt.src ? ' <span>(' + esc(wt.src) + ')</span>' : '') + '.</p>' : '<p class="frv-lv">' + lvh + ' ' + esc(cr.reason || '') + '</p>';
-    return sec('What is happening', lead + keys(cr, h) + '<p class="frv-meta">Observed readings, level as of ' + esc(day(cr.as_of)) + '.</p>') +
-      sec('Where it is in the season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta"><b style="color:var(--t1);font-weight:500">Now ' + esc(cr.stage || 'n/a') + (cr.next_harvest ? ', harvest ' + esc(cr.next_harvest) : '') + '.</b> ' +
-      (window.FSSatCrops ? ['p', 'g', 'f', 'h'].map(function (c) { return '<i style="display:inline-block;width:8px;height:8px;background:' + FSSatCrops.stage[c][1] + ';margin-right:3px;vertical-align:-1px"></i>' + FSSatCrops.stage[c][0]; }).join(', ') : '') + '; bar = today.</p></div>') +
-      sec('What could happen next', nx) +
-      sec('The season so far', season + (era ? '<ul class="frv-lines">' + era + '</ul>' : '') +
-        '<div class="frv-map" id="frv-map" role="img" aria-label="' + esc('Locator: ' + (cr.place || cr.area) + ' in ' + (cr.country || cr.iso)) + '"></div>') +
-      '<details class="frv-fold"><summary>Method and sources</summary><ul>' +
+    var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level);
+    var top = im ? answer(cr, im, wt, lvh, flag) : '<p class="frv-lv">' + lvh + ' ' + esc(cr.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>';
+    var p = s.price, price = p && p.change_pct != null ? '<p class="frv-play"><b>Staple price ' + esc(sgn(p.change_pct, 1)) + '%</b> on the year. <span class="frv-meta">FAO FPMA' + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ', observed.</span></p>' : '';
+    var wy = why(cr, h, nx.fc), fl = era + (nx.state ? '<li><em>ENSO now</em><span>' + nx.state + '</span></li>' : '');
+    return top + (wy ? sec('Why', wy) : '') +
+      sec('So what', price + '<p class="frv-play">' + nx.enso + '</p>') +
+      sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta"><b style="color:var(--t1);font-weight:500">Now ' + esc(cr.stage || 'n/a') + (cr.next_harvest ? ', harvest ' + esc(cr.next_harvest) : '') + '.</b> ' +
+        (window.FSSatCrops ? ['p', 'g', 'f', 'h'].map(function (c) { return '<i style="display:inline-block;width:8px;height:8px;background:' + FSSatCrops.stage[c][1] + ';margin:0 3px 0 4px;vertical-align:-1px"></i>' + FSSatCrops.stage[c][0]; }).join(' ') : '') + '; bar = today.</p></div>') +
+      '<details class="frv-fold frv-more"><summary>Season charts, ENSO and sources</summary>' + charts +
+        (fl ? '<ul class="frv-lines">' + fl + '</ul>' : '') +
+        '<div class="frv-map" id="frv-map" role="img" aria-label="' + esc('Locator: ' + (cr.place || cr.area) + ' in ' + (cr.country || cr.iso)) + '"></div>' +
+        '<h4 class="frv-h">Method and sources</h4><ul class="frv-src">' +
         '<li>Map: the dot is the region\'s point (' + cr.lat + ', ' + cr.lon + '); the dashed square is its 2.5-degree CHIRPS rain cell. VHI is NOAA STAR\'s ' + (vg && !/:0$/.test(vg.series_key || '') ? 'cropland average for ' + esc(vg.name) : 'national cropland average (province series pending)') + '. No field outline exists in the data.</li>' +
         '<li>Share: ' + (cr.share_of_national != null ? esc(cr.share_of_national) + '% of ' + esc(cr.country || cr.iso) + '\'s ' + esc(cr.crop_label) + ' area (MIRCA2000 harvested area, about 2000).' : 'no cited area share.') + '</li>' +
         '<li>Season: USDA IPAD crop calendar, <a href="' + esc(/^https?:/.test(cr.calendar_source || '') ? cr.calendar_source : '#') + '" target="_blank" rel="noopener" style="color:inherit">source</a>.</li>' +
-        '</ul></details>' +
-      (miss.length ? '<p class="frv-meta frv-miss">Not on file here: ' + esc(miss.join('; ')) + '.</p>' : '') +
+        '<li>Level: FoodShield written rules over the readings, the forecast and published effects, as of ' + esc(day(cr.as_of)) + '.</li>' +
+        '</ul>' + (miss.length ? '<p class="frv-meta frv-miss">Not on file here: ' + esc(miss.join('; ')) + '.</p>' : '') + '</details>' +
       '<div class="frv-links">' + FSCrop.linksHtml(cr.iso, cr.crop, { skip: ['satellite'], region: cr.id }) + '<button type="button" class="fsr-go" data-satq="iso:' + esc(cr.iso) + '">All crops in ' + esc(cr.country || cr.iso) + '</button></div>';
   }
   /* After the html is in the panel: the locator inset and the sparkline hover. */
@@ -207,6 +241,7 @@
     var b = near.length ? L.geoJSON({ type: 'FeatureCollection', features: near }).getBounds() : null;
     var fit = function () { m.invalidateSize(); if (b && b.isValid()) { b = b.extend([cr.lat, cr.lon]); m.fitBounds(b, { padding: [10, 10], maxZoom: 6 }); } else m.setView([cr.lat, cr.lon], 4); };
     fit(); setTimeout(fit, 120);
+    var fold = host.closest && host.closest('details'); if (fold) fold.addEventListener('toggle', function () { if (fold.open) fit(); });   /* the inset sits in the fold (round 6) */
   }
   window.FSRegionView = { load: load, html: html, mount: mount, title: title, sub: sub };
 })();

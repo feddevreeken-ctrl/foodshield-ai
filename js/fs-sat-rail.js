@@ -287,8 +287,10 @@
       Object.keys(X.crop.country_crops).forEach(function (iso) { var n = X.crop.country_crops[iso].filter(function (x) { return ({ alert: 1, warning: 1, watch: 1 })[x.level]; }).length; fl += n; if (n) nfc++; });
     }
     var b = function (k, n, t) { return '<button type="button" class="fsrl-ov" data-fsrail-layer="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
-    return { basis: 'Observed', sub: 'covered crop regions: ' + all.length,
-      lede: 'Satellites watch ' + all.length + ' crop regions in ' + Object.keys(all.reduce(function (s, r) { s[r.iso] = 1; return s; }, {})).length + ' countries. Pick a reading for its ranked list.',
+    var reg = (X.crop && Array.isArray(X.crop.regions) && X.crop.regions.length) ? X.crop.regions : all;
+    var nIso = Object.keys(reg.reduce(function (s, r) { if (r.iso) s[r.iso] = 1; return s; }, {})).length;
+    return { basis: 'Observed', sub: 'tracked crop regions: ' + reg.length,
+      lede: 'Satellites watch ' + reg.length + ' crop regions in ' + nIso + ' countries. Pick a reading for its ranked list.',
       body: (fl != null ? '<button type="button" class="fsrl-ov" data-fsmode-go="warning"><b>' + fl + '</b><span>crops flagged by the crop-signal rules in ' + nfc + ' countries (open Early warning)</span></button>' : '') +
         b('ndvi', v, 'in-season regions with stressed vegetation (VHI, ' + day(D.veg.data_date) + ')') + b('lst', ht, 'in-season regions under thermal stress (TCI)') +
         b('rain', rn, 'in-season regions with 30-day rain off normal (CHIRPS, ' + day(D.rain.data_date) + ')') + b('fires', fi, 'regions with far more fires than last year (FIRMS)') +

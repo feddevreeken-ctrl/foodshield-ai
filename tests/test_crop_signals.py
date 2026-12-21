@@ -19,8 +19,8 @@ ENSO_LOSS = {"basis": "modelled", "change_pct": -40.0, "tier": "moderate"}
 
 
 def level(st, s):
-    fam, mod, pr = B.score(st, s)
-    return B.level_of(st, s, fam, mod, pr)
+    fam, mod = B.score(st, s)   # 2026-12-21: price is no longer scored (data.market), so score() returns two values
+    return B.level_of(st, s, fam, mod)
 
 
 def test_modelled_alone_never_sets_a_level():
@@ -68,8 +68,8 @@ VHI_OK_UP = {"basis": "observed", "value": 54, "trend_4w": 10.7, "weeks_stressed
 
 
 def _reason(st, s):
-    fam, mod, pr = B.score(st, s)
-    return B.reason("palm_oil", st, s, fam, B.level_of(st, s, fam, mod, pr), None, mod)
+    fam, mod = B.score(st, s)
+    return B.reason("palm_oil", st, s, fam, B.level_of(st, s, fam, mod), None, mod)
 
 
 def test_notable_rain_named_without_contradiction():
@@ -158,6 +158,149 @@ def test_every_calendar_pair_has_a_region_or_a_reason():
     gaps = [(i, c) for i, v in cals.items() for c in v
             if (i, key.get(c, c)) not in regs and (i, key.get(c, c)) not in told]
     assert not gaps, f"{len(gaps)} calendar pairs with neither a region nor a stated reason: {gaps[:10]}"
+
+
+# 2026-12-21 (owner: "make sure the logic is correct, when is something an early warning and when does it trigger")
+PRICE_UP = {"change_pct": 45.0, "real_change_pct": 38.0, "basis": "observed"}
+
+
+def test_price_never_sets_a_level():
+    assert level("growing", sig(vhi={"basis": "observed", "value": 60, "pct": 70, "weeks_stressed": 0}, rain=RAIN_OK, price=PRICE_UP)) == "none"
+    assert level("growing", sig(price=PRICE_UP)) == "no_data"
+    assert "staple prices" not in _reason("growing", sig(vhi=VHI_OK_UP, rain=RAIN_OK, price=PRICE_UP))
+
+
+def test_market_tag_flags_on_real_change():
+    from datetime import date
+    today = date(2026, 12, 21)
+    m = B.market_tag({"NPL": {"staple_price_yoy_pct": 40.0, "staple_price_real_yoy_pct": 31.0, "latest_month": "2026-11",
+                              "by_crop": {"rice": {"yoy_pct": 41.0, "real_yoy_pct": 32.0, "n_series": 4, "month": "2026-11"}}},
+                      "KEN": {"staple_price_yoy_pct": 35.0, "staple_price_real_yoy_pct": 20.0, "latest_month": "2026-11"},
+                      "XXX": {"staple_price_yoy_pct": None}}, None, today)
+    assert m["NPL"]["flagged"] and m["NPL"]["flag_basis"] == "real" and not m["KEN"]["flagged"] and "XXX" not in m
+    assert m["NPL"]["real_change_pct"] == 31.0 and m["NPL"]["nominal_change_pct"] == 40.0 and m["NPL"]["as_of"] == "2026-11"
+    assert m["NPL"]["by_crop"]["rice"]["real_change_pct"] == 32.0
+
+
+def test_market_tag_nominal_fallback_bad_deflator_and_staleness():
+    from datetime import date
+    today = date(2026, 12, 21)
+    m = B.market_tag({"AAA": {"staple_price_yoy_pct": 33.0, "latest_month": "2026-11"},
+                      "NPL": {"staple_price_yoy_pct": 5.0, "staple_price_real_yoy_pct": 56.9, "latest_month": "2026-10"},
+                      "OLD": {"staple_price_yoy_pct": 50.0, "staple_price_real_yoy_pct": 45.0, "latest_month": "2026-08"}},
+                     {"NPL": {"food_cpi_yoy_pct": 3.59, "month": "2026-03"}}, today)
+    assert m["AAA"]["flag_basis"] == "nominal" and m["AAA"]["flagged"]
+    assert m["NPL"]["flag_basis"] == "nominal" and not m["NPL"]["flagged"] and "unreliable" in m["NPL"]["note"]
+    assert m["OLD"]["flag_basis"] == "none" and not m["OLD"]["flagged"] and m["OLD"]["stale"]
+
+
+def test_one_signal_named_at_warning_and_rain_gap_said_apart():
+    t = _reason("growing", sig(vhi=VHI_SEVERE))
+    assert level("growing", sig(vhi=VHI_SEVERE)) == "warning"
+    assert "rests on one signal (vegetation)" in t and "no rain reading" in t
+    two = _reason("grain fill", sig(vhi=VHI_SEVERE, rain=RAIN_DRY))
+    assert "rests on one signal" not in two and "no rain reading" not in two
+    calm = _reason("growing", sig(vhi=VHI_OK_UP | {"trend_4w": 0}))
+    assert calm.startswith("No stress signal during growing") and "no rain reading" in calm and "one signal" not in calm
+
+
+def test_enso_fit_needs_same_harvest_year():
+    eo = {"rows_all": [{"iso": "ZAF", "crop": "corn", "status": "shown", "change_pct_observed": -12.0, "harvest": "Apr-Jun 2026"}]}
+    assert B.sig_enso("ZAF", "corn", eo, [], None, None, "Apr-Jun 2027") is None
+    assert B.sig_enso("ZAF", "corn", eo, [], None, None, "Apr-Jun 2026")["change_pct"] == -12.0
+
+
+def test_copied_vhi_series_keeps_the_largest_country():
+    import refresh_sat_vegetation as SV
+    rows = [[2026, 50, 40.0, 40.0, 40.0]]
+    cache = {"CPV:10": {"rows": rows}, "LCA:10": {"rows": rows}, "MUS:12": {"rows": [[2026, 50, 1.0, 2.0, 3.0]]},
+             "AFG:3": {"rows": [[2026, 50, 9.0, 9.0, 9.0]]}, "AFG:4": {"rows": [[2026, 50, 9.0, 9.0, 9.0]]},
+             "AAA:1": {"rows": [[2026, 50, None, None, None]]}, "BBB:1": {"rows": [[2026, 50, None, None, None]]}}
+    cp = SV.copied_series(cache, {"CPV": 4000, "LCA": 600})
+    assert cp == {"LCA:10": "CPV:10"}   # same-country twins and all-null groups are not copies; the larger country keeps it
+    assert SV.copied_series(cache, {}) == {"CPV:10": "LCA:10", "LCA:10": "CPV:10"}   # no area known: none kept
+    from datetime import date
+    rec = {"vhi": 40.0, "series_key": "LCA:10", "as_of": "2026-12-15"}
+    v = B.sig_vhi("lca-x", "LCA", {"regions": {"lca-x": rec}, "countries": {}}, cache, date(2026, 12, 16), cp)
+    assert v["basis"] == "no_data" and v["note"] == "copy of CPV:10 series; NOAA serves no separate series here"
+
+
+def test_ew_undated_satellite_record_is_listed_not_scored():
+    import build_early_warning as E
+    from datetime import date
+    assert "unknown" in E._age_problem("", date(2026, 12, 21)) and E._age_problem("2026-12-15", date(2026, 12, 21)) is None
+    row = {"id": "x", "iso": "X", "crop": "corn", "lat": 0, "lon": 0}
+    inds = E.satellite_indicators(row, {"sat_vegetation": ({"regions": {"x": {"vhi": 10.0, "class": "extreme"}}}, {})}, date(2026, 12, 21))
+    assert inds[0]["value_text"].startswith("not computed") and not inds[0]["fired"]
+
+
+def test_kept_last_good_but_fresh_is_used():
+    from datetime import datetime, timezone
+    import _common as C
+    now = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    m = {"generated_at": "2026-12-20T21:00:00+00:00", "kept_last_good": {"since": "2026-12-21"}}
+    assert C.kept_but_fresh(m, 14, now=now) and not C.kept_but_fresh(m, 0, now=now)
+    assert not C.kept_but_fresh({"generated_at": "2026-12-20T21:00:00+00:00"}, 14, now=now)
+
+
+# early_warning.json rules (scripts/build_early_warning.py decide): a forecast never sets a level alone
+def _ew_ind(key, basis, direction, fired=True, strong=False, stage_ok=True, **kw):
+    import build_early_warning as E
+    return E._ind(key, key, basis, direction, "v", fired=fired, strong=strong, stage_ok=stage_ok, **kw)
+
+
+def test_ew_forecast_alone_is_a_note_not_a_level():
+    import build_early_warning as E
+    row = {"stage_now": "flowering", "season": {"start": "2026-10-01"}}
+    lvl, why, drv, notes = E.decide(row, [_ew_ind("fc_dry", "forecast", "dry", strong=True)], None)
+    assert lvl == "none" and drv == [] and notes and notes[0].startswith("forecast note")
+
+
+def test_ew_forecast_plus_one_observed_is_one_step_not_alert():
+    import build_early_warning as E
+    row = {"stage_now": "flowering", "season": {"start": "2026-10-01"}}
+    inds = [_ew_ind("fc_dry", "forecast", "dry", strong=True), _ew_ind("soil", "observed", "soil_dry")]
+    assert E.decide(row, inds, None)[0] == "warning"
+    enso = E._ind("enso", "El Niño", "modelled", "dry", "v", fired=True)
+    assert E.decide(row, inds + [enso], None)[0] == "warning"   # one step in all, never two
+    mkt = E._ind("market_local", "Local price", "market", "context", "+40%", fired=True)
+    lvl, _, _, notes = E.decide(row, [mkt], None)
+    assert lvl == "none" and "never sets a level" in notes[-1]
+
+
+def test_ew_takes_the_crop_signal_level():
+    import build_early_warning as E
+    rows = [{"id": "a", "level": "alert", "why": ["raw"], "what_would_change": ["x"]}, {"id": "b", "level": "watch", "why": []}]
+    lf = E.apply_cs_levels(rows, {"regions": [{"id": "a", "level": "watch", "reason": "Rain 70% below normal."}]}, {}, None)
+    assert rows[0]["level"] == "watch" and rows[0]["ew_level_raw"] == "alert" and rows[0]["why"] == ["Rain 70% below normal."]
+    assert rows[1]["level"] == "no_data" and lf["rows_matched"] == 1
+    keep = [{"id": "a", "level": "warning", "why": []}]
+    lf = E.apply_cs_levels(keep, None, {}, "missing")
+    assert keep[0] == {"id": "a", "level": "warning", "why": []}   # fallback: rows untouched, not relabelled
+    assert lf["used"] is False and "missing" in lf["reason"]
+    assert E.apply_cs_levels(keep, {"regions": [{"id": "zz", "level": "watch"}]}, {}, None)["used"] is False
+
+
+def test_ew_alert_feed_reads_the_crop_signal_reason():
+    import build_early_warning as E
+    import json
+    tmp = E.DATA_DIR / "_test_ew_feed.json"
+    E.OUT, out0 = tmp.name, E.OUT
+    try:
+        rows = [{"id": "moz-corn", "iso": "MOZ", "crop": "corn", "crop_label": "maize", "area": "Manica", "lat": 1, "lon": 2,
+                 "level": "warning", "why": ["Rain 32% below normal since Oct 2026"], "drivers": ["fc_dry"], "stage_now": "planting",
+                 "field_outlook_point": True, "indicators": [{"key": "fc_dry", "fired": True, "basis": "forecast", "label": "F", "value_text": "v"}]},
+                {"id": "b", "iso": "B", "crop": "corn", "crop_label": "maize", "area": "B", "lat": 3, "lon": 4, "level": "none",
+                 "why": [], "drivers": [], "stage_now": "growing", "field_outlook_point": True, "indicators": []}]
+        from datetime import datetime, timezone
+        tmp.write_text(json.dumps({"_meta": {"generated_at": datetime.now(timezone.utc).isoformat()},
+                                   "data": {"as_of": "2026-12-21", "rows": rows, "levels_from": {"used": True}}}))
+        al, keys = E.feed_alerts()
+        assert al[0]["title"].startswith("Warning:") and al[0]["kind"] == "observed"
+        assert al[0]["detail"] == "Rain 32% below normal since Oct 2026." and keys == {"MOZ-corn-1"}
+    finally:
+        E.OUT = out0
+        tmp.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":   # plain `python3 tests/test_crop_signals.py` runs every test (no pytest needed)

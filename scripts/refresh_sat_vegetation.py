@@ -187,6 +187,76 @@ def summarise(series: list, iso: str, pid: int, label: str, mask: str = "crop") 
     }
 
 
+GEO = DATA_DIR / "geo" / "ne_50m_admin_0_countries.geojson"
+COPY_WARN_SHARE, COPY_FAIL_SHARE = 0.10, 0.50   # share of series dropped as copies: WARN above 10%, fail above 50%
+
+
+def _ring_km2(ring) -> float:
+    """Area of one lon/lat ring on a sphere (km2), the usual spherical-excess approximation; no projection library."""
+    import math
+    r, a = 6371.0088, 0.0
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+        a += math.radians(x2 - x1) * (2 + math.sin(math.radians(y1)) + math.sin(math.radians(y2)))
+    return abs(a) * r * r / 2
+
+
+def land_area_km2() -> dict:
+    """{ISO3: land area km2} from Natural Earth 1:50m admin-0 outlines in the repo (data/geo); {} when unreadable."""
+    try:
+        g = json.loads(GEO.read_text())
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for f in g.get("features") or []:
+        p, geo = f.get("properties") or {}, f.get("geometry") or {}
+        iso = next((p.get(k) for k in ("ISO_A3_EH", "ISO_A3", "ADM0_A3") if len(str(p.get(k) or "")) == 3 and p.get(k) != "-99"), None)
+        polys = geo.get("coordinates") or []
+        polys = [polys] if geo.get("type") == "Polygon" else polys
+        if iso:
+            out[iso] = out.get(iso, 0) + sum(_ring_km2(pl[0]) - sum(_ring_km2(h) for h in pl[1:]) for pl in polys if pl)
+    return out
+
+
+def copied_series(series: dict, areas: dict | None = None) -> dict:
+    """{dropped series key: the key it copies} (2026-12-21). For a unit NOAA does not serve, its pages answer with
+    another country's series under the same province number (CPV:10 = LCA:10 = MUS:10; 15 small countries share one
+    ":0" series). In each group of byte-identical series from 2+ countries, one member is kept as the original: the one
+    whose country has the largest land area (Natural Earth admin-0 in data/geo). Rule: NOAA's 4 km product with its
+    cropland mask (cropland share > 0.3) resolves a large country; the small island states in these groups have few or
+    no such pixels, so the shared series is the large country's. With no area for any member, none is kept.
+    Groups whose rows hold no VHI at all are skipped (no reading either way)."""
+    areas = land_area_km2() if areas is None else areas
+    groups = {}
+    for k, v in (series or {}).items():
+        rows = (v or {}).get("rows") if isinstance(v, dict) else None
+        if rows and any(r[4] is not None for r in rows if len(r) > 4):
+            groups.setdefault(json.dumps(rows, separators=(",", ":")), []).append(k)
+    out = {}
+    for ks in groups.values():
+        if len({k.split(":")[0] for k in ks}) < 2:
+            continue
+        ks = sorted(ks)
+        best = max(ks, key=lambda k: areas.get(k.split(":")[0], 0))
+        keep = best if areas.get(best.split(":")[0], 0) > 0 else None
+        for k in ks:
+            if k != keep and k.split(":")[0] != (keep or "").split(":")[0]:
+                out[k] = keep or next(x for x in ks if x != k)
+    return out
+
+
+def copied_reason(key: str, copy_of: str) -> str:
+    return f"copy of {copy_of} series; NOAA serves no separate series here"
+
+
+def copies_for(veg: dict | None, cache_series: dict | None) -> dict:
+    """The copied-series map to use: the one sat_vegetation.json ships (computed once, at refresh), else the same check
+    over the whole history cache (files written before 2026-12-21)."""
+    shipped = (veg or {}).get("copied_series")
+    if isinstance(shipped, dict) and all(isinstance(v, str) for v in shipped.values()):
+        return shipped
+    return copied_series(cache_series or {})
+
+
 def load_cache() -> dict:
     try:
         with gzip.open(CACHE, "rt", encoding="utf-8") as fh:
@@ -310,11 +380,37 @@ def main() -> None:
     if newest is None or (today - newest).days > MAX_AGE_DAYS:
         keep_last_good(OUT, f"NOAA STAR VH newest week ends {newest}; feed looks frozen")
 
+    # 2026-12-21: a series identical to another country's is a copy NOAA served for a unit it does not hold: no reading.
+    # Computed once over the whole cache and shipped as copied_series; build_crop_signals and build_early_warning read it.
+    copies = copied_series(cache["series"])
+    n_series = sum(1 for v in cache["series"].values() if (v or {}).get("rows"))
+    share = len(copies) / n_series if n_series else 0
+    if share > COPY_FAIL_SHARE:
+        keep_last_good(OUT, f"NOAA STAR VH: {len(copies)} of {n_series} series are copies of another country's series")
+    if share > COPY_WARN_SHARE:
+        print(f"[WARN] sat_vegetation: {len(copies)} of {n_series} series ({share:.0%}) dropped as copies")
+    for k in copies:
+        recs.pop(k, None)
+    if copies:
+        notes.append(f"{len(copies)} series dropped as copies of another country's series (NOAA does not serve those "
+                     f"units; the largest country in each identical group is kept): {', '.join(sorted(copies)[:12])}")
     countries = {k.split(":")[0]: v for k, v in recs.items() if k.endswith(":0")}
     admin1 = {k: v for k, v in recs.items() if not k.endswith(":0")}
-    regions = {}
+    regions, regions_no_data = {}, {}
     for r in rows:
         k = row_key[r["id"]]
+        if k in copies:
+            ck = f"{r['iso']}:0"
+            if ck in copies or ck not in recs:
+                regions_no_data[r["id"]] = copied_reason(ck if ck in copies else k, copies.get(ck) or copies[k])
+                continue
+            regions[r["id"]] = dict(recs[ck], id=r["id"], iso=r["iso"], crop=r["crop"], area=r["area"], lat=r["lat"],
+                                    lon=r["lon"], series_key=ck,
+                                    match="country cropland series (NOAA's province series is a copy of another country's)")
+            rr = regions[r["id"]]
+            rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+            rr["meaning"] = I.meaning_vhi(r["area"], r["crop"], rr["stage"], rr, rr.get("vhi_pct_1991_2020"), rr["trend"])
+            continue
         queued = k not in recs and not k.endswith(":0")
         fetch_failed = queued and k in tried
         if queued:   # province series queued or not fetched yet: the country cropland series stands in, and says so
@@ -345,6 +441,8 @@ def main() -> None:
                      + "; ".join(failed[:6]))
     write_json(OUT, {
         "regions": regions, "countries": countries, "admin1": admin1,
+        "regions_no_data": regions_no_data,
+        "copied_series": copies,
         "schema": {
             "regions": "row id (scripts/_sat_regions.rows(): early-warning ids plus field-outlook points) -> record",
             "countries": "ISO3 -> NOAA cropland-averaged country record", "admin1": "'ISO3:NOAA province id' -> record",

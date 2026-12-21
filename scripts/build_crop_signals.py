@@ -4,8 +4,12 @@ build_crop_signals.py - one shared crop-signal table for every page (data/crop_s
 Regions: the early-warning rows (data/early_warning.json, which carry weather, soil and forecast indicators) plus the
 wider list in scripts/_crop_regions.py (satellite feeds only). Per region: crop stage from a cited calendar, observed
 signals (NOAA STAR vegetation health, CHIRPS rain, ERA5 soil and heat where the row has them), modelled signals (EC46
-forecast, the site's El Niño fit, published El Niño effects) and the local price move (FAO FPMA). A level comes from
-written rules (RULES below, shipped in data.rules), then rolls up per country x crop with area-share weights.
+forecast, the site's El Niño fit, published El Niño effects). A level comes from written rules (RULES below, shipped in
+data.rules), then rolls up per country x crop with area-share weights. The local staple price move (FAO FPMA) is a
+separate per-country market tag (data.market); it never sets a crop level (owner, 2026-12-21).
+
+This is the one public level: after writing, main() copies each level into the matching early_warning.json row
+(build_early_warning.sync_levels_from_crop_signals), so every page and feed reads the same level.
 
 Honesty: every signal has basis (observed / modelled / published) and as_of. A level never rises on modelled or
 published data alone. Missing inputs give "no_data", never a guess.
@@ -18,9 +22,10 @@ import re
 from datetime import date, datetime, timezone
 from urllib.parse import quote
 
-from _common import DATA_DIR, keep_last_good, load_input, write_json
+from _common import DATA_DIR, file_age_days, keep_last_good, kept_but_fresh, load_input, write_json
 import _crop_regions as CR
 import refresh_ew_weather as EW
+import refresh_sat_vegetation as SV
 
 OUT = "crop_signals.json"
 LEVELS = ["no_data", "none", "watch", "warning", "alert"]
@@ -44,7 +49,7 @@ DRY_NORMAL_MM = 15        # 30-day normal under 0.5 mm a day (refresh_sat_rain.A
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45,
-           "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45}
+           "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 RULES = """Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
@@ -55,24 +60,38 @@ Observed signals score only at planting, growing and grain fill (stress only mat
               for the week: at least 1 (chronically low VHI that is normal for the place does not count). Not scored
               at planting.
   rain        CHIRPS 30-day SPI <= -1: 1, <= -1.5: 2; season rain 60% of normal or less after 6+ pentads: 1, 40% or
-              less: 2. At harvest only excess rain counts (SPI >= +1.5: 1).
+              less: 2. At harvest only excess rain counts (SPI >= +1.5: 1). Excess rain at planting, growing or grain
+              fill is not scored, on purpose (it is named as a notable reading); the early-warning fallback rules
+              do count wet planting.
   soil        ERA5 root-zone soil drier than 90% of 1991-2020 for the week: 1, 95%: 2 (early-warning points only).
   heat        ERA5 heat-limit days above 90% of 1991-2020 seasons, at growing or grain fill: 1.
-  price       FAO FPMA country median of staple retail series, where the crop is among them, up 30% or more on the
-              year: watch on its own, any stage.
-A vegetation or rain reading older than 21 days counts as no reading.
-Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse) and published El Niño effects never set a
-  level alone. They lift a level by one step only where an observed signal already fired.
+A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
+  series is a copy (NOAA does not serve that unit) and counts as no reading.
+Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest) and published El
+  Niño effects never set a level alone. They lift a level by one step only where an observed signal already fired.
 Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ families with modelled agreement;
-  warning = observed score 2+, or 1 with modelled agreement; watch = observed score 1, or the price rule;
+  warning = observed score 2+, or 1 with modelled agreement; watch = observed score 1;
   none = readings present, nothing fired; no_data = no vegetation and no rain reading.
+  A flagged level that comes from one observed family says it rests on one signal.
+Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
+  the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
 Country x crop: a level stands for the country when the regions at that level or worse hold 25% or more of the
   national crop area together (or the only region has no share); 10-25%: one step lower; under 10%: two steps lower,
   never below watch when a region fired. Shares are harvested-area shares (MIRCA2000, about 2000), not production."""
 
 
+KEPT_FRESH = []   # inputs whose producer kept its last good file this run, still within MAX_AGE (used, listed in _meta)
+
+
 def _load(name):
+    """(data, meta, problem). A kept_last_good file within MAX_AGE is used (2026-12-21): the per-record 21-day checks
+    decide what counts, not the producer's failure today."""
     d, m, p = load_input(name, MAX_AGE.get(name))
+    if p == "kept_last_good" and kept_but_fresh(m, MAX_AGE.get(name)):
+        KEPT_FRESH.append(name)
+        print(f"[WARN] crop_signals: {name} kept its last good file (refresh failed); used, it is {file_age_days(m)} days "
+              f"old (limit {MAX_AGE.get(name)})")
+        p = None
     return (d, m, p)
 
 
@@ -166,9 +185,13 @@ def _stale(as_of, today):
         return True
 
 
-def sig_vhi(rid, iso, veg, cache, today):
+def sig_vhi(rid, iso, veg, cache, today, copies=None):
+    copies = copies or {}
     rec = ((veg or {}).get("regions") or {}).get(rid)
     scope = "province"
+    if rec is not None and rec.get("series_key") in copies:
+        # 2026-12-21: a copy of another country's series is not this region's reading; the country series may stand in
+        rec = None
     if rec is None:
         rec = ((veg or {}).get("countries") or {}).get(iso)
         scope = "country"
@@ -178,6 +201,14 @@ def sig_vhi(rid, iso, veg, cache, today):
         scope = "country"
     if veg is None:
         return {"basis": "no_data", "note": "vegetation feed (sat_vegetation.json) missing or stale this run"}
+    if rec and rec.get("series_key") in copies:
+        return {"basis": "no_data", "note": SV.copied_reason(rec["series_key"], copies[rec["series_key"]])}
+    if not rec and rid in ((veg or {}).get("regions_no_data") or {}):
+        return {"basis": "no_data", "note": veg["regions_no_data"][rid]}
+    if not rec:
+        own = (((veg or {}).get("regions") or {}).get(rid) or {}).get("series_key")
+        if own in copies:
+            return {"basis": "no_data", "note": SV.copied_reason(own, copies[own])}
     if not rec or _num(rec.get("vhi")) is None:
         return {"basis": "no_data", "note": "no NOAA STAR vegetation reading for this region yet"}
     if _stale(rec.get("as_of") or rec.get("data_date"), today):
@@ -258,9 +289,15 @@ def sig_forecast(ew_row):
     return dict(out, basis="modelled", source="ECMWF EC46 via Open-Meteo") if out else None
 
 
-def sig_enso(iso, crop, eo, pub, eo_asof, pub_asof):
+def _same_harvest(row_harvest, next_h):
+    """The fitted row is for the coming harvest (same year), as sig_outlook checks; no next harvest known: accept."""
+    return not next_h or str(row_harvest or "")[-4:] == str(next_h)[-4:]
+
+
+def sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
     for r in (eo or {}).get("rows_all") or []:
-        if r.get("iso") == iso and r.get("crop") == crop and r.get("status") == "shown":
+        if (r.get("iso") == iso and r.get("crop") == crop and r.get("status") == "shown"
+                and _same_harvest(r.get("harvest"), next_h)):   # 2026-12-21: same harvest year only
             return {"tier": (r.get("model_quality") or {}).get("tier"), "change_pct": r.get("change_pct_observed"),
                     "range_90": r.get("change_pct_observed_90"), "harvest": r.get("harvest"), "basis": "modelled",
                     "source": "FoodShield El Niño model (FAOSTAT yields on DJF ONI)", "as_of": eo_asof}
@@ -319,7 +356,7 @@ def sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
     cases = (eo or {}).get("cases") or {}
     for r in (eo or {}).get("drill") or []:
         if (r.get("iso") == iso and r.get("crop") == crop and _num(r.get("change_pct_observed")) is not None
-                and (not next_h or str(r.get("harvest") or "")[-4:] == str(next_h)[-4:])):   # same harvest year only
+                and _same_harvest(r.get("harvest"), next_h)):   # same harvest year only
             ob = cases.get("observed") or {}
             return {"basis": "modelled", "change_pct": r["change_pct_observed"], "range_90": r.get("change_pct_observed_90"),
                     "oni": ob.get("oni"), "oni_raw": ob.get("oni_raw"), "clamped": bool(ob.get("clamped")), "scenario": _plain(ob.get("label")), "harvest": _plain(r.get("harvest")), "tier": r.get("tier"),
@@ -331,6 +368,54 @@ def sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
         return {"basis": "published", "text": _plain(p.get("text")), "harvest": _plain(p.get("harvest")), "match": p.get("match"),
                 "source": _plain(p.get("source")), "url": p.get("url"), "as_of": pub_asof}
     return None
+
+
+def market_tag(fpma, cpi=None, today=None):
+    """Per-country market tag (2026-12-21, owner: "separate market tag"): the FAO FPMA staple price move on the year.
+    Never sets or lifts a crop level.
+      flag_basis "real"     the CPI-deflated change, flagged at +30% or more
+                 "nominal"  no usable real change: the nominal change, flagged at +30% or more. A real change above
+                            the nominal one while IMF food CPI inflation is positive means the deflator went wrong
+                            (NPL 2026-10: +56.9% real vs +5.0% nominal, food CPI +3.6%), so the nominal one is used
+                 "none"     neither, or the price month is more than MARKET_MAX_AGE_MONTHS old: never flagged"""
+    today = today or date.today()
+    out = {}
+    for iso, rec in sorted((fpma or {}).items()):
+        if not isinstance(rec, dict) or len(iso) != 3:
+            continue
+        real, nom = _num(rec.get("staple_price_real_yoy_pct")), _num(rec.get("staple_price_yoy_pct"))
+        if real is None and nom is None:
+            continue
+        note = None
+        infl = _num(((cpi or {}).get(iso) or {}).get("food_cpi_yoy_pct"))
+        if real is not None and nom is not None and real > nom and infl is not None and infl > 0:
+            note = (f"real change {real:+.1f}% is above the nominal {nom:+.1f}% while IMF food CPI rose {infl:+.1f}% "
+                    f"({((cpi or {}).get(iso) or {}).get('month')}): the deflated figure is unreliable, the nominal one is used")
+            real_ok = None
+        else:
+            real_ok = real
+        basis, val = ("real", real_ok) if real_ok is not None else ("nominal", nom) if nom is not None else ("none", None)
+        m = str(rec.get("latest_month") or "")
+        try:
+            age = (today.year * 12 + today.month) - (int(m[:4]) * 12 + int(m[5:7]))
+        except ValueError:
+            age = None
+        stale = age is None or age > MARKET_MAX_AGE_MONTHS
+        if stale:
+            basis, note = "none", (note + "; " if note else "") + f"price month {m or 'unknown'} is more than {MARKET_MAX_AGE_MONTHS} months old, not flagged"
+        out[iso] = {"real_change_pct": real, "nominal_change_pct": nom, "as_of": m or None,
+                    "flagged": basis != "none" and val is not None and val >= MARKET_FLAG_PCT, "flag_basis": basis,
+                    "flag_value_pct": val if basis != "none" else None, "note": note, "stale": stale,
+                    "price_type": rec.get("price_type"), "n_series": rec.get("n_series"),
+                    "commodities": rec.get("commodities") or [],
+                    "by_crop": {c: {"real_change_pct": _num(v.get("real_yoy_pct")), "nominal_change_pct": _num(v.get("yoy_pct")),
+                                    "n_series": v.get("n_series"), "as_of": v.get("month")}
+                                for c, v in sorted((rec.get("by_crop") or {}).items()) if isinstance(v, dict)},
+                    "basis": "observed", "source": "FAO GIEWS FPMA", "url": rec.get("source_url")}
+    return out
+
+
+MARKET_FLAG_PCT, MARKET_MAX_AGE_MONTHS = 30, 3
 
 
 def sig_price(iso, crop, fpma):
@@ -349,7 +434,7 @@ def sig_price(iso, crop, fpma):
 
 
 def score(st, sig):
-    """Observed families -> points, modelled agreement flag, price flag."""
+    """Observed families -> points, and the modelled agreement flag. Price is not scored (data.market)."""
     fam = {}
     v, r = sig["vhi"], sig["rain"]
     if st in ("growing", "grain fill") and v.get("basis") == "observed":
@@ -385,8 +470,7 @@ def score(st, sig):
     fc, en = sig.get("forecast") or {}, sig.get("enso")
     modelled = st in SENSITIVE and (any((fc.get(k) or {}).get("fired") for k in ("dry", "heat")) or
                                     bool(en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5))
-    pr = sig.get("price")
-    return fam, modelled, bool(pr and pr["change_pct"] >= 30)
+    return fam, modelled
 
 
 def _no_reading(x):
@@ -394,15 +478,15 @@ def _no_reading(x):
     return x.get("basis") == "no_data" or bool(x.get("dry_season"))
 
 
-def level_of(st, sig, fam, modelled, price_hit):
+def level_of(st, sig, fam, modelled):
     if _no_reading(sig["vhi"]) and _no_reading(sig["rain"]):
-        return "watch" if price_hit else "no_data"
+        return "no_data"
     total, n = sum(fam.values()), len(fam)
     if (total >= 4 and n >= 2) or (total >= 3 and n >= 2 and modelled):
         return "alert"
     if total >= 2 or (total >= 1 and modelled):
         return "warning"
-    if total >= 1 or price_hit:
+    if total >= 1:
         return "watch"
     return "none"
 
@@ -487,6 +571,9 @@ def notable(sig, fam, st):
     return out
 
 
+FAM_WORD = {"veg": "vegetation", "rain": "rain", "soil": "root-zone soil", "heat": "heat"}
+
+
 def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
     cw, bits = LABEL.get(crop, crop), []
     v, r = sig["vhi"], sig["rain"]
@@ -503,26 +590,36 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
         bits.append(f"root-zone soil {sig['soil'].get('direction')} ({sig['soil'].get('value_text')})")
     if "heat" in fam:
         bits.append("more heat-limit days than 90% of past seasons")
-    pr = sig.get("price")
-    if pr and pr["change_pct"] >= 30:
-        bits.append(f"local staple prices up {round(pr['change_pct'])}% on the year (FPMA median incl. {cw})")
     en = sig.get("enso")
     if en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5:
         scope = " (all cereals)" if en.get("match") == "cereals" else ""
-        note = "adds weight" if (fam and modelled) else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone"
+        # 2026-12-21: say whether it moved the level, so "adds weight" never sits beside a level it did not change
+        note = (("raises the level one step" if lvl != level_of(st, sig, fam, False) else "agrees, level unchanged")
+                if (fam and modelled) else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone")
         bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
     nb = notable(sig, fam, st)
     if st == "off season":
         bits = (["Off season, not scored: " + nb[0]] + nb[1:] if nb else ["Off season"]) + bits
     else:
         bits += nb
+    # 2026-12-21: "rests on one signal" counts the observed families that fired, at any flagged level; a missing
+    # reading is said on its own
+    miss = []
+    if lvl in ("watch", "warning", "alert") and len(fam) == 1:
+        miss.append(f"rests on one signal ({FAM_WORD[next(iter(fam))]})")
+    if lvl != "no_data" and st != "off season":
+        if _no_reading(v):
+            miss.append("no vegetation reading")
+        if r.get("dry_season"):
+            miss.append("dry season, rain not scored")
+        elif _no_reading(r):
+            miss.append("no rain reading")
     if lvl == "no_data":
         bits.append("No vegetation or rain reading for this region")
-    elif lvl in ("none", "watch") and (_no_reading(v) or _no_reading(r)) and st != "off season":
-        bits.append(f"no {'vegetation' if _no_reading(v) else 'scored rain'} reading, so this rests on one signal")
     elif not bits:
         bits.append(f"No stress signal in this region's own readings during {st}" if v.get("basis_scope") == "national"
                     else f"No stress signal during {st}")
+    bits += miss
     s = "; ".join(bits)
     s = s[0].upper() + s[1:]
     return s + (f"; {cw} harvest {harvest}." if harvest else ".")
@@ -535,17 +632,23 @@ def as_of_text(sig):
 
 def main() -> int:
     today = datetime.now(timezone.utc).date()
+    KEPT_FRESH.clear()
     ew, ewm, ewp = _load("early_warning.json")
     veg, vegm, vegp = _load("sat_vegetation.json")
     rain, rainm, rainp = _load("sat_rain.json")
     if vegp and rainp:
         keep_last_good(OUT, f"sat_vegetation.json {vegp} and sat_rain.json {rainp}: no observed crop signal")
     eo, eom, eop = _load("enso_outlook.json")
-    pub, pubm, pubp = load_input("enso_published_effects.json")
+    pub, pubm, pubp = _load("enso_published_effects.json")
     enso, _em, _ep = _load("enso.json")
     strengths, _sm, _sp = _load("enso_strengths.json")
     ens_state = None if (_ep or _sp) else enso_state(enso, strengths)   # a stale ENSO file gives no clause
     fpma, fpmam, fpp = _load("fpma_prices.json")
+    cpi, _cm, cpip = _load("imf_food_cpi.json")   # only to test the FPMA deflator (market_tag)
+    market_status = {"file": "fpma_prices.json", "generated_at": fpmam.get("generated_at"), "problem": fpp,
+                     "kept_last_good": fpmam.get("kept_last_good"), "used": not fpp,
+                     "kept_but_fresh": "fpma_prices.json" in KEPT_FRESH, "age_days": file_age_days(fpmam),
+                     "cpi_check": "imf_food_cpi.json " + (cpip or "ok")}
     pink, pinkm, pkp = _load("worldbank_pink_sheet.json")
     problems = {n: p for n, p in (("early_warning.json", ewp), ("sat_vegetation.json", vegp), ("sat_rain.json", rainp),
                                   ("enso_outlook.json", eop), ("enso_published_effects.json", pubp),
@@ -571,6 +674,15 @@ def main() -> int:
         print(f"[WARN] crop_signals: VHI history cache unreadable ({e}); weeks_stressed is 0")
         problems["ref/sat_vhp_history.json.gz"] = "unreadable (weeks_stressed is 0)"
         vcache = {}
+    # 2026-12-21: VHI series copied from another country count as no reading (the map sat_vegetation.json ships, else
+    # the same check over the whole history cache); the largest country in each identical group keeps its series
+    copies = SV.copies_for(veg, vcache)
+    n_series = sum(1 for v in vcache.values() if isinstance(v, dict) and v.get("rows")) or len(copies) or 1
+    if len(copies) / n_series > SV.COPY_FAIL_SHARE:
+        keep_last_good(OUT, f"{len(copies)} of {n_series} NOAA series are copies of another country's series")
+    if copies:
+        print(f"[{'WARN' if len(copies) / n_series > SV.COPY_WARN_SHARE else 'INFO'}] crop_signals: {len(copies)} of "
+              f"{n_series} NOAA series are copies of another country's series; read as no data")
     names = {}
     try:
         inf = json.loads((DATA_DIR / "inform_risk.json").read_text())
@@ -599,16 +711,16 @@ def main() -> int:
             dropped.append({"id": rid, "reason": "no cited crop calendar"})
             continue
         st, raw, season = stage(cal, today)
+        harvest = next_harvest(cal, today, season)
         ewr = ew_rows.get(rid)
         ewprob = ewp if rid in {p[0] for p in EW.EW_POINTS} else None
-        sig = {"vhi": sig_vhi(rid, iso, veg, vcache, today), "rain": sig_rain(rid, rain, today),
+        sig = {"vhi": sig_vhi(rid, iso, veg, vcache, today, copies), "rain": sig_rain(rid, rain, today),
                "soil": sig_from_ew(ewr, "soil", "root-zone soil (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
                "heat": sig_from_ew(ewr, "obs_heat", "season heat days (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
-               "forecast": sig_forecast(ewr), "enso": sig_enso(iso, crop, eo, pub, eo_asof, pub_asof),
-               "price": sig_price(iso, crop, fpma)}
-        fam, modelled, price_hit = score(st, sig)
-        lvl = level_of(st, sig, fam, modelled, price_hit)
-        harvest = next_harvest(cal, today, season)
+               "forecast": sig_forecast(ewr), "enso": sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, harvest),
+               "price": sig_price(iso, crop, fpma)}   # context only: data.market carries the price tag
+        fam, modelled = score(st, sig)
+        lvl = level_of(st, sig, fam, modelled)
         sh = (shares.get(rid) or {}).get("share")
         sh_basis, sh_src = "harvested area, MIRCA2000 (about 2000)", share_src
         if _num(sh) is None and rid in placed_share:   # method-placed rows: share of the admin-1 unit (locate_crop_regions.py)
@@ -627,7 +739,8 @@ def main() -> int:
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "price": price_hit},
+            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled,
+                      "one_signal": lvl in ("watch", "warning", "alert") and len(fam) == 1},
             "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled), "as_of": as_of_text(sig),
             "early_warning_row": rid in ew_rows,
             # 2026-12-16: the region view of this crop in this region (an id, not a place name the page cannot resolve)
@@ -644,7 +757,8 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "dropped": dropped,
+                            "counts": counts, "rules": RULES, "dropped": dropped, "market": market_tag(fpma, cpi if not cpip else None, today),
+                            "market_status": market_status,
                             "unmonitored": unmonitored(cals, regions)}),
                source="FoodShield rules over sat_vegetation.json (NOAA STAR VHI), sat_rain.json (CHIRPS), early_warning.json (ERA5, EC46), enso_outlook.json, enso_published_effects.json, fpma_prices.json, Pink Sheet, commodity_flows.json; calendars data/crop_calendars.json",
                notes="Observed, modelled and published inputs are labelled per signal with an as-of date. A level never rises on modelled or published data alone.",
@@ -653,8 +767,21 @@ def main() -> int:
                                  "FoodShield El Niño model", "Published El Niño effects (data/enso_published_effects.json)",
                                  "FAO GIEWS FPMA", "World Bank Pink Sheet", "USDA PSD / commodity_flows.json",
                                  "USDA FAS IPAD crop calendars (Wayback)", "MIRCA2000"],
-                     "as_of": as_of, "input_problems": problems, "dropped": len(dropped)}, compact=True)
-    print(f"[OK] crop_signals: {len(regions)} regions, {len(country_crops)} countries, levels {counts}; dropped {len(dropped)}")
+                     "as_of": as_of, "input_problems": problems, "dropped": len(dropped),
+                     "inputs_kept_last_good_but_fresh": sorted(set(KEPT_FRESH)),
+                     "copied_vhi_series": sorted(copies)}, compact=True)
+    print(f"[OK] crop_signals: {len(regions)} regions, {len(country_crops)} countries, levels {counts}; dropped {len(dropped)}"
+          + (f"; kept-but-fresh inputs used: {sorted(set(KEPT_FRESH))}" if KEPT_FRESH else ""))
+    # the one public level: early_warning.json rows take this run's level (their own rules stay as ew_level_raw)
+    try:
+        import build_early_warning as EWB
+        res = EWB.sync_levels_from_crop_signals()
+        if res["ok"]:
+            print(f"[OK] crop_signals: {res['rows_matched']} early_warning.json rows now carry the crop-signal level")
+        else:
+            print(f"[WARN] crop_signals: early_warning.json levels not synced ({res['problem']}); its rows keep their own levels")
+    except Exception as e:  # noqa: BLE001 - the crop-signal file is written; a failed sync must not undo it
+        print(f"[WARN] crop_signals: early_warning.json level sync failed ({type(e).__name__}: {str(e)[:160]})")
     return 0
 
 

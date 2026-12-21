@@ -125,7 +125,7 @@
       (rn.pct_of_normal != null ? Math.round(rn.pct_of_normal) + '%' : 'SPI') + (rn.spi_30d != null ? '<small>' + (rn.pct_of_normal != null ? 'SPI ' : '') + sgn(rn.spi_30d, 1) + '</small>' : '') + '</span>');
     else out.push('<span class="fsc-n is-na">n/a</span>');
     out.push(p && p.change_pct != null
-      ? '<span class="fsc-n' + ((r.score || {}).price ? ' is-hit' : '') + '" title="' + esc('Local price ' + sgn(p.change_pct, 1) + '% on the year' + (p.real_change_pct != null ? ' (' + sgn(p.real_change_pct, 1) + '% after inflation)' : '') + (p.series ? '; ' + p.series : '') + ', ' + day(p.as_of)) + '">' + sgn(p.change_pct) + '%</span>'
+      ? '<span class="fsc-n" title="' + esc('Local price ' + sgn(p.change_pct, 1) + '% on the year' + (p.real_change_pct != null ? ' (' + sgn(p.real_change_pct, 1) + '% after inflation)' : '') + (p.series ? '; ' + p.series : '') + ', ' + day(p.as_of)) + '">' + sgn(p.change_pct) + '%</span>'
       : '<span class="fsc-n is-na">n/a</span>');
     return out.join('');
   }
@@ -216,7 +216,7 @@
   function provenance(rows) {
     var a = { vhi: '', rain: '', price: '' };
     rows.forEach(function (row) { regs(row).forEach(function (r) { ['vhi', 'rain', 'price'].forEach(function (k) { var x = (r.signals || {})[k]; if (x && x.as_of && x.as_of > a[k]) a[k] = x.as_of; }); }); });
-    return '<p class="fsc-foot">Observed. VHI: NOAA STAR cropland, 0-100, under 40 is stress, week to ' + esc(day(a.vhi)) + ', change over 4 weeks below. Rain: CHIRPS % of normal season to date (last 30 days early in the season), 30-day SPI below, to ' + esc(day(a.rain)) + '. Price: FAO FPMA staple median, change on the year' + (a.price ? ', ' + esc(day(a.price)) : '') + '. Bold = the reading that set the level. Season: ' +
+    return '<p class="fsc-foot">Observed. VHI: NOAA STAR cropland, 0-100, under 40 is stress, week to ' + esc(day(a.vhi)) + ', change over 4 weeks below. Rain: CHIRPS % of normal season to date (last 30 days early in the season), 30-day SPI below, to ' + esc(day(a.rain)) + '. Price: FAO FPMA staple median, change on the year' + (a.price ? ', ' + esc(day(a.price)) : '') + ', shown apart, never part of the level. Bold = the reading that set the level. Season: ' +
       ['p', 'g', 'f', 'h'].map(function (c) { return '<i style="display:inline-block;width:8px;height:8px;background:' + STAGE[c][1] + ';margin:0 3px 0 0;vertical-align:-1px"></i>' + STAGE[c][0]; }).join(', ') + ', bar = today.</p>';
   }
   /* The briefing. ctx: {cname, ew: {ok, total} or null}. Null when the crop file is absent. The lede is FSSatCrops.now()
@@ -240,16 +240,19 @@
   var low = function (s) { return String(s || '').replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); }); };
   var pcs = function (v) { return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + '%'; };
 
-  /* The reading of one region in one word: stress (own-province VHI under 40 or a NOAA stress class), dry or wet (the
-     CHIRPS SPI class outside the dry season), ok (readings present, none of those), na (no reading). */
+  /* The reading of one region in one word, from its level and the observed families that set it (2026-12-21: no longer
+     "VHI under 40", which called an unscored reading a stress): stress (vegetation or heat scored), dry or wet (rain or
+     soil scored, by direction), ok (readings present, no flag), na (no reading). */
   function reading(r) {
-    var s = r.signals || {}, v = s.vhi || {}, rn = s.rain || {};
-    var own = v.basis === 'observed' && v.value != null && v.basis_scope !== 'national';
-    var rc = rn.basis === 'observed' && !rn.dry_season ? String(rn.class || '') : '';
-    if (own && (v.value < 40 || v.class === 'stressed' || v.class === 'severe')) return 'stress';
-    if (/_dry$/.test(rc)) return 'dry';
-    if (/_wet$/.test(rc)) return 'wet';
-    return own || rn.basis === 'observed' ? 'ok' : 'na';
+    var s = r.signals || {}, v = s.vhi || {}, rn = s.rain || {}, fam = (r.score || {}).families || [];
+    var has = function (k) { return fam.indexOf(k) >= 0; };
+    if (FLAG[r.level]) {
+      if (has('veg') || has('heat')) return 'stress';
+      if (has('rain')) return /_wet$/.test(String(rn.class || '')) || rn.pct_of_normal > 100 ? 'wet' : 'dry';
+      if (has('soil')) return (s.soil || {}).direction === 'wet' ? 'wet' : 'dry';
+      return 'stress';
+    }
+    return (v.basis === 'observed' && v.value != null) || rn.basis === 'observed' ? 'ok' : 'na';
   }
   function vegWords(r) {
     var v = (r.signals || {}).vhi || {};
@@ -277,24 +280,28 @@
   }
   /* The written rules: growth stage x reading -> one sentence. Placeholders: {crop} {veg} {rain} {next}. */
   var RULES = {
-    planting: { dry: 'Late planting risk; too early to cut the harvest estimate.', wet: 'Planting delays from rain; too early to judge the harvest.',
-      stress: 'Weak start to the season; too early to cut the harvest estimate.', ok: 'Planting on track; no supply signal yet.' },
+    planting: { dry: 'Dry at planting; sowing may run late.', wet: 'Planting delays from rain.',
+      stress: 'Weak start to the season.', ok: 'Planting on track; no supply signal yet.' },
     growing: { dry: 'Yield risk: the crop is short of rain mid-season.', wet: 'Heavy rain mid-season; {veg}.',
       stress: 'Yield risk: vegetation stressed mid-season.', ok: 'Healthy {crop}: {veg} and {rain}, no supply risk from this region now.',
       okNoVeg: 'No stress signal: {rain}, within the usual range for the season; no supply risk from this region now.' },
     'grain fill': { dry: 'Yield loss risk: dry at grain fill, the stage that sets yield.', wet: 'Quality risk from heavy rain at grain fill.',
       stress: 'Yield loss risk: stress at grain fill, the stage that sets yield.', ok: 'Grain filling under normal conditions; harvest on track.' },
     harvest: { dry: 'Harvest under way; the yield is already set.', wet: 'Harvest delay and quality risk from rain; the yield is already set.',
-      stress: 'Harvest under way; late stress has little effect on a set yield.', ok: 'Harvest under way with no stress signal.' },
+      stress: 'Harvest under way with the crop under stress.', ok: 'Harvest under way with no stress signal.' },
     'off season': { any: 'Off season; next harvest {next}.' }
   };
-  /* {cls, text, plain}: text from RULES; a flag the rules above cannot explain (a price rule, say) keeps the data's reason. */
+  /* {cls, text, plain}. 2026-12-21: a flagged region (Watch or worse) reads the data's reason, which names what set the
+     level, so the sentence can never say less than the level does. Unflagged regions read RULES, unless the reason names
+     a notable reading (then the reason, so "on track" never sits beside a low reading). */
+  var why = function (r) { return cap(String(r.reason || '').replace(/;[^;]*\bharvest\b[^;]*$/, '').replace(/\.?$/, '.')); };
   function implication(r) {
     var cls = reading(r), st = RULES[r.stage] ? r.stage : null, t;
     if (st === 'off season') t = RULES[st].any;
+    else if (FLAG[r.level] && r.reason) t = why(r);
     else if (cls === 'na' || !st) t = 'No reading for this region; condition unknown.';
+    else if (r.reason && !/^No stress signal/.test(r.reason)) t = why(r);
     else t = (cls === 'ok' && RULES[st].okNoVeg && /^no /.test(vegWords(r)) ? RULES[st].okNoVeg : RULES[st][cls]);
-    if (FLAG[r.level] && cls === 'ok' && st !== 'off season') t = cap(String(r.reason || '').replace(/;[^;]*\bharvest\b[^;]*$/, '').replace(/\.?$/, '.'));
     t = t.replace('{crop}', r.crop_label || r.crop).replace('{veg}', vegWords(r)).replace('{rain}', rainWords(r)).replace('{next}', r.next_harvest || 'not on the calendar');
     return { cls: cls, text: t, plain: plainWords(r) };
   }
