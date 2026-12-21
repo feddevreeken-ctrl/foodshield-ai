@@ -117,6 +117,7 @@
   function era5Line(cr, k, ctx) {
     var s = (cr.signals || {})[k] || {}, ew = ctx.d && ctx.d.eww && ctx.d.eww[cr.id];
     if (s.basis === 'observed' && s.value_text) return esc(days1(s.value_text)) + (s.fired ? ', flagged' : '') + ' <span class="frv-meta">(ERA5, ' + esc(day(s.as_of)) + ')</span>';
+    if (cr.early_warning_problem) return '<span class="frv-meta">No ERA5 reading this run: ' + esc(cr.early_warning_problem) + '.</span>';
     if (!cr.early_warning_row) return '<span class="frv-meta">Not monitored: ERA5 is read only at the early-warning points.</span>';
     if (ew && (ew.observed || {}).status === 'no_history') return '<span class="frv-meta">Not read yet: this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run).</span>';
     return '<span class="frv-meta">No reading this run' + (k === 'heat' ? ' (heat days are counted only in season, for crops with a heat limit)' : '') + '.</span>';

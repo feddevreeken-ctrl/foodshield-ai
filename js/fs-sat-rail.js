@@ -100,7 +100,7 @@
         satellite: {
           vhi: g.vhi && g.vhi.class ? { class: g.vhi.class, class_label: g.vhi.label, colour: v.colour } : null,
           spi: g.rain && g.rain.class ? { class: g.rain.class, class_label: g.rain.label, colour: rr.colour } : null,
-          fires: f.class ? { class: f.class, class_label: f.class_label, colour: f.colour, value_text: f.meaning || (f.count_7d + ' detections in 7 days') } : null } };
+          fires: f.class ? { class: f.class, class_label: f.class_label, colour: f.colour, value_text: f.count_7d != null ? f.count_7d + ' fire detections in 7 days' + (f.last_year_7d != null ? ', ' + f.last_year_7d + ' the same week last year' : '') : (f.meaning || '') } : null } };   /* the numbers the map label uses (the meaning text can lag them) */
     });
     return X.cs;
   }
@@ -194,81 +194,74 @@
   }
   function rank(a, b) { return (b.production_share || 0) - (a.production_share || 0); }
 
-  /* ---------- per layer ---------- */
-  var VSEV = { exceptional: 0, extreme: 1, severe: 2, moderate: 3, stressed: 4 };
+  /* ---------- per layer ----------
+     2026-12-21 (owner: "fix logic of all"): Vegetation, Rain, Heat, Soil and Fires list exactly the flagged growing regions the
+     map draws, in the map's label order (FSSatDots.ranked(key)): one ranking, and the rail count equals the map legend count.
+     The chip colour is the box colour. Until the map layer has loaded, the rail says so instead of counting on its own. */
+  var ranked = function (key) { return window.FSSatDots && FSSatDots.ranked ? FSSatDots.ranked(key) : null; };
+  var pending = function (key, sub) { return { basis: '', sub: sub, lede: 'Reading the ' + esc(layerName(key).toLowerCase()) + ' layer…', body: '', src: '' }; };
+  /* 2026-12-21 review: a map feed that failed gives FSSatDots.ranked() an empty list with stat.failed, so the rail says which
+     feed is missing instead of "Reading..." forever. */
+  var missing = function (key, sub, bad) { return { basis: '', sub: sub, lede: 'The ' + esc(layerName(key).toLowerCase()) + ' layer did not load: ' + esc(bad.join(', ')) + ' feed missing.', body: '', src: '' }; };
+  var failed = function (rk) { return rk && rk.stat && rk.stat.failed && rk.stat.failed.length ? rk.stat.failed : null; };
+  function mapItems(rk, vals, what, withEnso) {
+    var byId = {}; cs().forEach(function (r) { byId[r.id] = r; });
+    return rk.list.map(function (f) { var r = byId[f.id]; return r ? item(r, [f.col, f.word], vals(r, f), what ? implication(r, what(f)) : '', withEnso) : ''; }).filter(Boolean);
+  }
+  var inSea = function (rk) { var byId = {}; cs().forEach(function (r) { byId[r.id] = r; }); return rk.list.filter(function (f) { return byId[f.id] && inSeason(byId[f.id]); }).length; };
   function vegLayer() {
-    var D = X.D, all = cs(), hit = all.filter(function (r) { var v = (r.satellite || {}).vhi; return v && VSEV[v.class] != null; });
-    var on = hit.filter(inSeason).sort(function (a, b) { return VSEV[a.satellite.vhi.class] - VSEV[b.satellite.vhi.class] || rank(a, b); });
-    var fav = all.filter(function (r) { var v = (r.satellite || {}).vhi; return v && v.class === 'favorable'; }).length;
-    var items = on.map(function (r) {
+    var D = X.D, sub = 'NOAA VHI, week to ' + day((D.veg || {}).data_date), rk = ranked('ndvi'); if (!rk) return pending('ndvi', sub); if (failed(rk)) return missing('ndvi', sub, failed(rk));
+    var st = rk.stat || {}, items = mapItems(rk, function (r) {
       var v = ((D.veg || {}).regions || {})[r.id] || {}, vals = [];
       if (v.vhi != null) vals.push(tag('NOAA VHI') + 'VHI ' + Math.round(v.vhi) + (v.vhi_pct_1991_2020 != null ? ', percentile ' + Math.round(v.vhi_pct_1991_2020) + ' for the week' : '') + (v.change_4w != null ? ', ' + (v.change_4w > 0 ? '+' : '') + Math.round(v.change_4w) + ' in 4 weeks' : ''));
-      return item(r, [r.satellite.vhi.colour || '#ffff00', r.satellite.vhi.class_label], vals, implication(r, 'stress'));
-    });
-    var off = hit.length - on.length, nIS = nIn(all);
-    return { basis: 'Observed', sub: 'NOAA VHI, week to ' + day(D.veg.data_date),
-      lede: hit.length ? '<b>' + on.length + '</b> of ' + nIS + ' in-season growing regions show stressed or drought-hit vegetation (' + all.length + ' tracked).' + (fav ? ' ' + fav + ' regions read better than normal.' : '')
-        : 'No growing region shows vegetation stress this week (' + all.length + ' tracked).',
-      body: list(items, off ? off + ' more stressed out of season, left out' : ''),
-      src: 'Ranked by NOAA STAR Vegetation Health (VHI under 40) on cropland, observed, for the ' + all.length + ' growing regions in crop_signals. The map colours are VIIRS NDVI, a separate greenness reading.' };
+      return vals;
+    }, function () { return 'stress'; });
+    return { basis: 'Observed', sub: sub,
+      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions read show stressed or drought-hit vegetation (' + inSea(rk) + ' in season).' + (st.better ? ' ' + st.better + ' read better than normal.' : '')
+        : 'No growing region shows vegetation stress this week (' + st.read + ' read).',
+      body: list(items),
+      src: 'Ranked as the map labels: VHI class (drought first), then the crop-signal level, then share of the national crop. NOAA STAR Vegetation Health on cropland, observed, ' + st.total + ' growing regions. The map colours are VIIRS NDVI, a separate greenness reading.' };
   }
-  var num = function (s, re) { var m = re.exec(s || ''); return m ? parseFloat(m[1]) : null; };
-  /* Heat over all growing regions: NOAA TCI (sat_vegetation, every region) under 25 and in the hottest tenth of years for the
-     week, the same rule the early-warning table uses, or a run of hot days (ERA5, computed for only a few regions). */
   function heatLayer() {
-    var all = cs(), hot = function (r) { var g = r._c.signals.heat; return g && g.fired ? g : null; };
-    var tci = function (r) { return r.tci != null && r.tci < 25 && r.tci_pct != null && r.tci_pct <= 10; };
-    var hit = all.filter(function (r) { return tci(r) || hot(r); });
-    var on = hit.filter(inSeason).sort(function (a, b) { return (a.tci != null ? a.tci : 99) - (b.tci != null ? b.tci : 99); });
-    var nTci = on.filter(tci).length, nHot = on.filter(function (r) { return hot(r); }).length, nEra = all.filter(function (r) { return r._c.signals.heat && r._c.signals.heat.basis === 'observed'; }).length;
-    var items = on.map(function (r) {
-      var t = tci(r), h = hot(r), vals = [];
-      if (r.tci != null) vals.push(tag('NOAA TCI, satellite') + 'TCI ' + Math.round(r.tci) + (r.tci_pct != null ? ', percentile ' + Math.round(r.tci_pct) + ' for the week' : ''));
-      if (h) vals.push(tag('ERA5 reanalysis') + esc(h.value_text));
-      return item(r, [t && r.tci < 10 ? '#e60000' : t ? '#ffaa00' : '#fcd37f', t ? 'thermal stress' : 'hot days'], vals, implication(r, 'heat'));
-    });
-    var off = hit.length - on.length;
-    return { basis: 'Observed', sub: 'NOAA TCI, week to ' + day((X.D.veg || {}).data_date),
-      lede: on.length ? '<b>' + on.length + '</b> of ' + nIn(all) + ' in-season growing regions run hot: <b>' + nTci + '</b> by NOAA thermal stress, <b>' + nHot + '</b> by a run of hot days.' : 'No in-season growing region shows heat stress this week (' + all.length + ' tracked).',
-      body: list(items, off ? off + ' more out of season, left out' : ''),
-      src: 'Thermal stress: NOAA STAR TCI under 25 and in the hottest tenth of years for the week, satellite, observed, read for all ' + all.length + ' regions. Hot days: ERA5 reanalysis via Open-Meteo, computed for only ' + nEra + ' of the ' + all.length + ' regions. The map colours are MODIS land surface temperature, the ground, not the air.' };
+    /* The heat reading's own date (newest obs_heat as_of), not the vegetation week (2026-12-21 review). */
+    var hd = rows().map(function (r) { return (ind(r, 'obs_heat') || {}).as_of || ''; }).sort().pop();
+    var sub = 'ERA5 hot days, to ' + day(hd), rk = ranked('lst'); if (!rk) return pending('lst', sub); if (failed(rk)) return missing('lst', sub, failed(rk));
+    var st = rk.stat || {}, items = mapItems(rk, function (r) { var h = r._c.signals.heat; return h && h.value_text ? [tag('ERA5 reanalysis') + esc(h.value_text)] : []; }, function () { return 'heat'; });
+    return { basis: 'Modelled', sub: sub,
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' early-warning points with a heat reading had a run of hot days.' : 'None of the ' + st.read + ' early-warning points with a heat reading had a run of hot days.') +
+        ' Modelled (ERA5) at points, not per region.',
+      body: list(items),
+      src: 'Season days at or above 35 C, ERA5 reanalysis via Open-Meteo, read only at the early-warning points and joined to their growing region by id. The map colours are MODIS land surface temperature, the ground, not the air.' };
   }
-  function soilN() { return ((X.crop && X.crop.regions) || []).filter(function (r) { return r.signals && r.signals.soil && r.signals.soil.basis !== 'no_data'; }).length; }
   function soilLayer() {
-    var all = rows(), out = [];
-    all.filter(inSeason).forEach(function (r) {
-      var s = fired(r, 'soil'), w = fired(r, 'fc_wet'), spi = (r.satellite || {}).spi, vals = [], kind = null;
-      if (s) { var v = num(s.value_text, /^([\d.]+)/), n = num(s.value_text, /normal ([\d.]+)/); kind = v != null && n != null && v > n ? 'wet' : 'dry'; vals.push(tag('ERA5 reanalysis, 0-100 cm') + esc(s.value_text.replace(/ at 0-100 cm/, '')) + (s.percentile_text ? '; ' + esc(s.percentile_text) : '')); }
-      var wetObs = spi && /wet/.test(spi.class || '') && spi.class !== 'moderately_wet';
-      if (w && (wetObs || kind === 'wet')) { kind = 'wet'; vals.push(tag('Forecast, modelled') + esc(w.value_text)); if (wetObs) vals.push(tag('CHIRPS, observed') + esc(spi.class_label)); }
-      if (!kind) return;
-      out.push({ r: r, k: kind === 'dry' ? 0 : 1, html: item(r, kind === 'dry' ? ['#c98a3e', 'dry root zone'] : ['#4f8fc6', 'waterlogging risk'], vals, implication(r, kind === 'dry' ? 'dry soil' : 'wet spell')) });
-    });
-    out.sort(function (a, b) { return a.k - b.k || rank(a.r, b.r); });
-    var dry = out.filter(function (x) { return x.k === 0; }).length;
-    return { basis: 'Modelled', sub: 'ERA5 week to ' + day((all.map(function (r) { return ind(r, 'soil'); }).filter(Boolean)[0] || {}).as_of || ''),
-      lede: (out.length ? '<b>' + dry + '</b> in-season growing region' + (dry === 1 ? '' : 's') + ' with a dry root zone and <b>' + (out.length - dry) + '</b> at risk of waterlogging (wet soil or rain and a wet forecast).' : 'No in-season growing region has a soil-moisture flag.') + ' Root-zone soil is computed for ' + soilN() + ' of ' + (X.crop && X.crop.regions ? X.crop.regions.length : all.length) + ' regions only.',
-      body: list(out.map(function (x) { return x.html; })),
-      src: 'Root-zone soil moisture: ERA5 reanalysis, a model with observations folded in, checked for 13 regions. Forecast: ECMWF EC46, 46 days. The map is SMAP L4, also modelled.' };
+    var all = rows(), sub = 'ERA5 week to ' + day((all.map(function (r) { return ind(r, 'soil'); }).filter(Boolean)[0] || {}).as_of || ''), rk = ranked('soil'); if (!rk) return pending('soil', sub); if (failed(rk)) return missing('soil', sub, failed(rk));
+    var st = rk.stat || {}, items = mapItems(rk, function (r) {
+      var s = r._c.signals.soil, w = fired(r, 'fc_wet'), vals = [];
+      if (s && s.value_text) vals.push(tag('ERA5 reanalysis, 0-100 cm') + esc(String(s.value_text).replace(/ at 0-100 cm/, '')));
+      if (w) vals.push(tag('Forecast, modelled') + esc(w.value_text));
+      return vals;
+    }, function (f) { return f.kind === 'wet' ? 'wet spell' : 'dry soil'; });
+    return { basis: 'Modelled', sub: sub,
+      lede: '<b>' + (st.dry || 0) + '</b> early-warning point' + (st.dry === 1 ? '' : 's') + ' with a dry root zone and <b>' + (st.wet || 0) + '</b> wetter than usual, of ' + st.read + ' read. Modelled (ERA5) at points, not per region.',
+      body: list(items),
+      src: 'Root-zone soil moisture: ERA5 reanalysis, a model with observations folded in, read only at the early-warning points and joined to their growing region by id. Forecast: ECMWF EC46, 46 days. The map is SMAP L4, also modelled.' };
   }
-  var RSEV = { extremely_dry: 0, extremely_wet: 0, severely_dry: 1, very_wet: 1, moderately_dry: 2, moderately_wet: 3 };
   function rainLayer() {
-    var D = X.D, all = cs(), hit = all.filter(function (r) { var s = (r.satellite || {}).spi; return s && RSEV[s.class] != null; });
-    var on = hit.filter(inSeason).sort(function (a, b) { return RSEV[a.satellite.spi.class] - RSEV[b.satellite.spi.class] || rank(a, b); });
-    var items = on.map(function (r) {
+    var D = X.D, sub = 'CHIRPS 30 days to ' + day((D.rain || {}).data_date), rk = ranked('rain'); if (!rk) return pending('rain', sub); if (failed(rk)) return missing('rain', sub, failed(rk));
+    var st = rk.stat || {}, items = mapItems(rk, function (r) {
       var x = ((D.rain || {}).regions || {})[r.id] || {}, d = x.d30 || {}, vals = [];
       if (d.mm != null) vals.push(tag('CHIRPS, 30 days') + Math.round(d.mm) + ' mm vs ' + Math.round(d.normal_mm) + ' normal' + (x.spi_30d != null ? ', SPI ' + (x.spi_30d > 0 ? '+' : '') + x.spi_30d.toFixed(1) : ''));
       if (x.season_pct_of_normal != null) vals.push(tag('Season so far') + x.season_pct_of_normal + '% of normal');
       var fd = fired(r, 'fc_dry'), fw = fired(r, 'fc_wet'); if (fd || fw) vals.push(tag('Next 46 days, modelled') + esc((fd || fw).value_text));
-      var dry = /dry/.test(r.satellite.spi.class);
-      return item(r, [r.satellite.spi.colour || '#e6e6e6', r.satellite.spi.class_label], vals, implication(r, dry ? 'dry spell' : 'wet spell'));
-    });
-    var nd = on.filter(function (r) { return /dry/.test(r.satellite.spi.class); }).length;
-    return { basis: 'Observed', sub: 'CHIRPS 30 days to ' + day(D.rain.data_date),
-      lede: on.length ? 'Rain over the last 30 days was off normal in <b>' + on.length + '</b> of ' + nIn(all) + ' in-season growing regions: <b>' + nd + '</b> dry, <b>' + (on.length - nd) + '</b> wet.' : 'Rain over the last 30 days was near normal in every in-season growing region.',
-      body: list(items, hit.length - on.length ? (hit.length - on.length) + ' more out of season, left out' : ''),
-      src: 'CHIRPS v3 satellite and gauge rain against its 1991-2020 normal, observed; WMO SPI classes (moderate or worse); ' + all.length + ' growing regions. The map is GPM IMERG daily rain rate, a different product.' };
+      return vals;
+    }, function (f) { return f.kind === 'dry' ? 'dry spell' : 'wet spell'; });
+    return { basis: 'Observed', sub: sub,
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions read were dry over the last 30 days (SPI -1 or lower; ' + inSea(rk) + ' in season).' : 'No growing region read was dry over the last 30 days (' + st.read + ' read).') +
+        (st.wet ? ' ' + st.wet + ' were very or extremely wet: shown on the map, not flagged.' : ''),
+      body: list(items),
+      src: 'CHIRPS v3 satellite and gauge rain against its 1991-2020 normal, observed; WMO SPI classes, the same as Early warning. Ranked as the map labels: class, then crop-signal level, then share of the national crop. The map is GPM IMERG daily rain rate, a different product.' };
   }
+  var num = function (s, re) { var m = re.exec(s || ''); return m ? parseFloat(m[1]) : null; };
   function seaLayer() {
     var e = X.enso.data || {}, w = e.weekly_nino34 || {}, l = e.latest || {}, all = rows();
     var hit = all.filter(function (r) { return fired(r, 'enso'); }).sort(function (a, b) { return (num(fired(a, 'enso').value_text, /^(-?[\d.]+)%/) || 0) - (num(fired(b, 'enso').value_text, /^(-?[\d.]+)%/) || 0); });
@@ -294,12 +287,10 @@
     return 'Crop in the field: fire here is more likely wildfire or burning that got away.';
   }
   function fireLayer() {
-    var D = X.D, all = cs(), FS = { much_higher: 0, higher: 1 };
-    var hit = all.filter(function (r) { var f = (r.satellite || {}).fires; return f && FS[f.class] != null; }).sort(function (a, b) { return FS[a.satellite.fires.class] - FS[b.satellite.fires.class] || rank(a, b); });
-    var base = all.filter(function (r) { var f = (r.satellite || {}).fires; return f && f.class !== 'no_baseline' && f.class !== 'no_reading'; }).length;
-    var items = hit.map(function (r) { var f = r.satellite.fires; return item(r, [f.colour || '#b30000', f.class_label], [tag('NASA FIRMS, 7 days') + esc(f.value_text), tag('Timing') + esc(fireTiming(r))], '', false); });
-    return { basis: 'Observed', sub: 'NASA FIRMS, 7 days to ' + day(D.fires.data_date),
-      lede: hit.length ? '<b>' + hit.length + '</b> of ' + base + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + all.length + ' tracked).' : 'No growing region has more fires than the same week last year (' + base + ' have a baseline, ' + all.length + ' tracked).',
+    var D = X.D, sub = 'NASA FIRMS, 7 days to ' + day((D.fires || {}).data_date), rk = ranked('fires'); if (!rk) return pending('fires', sub); if (failed(rk)) return missing('fires', sub, failed(rk));
+    var st = rk.stat || {}, items = mapItems(rk, function (r) { var f = (r.satellite || {}).fires || {}; return [tag('NASA FIRMS, 7 days') + esc(f.value_text || ''), tag('Timing') + esc(fireTiming(r))]; }, null, false);
+    return { basis: 'Observed', sub: sub,
+      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).',
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
   }
@@ -374,6 +365,8 @@
   function sync() { render(); if (window.FSSat && FSSat.mode === 'satellite') load().then(function () { render(); if (FSSat.renderPanel) FSSat.renderPanel(); }, function () {}); }
   document.addEventListener('fssat:mode', sync);
   document.addEventListener('fssat:layer', sync);
+  /* The map layer's ranked list arrives after the rail's own files: render again so the rail lists exactly what the map draws. */
+  document.addEventListener('fssat:dots', function () { if (X.D && window.FSSat && FSSat.mode === 'satellite') render(); });
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-fsrail-layer],[data-fsriver]'); if (!t) return;
     if (t.hasAttribute('data-fsrail-layer')) { if (FSSat.setLayer) FSSat.setLayer(t.getAttribute('data-fsrail-layer')); return; }
@@ -388,11 +381,11 @@
     var tx = {
       ndvi: ['A brown box is a growing region whose vegetation health (NOAA VHI) is below normal for the week; dark brown is drought. Under the boxes, the imagery is greenness: green is live plants, tan is bare soil or a cut field.',
              'Stress at flowering and grain fill costs the most yield. NOAA posts a new week every Wednesday.'],
-      lst: ['Warm colours are hot ground, not air. Dry or bare land heats up more than watered crops, so a hot patch in a crop belt often means plants are short of water.',
+      lst: ['A brown dashed dot is an early-warning point with a run of hot days (ERA5, modelled). Warm colours are hot ground, not air. Dry or bare land heats up more than watered crops, so a hot patch in a crop belt often means plants are short of water.',
             'Ground above about 40 °C while a crop flowers can cut yield. Check the 46-day heat odds in the region report.'],
-      soil: ['Blue is wet soil and brown is dry, down to 1 m where roots draw water. Dry soil at planting delays sowing; dry at flowering cuts yield; waterlogged soil stalls harvest.',
+      soil: ['A brown dashed dot is an early-warning point with a dry root zone, a blue-teal one a wet root zone (ERA5, modelled). In the imagery blue is wet soil and brown is dry, down to 1 m. Dry soil at planting delays sowing; dry at flowering cuts yield; waterlogged soil stalls harvest.',
              'The next 46 days of rain decide whether a dry root zone recovers. This is a model reading, not a measurement.'],
-      rain: ['A brown box is a CHIRPS cell with less rain than normal over 30 days; a blue-teal outline is much wetter than normal. The imagery under it is one day of rain, in mm per hour; crops answer to weeks, which the boxes show.',
+      rain: ['A brown box is a growing region with clearly less rain than normal over 30 days (SPI -1 or lower); a blue-teal outline is very wet, shown but not flagged; grey hatch is the dry season. The imagery under it is one day of rain, in mm per hour; crops answer to weeks, which the boxes show.',
              'Dry spells at planting delay sowing; heavy rain at harvest spoils grain in the field.'],
       sst: ['Red sea is warmer than normal for the month, blue is cooler. A warm band along the equatorial Pacific, inside the box, is El Niño.',
             'El Niño moves rain belts for about a year: southern Africa, Australia and Southeast Asia tend to dry out, southeast South America to get wetter.'],
@@ -400,7 +393,7 @@
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops, or far above last year, point to wildfire.'],
       flood: ['Red is flood water the satellite saw in the last three days; yellow is land that floods most years. River dots run brown (low flow) through grey to blue (high flow).',
               'A river rising into a harvest region is the case to watch: flooded fields cannot be harvested and roads to market close.'] };
-    var t = tx[key] || ['Each box is a growing region flagged by the crop-signal rules: amber is Watch, vermilion is Warning. A small grey tick is a region tracked with no flag. Badges mark fire counts above the same week last year; wave icons are GDACS flood alerts.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
+    var t = tx[key] || ['Each box is a growing region flagged by the crop-signal rules: amber is Watch, vermilion is Warning. Regions with no flag are not drawn. Zoomed out, a numbered badge counts the boxes it merges; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = 'Watch: ' + t[1];

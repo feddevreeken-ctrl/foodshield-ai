@@ -150,5 +150,49 @@
     }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the corridor map is not drawn; the tables carry the same flows.</p>'; });
   }
 
-  window.CmdChart = { model: model, draw: draw, mode: mode, map: map, ensoSpans: ensoSpans, measures: measures, live: live };
+  /* Where it grows: countries shaded by share of world production (one green ramp, five steps; solid = sourced row, lighter
+     and dashed = a "modeled" row, hatch = EU member inside the EU27 aggregate), the tracked growing regions on top as fixed-size
+     boxes coloured by today's level (quiet = grey outline). Same projection and fit as the corridor map, so the two line up. */
+  var RAMP = [[1, '#253630'], [5, '#2c4e3c'], [10, '#3a6e50'], [25, '#5b9c6d'], [101, '#a3d49c']];
+  var LVC = { watch: '#e8c25a', warning: '#e8603a', alert: '#c44b3c' };
+  var shade = function (s) { for (var i = 0; i < RAMP.length; i++) if (s < RAMP[i][0]) return RAMP[i][1]; return RAMP[RAMP.length - 1][1]; };
+  var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
+  function growsKey(P, boxes, alert) {
+    var lab = ['under 1%', '1-5%', '5-10%', '10-25%', '25% and over'];
+    return '<span class="cp-gkey" aria-hidden="true">' + (P ? RAMP.map(function (r, i) { return '<span><i style="background:' + r[1] + '"></i>' + lab[i] + '</span>'; }).join('')
+      + (P.psd ? '<span><i class="k-eu"></i>EU27, one total</span>' : '') + (P.mod ? '<span><i class="k-mod"></i>modelled row</span>' : '') : '')
+      + (boxes ? '<span><b class="k-box"></b>no flag</span><span><b class="k-box" style="background:' + LVC.watch + ';border-color:' + LVC.watch + '"></b>watch</span><span><b class="k-box" style="background:' + LVC.warning + ';border-color:' + LVC.warning + '"></b>warning</span>'
+        + (alert ? '<span><b class="k-box" style="background:' + LVC.alert + ';border-color:' + LVC.alert + '"></b>alert</span>' : '') : '') + '</span>';
+  }
+  function grows(fig, P, regs, name) {
+    if (!window.d3) return;
+    var geo = window._geoPromise || (window._geoPromise = fetch(K.ROOT + 'data/geo/ne_50m_admin_0_countries.geojson').then(function (r) { if (!r.ok) throw new Error('geo ' + r.status); return r.json(); }));
+    geo.then(function (g) {
+      var box = fig.querySelector('.cp-mapsvg'); if (!box || !box.isConnected) return;
+      var fc = { type: 'FeatureCollection', features: (g.features || []).filter(function (f) { var p = f.properties || {}; return (p.ADMIN || p.name) !== 'Antarctica'; }) };
+      var W = Math.max(280, Math.round(box.clientWidth)), pr = d3.geoNaturalEarth1().fitWidth(W - 8, fc), path = d3.geoPath(pr), bb = path.bounds(fc);
+      pr.translate([pr.translate()[0] + 4 - bb[0][0], pr.translate()[1] + 4 - bb[0][1]]); var H = Math.ceil(bb[1][1] - bb[0][1] + 8);
+      var by = {}, eu = P && P.psd && typeof _EU27_ISO !== 'undefined' ? _EU27_ISO : null, euRow = null;
+      (P ? P.rows : []).forEach(function (x) { if (x.iso === 'EU27') euRow = x; else by[x.iso] = x; });
+      var land = '', fills = '';
+      fc.features.forEach(function (f) {
+        var p = f.properties || {}, iso = p.ISO_A3 && p.ISO_A3 !== '-99' ? p.ISO_A3 : p.ADM0_A3, d = path(f), x = by[iso]; if (!d) return;
+        if (x) fills += '<path class="pc' + (x.mod ? ' is-mod' : '') + '" fill="' + shade(x.share) + '" d="' + d + '"><title>' + esc(K.cname(iso) + ': ' + share(x.share) + (P.over ? ' of the listed ' : ' of world ') + name + ', ' + K.tonnes(x.kt * 1000) + (x.mod ? ' (modelled row)' : '')) + '</title></path>';
+        else if (eu && euRow && eu.has(iso)) fills += '<path class="pc is-eu" d="' + d + '"><title>' + esc(K.cname(iso) + ': inside the EU27 total, ' + share(euRow.share) + ' of world ' + name + '; USDA does not split it by member state') + '</title></path>';
+        else land += d;
+      });
+      var Z = 7, hit = 24, bx = (regs || []).slice().sort(function (a, b) { return (LVC[a.level] ? 1 : 0) - (LVC[b.level] ? 1 : 0); }).map(function (rg) {
+        var q = rg.lon != null && rg.lat != null ? pr([rg.lon, rg.lat]) : null; if (!q) return '';
+        var c = LVC[rg.level], href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/?tab=map&region=' + encodeURIComponent(rg.id);
+        var t = K.cleanPlace(rg.area) + ', ' + K.cname(rg.iso) + ': ' + ((window.FSCrop && FSCrop.word[rg.level]) || rg.level);
+        return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '" aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
+          + '<rect class="rb' + (c ? ' is-f' : '') + '" x="' + (q[0] - Z / 2).toFixed(1) + '" y="' + (q[1] - Z / 2).toFixed(1) + '" width="' + Z + '" height="' + Z + '"' + (c ? ' style="fill:' + c + '"' : '') + '/><title>' + esc(t) + '</title></a>';
+      }).join('');
+      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc('Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions') + '">'
+        + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#55996b" stroke-width="1.6"/></pattern></defs>'
+        + '<path class="land" d="' + land + '"/>' + fills + bx + '</svg>';
+    }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the production map is not drawn.</p>'; });
+  }
+
+  window.CmdChart = { model: model, draw: draw, mode: mode, map: map, grows: grows, growsKey: growsKey, ensoSpans: ensoSpans, measures: measures, live: live };
 })();

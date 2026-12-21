@@ -1,9 +1,9 @@
 /* FoodShield "Now" strip above the home map (#fs-now) and the Rankings validation line (#rk-validation).
    2026-12-21. Every number is read from data/*.json at runtime and carries its as-of date in the link title.
    A chip whose data is missing stays hidden; nothing is estimated.
-   Answer line (2026-12-21 court map spec, replaces the slogan and the flagged-crops chip): data/crop_signals.json regions[],
-     with the crop count from fsFlaggedHarvests() in index.html (same as the welcome modal).
-   Chips:
+   Answer (2026-12-21 round 8b instrument bar): data/crop_signals.json regions[], with the crop count from fsFlaggedHarvests()
+     in index.html (same as the welcome modal); "Worst now" = the top 3 by fsRankFlagged.
+   "Also moving" chips:
      1. export measures in force: data/trade_restrictions.json (data[]; as of _meta.reviewed_at), filtered by
         FSRules.restrictionInForce (js/fs-rules.js). One measure is named, several are counted.
      2. chokepoint with the largest fall: data/portwatch.json (data[id].yoy.total_pct, transits_per_day.total,
@@ -63,13 +63,18 @@
     parts.forEach(function (p) { a.appendChild(typeof p === 'string' ? document.createTextNode(p) : el('span', 'fsn-num', p.n)); });
   }
 
-  /* ---------- answer line (2026-12-21 court map spec) ----------
-     "97 of 641 growing regions flagged: 53 Warning, 44 Watch. Worst: Indonesia rice, ... As of 21 Dec 2026."
-     Counts are crop_signals regions[] (the boxes the map draws); the crop count comes from fsFlaggedHarvests() and sits in the
-     link title. Worst = the first 3 by rankFlagged(), the order the right rail lists. Each name opens its region view. */
+  function showGroup(slot) { var g = slot && slot.closest && slot.closest('.fsn-grp'); if (g) g.hidden = false; }
+
+  /* ---------- answer (2026-12-21 round 8b: "this top bar needs to be better") ----------
+     The bar is an instrument row: the answer (big count, level tags, "of 641", the crop count), "Worst now" (the top 3 by
+     rankFlagged, the order the right rail lists), "Also moving" (the event chips), the selects and the as-of date.
+     Counts are crop_signals regions[] (the boxes the map draws); the crop count comes from fsFlaggedHarvests(). */
   var ORD = { alert: 3, warning: 2, watch: 1 };
   var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch' };
   var cropWord = function (r) { return String(r.crop_label || r.crop || '').replace(/_/g, ' ').replace(/^corn$/, 'maize'); };
+  var cap = function (s) { return String(s || '').replace(/^./, function (c) { return c.toUpperCase(); }); };
+  /* "East Java" from "East Java"; "Johor" from "Johor, Peninsular Malaysia"; no bracketed method text. */
+  var shortPlace = function (r) { return String(r.place || r.area || '').replace(/\s*\(.*\)\s*$/, '').split(/,\s*/)[0]; };
   /* The ONE ranking of flagged growing regions (crop_signals regions[] rows), shared by this answer line, the right rail
      (js/fs-sat-rail.js) and the All signals map labels (js/fs-sat-dots.js): highest level, then the most signal families
      agreeing (vegetation, rain, heat, soil), then the most observed signals, then the larger share of the national crop. */
@@ -79,7 +84,7 @@
       ((+sb.observed || 0) - (+sa.observed || 0)) || ((+b.share_of_national || 0) - (+a.share_of_national || 0)) || String(a.id).localeCompare(String(b.id));
   }
   window.fsRankFlagged = rankFlagged;
-  function answerLine(line) {
+  function answerLine(line, worstSlot, asofEl) {
     var tries = 0;
     (function go() {
       if (!window.FSCrop || typeof FSCrop.load !== 'function' || typeof fsFlaggedHarvests !== 'function') {
@@ -92,36 +97,72 @@
         if (!R.length || !f) { warn('answer', 'no regions or no as-of date in crop_signals'); return; }
         var hit = R.filter(function (r) { return r && ORD[r.level]; }), n = { alert: 0, warning: 0, watch: 0 };
         hit.forEach(function (r) { n[r.level]++; });
-        var worst = hit.slice().sort(rankFlagged).slice(0, 3);   /* the rail's top 3, in its order */
         line.textContent = '';
-        var a = tabLink('warning', 'fsn-link', f.n + ' ' + plural(f.n, 'crop', 'crops') + ' (one crop in one country) flagged in ' + f.countries + ' ' + plural(f.countries, 'country', 'countries') +
-          ', across ' + hit.length + ' growing regions. As of ' + f.asOf + '. Source: FoodShield crop signals (data/crop_signals.json). Open Early warning.');
-        fill(a, [{ n: String(hit.length) }, ' of ', { n: String(R.length) }, ' growing regions flagged']);
-        line.appendChild(a);
-        line.appendChild(document.createTextNode(': ' + ['alert', 'warning', 'watch'].filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + WORD[k]; }).join(', ') + '.'));
-        if (worst.length) {
-          line.appendChild(document.createTextNode(' Worst: '));
-          worst.forEach(function (r, i) {
-            var item = el('span', 'fsn-w fsn-w' + (i + 1)), w = el('a', 'fsn-link fsn-worst', (r.country || r.iso) + ' ' + cropWord(r));
+        var top = el('div', 'fsn-top');
+        var a = tabLink('warning', 'fsn-big', hit.length + ' of ' + R.length + ' growing regions flagged: ' + f.n + ' ' + plural(f.n, 'crop', 'crops') + ' (one crop in one country) in ' +
+          f.countries + ' ' + plural(f.countries, 'country', 'countries') + '. As of ' + f.asOf + '. Source: FoodShield crop signals (data/crop_signals.json). Open Early warning.');
+        a.appendChild(el('span', 'fsn-n', String(hit.length)));
+        a.appendChild(document.createTextNode(' growing ' + plural(hit.length, 'region', 'regions') + ' flagged'));
+        top.appendChild(a);
+        var tags = el('span', 'fsn-tags');
+        ['alert', 'warning', 'watch'].forEach(function (k) {
+          if (!n[k]) return;
+          var t = el('span', 'fsn-tag is-' + k); t.appendChild(document.createTextNode(WORD[k] + ' ')); t.appendChild(el('b', 'fsn-num', String(n[k])));
+          tags.appendChild(t);
+        });
+        top.appendChild(el('span', 'fsn-of', 'of ' + R.length));
+        line.appendChild(top);
+        var sub = el('div', 'fsn-sub'); sub.appendChild(tags);
+        sub.appendChild(el('span', 'fsn-crops', f.n + ' ' + plural(f.n, 'crop', 'crops') + ' in ' + f.countries + ' ' + plural(f.countries, 'country', 'countries')));
+        line.appendChild(sub);
+        line.hidden = false;
+        if (asofEl) { asofEl.textContent = 'As of ' + f.asOf; asofEl.hidden = false; }
+        /* Worst now: the rail's top 3, in its order. Each chip opens its region view. */
+        var worst = hit.slice().sort(rankFlagged).slice(0, 3);
+        if (worstSlot && worst.length) {
+          worstSlot.textContent = '';
+          worstSlot.appendChild(el('span', 'fsn-gl', 'Worst now'));
+          worst.forEach(function (r) {
+            var w = el('a', 'fsn-c fsn-worst');
             w.href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(r.id) : '?tab=map&region=' + encodeURIComponent(r.id);
             w.title = WORD[r.level] + ': ' + cropWord(r) + ' in ' + (r.place || r.area) + ', ' + (r.country || r.iso) + '. ' + (r.reason || '') + ' Open the region on the map.';
+            var dot = el('i', 'fsn-dot is-' + r.level); dot.setAttribute('aria-hidden', 'true');
+            w.appendChild(dot);
+            w.appendChild(document.createTextNode(cap(cropWord(r)) + ', ' + shortPlace(r) + ', '));
+            w.appendChild(el('span', 'fsn-cty', r.country || r.iso));
             w.addEventListener('click', function (e) {
               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.FSSatReport || !FSSatReport.go) return;
               e.preventDefault(); FSSatReport.go(r.id);
             });
-            if (i) item.appendChild(document.createTextNode(', '));
-            item.appendChild(w); line.appendChild(item);
+            worstSlot.appendChild(w);
           });
-          line.appendChild(document.createTextNode('.'));
+          worstSlot.hidden = false;
         }
-        line.appendChild(el('span', 'fsn-asof', ' As of ' + f.asOf + '.'));
-        line.hidden = false;
       }).catch(function (e) { warn('answer', e); });
     })();
   }
 
+  /* Small drawn icons for the event chips (one stroke, currentColor). */
+  var ICON = {
+    measure: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 2.5h6l3 3v8h-9z M9.5 2.5v3h3 M5.5 8.5h5 M5.5 11h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    ship: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 10h12l-1.8 3.5H3.8z M4 10V7h8v3 M7 7V4.5h3V7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>'
+  };
+  function evChip(a, icon, text, when) {
+    a.className = 'fsn-c fsn-ev';
+    var i = el('span', 'fsn-ico'); i.innerHTML = ICON[icon]; a.appendChild(i);
+    var t = el('span', 'fsn-evt'); fill(t, text); a.appendChild(t);
+    if (when) a.appendChild(el('span', 'fsn-when', when));
+    return a;
+  }
+  /* "Mon D" without the year when it is this year; the full human date otherwise. */
+  function shortDate(iso) {
+    var s = fmtDate(iso); if (!s) return '';
+    var y = String(new Date().getUTCFullYear());
+    return s.slice(-4) === y ? s.slice(0, -5) : s;
+  }
+
   /* In-force test and the measure's name come from FSRules (js/fs-rules.js), the one rule the El Nino "Export decisions"
-     plate and the commodity briefs also use. One measure is named ("Indonesia: palm oil export permits"); several are counted. */
+     plate and the commodity briefs also use. One measure is named with the date it took effect; several are counted. */
   function chipRestrictions(slot) {
     getJSON('trade_restrictions').then(function (j) {
       var list = j && (j.data || j);
@@ -131,14 +172,19 @@
       var n = inForce.length;
       var asOf = fmtDate(j._meta && (j._meta.reviewed_at || j._meta.generated_at));
       if (!asOf) { warn('restrictions', 'no reviewed_at date'); return; }
-      var a = tabLink('disturbances', 'fsn-link', 'Export bans, quotas and permits on food, each with a cited source, in force today. List last reviewed ' + asOf + '. Source: FoodShield trade restrictions (data/trade_restrictions.json).');
+      var title = 'Export bans, quotas and permits on food, each with a cited source, in force today. List last reviewed ' + asOf + '. Source: FoodShield trade restrictions (data/trade_restrictions.json).';
+      var a = tabLink('disturbances', '', title);
       if (n === 1) {
-        var m = inForce[0];
-        a.appendChild(document.createTextNode((m.country || m.iso) + ': ' + String(m.commodity || '').toLowerCase() + ' ' + String(m.measure || 'export measure').replace(/\s*\(.*\)\s*$/, '').toLowerCase()));
+        var m = inForce[0], ns = m.next_step || {};
+        a.title = (m.country || m.iso) + ', ' + String(m.commodity || '').toLowerCase() + ': ' + String(m.measure || 'export measure') + ', in force since ' + (fmtDate(m.effective_date) || 'n/a') + '. ' +
+          (ns.text && ns.date ? 'Next, from ' + fmtDate(ns.date) + ': ' + ns.text + '. ' : '') + 'Source: ' + (m.source_name || 'cited in data/trade_restrictions.json') + '. List reviewed ' + asOf + '.';
+        evChip(a, 'measure', [(m.country || m.iso) + ' ' + String(m.commodity || '').toLowerCase() + ' ' + String(m.measure || 'export measure').replace(/\s*\(.*\)\s*$/, '').toLowerCase()],
+          m.effective_date ? 'since ' + shortDate(m.effective_date) : '');
       } else {
-        fill(a, [{ n: String(n) }, ' export ' + plural(n, 'measure', 'measures') + ' in force']);
+        evChip(a, 'measure', [{ n: String(n) }, ' export ' + plural(n, 'measure', 'measures') + ' in force'], 'reviewed ' + shortDate(j._meta.reviewed_at || j._meta.generated_at));
       }
       slot.appendChild(a);
+      showGroup(slot);
     }).catch(function (e) { warn('restrictions', e); });
   }
 
@@ -162,15 +208,11 @@
       if (!asOf) { warn('chokepoint', 'no latest_date'); return; }
       var now = r.transits_per_day && r.transits_per_day.total, base = r.baseline_transits_per_day && r.baseline_transits_per_day.total;
       var title = 'Largest fall among the food-trade chokepoints: ' + r.name + ', mean ' + (typeof now === 'number' ? now.toFixed(1) : 'n/a') +
-        ' transits a day over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
+        ' transits a day (all ship types) over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
         ' in the same window a year earlier. As of ' + asOf + '. Source: IMF PortWatch (data/portwatch.json).';
-      var a = tabLink('ensowater', 'fsn-link', title);
       var nm = r.name.replace(/^Strait of /, ''), pct = String(Math.round(worst.y)) + '%';
-      var full = el('span', 'fsn-full'), short = el('span', 'fsn-short');   /* phone shows the short form; the title keeps the full text */
-      fill(full, [nm + ' transits ', { n: pct }, ' on a year']);
-      fill(short, [nm + ' ', { n: pct }, ' y/y']);
-      a.appendChild(full); a.appendChild(short);
-      slot.appendChild(a);
+      slot.appendChild(evChip(tabLink('ensowater', '', title), 'ship', [nm + ' transits ', { n: pct }, ' vs a year ago'], shortDate(r.latest_date)));
+      showGroup(slot);
     }).catch(function (e) { warn('chokepoint', e); });
   }
 
@@ -271,14 +313,19 @@
     var strip = document.getElementById('fs-now');
     if (strip) {
       var chips = document.getElementById('fsn-chips'), line = document.getElementById('fsn-line');
-      if (line) answerLine(line);
+      var worst = null, also = null;
+      if (chips) {
+        /* Two groups, each hidden until it has a chip: "Worst now" (answer data), then "Also moving" (event chips, one slot
+           per chip so the order stays fixed whichever file answers first). */
+        chips.textContent = '';
+        worst = el('div', 'fsn-grp fsn-grp-w'); worst.hidden = true; chips.appendChild(worst);
+        var g = el('div', 'fsn-grp fsn-grp-e'); g.hidden = true; g.appendChild(el('span', 'fsn-gl', 'Also moving')); chips.appendChild(g);
+        also = [0, 1].map(function () { var s = el('span'); s.style.display = 'contents'; g.appendChild(s); return s; });
+      }
+      if (line) answerLine(line, worst, document.getElementById('fsn-asof'));
       countrySelect(document.getElementById('fsn-country'));
       commoditySelect(document.getElementById('fsn-commodity'));
-      if (chips) {
-        /* One slot per chip, so the order stays fixed whichever file answers first. */
-        var slots = [0, 1].map(function () { var s = el('span'); s.style.display = 'contents'; chips.appendChild(s); return s; });
-        chipRestrictions(slots[0]); chipChokepoint(slots[1]);
-      }
+      if (also) { chipRestrictions(also[0]); chipChokepoint(also[1]); }
     }
     rankingsLine();
   }

@@ -36,7 +36,8 @@ var US_STATE_PRODUCERS = {
 };
 
 /* USDA PSD rows older than this are ignored (the bulk still carries 1998 pre-accession rows for some
-   EU members); EU members without a current national row use the EU27 bloc balance. */
+   EU members); EU members without a current national row use the EU27 bloc balance. The one site-wide cutoff:
+   js/fs-trade.js reads FoodShieldScore.PSD_MIN_YEAR and scripts/build_countries_dataset.py parses this line. */
 var PSD_MIN_YEAR = 2022;
 var EU27 = ['AUT','BEL','BGR','HRV','CYP','CZE','DNK','EST','FIN','FRA','DEU','GRC','HUN','IRL','ITA','LVA','LTU','LUX','MLT','NLD','POL','PRT','ROU','SVK','SVN','ESP','SWE'];
 
@@ -121,6 +122,8 @@ function commodityTradeDependency(c, commodity, live, menus) {
     function composite(parts) {
       return parts.reduce(function (s,p) { return s+p.v*p.w; },0) / parts.reduce(function (s,p) { return s+p.w; },0);
     }
+    /* 0.4 curated + 0.6 sourced; with no curated value the sourced composite stands alone (a null is not 0). */
+    function blend(orig, comp) { return Math.round(finite(orig) ? orig*0.4+comp*0.6 : comp); }
     var ndg=row('ndgain'), aqu=row('aqueduct'), ccp=row('cckp'), asap=row('asap'), parts=[];
     if (ndg.food_vulnerability != null) parts.push({v:ndg.food_vulnerability*100,w:0.45});
     var scarcity = aqu.water_stress && aqu.water_stress.score != null ? aqu.water_stress.score : (aqu.drought_risk || {}).score;
@@ -128,7 +131,7 @@ function commodityTradeDependency(c, commodity, live, menus) {
     if (aqu.flood_risk && aqu.flood_risk.score != null) parts.push({v:Math.min(100,aqu.flood_risk.score*20),w:0.15});
     if (asap.stress_score != null) parts.push({v:clip(asap.stress_score),w:0.20});
     if (ccp.warming_c != null) parts.push({v:clip(ccp.warming_c*50),w:0.20});
-    if (ndg.food_vulnerability != null && parts.length >= 2) cv[4]=Math.round(original[4]*0.4+composite(parts)*0.6);
+    if (ndg.food_vulnerability != null && parts.length >= 2) cv[4]=blend(original[4],composite(parts));
     /* Crop condition now (crop-signal regions + satellite; scripts/_crop_condition.py, stored in countries.json) fills
        Climate's remaining headroom in proportion: climate' = climate + crop x (100 - climate) / 100. It only adds
        stress (crop 0 = no warning at the covered rows leaves Climate as it is), and Climate weighs 9%, so it can
@@ -141,7 +144,7 @@ function commodityTradeDependency(c, commodity, live, menus) {
     if (inf.inform_risk != null) parts.push({v:inf.inform_risk*10,w:0.30});
     if (value(wgi.rule_of_law) != null) parts.push({v:clip((2.5-value(wgi.rule_of_law))*20),w:0.20});
     if (value(lpi.overall) != null) parts.push({v:clip((5-value(lpi.overall))*25),w:0.15});
-    if (parts.length >= 2) cv[5]=Math.round(original[5]*0.4+composite(parts)*0.6);
+    if (parts.length >= 2) cv[5]=blend(original[5],composite(parts));
     var d=decomposition(cv,sce), structural=d.score, base=structural;
     var fa=row('feeding_america');
     if (iso.indexOf('US-') === 0 && fa.food_insecurity_pct != null) {
@@ -160,6 +163,6 @@ function commodityTradeDependency(c, commodity, live, menus) {
     try { commodityTradeDependency(c, commodity, live, menus); } finally { commodityTradeDependency.basisOut = null; }
     return out.basis;
   }
-  return {weights:weights, score:score, decomposition:decomposition, displayed:displayed,
+  return {weights:weights, score:score, decomposition:decomposition, displayed:displayed, PSD_MIN_YEAR:PSD_MIN_YEAR,
     supplyChainExposure:supplyChainExposure, commodityTradeDependency:commodityTradeDependency, commodityTradeBasis:commodityTradeBasis};
 }));

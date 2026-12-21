@@ -105,11 +105,12 @@
     items = items.slice(0, 6);
     var nx = items.slice().sort(byKey)[0];   // earliest date among the items listed, for the verdict only
     var B = K.briefs(), c = B && K.BRIEF[r.m.dataKey] && B.crops && B.crops[K.BRIEF[r.m.dataKey]];
-    var notes = ((c && c.drivers) || []).filter(function (d) { return d.direction === 'watch'; }).map(function (d) { return esc(K.dash(d.evidence)) + (d.source ? ' <span class="cp-mute">(' + esc(d.source) + ')</span>' : ''); });
+    /* "Top 3 producers ..." is a fact the Trade section already carries (on another basis), not something to watch. */
+    var notes = ((c && c.drivers) || []).filter(function (d) { return d.direction === 'watch' && !/^\s*Top \d/i.test(d.evidence || ''); }).map(function (d) { return esc(K.dash(d.evidence)) + (d.source ? ' <span class="cp-mute">(' + esc(d.source) + ')</span>' : ''); });
     var es = (regs || []).map(function (g) { return g.outlook && g.outlook.enso_state; }).filter(Boolean)[0];
     if (es && K.ENSO[r.m.dataKey]) notes.unshift('El Niño: ' + esc(K.dash(es)) + '.');
     var pointer = dupes.length ? '<p class="cp-quiet">Harvest dates for the flagged growing areas are in <a href="#cp-s-supply" data-cpjump="cp-s-supply">Supply now</a>.</p>' : '';
-    var html = pointer + (items.length ? '<ol class="cp-watch">' + items.map(function (i) { return '<li><span class="cp-when">' + esc(i.when) + '</span><span>' + (i.short && / harvest$/.test(i.short) ? '<span class="cp-mute">Harvest </span>' : '') + i.html + '</span></li>'; }).join('') + '</ol>' : (dupes.length ? '' : '<p class="cp-quiet">No dated harvest or measure on file for ' + esc(K.lower(r.m)) + '.</p>'))
+    var html = pointer + (items.length ? '<ol class="cp-watch">' + items.map(function (i) { return '<li><span class="cp-when">' + esc(i.when) + '</span><span>' + (i.short && / harvest$/.test(i.short) ? '<span class="cp-mute">Harvest </span>' : '') + i.html + '</span></li>'; }).join('') + '</ol>' : '')
       + (notes.length ? '<ul class="cp-bul">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '');
     return { id: 'cp-s-watch', label: 'What to watch', verdict: nx ? items.length + ' dated item' + (items.length > 1 ? 's' : '') + ' beyond the flagged areas; earliest: ' + esc(nx.short) + ', ' + esc(nx.when) + '.' : dupes.length ? 'Only the flagged areas\' harvests are dated; they are in Supply now.' : 'Nothing dated on file.', html: html,
       prov: 'Harvest windows: crop calendars in crop_signals.json (USDA FAS, FAO GIEWS). Order: crop-monitor level, then the country\'s share of world trade in this commodity (FAOSTAT). Watch notes: the rule-based market brief.' };

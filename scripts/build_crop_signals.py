@@ -68,7 +68,8 @@ Observed signals score only at planting, growing and grain fill (stress only mat
 A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest) and published El
-  Niño effects never set a level alone. They lift a level by one step only where an observed signal already fired.
+  Niño effects never set a level alone. Where an observed signal already fired, modelled agreement lifts observed
+  score 1 to warning and score 3+ from 2+ families to alert; any other level is not lifted.
 Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ families with modelled agreement;
   warning = observed score 2+, or 1 with modelled agreement; watch = observed score 1;
   none = readings present, nothing fired; no_data = no vegetation and no rain reading.
@@ -440,6 +441,26 @@ def sig_price(iso, crop, fpma):
             "source": "FAO GIEWS FPMA", "url": rec.get("source_url")}
 
 
+def rain_rule(st, r):
+    """(points, rule, value) for the rain family: rule "spi" (30-day SPI, value = SPI), "season" (season rain % of
+    normal, value = %) or "harvest_wet" (SPI >= +1.5 at harvest); (0, None, None) when nothing fired. score() and
+    reason() both read it, so the reason names the sub-rule that set the level (2026-12-21 review)."""
+    if r.get("basis") != "observed":
+        return 0, None, None
+    spi = _num(r.get("spi_30d"))
+    if st in SENSITIVE:
+        pc = _num(r.get("pct_of_normal")) if r.get("window") != "last 30 days" else None
+        ps = (2 if spi <= -1.5 else 1 if spi <= -1 else 0) if spi is not None else 0
+        pp = (2 if pc <= 40 else 1 if pc <= 60 else 0) if pc is not None else 0
+        if ps and ps >= pp:
+            return ps, "spi", spi
+        if pp:
+            return pp, "season", pc
+    elif st == "harvest" and spi is not None and spi >= 1.5:
+        return 1, "harvest_wet", spi
+    return 0, None, None
+
+
 def score(st, sig):
     """Observed families -> points, and the modelled agreement flag. Price is not scored (data.market)."""
     fam = {}
@@ -449,24 +470,15 @@ def score(st, sig):
         vv = v.get("value_raw", v["value"])
         if vv < 26:
             p = 2
-        elif vv < 36 and (v.get("pct") is None or v["pct"] <= 20):
+        elif vv < 36 and v.get("pct") is not None and v["pct"] <= 20:   # no percentile on file: not scored (RULES, notable())
             p = 1
         if (v.get("weeks_stressed") or 0) >= 3 and v.get("pct") is not None and v["pct"] <= 30:
             p = max(p, 1)
         if p:
             fam["veg"] = p
-    if r.get("basis") == "observed":
-        p = 0
-        if st in SENSITIVE:
-            spi, pc = _num(r.get("spi_30d")), _num(r.get("pct_of_normal")) if r["window"] != "last 30 days" else None
-            if spi is not None:
-                p = 2 if spi <= -1.5 else 1 if spi <= -1 else 0
-            if pc is not None:
-                p = max(p, 2 if pc <= 40 else 1 if pc <= 60 else 0)
-        elif st == "harvest" and (_num(r.get("spi_30d")) or 0) >= 1.5:
-            p = 1
-        if p:
-            fam["rain"] = p
+    p, _rule, _val = rain_rule(st, r)
+    if p:
+        fam["rain"] = p
     s = sig["soil"]
     if s.get("basis") == "observed" and s.get("fired") and (
             (st in SENSITIVE and s.get("direction") == "dry") or (st == "harvest" and s.get("direction") == "wet")):
@@ -589,10 +601,14 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False):
         who = "National vegetation average" if v.get("basis_scope") == "national" else "Vegetation"
         bits.append(f"{who} stressed (VHI under 40) for {wk} weeks during {st}" if wk >= 2 else f"{who}: {v.get('label')} (VHI {v['value']}) during {st}")
     if "rain" in fam:
-        if r.get("pct_of_normal") is not None and r["window"] != "last 30 days":
-            bits.append(f"rain {round(100 - r['pct_of_normal'])}% below normal {r['window']}" if r["pct_of_normal"] < 100 else f"rain {round(r['pct_of_normal'])}% of normal {r['window']}, wet at harvest")
+        _p, rule, val = rain_rule(st, r)
+        spi = _num(r.get("spi_30d"))
+        if rule == "season":
+            bits.append(f"rain {round(100 - val)}% below normal {r['window']}" + (f" (30-day SPI {spi:+.1f})" if spi is not None else ""))
+        elif rule == "harvest_wet":
+            bits.append(f"30-day rain wet at harvest (SPI {val:+.1f})")
         else:
-            bits.append(f"30-day rain {r.get('label')} (SPI {r.get('spi_30d')})")
+            bits.append(f"30-day rain {r.get('label') or 'dry'} (SPI {spi:+.1f})" if spi is not None else f"30-day rain {r.get('label') or 'dry'}")
     if "soil" in fam:
         bits.append(f"root-zone soil {sig['soil'].get('direction')} ({sig['soil'].get('value_text')})")
     if "heat" in fam:
@@ -705,6 +721,7 @@ def main() -> int:
         if gone:
             print(f"[WARN] crop_signals: early_warning.json lacks {len(gone)} points ({gone[:5]}); they carry no ERA5/EC46 signals")
             problems["early_warning.json"] = f"rows missing: {gone[:10]}"
+    EW_IDS = {pt[0] for pt in EW.EW_POINTS}
     seen = {s[0] for s in src}
     src += [t[:6] for t in CR.REGIONS if t[0] not in seen]
 
@@ -750,7 +767,11 @@ def main() -> int:
             "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled,
                       "one_signal": lvl in ("watch", "warning", "alert") and len(fam) == 1},
             "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled), "as_of": as_of_text(sig),
-            "early_warning_row": rid in ew_rows,
+            # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
+            # and the reason is stated; an early-warning point that is not a row this run says so too
+            "early_warning_row": None if ewprob else rid in ew_rows,
+            "early_warning_problem": (f"early_warning.json {ewprob} this run" if ewprob
+                                      else "no row in early_warning.json this run" if rid in EW_IDS and rid not in ew_rows else None),
             # 2026-12-16: the region view of this crop in this region (an id, not a place name the page cannot resolve)
             "report_href": "?tab=map&region=" + quote(rid),
         })

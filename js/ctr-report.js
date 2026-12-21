@@ -510,7 +510,8 @@
     return '<p class="cv-verdict" id="ctr-headline">' + esc(fallbackHeadline([d1, d2].filter(Boolean))) + '</p>';
   }
   function factRow(c) {
-    var band = typeof riskLabel === 'function' ? riskLabel(c.fdrs) : '';
+    /* the band word follows the score shown beside it (fdrs_displayed), never the live recomputation (2026-12-21 review) */
+    var band = typeof riskLabel === 'function' ? riskLabel(typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs) : '';
     var G = typeof LIVE !== 'undefined' && LIVE.giews_crea ? LIVE.giews_crea : null, g = G ? G[c.iso] : null;
     var anyP = G ? (Object.keys(G).map(function (k) { return G[k] && G[k].list_period; }).filter(Boolean)[0] || '') : '';
     var gu = g && g.brief_url ? safeUrl(g.brief_url) : '';
@@ -519,10 +520,14 @@
       : 'Not on the list' + (anyP ? ', ' + esc(shortPeriod(anyP)) : '');
     var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {}, u = a && a.undernourishment_pct;
     var cell = function (k, v, id) { return '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
+    /* r10: two rows of four. The score names its two largest parts and links to "How the risk score is built". */
+    var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '';
+    var ipc = a && typeof a.ipc_phase3plus_pct === 'number' ? '; IPC Phase 3+ ' + esc(a.ipc_phase3plus_pct) + '%' + (a.ipc_period ? ' (' + esc(shortPeriod(a.ipc_period)) + ')' : '') : '';
     return '<dl class="cv-row">'
-      + cell('Risk score', '<a class="cv-mod" href="#ctr-s-method" title="Modelled by FoodShield: open How this is built" onclick="var m=document.getElementById(\'ctr-s-method\');if(m)m.open=true;">' + esc(c.fdrs) + '/100 ' + esc(band) + '</a>')
+      + cell('Risk score', '<a class="cv-mod" href="#ctr-s-score" title="Modelled by FoodShield: how the score is built">' + esc(shown) + '/100 ' + esc(band) + '</a>' + (drv ? '<span class="cv-sub">Largest parts: ' + esc(drv) + ' points</span>' : ''))
+      + (S ? S.headCells(c, cell).join('') : '')
+      + cell('Undernourished', (u != null ? (u <= 2.5 ? '&lt;2.5' : esc(u)) + '% <span class="cv-when">FAO</span>' : '<span class="cv-none">No FAO figure</span>') + ipc)
       + cell('FAO GIEWS', giews)
-      + cell('Undernourished', u != null ? (u <= 2.5 ? '&lt;2.5' : esc(u)) + '% <span class="cv-when">(FAO)</span>' : '<span class="cv-none">No FAO figure</span>')
       + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>';
   }
   /* ── "How this is built": every observed / modelled source line of the page, in one list. ── */
@@ -572,7 +577,12 @@
     if (fl) { try { fl.innerHTML = facts(c, M, info && info.kind).map(function (x) { return '<li>' + x + '</li>'; }).join(''); } catch (e) { fl.innerHTML = ''; console.warn('[FoodShield] country facts failed', e); } }
     var fp = document.getElementById('ctr-fact-price');
     if (fp && M.loaded) { try { fp.innerHTML = priceFact(c, M); } catch (e) { fp.textContent = 'Unavailable'; console.warn('[FoodShield] price fact failed', e); } }
-    [['ctr-now-snapshot', snapshot, 'Crops at home'], ['ctr-now-stress', stresses, 'Through suppliers and routes'], ['ctr-now-flows', flows, 'Imports and exports'], ['ctr-now-prices', prices, 'Prices'], ['ctr-now-sources', sources, 'Sources']]
+    var fs = document.getElementById('ctr-fact-sup');
+    if (fs && window.CtrScore && window.FSTrade && FSTrade.ready(c.iso)) { try { var tmp = CtrScore.headCells(c, function (k, v) { return v; })[1]; if (tmp) fs.innerHTML = tmp; } catch (e) { console.warn('[FoodShield] supplier fact failed', e); } }
+    var S = window.CtrScore;
+    [['ctr-now-snapshot', snapshot, 'Crops at home'], ['ctr-now-stress', stresses, 'Through suppliers and routes'], ['ctr-now-flows', flows, 'Imports and exports'],
+      ['ctr-now-score', function (x) { return S ? S.section(x) : ''; }, 'Risk score'], ['ctr-now-data', function (x) { return S ? S.facts(x) : ''; }, 'Country data'],
+      ['ctr-now-prices', prices, 'Prices'], ['ctr-now-sources', sources, 'Sources']]
       .forEach(function (s) { var el = document.getElementById(s[0]); if (el) el.innerHTML = safe(s[1], s[2], c, M); });
     plainText();
   }

@@ -2,11 +2,12 @@
    Owner: "dont think the dots on the map show/ mean much" and "I did like the boxes of crops". Every regional layer now draws
    its OWN footprint box, never a dot and never another layer's boxes:
      Vegetation = sat_vegetation.json on the 2-degree crop box (NOAA VHI; dashed box = the national average stands in),
-     Rain = sat_rain.json on its 2.5-degree CHIRPS cell, Fires = sat_fires.json on its 2-degree count box (class against the
-     same week last year), All signals = crop_signals.json levels on the crop box, plus fire spikes (delta badges) and GDACS.
+     Rain = the crop_signals rain class (CHIRPS 30-day SPI) on the crop box, Fires = sat_fires.json on its 2-degree count box
+     (class against the same week last year), Heat and Soil = dashed dots at the early-warning points (ERA5, modelled; no
+     box, court 21 Dec 2026), All signals = crop_signals.json levels on the crop box, plus fire spikes and GDACS.
    Worse is brown (two steps), better is a blue-teal outline (strong step only), levels are vermilion / amber / deep red.
    A region read as normal is a 3 px neutral tick at its centre; a region with no reading gets no mark at all.
-   Dots stay only for point readings: Heat and Soil moisture at the early-warning points (ERA5 via Open-Meteo).
+   Labels and the rail share one ranking per layer (ranked()).
    Sea temp = the four CPC Nino boxes. The 5 worst visible boxes per layer get a label (All signals: the same 5 in the shared fsRankFlagged order),
    collision-avoided and re-picked on every move; a label click shows the region's row in the right rail. Phone: no labels
    on load, the first tap on a box shows its label, the second opens the region view (FSSatReport.go).
@@ -30,9 +31,11 @@
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
   var phone = function () { return window.matchMedia && window.matchMedia('(max-width:600px)').matches; };
   var FILES = { veg: 'sat_vegetation', rain: 'sat_rain', fires: 'sat_fires', ew: 'early_warning', enso: 'enso', crop: 'crop_signals' };
-  var NEED = { ndvi: ['veg', 'crop'], rain: ['rain', 'crop'], fires: ['fires', 'crop'], lst: ['ew'], soil: ['ew'], sst: ['enso'], none: ['crop'] };
+  var NEED = { ndvi: ['veg', 'crop'], rain: ['crop'], fires: ['fires', 'crop'], lst: ['ew', 'crop'], soil: ['ew', 'crop'], sst: ['enso'], none: ['crop'] };
   /* Court spec colours (21 Dec 2026). Brown/green was rejected: it fails the protan check and green fights the NDVI imagery. */
   var C = { mod: '#d98b3a', strong: '#a4531a', better: '#4aa3c7', tick: '#9aa3ad', case: '#0b0d10' };
+  /* Court verdict 21 Dec 2026: three brown steps where a class scale has them (VHI, SPI dry); wet = blue-teal outline steps. */
+  var B3 = { 1: '#e3b26f', 2: '#cf7d36', 3: '#9c4716' }, WET = { 1: '#86c6e0', 2: '#3f9fc9' }, GREY = '#9aa3ad';
   var LV = { alert: '#c62828', warning: '#e8603a', watch: '#e8c25a' };
   var X = { d: {}, m: {}, err: {}, layer: null, pts: [], info: null, group: null, labels: null, tok: 0, timer: 0, map: null, tap: null };
 
@@ -45,10 +48,10 @@
       '.fsdot{display:flex;align-items:center;justify-content:center;cursor:pointer;}' +
       '.fsd{display:block;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--c);border:1.5px solid #0b0d10;}' +
       '.fsd.is-f{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #0b0d10;}' +
+      /* Modelled point readings (Heat, Soil: ERA5 at the early-warning points): a dashed outline, a lighter fill. */
+      '.fsd.is-m{background:color-mix(in srgb,var(--c) 45%,transparent);border:1.5px dashed var(--c);box-shadow:0 0 0 1px #0b0d10;}' +
       '.fsd-t{display:block;width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.55;}' +
-      '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-b,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
-      '.fsd-bw{overflow:visible;}.fsd-b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:1px 5px;border-radius:8px;background:rgba(14,18,24,.92);' +
-      'border:1.5px solid var(--c);color:#fff;font:600 11px/14px "Geist Mono",monospace;cursor:pointer;}' +
+      '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
       '.fsd-nl.is-n{transform:translate(-50%,-100%);margin-top:-3px;}.fsd-nl.is-s{transform:translate(-50%,0);margin-top:3px;}.fsd-nl small{font:400 10px Geist,sans-serif;opacity:.8;}' +
       /* Box labels: an opaque dark pill, so it reads on desert and on forest; a click shows the region in the right rail. */
@@ -66,14 +69,32 @@
       '.fsk-r{display:flex;align-items:center;gap:8px;}.fsk-r b{margin-left:auto;font:500 11px "Geist Mono",monospace;color:var(--t1);}' +
       '.fsk-s{flex:none;width:14px;height:11px;box-sizing:border-box;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 28%,transparent);box-shadow:0 0 0 1px #0b0d10;}' +
       '.fsk-s.is-o{background:none;}.fsk-s.is-d{border-style:dashed;background:none;border-color:#c8ccd2;}' +
+      /* Hatched = a published value standing in (national average, dry season), not a regional reading. */
+      '.fsk-s.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 1.5px,transparent 1.5px 4px);}' +
+      '.fsk-m{flex:none;width:14px;display:flex;justify-content:center;}.fsk-m i{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--c);background:color-mix(in srgb,var(--c) 45%,transparent);}' +
+      '.fsk-f{margin-top:4px;font:10.5px/1.45 Geist,sans-serif;color:var(--t-meta);}.fsk-f summary{cursor:pointer;color:var(--t2);}.fsk-f ul{margin:3px 0 0;padding-left:14px;}' +
+      '.fsd-cl{display:flex;align-items:center;justify-content:center;width:24px;height:24px;box-sizing:border-box;border-radius:3px;background:#0e1218;border:2px solid var(--c);color:#fff;font:600 11px/1 "Geist Mono",monospace;cursor:pointer;box-shadow:0 0 0 1px #0b0d10;}' +
+      '.fsd-clw{overflow:visible;}.fsd-clw:focus-visible .fsd-cl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsk-t{flex:none;width:14px;display:flex;justify-content:center;}.fsk-t::before{content:"";width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.8;}' +
       '.fsk-n{flex:none;width:14px;height:11px;box-sizing:border-box;border:1px dotted var(--t-meta);}' +
-      '.fsk-b{flex:none;padding:0 4px;border-radius:7px;border:1.5px solid var(--c);font:600 9px/12px "Geist Mono",monospace;color:#fff;background:#0e1218;}' +
       '.fsk-d{font:10.5px/1.4 Geist,sans-serif;color:var(--t-meta);margin-top:2px;}' +
       /* Phone: the legend is a compact two-column strip over the map; the method line is in the panel fold and the rail. */
-      '@media (max-width:600px){#sat-key .fsk{grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11px;}#sat-key .fsk-d,#sat-key .fsk-r.is-x{display:none;}#sat-key .fsk-r b{font-size:11px;white-space:nowrap;}}';
+      /* Court: on a phone the legend collapses to one row that scrolls sideways; the fold and method line stay in the panel. */
+      '@media (max-width:600px){#sat-key .fsk{display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;scrollbar-width:none;font-size:11px;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);}#sat-key .fsk-r{flex:none;gap:5px;}#sat-key .fsk-d,#sat-key .fsk-f{display:none;}#sat-key .fsk-r b{font-size:11px;white-space:nowrap;margin-left:2px;}}';
     document.head.appendChild(st);
   })();
+
+  /* SVG hatch patterns (one per colour), used as a rectangle's fill: url(#id) resolves anywhere in the document. */
+  var HATCH = {};
+  function hatch(col) {
+    var id = 'fsdh-' + col.replace(/[^0-9a-z]/gi, '');
+    if (HATCH[id]) return 'url(#' + id + ')';
+    var defs = document.getElementById('fsd-hatch-defs');
+    if (!defs) { var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.setAttribute('aria-hidden', 'true'); sv.style.position = 'absolute';
+      defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); defs.id = 'fsd-hatch-defs'; sv.appendChild(defs); document.body.appendChild(sv); }
+    defs.insertAdjacentHTML('beforeend', '<pattern xmlns="http://www.w3.org/2000/svg" id="' + id + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="' + col + '" stroke-width="1.6" stroke-opacity=".85"/></pattern>');
+    HATCH[id] = 1; return 'url(#' + id + ')';
+  }
 
   /* ---------- data ---------- */
   function get(k) {
@@ -83,7 +104,8 @@
       .catch(function (e) { X.err[k] = String((e && e.message) || e); console.warn('[FoodShield] sat-dots feed failed', k, e); });
   }
   function load(key) {
-    var feeds = (NEED[key] || []).concat(key === 'none' ? ['fires', 'ew'] : []);
+    /* sat_rain is optional for the rain layer (the boxes read crop_signals; only the "feed kept" note needs it). */
+    var feeds = (NEED[key] || []).concat(key === 'none' ? ['fires', 'ew'] : key === 'rain' ? ['rain'] : []);
     feeds.concat(['gdacs']).forEach(function (k) { delete X.err[k]; });
     var need = feeds.map(get);
     if (key === 'none') need.push(FSSat.loadGdacs().then(function (j) { X.d.gdacs = j.data || {}; X.m.gdacs = j._meta || {}; }, function (e) { X.err.gdacs = 'GDACS feed missing: ' + String((e && e.message) || e); console.warn('[FoodShield] sat-dots GDACS feed failed', e); }));
@@ -96,14 +118,26 @@
   };
   /* The growing regions (crop_signals), so every layer counts over the same 641 as the rail. */
   var inCrop = function () { var o = null, CR = (X.d.crop || {}).regions; if (Array.isArray(CR) && CR.length) { o = {}; CR.forEach(function (c) { o[c.id] = c; }); } return o; };
-  var tick = function (r, id, when) { return { id: r.id || id, lat: r.lat, lon: r.lon, tick: true, pri: -1, plain: ttl(r) + ': normal, ' + when, tip: '<div class="fsdot-t"><b>' + esc(ttl(r)) + '</b><div>Normal, ' + esc(when) + '</div></div>' }; };
+  var tick = function (r, id, when, word) { return { id: r.id || id, lat: r.lat, lon: r.lon, tick: true, pri: -1, plain: ttl(r) + ': ' + (word || 'normal') + ', ' + when, tip: '<div class="fsdot-t"><b>' + esc(ttl(r)) + '</b><div>' + esc((word || 'normal').replace(/^./, function (x) { return x.toUpperCase(); })) + ', ' + esc(when) + '</div></div>' }; };
+  /* 2026-12-21 (owner: "why is it only blocks at vegetation and not the other ones", "fix logic of all"): one grammar for every
+     crop-region layer, and ONE ranking per layer shared by the map labels and the right rail (FSSatDots.ranked()):
+     the layer's severity (0 = worst), then the crop-signal level, then the larger share of the national crop. */
+  var LORD = { alert: 3, warning: 2, watch: 1 };
+  var rankRows = function (a, b) {
+    return a.sev - b.sev || (LORD[b.row.level] || 0) - (LORD[a.row.level] || 0) || (+b.row.share_of_national || 0) - (+a.row.share_of_national || 0) || String(a.id).localeCompare(String(b.id));
+  };
+  /* A flagged region for the ranked list: id, severity, the crop-signal row, and the box colour and class word the rail repeats. */
+  var flagRow = function (c, sev, col, word, val, kind) { return { id: c.id, sev: sev, row: c, col: col, word: word, val: val || '', kind: kind || '' }; };
 
   /* ---------- legend ---------- */
   var sw = function (col, txt, n, cls) { return '<div class="fsk-r"><i class="fsk-s' + (cls ? ' ' + cls : '') + '" style="--c:' + col + '"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   var tickRow = function (txt, n) { return '<div class="fsk-r"><i class="fsk-t"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   var noRow = function (txt, n) { return '<div class="fsk-r is-x"><i class="fsk-n"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
-  var dashRow = function (n) { return n ? '<div class="fsk-r is-x"><i class="fsk-s is-d"></i><span>Dashed: national average, not a regional reading</span><b>' + n + '</b></div>' : ''; };
-  var legend = function (rows, foot) { return '<div class="fsk">' + rows.filter(Boolean).join('') + '</div>' + (foot ? '<div class="fsk-d">' + foot + '</div>' : ''); };
+  var hatchRow = function (txt, n, col) { return n ? '<div class="fsk-r"><i class="fsk-s is-h" style="--c:' + (col || '#c8ccd2') + '"></i><span>' + txt + '</span><b>' + n + '</b></div>' : ''; };
+  var markRow = function (col, txt, n) { return '<div class="fsk-r"><span class="fsk-m"><i style="--c:' + col + '"></i></span><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
+  /* Court legend: the swatch is the on-map mark, one count per row, one source line; the full class list sits in a fold. */
+  var legend = function (rows, foot, fold) { return '<div class="fsk">' + rows.filter(Boolean).join('') + '</div>' + (foot ? '<div class="fsk-d">' + foot + '</div>' : '') +
+    (fold ? '<details class="fsk-f"><summary>' + fold[0] + '</summary><ul>' + fold[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' : ''); };
 
   /* ---------- builders: each returns {pts, line (legend HTML), count} ---------- */
   function cropBox(r) {
@@ -114,129 +148,185 @@
     if (!b && ok(r.lat) && ok(r.lon)) b = [r.lon - 1, r.lat - 1, r.lon + 1, r.lat + 1];   /* the 2-degree crop box, as the region view draws it */
     return Array.isArray(b) && b.length === 4 && b.every(ok) && b[0] < b[2] && b[1] < b[3] ? b : null;
   }
-  /* Vegetation: NOAA VHI classes. Light brown = stressed (VHI 36-39), dark brown = drought (VHI under 36, NOAA moderate to
-     exceptional). Normal and favorable are ticks. */
-  var VSTEP = { stressed: 1, moderate: 2, severe: 2, extreme: 2, exceptional: 2 };
+  /* Vegetation (court, 21 Dec 2026): NOAA VHI classes, three drawn steps on the crop box: severe drought or worse (VHI 25 or
+     lower), moderate drought (26-35), stressed (36-39). Normal and favorable are the quiet tick; no reading is no mark and is
+     counted. A national average standing in for a region is HATCHED (a published value, not a regional reading). */
+  var VSTEP = { stressed: 1, moderate: 2, severe: 3, extreme: 3, exceptional: 3 };
+  var VSEV = { exceptional: 0, extreme: 0, severe: 1, moderate: 2, stressed: 3 };
+  var VCLS = [['exceptional', 'exceptional drought', 'VHI 0-5'], ['extreme', 'extreme drought', 'VHI 6-15'], ['severe', 'severe drought', 'VHI 16-25'], ['moderate', 'moderate drought', 'VHI 26-35'],
+              ['stressed', 'stressed', 'VHI 36-39'], ['normal', 'no stress', 'VHI 40-60'], ['favorable', 'favorable', 'VHI above 60']];
   function bVeg() {
-    var R = X.d.veg.regions || {}, CR = inCrop(), pts = [], nat = 0, last = '', n = [0, 0, 0], none = 0;
+    var R = X.d.veg.regions || {}, CR = inCrop(), pts = [], nat = 0, last = '', n = { 3: 0, 2: 0, 1: 0, 0: 0 }, none = 0, rk = [], byCls = {};
     Object.keys(R).forEach(function (id) {
       var r = R[id], p = r.vhi_pct; if (CR && !CR[r.id || id]) return;
       if (!ok(r.lat) || !ok(r.lon) || !ok(p) || !ok(r.vhi)) return;
+      /* The class is crop_signals' (the one the rail and Early warning count); a region it reads as no data gets no mark. */
+      var c = CR ? CR[r.id || id] : null, cv = c && c.signals && c.signals.vhi, cls = c ? cv && cv['class'] : r['class'], lab = (cv && cv.label) || r.class_label || '';
+      if (!cls) return;
+      byCls[cls] = (byCls[cls] || 0) + 1;
       if (r.data_date > last) last = r.data_date;
-      var s = VSTEP[r.class] || 0, fb = r.level === 'country', when = 'VHI ' + num(r.vhi) + ', week to ' + dm(r.week_end || r.data_date);
+      var s = VSTEP[cls] || 0, fb = r.level === 'country', when = 'VHI ' + num(r.vhi) + ', week to ' + dm(r.week_end || r.data_date);
       n[s]++;
-      if (!s) { pts.push(tick(r, id, when)); return; }
+      if (!s) { pts.push(tick(r, id, when, cls === 'favorable' ? 'better than normal' : 'normal')); return; }
       if (fb) nat++;
-      var col = s === 2 ? C.strong : C.mod;
-      pts.push({ id: r.id || id, lat: r.lat, lon: r.lon, box: cropBox(r), col: col, dash: fb, flag: true, pri: s * 100 + (100 - r.vhi), lab: !fb, lrank: 100 - r.vhi,
-        label: plc(r) + ', ' + cropName(r.crop), val: 'VHI ' + num(r.vhi), plain: ttl(r) + ': VHI ' + num(r.vhi, 1) + ', ' + (r.class_label || ''),
-        tip: tip(ttl(r), 'VHI ' + num(r.vhi, 1) + ' · ' + (r.class_label || ''), col,
-          ['Higher than ' + num(p) + '% of years for this week (NOAA, ' + (r.years || '1982-2025') + '); the normal is the middle, 50%.',
+      var col = B3[s];
+      if (c) rk.push(flagRow(c, VSEV[cls], col, lab, 'VHI ' + num(r.vhi)));
+      pts.push({ id: r.id || id, lat: r.lat, lon: r.lon, box: cropBox(r), col: col, hatch: fb, flag: true, pri: s * 100 + (100 - r.vhi), lab: true,
+        label: plc(r) + ', ' + cropName(r.crop), val: 'VHI ' + num(r.vhi), plain: ttl(r) + ': VHI ' + num(r.vhi, 1) + ', ' + lab,
+        tip: tip(ttl(r), 'VHI ' + num(r.vhi, 1) + ' · ' + lab, col,
+          ['NOAA class: ' + lab + ' (' + ((VCLS.filter(function (v) { return v[0] === cls; })[0] || [])[2] || '') + ').', 'Higher than ' + num(p) + '% of years for this week (NOAA, ' + (r.years || '1982-2025') + ').',
            'Week ' + dm(r.week_start) + ' to ' + dmy(r.week_end),
-           fb ? 'National average: NOAA has no sub-national cropland series here, so the country mean of ' + (r.name || r.iso) + ' stands in.' : 'Cropland mean of ' + (r.name || 'the province') + '.'],
+           fb ? 'Hatched: national average. NOAA has no sub-national cropland series here, so the country mean of ' + (r.name || r.iso) + ' stands in.' : 'Cropland mean of ' + (r.name || 'the province') + '.'],
           'NOAA STAR Vegetation Health, observed by satellite' + kept('veg')) });
     });
-    if (CR) none = Object.keys(CR).length - n[0] - n[1] - n[2];
-    return { pts: pts, count: n[1] + n[2], line: legend([sw(C.strong, 'Drought, VHI under 36', n[2]), sw(C.mod, 'Stressed, VHI 36-39', n[1]), tickRow('Normal or better', n[0]), dashRow(nat), noRow('No mark: no reading (polar night, cloud)', none || null)],
-      'NOAA VHI on cropland, week to ' + dmy(last) + '. Box: the 2° crop box.') };
+    var read = n[0] + n[1] + n[2] + n[3], total = CR ? Object.keys(CR).length : read;
+    none = total - read;
+    return { pts: pts, count: n[1] + n[2] + n[3], rank: rk, stat: { read: read, flagged: n[1] + n[2] + n[3], better: byCls.favorable || 0, total: total },
+      line: legend([sw(B3[3], 'Severe drought or worse (VHI 25 or lower)', n[3]), sw(B3[2], 'Moderate drought (VHI 26-35)', n[2]), sw(B3[1], 'Stressed (VHI 36-39)', n[1]), tickRow('Normal or better (VHI 40 and up)', n[0]),
+        hatchRow('Hatched: national average, not a regional reading', nat, B3[2]), noRow('No reading (polar night, cloud)', none || null)],
+        'NOAA STAR VHI on cropland, observed, week to ' + dmy(last) + '. Box: the 2° crop box.',
+        ['All NOAA VHI classes', VCLS.map(function (v) { return esc(v[1]) + ', ' + v[2] + ': <b>' + (byCls[v[0]] || 0) + '</b>'; })]) };
   }
-  /* Rain: CHIRPS 30-day SPI classes on the 2.5-degree cell. Dry is brown (moderately / severely or extremely), very or
-     extremely wet is a blue-teal outline; near normal and moderately wet are ticks; no class (dry season) gets no mark. */
-  var RSTEP = { moderately_dry: 1, severely_dry: 2, extremely_dry: 2, very_wet: -1, extremely_wet: -1 };
+  /* Rain (court, 21 Dec 2026): the crop_signals rain class (CHIRPS 30-day SPI) on the crop box. Flagged only at SPI -1 or
+     lower: moderately, severely, extremely dry, three brown steps. Very and extremely wet are blue-teal outline steps, shown
+     but not flagged. Near normal and moderately wet are the tick; dry season (normal under 15 mm) is a grey hatch; no
+     30-day class is no mark and is counted. */
+  var RSTEP = { moderately_dry: 1, severely_dry: 2, extremely_dry: 3, very_wet: -1, extremely_wet: -2 };
+  var RSEV = { extremely_dry: 0, severely_dry: 1, moderately_dry: 2 };
+  var RCLS = [['extremely_dry', 'extremely dry', 'SPI -2 or lower'], ['severely_dry', 'severely dry', 'SPI -1.5 to -1.99'], ['moderately_dry', 'moderately dry', 'SPI -1 to -1.49'],
+              ['near_normal', 'near normal', 'SPI -0.99 to 0.99'], ['moderately_wet', 'moderately wet', 'SPI 1 to 1.49'], ['very_wet', 'very wet', 'SPI 1.5 to 1.99'], ['extremely_wet', 'extremely wet', 'SPI 2 or higher'],
+              ['dry_season', 'dry season', 'normal under 15 mm in 30 days, not scored']];
   function bRain() {
-    var R = X.d.rain.regions || {}, CR = inCrop(), pts = [], last = '', cells = {}, n = { 1: 0, 2: 0, '-1': 0, 0: 0 }, none = 0;
-    Object.keys(R).forEach(function (id) {
-      var r = R[id], d = r.d30 || {}, c = r.cell || {}; if (CR && !CR[r.id || id]) return;
-      if (!ok(r.lat) || !ok(r.lon) || !ok(d.mm) || !ok(d.normal_mm) || !r.class) { none++; return; }
-      if (r.to > last) last = r.to;
-      var s = RSTEP[r.class] || 0, pct = d.normal_mm > 0 ? Math.round(d.mm / d.normal_mm * 100) : null, when = num(d.mm) + ' mm in 30 days to ' + dm(d.to || r.to);
+    var CR = (X.d.crop || {}).regions || [], pts = [], rk = [], last = '', n = { 3: 0, 2: 0, 1: 0, 0: 0, '-1': 0, '-2': 0 }, ds = 0, none = 0, byCls = {};
+    CR.forEach(function (c) {
+      var g = (c.signals || {}).rain || {}, cls = g['class'];
+      if (!ok(c.lat) || !ok(c.lon) || !cls || g.label === 'no reading') { none++; return; }
+      byCls[cls] = (byCls[cls] || 0) + 1;
+      if (g.as_of > last) last = g.as_of;
+      var mm = ok(g.mm) ? g.mm : g.mm_30d, nmm = ok(g.normal_mm) ? g.normal_mm : g.normal_mm_30d, pct = ok(g.pct_of_normal) ? Math.round(g.pct_of_normal) : null;
+      var when = (ok(mm) ? num(mm) + ' mm in 30 days' : '30 days') + ' to ' + dm(g.as_of);
+      if (cls === 'dry_season') {
+        ds++;
+        pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: GREY, hatch: true, pri: -1, plain: ttl(c) + ': dry season, low rain is normal',
+          tip: tip(ttl(c), 'dry season, low rain is normal', null, [when + (ok(nmm) ? '; normal ' + num(nmm) + ' mm' : ''), 'Normal under 15 mm in 30 days: not scored.'], 'CHIRPS v3 (CHC, UC Santa Barbara), satellite and gauge' + kept('rain')) });
+        return;
+      }
+      var s = RSTEP[cls] || 0;
       n[s]++;
-      if (!s) { pts.push(tick(r, id, when)); return; }
-      var half = (ok(c.size_deg) ? c.size_deg : 2.5) / 2, cy = ok(c.center_lat) ? c.center_lat : r.lat, cx = ok(c.center_lon) ? c.center_lon : r.lon, k = c.index != null ? c.index : cy + ':' + cx;
-      var name = ttl(r);
-      if (cells[k]) { cells[k].also.push(name); return; }   /* regions in one CHIRPS cell share its reading: one box */
-      var col = s === 2 ? C.strong : s === 1 ? C.mod : C.better, p = { id: r.id || id, lat: cy, lon: cx, box: [cx - half, cy - half, cx + half, cy + half], col: col, outline: s < 0, flag: true, also: [],
-        pri: (s > 0 ? s * 1000 : 500) + Math.abs(d.anom_pct || 0), lab: s > 0, lrank: s * 1000 - (pct == null ? 0 : pct),
-        label: plc(r) + ', ' + cropName(r.crop), val: pct != null ? pct + '% of normal' : r.class_label, plain: name + ': ' + num(d.mm) + ' mm, ' + r.class_label };
-      p.mk = function () { return tip(name, num(d.mm) + ' mm' + (pct != null ? ' · ' + pct + '% of normal' : ''), col,
-          ['Normal ' + num(d.normal_mm) + ' mm for the same 6 pentads (CHIRPS 1991-2020); ' + r.class_label + (ok(d.spi) ? ' (SPI ' + sgn(d.spi, 2) + ')' : ''), '30 days to ' + dmy(d.to || r.to),
-           p.also.length ? 'Same cell: ' + p.also.join('; ') : ''], 'CHIRPS v3 (CHC, UC Santa Barbara), satellite and gauge; 2.5° cell' + kept('rain')); };
-      cells[k] = p; pts.push(p);
+      if (!s) { pts.push(tick(c, c.id, when, g.label || 'near normal')); return; }
+      var col = s > 0 ? B3[s] : WET[-s], val = pct != null ? pct + '% of normal' : (g.label || cls);
+      if (s > 0) rk.push(flagRow(c, RSEV[cls], col, g.label || cls, val, 'dry'));
+      pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, outline: s < 0, weight: s === -2 ? 2.5 : 1.5, flag: s > 0, pri: s > 0 ? s * 1000 + Math.abs((pct || 100) - 100) : 10, lab: s > 0,
+        label: plc(c) + ', ' + cropName(c.crop), val: val, plain: ttl(c) + ': ' + (ok(mm) ? num(mm) + ' mm, ' : '') + (g.label || cls),
+        tip: tip(ttl(c), (ok(mm) ? num(mm) + ' mm' : '') + (pct != null ? ' · ' + pct + '% of normal' : ''), col,
+          [(ok(nmm) ? 'Normal ' + num(nmm) + ' mm for the same 30 days (CHIRPS 1991-2020); ' : '') + (g.label || cls) + (ok(g.spi_30d) ? ' (SPI ' + sgn(g.spi_30d, 2) + ')' : ''), '30 days to ' + dmy(g.as_of),
+           s < 0 ? 'Shown, not flagged: only SPI -1 or lower flags a region.' : ''],
+          'CHIRPS v3 (CHC, UC Santa Barbara), satellite and gauge' + kept('rain')) });
     });
-    pts.forEach(function (p) { if (p.mk) { p.tip = p.mk(); delete p.mk; } });
-    if (CR) none = Object.keys(CR).length - n[0] - n[1] - n[2] - n['-1'];
-    return { pts: pts, count: n[1] + n[2] + n['-1'], line: legend([sw(C.strong, 'Severely or extremely dry', n[2]), sw(C.mod, 'Moderately dry', n[1]), sw(C.better, 'Very or extremely wet', n['-1'], 'is-o'), tickRow('Near normal or a little wet', n[0]),
-      noRow('No mark: dry season or no reading', none || null)], 'CHIRPS 30-day rain against 1991-2020, to ' + dmy(last) + '. Box: the 2.5° CHIRPS cell; a region counts once, a shared cell draws once.') };
+    var flagged = n[1] + n[2] + n[3];
+    return { pts: pts, count: flagged, rank: rk, stat: { read: CR.length - none, flagged: flagged, dry: flagged, wet: n['-1'] + n['-2'], total: CR.length },
+      line: legend([sw(B3[3], 'Extremely dry (SPI -2 or lower)', n[3]), sw(B3[2], 'Severely dry (SPI -1.5 to -2)', n[2]), sw(B3[1], 'Moderately dry (SPI -1 to -1.5)', n[1]),
+        sw(WET[2], 'Extremely wet, not flagged', n['-2'], 'is-o'), sw(WET[1], 'Very wet, not flagged', n['-1'], 'is-o'), tickRow('Near normal or moderately wet', n[0]),
+        hatchRow('Dry season, low rain is normal', ds, GREY), noRow('No 30-day reading', none || null)],
+        'CHIRPS v3 30-day rain, WMO SPI against 1991-2020, observed, to ' + dmy(last) + '. Box: the 2° crop box.',
+        ['All SPI classes', RCLS.map(function (v) { return esc(v[1]) + ', ' + v[2] + ': <b>' + (byCls[v[0]] || 0) + '</b>'; })]) };
   }
   /* Fires: VIIRS detections in the 2-degree box against the same 7 days last year. Higher = light brown, much higher = dark
      brown; similar, lower and few are ticks; no last-year baseline gets no mark. Not a cropland count. */
   var FSTEP = { higher: 1, much_higher: 2 };
   function bFires() {
-    var R = X.d.fires.regions || {}, CR = inCrop(), pts = [], seen = {}, last = '', n = [0, 0, 0], nob = 0;
+    var R = X.d.fires.regions || {}, CR = inCrop(), pts = [], seen = {}, last = '', n = [0, 0, 0], nob = 0, rk = [];
     Object.keys(R).forEach(function (id) {
       var r = R[id], c = r.count_7d; if (CR && !CR[r.id || id]) return;
       if (!ok(r.lat) || !ok(r.lon) || !ok(c)) return;
       if (r.to > last) last = r.to;
       if (!r.class || r.class === 'no_baseline' || r.class === 'no_reading') { nob++; return; }
       var s = FSTEP[r.class] || 0, b = r.box || {}, k = [b.s, b.n, b.w, b.e].join(), dl = ok(r.last_year_7d) ? c - r.last_year_7d : null;
-      if (seen[k]) return; seen[k] = 1;  /* regions sharing a box share its count */
+      /* Every region counts (the rail counts regions); regions sharing a box share its count and draw it once. */
       n[s]++;
+      var col = s === 2 ? C.strong : C.mod, cr = CR && CR[r.id || id];
+      if (s && cr) rk.push(flagRow(cr, s === 2 ? 0 : 1, col, r.class_label || r.class, c + ' fires' + (ok(r.last_year_7d) ? ', ' + r.last_year_7d + ' last year' : '')));
+      if (seen[k]) return; seen[k] = 1;
       if (!s) { pts.push(tick(r, id, c + ' fires in 7 days, ' + (r.class_label || ''))); return; }
-      var col = s === 2 ? C.strong : C.mod;
       pts.push({ id: r.id || id, lat: r.lat, lon: r.lon, box: cropBox(r), col: col, flag: true, much: s === 2, pri: s * 1e6 + (dl || 0), lab: true, lrank: dl || 0, delta: dl,
-        label: plc(r) + ', ' + cropName(r.crop), val: dl != null ? sgn(dl, 0) + ' fires vs last year' : r.class_label, plain: ttl(r) + ': ' + c + ' fires in 7 days',
+        label: plc(r), val: c + ' fires' + (ok(r.last_year_7d) ? ', ' + r.last_year_7d + ' same week last year' : ''), plain: ttl(r) + ': ' + c + ' fires in 7 days',
         tip: tip(ttl(r), (dl != null ? sgn(dl, 0) + ' vs last year' : c + ' detections'), col,
           [c + ' fire detections in 7 days' + (ok(r.last_year_7d) ? '; same 7 days last year: ' + r.last_year_7d : '') + (r.class_label ? ' (' + r.class_label + ')' : ''),
            'Counted in the 2° box around the region point, not on a cropland map: forest, grass, flares and towns are in the box.', '7 days to ' + dmy(r.to)],
           'NASA FIRMS VIIRS NOAA-20, observed by satellite' + kept('fires')) });
     });
-    return { pts: pts, count: n[1] + n[2], line: legend([sw(C.strong, 'Far more fires than last year', n[2]), sw(C.mod, 'More fires than last year', n[1]), tickRow('Similar, fewer or few fires', n[0]),
-      noRow('No mark: no last-year baseline', nob || null)], 'NASA FIRMS VIIRS, 7 days to ' + dmy(last) + ', against the same week last year. Box: the 2° count box, not cropland.') };
+    return { pts: pts, count: n[1] + n[2], rank: rk, stat: { read: n[0] + n[1] + n[2], flagged: n[1] + n[2], total: CR ? Object.keys(CR).length : n[0] + n[1] + n[2] + nob },
+      line: legend([sw(C.strong, 'Far more fires than last year', n[2]), sw(C.mod, 'More fires than last year', n[1]), tickRow('Similar, fewer or few fires', n[0]),
+      noRow('No mark: no last-year baseline', nob || null)], 'NASA FIRMS VIIRS, 7 days to ' + dmy(last) + ', against the same week last year. Counts are growing regions; regions sharing a box draw it once. Box: the 2° count box, not cropland.') };
   }
-  /* Heat and Soil: only the early-warning rows that carry an ERA5 indicator for the variable (point readings: dots stay). */
+  /* Heat and Soil (court, 21 Dec 2026): ERA5 via Open-Meteo is read only at the early-warning points and is modelled, so
+     these layers draw NO crop box: a small fixed-size dot with a dashed outline at each point that carries the indicator,
+     coloured by class (hot days or a dry root zone brown, strong dark; a wet root zone blue-teal; not flagged grey). A point
+     links to its growing region by id (crop_signals regions[].early_warning_row), which the rail ranking uses. */
   function bEra(key) {
-    var heat = key === 'obs_heat', pts = [], flagged = 0, last = '';
+    var heat = key === 'obs_heat', CR = inCrop() || {}, pts = [], rk = [], last = '', n = { 2: 0, 1: 0, 0: 0, '-1': 0 };
     ((X.d.ew || {}).rows || []).forEach(function (r) {
       var ind = (r.indicators || []).filter(function (i) { return i.key === key; })[0], g = r.geo || {}, lat = ok(g.lat) ? g.lat : r.lat, lon = ok(g.lon) ? g.lon : r.lon;
-      if (!ind || !ok(lat) || !ok(lon)) return;
-      var col = !ind.fired ? '#9aa0a8' : heat ? '#ef4b2d' : ind.direction === 'soil_wet' ? C.better : C.strong, what = !ind.fired ? 'not stressed' : heat ? 'hotter than usual' : ind.direction === 'soil_wet' ? 'wetter than usual' : 'drier than usual';
-      if (ind.fired) flagged++; if (ind.as_of > last) last = ind.as_of;
-      pts.push({ id: r.id, lat: lat, lon: lon, col: col, flag: !!ind.fired, pri: (ind.fired ? 100 : 0) + (ind.strong ? 10 : 0), plain: ttl(r) + ': ' + what,
-        tip: tip(ttl(r), what, ind.fired ? col : null, [ind.label + ': ' + ind.value_text, ind.percentile_text, 'Flag rule: ' + ind.threshold, 'To ' + dmy(ind.as_of)], ind.source + ', observed' + kept('ew')) });
+      if (!ind || ind.fired == null || /^(withheld|not computed)/.test(String(ind.value_text || '')) || !ok(lat) || !ok(lon)) return;
+      if (ind.as_of > last) last = ind.as_of;
+      var wet = !heat && ind.direction === 'soil_wet', s = !ind.fired ? 0 : wet ? -1 : ind.strong ? 2 : 1;
+      n[s]++;
+      var col = s === 2 ? C.strong : s === 1 ? C.mod : s < 0 ? C.better : '#9aa0a8';
+      var what = !s ? (heat ? 'no run of hot days' : 'root zone near normal') : heat ? (ind.strong ? 'long run of hot days' : 'run of hot days') : wet ? 'wetter than usual' : ind.strong ? 'very dry root zone' : 'dry root zone';
+      var c = CR[r.id];
+      if (s && c) rk.push(flagRow(c, ind.strong ? 0 : 1, col, what, heat ? String(ind.value_text || '').replace(/\s*\(.*\)\s*$/, '') : what, wet ? 'wet' : 'dry'));
+      pts.push({ id: r.id, lat: lat, lon: lon, col: col, modelled: true, flag: !!s, pri: (s ? 100 : 0) + (ind.strong ? 10 : 0), plain: ttl(r) + ': ' + what + ' (modelled, ERA5 at the early-warning point)',
+        tip: tip(ttl(r), what, s ? col : null, [ind.label + ': ' + ind.value_text, ind.percentile_text, 'Modelled: ERA5 reanalysis at this one point, not a regional reading.', 'To ' + dmy(ind.as_of)], (ind.source || 'ERA5 reanalysis via Open-Meteo') + kept('ew')) });
     });
-    var dot = function (c, t) { return '<div class="fsk-r"><i class="fsd" style="--c:' + c + ';width:9px;height:9px;flex:none"></i><span>' + t + '</span></div>'; };
-    return { pts: pts, line: legend(heat ? [dot('#ef4b2d', 'Hotter than usual'), dot('#9aa0a8', 'Not stressed')] : [dot(C.strong, 'Drier than usual'), dot(C.better, 'Wetter than usual'), dot('#9aa0a8', 'Not stressed')],
-      (heat ? 'Hot days' : 'Root-zone soil moisture') + ' from ERA5 via Open-Meteo, read at ' + pl(pts.length, 'early-warning point', 'early-warning points') + ' only (' + flagged + ' flagged, ringed), to ' + dmy(last) + '. No dot elsewhere.') };
+    var read = n[0] + n[1] + n[2] + n['-1'], total = Object.keys(CR).length;
+    var dot = markRow;
+    var rows = heat ? [n[2] ? dot(C.strong, 'Long run of hot days', n[2]) : '', dot(C.mod, 'Run of hot days', n[1]), dot('#9aa0a8', 'No run of hot days', n[0])]
+      : [dot(C.strong, 'Very dry root zone', n[2]), dot(C.mod, 'Dry root zone', n[1]), dot(C.better, 'Wetter than usual', n['-1']), dot('#9aa0a8', 'Near normal', n[0])];
+    return { pts: pts, count: n[1] + n[2] + n['-1'], rank: rk, stat: { read: read, flagged: n[1] + n[2] + n['-1'], dry: n[1] + n[2], wet: n['-1'], total: total },
+      line: legend(rows, 'Modelled (ERA5), read at ' + read + ' points, not per region. ' + (heat ? 'Season days at or above 35 C' : 'Root-zone soil moisture, 0-100 cm') +
+        ', ERA5 via Open-Meteo, to ' + dmy(last) + '. No dot: no reading at that point this run.') };
   }
-  /* All signals: flagged crop boxes by level, coverage ticks, fire spikes as delta badges, current GDACS floods. */
+  /* All signals (court, 21 Dec 2026): flagged growing regions only, coloured by level; no normal ticks and no fire pills
+     (fires live on the Fires layer). Below zoom 4 the boxes are too small: draw() clusters them into fixed-size count
+     badges. The label reads "Place, crop: reading" (the level is the box colour); the tooltip lists the signals. */
+  function reading(r) {
+    var g = r.signals || {}, f = (r.score || {}).families || [];
+    var rn = g.rain || {}, vh = g.vhi || {};
+    if (f.indexOf('rain') >= 0 && ok(rn.pct_of_normal)) return Math.round(rn.pct_of_normal) + '% of normal rain';
+    if (f.indexOf('veg') >= 0 && ok(vh.value)) return 'VHI ' + Math.round(vh.value);
+    if (f.indexOf('soil') >= 0) return (g.soil && g.soil.direction === 'wet' ? 'wet' : 'dry') + ' root zone';
+    if (f.indexOf('heat') >= 0) return 'run of hot days';
+    return (rn.label && rn['class'] !== 'near_normal') ? rn.label : (FSCrop && FSCrop.word && FSCrop.word[r.level]) || r.level;
+  }
   function bLevel() {
-    var R = (X.d.crop || {}).regions || [], pts = [], W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 4, warning: 3, watch: 2, none: 1 }, last = '', n = { alert: 0, warning: 0, watch: 0 }, ticks = 0;
+    var R = (X.d.crop || {}).regions || [], pts = [], W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 4, warning: 3, watch: 2, none: 1 }, last = '', n = { alert: 0, warning: 0, watch: 0 }, ticks = 0, nod = 0;
     R.forEach(function (r) {
-      if (r.level === 'none' && ok(r.lat) && ok(r.lon)) { ticks++; pts.push(tick(r, r.id, dm(r.as_of))); return; }
-      /* 2026-12-21 (owner: "not too cluttered"): only watch, warning and alert are boxes; an unflagged region is a tick. */
+      if (r.level === 'none') { ticks++; return; }
+      if (r.level === 'no_data') { nod++; return; }
       if (!ok(r.lat) || !ok(r.lon) || !(ORD[r.level] > 1)) return;
       if (r.as_of > last) last = r.as_of;
       n[r.level]++;
-      pts.push({ id: r.id, row: r, lat: r.lat, lon: r.lon, box: cropBox(r), share: +r.share_of_national || 0, col: LV[r.level], flag: r.level === 'alert' || r.level === 'warning', pri: ORD[r.level],
-        lab: r.level === 'alert' || r.level === 'warning', lrank: ORD[r.level] * 1000 + (+r.share_of_national || 0), label: plc(r) + ', ' + cropName(r.crop), val: W[r.level] || r.level,
+      var sig = [r.signals && r.signals.vhi && r.signals.vhi.label ? 'Vegetation: ' + r.signals.vhi.label + (ok(r.signals.vhi.value) ? ' (VHI ' + Math.round(r.signals.vhi.value) + ')' : '') : '',
+                 r.signals && r.signals.rain && r.signals.rain.label ? 'Rain, 30 days: ' + r.signals.rain.label + (ok(r.signals.rain.pct_of_normal) ? ' (' + Math.round(r.signals.rain.pct_of_normal) + '% of normal)' : '') : '',
+                 r.signals && r.signals.soil && r.signals.soil.fired ? 'Root-zone soil (ERA5, modelled): ' + r.signals.soil.value_text : '',
+                 r.signals && r.signals.heat && r.signals.heat.fired ? 'Heat (ERA5, modelled): ' + r.signals.heat.value_text : ''];
+      pts.push({ id: r.id, row: r, lat: r.lat, lon: r.lon, box: cropBox(r), share: +r.share_of_national || 0, col: LV[r.level], lv: r.level, flag: r.level === 'alert' || r.level === 'warning', pri: ORD[r.level],
+        lab: true, label: plc(r) + ', ' + cropName(r.crop), val: reading(r),
         plain: ttl(r) + ': ' + (W[r.level] || r.level),
-        tip: tip(ttl(r), W[r.level] || r.level, LV[r.level], [r.reason, r.stage ? 'Crop stage: ' + r.stage : '', 'As of ' + dmy(r.as_of)], 'FoodShield rules over NOAA VHI, CHIRPS, ERA5; observed inputs set the level') });
+        tip: tip(ttl(r), W[r.level] || r.level, LV[r.level], sig.concat([r.stage ? 'Crop stage: ' + r.stage : '', 'As of ' + dmy(r.as_of)]), 'FoodShield rules over NOAA VHI, CHIRPS, ERA5; observed inputs set the level') });
     });
     var count = n.alert + n.warning + n.watch;
-    var fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; }).map(function (p) {
-      return { id: p.id, lat: p.lat, lon: p.lon, badge: p.delta != null ? sgn(p.delta, 0) + ' vs last year' : 'fires up', rise: p.delta || 0, col: p.much ? '#ff4d3a' : '#ffffff', pri: -2, plain: p.plain, tip: p.tip };
-    });
+    /* Fires are not drawn here (court); the count of flagged fire boxes is named in the legend, pointing at the Fires layer. */
+    var fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; });
     X.floods = X.err.gdacs ? [] : FSSat.floodMarkers({ data: X.d.gdacs }, X.pane);
-    var dates = Object.keys((X.d.fires || {}).regions || {}).map(function (id) { return X.d.fires.regions[id].to || ''; }).sort();
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.d.crop) : null;  /* as-of date, shared with the answer line */
-    var badge = function (c, t) { return '<div class="fsk-r"><i class="fsk-b" style="--c:' + c + '">+</i><span>' + t + '</span></div>'; };
-    var line = legend([n.alert ? sw(LV.alert, 'Alert:', n.alert + ' regions') : '', sw(LV.warning, 'Warning:', n.warning + ' regions'), sw(LV.watch, 'Watch:', n.watch + ' regions'), tickRow('Tracked, no flag:', ticks + ' regions'),
-      X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : badge('#ff4d3a', 'Fires far above last year') + badge('#ffffff', 'Fires above last year')],
-      'As of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. ' +
-      (X.err.fires ? '' : pl(fire.length, 'fire spike', 'fire spikes') + ' (NASA FIRMS, ' + dm(dates[dates.length - 1]) + kept('fires') + '); ') +
+    var line = legend([n.alert ? sw(LV.alert, 'Alert', n.alert) : '', sw(LV.warning, 'Warning', n.warning), sw(LV.watch, 'Watch', n.watch),
+      noRow('Tracked, no flag (not drawn)', ticks), nod ? noRow('No data', nod) : '',
+      X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : ''],
+      'Growing regions, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, nearby boxes merge into a count badge. ' +
       (X.err.gdacs ? 'GDACS flood feed missing' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at)) +
-      (X.err.ew ? '; early_warning box feed missing' : '') + '. Levels: FoodShield rules on NOAA VHI, CHIRPS, ERA5.');
-    return { pts: pts.concat(fire), count: count + fire.length + X.floods.length, line: line };
+      (X.err.fires ? '' : '; ' + pl(fire.length, 'fire box', 'fire boxes') + ' above last year on the Fires layer') + '. Levels: FoodShield rules on NOAA VHI, CHIRPS, ERA5.');
+    return { pts: pts, count: count + X.floods.length, line: line };
   }
 
   /* ---------- sea temp: the four CPC Nino boxes ---------- */
@@ -275,8 +365,7 @@
     if (X.labels && m) m.removeLayer(X.labels); X.labels = null; }
   function iconFor(p) {
     return p.icon || (p.icon = p.tick ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' })
-      : p.badge ? L.divIcon({ className: 'fsd-bw', iconSize: [0, 0], html: '<span class="fsd-b" style="--c:' + p.col + '">' + esc(p.badge) + '</span>' })
-      : L.divIcon({ className: 'fsdot', iconSize: [20, 20], html: '<span class="fsd' + (p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '"></span>' }));
+      : L.divIcon({ className: 'fsdot', iconSize: [20, 20], html: '<span class="fsd' + (p.modelled ? ' is-m' : p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '"></span>' }));
   }
   function go(id) { if (window.FSSatReport && FSSatReport.go) FSSatReport.go(id); }
   /* A label click shows the region's row in the right rail; with no row there (or no rail on screen) it opens the region. */
@@ -308,27 +397,69 @@
     if (X.layer !== 'sst') clear();
     var all = X.layer === 'none', report = {};
     m.getContainer().classList.toggle('fs-all-signals', all);
-    m.getContainer().classList.toggle('fs-sat-own', !!X.layer && X.layer !== 'sst');
+    /* Floods (court): GDACS alerts and river points only, so the region-report dots hide there too. */
+    m.getContainer().classList.toggle('fs-sat-own', (!!X.layer && X.layer !== 'sst') || (window.FSSat && FSSat.mode === 'satellite' && FSSat.overlay === 'flood'));
     if (!X.layer || X.layer === 'sst') return;
     /* All signals at regional zoom reuses the report's rectangles (their hover and nearest-centre click), restoring their
        styles and tooltips on exit. Below zoom 4 our own boxes draw. */
     if (all && m.getZoom() >= 4) m.eachLayer(function (l) {
       if (l.options && l.options.pane === 'fsSatReport' && l.getBounds && l._fsId) report[l._fsId] = l;  /* js/fs-sat-report.js tags each box with its region id */
     });
-    var b = m.getBounds().pad(0.08), g = L.layerGroup(), cases = [], mains = [], top = [], bset = [];
-    /* Ticks first, then boxes lowest level first (last on top), then badges. Every casing is drawn before every stroke. */
-    var order = X.pts.filter(function (p) { return p.tick; }).concat(X.pts.filter(function (p) { return p.box; }).sort(boxRank), X.pts.filter(function (p) { return !p.tick && !p.box; }).sort(function (a, c) { return (c.rise || 0) - (a.rise || 0); }));
-    X.drawn = [];
+    var b = m.getBounds().pad(0.08), g = L.layerGroup(), cases = [], mains = [], top = [];
+    /* Ticks first, then boxes lowest level first (last on top), then dots. Every casing is drawn before every stroke. */
+    var order = X.pts.filter(function (p) { return p.tick; }).concat(X.pts.filter(function (p) { return p.box; }).sort(boxRank), X.pts.filter(function (p) { return !p.tick && !p.box; }));
+    X.drawn = []; X.badges = [];
+    /* Court: All signals below zoom 4 merges boxes that fall in one 48 px cell into a fixed-size count badge (the number is
+       inside; the border is the worst level in the cell). A lone box still draws. A badge click zooms in to the boxes. */
+    var clus = {};
+    if (all && m.getZoom() < 4) {
+      /* One copy per point (the world copy nearest the map centre), so a badge never counts a region twice; the other
+         copies still draw as boxes. clus is keyed by id and copy (2026-12-21 review). */
+      var cells = {}, LO = { alert: 3, warning: 2, watch: 1 }, mid = m.getCenter().lng;
+      X.pts.forEach(function (p) {
+        if (!p.box || p.box[3] < b.getSouth() || p.box[1] > b.getNorth()) return;
+        var k = Math.round((mid - p.lon) / 360), lo = p.lon + 360 * k;
+        if (k < -2 || k > 2 || lo < b.getWest() || lo > b.getEast()) return;
+        var q = m.latLngToContainerPoint([p.lat, lo]), key = Math.floor(q.x / 48) + ':' + Math.floor(q.y / 48);
+        (cells[key] = cells[key] || []).push({ p: p, lo: lo, k: k });
+      });
+      /* Cells whose mean points sit closer than a badge apart merge, so badges never overlap one another. */
+      var groups = [];
+      Object.keys(cells).forEach(function (key) {
+        var c = cells[key]; if (c.length < 2) return;
+        var pt = function (list) { var x = 0, y = 0; list.forEach(function (e) { var q = m.latLngToContainerPoint([e.p.lat, e.lo]); x += q.x; y += q.y; }); return { x: x / list.length, y: y / list.length }; };
+        var q = pt(c), hit = null;
+        groups.forEach(function (gr) { if (!hit && Math.abs(gr.q.x - q.x) < 30 && Math.abs(gr.q.y - q.y) < 30) hit = gr; });
+        if (hit) { hit.c = hit.c.concat(c); hit.q = pt(hit.c); } else groups.push({ c: c, q: q });
+      });
+      groups.forEach(function (gr) {
+        var c = gr.c;
+        var lat = 0, lon = 0, worst = 'watch', nl = { alert: 0, warning: 0, watch: 0 };
+        c.forEach(function (x) { clus[x.p.id + ':' + x.k] = 1; lat += x.p.lat; lon += x.lo; nl[x.p.lv] = (nl[x.p.lv] || 0) + 1; if ((LO[x.p.lv] || 0) > (LO[worst] || 0)) worst = x.p.lv; });
+        lat /= c.length; lon /= c.length;
+        var names = c.slice().sort(function (a1, a2) { return typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a1.p.row, a2.p.row) : 0; }).slice(0, 3).map(function (x) { return ttl(x.p.row); });
+        var split = ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { return nl[k] + ' ' + (((window.FSCrop && FSCrop.word) || {})[k] || k); }).join(', ');
+        var mk = L.marker([lat, lon], { pane: X.pane, keyboard: true, zIndexOffset: 800, icon: L.divIcon({ className: 'fsd-clw', iconSize: [24, 24], html: '<span class="fsd-cl" style="--c:' + LV[worst] + '">' + c.length + '</span>' }) });
+        mk.bindTooltip('<div class="fsdot-t"><b>' + c.length + ' flagged growing regions</b><div>' + esc(split) + '</div><div>' + esc(names.join('; ')) + (c.length > 3 ? '; more' : '') + '</div><div class="fsdot-s">Click to zoom in to the boxes</div></div>', { direction: 'top', offset: [0, -12], className: 'fssat-tip fsdot-tw' });
+        mk.on('click', function () { m.setView([lat, lon], Math.max(4, m.getZoom() + 2)); });
+        mk.on('add', function () { var el = this.getElement(); if (el) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', c.length + ' flagged growing regions: ' + split + '. Zoom in.'); } });
+        g.addLayer(mk);
+        var q = m.latLngToContainerPoint([lat, lon]); X.badges.push({ l: q.x - 14, r: q.x + 14, t: q.y - 14, b: q.y + 14 });
+      });
+    }
     order.forEach(function (p) {
       if (p.box ? p.box[3] < b.getSouth() || p.box[1] > b.getNorth() : p.lat < b.getSouth() || p.lat > b.getNorth()) return;
       for (var k = -2; k <= 2; k++) {
+        if (clus[p.id + ':' + k]) continue;   /* inside a count badge: no box and no label (the badge tooltip names it) */
         var lo = p.lon + 360 * k, sh = 360 * k;
         if (p.box ? p.box[2] + sh < b.getWest() || p.box[0] + sh > b.getEast() : lo < b.getWest() || lo > b.getEast()) continue;
         if (p.box) {
           var bounds = [[p.box[1], p.box[0] + sh], [p.box[3], p.box[2] + sh]];
-          /* 1.5 px solid stroke, 28% fill, a 1 px dark casing under the stroke; dashed = national average; better = outline only. */
-          var style = { color: p.col, weight: 1.5, opacity: 1, fillColor: p.col, fill: !p.outline, fillOpacity: 0.28, dashArray: p.dash ? '4 3' : null };
+          /* 1.5 px solid stroke, 28% fill, a 1 px dark casing under the stroke; hatched = a published stand-in (national average,
+             dry season); wet = outline only (weight is its step). Dashed is kept for modelled marks, never a box. */
+          var style = { color: p.col, weight: p.weight || 1.5, opacity: 1, fillColor: p.col, fill: !p.outline, fillOpacity: 0.28, dashArray: null };
           if (p.outline) style.fillOpacity = 0;
+          if (p.hatch) { style.fillColor = hatch(p.col); style.fillOpacity = 1; }
           var rect = k === 0 && report[p.id] ? report[p.id] : null; if (rect) delete report[p.id];
           cases.push(L.rectangle(bounds, { pane: rect ? 'fsSatReport' : X.pane, color: C.case, weight: 3.5, opacity: 0.85, fill: false, interactive: false, className: 'fsd-region' }));
           if (rect) {
@@ -344,13 +475,7 @@
           if (p.lab) X.drawn.push({ p: p, lat: p.box[3], lon: (p.box[0] + p.box[2]) / 2 + sh });
           continue;
         }
-        if (p.badge) {  /* badges never overlap: the bigger rise is placed first (pri order), a clashing one is skipped */
-          var bq = m.latLngToContainerPoint([p.lat, lo]), bw = p.badge.length * 6.8 + 16, bb = { l: bq.x - bw / 2, r: bq.x + bw / 2, t: bq.y - 10, b: bq.y + 10 }, bsz = m.getSize();
-          if (bb.l < 2 || bb.r > bsz.x - 2 || bb.t < 2 || bb.b > bsz.y - 2) continue;   /* a pill that would cross the map edge is skipped */
-          if (bset.some(function (o) { return bb.l < o.r && bb.r > o.l && bb.t < o.b && bb.b > o.t; })) continue;
-          bset.push(bb);
-        }
-        var mk = L.marker([p.lat, lo], { pane: X.pane, icon: iconFor(p), keyboard: !p.tick, zIndexOffset: p.badge ? 500 : p.tick ? -500 : p.flag ? 1000 : 0 });
+        var mk = L.marker([p.lat, lo], { pane: X.pane, icon: iconFor(p), keyboard: !p.tick, zIndexOffset: p.tick ? -500 : p.flag ? 1000 : 0 });
         mk.bindTooltip(p.tip, { direction: 'top', offset: [0, p.tick ? -4 : -8], className: 'fssat-tip fsdot-tw' });
         mk.on('click', function () { go(p.id); });
         mk.on('add', function () { var el = this.getElement(); if (el && !p.tick) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', p.plain + '. Open the region.'); } });
@@ -364,20 +489,21 @@
     top.forEach(function (r) { try { r.bringToFront(); } catch (e) {} });   /* reused report boxes: above their casings, same bottom-to-top order */
     labels();
   }
-  /* Labels: the worst visible boxes (5 per layer; All signals: the 5 worst in the shared fsRankFlagged order). A label that would
+  /* Labels: the worst visible boxes (3 at world zoom, 5 from zoom 4; All signals in the shared fsRankFlagged order). A label that would
      overlap a placed label or a map control is skipped and the next one is tried. Phone: only the tapped box. */
   function labels() {
     var m = map(); if (!m) return;
     if (X.labels) { m.removeLayer(X.labels); X.labels = null; }
     if (!X.drawn || !X.drawn.length) return;
     if (!m.getPane('fsSatLabelPins')) { var pe = m.createPane('fsSatLabelPins'); pe.style.zIndex = 649; }
-    var size = m.getSize(), cap = 5, placed = [], g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
+    /* Court: at most 3 labels at world zoom, 5 at regional zoom; badges count as obstacles. */
+    var size = m.getSize(), cap = m.getZoom() < 4 ? 3 : 5, placed = (X.badges || []).slice(), g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
     ['map-mode', 'sat-panel', 'sat-key', 'sat-report'].forEach(function (id) {
       var el = document.getElementById(id); if (!el || el.hidden) return; var r = el.getBoundingClientRect(); if (!r.width) return;
       placed.push({ l: r.left - mc.left - 4, t: r.top - mc.top - 4, r: r.right - mc.left + 4, b: r.bottom - mc.top + 4 });
     });
-    var rk = X.layer === 'none' && typeof window.fsRankFlagged === 'function' ? function (a, b) { return window.fsRankFlagged(a.p.row, b.p.row); } : function (a, b) { return b.p.lrank - a.p.lrank; };
-    var list = X.drawn.slice().sort(rk), n = 0;   /* All signals: the same order as the answer line and the rail */
+    var rk = X.layer === 'none' && typeof window.fsRankFlagged === 'function' ? function (a, b) { return window.fsRankFlagged(a.p.row, b.p.row); } : function (a, b) { var ia = X.rix[a.p.id], ib = X.rix[b.p.id]; return (ia == null ? 1e9 : ia) - (ib == null ? 1e9 : ib); };
+    var list = X.drawn.slice().sort(rk), n = 0;   /* the same order as the right rail on every layer (All signals: fsRankFlagged) */
     if (phone()) list = list.filter(function (d) { return d.p.id === X.tap; });
     list.forEach(function (d) {
       if (n >= cap) return;
@@ -399,17 +525,21 @@
 
   function sync() {
     var m = map(), mode = window.FSSat && FSSat.mode, ov = window.FSSat && FSSat.overlay, key = mode === 'satellite' && ov !== 'flood' ? (ov || 'none') : null;
-    clear(); X.floods = []; X.pts = []; X.drawn = []; X.info = null; X.layer = key; X.tap = null; var tok = ++X.tok;
+    clear(); X.floods = []; X.pts = []; X.drawn = []; X.info = null; X.rank = null; X.rix = {}; X.stat = null; X.layer = key; X.tap = null; var tok = ++X.tok;
     if (!m || !key || !(key in NEED)) { X.layer = null; draw(); fire(); return; }
     if (!X.pane) { X.pane = 'fsSatDots'; if (!m.getPane(X.pane)) { var el = m.createPane(X.pane); el.style.zIndex = 647; } }  /* above fsSatReport (646) */
     if (X.map !== m) { X.map = m; m.on('moveend', later); m.on('layeradd', function (e) { if (e.layer.options && e.layer.options.pane === 'fsSatReport' && e.layer.getBounds && X.layer === 'none') later(); }); }
     if (key !== 'sst') draw();
     load(key).then(function () {
       if (tok !== X.tok) return;
-      var need = (NEED[key] || []).filter(function (k) { return k !== 'crop' || key === 'none'; }), bad = need.filter(function (k) { return X.err[k] || !X.d[k] || (k === 'crop' && !(X.d.crop.regions || []).length); });
-      if (bad.length) { X.info = { n: 0, line: '<div class="fsk-d">Signals unavailable: ' + esc(bad.map(function (k) { return (FILES[k] || 'crop_signals') + ' feed missing'; }).join(', ')) + '.</div>' }; fire(); return; }
+      var need = (NEED[key] || []).filter(function (k) { return k !== 'crop' || /^(none|rain)$/.test(key); }), bad = need.filter(function (k) { return X.err[k] || !X.d[k] || (k === 'crop' && !(X.d.crop.regions || []).length); });
+      if (bad.length) {
+        X.info = { n: 0, line: '<div class="fsk-d">Signals unavailable: ' + esc(bad.map(function (k) { return (FILES[k] || 'crop_signals') + ' feed missing'; }).join(', ')) + '.</div>' };
+        X.rank = []; X.stat = { failed: bad.map(function (k) { return FILES[k] || 'crop_signals'; }) }; fire(); return;   /* the rail says "feed missing", not "Reading..." */
+      }
       var r = { ndvi: bVeg, rain: bRain, fires: bFires, lst: function () { return bEra('obs_heat'); }, soil: function () { return bEra('soil'); }, sst: bNino, none: bLevel }[key]();
       X.pts = r.pts.sort(function (a, b) { return b.pri - a.pri; }); X.info = { n: r.count != null ? r.count : r.pts.length, line: r.line };
+      X.rank = (r.rank || []).sort(rankRows); X.rix = {}; X.rank.forEach(function (f, i) { if (!(f.id in X.rix)) X.rix[f.id] = i; }); X.stat = r.stat || null;
       draw(); fire();
     });
   }
@@ -417,6 +547,8 @@
   ['fssat:mode', 'fssat:layer'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 0); }); });
   window.addEventListener('resize', function () { if (X.layer) { clearTimeout(X.rt); X.rt = setTimeout(labels, 150); } });
   window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, get layer() { return X.layer; }, get count() { return X.info ? X.info.n : 0; },
-                       keyLine: function () { return X.info ? X.info.line : ''; } };
+                       keyLine: function () { return X.info ? X.info.line : ''; },
+                       /* The flagged growing regions of the drawn layer in the map's label order, for the right rail: one list, one count. */
+                       ranked: function (key) { return X.layer === key && X.rank ? { list: X.rank, stat: X.stat } : null; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -56,11 +56,14 @@
   function cty(c) { return typeof c === 'string' ? (fx('byISO') ? byISO(c) : { iso: c, name: c }) : c; }
   function ready(iso) { return fx('countryTrade') ? countryTrade(iso) !== undefined : false; }
 
+  /* The site-wide PSD cutoff (js/fdrs.js): older rows are relics (1991 Jordan sorghum), never a benchmark. */
+  function psdMinYear() { return (window.FoodShieldScore && FoodShieldScore.PSD_MIN_YEAR) || 2022; }
   function psdT(iso, key, dir) {
     var k = PSD[key];
     if (!k || (typeof _EU27_ISO !== 'undefined' && _EU27_ISO.has(iso))) return null;
     var p = (((typeof LIVE !== 'undefined' && LIVE.psd) || {})[iso] || {})[k];
-    var v = p && (dir === 'export' ? p.exports_kt : p.imports_kt);
+    if (!p || !(p.year >= psdMinYear())) return null;
+    var v = dir === 'export' ? p.exports_kt : p.imports_kt;
     return v > 0 ? { t: v * 1000, year: p.year } : null;
   }
   function kindOf(r) {
@@ -88,17 +91,22 @@
     var fromTm = parts.some(function (p) { return p.src === 'faostat_tm'; });
     var obsT = fromTm ? Math.max(0, rep - modT) : parts.reduce(function (s, p) { return s + (p.kind === 'modelled' ? 0 : p.t); }, 0);
     if (fromTm) sumP = Math.max(sumP, rep);
-    if (!rep && !bench && !sumP) return null;
-    var total = bench ? Math.max(bench.t, sumP) : Math.max(rep, sumP);
+    /* PSD is a market year and counts flour and pasta as wheat; FAOSTAT is a calendar year. The PSD total counts only
+       for imports in the same year as the partner data, or where FAOSTAT has no row and no partner at all. Otherwise
+       it rides along as bench/benchYear, shown beside the row, and t and cov stay on the FAOSTAT basis (r10). */
+    var listed = parts.reduce(function (s, p) { return s + p.t; }, 0);
+    var useBench = !!(bench && dir === 'import' && ((tr && +bench.year === +tr.year) || (!rep && !listed)));
+    var total = useBench ? Math.max(bench.t, sumP) : Math.max(rep, sumP);
+    if (!(total > 0)) return null;
     var mirrorT = parts.reduce(function (s, p) { return s + (p.kind === 'mirror' ? p.t : 0); }, 0);
     var cov, covBasis;
-    if (bench) { cov = Math.min(1, obsT / bench.t); covBasis = 'psd'; }
+    if (useBench) { cov = Math.min(1, obsT / bench.t); covBasis = 'psd'; }
     else if (sumP && mirrorT / sumP <= 0.5 && !parts.some(function (p) { return p.kind === 'modelled' || p.kind === 'curated'; })) { cov = 1; covBasis = 'importer'; }
     else { cov = null; covBasis = null; }
     parts.forEach(function (p) { p.share = total > 0 ? p.t / total : 0; });
-    return { key: key, label: label(key), group: group(key), dir: dir, year: (tr && tr.year) || (parts[0] && parts[0].year) || null,
-      t: total, rep: rep, bench: bench ? bench.t : null, benchYear: bench ? bench.year : null, partners: parts, obsT: obsT,
-      cov: cov, covBasis: covBasis, repCov: bench ? Math.min(1, rep / bench.t) : null,
+    return { key: key, label: label(key), group: group(key), dir: dir, year: (tr && tr.year) || (parts[0] && parts[0].year) || (useBench ? bench.year : null),
+      t: total, rep: rep, bench: bench ? bench.t : null, benchYear: bench ? bench.year : null, useBench: useBench, partners: parts, obsT: obsT,
+      cov: cov, covBasis: covBasis, repCov: useBench ? Math.min(1, rep / bench.t) : null,
       canState: cov != null && cov >= COV_MIN, curated: !!(src && src._source === 'atlas') || parts.some(function (p) { return p.kind === 'curated' || p.kind === 'modelled'; }) };
   }
   /* Every commodity the country trades this way: the matrix keys plus PSD staples with no matrix row. */
@@ -171,7 +179,7 @@
   function srcLine(R) {
     var yr = R.map(function (r) { return r.year; }).filter(Boolean)[0];
     var cur = R.some(function (r) { return r.curated; });
-    return 'FAOSTAT Detailed Trade Matrix' + (yr ? ' ' + yr : '') + ', tonnes' + (R.some(function (r) { return r.bench; }) ? '; totals checked against USDA PSD' : '')
+    return 'FAOSTAT Detailed Trade Matrix' + (yr ? ' ' + yr : '') + ', tonnes' + (R.some(function (r) { return r.useBench; }) ? '; totals checked against same-year USDA PSD' : '')
       + (cur ? '; curated atlas where FAOSTAT cannot see the exporter' : '') + '. Shares are stated only where known partners cover ' + Math.round(COV_MIN * 100) + '% or more.';
   }
   /* Imports (or exports) table: top rows by tonnes, every USDA PSD staple kept. */
@@ -182,8 +190,9 @@
     var head = '<thead><tr><th>' + (dir === 'export' ? 'Exports' : 'Imports') + '</th><th class="num">Tonnes</th><th>' + (dir === 'export' ? 'To' : 'From') + '</th></tr></thead>';
     var body = shown.map(function (r) {
       var amt = r.rep || r.bench ? kt(r.t) : '';
-      var tip = covText(r) + (r.repCov != null && r.repCov < COV_MIN && r.curated ? '; FAOSTAT alone sees ' + pct(r.repCov) : '');
-      return '<tr title="' + esc(tip.replace(/^./, function (m) { return m.toUpperCase(); })) + '"><td>' + cropA(r.key, r.label) + '</td><td class="num">' + amt + (r.bench && !r.rep && !r.partners.length ? '<small class="ft-q">USDA</small>' : '') + '</td><td>'
+      var tip = covText(r) + (r.repCov != null && r.repCov < COV_MIN && r.curated ? '; FAOSTAT alone sees ' + pct(r.repCov) : '')
+        + (r.bench && !r.useBench && dir !== 'export' ? '; USDA PSD market year ' + r.benchYear + ': ' + kt(r.bench) + ', not mixed in' : '');
+      return '<tr title="' + esc(tip.replace(/^./, function (m) { return m.toUpperCase(); })) + '"><td>' + cropA(r.key, r.label) + '</td><td class="num">' + amt + (r.useBench && !r.rep && !r.partners.length ? '<small class="ft-q">USDA</small>' : '') + '</td><td>'
         + partnerLine(r, opts.n || 2) + (!r.canState && r.partners.length ? '' : '') + '</td></tr>';
     }).join('');
     var more = R.length - shown.length;
@@ -214,7 +223,7 @@
   function summary(R) {
     if (!R) return '';
     var who = R.dir === 'export' ? 'buyer' : 'supplier', n = R.partners.length, top = R.partners[0];
-    if (!n) return R.bench ? FSTrade.kt(R.bench) + ' (USDA PSD), partners not reported' : '';
+    if (!n) return R.useBench ? FSTrade.kt(R.bench) + ' (USDA PSD), partners not reported' : R.t ? FSTrade.kt(R.t) + ', partners not reported' : '';
     var parts = ['<b>' + n + '</b> ' + who + (n === 1 ? '' : 's')];
     if (R.canState) parts.push('top ' + (R.dir === 'export' ? 'market' : 'source') + ' <b>' + esc(top.name) + '</b> ' + pct(top.share));
     else parts.push('main ' + who + 's unknown');
@@ -223,7 +232,7 @@
   }
   function sideHTML(R) {
     if (!R) return '';
-    if (!R.partners.length) return '<p class="ft-side-n">' + (R.bench ? esc(R.label) + ': ' + kt(R.bench) + ' a year per USDA PSD; no trade partner reported it.' : 'No partner on record.') + '</p>';
+    if (!R.partners.length) return '<p class="ft-side-n">' + (R.useBench ? esc(R.label) + ': ' + kt(R.bench) + ' a year per USDA PSD; no trade partner reported it.' : 'No partner on record.') + '</p>';
     var ps = R.partners.slice(0, 10);
     var li = ps.map(function (p, i) {
       var what = p.items && !R.key ? p.items.slice(0, 2).map(function (x) { return x.label.toLowerCase(); }).join(', ') : '';

@@ -22,7 +22,7 @@ const ctx = vm.createContext({ console: { warn: (...a) => warns.push(a) }, d3, D
 ctx.window = ctx;
 /* r9: one crop row per crop, as country_crops is (it was one 'wheat' row holding every region). */
 ctx.FSCrop = { country: () => { const m = {}; cropRegions.forEach(r => (m[r.crop] = m[r.crop] || { crop: r.crop, crop_label: r.crop_label, regions: [] }).regions.push(r.id)); return Object.values(m); }, region: id => cropRegions.find(r => r.id === id), meta: () => ({ generated_at: '2026-12-20' }) };
-for (const file of ['fdrs.js', 'fs-trade.js', 'ctr-flowmap.js', 'ctry-panel.js', 'ctr-report.js']) vm.runInContext(fs.readFileSync('js/' + file, 'utf8'), ctx);
+for (const file of ['fdrs.js', 'fs-trade.js', 'ctr-flowmap.js', 'ctr-flows.js', 'ctr-score.js', 'ctry-panel.js', 'ctr-report.js']) vm.runInContext(fs.readFileSync('js/' + file, 'utf8'), ctx);
 const c = { iso: 'TST', name: 'Test country', net: -20, fdrs: 60, c: [80, 60, 30, 20, 40, 50, 20, 10, 30] };
 function setup(coverage = 0.8) {
   cropRegions = [];
@@ -100,12 +100,12 @@ test('prices line says whether it is good or bad (r8)', () => {
   assert.equal(ctx.CtrFlowMap.priceNote({ real_change_pct: null }), '');
 });
 // Corridor/strip assertions replaced by the two-sided flow coverage contract.
-test('coverage gate suppresses shares and hatches the untraced flow remainder', () => {
+test('coverage gate suppresses shares and hatches the untraced remainder of a same-year USDA total', () => {
   setup(0.01);
   const out = ctx.CtrFlowMap.diagram(c, model);
-  assert(out.includes('Russia 10 kt')); assert(out.includes('not traced 990 kt'));
-  assert(!/\d%/.test(out.replace(/style="[^"]*"/g, '').replace(/<figcaption>.*?<\/figcaption>/, '')));   // r9: the caption says "Bands under 2% left out"
-  assert(out.includes('url(#cf-untraced)'));
+  assert(/Russia<\/span>.*?10 kt<\/span>/.test(out) && out.includes('not traced') && out.includes('990 kt'));
+  assert(!/Russia<\/span>[^]*?fb-s/.test(out.split('not traced')[0]));      // no share on a supplier when the gate fails
+  assert(out.includes('class="fb-row is-ut"') && out.includes('Not traced: the USDA total less the partner flows on record'));
   ctx.CtrReport.fill(c);
   assert.match(nodes['ctr-now-flows'].innerHTML, /<details[^>]*><summary>All 1 traded commodity<\/summary>/);
 });
@@ -194,14 +194,34 @@ test('flagged crops and regions link to their satellite report: ?tab=map&region=
   assert(!nodes['ctr-now-stress'].innerHTML.includes('data-ew-open')); assert.match(nodes['ctr-now-stress'].innerHTML, href);
   assert(nodes['ctr-now-stress'].innerHTML.includes('>Region report</a>'));
 });
-test('flow bands conserve totals with a hatched remainder and flagged origin tag', () => {
+test('flow bands conserve totals with a hatched remainder and a flagged supplier marker', () => {
   trade.imp.wheat.partners = [{ iso: 'RUS', t: 600000 }, { iso: 'BRA', t: 200000 }];
   model.flagged = measureFlag();
-  const row = ctx.FSTrade.row(c, 'wheat', 'import'), parts = ctx.CtrFlowMap.bands(row);
-  assert.equal(parts.reduce((s,p) => s+p.t,0), row.t);
+  const r = ctx.CtrFlows.flowRow(ctx.FSTrade.row(c, 'wheat', 'import')), parts = ctx.CtrFlowMap.bands(r);
+  assert.equal(parts.reduce((s,p) => s+p.t,0), r.t);
   assert.equal(parts.find(p => p.kind==='untraced').t, 200000);
   const out = ctx.CtrFlowMap.diagram(c, model);
-  assert(out.includes('Russia 600 kt, 60%')); assert(out.includes('Export ban')); assert(out.includes('href="#ctr-s-stress"'));
+  assert(/Russia<\/span>.*?600 kt<span class="fb-s">60%/.test(out)); assert(out.includes('Export ban')); assert(out.includes('class="fb-mk" href="#ctr-s-stress"'));
+});
+test('Egypt export bug (r10): a different-year USDA total never becomes the export total or a not-traced band', () => {
+  trade = { imp: { wheat: { t: 13095852, year: 2024, partners: [{ iso: 'RUS', t: 9012000 }, { iso: 'UKR', t: 1754000 }] },
+      maize: { t: 7893843, year: 2024, partners: [{ iso: 'BRA', t: 3955000 }, { iso: 'UKR', t: 2922000 }] } },
+    exp: { wheat: { t: 1417, year: 2024, partners: [{ iso: 'SOM', t: 916, basis: 'mirror' }, { iso: 'MRT', t: 144 }] },
+      citrus: { t: 2162295, year: 2024, partners: [{ iso: 'SAU', t: 386945 }, { iso: 'RUS', t: 315172, basis: 'mirror' }] } } };
+  ctx.LIVE.psd = { TST: { wheat: { imports_kt: 11000, exports_kt: 1700, year: 2026 }, corn: { imports_kt: 12500, exports_kt: 1, year: 2026 } } };
+  const ex = ctx.CtrFlows.flowRow(ctx.FSTrade.row(c, 'wheat', 'export'));
+  assert.equal(ex.t, 1417); assert.equal(ex.untraced, 0); assert(!ctx.CtrFlowMap.bands(ex).some(p => p.kind === 'untraced'));
+  const mz = ctx.CtrFlows.flowRow(ctx.FSTrade.row(c, 'maize', 'import'));
+  assert.equal(mz.t, 7893843); assert(!ctx.CtrFlowMap.bands(mz).some(p => p.kind === 'untraced'));   // 2024 partners against a 2026 USDA total: not mixed
+  const pk = ctx.CtrFlows.pick(c);
+  assert.deepEqual([...pk.exports.map(r => r.key)], ['citrus', 'wheat']);
+  const out = ctx.CtrFlowMap.diagram(c, model);
+  assert(!out.includes('not traced') && !out.includes('1.7 Mt') && !out.includes('mirror'));
+  assert(out.includes('USDA PSD, market year 2026: 12500 kt'));         // shown beside the row, not mixed into it
+  assert(/Its largest export is citrus/.test(out) && /Exports, largest first/.test(out));
+  assert(out.includes('Russia <span class="fb-tag">partner-reported</span>'));
+  assert.match(out, /^<p class="ctr-lead fb-ans">Test country imports 13096 kt of wheat; 69% comes from Russia\./);
+  assert(out.includes('title="SOM: &lt;1 kt (the partner'));
 });
 // The corridor map is retired. Snapshot coverage tests its replacement and fixed-size fallback marks.
 test('snapshot uses crop levels, EW/fire bounds, and a fixed dot without bounds', () => {
@@ -286,15 +306,17 @@ test('single staple price is a line, not a dot plot', () => {
   ctx.CtrReport.fill(c); const out = nodes['ctr-now-prices'].innerHTML;
   assert(!out.includes('pz-dot')); assert(out.includes('Rice: +10.0%'));
 });
-test('exports use the five-percent gate; top-five partners group by evidence basis', () => {
+test('exports use the five-percent gate; partner-reported others stay apart from Other', () => {
   trade.exp.wheat = { t: 49999, year: 2024, partners: [{iso:'BRA',t:49999}] };
-  assert(!ctx.CtrFlowMap.diagram(c, model).includes('Exports, by destination'));
+  assert(!ctx.CtrFlowMap.diagram(c, model).includes('Exports, largest first'));
   trade.exp.wheat.t = 50000; trade.exp.wheat.partners[0].t=50000;
-  assert(ctx.CtrFlowMap.diagram(c, model).includes('Exports, by destination'));
-  const r = { t: 1000, partners: Array.from({length:8},(_,i) => ({name:'P'+i, t:100, kind:i===7?'modelled':'reported'})) };
+  assert(ctx.CtrFlowMap.diagram(c, model).includes('Exports, largest first'));
+  const r = { t: 1000, partners: Array.from({length:8},(_,i) => ({name:'P'+i, iso:'P'+i, t:100, kind:i>=6?'mirror':i===5?'modelled':'reported'})) };
   const parts = ctx.CtrFlowMap.bands(r);
-  assert.equal(parts.filter(p => !p.other && p.kind!=='untraced').length,5);
+  assert.equal(parts.filter(p => !p.other && p.kind!=='untraced').length,4);
   assert.equal(parts.reduce((s,p) => s+p.t,0),1000);
+  assert.equal(parts.find(p => p.name === 'Other partners').t, 100);
+  assert.equal(parts.find(p => p.name === 'Other, by partners').t, 200);
   assert(parts.some(p => p.other && p.kind==='modelled'));
 });
 test('snapshot projection stays finite across the date line and US polygons', () => {
@@ -325,11 +347,7 @@ test('flow shows the top 4 imports and top 2 exports; the rest is a lazy table i
   assert.deepEqual([...staples('import')].sort(), ['maize', 'rice', 'wheat', 'sorghum'].sort());
   assert.deepEqual([...staples('export')].sort(), ['rice', 'wheat']);
   assert(!out.includes('Millet') && !out.includes('Barley'));
-  // phones: three commodity blocks open, the rest in a fold; partners are one wrapped line, not a list
-  const mob = out.slice(out.indexOf('<div class="cf-mobile">'));
-  assert.equal(mob.split('</summary>')[0].split('<div class="cf-mobile-row">').length - 1, 2);   // r9: two open on a phone (3,200 px cap)
-  assert(/<details class="ctr-more"><summary>2 more of the drawn flows<\/summary>/.test(mob) && mob.includes('class="cf-parts"') && !mob.includes('<ul>'));
-  assert(/viewBox="0 0 900 (\d+)"/.test(out) && +/viewBox="0 0 900 (\d+)"/.exec(out)[1] <= 760);
+  assert(!/NaN|undefined/.test(out));
   ctx.CtrReport.fill(c);
   const flows = nodes['ctr-now-flows'].innerHTML;
   assert(flows.includes('<summary>All 6 traded commodities</summary>'));
@@ -383,11 +401,29 @@ test('crops at home: one row per crop, first clause, one-signal tag, one Region 
   assert(/1 tracked, no flag<\/summary>.*Cassava/.test(out));
   assert(/Observed: FoodShield crop signals \(NOAA vegetation, CHIRPS rain, ERA5 weather\), level as of 2026-12-16/.test(nodes['ctr-now-sources'].innerHTML));
 });
+test('score formula (r10): parts and amplifier round to the structural score; nowcast lands on fdrs_displayed exactly', () => {
+  const cs = { ...c, _sce: 20, fdrs_displayed: 47, _fdrsRaw: 45, _fdrsStructural: 45, _fdrsAdj: 2, fdrs_displayed_at: '2026-12-21T10:00:00Z' };
+  const P = ctx.CtrScore.parts(cs);
+  const w = ctx.FoodShieldScore.weights, cv = cs.c;
+  assert(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert(Math.abs(P.sum - (cv.reduce((s, v, i) => s + w[i] * v, 0) + 6 * 0.8 * 0.1)) < 1e-9);   // 44.9 + 0.48
+  assert.equal(Math.round(P.sum), P.raw); assert.equal(P.base + P.now, cs.fdrs_displayed); assert.equal(P.shown, 47);
+  const out = ctx.CtrScore.section(cs);
+  assert(out.includes('Test country scores 47 out of 100; import dependence adds the most, 18.4 points.'));
+  assert(out.includes('The parts add to 45.4; the score rounds this to 45.'));
+  assert(/class="is-now">.*<b>\+2<\/b>.*class="is-tot">.*<b>47<\/b>/.test(out));
+  assert(out.includes('class="sc-seg is-now"') && out.includes('0.23 × import dependence'));
+  assert(!/NaN|undefined|[\u2013\u2014]/.test(out));
+  /* A negative nowcast draws a cut, never a different total. */
+  const neg = ctx.CtrScore.section({ ...cs, fdrs_displayed: 42, _fdrsAdj: -3 });
+  assert(neg.includes('class="sc-seg is-cut"') && /class="is-tot">.*<b>42<\/b>/.test(neg));
+});
 test('header fact row: risk score modelled, GIEWS, undernourishment, food prices (r9)', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
-  assert(/Risk score.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Undernourished.*22\.3% .*Food prices/.test(row));
+  assert(/Risk score.*60\/100 High.*Largest parts: import dependence 18\.4.*Cereal imports.*Main supplier.*Grain stocks.*Food inflation.*Undernourished.*22\.3% .*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
+  assert.equal((row.match(/class="cv-f"/g) || []).length, 8);
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));
@@ -425,5 +461,47 @@ test('own FoodShield alerts are not repeated as shocks; others stay', () => {
   assert.equal(shocks.length, 1); assert(shocks[0].what.includes('Flood in the south'));
   ctx.CtrReport.fill(c);
   assert(!nodes['ctr-now-stress'].innerHTML.includes('FoodShield early warning (EC46'));
+});
+test('P1: a USDA PSD row older than the shared cutoff (1991 sorghum) is never a row or a benchmark', () => {
+  assert.equal(ctx.FoodShieldScore.PSD_MIN_YEAR, 2022);
+  trade = { imp: { wheat: { t: 800000, year: 2024, partners: [{ iso: 'RUS', t: 800000 }] } }, exp: {} };
+  ctx.LIVE.psd = { TST: { sorghum: { imports_kt: 500, exports_kt: 3, year: 1991 }, wheat: { imports_kt: 1000, year: 2024 } } };
+  assert.equal(ctx.FSTrade.row(c, 'sorghum', 'import'), null);
+  assert(!ctx.FSTrade.rows(c, 'import').some(r => r.key === 'sorghum'));
+  trade.imp.sorghum = { t: 20000, year: 2024, partners: [{ iso: 'BRA', t: 20000 }] };
+  const r = ctx.FSTrade.row(c, 'sorghum', 'import');
+  assert.equal(r.bench, null); assert.equal(r.t, 20000); assert.notEqual(r.covBasis, 'psd');
+});
+test('P2: FSTrade.row uses a USDA total only for same-year imports or where FAOSTAT has nothing; else it rides along', () => {
+  trade = { imp: { maize: { t: 7893843, year: 2024, partners: [{ iso: 'BRA', t: 3955000 }, { iso: 'RUS', t: 2922000 }] } },
+    exp: { wheat: { t: 1417, year: 2024, partners: [{ iso: 'RUS', t: 1417 }] } } };
+  ctx.LIVE.psd = { TST: { corn: { imports_kt: 12500, year: 2026 }, wheat: { exports_kt: 1700, year: 2024 }, rice: { imports_kt: 300, year: 2026 } } };
+  const mz = ctx.FSTrade.row(c, 'maize', 'import');                        // cross-year import
+  assert.equal(mz.t, 7893843); assert.equal(mz.useBench, false); assert.equal(mz.bench, 12500000); assert.equal(mz.benchYear, 2026);
+  assert.notEqual(mz.covBasis, 'psd'); assert.equal(mz.repCov, null);
+  const wx = ctx.FSTrade.row(c, 'wheat', 'export');                        // same year, but exports never take PSD
+  assert.equal(wx.t, 1417); assert.equal(wx.useBench, false);
+  const rc = ctx.FSTrade.row(c, 'rice', 'import');                         // no FAOSTAT row at all: the USDA total stands
+  assert.equal(rc.useBench, true); assert.equal(rc.t, 300000); assert.equal(rc.year, 2026);
+  ctx.LIVE.psd.TST.corn.year = 2024;                                       // same-year import: benchmark and coverage
+  const m2 = ctx.FSTrade.row(c, 'maize', 'import');
+  assert.equal(m2.useBench, true); assert.equal(m2.t, 12500000); assert.equal(m2.covBasis, 'psd');
+  ctx.LIVE.psd.TST = { wheat: { exports_kt: 1700, year: 2026 } };
+  trade = { imp: {}, exp: {} };
+  assert.equal(ctx.FSTrade.row(c, 'wheat', 'export'), null);               // PSD-only export: nothing to draw
+});
+test('F2: a FAOSTAT total above its listed partners is reported (Other partners), never hatched as not traced', () => {
+  const r = { key: 'wheat', label: 'Wheat', dir: 'import', t: 1000, rep: 1000, partners: [{ iso: 'RUS', name: 'Russia', kind: 'curated', t: 600 }],
+    canState: true, useBench: false, unlisted: 0, untraced: 0, src: {} };
+  const b = ctx.CtrFlowMap.bands(r);
+  assert(!b.some(p => p.kind === 'untraced')); assert.equal(b.find(p => p.other).t, 400); assert.equal(b.find(p => p.other).kind, 'reported');
+  const u = ctx.CtrFlowMap.bands(Object.assign({}, r, { useBench: true }));
+  assert.equal(u.find(p => p.kind === 'untraced').t, 400);
+});
+test('F8: an exporter with no imports on record is named, not "Its"', () => {
+  trade = { imp: {}, exp: { citrus: { t: 2000000, year: 2024, partners: [{ iso: 'RUS', t: 1500000 }] } } };
+  ctx.LIVE.psd = {};
+  const out = ctx.CtrFlowMap.diagram(c, model);
+  assert(/Test country's largest export is citrus/.test(out) && !/Its largest export/.test(out), out.slice(0, 200));
 });
 console.log(passed + ' country report checks passed');

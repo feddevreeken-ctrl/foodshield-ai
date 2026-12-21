@@ -275,7 +275,24 @@ EU27_MEMBERS = {
     "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE",
 }
 
-PSD_MIN_YEAR = 2015   # v34 — records older than this are relics, not current stocks
+def _shared_psd_min_year():
+    """USDA PSD rows older than this are relics, not current stocks. One constant for the whole site:
+    js/fdrs.js (FoodShieldScore.PSD_MIN_YEAR), js/fs-trade.js and this grain buffer all read it."""
+    m = re.search(r"\bvar PSD_MIN_YEAR = (\d{4});", (ROOT / "js" / "fdrs.js").read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit("PSD_MIN_YEAR not found in js/fdrs.js: the shared PSD cutoff moved")
+    return int(m.group(1))
+
+
+PSD_MIN_YEAR = _shared_psd_min_year()   # 2022 (was 2015 here until 2026-12-21)
+
+# Loader problems of this run (missing or unreadable inputs), written to _meta.loader_problems.
+LOADER_PROBLEMS: list[str] = []
+
+
+def _loader_problem(msg):
+    print(f"[loader][WARN] {msg}")
+    LOADER_PROBLEMS.append(msg)
 
 
 # v85 — GRAINS ONLY. Soybeans is an oilseed: PSD's "consumption" for it is
@@ -293,7 +310,7 @@ def compute_grain_buffer(iso, psd):
     """Grain Reserve Buffer fragility 0–100 from USDA PSD stocks-to-use. Spec §3.1.
     stocks-to-use = ending stocks / consumption across wheat, rice and corn;
     LOW s/u = fragile. Soybeans is deliberately excluded — see the note above.
-    v34: ignores pre-2015 relic rows; EU members fall back to the EU-27 bloc aggregate
+    v34: ignores relic rows older than PSD_MIN_YEAR; EU members fall back to the EU-27 bloc aggregate
     (single market, shared CAP storage) and are flagged 'partial' (bloc-level value).
     """
     def _stu(crow):
@@ -366,6 +383,7 @@ def _fdrs_v2(cv):
 
 
 def main():
+    LOADER_PROBLEMS.clear()
     legacy_rows = _extract_legacy_rows()
     existing_meta, existing_rows = _load_existing_overlay()
     caloric_shares = _load_fbs_overlay()
@@ -470,8 +488,9 @@ def main():
 
     # ── v23 FDRS v2: compute Economic Access (c[7]) + Grain Reserve Buffer (c[8]),
     # extend each country's component vector to length 9, recompute fdrs with the
-    # v2 formula (BASE + amplifier). Components missing data degrade to heritage and
-    # contribute 0 (resilient) rather than a fabricated value. See spec §2/§3/§7.
+    # v2 formula (BASE + amplifier). A component with no data stays null: _fdrs_v2
+    # renormalises over the observed weights (v79), so a gap is neither scored 0
+    # (resilient) nor filled with a fabricated value. See spec §2/§3/§7.
     fx = _read_data("fx_rates.json")
     wdi = _read_data("worldbank_bulk.json")
     hdi = _read_data("hdi.json")
@@ -497,9 +516,9 @@ def main():
 
         # v35 — unscored stays null. Writing 0 for an unscored component made a
         # data gap (Haiti grain buffer: no PSD rows) indistinguishable from a
-        # sourced zero (China grain buffer: huge stocks, s/u >= 0.40). _fdrs_v2
-        # treats null exactly like 0 (counts 0), so scores are unchanged — but the
-        # UI can now render "NO DATA · COUNTS 0" instead of a confident-looking 0.
+        # sourced zero (China grain buffer: huge stocks, s/u >= 0.40). Since v79
+        # _fdrs_v2 leaves a null out and renormalises over the observed weights,
+        # so a gap no longer counts 0, and the UI says "no data" for it.
         cv = cv[:7] + [ea_val, gb_val]
 
         # v83 — PIN THE HERITAGE BASELINE.
@@ -592,10 +611,14 @@ def main():
         # hand-authored components. FAOSTAT's gross food production index gives
         # a real slope per country; a null trend stays null rather than becoming
         # a flattering 0.
+        # Which of c[0..2] got a sourced value THIS run. The rest fall back to the
+        # curated baseline below, never to last run's blend (see the c[3] note).
+        _sourced_now = set()
         _pt_rec = prod_trend.get(iso)
         if _pt_rec and _pt_rec.get("prod_trend_score") is not None:
             try:
                 cv[2] = _blend_sourced(heritage_cv[2], float(_pt_rec["prod_trend_score"]))
+                _sourced_now.add(2)
                 row["prod_trend"] = {
                     "value": cv[2],
                     "source": _pt_rec.get("source"),
@@ -655,6 +678,7 @@ def main():
                         _dep_for_conc = None
                 _damp = 1.0 if _dep_for_conc is None else (0.4 + 0.6 * _dep_for_conc)
                 cv[1] = _blend_sourced(heritage_cv[1], _hhi * 100.0 * _damp)
+                _sourced_now.add(1)
                 row["supplier_conc"] = {
                     "value": cv[1],
                     "source": _sup_meta.get("source"),
@@ -685,6 +709,7 @@ def main():
             except (TypeError, ValueError):
                 _dep_rec = None
             if _dep_rec:
+                _sourced_now.add(0)
                 # Built by hand rather than through _component_meta(), which
                 # stamps as_of "2024" unconditionally for every field it touches
                 # — the defect that had Afghanistan's 2020 reserves and Iran's
@@ -706,6 +731,23 @@ def main():
                     },
                 }
 
+        # 2026-12-21 review: with no sourced value this run, c[0..2] kept LAST run's
+        # blend and the envelope kept its "sourced" flag, the same carry-over the c[3]
+        # fix above removed. Back to the curated baseline; the envelope is demoted to
+        # legacy_curated (history only, not what the score used).
+        for _i, _field in ((0, "import_dep"), (1, "supplier_conc"), (2, "prod_trend")):
+            if _i in _sourced_now or len(heritage_cv) <= _i:
+                continue
+            cv[_i] = heritage_cv[_i]
+            _old = row.get(_field)
+            if isinstance(_old, dict) and _old.get("quality_flag") == "legacy_curated":
+                row[_field] = dict(_old, value=cv[_i])
+            elif isinstance(_old, dict):
+                row[_field] = dict(_old, value=cv[_i], quality_flag="legacy_curated",
+                                   note=("No sourced reading in this run; the score uses the curated "
+                                         "baseline. Kept from an earlier run as history only. "
+                                         f"Earlier note: {_old.get('note') or 'none'}"))
+
         c_meta["value"] = cv
         c_meta["method"] = (
             "FDRS v2 structural component vector "
@@ -719,6 +761,11 @@ def main():
             "preserves the structural baseline plus sourced v2 components."
         )
 
+        # 2026-12-21 review: an envelope from an earlier run must not outlive its value.
+        if ea_val is None:
+            row.pop("econ_access", None)
+        if gb_val is None:
+            row.pop("grain_buffer", None)
         if ea_val is not None:
             row["econ_access"] = _component_meta(
                 "econ_access", ea_val, ea_prov,
@@ -745,8 +792,9 @@ def main():
             # bloc aggregate, so read the vintage from whichever row set was
             # actually used rather than leaving the hardcoded 2024 in place.
             def _gb_vintages(src):
-                return [r.get("year") for r in (src or {}).values()
-                        if isinstance(r, dict) and r.get("year")
+                return [r.get("year") for k, r in (src or {}).items()
+                        if k in GRAIN_BUFFER_COMMODITIES
+                        and isinstance(r, dict) and r.get("year")
                         and r.get("year") >= PSD_MIN_YEAR]
             # An EU member's own rows are pre-accession relics with no year that
             # clears PSD_MIN_YEAR, so an empty result — not an empty dict — is
@@ -825,6 +873,7 @@ def main():
             "The frontend supports both the historical top-level countries schema and this v20.6 envelope schema for safe rollout.",
         ],
         "previous_schema_version": existing_meta.get("schema_version"),
+        "loader_problems": list(LOADER_PROBLEMS),
     }
 
     # Validate before writing. If the parser regresses (e.g. swallows the
@@ -1134,10 +1183,12 @@ def _load_import_dependency():
     """Cereal import dependency per ISO3, written by refresh_faostat_fbs.py."""
     p = DATA_DIR / "faostat_import_dep.json"
     if not p.exists():
+        _loader_problem("faostat_import_dep.json missing: import dependency (c[0]) falls back to the curated baseline")
         return {}
     try:
         obj = json.loads(p.read_text())
-    except Exception:
+    except Exception as exc:
+        _loader_problem(f"faostat_import_dep.json unreadable ({type(exc).__name__}): import dependency (c[0]) falls back to the curated baseline")
         return {}
     data = obj.get("data", obj) if isinstance(obj, dict) else {}
     return {k.upper(): v for k, v in data.items() if isinstance(v, dict)}
@@ -1189,10 +1240,12 @@ def _load_prod_trend():
     """Food production trend per ISO3, written by refresh_faostat_prodindex.py."""
     p = DATA_DIR / "faostat_prod_index.json"
     if not p.exists():
+        _loader_problem("faostat_prod_index.json missing: production trend (c[2]) falls back to the curated baseline")
         return {}
     try:
         obj = json.loads(p.read_text())
-    except Exception:
+    except Exception as exc:
+        _loader_problem(f"faostat_prod_index.json unreadable ({type(exc).__name__}): production trend (c[2]) falls back to the curated baseline")
         return {}
     data = obj.get("data", obj) if isinstance(obj, dict) else {}
     return {k.upper(): v for k, v in data.items() if isinstance(v, dict)}

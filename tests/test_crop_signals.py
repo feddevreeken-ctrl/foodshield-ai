@@ -314,6 +314,41 @@ def test_place_names_are_plain_and_source_kept():
     assert any("MIRCA2000" in r["area_source"] for r in out)
 
 
+# 2026-12-21 review P4: the reason names the rain sub-rule that set the level, with its value.
+def test_reason_names_spi_when_spi_set_the_level():
+    # season 68% of normal does not fire (60% line); SPI -1.1 does: the reason must not describe the season figure
+    s = sig(rain={"basis": "observed", "spi_30d": -1.1, "pct_of_normal": 68, "window": "since Oct 2026",
+                  "label": "moderately dry", "as_of": "2026-12-10"})
+    assert B.rain_rule("growing", s["rain"]) == (1, "spi", -1.1)
+    t = _reason("growing", s)
+    assert "30-day rain moderately dry (SPI -1.1)" in t and "32% below normal" not in t, t
+
+
+def test_reason_names_season_when_season_set_the_level():
+    s = sig(rain={"basis": "observed", "spi_30d": -0.2, "pct_of_normal": 35, "window": "since Oct 2026", "as_of": "2026-12-10"})
+    assert B.rain_rule("growing", s["rain"]) == (2, "season", 35)
+    t = _reason("growing", s)
+    assert t.startswith("Rain 65% below normal since Oct 2026 (30-day SPI -0.2)"), t
+
+
+def test_harvest_reason_always_states_the_spi():
+    s = sig(rain={"basis": "observed", "spi_30d": 2.1, "pct_of_normal": 129, "window": "since May 2026", "as_of": "2026-12-10"})
+    assert B.rain_rule("harvest", s["rain"]) == (1, "harvest_wet", 2.1)
+    t = _reason("harvest", s)
+    assert "30-day rain wet at harvest (SPI +2.1)" in t and "129%" not in t.split(";")[0], t
+
+
+# P5: VHI under 36 scores only with a percentile on file at or below 20 (RULES, notable()).
+def test_moderate_vhi_without_percentile_is_not_scored():
+    s = sig(vhi={"basis": "observed", "value": 33, "pct": None, "weeks_stressed": 1, "as_of": "2026-12-09"}, rain=RAIN_OK)
+    fam, _m = B.score("growing", s)
+    assert "veg" not in fam and level("growing", s) == "none"
+    s["vhi"]["pct"] = 15
+    assert B.score("growing", s)[0].get("veg") == 1
+    s["vhi"]["value"], s["vhi"]["pct"] = 22, None   # severe stays scored on the value alone
+    assert B.score("growing", s)[0].get("veg") == 2
+
+
 if __name__ == "__main__":   # plain `python3 tests/test_crop_signals.py` runs every test (no pytest needed)
     fails = 0
     for _n, _f in sorted(globals().items()):

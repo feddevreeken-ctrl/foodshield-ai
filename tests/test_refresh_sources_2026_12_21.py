@@ -24,6 +24,7 @@ import _common  # noqa: E402
 import refresh_fpma_prices as fpma  # noqa: E402
 import refresh_openmeteo_flood as flood  # noqa: E402
 import refresh_rtfp as rtfp  # noqa: E402
+import build_source_manifest as manifest  # noqa: E402
 
 
 # ---------------------------------------------------------------- openmeteo_flood
@@ -487,6 +488,76 @@ class FpmaMain(unittest.TestCase):
             fpma.BATCH = old
         self.assertEqual(w["status"], "degraded_partial")
         self.assertIn("1 price request(s) failed", w["meta"]["reason"])
+
+
+class ManifestReasons(unittest.TestCase):
+    """2026-12-21: the source-health panel must say WHY a feed is degraded, never "the collector gave no reason"."""
+    SPEC = {"key": "x", "label": "X", "file": "x.json", "mode": "auto", "cadence": "daily"}
+
+    def _infer(self, meta):
+        return manifest.infer_status(self.SPEC, {"_meta": meta, "data": {"AAA": {}}}, 1, None)
+
+    def test_collector_reason_wins_without_a_kept_marker(self):
+        st, why = self._infer({"status": "degraded_partial", "reason": "fetched 3 of 9 series"})
+        self.assertEqual((st, why), ("degraded", "fetched 3 of 9 series"))
+
+    # P11: the kept marker is newer than the kept file's own reason, so it leads and the old reason follows.
+    def test_newer_kept_failure_leads_the_older_reason(self):
+        st, why = self._infer({"status": "degraded_partial", "reason": "fetched 3 of 9 series",
+                               "kept_last_good": {"since": "2026-12-21T01:00:00", "reason": "refresh timed out after 300s"}})
+        self.assertEqual((st, why), ("degraded", "last refresh failed since 2026-12-21: refresh timed out after 300s; "
+                                                 "previous file: fetched 3 of 9 series"))
+
+    def test_kept_reason_is_not_hidden_by_stale_rows(self):
+        st, why = self._infer({"status": "partial", "stale_rows": [{"iso3": "ETH", "as_of": "2026-08-01"}],
+                               "kept_last_good": {"since": "2026-12-21T01:00:00", "reason": "HTTP 503"}})
+        self.assertEqual(st, "degraded")
+        self.assertTrue(why.startswith("last refresh failed since 2026-12-21: HTTP 503; previous file: 1 country"), why)
+        self.assertIn("ETH 2026-08", why)
+
+    # P12: a kept file whose own status is ok is not healthy.
+    def test_kept_file_with_status_ok_is_degraded(self):
+        st, why = self._infer({"status": "ok", "kept_last_good": {"since": "2026-12-20T05:00:00", "reason": "HTTP 429"}})
+        self.assertEqual((st, why), ("degraded", "last refresh failed since 2026-12-20: HTTP 429"))
+        st, _ = self._infer({"kept_last_good": {"reason": "HTTP 429"}})
+        self.assertEqual(st, "degraded")
+
+    # P13: odd markers are said plainly.
+    def test_kept_marker_without_reason_or_as_true(self):
+        self.assertEqual(self._infer({"kept_last_good": {"since": "2026-12-19T00:00:00"}}),
+                         ("degraded", "previous file kept since 2026-12-19 (no reason recorded)"))
+        st, why = self._infer({"status": "degraded_partial", "kept_last_good": True})
+        self.assertEqual((st, why), ("degraded", "previous file kept (no reason recorded)"))
+        self.assertNotIn("True", why)
+
+    def test_stale_rows_without_iso_print_no_empty_brackets(self):
+        st, why = self._infer({"status": "partial", "stale_rows": [{"as_of": "2026-08-01"}, {"name": "x"}]})
+        self.assertEqual(st, "degraded")
+        self.assertNotIn("()", why)
+        self.assertIn("2 countries still show an older month", why)
+
+    def test_killed_step_reason_is_shown(self):
+        st, why = self._infer({"status": "degraded_partial",
+                               "kept_last_good": {"since": "2026-12-21T14:25:57", "reason": "refresh timed out after 300s"}})
+        self.assertEqual(st, "degraded")
+        self.assertIn("refresh timed out after 300s", why)
+        self.assertIn("2026-12-21", why)
+        self.assertNotIn("no reason", why)
+
+    def test_no_reason_anywhere_still_says_so(self):
+        self.assertEqual(self._infer({"status": "degraded_partial"}),
+                         ("degraded", "incomplete result; the collector gave no reason"))
+
+    def test_stale_rows_name_country_and_month(self):
+        st, why = self._infer({"status": "partial", "stale_rows": [{"iso3": "ETH", "as_of": "2026-08-01"}, {"iso3": "SSD", "as_of": "2026-08-01"}]})
+        self.assertEqual(st, "degraded")
+        self.assertIn("ETH 2026-08", why)
+        self.assertIn("2 countries", why)
+
+    def test_failed_points_are_named(self):
+        st, why = self._infer({"status": "partial", "failed": ["ETH", "IDN"]})
+        self.assertEqual(st, "degraded")
+        self.assertIn("ETH, IDN", why)
 
 
 class StepDeadline(unittest.TestCase):

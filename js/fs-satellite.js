@@ -142,14 +142,15 @@
       '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 10px/16px "Geist Mono",monospace;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
       '.fssat-wkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--t2);}.fssat-wkey span{display:flex;align-items:center;gap:5px;}' +
       '.fssat-wkey i{display:inline-block;width:14px;height:10px;border-radius:1px;}.fssat-wkey svg{color:#7cc4ff;}' +
-      '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2px solid #0b0d10;cursor:pointer;}' +
+      /* Court 21 Dec 2026: river points are modelled (GloFAS), so a dashed outline; GDACS alerts stay solid. */
+      '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,transparent);border:1.5px dashed var(--c);box-shadow:0 0 0 1px #0b0d10;cursor:pointer;}' +
       '.fssat-gauge span.is-flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0d10;}.fssat-gauge:focus-visible{outline:2px solid var(--accent);border-radius:50%;}' +
       '.fssat-gtipw{padding:8px 10px;}.fssat-gtip{font:11px/1.45 Geist,sans-serif;min-width:180px;}.fssat-gtip b{font-weight:600;}' +
       '.fssat-gtip-a{font:600 15px/1.2 "Geist Mono",monospace;margin:3px 0 4px;}.fssat-gtip-a span{font:400 10.5px Geist,sans-serif;color:var(--t2);}' +
       '.fssat-gtip-x{display:flex;justify-content:space-between;font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin:1px 0 4px;}.fssat-gtip-s{font-size:10px;color:var(--t-meta);margin-top:3px;}' +
       '.fssat-spark{display:block;overflow:visible;}' +
       '.fssat-gkey{margin-top:9px;}.fssat-gkey-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--t2);}' +
-      '.fssat-gkey-r{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;margin-top:6px;}.fssat-gkey-r i{width:11px;height:11px;border-radius:50%;border:2px solid #0b0d10;box-sizing:border-box;}' +
+      '.fssat-gkey-r{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;margin-top:6px;}.fssat-gkey-r i{width:11px;height:11px;border-radius:50%;border:1.5px dashed #0b0d10;box-sizing:border-box;}' +
       '.fssat-gkey-r i.is-flag{background:#2f62d0;box-shadow:0 0 0 2px #fff;}' +
       '.fssat-gkey-l{display:grid;grid-template-columns:repeat(6,1fr);font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin-top:3px;text-align:center;}' +
       '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
@@ -803,7 +804,7 @@
   /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
   function gaugeKey() {
     return '<div class="fssat-gkey"><div class="fssat-gkey-h">River flow, 7 days vs 30 <span class="fssat-basis is-modelled">Modelled</span></div><div class="fssat-gkey-r">' +
-      GAUGE_BINS.map(function (b) { return '<i style="background:' + b[1] + '" title="' + esc(b[2]) + '"></i>'; }).join('') +
+      GAUGE_BINS.map(function (b) { return '<i style="background:color-mix(in srgb,' + b[1] + ' 55%,transparent);border-color:' + b[1] + '" title="' + esc(b[2]) + '"></i>'; }).join('') +
       '<i class="is-flag" title="High-flow flag: over +75% and at least 20 m³/s"></i></div><div class="fssat-gkey-l"><span style="grid-column:1">lower</span><span style="grid-column:3">normal</span><span style="grid-column:5">higher</span><span style="grid-column:6">flag</span></div></div>';
   }
   /* 2026-12-15 (owner: the top of the map looked broken): in northern winter nothing reads north of about 60°N. Said once, in the key. */
@@ -851,7 +852,7 @@
     /* 2026-12-21 court map spec: the marks legend leads (boxes, tick, dashed, no mark), then the imagery colours and date. */
     if (S.mode === 'satellite' && window.FSSatDots && FSSatDots.keyLine) { try { marks = FSSatDots.keyLine() || ''; } catch (e) {} }
     var dotsOn = window.FSSatDots && FSSatDots.layer;  /* its legend replaces the region-report key */
-    if (S.mode === 'satellite' && !dotsOn && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();
+    if (S.mode === 'satellite' && !dotsOn && S.overlay !== 'flood' && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();   /* Floods: no crop-region key (court 21 Dec 2026) */
     if (marks) html += marks;
     if (S.mode === 'satellite' && S.overlay) {
       var o = OVERLAYS[S.overlay];
@@ -945,11 +946,11 @@
     var b = BASES[S.base], baseNote = S.base === 's2' ? b.asOf + ', 10 m pixels to zoom 14' : S.base === 'daily' ? '' : 'Street map, zoom to 19';
     var body = '', about = [];
     if (S.mode === 'satellite') {
-      /* 2026-12-21 court map spec: one panel. The layer list comes first (one column, sentence case, never clipped), then
+      /* 2026-12-21 court map spec: one panel. The layer chips come first (2026-12-21 owner: the old compact wrapping chip grid, as the Ground row), then
          this layer's legend (the marks, then the imagery colours and date), then the layer settings and the ground. The
          ranked list lives only in the right rail (js/fs-sat-rail.js). The descriptions sit in the "What this means" fold. */
       if (baseNote) about.push('Ground: ' + esc(b.label) + ', ' + esc(baseNote) + '.');
-      body += '<div class="fssat-sec fssat-laysec"><div class="fssat-h">Satellite layer</div><div class="fssat-chips is-list" role="radiogroup" aria-label="Satellite data layer">' +
+      body += '<div class="fssat-sec fssat-laysec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
         '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">All signals</button>' +
         OVERLAY_ORDER.map(function (k) { return '<button type="button" role="radio" data-fslayer="' + k + '" aria-checked="' + (S.overlay === k) + '">' + esc(OVERLAYS[k].name) + '</button>'; }).join('') +
         '</div></div><div class="fssat-sec fssat-keysec" id="fssat-keyslot" hidden></div><div class="fssat-sec">@@MEANS@@';

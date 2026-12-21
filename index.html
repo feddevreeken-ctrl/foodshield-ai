@@ -1407,6 +1407,100 @@ body {
 #tab-country .ctr-main .cf-mobile-row p { margin: 6px 0 4px; }
 #tab-country .ctr-main .cf-parts { margin: 4px 0 0; color: var(--t2); line-height: 1.5; }
 #tab-country .ctr-main .cf-dir { margin-left: 8px; color: var(--t2); }
+/* r10: ranked bands (js/ctr-flows.js). One row per supplier under its crop; bar length = tonnes on one scale per side.
+   Solid = reported, dashed outline = partner-reported or modelled, hatch = not traced. */
+#tab-country .ctr-main .fb-ans { color: var(--t1); margin: 0 0 22px; }
+#tab-country .fb-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 56px; align-items: start; }
+#tab-country .fb-grid.is-one { grid-template-columns: minmax(0, 1fr); max-width: 820px; }
+#tab-country .ctr-main .fb-side-h { margin: 0 0 4px; font-size: 13px !important; font-weight: 500; color: var(--t3); }
+#tab-country .fb-blk { padding: 14px 0 16px; border-top: 1px solid var(--b1); }
+#tab-country .fb-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+#tab-country .ctr-main .fb-h b { font-size: 15px !important; font-weight: 600; color: var(--t1); }
+#tab-country .ctr-main .fb-t { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; font-size: 13px !important; color: var(--t2); }
+#tab-country .fb-list { list-style: none; margin: 0; padding: 0; }
+#tab-country .fb-row { display: grid; grid-template-columns: minmax(7.5em, 10.5em) minmax(0, 1fr) 8.4em; gap: 2px 12px; align-items: center; padding: 3px 0; }
+#tab-country .ctr-main .fb-n { font-size: 13.5px !important; color: var(--t1); line-height: 1.3; overflow-wrap: anywhere; }
+#tab-country .ctr-main .fb-tag { font-size: 12px !important; color: var(--t3); }
+#tab-country .fb-row.is-other .fb-n, #tab-country .fb-row.is-ut .fb-n { color: var(--t2); }
+#tab-country .fb-b { position: relative; height: 12px; }
+#tab-country .fb-b i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; background: #bb8f80; border-radius: 0 3px 3px 0; }
+#tab-country .fb-row.is-other .fb-b i { background: #7d6a63; }
+#tab-country .fb-row:is(.is-pr, .is-mod) .fb-b i { background: rgba(187, 143, 128, .16); border: 1.5px dashed #bb8f80; }
+#tab-country .fb-row.is-ut .fb-b i { background: repeating-linear-gradient(135deg, #2a2b30 0 3px, #5c5d63 3px 4px); }
+#tab-country .fb-mk { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 4px; background: var(--mk); transform: rotate(45deg); }
+#tab-country .ctr-main .fb-v { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; font-size: 13px !important; color: var(--t1); text-align: right; white-space: nowrap; }
+#tab-country .ctr-main .fb-s { color: var(--t3); margin-left: 8px; display: inline-block; min-width: 2.6em; }
+#tab-country .ctr-main .fb-f { grid-column: 2 / -1; font-size: 12.5px !important; text-decoration: none; margin-top: -1px; }
+#tab-country .ctr-main .fb-f:hover { text-decoration: underline; }
+#tab-country .ctr-main .fb-src { margin: 8px 0 0; font-size: 12.5px !important; color: var(--t3); line-height: 1.45; }
+#tab-country .ctr-main :is(.fb-key, .sc-key) { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: 12.5px !important; color: var(--t3); }
+#tab-country .ctr-main :is(.fb-key, .sc-key) span { font-size: 12.5px !important; display: inline-flex; align-items: center; gap: 7px; }
+#tab-country :is(.fb-key, .sc-key) i { width: 16px; height: 9px; display: inline-block; }
+#tab-country .fb-key .k-rep { background: #bb8f80; } #tab-country .fb-key .k-pr { border: 1.5px dashed #bb8f80; }
+#tab-country .fb-key .k-ut { background: repeating-linear-gradient(135deg, #2a2b30 0 3px, #5c5d63 3px 4px); }
+/* r10: How the risk score is built (js/ctr-score.js). */
+#tab-country .ctr-main .sc-ans { color: var(--t1); margin: 0 0 18px; }
+#tab-country .sc-bar { margin: 0; max-width: 980px; }
+#tab-country .sc-labs { position: relative; height: 18px; }
+#tab-country .ctr-main .sc-lab { position: absolute; bottom: 3px; font-size: 12px !important; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px; }
+#tab-country .sc-track { position: relative; height: 22px; background: var(--bg2, #16181b); }
+#tab-country .sc-seg { position: absolute; top: 0; bottom: 0; background: #bb8f80; box-shadow: inset -2px 0 0 var(--bg0, #0b0b0d); }
+#tab-country .sc-seg.is-alt { background: #a07668; }
+#tab-country .sc-seg.is-amp { background: #6f5a52; }
+#tab-country .sc-seg.is-now { background: rgba(216, 189, 115, .14); border: 1.5px dashed #d8bd73; box-shadow: none; }
+#tab-country .sc-seg.is-cut { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 189, 115, .5) 3px 4px); border: 1.5px dashed #d8bd73; box-shadow: none; }
+#tab-country .sc-end { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--t1); }
+#tab-country .sc-axis { position: relative; height: 40px; margin-top: 4px; }
+#tab-country .ctr-main .sc-axis > span { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px !important; color: var(--t3); font-family: 'Geist Mono', monospace; }
+#tab-country .ctr-main .sc-axis > span:first-child { transform: none; } #tab-country .ctr-main .sc-axis > span:nth-child(3) { transform: translateX(-100%); }
+#tab-country .ctr-main .sc-axis .sc-tick { top: 0; height: 36px; border-left: 1px dashed var(--b3, #555); transform: none; padding: 16px 0 0 5px; white-space: nowrap; }
+#tab-country .ctr-main .sc-axis .sc-tick b { font-weight: 400; font-size: 12px !important; font-family: 'Geist', sans-serif; }
+#tab-country .ctr-main .sc-axis .sc-tick.is-score { border-left: 2px solid var(--t1); padding-top: 2px; height: 16px; }
+#tab-country .ctr-main .sc-axis .sc-tick.is-score b { color: var(--t1); font-weight: 600; }
+#tab-country .ctr-main .sc-axis .sc-tick.is-peer { top: -30px; height: 34px; padding: 0; border-left: 1.5px dashed var(--t2); }
+#tab-country .sc-key .k-peer { width: 0 !important; height: 12px !important; border-left: 1.5px dashed var(--t2); }
+#tab-country .sc-key .k-part { background: #bb8f80; } #tab-country .sc-key .k-amp { background: #6f5a52; } #tab-country .sc-key .k-now { border: 1.5px dashed #d8bd73; }
+#tab-country .ctr-main .sc-eq { margin: 18px 0 6px; font-family: 'Geist Mono', monospace; font-size: 12.5px !important; line-height: 1.7; color: var(--t2); max-width: 110ch; }
+#tab-country .ctr-main .sc-eq span { color: var(--t1); }
+#tab-country .sc-t { width: 100%; border-collapse: collapse; margin-top: 10px; }
+#tab-country .ctr-main .sc-t :is(th, td) { font-size: 13px !important; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--b1); text-align: left; vertical-align: baseline; color: var(--t2); font-weight: 400; }
+#tab-country .ctr-main .sc-t thead th { color: var(--t3); font-weight: 500; }
+#tab-country .ctr-main .sc-t tbody th { color: var(--t1); white-space: nowrap; }
+#tab-country .ctr-main .sc-t .n { text-align: right; font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#tab-country .ctr-main .sc-t .n b { color: var(--t1); font-weight: 600; }
+#tab-country .ctr-main .sc-t .sc-src { color: var(--t3); }
+#tab-country .ctr-main .sc-t tr.is-now :is(th, td) { font-style: italic; }
+#tab-country .ctr-main .sc-t tr.is-tot :is(th, td) { border-bottom: 0; border-top: 1px solid var(--b3, #555); color: var(--t1); }
+#tab-country .ctr-main .sc-notes { margin: 6px 0 0; padding-left: 18px; color: var(--t2); line-height: 1.55; }
+#tab-country .ctr-main .sc-notes li { font-size: 13px !important; margin: 3px 0; }
+/* r10: Country data and the header's second fact row. */
+#tab-country .sd-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+#tab-country .sd-r { padding: 11px 0; border-top: 1px solid var(--b1); min-width: 0; }
+#tab-country .ctr-main .sd-r dt { font-size: 13px !important; color: var(--t3); margin: 0 0 3px; }
+#tab-country .ctr-main .sd-r dd { margin: 0; font-size: 15px !important; color: var(--t1); line-height: 1.4; }
+#tab-country .ctr-main .sd-s { display: block; font-size: 12.5px !important; color: var(--t3); margin-top: 2px; }
+#tab-country .ctr-main .cv-sub { display: block; font-size: 12.5px !important; color: var(--t3); margin-top: 3px; line-height: 1.4; }
+@media (min-width: 1101px) {
+  #tab-country .cv-f:nth-child(4n+1) { border-left: 0; padding-left: 0; }
+  #tab-country .cv-f:nth-child(n+5) { border-top: 1px solid var(--b1); }
+}
+@media (max-width: 1100px) { #tab-country .fb-grid { grid-template-columns: minmax(0, 1fr); } #tab-country .sd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) {
+  #tab-country .fb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "b b" "f f"; gap: 1px 10px; padding: 5px 0; }
+  #tab-country .fb-n { grid-area: n; } #tab-country .fb-v { grid-area: v; } #tab-country .fb-b { grid-area: b; height: 10px; }
+  #tab-country .ctr-main .fb-f { grid-area: f; }
+  #tab-country .sd-list { grid-template-columns: minmax(0, 1fr); }
+  #tab-country .sc-t thead { display: none; }
+  #tab-country .sc-t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; border-bottom: 1px solid var(--b1); }
+  #tab-country .ctr-main .sc-t :is(th, td) { border: 0; padding: 1px 0; }
+  #tab-country .ctr-main .sc-t td.n:nth-of-type(2), #tab-country .ctr-main .sc-t td.n:nth-of-type(3) { display: none; }
+  #tab-country .ctr-main .sc-t .sc-in, #tab-country .ctr-main .sc-t .sc-src { grid-column: 1 / -1; }
+  #tab-country .ctr-main .sc-t td:nth-of-type(4) { order: 1; } #tab-country .ctr-main .sc-t .sc-in { order: 2; } #tab-country .ctr-main .sc-t .sc-src { order: 3; }
+  #tab-country .ctr-main .sc-t td:empty { display: none; }
+  #tab-country .ctr-main .sc-t tr.is-tot { border-top: 1px solid var(--b3, #555); }
+  #tab-country .ctr-main .sc-t tr.is-tot :is(th, td) { border: 0; }
+  #tab-country .sc-labs { display: none; }
+}
 /* Price folds and the method fold */
 #tab-country #ctr-s-prices { margin-top: 8px; }
 #tab-country .ctr-main .ctr-method { margin-top: 56px; }
@@ -1501,43 +1595,72 @@ body {
 #map-wrap { flex: 1; position: relative; overflow: hidden; background: #14141a;
             display: flex; flex-direction: column; min-width: 0; }
 #map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
-/* 2026-12-21: "Now" strip above the map (js/fs-now-strip.js). Topbar tokens, text links, no cards. */
-#fs-now { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 40px; padding: 6px 20px; box-sizing: border-box;
+/* 2026-12-21 round 8b ("this top bar needs to be better"): an instrument bar above the map (js/fs-now-strip.js), two rows
+   at most. Left the answer (big count, level tags, "of 641", crop count); middle "Worst now" and "Also moving" chip rows;
+   right the selects with the as-of date under them. */
+#fs-now { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 58px; padding: 7px 18px 7px 20px; box-sizing: border-box;
   background: var(--bg1); border-bottom: 1px solid var(--b1); font: 400 13px/1.35 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--t2); }
-#fs-now .fsn-line { flex: 1 1 560px; min-width: 0; margin: 0; color: var(--t1); }
-#fs-now .fsn-line[hidden] { display: none; }
-#fs-now .fsn-asof { color: var(--t-meta); }
-#fs-now .fsn-sels { display: flex; gap: 8px; flex: none; }
-#fs-now .fsn-sel { font-size: 12.5px; padding: 4px 22px 4px 8px; width: 124px; max-width: 100%; }
-#fs-now .fsn-chips { display: flex; flex-wrap: wrap; gap: 4px 20px; flex: 0 1 auto; min-width: 0; }
+#fs-now .fsn-line { min-width: 0; margin: 0; color: var(--t1); }
+#fs-now .fsn-line[hidden], #fs-now .fsn-grp[hidden], #fs-now .fsn-asof[hidden] { display: none; }
+#fs-now .fsn-top { display: flex; align-items: center; gap: 6px 10px; white-space: nowrap; }
+#fs-now .fsn-big { color: var(--t1); text-decoration: none; font: 500 14px/1.2 'Geist', sans-serif; display: inline-flex; align-items: baseline; gap: 7px; }
+#fs-now .fsn-n { font: 600 24px/1 'Geist', sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#fs-now .fsn-big:hover, #fs-now .fsn-big:focus-visible { color: var(--accent); }
+#fs-now .fsn-tags { display: inline-flex; gap: 4px; }
+#fs-now .fsn-tag { --c: var(--t2); display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 6px; border-radius: 2px; font: 500 11px/1 'Geist', sans-serif;
+  color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+#fs-now .fsn-tag b { font-weight: 500; color: var(--t1); }
+#fs-now .fsn-tag.is-alert, #fs-now .fsn-dot.is-alert { --c: var(--lv-alert, #c44b3c); }
+#fs-now .fsn-tag.is-warning, #fs-now .fsn-dot.is-warning { --c: var(--lv-warning, #dc7a48); }
+#fs-now .fsn-tag.is-watch, #fs-now .fsn-dot.is-watch { --c: var(--lv-watch, #ebb27a); }
+#fs-now .fsn-of { color: var(--t-meta); font-size: 12px; }
+#fs-now .fsn-sub { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--t2); white-space: nowrap; }
+#fs-now .fsn-chips { display: grid; gap: 5px; min-width: 0; }
 #fs-now .fsn-chips:empty { display: none; }
-@media (min-width: 721px) {  /* one row: the answer wraps inside its own column, chips and selects keep their width */
-  #fs-now { flex-wrap: nowrap; }
-  #fs-now .fsn-line { flex: 1 1 auto; }
-  #fs-now .fsn-chips { flex: none; flex-direction: column; align-items: flex-start; gap: 1px; font-size: 12.5px; }
-  #fs-now .fsn-chips .fsn-link { white-space: nowrap; }
-}
-#fs-now .fsn-link { color: var(--t1); text-decoration: none; border-bottom: 1px solid var(--b3); padding-bottom: 1px; min-width: 0; }
-#fs-now .fsn-link:hover, #fs-now .fsn-link:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+/* A row wider than its column (a narrow laptop) scrolls sideways under a fade instead of wrapping into a third row. */
+#fs-now .fsn-grp { display: flex; align-items: center; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-right: 10px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 10px), transparent); }
+#fs-now .fsn-grp::-webkit-scrollbar { display: none; }
+#fs-now .fsn-gl { flex: none; font-size: 11px; color: var(--t-meta); margin-right: 2px; }
+@media (min-width: 721px) { #fs-now .fsn-gl { width: 62px; } #fs-now .fsn-grp { gap: 4px; } }
+#fs-now .fsn-c { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--b2); border-radius: 3px;
+  background: var(--bg2); color: var(--t1); font: 400 11.5px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
+#fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }
+#fs-now .fsn-c:focus-visible, #fs-now .fsn-big:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#fs-now .fsn-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+#fs-now .fsn-cty, #fs-now .fsn-ico { color: var(--t2); }
+#fs-now .fsn-ico svg { display: block; }
+#fs-now .fsn-when { color: var(--t-meta); font-size: 11px; }
+/* Right: the two selects stacked as one group, the as-of date at the right edge. */
+#fs-now .fsn-right { display: flex; align-items: center; gap: 12px; }
+#fs-now .fsn-asof { width: 64px; font-size: 11px; line-height: 1.35; color: var(--t-meta); text-align: right; }
+#fs-now .fsn-sels { display: flex; flex-direction: column; gap: 4px; flex: none; }
+#fs-now .fsn-sel { font-size: 12px; height: 24px; padding: 2px 22px 2px 8px; width: 116px; max-width: 100%; }
 #fs-now .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 .rk-validation { margin-top: 4px; color: var(--t3); }
 .rk-validation .rk-val-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
 .rk-validation .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; color: var(--t2); }
-/* 720px and below: line wraps inside the viewport, the two selects share one row 50/50, the chips scroll sideways on one row (about 32px). */
+/* 720px and below: the answer, then ONE sideways-scrolling chip row with a fade at the right edge, then the two selects 50/50
+   with the as-of date. .fsn-c, not .fsn-chip, which is the News panel's boxed chip. */
 @media (max-width: 720px) {
-  #fs-now { padding: 8px 14px; gap: 8px; min-height: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
-  #fs-now .fsn-line { flex: 1 1 100%; max-width: 100%; min-width: 0; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
-  #fs-now .fsn-asof, #fs-now .fsn-w3 { display: none; }  /* phone: the answer stays within 2 lines */
-  #fs-now .fsn-line .fsn-link { white-space: normal; }
-  #fs-now .fsn-sels { flex: 1 1 100%; min-width: 0; }
-  #fs-now .fsn-sel { flex: 1 1 0; width: auto; min-width: 0; }
-  #fs-now .fsn-chips { flex: 1 1 100%; flex-wrap: nowrap; gap: 20px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; height: 32px; align-items: center; padding-right: 24px; box-sizing: border-box; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }  /* the fade at the right edge says the row scrolls; .fsn-link, not .fsn-chip, which is the News panel's boxed chip */
+  #fs-now { grid-template-columns: minmax(0, 1fr); row-gap: 7px; padding: 8px 14px; min-height: 0; max-width: 100%; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
+  #fs-now .fsn-top { flex-wrap: wrap; }
+  #fs-now .fsn-n { font-size: 22px; }
+  #fs-now .fsn-sub { margin-top: 2px; }
+  #fs-now .fsn-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: 28px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
   #fs-now .fsn-chips::-webkit-scrollbar { display: none; }
-  #fs-now .fsn-link { flex: none; white-space: nowrap; }
-  #fs-now .fsn-chips .fsn-full { display: none; }
-  #fs-now .fsn-chips .fsn-short { display: inline; }  /* phone: "Hormuz -95% y/y"; the link title keeps the full text */
+  #fs-now .fsn-grp { display: contents; }
+  #fs-now .fsn-grp[hidden] { display: none; }
+  #fs-now .fsn-gl { width: auto; }
+  #fs-now .fsn-grp-e .fsn-gl { margin-left: 8px; }
+  #fs-now .fsn-c { height: 30px; }
+  #fs-now .fsn-right { flex-direction: row; align-items: center; gap: 10px; }
+  #fs-now .fsn-grp { -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+  #fs-now .fsn-sels { flex: 1 1 auto; min-width: 0; flex-direction: row; gap: 6px; }
+  #fs-now .fsn-sel { flex: 1 1 0; width: auto; min-width: 0; height: 30px; }
+  #fs-now .fsn-asof { width: auto; flex: none; }
 }
-#fs-now .fsn-short { display: none; }
 #map { width: 100%; height: 100%; position: relative; background: #14141a; }
 /* v68.3 — scenario paint is an explicit temporary map mode. The banner sits
    inside #map-canvas so teardown can remove one DOM node and leave the map clean. */
@@ -14666,11 +14789,14 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
       <!-- 2026-12-21: "Now" strip. Built and filled by js/fs-now-strip.js from data/*.json; chips with no data stay hidden. -->
       <!-- 2026-12-21 court map spec: the answer line replaces the slogan; chips and selects share its row. -->
       <div id="fs-now" role="region" aria-label="Now: where crops are flagged, and quick links">
-        <p class="fsn-line" id="fsn-line" aria-live="polite" hidden></p>
+        <div class="fsn-line" id="fsn-line" aria-live="polite" hidden></div>
         <div class="fsn-chips" id="fsn-chips"></div>
-        <div class="fsn-sels">
-          <select class="fs-select fsn-sel" id="fsn-country" aria-label="Country report" hidden></select>
-          <select class="fs-select fsn-sel" id="fsn-commodity" aria-label="Commodity" hidden></select>
+        <div class="fsn-right">
+          <div class="fsn-sels">
+            <select class="fs-select fsn-sel" id="fsn-country" aria-label="Country report" hidden></select>
+            <select class="fs-select fsn-sel" id="fsn-commodity" aria-label="Commodity" hidden></select>
+          </div>
+          <span class="fsn-asof" id="fsn-asof" hidden></span>
         </div>
       </div>
 
@@ -15184,27 +15310,21 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   /* 2026-12-21 round 8: About = answer, pipeline, levels, sources, limits, maker. Tokens only. */
   #tab-about .about-head h2.editorial-headline { margin: 0 0 14px; max-width: 30ch; text-wrap: balance; }
   #tab-about .about-head .editorial-standfirst { margin: 0 0 12px; }
-  /* Round 8c: sentence-case tabs, plain headings in the founder note and licence card (no uppercase kickers). */
-  #tab-about .fn-h { font-family: 'Instrument Serif', serif; font-size: 22px; font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; color: var(--t1); margin: 0 0 12px; }
-  #tab-about .fn-h.ask { margin-bottom: 8px; }
-  #tab-about details.fn-more > summary { cursor: pointer; color: var(--accent); font-size: 13px; width: fit-content; margin: 0 0 14px; }
-  #tab-about details.fn-more > summary:hover { color: var(--t1); }
-  #tab-about details.fn-more[open] > summary { margin-bottom: 12px; }
-  #tab-about .lic-sum { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  #tab-about .lic-sum::-webkit-details-marker { display: none; }
-  #tab-about .lic-sum .fn-h { margin: 0; }
-  #tab-about .lic-sum small { font-size: 12.5px; color: var(--t3); }
   @media (max-width: 640px) { #tab-about .viewswitch-btn { padding: 9px 10px; font-size: 13.5px; } }
-  #tab-about .about-facts { margin: 0; padding: 0 0 0 18px; color: var(--t2); font-size: 14px; line-height: 1.6; max-width: 72ch; font-variant-numeric: tabular-nums; }
-  #tab-about .about-facts li { margin: 0 0 4px; }
-  #tab-about .about-facts li::marker { color: var(--t3); }
-  #tab-about .about-facts b { color: var(--t1); font-weight: 500; }
-  #tab-about .ab-sec { margin: 0 0 40px; }
+  #tab-about .ab-sec { margin: 0 0 32px; }
+  #tab-about .ab-lede a, #tab-about .ab-limits a, #tab-about .ab-note a { color: var(--accent); text-underline-offset: 3px; }
+  #tab-about .ab-note { font-size: 13px; color: var(--t2); line-height: 1.6; max-width: 80ch; margin: 10px 0 0; }
+  #tab-about .ab-note b { color: var(--t1); font-weight: 500; }
+  #tab-about .ab-disc { font-size: 12.5px; color: var(--t3); line-height: 1.6; margin: 18px 0 0; }
+  #tab-about .ab-who .ab-limits { margin-top: 8px; }
+  #tab-about details.ab-lic { margin-top: 6px; }
+  #tab-about .ab-lic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 4px 18px; margin-top: 12px; font-size: 12.5px; color: var(--t3); line-height: 1.7; }
+  #tab-about .ab-lic-grid b { color: var(--t2); font-weight: 500; }
   #tab-about .ab-h { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: -0.012em; color: var(--t1); margin: 0 0 6px; text-wrap: balance; }
   #tab-about .ab-lede { font-size: 14px; color: var(--t2); line-height: 1.6; margin: 0 0 18px; max-width: 70ch; }
   #tab-about .ab-lede b { color: var(--t1); font-weight: 500; }
   #tab-about .ab-num { font-variant-numeric: tabular-nums; }
-  /* Pipeline: five steps joined by solid arrows (observed path); the modelled side input is dashed, published is hatched. */
+  /* Pipeline: five steps joined by solid arrows. */
   #tab-about .ab-pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; counter-reset: none; }
   #tab-about .ab-step { position: relative; border: 1px solid var(--b2); background: var(--bg2); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   #tab-about .ab-step::after { content: ""; position: absolute; top: 34px; right: -29px; width: 28px; height: 0; border-top: 1px solid var(--t3); }
@@ -15214,24 +15334,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-big small { font-size: 13px; font-weight: 400; color: var(--t2); letter-spacing: 0; margin-left: 4px; }
   #tab-about .ab-name { font-size: 14px; color: var(--t1); font-weight: 500; line-height: 1.3; }
   #tab-about .ab-sub { font-size: 12.5px; color: var(--t2); line-height: 1.5; }
-  #tab-about .ab-side { margin-top: 6px; display: grid; gap: 6px; }
-  #tab-about .ab-tag { font-size: 12px; color: var(--t2); line-height: 1.4; padding: 6px 8px; border: 1px dashed var(--t3); }
-  #tab-about .ab-tag.pub { border: 1px solid var(--b2); background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(235,233,226,.07) 5px 6px); }
-  #tab-about .ab-lv { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--t2); font-variant-numeric: tabular-nums; }
-  #tab-about .ab-lv i, #tab-about .ab-rules i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; }
+  #tab-about .ab-rules i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; }
   #tab-about .ab-links { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
   #tab-about .ab-links a { color: var(--accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   #tab-about .ab-links a:hover { color: var(--t1); }
   #tab-about a:focus-visible, #tab-about summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  /* Legend: the site's line grammar. */
-  #tab-about .ab-legend { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0 0; padding: 12px 0 0; border-top: 1px solid var(--b1); font-size: 12.5px; color: var(--t2); line-height: 1.5; }
-  #tab-about .ab-legend > span { display: inline-flex; align-items: center; gap: 10px; max-width: 46ch; }
   #tab-about .ab-big:empty { display: none; }
-  #tab-about .ab-legend b { color: var(--t1); font-weight: 500; }
-  #tab-about .ab-key { flex: 0 0 auto; width: 28px; height: 12px; }
-  #tab-about .ab-key.obs { border-top: 2px solid var(--t1); height: 0; }
-  #tab-about .ab-key.mod { border-top: 2px dashed var(--t2); height: 0; }
-  #tab-about .ab-key.pub { border: 1px solid var(--b2); background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(235,233,226,.35) 3px 4px); }
   /* Level rules table. */
   #tab-about .ab-rules { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.55; }
   #tab-about .ab-rules th { text-align: left; font-weight: 500; color: var(--t3); font-size: 12px; padding: 0 14px 8px 0; border-bottom: 1px solid var(--b2); }
@@ -15243,11 +15351,9 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about details.ab-fold > summary { cursor: pointer; color: var(--accent); width: fit-content; }
   #tab-about details.ab-fold > summary:hover { color: var(--t1); }
   #tab-about details.ab-fold pre { white-space: pre-wrap; font-family: inherit; font-size: 12.5px; color: var(--t2); margin: 10px 0 0; max-width: 100ch; }
-  #tab-about .ab-val { font-size: 14px; color: var(--t2); line-height: 1.6; max-width: 80ch; margin: 0; padding: 12px 0; border-top: 1px solid var(--b1); border-bottom: 1px solid var(--b1); }
-  #tab-about .ab-val b { color: var(--t1); font-weight: 500; font-variant-numeric: tabular-nums; }
-  #tab-about .ab-val a { color: var(--accent); text-underline-offset: 3px; }
   /* Sources grouped by kind. */
-  #tab-about .ab-srcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  #tab-about .ab-srcs { columns: 2; column-gap: 32px; }
+  #tab-about .ab-srcs .ab-grp { break-inside: avoid; }
   #tab-about .ab-grp { border-top: 1px solid var(--b1); }
   #tab-about .ab-grp > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 11px 0; font-size: 14px; color: var(--t1); }
   #tab-about .ab-grp > summary::-webkit-details-marker { display: none; }
@@ -15270,7 +15376,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     #tab-about .ab-pipe { grid-template-columns: 1fr; gap: 22px; }
     #tab-about .ab-step::after { top: auto; bottom: -22px; right: auto; left: 28px; width: 0; height: 21px; border-top: 0; border-left: 1px solid var(--t3); }
     #tab-about .ab-step::before { top: auto; bottom: -23px; right: auto; left: 24px; border: 4px solid transparent; border-top: 6px solid var(--t3); border-bottom: 0; }
-    #tab-about .ab-srcs { grid-template-columns: 1fr; }
+    #tab-about .ab-srcs { columns: 1; }
   }
   @media (max-width: 600px) {
     #tab-about .ab-h { font-size: 24px; }
@@ -15293,13 +15399,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <!-- 2026-12-21 round 8: answer first. What FoodShield is, then the live counts (filled by _aboutMethodFill
              from crop_signals via fsFlaggedHarvests, and by the manifest block near line 22713 for the source ids). -->
         <div class="editorial-header about-head">
-          <h2 class="editorial-headline">Live satellite and trade data that flag food-supply trouble early, <em>by crop region and country</em>.</h2>
-          <p class="editorial-standfirst">Public feeds go in, written rules decide the level, and every warning links back to its readings.</p>
-          <ul class="about-facts">
-            <li id="about-flag-line">Reading the crop levels…</li>
-            <li><b id="about-source-count">…</b> public sources: <b id="about-source-auto">…</b> refreshed automatically, <b id="about-source-manual">…</b> curated by hand<span id="about-source-degraded"></span>.</li>
-            <li>For sourcing, trading and country-risk desks: a fast, sourced first read before a deeper dive. Not advice.</li>
-          </ul>
+          <h2 class="editorial-headline">FoodShield uses live satellite and trade data to flag food-supply trouble early, <em>by crop region and by country</em>.</h2>
+          <p class="editorial-standfirst">For sourcing, trading and country-risk desks: a fast, sourced first read before a deeper dive.</p>
         </div>
         <div id="about-body" class="fade-in"></div>
       </div>
@@ -23131,23 +23232,6 @@ async function loadLiveData() {
       const _hi = sourceIssueRows();
       if (_hl) _hl.title = `Open Data status: ${_h.text}${_hi.length ? `. Need attention: ${_hi.map(r => r.label).join('; ')}` : ''}`;
     }
-    // v81 — the About paragraph carried its own hardcoded "35 public data
-    // sources — 30 of them", against a 34/29 manifest, and stated "34" twelve
-    // lines earlier in the same section. Same drift class the footer fix caught
-    // in v79; derive both here so the prose cannot fall out of step again.
-    const _aboutN = document.getElementById('about-source-count');
-    if (_aboutN && _n) _aboutN.textContent = _n;
-    const _aboutAuto = document.getElementById('about-source-auto');
-    /* All three from the manifest: automatic = total minus hand-curated; the degraded clause
-       appears only when something is degraded. */
-    const _hc = sourceHealthCounts(_sum);
-    /* Degraded, failed, setup-required and stale all count as "not ok" once: the same automated-minus-ok
-       number the pill uses (stale_sources can overlap with degraded, so it is not added on top). */
-    const _man = _hc.curated, _deg = _hc.issues;
-    if (_aboutAuto && _n) _aboutAuto.textContent = Math.max(0, Number(_n) - _man);
-    const _aboutMan = document.getElementById('about-source-manual'); if (_aboutMan) _aboutMan.textContent = _man;
-    const _aboutDeg = document.getElementById('about-source-degraded');
-    if (_aboutDeg) _aboutDeg.textContent = _deg > 0 ? `; ${_hc.ok}/${_hc.auto} automated healthy, ${_deg} ${_deg === 1 ? 'is' : 'are'} currently degraded or stale upstream` : '';
     // PSD has landed by now, so the wheat signal can state the real
     // import-dependency figure instead of its caloric-share fallback.
     if (typeof _refreshWheatSignal === 'function') _refreshWheatSignal();
@@ -34299,6 +34383,15 @@ function renderCountryTab() {
     </div>
     </div>
     </section>
+    ${/* r10 (21 Dec 2026): the score formula with this country's parts, then the country data (js/ctr-score.js). */''}
+    <section id="ctr-s-score" class="ctr-now ctr-s">
+      ${_cnSec('How the risk score is built')}
+      <div id="ctr-now-score">${_cnWait('score parts')}</div>
+    </section>
+    <section id="ctr-s-data" class="ctr-now ctr-s">
+      ${_cnSec('Country data')}
+      <div id="ctr-now-data">${_cnWait('country data')}</div>
+    </section>
     <section id="ctr-s-prices" class="ctr-now ctr-s">
       <div id="ctr-now-prices">${_cnWait('market prices')}</div>
     </section>
@@ -38283,136 +38376,26 @@ function renderAboutTab() {
   el.innerHTML = `
     <section class="ab-sec" aria-labelledby="ab-pipe-h">
       <h3 class="ab-h" id="ab-pipe-h">How a warning is made</h3>
-      <p class="ab-lede">Five steps from a satellite reading to a report. Only observed readings can set a level; forecasts can lift one a step.</p>
       <ol class="ab-pipe" id="ab-pipe" aria-label="From satellite readings to reports, in five steps"><li class="ab-step"><span class="ab-nodata">Loading the crop levels…</span></li></ol>
-      <div class="ab-legend" aria-label="Line key">
-        <span><i class="ab-key obs" aria-hidden="true"></i><span><b>Solid: observed.</b> Satellite, station and market readings. Only these set a level.</span></span>
-        <span><i class="ab-key mod" aria-hidden="true"></i><span><b>Dashed: modelled.</b> Weather forecasts and the El Niño fit. They lift a level one step, never set one.</span></span>
-        <span><i class="ab-key pub" aria-hidden="true"></i><span><b>Hatched: published or not traced.</b> Effects quoted from agencies and papers, curated routes.</span></span>
-      </div>
-      <details class="ab-fold"><summary>The five provenance tags on other panels</summary>
-        <p style="margin:8px 0 0;max-width:80ch;"><span style="color:#6ba36b">Sourced</span> (live from a public pipeline) ·
-          <span style="color:#7c9fcf">Manual</span> (hand-maintained snapshot) ·
-          <span style="color:var(--accent)">Modeled</span> (computed from sourced inputs) ·
-          <span style="color:#c47a3c">Curated</span> (legacy, awaiting re-derivation) ·
-          <span style="color:#c44b3c">Illustrative</span> (no upstream data: e.g. company sourcing shares).
-          Every metric on every panel carries one of these tags.</p>
-      </details>
     </section>
 
     <section class="ab-sec" aria-labelledby="ab-rules-h">
       <h3 class="ab-h" id="ab-rules-h">Three levels, each a written rule</h3>
       <p class="ab-lede" id="ab-rules-lede">The rule text below is read from the crop-signal file itself.</p>
       <div id="ab-rules"></div>
-      <p class="ab-val" id="ab-val" hidden></p>
     </section>
 
     <section class="ab-sec" aria-labelledby="ab-src-h">
       <h3 class="ab-h" id="ab-src-h">Where the data comes from</h3>
-      <p class="ab-lede" id="ab-src-lede">Every source, grouped by kind, with how often it updates and how recent its data is.</p>
-      <div class="ab-srcs" id="ab-srcs"><span class="ab-nodata">Loading the source list…</span></div>
-    </section>
-
-    <section class="ab-sec" aria-labelledby="ab-lim-h">
-      <h3 class="ab-h" id="ab-lim-h">What it cannot tell you</h3>
-      <ul class="ab-limits" id="ab-limits">
-        <li>A level is a flag to look closer, not a yield or price forecast.</li>
-      </ul>
-      <details class="ab-fold"><summary>Other screens to read with care</summary>
-        <p style="margin:8px 0 0;max-width:80ch;">The <b style="color:var(--t1)">modeled trade-dependency overlays</b> are a directional screen, not customs records. The <b style="color:var(--t1)">company scores</b> measure buyer-side dependence on the origins a firm discloses; firms without researched filings get no score. The <b style="color:var(--t1)">2030 value</b> is a single trend projection of import dependence, with no uncertainty band, not a forecast. Everywhere these appear, the badge says so.</p>
+      <p class="ab-lede" id="ab-src-lede">Loading the source count…</p>
+      <details class="ab-fold ab-allsrc"><summary>See every source, by kind</summary>
+        <p class="ab-note">The date is the newest data the source states, else the last fetch. No feed charges money: OpenAQ needs a free API key, and ACLED is read through HDX HAPI.</p>
+        <div class="ab-srcs" id="ab-srcs"><span class="ab-nodata">Loading the source list…</span></div>
       </details>
-    </section>
-
-    <!-- v22.5 — Founder note as 2-column. Left: serif callout + tightened essay.
-         Right: a sidebar with the 3 things that surprised me, asking for feedback,
-         and the LinkedIn / contact box. Fills the canvas instead of leaving
-         the right half empty. -->
-    <div class="card founder-note" style="margin-bottom:16px;padding:0;overflow:hidden;">
-      <!-- Header strip: editorial accent rule + name + serif accent on role -->
-      <div style="padding:22px 28px 18px;border-bottom:1px solid var(--b1);position:relative;">
-        <div style="position:absolute;top:0;left:0;width:60px;height:2px;background:var(--accent);"></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
-            <h3 style="margin:0;font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:var(--t1);letter-spacing:-0.01em;line-height:1;">Fedde Vreeken</h3>
-            <div style="font-size:11.5px;color:var(--t3);">International Economics & Business Economics · <span style="color:var(--accent);font-style:italic;font-family:'Instrument Serif',serif;font-size:13px;">Erasmus University Rotterdam</span></div>
-          </div>
-          <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener"
-            style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#0A66C2;border-radius:6px;color:#fff;font-size:11.5px;font-weight:600;text-decoration:none;letter-spacing:.02em;">
-            <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-            Connect
-          </a>
-        </div>
-      </div>
-
-      <!-- Two-column body: serif callout + essay on left, sidebar of takeaways on right -->
-      <div class="founder-body" style="display:grid;grid-template-columns:1.4fr 1fr;gap:0;">
-        <div style="padding:28px 30px;border-right:1px solid var(--b1);">
-          <dl class="founder-figures" aria-label="Project figures">
-            <div><dt>Public data feeds</dt><dd>${Number(LIVE?.manifest?.summary?.total_sources)||'n/a'}</dd></div>
-            <div><dt>Countries &amp; territories + 50 US states</dt><dd>214</dd></div>
-            <div><dt>Refresh cadence</dt><dd>6h</dd></div>
-            <div><dt>Paywalls</dt><dd>0</dd></div>
-          </dl>
-          <p class="founder-figures-note">OpenAQ needs a free API key and ACLED is read through HDX HAPI with an app identifier; no feed charges money.</p>
-          <div style="font-family:'Instrument Serif',serif;font-size:28px;font-weight:400;color:var(--t1);letter-spacing:-0.012em;line-height:1.2;margin-bottom:20px;max-width:36ch;">
-            I built this because the question I had, <em style="color:var(--accent)">"if something goes wrong in country X tomorrow, who gets hurt?"</em>, had no single answer.
-          </div>
-          <details class="fn-more"><summary>Read the founder note</summary>
-          <div style="font-size:14px;color:var(--t2);line-height:1.8;">
-            <p style="margin:0 0 14px;">
-              ${ac('FAO')} has prices. ${ac('IPC')} has hunger. World Bank has trade. Open-Meteo has weather. ${ac('ACLED')} has conflict. <b style="color:var(--t1)">None of them, alone, answers that question.</b>
-            </p>
-            <p style="margin:0 0 14px;">
-              So I wired them together. It ended up at <b style="color:var(--t1)">${(Number(LIVE?.manifest?.summary?.total_sources) || 'n/a')} public sources: ${((Number(LIVE?.manifest?.summary?.total_sources) || 0) - (Number(LIVE?.manifest?.summary?.manual_sources) || 0)) || 'n/a'} of them fetched automatically, covering 214 countries and territories and 50 US states</b>, distilled into one 0-100 Food Disruption Risk Score per country with every input traceable.
-            </p>
-            <p style="margin:0;">
-              I'm not a food-security expert. I'm a student; the page states what it knows and what it doesn't. <em style="font-style:italic;color:var(--t1);">The synthesis is the product.</em>
-            </p>
-          </div>
-          </details>
-        </div>
-
-        <!-- Right sidebar: 3 surprises + ask for feedback -->
-        <div style="padding:28px 30px;background:var(--bg1);display:flex;flex-direction:column;gap:18px;">
-          <div>
-            <h3 class="fn-h">Three things that surprised me</h3>
-            <div style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;color:var(--t2);line-height:1.65;">
-              <div style="display:flex;gap:10px;align-items:flex-start;">
-                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--accent);font-weight:700;flex-shrink:0;min-width:18px;">01</span>
-                <span>How concentrated the world's food trade is: <b style="color:var(--t1)">a handful of suppliers feed most of the countries on the IPC crisis list</b>.</span>
-              </div>
-              <div style="display:flex;gap:10px;align-items:flex-start;">
-                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--accent);font-weight:700;flex-shrink:0;min-width:18px;">02</span>
-                <span>How often the "structurally stable" countries, <b style="color:var(--t1)">Egypt, Lebanon, Tunisia</b>, sit one shock away from a serious problem.</span>
-              </div>
-              <div style="display:flex;gap:10px;align-items:flex-start;">
-                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--accent);font-weight:700;flex-shrink:0;min-width:18px;">03</span>
-                <span>How much of the useful data is <b style="color:var(--t1)">technically free but practically locked</b> behind APIs, PDFs, and spreadsheets nobody reads.</span>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:auto;padding-top:18px;border-top:1px dashed var(--b1);">
-            <h3 class="fn-h ask">What I'm asking for</h3>
-            <div style="font-size:13px;color:var(--t1);line-height:1.65;margin-bottom:10px;">
-              <em style="font-family:'Instrument Serif',serif;font-style:italic;font-size:15px;color:var(--accent);">Where does the score under- or over-state what you're actually seeing on the desk?</em>
-            </div>
-            <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.6;">
-              If you work in procurement, supply chain, or country risk, please <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent);">tell me on LinkedIn</a> or email <b style="color:var(--t2);">fedde.vreeken@gmail.com</b>.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- v35 — Data licenses & attribution: an auditable site models its own sourcing -->
-    <div class="card" style="margin-bottom:16px;padding:20px 22px;">
-      <details><summary class="lic-sum"><h3 class="fn-h">Data licenses and attribution</h3><small>30 main sources, open to read</small></summary>
-      <div style="font-size:var(--fs-prose);color:var(--t2);line-height:1.7;margin:12px 0 10px;">
-        FoodShield is built entirely on public data. Each source below retains its own license and attribution terms;
-        per-figure provenance (source, year, method, quality flag) is shown next to every number in the app.
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 18px;font-size:var(--fs-prose);color:var(--t3);line-height:1.8;">
+      <!-- v35 — Data licenses & attribution: an auditable site models its own sourcing -->
+      <details class="ab-fold ab-lic"><summary>License and attribution terms for the main sources</summary>
+      <p class="ab-note">Each source keeps its own terms. Every figure in the app shows its source, year, method and quality flag.</p>
+      <div class="ab-lic-grid">
         <div><b style="color:var(--t2)">UN Comtrade</b>: © United Nations; free reuse with attribution (trade flows, supplier mixes)</div>
         <div><b style="color:var(--t2)">FAOSTAT / FAO FFPI</b>: CC BY 4.0 IGO (food balance sheets, trade matrix, price index)</div>
         <div><b style="color:var(--t2)">USDA FAS PSD &amp; GATS</b>: U.S. public domain (staple supply, stocks, trade; EU-27 aggregate read directly from the official PSD bulk CSV)</div>
@@ -38444,27 +38427,31 @@ function renderAboutTab() {
         <div><b style="color:var(--t2)">open.er-api.com &amp; currency-api</b>: free/open FX rates (currency depreciation)</div>
         <div><b style="color:var(--t2)">Company disclosures</b>: annual reports, SEC/HKEX filings, ESG reports; cited per claim</div>
       </div>
-      <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px dashed var(--b1);">
-        FoodShield is a research and educational tool: not trading, procurement, or policy advice. Scores are
-        structured exposure indicators, not predictions. If you are a data provider and want attribution adjusted,
-        email <b style="color:var(--t2)">fedde.vreeken@gmail.com</b>.
-      </div>
-    </details>
-    </div>
+      <p class="ab-note">A data provider who wants attribution changed: email <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
+      </details>
+    </section>
 
-    <!-- "What NOT to trust" moved into the limits fold above (2026-12-21 round 8). -->
+    <section class="ab-sec" aria-labelledby="ab-lim-h">
+      <h3 class="ab-h" id="ab-lim-h">What it cannot tell you</h3>
+      <ul class="ab-limits" id="ab-limits">
+        <li>A level is a flag to look closer, not a yield or price forecast.</li>
+      </ul>
+    </section>
 
-    <!-- v22.1 — Compact disclaimer footer -->
-    <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:14px 18px;font-size:var(--fs-prose);color:var(--t3);line-height:1.75;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <div>
-        <b style="color:var(--t2);">Academic project disclaimer.</b> Model-derived estimates for analytical exploration: not official policy guidance.
-      </div>
-      <div>
-        <b style="color:var(--t2);">fedde.vreeken@gmail.com</b>
-        <span style="color:var(--b3);margin:0 8px;">·</span>
-        <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener" style="color:#0A66C2;font-weight:600;text-decoration:none;">LinkedIn ↗</a>
-      </div>
-    </div>
+    <section class="ab-sec ab-who" aria-labelledby="ab-who-h">
+      <h3 class="ab-h" id="ab-who-h">Who built it</h3>
+      <p class="ab-lede">Fedde Vreeken, a student at Erasmus University Rotterdam. Where does the score over- or under-state what you see on your desk? Tell me on <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener">LinkedIn</a> or at <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
+      <details class="ab-fold"><summary>Why I built it</summary>
+        <p class="ab-note">I wanted one answer to "if something goes wrong in country X tomorrow, who gets hurt?" ${ac('FAO')} has prices, ${ac('IPC')} has hunger, the World Bank has trade, Open-Meteo has weather and ${ac('ACLED')} has conflict. None answers it alone, so I wired them together: 214 countries and territories and 50 US states, one 0-100 Food Disruption Risk Score each, every input traceable. I am a student, not a food-security expert, and the page says what it knows and what it does not.</p>
+        <p class="ab-note">Three things surprised me:</p>
+        <ul class="ab-limits">
+          <li>A handful of suppliers feed most countries on the IPC crisis list.</li>
+          <li>Egypt, Lebanon and Tunisia, counted as structurally stable, often sit one shock from a serious problem.</li>
+          <li>Much useful data is free but locked behind APIs, PDFs and spreadsheets nobody reads.</li>
+        </ul>
+      </details>
+      <p class="ab-disc">Academic project. Model-derived estimates for analysis, not trading, procurement or policy advice.</p>
+    </section>
   `;
   _aboutMethodFill(0);
 }
@@ -38517,25 +38504,18 @@ function _aboutMethodFill(tries) {
     const COL = (window.FSCrop && FSCrop.colour) || { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a' };
     const sq = k => `<i style="background:${COL[k]}" aria-hidden="true"></i>`;
 
-    /* Header line. */
-    const fl = $('about-flag-line');
-    if (fl) fl.innerHTML = f
-      ? `<b>${f.n}</b> crops flagged in <b>${f.countries}</b> countries (<b>${f.regions}</b> growing regions), as of ${esc(f.asOf)}.`
-      : (d ? `No crop is flagged in the latest crop levels${hd(d.as_of_date) ? ` (${esc(hd(d.as_of_date))})` : ''}.` : 'The crop levels did not load; the counts are left out.');
-
     /* Pipeline. */
     const feeds = srcOk ? nKind('sat') + nKind('wx') : null;
     const lag = [asof.vhi && `vegetation to ${hd(asof.vhi)}`, asof.rain && `rain to ${hd(asof.rain)}`, asof.soil && `soil and heat to ${hd(asof.soil)}`].filter(Boolean).join(', ');
     const href = t => (location.protocol === 'file:' ? '' : '/') + '?tab=' + t;
     const step = (big, small, name, sub, extra) => `<li class="ab-step"><div class="ab-big">${big == null ? '' : `<span class="ab-num">${big}</span>`}${small ? `<small>${small}</small>` : ''}</div><div class="ab-name">${name}</div>${sub ? `<div class="ab-sub">${sub}</div>` : ''}${extra || ''}</li>`;
     $('ab-pipe').innerHTML = [
-      step(feeds, feeds == null ? '' : 'feeds', 'Satellites and stations', lag ? `NOAA vegetation health, CHIRPS rain, ERA5 soil and heat: ${esc(lag)}.` : 'NOAA vegetation health, CHIRPS rain, ERA5 soil and heat.'),
-      step(regions, regions == null ? '' : 'growing regions', 'Mapped crop areas', nCrops && nCountries ? `${nCrops} crop types in ${nCountries} countries, each read against its own crop calendar.` : 'Each read against its own crop calendar.'),
-      step(3, 'levels', 'Written rules', 'Watch, Warning, Alert. Stress is scored only in the weeks it can cut a harvest.',
-        `<div class="ab-side"><div class="ab-tag">Forecasts and the El Niño fit can lift a level one step.</div><div class="ab-tag pub">Published El Niño effects: the same, never alone.</div></div>`),
+      step(feeds, feeds == null ? '' : 'feeds', 'Satellites and stations', 'Vegetation, rain, soil and heat.'),
+      step(regions, regions == null ? '' : 'growing regions', 'Mapped crop areas', nCrops && nCountries ? `${nCrops} crop types in ${nCountries} countries.` : ''),
+      step(3, 'levels', 'Written rules', 'Only observed readings set a level. Forecasts can lift it one step.'),
       step(f ? f.n : (d ? 0 : null), d ? 'crops flagged' : '', f ? `in ${f.countries} countries` : 'Flagged crops',
-        'A crop is one crop in one country.', f ? `<div class="ab-lv">${['alert', 'warning', 'watch'].map(k => `<span>${sq(k)}${f.levels[k]} ${k}</span>`).join('')}</div>` : ''),
-      step(null, '', 'Country and commodity reports', 'Each flag opens its readings, the rule that fired and the source.',
+        f ? `A crop is one crop in one country. As of ${esc(f.asOf)}.` : (d ? 'None flagged in the latest crop levels.' : 'The crop levels did not load.')),
+      step(null, '', 'Reports', 'Each flag opens its readings, rule and source.',
         `<div class="ab-links"><a href="${href('warning')}" onclick="event.preventDefault();showTab('warning')">Early warning list</a><a href="${href('commodities')}" onclick="event.preventDefault();showTab('commodities')">Commodity pages</a><a href="${href('global')}" onclick="event.preventDefault();showTab('global')">Map and country reports</a></div>`)
     ].join('');
 
@@ -38557,30 +38537,28 @@ function _aboutMethodFill(tries) {
 
     /* Limits, live where the data states them. */
     const unmon = d && Array.isArray(d.unmonitored) ? d.unmonitored.length : null;
+    /* Country-score check, one line from data/fdrs_validation.json. */
+    const auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
+    const aucLine = auc && isFinite(auc.auc)
+      ? `A country in IPC or FEWS NET crisis scores above one that is not ${Math.round(auc.auc * 100)}% of the time (AUC <b>${Number(auc.auc).toFixed(2)}</b>${auc.n_crisis != null ? `, ${auc.n_crisis} crisis countries of ${auc.n_total}` : ''}), measured at the same time, not ahead. <a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=methodology'}" onclick="event.preventDefault();showTab('methodology')">Score method</a>`
+      : '';
     $('ab-limits').innerHTML = [
-      'A level is a flag to look closer, not a yield or price forecast. A scenario on this site is never a forecast either.',
-      'Crop area shares come from MIRCA2000 (about 2000): harvested area, not production.',
-      unmon != null ? `<b>${unmon}</b> crop-country pairs are not watched yet: no cited crop calendar, or no mapped crop area.` : '',
-      lag ? `Satellite readings lag: ${esc(lag)}. A reading over 21 days old counts as no reading.` : ''
+      'A level is a flag to look closer, not a yield or price forecast. A scenario is never a forecast either.',
+      lag ? `Satellite readings lag: ${esc(lag)}. A reading over 21 days old counts as no reading.` : '',
+      unmon != null ? `<b>${unmon}</b> crop-country pairs are not watched yet: no cited crop calendar or no mapped crop area. Area shares come from MIRCA2000 (about 2000), harvested area and not production.` : '',
+      aucLine
     ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
   };
-
-  /* Validation: one line from data/fdrs_validation.json. */
-  const auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
-  if (auc && isFinite(auc.auc)) {
-    const v = $('ab-val'); v.hidden = false;
-    v.innerHTML = `Country risk score check: AUC <b>${Number(auc.auc).toFixed(2)}</b>. A country in IPC or FEWS NET crisis ranks above one that is not ${Math.round(auc.auc * 100)}% of the time (${auc.n_crisis != null ? `${auc.n_crisis} crisis countries of ${auc.n_total}` : 'all scored countries'}), measured at the same time, not ahead. <a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=methodology'}" onclick="event.preventDefault();showTab('methodology')">Score method</a>`;
-  }
 
   /* Sources. */
   if (srcOk) {
     const s = man.summary || {}, hc = typeof sourceHealthCounts === 'function' ? sourceHealthCounts(s) : null;
-    if (hc) $('ab-src-lede').innerHTML = `<b>${hc.total}</b> sources, <b>${hc.auto}</b> automatic (${hc.ok} healthy now) and <b>${hc.curated}</b> curated by hand. The date is the newest data where the source states it, else the last fetch.`;
+    if (hc) $('ab-src-lede').innerHTML = `<b>${hc.total}</b> sources, <b>${hc.auto}</b> automatic (${hc.ok} healthy now) and <b>${hc.curated}</b> curated by hand. Refreshed every 6 hours.`;
     const now = Date.now();
     $('ab-srcs').innerHTML = KINDS.filter(k => nKind(k[0])).map(([id, name], gi) => {
       const rows = groups[id].slice().sort((a, b) => String(a.label || a.key).localeCompare(String(b.label || b.key)));
       const auto = rows.filter(r => r.status !== 'manual').length, bad = rows.filter(r => r.status !== 'ok' && r.status !== 'manual').length;
-      return `<details class="ab-grp"${id === 'sat' ? ' open' : ''}><summary>${esc(name)}<span class="meta">${rows.length} sources · ${auto} automatic${bad ? ` · ${bad} degraded` : ''}</span></summary>${rows.map(r => {
+      return `<details class="ab-grp"><summary>${esc(name)}<span class="meta">${rows.length} sources · ${auto} automatic${bad ? ` · ${bad} degraded` : ''}</span></summary>${rows.map(r => {
         const dataD = r.latest_data_date, when = hd(dataD) || hd(r.generated_at);
         const age = when ? (now - new Date(dataD || r.generated_at).getTime()) / 864e5 : null;
         const dot = r.status === 'manual' ? 'manual' : r.status === 'ok' ? '' : 'bad';
@@ -59697,11 +59675,6 @@ function fsReportMailHref() {
 .fssat-sec{border-top:1px solid var(--b1);padding:6px 0 7px;}
 .fssat-h{font:500 11.5px/1.3 'Geist',sans-serif;color:var(--t2);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;}
 .fssat-h span{color:var(--t-meta);font-weight:400;}
-/* 2026-12-21 court map spec: the layer list is one column, sentence case, never clipped. */
-.fssat-chips.is-list{flex-direction:column;flex-wrap:nowrap;gap:2px;}
-.fssat-chips.is-list button{display:block;width:100%;text-align:left;white-space:normal;background:none;border-color:transparent;color:var(--t2);font-size:12.5px;line-height:1.25;padding:5px 8px;min-height:28px;}
-.fssat-chips.is-list button:hover{background:var(--bg1);border-color:var(--b2);}
-.fssat-chips.is-list button[aria-checked="true"]{color:var(--t1);background:var(--bg1);border-color:var(--b3);box-shadow:inset 2px 0 0 var(--accent);}
 .fssat-keysec[hidden]{display:none;}
 .fssat-keysec .fssat-imgh{margin-top:10px;padding-top:8px;border-top:1px dashed var(--b1);}
 .fssat-bases,.fssat-chips{display:flex;flex-wrap:wrap;gap:4px;}
@@ -60016,6 +59989,8 @@ a.fsn-hl:hover{text-decoration:underline;}
 </style>
 <script src="js/fs-dist-map.js"></script>
 <script src="js/ctr-flowmap.js"></script>
+<script src="js/ctr-flows.js"></script>
+<script src="js/ctr-score.js"></script>
 <script src="js/ctr-report.js"></script>
 <script src="js/fs-trade.js"></script>
 <script src="js/ctry-panel.js"></script>

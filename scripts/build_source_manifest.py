@@ -8,6 +8,7 @@ the app from treating "file exists" as equivalent to "source is healthy".
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -759,6 +760,67 @@ def infer_period(key, payload):
     return None
 
 
+def _kept_text(kept):
+    """What _meta.kept_last_good says, or None when it is unset (2026-12-21 review: a dict without a reason, a bare True
+    and a string are all said plainly, never as "True")."""
+    if not kept:
+        return None
+    if isinstance(kept, dict):
+        since = str(kept.get("since") or "")[:10]
+        text = str(kept.get("reason") or "").strip()
+        text = text[:200] + "..." if len(text) > 200 else text
+        if text:
+            return f"last refresh failed{f' since {since}' if since else ''}: {text}"
+        return f"previous file kept{f' since {since}' if since else ''} (no reason recorded)"
+    if kept is True:
+        return "previous file kept (no reason recorded)"
+    return f"last refresh failed, previous file kept: {str(kept)[:200]}"
+
+
+def _rows_detail(meta):
+    """The collector's own account of a partial run: countries stuck on an older month, or points that failed."""
+    _sr = meta.get("stale_rows")
+    if isinstance(_sr, list) and _sr:
+        # 2026-12-21: name each country's own latest month ("ETH 2026-08"), so the panel says how far behind it is
+        # one entry per country (two series for one country count once, keeping its oldest month); an as_of that is
+        # not an ISO month is not sliced into a fake one
+        _old = {}
+        for r in _sr:
+            if not (isinstance(r, dict) and r.get('iso3')):
+                continue
+            m = str(r.get('as_of') or '')
+            m = m[:7] if re.match(r"\d{4}-\d{2}", m) else ""
+            k = str(r['iso3'])
+            if k not in _old or (m and (not _old[k] or m < _old[k])):
+                _old[k] = m
+        _iso = [f"{k} {m}" if m else k for k, m in _old.items()]
+        _more = f" +{len(_iso) - 12} more" if len(_iso) > 12 else ""
+        _n = len(_old) or len(_sr)
+        _list = f" ({', '.join(_iso[:12])}{_more})" if _iso else ""
+        return (f"{_n} {'country still shows' if _n == 1 else 'countries still show'} an older month: "
+                f"no newer upstream month found{_list}")
+    _fl = meta.get("failed")
+    if isinstance(_fl, list) and _fl:
+        _nm = [str(x.get('name') or x.get('id') or x.get('key') or '?') if isinstance(x, dict) else str(x) for x in _fl]
+        _more = f" +{len(_nm) - 8} more" if len(_nm) > 8 else ""
+        return f"{len(_fl)} of the requested points failed in the last run ({', '.join(_nm[:8])}{_more})"
+    return None
+
+
+def _meta_reason(meta):
+    """Why a feed is degraded. The reason safe_run / keep_last_good stamped when the step was killed or failed and the
+    last good file was kept comes first: it is newer than the kept file's own _meta.reason, which is joined after it as
+    "previous file: ..." (2026-12-21 review; before, an old reason hid a new failure). None when neither is set."""
+    if not isinstance(meta, dict):
+        return None
+    why = meta.get("reason")
+    why = why.strip() if isinstance(why, str) and why.strip() else None
+    kept = _kept_text(meta.get("kept_last_good"))
+    if kept and why:
+        return f"{kept}; previous file: {why}"
+    return kept or why
+
+
 def infer_status(spec, envelope, count, period):
     meta = (envelope or {}).get("_meta") or {}
     source = str(meta.get("source") or "").lower()
@@ -801,6 +863,11 @@ def infer_status(spec, envelope, count, period):
     # and a stale download URL. A script that knows why it failed should say
     # so in a field, and that field should be believed.
     explicit = str(meta.get("status") or "").lower()
+    # 2026-12-21 review: a kept file is a failed refresh whatever status the kept file itself carries (a kept "ok"
+    # file read healthy). Its own account of the earlier run follows as "previous file: ...".
+    if meta.get("kept_last_good"):
+        _detail = _rows_detail(meta)
+        return "degraded", _meta_reason(dict(meta, reason=_detail) if _detail else meta)
     if explicit == "manual":
         return ("manual", f"curated snapshot; {spec['cadence']}") if count else ("degraded", "manual source has no rows")
     if explicit == "auth_failed":
@@ -814,27 +881,16 @@ def infer_status(spec, envelope, count, period):
     # 2026-10-04 — collectors may report these literal statuses; a full row
     # count must not promote their explicitly incomplete output to healthy.
     if explicit in ("degraded", "partial"):
-        _sr = meta.get("stale_rows")
-        if isinstance(_sr, list) and _sr:
-            _iso = [str(r.get('iso3')) for r in _sr if isinstance(r, dict) and r.get('iso3')]
-            _more = f" +{len(_iso) - 12} more" if len(_iso) > 12 else ""
-            return "degraded", (f"{len(_sr)} countries still show an older month: no newer upstream month found "
-                                f"({', '.join(_iso[:12])}{_more})")
-        _fl = meta.get("failed")
-        if isinstance(_fl, list) and _fl:
-            _nm = [str(x.get('name') or x.get('id') or x.get('key') or '?') if isinstance(x, dict) else str(x) for x in _fl]
-            _more = f" +{len(_nm) - 8} more" if len(_nm) > 8 else ""
-            return "degraded", f"{len(_fl)} of the requested points failed in the last run ({', '.join(_nm[:8])}{_more})"
-        _why = meta.get("reason")
-        return "degraded", str(_why) if _why else "source reported degraded or partial results"
+        _why = _rows_detail(meta) or _meta_reason(meta)
+        return "degraded", _why if _why else "source reported degraded or partial results"
     if explicit == "degraded_feeds":
         # A multi-source feed where a large share of sources failed. The item
         # count stays healthy because the survivors fill the page, which is
         # exactly why the count cannot be trusted as a health signal here.
         return "degraded", "a significant share of upstream sources failed this run"
     if explicit == "degraded_partial":
-        _why = meta.get("reason")
-        return "degraded", str(_why) if _why else "incomplete result; the collector gave no reason"
+        _why = _meta_reason(meta)
+        return "degraded", _why if _why else "incomplete result; the collector gave no reason"
     # Only treat as setup_required when the meta explicitly signals missing
     # credentials / pending approval. The earlier "appname" token matched
     # ReliefWeb's healthy source string (which embeds "appname=foodshield"

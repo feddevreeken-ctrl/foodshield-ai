@@ -53,6 +53,73 @@
   }
   function regionsOf(r) { var c = r.sup && r.sup.crop; return c ? ((S.cs && S.cs.regions) || []).filter(function (x) { return x.crop === c; }) : []; }
 
+  /* ---------- Where it grows: production by country ----------
+     Grains and soybeans: USDA PSD production (LIVE.psd), the latest marketing year, stale rows dropped; the EU27 is one PSD
+     row, so its members are hatched, never given a share. Everything else: the curated balances in commodity_flows.json
+     (each row has its own source; "modeled" rows are drawn lighter and dashed), over that file's world total. */
+  var PSDK = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', barley: 'barley', sorghum: 'sorghum', millet: 'millet' };
+  var GROWS = /^(wheat|maize|rice|soybeans|barley|sorghum|millet|palmoil|sugar|coffee|cocoa|tea|groundnuts|potatoes|cassava|bananas|citrus|apples|grapes|nuts|pulses|spices|vegetables|oilseeds|roots|sesame|coconutoil|soyoil|sunoil|rapeoil|oliveoil|vegoils)$/;
+  var SRC = function (s) { s = String(s || ''); return /^usdaPSD/.test(s) ? 'USDA PSD' : /^usda/.test(s) ? 'USDA FAS' : /^fao|faostat/i.test(s) ? 'FAOSTAT' : /^wits$/.test(s) ? 'WITS' : s.split(/[;+]/)[0].toUpperCase(); };
+  function production(m, skipPsd) {
+    var k = skipPsd ? null : PSDK[m.dataKey], P = typeof LIVE !== 'undefined' && LIVE ? LIVE.psd : null;
+    if (k) {
+      if (!P) return { pending: true };
+      var yr = 0; Object.keys(P).forEach(function (i) { var x = P[i] && P[i][k]; if (x && x.production_kt > 0 && x._year_production_kt > yr) yr = x._year_production_kt; });
+      var rows = [], tot = 0;
+      Object.keys(P).forEach(function (i) { var x = P[i] && P[i][k]; if (x && x.production_kt > 0 && x._year_production_kt === yr && x.quality_flag !== 'stale') { rows.push({ iso: i, kt: x.production_kt }); tot += x.production_kt; } });
+      if (rows.length && tot) {
+        rows.forEach(function (x) { x.share = 100 * x.kt / tot; });
+        return { rows: rows.sort(function (a, b) { return b.kt - a.kt; }), year: yr + '/' + String(yr + 1).slice(2), src: 'USDA PSD estimates', psd: true,
+          note: 'Production map: USDA PSD ' + yr + '/' + String(yr + 1).slice(2) + ' country rows (USDA estimates), each as a share of their sum; the EU27 is one PSD row, so its member states are hatched.' };
+      }
+    }
+    var cf = typeof _beefData === 'function' ? (_beefData() || {})[m.dataKey] : null, b = cf && cf.balances, g = cf && cf.global;
+    var wt = g && Array.isArray(g.production) ? g.production[g.production.length - 1] : null;
+    if (!b || !wt) return null;
+    var out = Object.keys(b).map(function (i) { var x = b[i]; return /^[A-Z]{3}$/.test(i) && x && x.prod > 0 ? { iso: i, kt: x.prod, mod: x.flag === 'modeled', src: SRC(x.src), yr: x.year ? String(x.year) : '' } : null; }).filter(Boolean).sort(function (a, c) { return c.kt - a.kt; });
+    if (!out.length) return null;
+    /* 2026-12-21 review: the country rows (USDA, national sources, several years) can add up to more than the FAOSTAT world
+       total (tree nuts 134%), so a share is of the larger of the two and the caption says which. */
+    var sum = out.reduce(function (a, x) { return a + x.kt; }, 0), over = sum > wt, den = Math.max(wt, sum);
+    out.forEach(function (x) { x.share = 100 * x.kt / den; });
+    var srcs = [], yrs = []; out.forEach(function (x) { if (srcs.indexOf(x.src) < 0) srcs.push(x.src); if (x.yr && yrs.indexOf(x.yr) < 0) yrs.push(x.yr); });
+    yrs.sort(); var yrTxt = yrs.length ? ' (' + (yrs.length > 1 ? yrs.slice(0, -1).join(', ') + ' or ' + yrs[yrs.length - 1] : yrs[0]) + ')' : '';
+    var wy = g.years[g.years.length - 1];
+    return { rows: out, year: over && yrs.length ? yrTxt.slice(2, -1) : String(wy), src: SRC(g.src) + ' and national sources', over: over, partial: true, mod: out.some(function (x) { return x.mod; }),
+      note: 'Production map: country rows from ' + list(srcs.slice(0, 5)) + yrTxt + (over
+        ? '. They add up to more than the ' + SRC(g.src) + ' world total for ' + wy + ' (' + Math.round(sum).toLocaleString('en-GB') + ' kt against ' + Math.round(wt).toLocaleString('en-GB') + ' kt: different years and definitions), so each share is of their sum'
+        : '; shares of the ' + SRC(g.src) + ' world total, ' + wy) + '. Countries missing from these rows are blank, not zero; rows the file marks modelled are drawn lighter and dashed.' };
+  }
+  var prodNote = function (r) { var P = production(r.m); return P && P.note ? ' ' + P.note : P && P.pending ? ' Production map: USDA PSD country rows (USDA estimates); the EU27 is one PSD row, so its member states are hatched.' : ''; };
+  var verb = function (m) { return GROWS.test(m.dataKey) ? 'grows' : 'is produced'; };
+  function growsFig() {
+    return '<figure class="cp-map" data-cpgrow="1"><div class="cp-mapsvg"></div><figcaption></figcaption></figure>';
+  }
+  /* Fills the answer line and caption once PSD is in, then draws the map (js/cmd-chart.js grows). */
+  function growsFill(root, r, regs, tries) {
+    var fig = root.querySelector('[data-cpgrow]'); if (!fig || !fig.isConnected) return;
+    var P = production(r.m), name = K.lower(r.m), lost = false;
+    if (P && P.pending) {
+      if ((tries || 0) < 30) { setTimeout(function () { growsFill(root, r, regs, (tries || 0) + 1); }, 500); return; }
+      /* 2026-12-21 review: USDA PSD never arrived (15 s): fall back to the commodity_flows rows, else say so; never a blank map. */
+      P = production(r.m, true); lost = !P;
+    }
+    if (!P && !regs.length && !lost) { fig.remove(); var w = root.querySelector('.cp-maps'); if (w) w.classList.add('is-one'); return; }
+    var flagged = regs.filter(function (g) { return LV_SET[g.level]; }).length, ans = [];
+    if (P) {
+      var t3 = P.rows.slice(0, 3), s3 = t3.reduce(function (a, x) { return a + x.share; }, 0);
+      ans.push(list(t3.map(function (x) { return x.iso === 'EU27' ? 'the EU27' : clink(x.iso); })) + (GROWS.test(r.m.dataKey) ? ' grow ' : ' produce ') + Math.round(s3) + '% of ' + (P.over ? 'the ' + esc(name) + ' on file' : 'world ' + esc(name)));
+    }
+    if (regs.length) ans.push(flagged + ' of the ' + regs.length + ' tracked ' + esc(name) + ' growing regions ' + (flagged === 1 ? 'is' : 'are') + ' flagged');
+    var a = root.querySelector('[data-cpgrowa]'); if (a) a.innerHTML = ans.length ? ans.join('; ') + '.' : '';
+    var cap = 'Where ' + esc(name) + ' ' + verb(r.m) + ': ' + (P ? (P.over ? 'share of the listed countries\' combined production (more than the world total on file), ' : 'share of world production, ') + esc(P.year) + ', ' + esc(P.src) : lost ? 'production by country did not load' : 'no production by country on file') + (regs.length ? '; boxes = tracked growing regions, coloured by today\'s level.' : '.')
+      + (regs.length || lost ? '' : ' <span class="cp-mute">No growing regions are tracked for ' + esc(name) + ', so the map shows production only.</span>')
+
+    fig.querySelector('figcaption').innerHTML = '<span class="cp-mapcap">' + cap + '</span>' + CmdChart.growsKey(P, regs.length > 0, regs.some(function (g) { return g.level === 'alert'; }));
+    CmdChart.grows(fig, P, regs, name);
+  }
+  var LV_SET = { watch: 1, warning: 1, alert: 1 };
+
   /* ---------- header ---------- */
   function photo(m) {
     var k = PHOTO[m.dataKey], c = k && S.credits && S.credits[k]; if (!c || !c.file) return null;
@@ -64,22 +131,25 @@
     var p = r.p, name = K.title(r.m), sp = r.sup, why = [], out;
     if (p) out = esc(name) + ' is ' + (p.chg12 == null ? 'at ' + K.money(p, p.value) : (p.chg12 >= 0 ? 'up ' : 'down ') + pct(Math.abs(p.chg12)).replace('+', '') + ' on the year at ' + K.money(p, p.value)) + ' (' + esc(mon(p.month)) + ')';
     else out = esc(name) + (r.stopped ? ' has no current world price (series ended ' + esc(mon(r.stopped.month)) + ')' : ' has no world price benchmark');
-    if (sp && sp.rows.length) { var w = worst(r); why.push(esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + list(w.slice(0, 3).map(function (x) { return clink(x.iso); })) + (w.length > 3 ? ' and ' + (w.length - 3) + ' more' : '')); }
+    if (sp && sp.rows.length) { var w = worst(r); var wl = w.slice(0, 3).map(function (x) { return clink(x.iso); }); why.push(esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + (w.length > 3 ? wl.join(', ') + ' and ' + (w.length - 3) + ' more' : list(wl))); }
     if (rs.on.length) why.push(list(rs.on.map(function (x) { return clink(x.iso); })) + ' export ' + (rs.on.length > 1 ? 'measures' : esc(String(rs.on[0].measure).replace(/^export\s+/, ''))) + ' in force');
     if (r.enso && r.enso.word && r.enso.regs.length && r.enso.word !== 'Low') why.push(esc(r.enso.word.toLowerCase()) + ' El Niño exposure');
-    out += why.length ? ', with ' + list(why) + '.' : '.';
+    /* Answer first: one short lede (price), then 2-4 bullets, so the header never runs past 35 words in one sentence. */
+    out += '.';
+    var cap = function (h) { return h.replace(/^([a-z])/, function (c) { return c.toUpperCase(); }); };
+    var bul = why.map(cap);
     /* only a dependency whose coverage passes is stated as fact (2026-12-21) */
     var cmin = (window.FSTrade && FSTrade.COV_MIN) || 0.5;
     var dep = singles(r).filter(function (f) { var it = ((r.mx && r.mx.top_importers) || []).find(function (e) { return e.iso === f.to; }), cv = coverage(f.to, r.m.dataKey, it ? it.t : null); return cv == null || cv >= cmin; })[0];
-    if (dep) out += ' Most exposed: ' + clink(dep.to) + ', ' + Math.round(dep.share_of_importer_pct) + '% of its imports from ' + clink(dep.from) + '.';
-    else if (r.top) out += ' ' + clink(r.top.iso) + ' ships ' + Math.round(r.top.share_pct) + '% of world exports.';
-    return out;
+    if (dep) bul.push('Largest importer relying on one supplier: ' + clink(dep.to) + ', ' + Math.round(dep.share_of_importer_pct) + '% of its imports from ' + clink(dep.from));
+    else if (r.top) bul.push(clink(r.top.iso) + ' ships ' + Math.round(r.top.share_pct) + '% of world exports');
+    return '<p class="cp-answer">' + out + '</p>' + (bul.length ? '<ul class="cp-bul cp-dh-bul">' + bul.slice(0, 4).map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '');
   }
   function header(r, rs, ph) {
     var m = r.m, p = r.p;
     var kv = p ? '<dl class="cp-dh-kv"><div><dt>' + esc(p.label) + ', ' + esc(mon(p.month)) + '</dt><dd class="cp-big">' + K.money(p, p.value) + '</dd></div><div><dt>1 month</dt><dd>' + K.chg(p.chg1) + '</dd></div><div><dt>12 months</dt><dd>' + K.chg(p.chg12) + '</dd></div></dl>' : '';
     return '<header class="cp-dh"><div class="cp-dh-main"><h2 id="cp-title">' + esc(K.title(m)) + (r.sup && r.sup.worst ? ' <span class="cp-dh-lv">' + K.lv(r.sup.worst) + '</span>' : '') + '</h2>' + kv
-      + '<p class="cp-answer">' + verdict(r, rs) + '</p></div>'
+      + verdict(r, rs) + '</div>'
       + (ph ? '<figure class="cp-photo">' + ph.img + '<figcaption>Photo: ' + ph.credit + '</figcaption></figure>' : '') + '</header>';
   }
 
@@ -156,8 +226,9 @@
       var com = typeof _beefData === 'function' ? (_beefData() || {})[r.m.dataKey] : null, fl = com && Array.isArray(com.flows) ? com.flows.slice().sort(function (a, b) { return (b.value || 0) - (a.value || 0); }) : [];
       if (!fl.length) return Object.assign(o, { verdict: 'No trade flows on file for ' + esc(name) + '.' });
       return Object.assign(o, { verdict: 'Largest corridor: ' + clink(fl[0].from) + ' to ' + clink(fl[0].to) + '.', html: '<table class="cp-mini"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="n">' + esc(com.unit || 'kt') + '</th><th scope="col">Basis</th></tr></thead><tbody>'
-        + fl.slice(0, 10).map(function (f) { return '<tr><td>' + clink(f.from) + '</td><td>' + clink(f.to) + '</td><td class="n">' + Number(f.value || 0).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '</td><td class="cp-mute">' + (f.kind === 'observed' ? 'observed' : 'modelled') + '</td></tr>'; }).join('') + '</tbody></table>',
-        prov: 'Curated corridor atlas; FAOSTAT\'s trade matrix does not cover this commodity.' });
+        + fl.slice(0, 10).map(function (f) { return '<tr><td>' + clink(f.from) + '</td><td>' + clink(f.to) + '</td><td class="n">' + Number(f.value || 0).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '</td><td class="cp-mute">' + (f.kind === 'observed' ? 'observed' : 'modelled') + '</td></tr>'; }).join('') + '</tbody></table>'
+        + '<p class="cp-vl cp-maps-a" data-cpgrowa="1"></p><div class="cp-maps is-one">' + growsFig() + '</div>',
+        prov: 'Curated corridor atlas; FAOSTAT\'s trade matrix does not cover this commodity.' + prodNote(r) });
     }
     var maxE = mx.top_exporters[0] ? mx.top_exporters[0].share_pct : 1, big = {}, rep = 0;
     (mx.flows || []).forEach(function (f) { if (!big[f.to] || f.share_of_importer_pct > big[f.to].share_of_importer_pct) big[f.to] = f; });
@@ -174,10 +245,10 @@
       + (single.length ? '<h4>Importers taking half or more from one supplier</h4><ul class="cp-bul cp-dep">' + single.slice(0, 4).map(function (f) {
         var it = mx.top_importers.find(function (e) { return e.iso === f.to; }), cv = it ? coverage(f.to, r.m.dataKey, it.t) : null, part = cv != null && cv < 0.5; if (part) rep++;
         return '<li>' + clink(f.to) + ' <span class="cp-num">' + Math.round(f.share_of_importer_pct) + '%</span> from ' + clink(f.from) + (part ? ' <span class="cp-rep" title="' + esc('The trade matrix sees ' + Math.round(cv * 100) + '% of the USDA PSD import estimate') + '">reported only</span>' : '') + '</li>'; }).join('') + '</ul>' + (single.length > 4 ? '<p class="cp-quiet">' + (single.length - 4) + ' more importers in the same position.</p>' : '') : '')
-      + '<figure class="cp-map" data-cpmap="1"><div class="cp-mapsvg"></div><figcaption>Largest ' + Math.min(14, (mx.flows || []).length) + ' corridors, ' + mx.year + '; line width by tonnes.</figcaption></figure>';
+      + '<p class="cp-vl cp-maps-a" data-cpgrowa="1"></p><div class="cp-maps"><figure class="cp-map" data-cpmap="1"><div class="cp-mapsvg"></div><figcaption>Largest ' + Math.min(14, (mx.flows || []).length) + ' corridors, ' + mx.year + '; line width by tonnes.</figcaption></figure>' + growsFig() + '</div>';
     var e0 = mx.top_exporters[0];
     return Object.assign(o, { verdict: (e0 ? clink(e0.iso) + ' ships ' + Math.round(e0.share_pct) + '% of world exports; the top three ' + Math.round(top3) + '%.' : '') + (single.length ? ' ' + single.length + ' importer' + (single.length > 1 ? 's take' : ' takes') + ' half or more from one supplier.' : ''), html: html,
-      prov: 'FAOSTAT detailed trade matrix, ' + mx.year + ', tonnes.' + (rep ? ' "Reported only": the matrix covers under half of that country\'s USDA PSD imports, so its supplier share is partial.' : '') });
+      prov: 'FAOSTAT detailed trade matrix, ' + mx.year + ', tonnes.' + (rep ? ' "Reported only": the matrix covers under half of that country\'s USDA PSD imports, so its supplier share is partial.' : '') + prodNote(r) });
   }
 
   /* ---------- page ---------- */
@@ -195,6 +266,7 @@
       + CmdRisk.method(r, { photo: ph ? K.title(m) + ' photo by ' + ph.credit + ', via Wikimedia Commons' : '' }) + '</article>';
     var fig = root.querySelector('[data-cpchart]'); if (fig && secs[0]._chart) { fig._m = secs[0]._chart; CmdChart.draw(fig); }
     var mp = root.querySelector('[data-cpmap]'); if (mp && r.mx) CmdChart.map(mp, r.mx);
+    growsFill(root, r, regs, 0);
     spy(root);
   }
   /* Mark the section in view in the sticky nav. */
