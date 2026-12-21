@@ -92,22 +92,26 @@
     (regs || []).filter(function (g) { return g.next_harvest && /\d{4}/.test(g.next_harvest); }).forEach(function (g) {
       var k = g.iso + g.next_harvest; if (seen[k] && (lvl(seen[k].lv) < lvl(g.level) || (lvl(seen[k].lv) === lvl(g.level) && seen[k].nat >= (g.share_of_national || 0)))) return;
       var fl = K.LV_ORD[g.level] != null;
-      var it = { when: g.next_harvest, key: sortKey(g.next_harvest), lv: g.level, rank: lvl(g.level), share: sh[g.iso] || 0, nat: g.share_of_national || 0, html: clink(g.iso) + ', ' + K.regLink(g) + (fl ? ' <span class="cp-wlv">now ' + K.lv(g.level) + '</span>' : ''), short: K.cname(g.iso) + ' ' + K.lower(r.m) + ' harvest' };
+      var it = { flagged: fl, when: g.next_harvest, key: sortKey(g.next_harvest), lv: g.level, rank: lvl(g.level), share: sh[g.iso] || 0, nat: g.share_of_national || 0, html: clink(g.iso) + ', ' + K.regLink(g) + (fl ? ' <span class="cp-wlv">now ' + K.lv(g.level) + '</span>' : ''), short: K.cname(g.iso) + ' ' + K.lower(r.m) + ' harvest' };
       if (seen[k]) items.splice(items.indexOf(seen[k]), 1);
       seen[k] = it; items.push(it);
     });
     restrictions(r).on.forEach(function (x) { if (x.ends_date) items.push({ when: day(x.ends_date), key: String(x.ends_date).slice(0, 7), rank: 3, share: sh[x.iso] || 0, nat: 0, html: clink(x.iso) + ' ' + esc(x.measure) + ' due to end', short: K.cname(x.iso) + ' ' + x.measure + ' ends' }); });
     var byKey = function (a, b2) { return a.key < b2.key ? -1 : a.key > b2.key ? 1 : 0; };
     items.sort(function (a, b2) { return a.rank - b2.rank || b2.share - a.share || b2.nat - a.nat || byKey(a, b2); });
-    var nx = items.slice().sort(byKey)[0];   // earliest date, for the verdict only
+    /* Harvest dates of the flagged areas are already in Supply now (Next harvest column): one pointer line here, not a second list. */
+    var dupes = items.filter(function (i) { return i.flagged; });
+    items = items.filter(function (i) { return !i.flagged; });
     items = items.slice(0, 6);
+    var nx = items.slice().sort(byKey)[0];   // earliest date among the items listed, for the verdict only
     var B = K.briefs(), c = B && K.BRIEF[r.m.dataKey] && B.crops && B.crops[K.BRIEF[r.m.dataKey]];
     var notes = ((c && c.drivers) || []).filter(function (d) { return d.direction === 'watch'; }).map(function (d) { return esc(K.dash(d.evidence)) + (d.source ? ' <span class="cp-mute">(' + esc(d.source) + ')</span>' : ''); });
     var es = (regs || []).map(function (g) { return g.outlook && g.outlook.enso_state; }).filter(Boolean)[0];
     if (es && K.ENSO[r.m.dataKey]) notes.unshift('El Niño: ' + esc(K.dash(es)) + '.');
-    var html = (items.length ? '<ol class="cp-watch">' + items.map(function (i) { return '<li><span class="cp-when">' + esc(i.when) + '</span><span>' + (i.short && / harvest$/.test(i.short) ? '<span class="cp-mute">Harvest </span>' : '') + i.html + '</span></li>'; }).join('') + '</ol>' : '<p class="cp-quiet">No dated harvest or measure on file for ' + esc(K.lower(r.m)) + '.</p>')
+    var pointer = dupes.length ? '<p class="cp-quiet">Harvest dates for the flagged growing areas are in <a href="#cp-s-supply" data-cpjump="cp-s-supply">Supply now</a>.</p>' : '';
+    var html = pointer + (items.length ? '<ol class="cp-watch">' + items.map(function (i) { return '<li><span class="cp-when">' + esc(i.when) + '</span><span>' + (i.short && / harvest$/.test(i.short) ? '<span class="cp-mute">Harvest </span>' : '') + i.html + '</span></li>'; }).join('') + '</ol>' : (dupes.length ? '' : '<p class="cp-quiet">No dated harvest or measure on file for ' + esc(K.lower(r.m)) + '.</p>'))
       + (notes.length ? '<ul class="cp-bul">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' : '');
-    return { id: 'cp-s-watch', label: 'What to watch', verdict: nx ? items.length + ' dated item' + (items.length > 1 ? 's' : '') + ', worst level first; earliest: ' + esc(nx.short) + ', ' + esc(nx.when) + '.' : 'Nothing dated on file.', html: html,
+    return { id: 'cp-s-watch', label: 'What to watch', verdict: nx ? items.length + ' dated item' + (items.length > 1 ? 's' : '') + ' beyond the flagged areas; earliest: ' + esc(nx.short) + ', ' + esc(nx.when) + '.' : dupes.length ? 'Only the flagged areas\' harvests are dated; they are in Supply now.' : 'Nothing dated on file.', html: html,
       prov: 'Harvest windows: crop calendars in crop_signals.json (USDA FAS, FAO GIEWS). Order: crop-monitor level, then the country\'s share of world trade in this commodity (FAOSTAT). Watch notes: the rule-based market brief.' };
   }
 
@@ -126,7 +130,7 @@
   function method(r, extra) {
     var mx = r.mx, li = [], cs = K.csAsOf();
     li.push('Price: World Bank Pink Sheet (CMO), monthly averages in nominal US dollars, observed' + (r.p ? ', latest ' + esc(mon(r.p.month)) : '') + '. No futures feed: no keyless daily futures source returns data.' + (r.lost.length ? ' Not in the latest workbook: ' + esc(r.lost.join(', ').replace(/_/g, ' ')) + '.' : ''));
-    li.push('El Niño periods on the chart: NOAA CPC ONI 0.5 or more. Monthly seasons are on file for the last 14 only; earlier events show their Dec-Feb peak season alone.');
+    li.push('El Niño periods on the chart: months at or above the El Niño threshold (ONI +0.5, NOAA CPC). Monthly seasons are on file for the last 14 only; earlier events show their Dec-Feb peak season alone.');
     if (r.sup) li.push('Supply: crop monitor (crop_signals.json), ' + r.sup.areas + ' growing areas for ' + esc(r.sup.crop) + ', as of ' + esc(day(cs)) + '. Levels come from satellite vegetation health and rain (observed); forecasts, El Niño and price signals add weight but never set a level alone.');
     if (mx) li.push('Trade: FAOSTAT ' + (mx.matrix === 'fertilizer' ? 'fertilizer ' : '') + 'detailed trade matrix, ' + mx.year + ', ' + esc(mx.basis) + '. ' + Math.round(100 - mx.mirror_share_pct) + '% of tonnes are importer-reported, the rest from exporters\' declarations.' + ((mx.exporters_not_reporting || []).length ? ' ' + mx.exporters_not_reporting.map(K.cname).join(', ') + ' filed no export data, so ' + (mx.exporters_not_reporting.length > 1 ? 'their shares are' : 'its share is') + ' seen only through importers and understated.' : '')
       + ' "Reported only": the matrix covers under half of the importer\'s USDA PSD import estimate, so its supplier shares are partial.');

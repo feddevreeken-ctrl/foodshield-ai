@@ -16,9 +16,18 @@
   /* dataKey -> assets/crops photo key (CREDITS.json). No credit, no photo. */
   var PHOTO = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', coffee: 'coffee', cocoa: 'cocoa',
     tea: 'tea', sorghum: 'sorghum', barley: 'barley', groundnuts: 'groundnuts', millet: 'millet', cassava: 'cassava', pulses: 'beans', soyoil: 'soybeans' };
+  /* A source footnote over 35 words goes into a closed fold. */
+  var provNote = function (h) {
+    var n = String(h).replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+    return n > 35 ? '<details class="cp-fold cp-provfold"><summary>Sources and method</summary><p class="cp-prov">' + h + '</p></details>' : '<p class="cp-prov">' + h + '</p>';
+  };
+  /* Plain words beside the index: "VHI under 40" reads "vegetation stressed (VHI under 40)". */
+  var plainReason = function (t) {
+    return String(t).replace(/\bVHI under (\d+)/g, function (m, n, off, str) { return /stressed \($/i.test(str.slice(Math.max(0, off - 12), off)) ? m : 'vegetation stressed (VHI under ' + n + ')'; });
+  };
   var sec = function (o, extraCls) {
     return '<section class="cp-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + o.id + '" aria-labelledby="' + o.id + '-h"><h3 id="' + o.id + '-h">' + esc(o.label) + '</h3>'
-      + (o.verdict ? '<p class="cp-vl">' + (o.plainVerdict ? esc(o.verdict) : o.verdict) + '</p>' : '') + (o.html || '') + (o.prov ? '<p class="cp-prov">' + o.prov + '</p>' : '') + '</section>';
+      + (o.verdict ? '<p class="cp-vl">' + (o.plainVerdict ? esc(o.verdict) : o.verdict) + '</p>' : '') + (o.html || '') + (o.prov ? provNote(o.prov) : '') + '</section>';
   };
   var list = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
 
@@ -86,7 +95,9 @@
     var html = c ? '<div class="cp-seg" role="group" aria-label="Chart period"><button type="button" data-cpmode="12m" aria-pressed="' + (mode === '12m') + '">12 months against ' + c.from + '-' + c.to.slice(2) + '</button><button type="button" data-cpmode="5y" aria-pressed="' + (mode === '5y') + '">5 years</button></div>'
       + '<figure class="cp-chart" data-cpchart="1" data-mode="' + mode + '"><div class="cp-svg"></div><div class="cp-tip" hidden></div><figcaption class="cp-legend"></figcaption></figure>' : '';
     var dr = ((bc && bc.drivers) || []).filter(function (d) { return d.direction !== 'watch'; }).slice(0, 3);
-    if (dr.length) html += '<h4>Drivers on file</h4><ul class="cp-bul">' + dr.map(driver).join('') + '</ul>';
+    var drObs = dr.filter(function (d) { return d.basis !== 'modelled'; }), drScn = dr.filter(function (d) { return d.basis === 'modelled'; });
+    if (drObs.length) html += '<h4>Drivers on file</h4><ul class="cp-bul">' + drObs.map(driver).join('') + '</ul>';
+    if (drScn.length) html += '<div class="cp-scn"><h4>Scenario, not a forecast</h4><ul class="cp-bul">' + drScn.map(driver).join('') + '</ul></div>';
     if (r.live.length > 1) html += '<p class="cp-quiet">Also: ' + r.live.slice(1).map(function (s) { return esc(s.label) + ' ' + K.money(s, s.value) + ', ' + pct(s.chg12) + ' on the year'; }).join('; ') + '.</p>';
     html += local(r);
     o.prov = 'World Bank Pink Sheet monthly averages, nominal US dollars, observed; no futures feed.' + (dr.length ? ' Drivers: written rules in the market brief (USDA PSD, World Bank, the El Niño scenario), each tagged; not a forecast.' : '');
@@ -125,7 +136,7 @@
     var v = n ? n + ' countr' + (n > 1 ? 'ies' : 'y') + ' flagged across ' + sp.areas + ' monitored growing areas; worst ' + esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + list(worst(r).slice(0, 3).map(function (x) { return clink(x.iso); })) + '.'
       : sp.areas + ' ' + esc(name) + ' growing areas checked, none flagged.';
     var tr = function (g) {
-      var why = cleanPlace(K.dash(String(g.reason || '').split(/;\s*/)[0]).replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, ''));
+      var why = cleanPlace(plainReason(K.dash(String(g.reason || '').split(/;\s*/)[0])).replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, ''));
       return '<tr><th scope="row">' + K.regLink(g) + '<small>' + clink(g.iso) + (xs[g.iso] >= 1 ? ' <span class="cp-num">' + Math.round(xs[g.iso]) + '% of world exports</span>' : '') + (g.share_of_national ? ' <span class="cp-num cp-mute">' + Math.round(g.share_of_national) + '% of national area</span>' : '') + '</small></th>'
         + '<td>' + K.lv(g.level) + (why ? '<small>' + esc(why) + '</small>' : '') + '</td><td class="cp-hm cp-season">' + (/^(.)\1{11}$/.test(g.season_strip || '') ? '<span class="cp-mute">year-round</span>' : window.FSSatCrops ? FSSatCrops.strip(g.season_strip) : '') + '</td><td class="cp-num">' + esc(g.next_harvest || '-') + '</td></tr>';
     };
@@ -171,7 +182,7 @@
 
   /* ---------- page ---------- */
   function nav(m, secs, p) {
-    return '<nav class="cp-toc" aria-label="On this page"><span class="cp-toc-id"><b>' + esc(K.title(m)) + '</b>' + (p ? ' <span class="cp-num">' + K.money(p, p.value) + '</span>' : '') + '</span><ul>'
+    return '<nav class="cp-toc" aria-label="On this page"><span class="cp-toc-id"><b>' + esc(K.title(m)) + '</b></span><ul>'
       + secs.map(function (s) { return '<li><a href="#' + s.id + '" data-cpjump="' + s.id + '">' + esc(s.label) + '</a></li>'; }).join('') + '</ul></nav>';
   }
   function render(root, dk) {

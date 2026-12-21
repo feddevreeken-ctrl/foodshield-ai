@@ -49,7 +49,7 @@
   function itemHtml(row) {
     var reg = regionOfRow(row), crop = row.crop_label || String(row.crop || '').replace(/_/g, ' ');
     var cty = typeof fsCountryLink === 'function' ? fsCountryLink(row.iso, cname(row.iso, reg)) : esc(cname(row.iso, reg));
-    var one = reg && reg.score && reg.score.one_signal ? '<span class="ew-cl-one" title="The level rests on one observed signal family">one signal</span>' : '';
+    var one = reg && reg.score && reg.score.one_signal ? '<span class="ew-cl-one" title="The level rests on one observed signal family">(one signal)</span>' : '';
     var share = reg && reg.share_of_national != null ? Math.round(reg.share_of_national) + '% of national ' + esc(crop) + ' area' : '';
     var place = reg ? '<span class="ew-cl-pl">' + esc(plain(reg.place || reg.area)) + '</span>' + (share ? '<span class="ew-cl-sh">' + share + '</span>' : '') : '';
     var hv = row.next_harvest ? 'Harvest ' + esc(row.next_harvest) : (reg && reg.perennial ? 'Year-round' : '');
@@ -78,7 +78,8 @@
       var groups = LV.map(function (lv) {
         var rs = flagged.filter(function (r) { return r.level === lv; });
         if (!rs.length) return '';
-        var head = '<h3 class="ew-cl-g">' + icon(lv) + esc(FSCrop.word[lv] || lv) + ': <span>' + rs.length + ' crop' + (rs.length === 1 ? '' : 's') + '</span></h3>';
+        var nCty = {}; rs.forEach(function (r) { nCty[r.iso] = 1; }); nCty = Object.keys(nCty).length;
+        var head = '<h3 class="ew-cl-g">' + icon(lv) + esc(FSCrop.word[lv] || lv) + ': <span>' + rs.length + ' crop' + (rs.length === 1 ? '' : 's') + ' in ' + nCty + ' countr' + (nCty === 1 ? 'y' : 'ies') + '</span></h3>';
         var more = rs.length > SHOW ? '<details class="ew-cl-more"><summary>' + (rs.length - SHOW) + ' more at ' + esc(FSCrop.word[lv] || lv) + '</summary><ol class="ew-cl">' + rs.slice(SHOW).map(itemHtml).join('') + '</ol></details>' : '';
         return '<div class="ew-cl-grp">' + head + '<ol class="ew-cl">' + rs.slice(0, SHOW).map(itemHtml).join('') + '</ol>' + more + '</div>';
       }).join('');
@@ -86,7 +87,8 @@
       var byCty = {}; quiet.forEach(function (r) { var n = cname(r.iso); (byCty[n] = byCty[n] || []).push(r.crop_label || String(r.crop).replace(/_/g, ' ')); });
       var quietHtml = quiet.length ? '<details class="ew-fold ew-cl-quiet"><summary>' + quiet.length + ' checked, no flag' + (nod.length ? ' (' + nod.length + ' more without data)' : '') + '</summary><p>' +
         Object.keys(byCty).sort().map(function (n) { return '<b>' + esc(n) + '</b> ' + esc(byCty[n].join(', ')); }).join(' · ') + '</p></details>' : '';
-      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + groups + quietHtml +
+      var oneLegend = flagged.some(function (r) { var g = regionOfRow(r); return g && g.score && g.score.one_signal; }) ? '<p class="ew-cl-legend">(one signal) = the level rests on a single satellite index.</p>' : '';
+      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + groups + oneLegend + quietHtml +
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
         '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +
@@ -112,7 +114,7 @@
       var flagged = have.filter(function (r) { return FLAG[k][r.signals[k]['class']]; }).sort(function (a, b) {
         return SEV[a.signals[k]['class']] - SEV[b.signals[k]['class']] || ORD[a.level] - ORD[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0); });
       var asof = Object.keys(dates).sort().pop();
-      var tally = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (l) { return '<span class="ew-satc" style="--c:' + esc(COL[cls[l]] || '#888') + '"><i></i>' + esc(l) + ' ' + counts[l] + '</span>'; }).join('') + (noRead ? '<span class="ew-satc is-none"><i></i>no reading ' + noRead + '</span>' : '');
+      var tally = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (l) { return '<span class="ew-satc" style="--c:' + esc(COL[cls[l]] || '#888') + '"><i></i>' + esc(l) + ' ' + counts[l] + '</span>'; }).join('') + (noRead ? '<span class="ew-satc is-none"><i class="is-hatch"></i>no reading ' + noRead + '</span>' : '');
       var li = function (r) { return '<li><a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(cap(r.crop_label || r.crop) + ', ' + plain(r.place || r.area) + ', ' + (r.country || r.iso)) + '</a>: ' + esc(r.signals[k].label) + '</li>'; };
       var list = flagged.slice(0, 5).map(li).join('');
       return '<div class="ew-sat-col"><div class="ew-sat-ct">' + esc(NAME[k]) + '</div><div class="ew-sat-asof">' + (have.length ? 'as of ' + esc(asof ? fmtDate(asof) : 'n/a') + ', ' + have.length + ' growing regions read, ' + flagged.length + ' in a flagged class' : 'no readings') + '</div>' +

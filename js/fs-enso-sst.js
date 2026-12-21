@@ -215,7 +215,7 @@
       (ol.length ? '<path d="' + fc + '" fill="none" stroke="#8fb1cf" stroke-width="2" stroke-dasharray="5 4"/>' : '') +
       '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(tr[k].anom).toFixed(1) + '" r="3" fill="var(--warm,#e8913a)"/>' +
       lab(0, seasonWords(tr[0].season)) + lab(k, seasonWords(tr[k].season)) + (last ? lab(n - 1, seasonWords(last.season)) : '') + '</svg>' +
-      '<p class="fsmur-note">Forecast issued ' + esc((ol[0] || {}).issued || '') + ', put on the same scale as the observed line; the band holds 9 in 10 outcomes. <a href="#enso-analog-anchor" class="fsmur-more">Full plume and past events</a></p></figure>';
+      '<p class="fsmur-note">Forecast issued ' + esc(/^\d{4}-\d{2}-\d{2}$/.test((ol[0] || {}).issued || '') ? dtext(ol[0].issued) : ((ol[0] || {}).issued || '')) + ', put on the same scale as the observed line; the band holds 9 in 10 outcomes. <a href="#enso-analog-anchor" class="fsmur-more">Full plume and past events</a></p></figure>';
   }
   function renderBar() {
     if (!st.bar) return;

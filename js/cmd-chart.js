@@ -114,7 +114,7 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
     var lg = fig.querySelector('.cp-legend');
     if (lg) lg.innerHTML = '<span><i class="k-ln"></i>Price, observed</span>' + (five ? '' : '<span><i class="k-prior"></i>Year before</span><span><i class="k-band"></i>' + c.from + '-' + c.to + ' range for the month</span>')
-      + (en ? '<span><i class="k-en"></i>El Niño, ONI 0.5 or more</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure, published (hatched)</span>' : '');
+      + (en ? '<span><i class="k-en"></i>El Niño threshold (ONI +0.5)</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure, published (hatched)</span>' : '');
   }
   function mode(btn) {
     var fig = btn.closest('.cp-sec') && btn.closest('.cp-sec').querySelector('[data-cpchart]'); if (!fig) return;

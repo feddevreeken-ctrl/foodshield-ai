@@ -4372,6 +4372,9 @@ a.bb-link:hover, a.bb-link:focus-visible { color:var(--t1); text-decoration:unde
 .fs-al-t { font-size:13px; color:var(--t1); line-height:1.4; }
 .fs-al-sev { font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; padding:1px 6px; border-radius:3px; margin-right:4px; background:var(--bg3); color:var(--t2); }
 .fs-al-row.is-high .fs-al-sev { background:#c44b3c22; color:#e0715f; }
+.fs-al-why { text-transform:none; letter-spacing:0; font-size:10.5px; margin-left:6px; padding-left:6px; border-left:1px solid #e0715f66; color:var(--t2); }
+.fs-al-row.is-nowcast { border:1px dashed var(--b2); border-radius:3px; padding:8px 10px; margin:4px 0; }
+.fs-al-row.is-nowcast .fs-al-t { color:var(--t2); }
 .fs-al-d { font-size:12px; color:var(--t2); line-height:1.5; margin-top:2px; }
 .fs-al-m { font-size:10.5px; color:var(--t3); font-family:'Geist Mono',monospace; margin-top:3px; }
 .fs-al-m a { color:var(--t2); }
@@ -13787,6 +13790,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
       linear-gradient(to right, rgba(0,0,0,.55), transparent) left / 12px 100% no-repeat scroll, linear-gradient(to left, rgba(0,0,0,.55), transparent) right / 12px 100% no-repeat scroll; }
   #tab-elnino .enso-strength-table :is(th, td) { min-width:50px; }
   #tab-elnino .enso-strength-table :is(thead th:first-child, tbody th) { min-width:88px; }
+  /* r8b: the strength name column stays put while the seasons scroll; a right-edge fade is the scroll cue (gone at the end). */
+  #tab-elnino .enso-strength-table :is(thead th:first-child, tbody th[scope=row], tfoot th[scope=row]) { position:sticky; left:0; z-index:2; background:var(--plate); box-shadow:-4px 0 0 var(--plate), 1px 0 0 var(--grid); }
+  #tab-elnino .enso-strength-table { min-width:0; }
+  #tab-elnino .enso-strength-scroll { position:relative; }
+  #tab-elnino .enso-strength-scroll::after { content:''; position:absolute; top:0; right:0; bottom:0; width:34px; pointer-events:none; z-index:3; background:linear-gradient(to left, var(--plate) 8%, transparent); transition:opacity .15s; }
+  #tab-elnino .enso-strength-scroll.is-end::after { opacity:0; }
   /* Outlook table: one card per harvest. */
   #tab-elnino .enso-outlook-table { display:block; }
   #tab-elnino .enso-outlook-table thead { display:none; }
@@ -41781,21 +41790,29 @@ async function renderAlertsPanel() {
   const fc = list.filter(a => modelled(a) && !old(a)).sort(byRank);
   const stale = list.filter(old).sort((a, b) => (when(b) || 0) - (when(a) || 0));
   const KIND = { observed: 'observed', policy: 'policy', composite: 'FoodShield score', el_nino: 'El Niño', forecast: 'modelled' };
+  /* r8b: a source id never shows raw (underscores to spaces, first letter capital); the two FoodShield/JRC feeds get short names.
+     A "High" tag keeps the source's own severity and says why: ASAP code 2 = major hotspot, GDACS Red, IPC Phase 5 present. */
+  const srcName = s => { const t = String(s || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^FoodShield nowcast( composite)?$/i.test(t)) return 'FoodShield nowcast (modelled)';
+    if (/^JRC ASAP hotspot( assessment)?s?$/i.test(t)) return 'JRC ASAP hotspots';
+    return t.replace(/^./, c => c.toUpperCase()); };
+  const highWhy = a => /JRC ASAP/i.test(a.source || '') ? 'JRC ASAP major hotspot' : /GDACS/i.test(a.source || '') ? 'GDACS red alert' : /IPC/i.test(a.source || '') ? 'IPC Phase 5 present' : '';
+  const isNow = a => a.kind === 'composite';
   const row = (a, isFc) => {
     const on = a.iso && watch.includes(a.iso);
     const star = a.iso ? `<button type="button" class="fs-al-star${on ? ' is-on' : ''}" data-watch="${_escFeed(a.iso)}" aria-pressed="${on}" title="${on ? 'Remove' : 'Add'} ${_escFeed(a.country || a.iso)} ${on ? 'from' : 'to'} your watchlist">${on ? '★' : '☆'}</button>` : '<span class="fs-al-star"></span>';
     const href = /^https?:\/\//.test(a.url || '') ? a.url : '';
-    const sev = isFc ? '<span class="fs-al-sev is-model">Modelled</span>' : (a.severity === 'high' ? '<span class="fs-al-sev">High</span>' : '');
-    return `<div class="fs-al-row is-${isFc ? 'model' : _escFeed(a.severity)}">${star}<div><div class="fs-al-t">${sev}${sev ? ' ' : ''}${_escFeed(a.title)}</div>
-      <div class="fs-al-d">${_escFeed(clip(a.detail))}</div>
-      <div class="fs-al-m">${a.iso && fsCountryIso(a.iso) ? fsCountryLink(a.iso, a.country) + ' · ' : ''}${a.commodity && fsCropKey(a.commodity) ? fsCropLink(a.commodity) + ' · ' : ''}${_escFeed(KIND[a.kind] || a.kind)} · ${href ? `<a href="${_escFeed(href)}" target="_blank" rel="noopener">${_escFeed(a.source)}</a>` : _escFeed(a.source)} · ${_escFeed(dated(a))}</div></div></div>`;
+    const sev = isFc || isNow(a) ? '<span class="fs-al-sev is-model">Modelled</span>' : (a.severity === 'high' ? `<span class="fs-al-sev">High${highWhy(a) ? `<span class="fs-al-why">${_escFeed(highWhy(a))}</span>` : ''}</span>` : '');
+    return `<div class="fs-al-row is-${isFc ? 'model' : _escFeed(a.severity)}${isNow(a) && !isFc ? ' is-nowcast' : ''}">${star}<div><div class="fs-al-t">${sev}${sev ? ' ' : ''}${_escFeed(a.title)}</div>
+      <div class="fs-al-d">${_escFeed(clip(a.detail, /JRC ASAP/i.test(a.source || '') ? 330 : 190))}</div>
+      <div class="fs-al-m">${a.iso && fsCountryIso(a.iso) ? fsCountryLink(a.iso, a.country) + ' · ' : ''}${a.commodity && fsCropKey(a.commodity) ? fsCropLink(a.commodity) + ' · ' : ''}${_escFeed(KIND[a.kind] || a.kind)} · ${href ? `<a href="${_escFeed(href)}" target="_blank" rel="noopener">${_escFeed(srcName(a.source))}</a>` : _escFeed(srcName(a.source))} · ${_escFeed(dated(a))}</div></div></div>`;
   };
   const SHOW = 6;
   const group = (items, isFc) => items.slice(0, SHOW).map(a => row(a, isFc)).join('') +
     (items.length > SHOW ? `<details class="fs-al-more"><summary>${items.length - SHOW} more</summary>${items.slice(SHOW).map(a => row(a, isFc)).join('')}</details>` : '');
-  const nHigh = obs.filter(a => a.severity === 'high').length;
+  const nHigh = obs.filter(a => a.severity === 'high' && !isNow(a)).length, nNow = obs.filter(isNow).length;
   el.innerHTML = `<section class="fs-alerts" aria-label="Needs attention this week">
-    <div class="fs-al-h"><div><b>Needs attention this week</b> <span>${obs.length} observed${nHigh ? `, ${nHigh} high` : ''} · ${fc.length} forecast note${fc.length === 1 ? '' : 's'}</span></div>
+    <div class="fs-al-h"><div><b>Needs attention this week</b> <span>${obs.length - nNow} observed${nHigh ? `, ${nHigh} high` : ''}${nNow ? ` · ${nNow} modelled nowcast${nNow === 1 ? '' : 's'}` : ''} · ${fc.length} forecast note${fc.length === 1 ? '' : 's'}</span></div>
       <div class="fs-al-tabs" role="tablist"><button type="button" role="tab" data-alview="all" aria-selected="${_fsAlertsView === 'all'}">All</button><button type="button" role="tab" data-alview="watch" aria-selected="${_fsAlertsView === 'watch'}">My watchlist (${watch.length})</button><a href="/data/alerts.xml" title="Atom feed: subscribe in any feed reader">Feed</a></div></div>
     <div class="fs-al-list">${obs.length ? group(obs, false) : `<p class="fs-al-empty">${_fsAlertsView === 'watch' ? 'No observed alerts for your watchlist. Star a country on any alert to add it.' : 'No observed alerts in the last 90 days.'}</p>`}</div>
     ${fc.length ? `<details class="fs-al-fc"><summary>Forecast notes (${fc.length}, modelled: ECMWF EC46, never set a level)</summary><div class="fs-al-list">${fc.map(a => row(a, true)).join('')}</div></details>` : ''}
@@ -49943,6 +49960,9 @@ function fsReportMailHref() {
       '<p>CPC percentages are on RONI; the harvest fit uses ONI' + (S.strengths && S.strengths.oni_roni_gap && typeof S.strengths.oni_roni_gap.jja_gap === 'number' ? ', which ran ' + num(S.strengths.oni_roni_gap.jja_gap, 1).replace('+', '') + ' °C above RONI in June-August; the gap moves through an event.' : '.') + (small.length ? ' ' + esc(small.join('; ')) + '.' : '') + '</p>' +
       '<p>Columns are CPC’s overlapping three-month seasons, each headed by its middle month. Median row: CPC’s median RONI, 5th to 95th percentile below it. “Peak” marks the season where that median is highest; “today” sits in the season centred on this month.</p>' +
       '<p><a href="' + esc(safeUrl(T.url)) + '" target="_blank" rel="noopener">CPC strength probabilities</a></p></div></details></figcaption></figure>';
+    /* r8b: on a phone the table scrolls sideways; a fade on the right edge says there is more, and goes at the end. */
+    var scBox = el.querySelector('.enso-strength-scroll'), scTb = scBox && scBox.querySelector('table');
+    if (scTb) { var scEnd = function () { scBox.classList.toggle('is-end', scTb.clientWidth > 0 && scTb.scrollLeft + scTb.clientWidth >= scTb.scrollWidth - 2); }; scTb.addEventListener('scroll', scEnd, { passive: true }); if (window.ResizeObserver) new ResizeObserver(scEnd).observe(scTb); else window.addEventListener('resize', scEnd); scEnd(); }
     mergeAgencies();
   }
   /* The agencies' latest products sit inside the strength plate, under CPC's odds: "do the others agree" next to them.
@@ -50725,7 +50745,7 @@ function fsReportMailHref() {
        cosmetic: the first says what a 64-year regression expects, the second
        says what feeds are reporting today. Mixing them in one flat list would
        invite exactly the conflation this page exists to prevent. */
-    var modelled = [['harvest27', 'Modelled 2027 harvests (' + (S.outlook && S.outlook.cases && S.outlook.cases.record ? 'ONI +' + num(S.outlook.cases.record.oni, 1) + ', fit ceiling' : 'the fit’s strongest winter') + ')'], ['rain', 'El Niño’s usual rainfall (published studies)'], ['impact', 'Modelled production shock'],
+    var modelled = [['harvest27', 'Modelled 2027 harvests (' + (S.outlook && S.outlook.cases && S.outlook.cases.record ? 'ONI ' + num(S.outlook.cases.record.oni, 1) + ', fit ceiling' : 'the fit’s strongest winter') + ')'], ['rain', 'El Niño’s usual rainfall (published studies)'], ['impact', 'Modelled production shock'],
                     ['crop', 'Strongest fitted crop'],
                     ['coverage', 'Model coverage']];
     var liveModes = [['asap', 'Agricultural hotspots (JRC ASAP)'],
@@ -50832,7 +50852,10 @@ function fsReportMailHref() {
     if (tl) tl.onchange = function () { S.showLanes = this.checked; toggleLanes(); renderLegend(); };
     if (tpo) tpo.onchange = function () { S.showPorts = this.checked; togglePorts(); renderLegend(); };
     if (tln) tln.onchange = function () { S.showLaNina = this.checked; drawLanes(); toggleLanes(); renderLegend(); };
-    if (tao) tao.onchange = function () { S.showAsapOut = this.checked; paint(); renderLegend(); };
+    /* 2026-12-21 (gate r44/r45: one harvest callout stayed hidden after the outlines went off): paint() places the callouts
+       while the key and NOW box still have their old size; place them again one frame after both settle. */
+    if (tao) tao.onchange = function () { S.showAsapOut = this.checked; paint(); renderLegend();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { placeChokepointLabels(); placeFollowLabels(); }); };
     var tsv = document.getElementById('enso-tog-satveg'), tsr = document.getElementById('enso-tog-satrain');
     if (tsv) tsv.onchange = function () { S.showSatVeg = this.checked; syncSatMarks(); renderLegend(); };
     if (tsr) tsr.onchange = function () { S.showSatRain = this.checked; syncSatMarks(); renderLegend(); };
@@ -57739,7 +57762,7 @@ function fsReportMailHref() {
   function storyLeadHTML(L) {
     return '<h2 class="enso-story-h">' + esc(L.h) + '</h2>' + (L.nums && L.nums.length ? '<div class="enso-kpis">' + L.nums.map(function (n) {
       return '<div class="enso-kpi is-' + n.k + '"><b class="enso-kpi-v">' + esc(n.v) + '</b><p class="enso-kpi-l">' + esc(n.l) + '</p><small class="enso-kpi-d">' + esc(STORY_KW[n.k]) + ' · ' + esc(n.d) + '</small></div>';
-    }).join('') + '</div>' : '') + (L.note ? '<p class="enso-story-key">' + esc(L.note) + '</p>' : '');
+    }).join('') + '</div>' : '') + (L.note ? '<details class="enso-story-why"><summary>Why three numbers</summary><p class="enso-story-key">' + esc(L.note) + '</p></details>' : '');
   }
   /* The six steps. 2026-12-16 (owner: "the el nino rain tab doesnt open anything"): Rain is a lens of its own now. */
   var STORY_CHAIN = [['elnino', 'Ocean'], ['ensorain', 'Rain'], ['ensoharvest', 'Harvests'], ['ensowater', 'Shipping'], ['ensomoney', 'Prices'], ['ensolive', 'People']];
@@ -59373,6 +59396,10 @@ function fsReportMailHref() {
       '#tab-elnino .enso-lim-h { grid-row: 1 !important; }',
       '#tab-elnino .enso-lang { font-weight: 400; color: var(--t3); white-space: nowrap; }',
       '#tab-elnino .enso-story-key { margin: 14px 0 0; max-width: 92ch; font: 400 13px/1.45 Geist, sans-serif; color: var(--t2); }',
+      '#tab-elnino .enso-story-why { margin: 10px 0 0; }',
+      '#tab-elnino .enso-story-why > summary { cursor: pointer; font: 400 12.5px/1.4 Geist, sans-serif; color: var(--t2); padding: 6px 0; min-height: 24px; }',
+      '#tab-elnino .enso-story-why > summary:hover { color: var(--t1); }',
+      '#tab-elnino .enso-story-why .enso-story-key { margin-top: 4px; }',
       /* r8b: phone step strip. Steps snap to the left edge so none is left cut at the start; an edge fade on the side
          that still scrolls says there is more. Status text is shortened at a word boundary in storyChainFit. */
       '@media (max-width: 760px) {',
@@ -59761,11 +59788,13 @@ function fsReportMailHref() {
 .ew-cl-g{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--t1);margin:0 0 4px;}
 .ew-cl-g span{font:400 12px 'Geist Mono',monospace;color:var(--t-meta);}
 .ew-cl{list-style:none;margin:0;padding:0;border-top:1px solid var(--b1);}
-.ew-cl-it{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(150px,1fr) minmax(220px,2.3fr) 118px 190px;gap:3px 14px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--b1);font-size:12.5px;line-height:1.4;color:var(--t2);}
+.ew-cl-it{display:grid;grid-template-columns:210px 200px minmax(0,1fr) 132px 170px;gap:3px 14px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--b1);font-size:12.5px;line-height:1.4;color:var(--t2);}
 .ew-cl-n{display:flex;align-items:baseline;gap:6px;color:var(--t1);font-weight:500;}
 .ew-cl-n>span{min-width:0;}
 .ew-cl-n .ewm-ic{flex:none;position:relative;top:1px;}
-.ew-cl-one{display:inline-block;vertical-align:1px;margin-left:4px;font:500 10px/1.3 'Geist Mono',monospace;color:var(--t2);border:1px solid var(--b2);border-radius:3px;padding:0 5px;white-space:nowrap;}
+.ew-cl-one{display:inline;margin-left:2px;font-size:11.5px;color:var(--t3);white-space:nowrap;}
+.ew-cl-legend{font-size:11.5px;line-height:1.4;color:var(--t3);margin:2px 0 12px;}
+.ew-satc.is-none i.is-hatch{background:repeating-linear-gradient(45deg,var(--t3) 0 1.5px,transparent 1.5px 4px);border-color:var(--t3);}
 .ew-cl-p{display:flex;flex-direction:column;min-width:0;}
 .ew-cl-pl{color:var(--t1);}
 .ew-cl-sh{font-size:11px;color:var(--t-meta);}
