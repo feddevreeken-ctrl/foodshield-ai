@@ -8,6 +8,7 @@ the app from treating "file exists" as equivalent to "source is healthy".
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -813,14 +814,27 @@ def infer_status(spec, envelope, count, period):
     # 2026-10-04 — collectors may report these literal statuses; a full row
     # count must not promote their explicitly incomplete output to healthy.
     if explicit in ("degraded", "partial"):
-        return "degraded", "source reported degraded or partial results"
+        _sr = meta.get("stale_rows")
+        if isinstance(_sr, list) and _sr:
+            _iso = [str(r.get('iso3')) for r in _sr if isinstance(r, dict) and r.get('iso3')]
+            _more = f" +{len(_iso) - 12} more" if len(_iso) > 12 else ""
+            return "degraded", (f"{len(_sr)} countries still show an older month: no newer upstream month found "
+                                f"({', '.join(_iso[:12])}{_more})")
+        _fl = meta.get("failed")
+        if isinstance(_fl, list) and _fl:
+            _nm = [str(x.get('name') or x.get('id') or x.get('key') or '?') if isinstance(x, dict) else str(x) for x in _fl]
+            _more = f" +{len(_nm) - 8} more" if len(_nm) > 8 else ""
+            return "degraded", f"{len(_fl)} of the requested points failed in the last run ({', '.join(_nm[:8])}{_more})"
+        _why = meta.get("reason")
+        return "degraded", str(_why) if _why else "source reported degraded or partial results"
     if explicit == "degraded_feeds":
         # A multi-source feed where a large share of sources failed. The item
         # count stays healthy because the survivors fill the page, which is
         # exactly why the count cannot be trusted as a health signal here.
         return "degraded", "a significant share of upstream sources failed this run"
     if explicit == "degraded_partial":
-        return "degraded", "pagination truncated — the result set is incomplete"
+        _why = meta.get("reason")
+        return "degraded", str(_why) if _why else "incomplete result; the collector gave no reason"
     # Only treat as setup_required when the meta explicitly signals missing
     # credentials / pending approval. The earlier "appname" token matched
     # ReliefWeb's healthy source string (which embeds "appname=foodshield"
@@ -871,6 +885,19 @@ def infer_status(spec, envelope, count, period):
 
 def main():
     rows = {}
+    # Previous manifest, read only to carry each feed's "last clean run" forward (see last_ok_at below).
+    try:
+        _prev = (read_envelope(DATA_DIR / "source_manifest.json") or {}).get("data", {}).get("sources", {}) or {}
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        print(f"[WARN] source_manifest.json unreadable, last_ok_at carried from git HEAD instead: {e}", file=sys.stderr)
+        try:
+            import subprocess
+            _raw = subprocess.run(["git", "show", "HEAD:data/source_manifest.json"], capture_output=True, text=True,
+                                  timeout=30, cwd=str(DATA_DIR.parent), check=True).stdout
+            _prev = ((json.loads(_raw) or {}).get("data", {}) or {}).get("sources", {}) or {}
+        except Exception as e2:  # noqa: BLE001 - logged; history then starts empty
+            print(f"[WARN] git HEAD manifest unavailable too, last_ok_at history starts empty: {e2}", file=sys.stderr)
+            _prev = {}
     summary = {
         "total_sources": len(SOURCES),
         "ok_sources": 0,
@@ -975,6 +1002,17 @@ def main():
                 reason = f"stale — no successful refresh in {_age}d (cadence: {spec['cadence']})"
                 rows[spec["key"]]["status"] = status
                 rows[spec["key"]]["reason"] = reason
+        # last_ok_at: when this feed last finished a complete, healthy run. A healthy row is its own
+        # generated_at; an unhealthy one keeps the date carried over from the previous manifest, so the
+        # page can say "last clean run <date>" next to a degraded feed (None until one has been seen).
+        if spec.get("mode") != "manual":
+            _p = _prev.get(spec["key"]) or {}
+            _carried = _p.get("last_ok_at") or (_p.get("generated_at") if _p.get("status") == "ok" else None)
+            if status == "ok" and generated_at:
+                _new = generated_at
+                rows[spec["key"]]["last_ok_at"] = max(_new, _carried) if _carried else _new  # never move backwards
+            else:
+                rows[spec["key"]]["last_ok_at"] = _carried
         if status == "ok":
             summary["ok_sources"] += 1
             summary["healthy_sources"] += 1

@@ -21341,7 +21341,26 @@ function sourceHealthCounts(summary) {
   const total = Number(s.total_sources) || 0, curated = Number(s.manual_sources) || 0, ok = Number(s.ok_sources) || 0;
   const auto = Math.max(0, total - curated);
   return { ok, auto, curated, total, issues: Math.max(0, auto - ok), stale: Number(s.stale_sources) || 0,
-    text: `${ok}/${auto} automated healthy · ${curated} curated` };
+    text: `${total} sources: ${auto} refreshed automatically (${ok} healthy), ${curated} curated by hand` };
+}
+/* The automatic feeds that are not healthy right now, read from the manifest rows (same rule as the counts:
+   every automatic row whose status is not 'ok'). Each carries its cause and its dates, so the pill, the footer
+   and the dialog can name them instead of only counting them. */
+function sourceIssueRows() {
+  const src = LIVE.manifest?.sources || {};
+  return Object.entries(src)
+    .filter(([, r]) => r && r.status !== 'ok' && r.status !== 'manual')
+    .map(([key, r]) => ({ key, label: r.label || key, status: r.status, reason: r.reason || '',
+      last: r.generated_at || null, lastOk: r.last_ok_at || null }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+function sourceIssueDate(ts) {
+  const d = ts ? new Date(ts) : null;
+  return d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null;
+}
+function sourceIssueLine(r) {
+  const ok = sourceIssueDate(r.lastOk), last = sourceIssueDate(r.last);
+  return `${r.label}: ${r.reason || sourceStatusLabel(r.status).toLowerCase()}. Last clean run ${ok || 'not recorded'}${last ? `, last refresh ${last}` : ''}.`;
 }
 function sourceManifestEntry(key) {
   return LIVE.manifest?.sources?.[key] || null;
@@ -21432,8 +21451,9 @@ function updateLiveStatusUI() {
     dot.style.background = color;
     dot.style.boxShadow = `0 0 6px ${color}`;
     const issuesText = issues > 0 ? `, ${issues} need attention` : '';
-    const staleText = '';
-    pill.title = `Source health: ${hc.text}${issuesText}${staleText}. Snapshot refreshed ${formatSnapshotTime(summary.loaded_at)}${age ? ` (${age})` : ''}. Click for details.`;
+    const _il = sourceIssueRows();
+    const namesText = _il.length ? `\nNeed attention:\n${_il.map(r => '- ' + sourceIssueLine(r)).join('\n')}` : '';
+    pill.title = `Healthy automatic sources: ${healthy} of ${total}. ${hc.text}${issuesText}. Snapshot refreshed ${formatSnapshotTime(summary.loaded_at)}${age ? ` (${age})` : ''}.${namesText}\nClick for the full list.`;
     // v20.30 — also tint the footer 'Data status' dot
     const footerDot = document.getElementById('bb-status-dot');
     if (footerDot) {
@@ -21476,6 +21496,14 @@ function showLiveStatusDialog() {
         </div>
       </div>`).join('');
 
+  const _esc1 = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const _attn = sourceIssueRows();
+  const attnHtml = _attn.length ? `
+      <div style="background:var(--bg0);border:1px solid var(--b1);border-left:3px solid #c9a957;border-radius:3px;padding:8px 12px;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:700;color:var(--t1);margin-bottom:4px;">${_attn.length} need${_attn.length === 1 ? 's' : ''} attention</div>
+        ${_attn.map(r => `<div style="font-size:11px;color:var(--t2);line-height:1.5;padding:2px 0;"><b style="color:${sourceStatusColor(r.status)};font-weight:600;">${_esc1(r.label)}</b>: ${_esc1(r.reason || sourceStatusLabel(r.status))}. Last clean run ${_esc1(sourceIssueDate(r.lastOk) || 'not recorded')}${sourceIssueDate(r.last) ? `, last refresh ${_esc1(sourceIssueDate(r.last))}` : ''}.</div>`).join('')}
+      </div>` : '';
+
   // v20.30 — compact modal. 560px wide, 70vh max, slim padding. Lives at the
   // bottom-right rather than centered, like a developer-tools panel.
   const modal = document.createElement('div');
@@ -21487,7 +21515,7 @@ function showLiveStatusDialog() {
         <div style="display:flex;align-items:baseline;gap:10px;min-width:0;">
           <div style="font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.01em;">Data status</div>
           <div style="font-size:10.5px;color:var(--t3);">
-            ${summary ? `${sourceHealthCounts(summary).text} · ${summary.total_sources || 'n/a'} pipelines` : 'Retrieving the source manifest…'}
+            ${summary ? sourceHealthCounts(summary).text : 'Retrieving the source manifest…'}
             ${summary && summary.loaded_at ? ` · ${formatAge(summary.loaded_at) || formatSnapshotTime(summary.loaded_at)}` : ''}
           </div>
         </div>
@@ -21496,6 +21524,7 @@ function showLiveStatusDialog() {
       <div style="font-size:var(--fs-prose);color:var(--t3);margin-bottom:10px;line-height:1.5;">
         <span style="color:#6ba36b">Healthy</span> · <span style="color:#7c9fcf">Manual</span> · <span style="color:#c9a957">Degraded</span> · <span style="color:#d27a3e">Setup required</span> · <span style="color:#c44b3c">Failed</span> · <span style="color:#b58ad6">Stale data</span>. Monthly and annual upstreams can be healthy even when they did not change today.
       </div>
+      ${attnHtml}
       <div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:0 12px;">
         ${rows || '<div style="padding:12px 0;color:var(--t3);font-size:12px;">Source manifest not loaded yet.</div>'}
       </div>
@@ -21828,7 +21857,7 @@ function renderDataStatusTab() {
     <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;overflow:hidden;margin-bottom:18px;">
       <div style="padding:14px 18px;border-bottom:1px solid var(--b1);background:var(--bg0);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div>
-          <div style="font-size:13px;font-weight:700;color:var(--t1);">All ${total} data pipelines</div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);">All ${total} data sources</div>
           <div style="font-size:10.5px;color:var(--t3);margin-top:2px;">Ordered with attention-needed items first. Click the JSON link above for the raw manifest.</div>
         </div>
       </div>
@@ -21887,7 +21916,7 @@ function renderDataStatusTab() {
   // Update the subnav pill count
   const pill = document.getElementById('datastatus-pill-count');
   if (pill) {
-    pill.textContent = `${healthy}/${total}`;
+    pill.textContent = `${healthy}/${Math.max(0, total - curated)}`;
     pill.style.display = 'inline-block';
     pill.style.color = summaryColor;
     pill.style.background = summaryColor + '24';
@@ -22543,17 +22572,18 @@ async function loadLiveData() {
     const _n = Number(_sum.total_sources)
       || (LIVE.manifest?.sources ? Object.keys(LIVE.manifest.sources).length : 0);
     const _bb = document.getElementById('bb-source-count');
-    if (_bb && _n) _bb.textContent = `${_n} data pipelines`;
+    if (_bb && _n) _bb.textContent = `${_n} data sources`;
     // v79 — tooltip carried its own hardcoded "34"; derive it too.
     const _link = document.getElementById('bb-status-link');
-    if (_link && _n) _link.title = `Open Sources: all ${_n} data pipelines, what each feeds and when it last refreshed`;
+    if (_link && _n) _link.title = `Open Sources: all ${_n} data sources, what each feeds and when it last refreshed`;
     // 2026-12-14 — health in the footer is the header pill's own figure (sourceHealthCounts), so the two cannot disagree.
     const _bbH = document.getElementById('bb-health');
     if (_bbH && _n) {
       const _h = sourceHealthCounts(_sum);
-      _bbH.textContent = `${_h.ok}/${_h.auto} automated healthy`;
+      _bbH.textContent = `${_h.auto} automatic · ${_h.ok} healthy`;
       const _hl = document.getElementById('bb-health-link');
-      if (_hl) _hl.title = `Open Data status: ${_h.text}${_h.issues ? `, ${_h.issues} need attention` : ''}`;
+      const _hi = sourceIssueRows();
+      if (_hl) _hl.title = `Open Data status: ${_h.text}${_hi.length ? `. Need attention: ${_hi.map(r => r.label).join('; ')}` : ''}`;
     }
     // v81 — the About paragraph carried its own hardcoded "35 public data
     // sources — 30 of them", against a 34/29 manifest, and stated "34" twelve
@@ -23158,8 +23188,8 @@ function fdrsPeerBlockHTML(c) {
   return `
     <div class="sp-peer-block">
       <div class="sp-peer-row">
-        <span class="sp-peer-pct-num">${ctx.lower}</span>
-        <span class="sp-peer-pct-lbl">of ${ctx.total} other UN countries score lower</span>
+        <span class="sp-peer-pct-num">${(function(){ const r = ctx.total - ctx.lower + 1, t = r % 100, s = (t >= 11 && t <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[r % 10] || 'th'; return r + s; })()}</span>
+        <span class="sp-peer-pct-lbl">highest of ${ctx.total + 1} UN countries</span>
       </div>
       <div class="sp-peer-row sp-peer-chips-row">
         <span class="sp-peer-chips-lbl">Closest peers</span>
@@ -25023,6 +25053,12 @@ function _simulateScenario(c, selected, severityById, paramsById) {
           interactive: false,
         }).addTo(map);
         const gl = _glLayer.getMaplibreMap();
+        /* 2026-12-21: the map now stays hidden behind other tabs until it is opened; at 390 px a hidden (0x0) container makes
+           MapLibre throw "failed to invert matrix" on every sync. Skip the sync until the container has a size. */
+        try {
+          const box = gl.getContainer(), sized = () => box && box.clientWidth > 0 && box.clientHeight > 0;
+          ['jumpTo', 'resize'].forEach(fn => { const orig = gl[fn].bind(gl); gl[fn] = function () { return sized() ? orig.apply(null, arguments) : gl; }; });
+        } catch (e) {}
         const strip = () => {
           // One label system only. Symbol layers are place names, POIs and road
           // shields; removing them leaves fills, lines and the coastline.
@@ -25476,9 +25512,14 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         var reliefPane = map.getPane('exploreRelief') || map.createPane('exploreRelief');
         reliefPane.style.zIndex = 405; reliefPane.style.pointerEvents = 'none';
         reliefPane.classList.add('map-relief-pane');
-        L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
+        var reliefLayer = L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
           pane: 'exploreRelief', maxNativeZoom: 13, crossOrigin: true, interactive: false,
-        }).addTo(map);
+        });
+        /* 2026-12-21: when the map loads hidden behind another tab on a phone, Leaflet can throw "Attempted to load an
+           infinite number of tiles" here, which aborted the rest of this block (country fills, labels). Retry the relief
+           once the map has a size instead. */
+        try { reliefLayer.addTo(map); }
+        catch (e) { try { map.removeLayer(reliefLayer); } catch (e2) {} map.once('resize', function () { try { reliefLayer.addTo(map); } catch (e3) {} }); }
 
         G.countryLayer = L.geoJSON(data, {
           style: styleFeature,
@@ -26296,6 +26337,12 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       return;
     }
 
+    /* 2026-12-20: a country's default routes are the same coverage-first rows as the atlas "All" chip (js/fs-trade.js). */
+    if (!isState && window.FSTrade && FSTrade.ready(country.iso)) {
+      const _fr = FSTrade.flowRows(FSTrade.all(country, 'import'), 10);
+      if (_fr.length) { drawCommodityFlows(G.selectedISO, 'Imports', _fr); return; }
+    }
+
     G.flowsActive = true;
     G.flows = [];
 
@@ -26400,11 +26447,13 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       G.flowLines.push(baseLine);
 
       // Animated overlay
+      /* Solid = reported or published, dashed = modelled (house rule); the draw-in dash animation is skipped for dashed lines. */
+      const _mod = flow.basisKind === 'modelled';
       const anim = L.polyline(segs, {
-        color, weight: 2, opacity: 0.95,
+        color, weight: 2, opacity: _mod ? 0.8 : 0.95,
         interactive: false, pane: 'flows',
-        className: 'flow-anim',
-        lineCap: 'round',
+        className: 'flow-anim' + (_mod ? ' is-modelled' : ''),
+        lineCap: 'round', dashArray: _mod ? '5 5' : null,
       }).addTo(G.map);
       G.flowLines.push(anim);
 
@@ -26415,7 +26464,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         const amt = flow.volumeKt ? (flow.volumeKt >= 1000 ? (flow.volumeKt / 1000).toFixed(1) + ' Mt' : Math.round(flow.volumeKt) + ' kt') : (flow.weight ? Math.round(flow.weight) + '% of the trade shown' : '');
         hit.on('click', (e) => flowCard(e.latlng, { from: flow.type === 'import' ? partner : hub, to: flow.type === 'import' ? hub : partner, color,
           label: flow.commodity || 'Trade', amount: amt, share: flow.weight && flow.volumeKt ? Math.round(flow.weight) + '% of ' + (flow.type === 'import' ? 'these imports' : 'these exports') : '',
-          basis: flow.isCommodityView ? 'Supplier mix: FAOSTAT trade matrix where it covers the country, curated atlas otherwise' : 'Country trade profile' }));
+          basis: flow.basisText ? ({ reported: 'Reported', mirror: 'Mirror', curated: 'Curated', modelled: 'Modelled' }[flow.basisKind] || 'Basis') + ': ' + flow.basisText : flow.isCommodityView ? 'Supplier mix: FAOSTAT trade matrix where it covers the country, curated atlas otherwise' : 'Country trade profile' }));
         G.flowLines.push(hit);
       }
 
@@ -26432,6 +26481,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       requestAnimationFrame(() => {
         const el = anim.getElement();
         if (!el) return;
+        if (_mod) { setTimeout(() => addRankedEndpointMarker(flow, color, fi), flow.delay + 300); return; }
         let total = 0;
         try { total = el.getTotalLength(); } catch (e) { total = 1000; }
         el.style.strokeDasharray = total + ' ' + total;
@@ -26793,6 +26843,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         weight: sup.pct,
         delay: i * 180,
         companies: sup.companies,         // [{name, share}]
+        basisKind: sup.basisKind, basisText: sup.basisText,
         volumeKt: sup.vol && sup.vol.kt,
         volumeUSD: sup.vol && sup.vol.usdM,
         isCommodityView: true,
@@ -27003,6 +27054,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         weight: dest.pct,
         delay: i * 180,
         companies: dest.companies,
+        basisKind: dest.basisKind, basisText: dest.basisText,
         volumeKt: dest.vol && dest.vol.kt,
         volumeUSD: dest.vol && dest.vol.usdM,
         isCommodityView: true,
@@ -27841,6 +27893,8 @@ function _tfaScheduleRedraw() {
 // Used for chip hover tooltip ("5 routes available").
 function _tfaRouteCountFor(c, dir, commodity) {
   if (!c) return 0;
+  const _ftR = window.FSTrade ? FSTrade.atlas(c, dir, commodity) : null;
+  if (_ftR) return _ftR.partners.length;
   try {
     if (dir === 'import') {
       const pairs = (typeof commoditySuppliers === 'function') ? commoditySuppliers(c, commodity) : [];
@@ -27885,6 +27939,9 @@ function tfaRefreshChips() {
   const morePop = document.getElementById('tfa-more-pop');
   if (!chips) return;
   if (!c) { chips.innerHTML = ''; if (morePop) { morePop.style.display = 'none'; morePop.innerHTML = ''; } return; }
+  /* 2026-12-20: chips are the trade-matrix commodities by tonnes, grouped in More (js/fs-trade.js). */
+  const _ft = window.FSTrade ? FSTrade.chipHTML(c, _tfaDir, _tfaCommodity) : null;
+  if (_ft) { chips.innerHTML = _ft.row; if (morePop) { morePop.innerHTML = _ft.pop; if (!_ft.pop) morePop.style.display = 'none'; } return; }
 
   let list = _tfaDir === 'import' ? displayImportList(c) : displayExportList(c);
   // v23 — surface curated-flow commodities (Beef) for every country that has them,
@@ -28052,6 +28109,15 @@ function tfaUpdateHeadline() {
 
   // Route summary
   sumEl.innerHTML = _tfaBuildSummary(c, isObserved);
+  /* 2026-12-20: same rows as the side panel's Imports table (js/fs-trade.js); the pill names the basis of what is drawn. */
+  const _ftR = window.FSTrade ? FSTrade.atlas(c, _tfaDir, _tfaCommodity) : null;
+  if (_ftR) {
+    const mod = _ftR.partners.length && _ftR.partners.every(p => p.kind === 'modelled');
+    pillEl.setAttribute('data-prov', mod || !_ftR.canState ? 'modeled' : 'observed');
+    pillEl.querySelector('.tfa-prov-text').textContent = mod ? 'Modelled' : _ftR.canState ? 'Reported' : 'Partial';
+    pillEl.setAttribute('title', mod ? 'Every route drawn is modelled (dashed).' : _ftR.canState ? 'Known partners cover enough of the trade to state shares.' : 'Known partners cover too little of the trade to state shares: tonnes only.');
+    sumEl.innerHTML = FSTrade.summary(_ftR);
+  }
 }
 
 function _tfaBuildSummary(c, isObserved) {
@@ -28415,8 +28481,8 @@ function loadCountryTrade(iso) {
   LIVE.tm = LIVE.tm || {};
   if (iso in LIVE.tm) return Promise.resolve(LIVE.tm[iso]);
   if (!_tmLoads[iso]) _tmLoads[iso] = (typeof _fetchDataOptional === 'function' ? _fetchDataOptional('tm/' + iso) : Promise.resolve(null))
-    .then(env => (LIVE.tm[iso] = (env && (env.data || env)) || null))
-    .catch(() => (LIVE.tm[iso] = null));
+    .then(env => { const d = (env && (env.data || env)) || null; if (!d) (LIVE.tmNull = LIVE.tmNull || {})[iso] = true; return (LIVE.tm[iso] = d); })
+    .catch(() => { (LIVE.tmNull = LIVE.tmNull || {})[iso] = true; return (LIVE.tm[iso] = null); });  /* 2026-12-21: a missing or failed file is not "no imports" */
   return _tmLoads[iso];
 }
 function countryTrade(iso) { return (typeof LIVE !== 'undefined' && LIVE.tm && iso in LIVE.tm) ? LIVE.tm[iso] : undefined; }
@@ -28816,6 +28882,8 @@ function tfaShowFlows(opts) {
 
   const dir = _tfaDir;
   const commodity = _tfaCommodity;  // null = all
+  /* 2026-12-20: coverage-first rows (js/fs-trade.js) draw the routes and fill the card when the trade file is loaded. */
+  if (window.FSTrade && FSTrade.draw(c, dir, commodity)) return;
   const importItems = displayImportList(c);
   const exportItems = displayExportList(c);
 
@@ -29816,7 +29884,11 @@ function openPanel(c, skipDrilldown) {
       const items = [];
       // ── Baseline anchors (always shown when available) ───────────────────
       if (a.undernourishment_pct != null)   items.push(`<b>${a.undernourishment_pct}%</b> undernourished <span style="color:var(--t3)">(FAO)</span>`);
-      if (a.ipc_phase3plus_pct != null)     items.push(`<b>${a.ipc_phase3plus_pct}%</b> <abbr class="ac" title="Integrated Food Security Phase Classification: UN/WFP 5-stage hunger scale. Phase 3+ = households in Crisis, Emergency or Catastrophe.">IPC</abbr> Phase 3+ <span style="color:var(--t3)">(${a.ipc_period||'IPC'}${(function(){ const r = (LIVE.ipc || {})[c.iso] || {}; return typeof r.analysis_coverage_ratio === 'number' && r.analysis_coverage_ratio < 0.9 && r.assessed_population ? '; share of the ' + (r.assessed_population / 1e6).toFixed(1) + ' m people assessed, who are ' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population' + (typeof r.national_phase3plus_pct === 'number' ? '; ' + r.national_phase3plus_pct.toFixed(1) + '% nationally' : '') : ''; })()})</span>`);
+      /* 2026-12-20: one clear number. Where the IPC analysis covers under 90% of people, the headcount leads (a share of
+         the assessed is not a share of the country); the basis sits in the tooltip. */
+      if (a.ipc_phase3plus_pct != null)     items.push((function(){ const r = (LIVE.ipc || {})[c.iso] || {}, part = typeof r.analysis_coverage_ratio === 'number' && r.analysis_coverage_ratio < 0.9 && r.assessed_population && r.phase3plus_count > 0;
+        const tip = (part ? a.ipc_phase3plus_pct + '% of the ' + (r.assessed_population / 1e6).toFixed(1) + ' m people the IPC analysis covered (' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population); the rest is unassessed, not known to be food-secure. ' : 'Share of the population. ') + 'IPC Phase 3+ = Crisis, Emergency or Catastrophe. Period: ' + (a.ipc_period || 'IPC') + '.';
+        return `<span title="${tip.replace(/"/g, '&quot;')}"><b>${part ? (r.phase3plus_count / 1e6).toFixed(1) + ' m people' : a.ipc_phase3plus_pct + '%'}</b> in IPC Phase 3+ <span style="color:var(--t3)">(${part ? 'partial analysis, ' : ''}${_escFeed(String(a.ipc_period || 'IPC').replace(/\s*\(.*\)$/, ''))})</span></span>`; })());
       // v22.18 — FEWS NET projection. Shown for the ~35 crisis countries
       // FEWS tracks. If the projection is worse than current, color the
       // delta red; if better, green. Click-through to fews.net report.
@@ -33603,15 +33675,15 @@ function renderCountryTab() {
     </details>
 
 
-    <section id="ctr-s-crops" class="ctr-now ctr-s">
-      ${_cnSec('Crops now')}
-      <div id="ctr-now-crops">${_cnWait('crop signals')}</div>
-    </section>
 
     <section id="ctr-s-flows" class="ctr-now ctr-s">
-      ${_cnSec('Flows')}
-      <div id="ctr-now-flows">${_cnWait('supplier flags')}</div>
+      ${_cnSec('Imports and suppliers')}
+      <div id="ctr-now-flows">${_cnWait('trade partners')}</div>
     <!-- ═══ 03 · WHAT FLOWS ═══ -->
+    ${/* 2026-12-20: the older trade views below (supply diagram, corridor bars, share tables, risk-ranked dependencies)
+          state partner shares without the coverage check that js/fs-trade.js applies, so they stay out of view; the
+          report's Imports and suppliers block (js/ctr-report.js) replaces them. Kept in the DOM so their mounts still run. */''}
+    <div class="ctr-legacy-trade" hidden>
 
     <p class="ctr-lead">
       ${c.name} runs a net agri-food ${isExporter ? 'surplus' : 'deficit'} of
@@ -33869,6 +33941,7 @@ function renderCountryTab() {
 
       </div>
     </details>
+    </div>
     <!-- ═══ 04 · HOW WE KNOW ═══ -->
 
     ${/* v56 — the four trust cards are folded. Each carries a badge, source
@@ -33890,7 +33963,7 @@ function renderCountryTab() {
           return `<div class="ctr-note" style="line-height:1.6">
             <b>Imports, exports, suppliers and destinations</b>: FAOSTAT Detailed Trade Matrix${yr ? ', ' + yr : ''}, in tonnes, product weight. Each corridor is the importer's declared quantity; where the importer did not report, the exporter's declaration is used. EU members appear individually.
             ${tm ? '' : '<br><b>No FAOSTAT trade record for this country</b>: the tables fall back to the curated atlas.'}
-            <br><b>Coverage check</b>: for wheat, maize, rice, soybeans, barley and sorghum the reported total is compared with USDA's import estimate; under 60%, the share-based score is withheld and the page says how much is covered. Russia has published no trade statistics since 2022, so its sales show only where buyers report them.
+            <br><b>Coverage check</b>: for wheat, maize, rice, soybeans, barley, sorghum and millet the partners on record are compared with USDA's import estimate; where they cover under 50%, or only exporters reported and USDA has no figure, no partner share is stated, only tonnes, and the page says how much is covered. Russia has published no trade statistics since 2022, so its sales show only where buyers report them.
             <br><b>Fish, seafood, fertilizer and live animals</b>: FAOSTAT's matrix does not cover them; they come from the curated atlas (sources and years on each row in the supplier view).
           </div>`;
         })()}
@@ -33909,6 +33982,16 @@ function renderCountryTab() {
       <button type="button" class="ctr-link" onclick="scrollTradeMethod()">Trade-flow formulas and scoring method</button>
       <button type="button" class="ctr-link" onclick="showTab('methodology')">Full FDRS methodology</button>
     </div>
+    </section>
+
+    <section id="ctr-s-exposure" class="ctr-now ctr-s">
+      ${_cnSec('Exposure')}
+      <div id="ctr-now-exposure">${_cnWait('supplier flags')}</div>
+    </section>
+
+    <section id="ctr-s-crops" class="ctr-now ctr-s">
+      ${_cnSec('Crops now')}
+      <div id="ctr-now-crops">${_cnWait('crop signals')}</div>
     </section>
 
     <section id="ctr-s-prices" class="ctr-now ctr-s">
@@ -37867,7 +37950,7 @@ const INSTRUCTIONS = [
   },
   {
     icon: '⚡', title: 'Live Disturbances',
-    body: 'The <b>Disturbances</b> tab pulls real-time events from GDACS, ReliefWeb, IPC/Cadre Harmonisé phase analyses and FEWS NET outlooks. Toggle <b>Live disturbances</b> on the map to overlay coloured pulse markers. Click any event card to see affected countries (each clickable to open its profile), expected duration, food impact and commodities at risk.'
+    body: 'The <b>Disturbances</b> tab pulls real-time events from GDACS, ReliefWeb, IPC/Cadre Harmonisé phase analyses and FEWS NET outlooks. Turn on <b>Conflict and shocks</b> in the Risk score map layers to see conflict outlines and hazard markers. Click any event card to see affected countries (each clickable to open its profile), expected duration, food impact and commodities at risk.'
   },
   {
     icon: '⚗️', title: 'Scenario Stress Test',
@@ -38292,14 +38375,15 @@ function ac(code) {
    disturbances, trade flows) are gone, so the tour no longer has overlays to undo; endTour still resets them. */
 const TOUR_STEPS = [
   {
-    // the map has three views (js/fs-satellite.js builds #map-mode). The tour stays on Risk score.
+    // the map has three views (js/fs-satellite.js builds #map-mode). 2026-12-20 (owner: "on first page put satellite
+    // first, risk score second then early warning"): the map opens on Satellite, and the tour stays there.
     selector: '#map-mode',
     title: 'Three ways to read the map',
-    body: '<em>Risk score</em> colours each country by how exposed its food supply is to shocks, 0-100. <em>Satellite</em> lays NASA vegetation, rain, soil and fire layers over it. <em>Early warning</em> marks growing areas where the readings point to a poor harvest.',
+    body: '<em>Satellite</em> lays NASA vegetation, rain, soil, fire and flood layers over the crop regions. <em>Risk score</em> colours each country by how exposed its food supply is to shocks, 0-100. <em>Early warning</em> marks growing areas where the readings point to a poor harvest.',
     before: () => {
       try { showTab('global'); } catch(e){}
       closePanelIfOpen();
-      try { if (window.FSSat && typeof FSSat.setMode === 'function') FSSat.setMode('risk'); } catch(e) {}
+      try { if (window.FSSat && typeof FSSat.setMode === 'function') FSSat.setMode('satellite'); } catch(e) {}
       return 300;
     },
   },
@@ -39118,8 +39202,13 @@ function distIconSVG(type, size) {
 /* What the "Live disturbances" layer draws: every event the Disturbances tab lists, each type on
    its own switch. Curated context events and restrictions draw hollow (not a live feed reading);
    news headlines draw as claims. Nothing is dropped silently. */
+/* 2026-12-20 (owner: "fix live disturbances or maybe even take it away as we already have it elsewhere or add more about
+   conflicts"): the layer is now "Conflict and shocks". It keeps conflict and the sourced hazard and supply shocks; situation
+   reports, news headlines, capital-city weather flags, currency moves and export restrictions stay on the Disturbances tab,
+   and rule-derived rows are left to the feeds they were derived from (ACLED draws conflict). */
+const ML_LAYER_TYPES = new Set(['conflict', 'famine', 'drought', 'flood', 'cyclone', 'earthquake', 'disease', 'chokepoint']);
 function distOnLiveLayer(e) {
-  return !!e && ML_TYPES.some(x => x.t === e.type);
+  return !!e && ML_LAYER_TYPES.has(e.type) && ML_TYPES.some(x => x.t === e.type) && !/^Derived by written rules/i.test(String(e.source || ''));
 }
 
 function _mlCounts(){
@@ -39127,6 +39216,8 @@ function _mlCounts(){
   if (typeof disturbanceEvents !== 'undefined' && Array.isArray(disturbanceEvents))
     /* Counts per type on the layer: every event the Disturbances tab lists. */
     disturbanceEvents.forEach(e => { if (distOnLiveLayer(e)) c[e.type] = (c[e.type] || 0) + 1; });
+  /* 2026-12-20: plus the ACLED conflict markers js/fs-dist-map.js adds (countries with 1,000+ conflict deaths in 3 months). */
+  if (window.FSDistMap && FSDistMap.extraCounts) { const x = FSDistMap.extraCounts(); Object.keys(x).forEach(t => { c[t] = (c[t] || 0) + x[t]; }); }
   return c;
 }
 function applyMapLayers(){
@@ -39162,11 +39253,11 @@ function renderExploreMapState() {
   if (key) key.textContent = '';
   if (state) state.textContent = (typeof _scnPaintOn !== 'undefined' && _scnPaintOn)
     ? 'Modelled: scenario FDRS change by country; baseline data date ' + date + '. Source: FoodShield scenario model.'
-    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. Structural baseline May 2026, live layer ' + date + '. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.' +
-      (window._mlState && window._mlState.sstOn && window.ensoSST && window.ensoSST.state ? ' ' + window.ensoSST.state() : '');
+    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. Structural baseline May 2026, live layer ' + date + '. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
 }
 function renderMapLayers(){
   renderExploreMapState();
+  if (window.FSDistMap && FSDistMap.preload && !window._mlPreload) { window._mlPreload = true; FSDistMap.preload(); }
   var el = document.getElementById('map-layers');
   if (!el) return;
   var st = window._mlState, counts = _mlCounts();
@@ -39181,12 +39272,11 @@ function renderMapLayers(){
   var subs = ML_TYPES.filter(function (x) { return (counts[x.t] || 0) > 0; }).map(function (x) { return '<button type="button" class="mlp-subrow" aria-pressed="'+(st.distOn && !st.hidden.has(x.t))+'" onclick="mlToggleType(event,\''+x.t+'\')">'+
     chk(st.distOn && !st.hidden.has(x.t),true)+'<span class="mlp-dot" style="color:'+x.c+'">'+distIconSVG(x.t,13)+'</span><span class="mlp-label">'+x.l+'</span><span class="mlp-count">'+(counts[x.t] || 0)+'</span></button>'; }).join('');
   el.innerHTML = '<details class="mlp-instrument"'+((st.panelOpen == null ? !window.matchMedia('(max-width:600px)').matches : st.panelOpen) ? ' open' : '')+' ontoggle="window._mlState.panelOpen=this.open">'+
-    '<summary class="mlp-head">Map layers <span>Live · Sea · Trade</span></summary><div class="mlp-body">'+
-    '<div class="mlp-dist-row">'+row('mlToggleDist',st.distOn,'◉','Live disturbances','<span class="mlp-count">'+distTotal+'</span>')+
+    '<summary class="mlp-head">Map layers <span>Conflict · Trade</span></summary><div class="mlp-body">'+
+    '<div class="mlp-dist-row">'+row('mlToggleDist',st.distOn,'◉','Conflict and shocks','<span class="mlp-count">'+distTotal+'</span>')+
     '<button type="button" class="mlp-chev'+(st.expanded ? ' open' : '')+'" onclick="mlToggleExpand(event)" aria-label="Show disturbance types" aria-expanded="'+st.expanded+'">▸</button></div>'+
     (st.expanded ? '<div class="mlp-sub">'+subs+'</div>' : '')+
-    row('mlToggleSST',st.sstOn,'≈','Sea temperature')+
-    (st.sstOn && window.ensoSST && window.ensoSST.legend ? '<div class="mlp-sub mlp-sst-legend">'+window.ensoSST.legend()+'</div>' : '')+
+    /* 2026-12-20 (owner): Sea temperature left Risk score; it lives in Satellite > Sea temp and on El Niño > Ocean. */
     row('mlToggleFlows',st.flowsOn,'━','Trade flows')+
     '<select class="mlp-select" id="map-commodity-flows" aria-label="Trade commodity" onfocus="populateCommodityFlowSelect()" onchange="toggleCommodityFlowOverlay(this.value)" style="'+(st.flowsOn ? '' : 'display:none')+'"><option value="">Choose a commodity…</option></select></div></details>';
   if (st.flowsOn && typeof populateCommodityFlowSelect === 'function') {
@@ -47060,11 +47150,14 @@ function fsReportMailHref() {
     if (!S.map || !window.FSEnsoSST) return;
     /* The 7-day stop only: the 14- and 30-day stops pair a sea mean with rain over the same window, so they keep OISST. */
     var sc = S.mode === 'sst' && S.showSST && S.sst && sstScene(), on = S.sub === 'elnino' && !!sc && sc.view === 'now' && (S.rainWin || 7) === 7;
-    var st = S.strengths || {};
+    var st = S.strengths || {}; if (!on) S._murLeg = false;
     var oisst = function () { if (!S.sstLayer) return; var mur = on && FSEnsoSST.active();
       if (mur && S.map.hasLayer(S.sstLayer)) S.map.removeLayer(S.sstLayer); else if (!mur && S.showSST && !S.map.hasLayer(S.sstLayer)) S.sstLayer.addTo(S.map); };
     FSEnsoSST.sync(S.map, on, { host: document.getElementById('enso-map'), weekly: S.enso && S.enso.weekly_nino34, trajectory: S.enso && S.enso.trajectory,
-      outlook: st.roni_outlook || [], onChange: function () { oisst(); try { renderMapTag(); } catch (e) {} }, onFail: oisst });
+      outlook: st.roni_outlook || [], onChange: function () { oisst(); try { renderMapTag(); } catch (e) {}
+        /* 2026-12-20 (owner: "the el nino sea temp block is broken"): renderLegend ran before GIBS answered, so the legend kept the
+           OISST sea key (+-5, 1971-2000) and a "Time bar" key under the MUR map. Redraw it once, when MUR becomes the drawn layer. */
+        var murNow = FSEnsoSST.active(); if (S._murLeg !== murNow) { S._murLeg = murNow; try { renderLegend(); } catch (e) {} } }, onFail: oisst });
     oisst();
   }
   /* One winter's maps are fetched the first time a reader picks it; a failed fetch drops back to the average. */
@@ -57493,10 +57586,12 @@ function fsReportMailHref() {
     var all = hitPairs(); if (!all.length) { el.innerHTML = ''; return; }
     if (window.FSCrop && FSCrop.load && !S._fscropReq) { S._fscropReq = true; FSCrop.load().then(function () { renderHitList(); }, function () {}); }
     /* 2026-12-16 (owner: "Crops El Niño can hit maybe add photo of crop"): a small photo per crop row, Wikimedia Commons
-       only, each with its author and licence (assets/crops/CREDITS.json) on hover and in the fold below. No credit, no photo. */
-    if (!S._cropCredReq && typeof fetch === 'function') { S._cropCredReq = true; fetch('assets/crops/CREDITS.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { S.cropCredits = j || {}; renderHitList(); }, function () { S.cropCredits = {}; }); }
+       only, each with its author and licence (assets/crops/CREDITS.json) on hover and in the fold below. No credit, no photo.
+       2026-12-20 (owner: "the el nino page last page for crops doesnt have the images"): the paths were relative, so on the
+       clean URL /elnino/harvests they resolved to /elnino/assets/crops/ (404) and every row fell back to no photo; they are root-absolute now. */
+    if (!S._cropCredReq && typeof fetch === 'function') { S._cropCredReq = true; fetch('/assets/crops/CREDITS.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { S.cropCredits = j || {}; renderHitList(); }, function () { S.cropCredits = {}; }); }
     var CC = S.cropCredits || {}, ccOf = function (c) { var x = CC[c]; return x && x.file && x.licence && x.source_url ? x : null; };
-    var cropPic = function (c) { var x = ccOf(c); return x ? '<img class="hit-pic" src="assets/crops/' + esc(x.file) + '" width="80" height="60" loading="lazy" alt="" title="' + esc('Photo: ' + x.author + ', ' + x.licence + ', Wikimedia Commons') + '">' : '<span class="hit-pic is-none" aria-hidden="true"></span>'; };
+    var cropPic = function (c) { var x = ccOf(c); return x ? '<img class="hit-pic" src="/assets/crops/' + esc(x.file) + '" width="80" height="60" loading="lazy" alt="" title="' + esc('Photo: ' + x.author + ', ' + x.licence + ', Wikimedia Commons') + '">' : '<span class="hit-pic is-none" aria-hidden="true"></span>'; };
     var open = all.filter(function (p) { return p.open; }), weak = all.filter(function (p) { return !p.open; });
     var groups = {}; open.forEach(function (p) { (groups[p.crop] = groups[p.crop] || []).push(p); });
     var order = Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length || cropName(a).localeCompare(cropName(b)); });
@@ -58748,6 +58843,7 @@ function fsReportMailHref() {
 </style>
 <script src="js/fs-crop-signal.js"></script>
 <script src="js/fs-satellite.js"></script>
+<script src="js/fs-sat-dots.js"></script>  <!-- 2026-12-20: per-layer points on Map > Satellite -->
 <script src="js/fs-enso-sst.js"></script>
 <script src="js/enso-links.js"></script>
 <script src="js/fs-warning.js"></script>
@@ -58874,6 +58970,8 @@ a.fsn-hl:hover{text-decoration:underline;}
 .fsd-key li{display:flex;align-items:center;gap:5px;}
 .fsd-key i{flex:none;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--t2);}
 .fsd-key i.fsd-k-ctx{border-style:dashed;}
+.fsd-key i.fsd-k-out{width:16px;height:9px;border:2px solid var(--oc);border-radius:1px;background:transparent;}  /* 2026-12-20: ACLED conflict outline */
+.fsd-ckey{padding-top:6px;}
 .fsd-key i.fsd-k-n{width:auto;min-width:14px;height:14px;border:0;background:var(--t1);color:var(--bg0);font:600 9px/14px 'Geist Mono',monospace;font-style:normal;text-align:center;border-radius:7px;}
 .fsd-age{display:flex;gap:3px;padding:6px 10px 0;font:10px 'Geist Mono',monospace;color:var(--t1);}
 .fsd-age::before{content:'Age';color:var(--t-meta);margin-right:4px;}
@@ -58891,6 +58989,7 @@ a.fsn-hl:hover{text-decoration:underline;}
 </style>
 <script src="js/fs-dist-map.js"></script>
 <script src="js/ctr-report.js"></script>
+<script src="js/fs-trade.js"></script>
 <script src="js/ctry-panel.js"></script>
 <script src="js/cmd-page.js"></script>
 

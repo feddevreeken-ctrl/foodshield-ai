@@ -1,4 +1,9 @@
-/* FoodShield - Live disturbances layer on the Explore map (2026-12-14).
+/* FoodShield - Conflict and shocks layer on the Explore map (2026-12-14; renamed and narrowed 2026-12-20, owner: "fix live
+   disturbances or maybe even take it away as we already have it elsewhere or add more about conflicts"). Since 2026-12-20
+   the layer carries conflict (ACLED via HDX HAPI: an outline on every country with 100+ conflict deaths in the last three
+   full months, an icon marker on those with 1,000+) and sourced shocks (hunger alerts, drought, flood, cyclone, earthquake,
+   disease, chokepoints). Crop early warning and fires left it: they have their own views (Early warning, Satellite > Fires).
+   Older notes:
    Called by Globe.showDisturbances(events) in index.html with the feed the Disturbances tab lists (GDACS, ReliefWeb,
    IPC/CH, FEWS NET, Open-Meteo, USGS, FX/CPI, chokepoints, trade restrictions, standing events, news claims). Adds three
    map-only readings from published files: crop early-warning alerts (data/early_warning.json), ACLED conflict intensity
@@ -19,16 +24,15 @@
   var txt = function (s) { return esc(unesc(s)); };
   var safeUrl = function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
   var DAY = 864e5, CLUSTER_PX = 44;
-  var EXTRA_TYPES = [
-    { t: 'crop_ew', c: window.FSCrop.colour.warning, l: 'Crop early warning' },
-    { t: 'fire', c: '#e0673a', l: 'Fires near crop regions' },
-  ];
+  var EXTRA_TYPES = [];
+  /* ACLED deaths in the window: outline from 100, outline + marker from 1,000. Two colour steps, one line width. */
+  var CONFLICT_STEPS = [[1000, '#c99ae6', '1,000+ deaths'], [100, '#8a6aa6', '100-999 deaths']];
   var EXTRA_ICONS = {
     crop_ew: '<path d="M12 21V9"/><path d="M12 12c-3-1-4.5-4-4.5-4s3 0 4.5 2.5M12 12c3-1 4.5-4 4.5-4s-3 0-4.5 2.5"/><path d="M12 3.2v2.6M12 7.4v.1"/>',
     fire: '<path d="M12 3c1 3.5 5 5.2 5 10a5 5 0 0 1-10 0c0-2.6 1.4-3.6 2-5.4.9 1.1 1.4 2 2.6 2.3C11.7 7.6 12.4 5.4 12 3z"/><path d="M12 14.5c.6 1 1.6 1.4 1.6 2.6a1.6 1.6 0 0 1-3.2 0c0-.9.6-1.4 1.6-2.6z"/>',
   };
   var SEV = { critical: 4, high: 3, medium: 2, low: 1 };
-  var S = { group: null, events: [], extras: [], extrasLoaded: false, extrasFailed: [], legendOpen: null, zoomHook: false, retry: 0 };
+  var S = { group: null, outline: null, conflict: {}, events: [], extras: [], extrasLoaded: false, extrasFailed: [], legendOpen: null, zoomHook: false, retry: 0 };
 
   function mapObj() { return window.Globe && Globe.state && Globe.state.map; }
   function types() {
@@ -67,7 +71,7 @@
   function getJson(path) { return fetch(path).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function () { return null; }); }
   function loadExtras() {
     if (S.extrasLoading) return S.extrasLoading;
-    S.extrasLoading = Promise.all([getJson('data/early_warning.json'), getJson('data/hapi_conflict.json'), getJson('data/sat_fires.json')]).then(function (r) {
+    S.extrasLoading = Promise.all([null, getJson('data/hapi_conflict.json'), null]).then(function (r) {
       var out = [];
       var ew = r[0] && (r[0].data || r[0]);
       if (ew && Array.isArray(ew.rows)) ew.rows.forEach(function (row) {
@@ -81,12 +85,14 @@
       });
       var hc = r[1], hd = hc && (hc.data || hc), hm = (hc && hc._meta) || {};
       if (hd && typeof hd === 'object') Object.keys(hd).forEach(function (iso) {
-        var c = hd[iso]; if (!c || typeof c !== 'object' || !(c.intensity_score >= 85)) return;
-        out.push({ id: 'acled_' + iso, type: 'conflict', severity: c.intensity_score >= 95 ? 'high' : 'medium', iso: iso,
+        var c = hd[iso]; if (!c || typeof c !== 'object' || !(c.fatalities_90d >= 100)) return;
+        S.conflict[iso] = { deaths: +c.fatalities_90d, events: +c.events_90d || 0, from: c.window_start, to: c.window_end };
+        if (!(c.fatalities_90d >= 1000)) return;
+        out.push({ id: 'acled_' + iso, type: 'conflict', severity: c.fatalities_90d >= 5000 ? 'high' : 'medium', iso: iso,
           country: (typeof _nameFromISO === 'function' && _nameFromISO(iso)) || iso,
           title: 'Conflict: ' + Number(c.events_90d || 0).toLocaleString('en-GB') + ' events, ' + Number(c.fatalities_90d || 0).toLocaleString('en-GB') + ' deaths in 90 days',
-          detail: 'Political violence and attacks on civilians, rolling 90 days from ' + (c.window_start || 'n/a') + '. Intensity ' + Math.round(c.intensity_score) + ' of 100.',
-          date: String(hm.generated_at || '').slice(0, 10) || null, source: 'ACLED via HDX HAPI', url: 'https://data.humdata.org/dataset/?q=acled', live: true, extra: true });
+          detail: 'Political violence and attacks on civilians, ' + (c.window_start || 'n/a') + ' to ' + (c.window_end || 'n/a') + '.',
+          date: c.window_end || String(hm.generated_at || '').slice(0, 10) || null, source: 'ACLED via HDX HAPI', url: 'https://data.humdata.org/dataset/?q=acled', live: true, extra: true });
       });
       var sf = r[2], sd = sf && (sf.data || sf);
       if (sd && sd.regions) Object.keys(sd.regions).forEach(function (k) {
@@ -99,10 +105,12 @@
       });
       S.extras = out;
       /* A feed that failed (null) is named in the legend and the next open asks again; extrasLoaded stays false then. */
-      S.extrasFailed = ['early warning', 'conflict', 'fires'].filter(function (n, i) { return !r[i]; });
+      S.extrasFailed = r[1] ? [] : ['conflict'];
+      S.conflictAsOf = String(hm.generated_at || '').slice(0, 10);
       S.extrasLoaded = !S.extrasFailed.length;
       if (!S.extrasLoaded) S.extrasLoading = null;
       if (S.group && S.events) draw();
+      if (typeof renderMapLayers === 'function') renderMapLayers();  /* the Map layers count includes ACLED conflict */
       return out;
     });
     return S.extrasLoading;
@@ -154,8 +162,25 @@
     });
     return { units: units, placed: items.length };
   }
+  /* Country outlines for ACLED conflict, drawn from the risk map's own polygons, under the markers and above the fills.
+     Solid line: observed events. Not interactive: the country underneath keeps its click and hover. */
+  function conflictStep(d) { for (var i = 0; i < CONFLICT_STEPS.length; i++) if (d >= CONFLICT_STEPS[i][0]) return CONFLICT_STEPS[i]; return null; }
+  function drawOutlines() {
+    var m = mapObj(), G = Globe.state || {}; if (!m || !G.countryLayer) return;
+    if (S.outline) { m.removeLayer(S.outline); S.outline = null; }
+    if (!S.group || hidden().has('conflict') || !Object.keys(S.conflict).length) return;
+    if (!m.getPane('fsdConflict')) { var pn = m.createPane('fsdConflict'); pn.style.zIndex = 455; pn.style.pointerEvents = 'none'; }
+    var feats = [];
+    G.countryLayer.eachLayer(function (ly) {
+      var f = ly.feature, cc = f && typeof lookupFeature === 'function' ? lookupFeature(f) : null, c = cc && S.conflict[cc.iso];
+      if (c) feats.push({ type: 'Feature', geometry: f.geometry, properties: { deaths: c.deaths } });
+    });
+    S.outline = L.geoJSON({ type: 'FeatureCollection', features: feats }, { pane: 'fsdConflict', interactive: false,
+      style: function (f) { var st = conflictStep(f.properties.deaths); return { color: st ? st[1] : '#8a6aa6', weight: 1.8, opacity: 0.95, fill: false }; } }).addTo(m);
+  }
   function draw() {
     var m = mapObj(); if (!m || !S.group) return;
+    if (!!S.outline === hidden().has('conflict')) drawOutlines();  /* draws on first paint, removes when the Conflict chip is off */
     S.group.clearLayers();
     var list = visibleEvents(), res = clusterUnits(m, list);
     S.lastPlaced = res.placed; S.lastTotal = list.length;
@@ -200,8 +225,11 @@
       var on = !hide.has(x.t);
       return '<button type="button" class="fsd-chip" data-fsd-type="' + x.t + '" aria-pressed="' + on + '" style="--dc:' + x.c + '">' + icon(x.t, 12) + '<span>' + esc(x.l) + '</span><b>' + counts[x.t] + '</b></button>';
     }).join('');
-    el.innerHTML = '<details class="fsd-leg"' + (open ? ' open' : '') + '><summary>Live disturbances <span>' + list.length + ' events · newest ' + (latest ? esc(fmtDate(latest)) : 'undated') + '</span></summary>' +
-      '<div class="fsd-chips" role="group" aria-label="Filter disturbances by type">' + chips + '</div>' +
+    var nOut = Object.keys(S.conflict).length, ckey = nOut && !hide.has('conflict') ? '<ul class="fsd-key fsd-ckey">' + CONFLICT_STEPS.map(function (st) {
+      return '<li><i class="fsd-k-out" style="--oc:' + st[1] + '"></i>' + esc(st[2]) + '</li>'; }).join('') + '</ul>' +
+      '<p class="fsd-src">Outlines: ' + nOut + ' countries, conflict deaths in 3 months to ' + esc(fmtDate((S.conflict[Object.keys(S.conflict)[0]] || {}).to)) + '. ACLED via HDX HAPI, observed.</p>' : '';
+    el.innerHTML = '<details class="fsd-leg"' + (open ? ' open' : '') + '><summary>Conflict and shocks <span>' + list.length + ' marks · newest ' + (latest ? esc(fmtDate(latest)) : 'undated') + '</span></summary>' +
+      '<div class="fsd-chips" role="group" aria-label="Filter conflict and shocks by type">' + chips + '</div>' + ckey +
       '<ul class="fsd-key"><li><i class="fsd-k-live"></i>live feed</li><li><i class="fsd-k-ctx"></i>context or headline</li><li><i class="fsd-k-n">3</i>merged</li></ul>' +
       '<div class="fsd-age" aria-label="Age fades a marker"><span style="opacity:1">7 d</span><span style="opacity:.85">30 d</span><span style="opacity:.6">90 d</span><span style="opacity:.45">older</span></div>' +
       (S.extrasFailed.length ? '<p class="fsd-src">Some layers unavailable (' + esc(S.extrasFailed.join(', ')) + '); they load again the next time this map opens.</p>' : '') +
@@ -251,7 +279,9 @@
   function clear() {
     var m = mapObj();
     if (S.group && m) { m.removeLayer(S.group); }
-    S.group = null; renderLegend([]);
+    if (S.outline && m) m.removeLayer(S.outline);
+    S.group = null; S.outline = null; renderLegend([]);
   }
-  window.FSDistMap = { show: show, clear: clear, importance: importance, get count() { return S.lastPlaced || 0; } };
+  function extraCounts() { var c = {}; S.extras.forEach(function (e) { c[e.type] = (c[e.type] || 0) + 1; }); return c; }
+  window.FSDistMap = { show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, get count() { return S.lastPlaced || 0; } };
 })();

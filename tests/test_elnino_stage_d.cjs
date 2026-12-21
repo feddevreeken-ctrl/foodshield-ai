@@ -234,8 +234,12 @@ test('Explore instrument preserves controls and dates modelled paint from displa
  // 2026-09-25: the map-state strip carries the one-line lede and the computed date; the legend date line is gone.
  assert(get('map-state').textContent.includes('Food disruption risk, 0-100'));
  assert(get('map-state').textContent.includes(live.countries_overlay.AFG.fdrs_displayed_at.slice(0,10)));
- for(const label of ['Live disturbances','Sea temperature','Trade flows'])assert(get('map-layers').textContent.includes(label));
- for(const handler of ['mlToggleDist','mlToggleSST','mlToggleFlows','mlToggleExpand'])assert(get('map-layers').innerHTML.includes(handler+'(event)'));
+ // 2026-12-20 (owner: "if keep take away sea temperature part, fix live disturbances ... or add more about conflicts"):
+ // Risk score layers are Conflict and shocks plus Trade flows; Sea temperature lives in Satellite and El Nino.
+ for(const label of ['Conflict and shocks','Trade flows'])assert(get('map-layers').textContent.includes(label));
+ for(const label of ['Live disturbances','Sea temperature'])assert(!get('map-layers').textContent.includes(label));
+ for(const handler of ['mlToggleDist','mlToggleFlows','mlToggleExpand'])assert(get('map-layers').innerHTML.includes(handler+'(event)'));
+ assert(!get('map-layers').innerHTML.includes('mlToggleSST(event)'));
  assert(get('map-layers').querySelector('#map-commodity-flows'));
  assert.equal(get('map-layers').querySelector('details').getAttribute('open'),undefined);
  live.countries_overlay={A:{fdrs_displayed_at:'2026-01-01T00:00:00Z'},B:{fdrs_displayed_at:'2026-01-02T00:00:00Z'}};

@@ -220,6 +220,7 @@ def main():
         "fpma_prices.json", out,
         source=f"{SOURCE} ({API})",
         status=status,
+        meta={"reason": "some price batches failed or the time budget ran out, so the result is incomplete"} if truncated else None,
         notes=(
             "Staple food (cereals, flour, bread, cassava/gari) price change, NOMINAL local "
             "currency, latest month vs the same month a year earlier; median across series; "

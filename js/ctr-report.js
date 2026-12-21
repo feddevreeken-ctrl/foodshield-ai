@@ -1,5 +1,5 @@
 /* Country & Flows report, revamp of 2026-12-15.
-   The page answers for one country, in this order: verdict, crops now, flows, prices, what to watch,
+   The page answers for one country, in this order (2026-12-20): verdict, imports and suppliers, exposure, crops now, prices, what to watch,
    with a sticky rail of quick facts and a "struggles here" list.
    Crop rows come from FSCrop (js/fs-crop-signal.js over data/crop_signals.json) when it is loaded.
    Until then they come from the early-warning rows and USDA crop calendars already in data/.
@@ -192,18 +192,44 @@
       + _cnProv('observed', srcTxt);
   }
 
-  /* ── 3. Flows: lede on flagged origins, then the existing supplier-risk figure ── */
+  /* ── 2. Imports and suppliers (2026-12-20): js/fs-trade.js, coverage first. One lede with the total and how much of it
+     has known partners, one bullet per staple, the full imports table, the cereal supplier bars, exports folded. ── */
   function flows(c, M) {
+    var T = window.FSTrade;
+    if (!T || !T.ready(c.iso)) return _cnWait('trade partners');
+    var nm = esc(c.name), A = T.all(c, 'import');
+    if (!A) return (window.LIVE && LIVE.tmNull && LIVE.tmNull[c.iso]) ? '<p class="ctr-lead">The trade file for ' + nm + ' did not load, so its imports are not shown.</p>'
+      : '<p class="ctr-lead">No food imports of ' + nm + ' are on record in FAOSTAT or USDA PSD.</p>';
+    var lead = nm + ' imports about <b class="cn-num">' + T.kt(A.t) + '</b> of food a year' + (A.canState
+      ? '; the largest source is ' + fsCountryLink(A.partners[0].iso, A.partners[0].name) + ' at <b class="cn-num">' + T.pct(A.partners[0].share) + '</b>, and known partners cover ' + T.pct(A.cov) + '.'
+      : '. <b>Its main suppliers are unknown</b>: known partners cover ' + T.pct(A.cov || 0) + ' of it, so no share is stated where coverage is short.');
+    var bl = A.rows.filter(function (r) { return r.bench; }).slice(0, 4).map(function (r) {
+      var head = fsCropLink(r.key, r.label) + ' <span class="cn-num">' + T.kt(r.t) + '</span>: ';
+      if (!r.partners.length) return head + 'partners not reported (USDA PSD total).';
+      if (!r.canState) return head + esc(T.unknownLine(r).replace(/^Main suppliers unknown: /, 'main suppliers unknown, ')) + ' Reported: ' + r.partners.slice(0, 2).map(function (p) { return fsCountryLink(p.iso, p.name) + ' ' + T.kt(p.t); }).join(', ') + '.';
+      return head + r.partners.slice(0, 3).map(function (p) { return (p.iso === 'EU' ? esc(p.name) : fsCountryLink(p.iso, p.name)) + ' ' + T.pct(p.share) + (p.kind === 'modelled' ? ' (modelled)' : ''); }).join(', ')
+        + '; partners known for ' + T.pct(r.cov) + (r.repCov != null && r.repCov < T.COV_MIN && r.curated ? ' (FAOSTAT alone sees ' + T.pct(r.repCov) + ', the rest is the curated atlas)' : '') + '.';
+    });
+    var mt = ' smaller imports not listed; the map atlas draws them all.', im = T.table(c, 'import', { max: 12, n: 3, moreText: mt }), ex = T.table(c, 'export', { max: 8, n: 3, moreText: ' smaller exports not listed.' });
+    return '<p class="ctr-lead">' + lead + '</p>' + (bl.length ? '<ul class="cn-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="ctr-tbl-wrap cr-trade">' + im.html + '</div>'
+      + (ex.html ? '<details class="ctr-more"><summary>Who ' + nm + ' sells to <span class="ctr-more-count">largest food exports by tonnes</span></summary><div class="ctr-more-body"><div class="ctr-tbl-wrap cr-trade">' + ex.html + '</div></div></details>' : '')
+      + '<p class="ctr-note"><button type="button" class="ctr-link" onclick="ctrOpenWorldAtlas()">Open the whole-world flow atlas</button></p>'
+      + _cnProv('observed', esc(T.srcLine(im.rows.concat(ex.rows))) + ' Hover a row for its coverage.');
+  }
+
+  /* ── 3. Exposure: flagged suppliers, export measures, chokepoints; shares only where partners are known ── */
+  function exposure(c, M) {
     if (!M.loaded) return _cnWait('supplier flags');
-    var nm = esc(c.name), s1;
-    if (!M.deps.length) s1 = nm + ' has no import corridor large enough to rank, so supplier exposure is not scored.';
-    else if (M.flaggedPct > 0) s1 = '<b>' + M.flaggedPct + '%</b> of ' + nm + '\'s cited tonnage in its ' + M.deps.length + ' largest food imports comes from origins with a flag now: ' + M.flagged.slice(0, 3).map(function (o) { return esc(o.name) + ' (' + esc(o.items.map(function (i) { return i.dep.label.toLowerCase(); }).join(', ')) + ')'; }).join('; ') + '.';
-    else if (!M.ewRows) s1 = 'No export measure in force hits ' + nm + '\'s main suppliers. Weather flags did not load, so origin weather is unchecked.';
-    else s1 = 'No main supplier of ' + nm + ' is flagged now: no export measure in force and no weather Warning or Alert at the origin rows tracked.';
-    var body = ctrNowSuppliers(c, M).replace(_cnSec('Supplier risk'), '');
-    /* One lede: the supplier figure's own opening sentence becomes the first bullet under it. */
-    body = body.replace(/<p class="ctr-lead">([\s\S]*?)<\/p>/, '<ul class="cn-bul"><li>$1</li></ul>');
-    return '<p class="ctr-lead">' + s1 + '</p>' + body;
+    var R = window.FSCtryPanel && FSCtryPanel.riskItems ? FSCtryPanel.riskItems(c, M) : null;
+    if (!R) return _cnWait('supplier flags');
+    var nm = esc(c.name);
+    /* The first exposure is the lede; the rest are bullets under it. */
+    var lead = R.li.length ? R.li[0] : 'No flagged supplier, export measure in force or chokepoint carrying 10% or more of a staple import of ' + nm + '.';
+    var nIso = M.ewRows ? new Set(M.ewRows.map(function (r) { return r.iso; })).size : 0;
+    return '<p class="ctr-lead cr-risk">' + lead + '</p>' + (R.li.length > 1 ? '<ul class="cn-bul cr-risk">' + R.li.slice(1).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
+      + (R.held.length ? '<p class="ctr-note">No chokepoint share stated for ' + R.held.join(', ') + ': too little of the trade is traced.</p>' : '')
+      + _cnProv('observed', 'Export measures on record (each row sourced) and early-warning rules' + (M.ewAsOf ? ' as of ' + esc(_cnDate(M.ewAsOf)) : '') + ', ' + (M.ewRows || []).length + ' growing areas in ' + nIso + ' countries; an origin with no row is unchecked, not clear. Chokepoint shares are routes by geography (modelled).');
   }
 
   /* ── 4. Prices: local FPMA and WFP first, world prices folded ── */
@@ -235,13 +261,7 @@
         + (cm.length > 10 ? '<p class="ctr-note">The 10 largest moves of ' + cm.length + ' items. Bars cap at ' + mx.toFixed(0) + '%.</p>' : '');
     }
     var world = ctrNowMarkets(c, M).replace(_cnSec('Markets'), '');
-    /* Round 5: the lede is the shared read (js/fs-sat-crops.js FSSatCrops.now), the same three lines as the satellite
-       report and the Risk-score panel; the national VHI stays as one bullet under it. */
-    var N = window.FSSatCrops && FSSatCrops.now && FSSatCrops.ok() && CR.src === 'fscrop' ? FSSatCrops.now(c.iso, c, { noSrc: true }) : null;
-    if (N) return N.html + (sc ? '<ul class="cn-bul">' + bl.filter(function (x) { return /vegetation health/.test(x); }).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '')
-      + (shown.length ? cropTable(c, shown) : '')
-      + (tail.length ? '<p class="cc-tail">' + tail.join(' ') + ' <button type="button" class="ctr-link" onclick="showTab(\'warning\')">All growing areas in Early warning</button></p>' : '')
-      + _cnProv('observed', srcTxt + (N.src ? ' Trade and score: ' + esc(N.src.replace(/^crop readings observed, as of [^;]*; /, '')) + '.' : ''));
+    /* 2026-12-20: a copy of the crops lede sat here and referenced crops-only names, so Prices drew "could not be drawn". */
     return '<p class="ctr-lead">' + lead + '</p>' + (bl.length ? '<ul class="cn-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + chart
       + '<details class="ctr-more"><summary>World prices and stocks for ' + nm + '\'s main imports and exports</summary><div class="ctr-more-body">' + world + '</div></details>'
       + ((fp || wp) ? _cnProv('observed', [fp ? 'FAO GIEWS FPMA, median of ' + fp.n_series + ' series in ' + fp.n_markets + ' markets, ' + esc(_cnDate(fp.latest_month)) + ' vs a year earlier (' + _cnSrc('source', fp.source_url) + ')' : '', wp ? 'WFP VAM via HDX, median of ' + wp.n_series + ' series in ' + wp.n_markets + ' markets, ' + esc(_cnDate(wp.month)) + ', derived by FoodShield (' + _cnSrc('source', wp.source_url) + ')' : ''].filter(Boolean).join('; ') + '. Nominal local currency unless marked after inflation.') : '');
@@ -280,9 +300,9 @@
     var u = a && a.undernourishment_pct;
     f.push(row('Undernourished', u == null ? 'n/a' : (u <= 2.5 ? '&lt;2.5' : u) + '%', 'FAO, share of population'));
     if (fp && fp.staple_price_yoy_pct != null) f.push(row('Staple prices', (fp.staple_price_yoy_pct > 0 ? '+' : '') + fp.staple_price_yoy_pct + '%', 'on a year, FPMA ' + esc(_cnDate(fp.latest_month))));
-    f.push(row('Net food trade', (c.net >= 0 ? '+' : '-') + '$' + (Math.abs(c.net) >= 1000 ? (Math.abs(c.net) / 1000).toFixed(1) + 'B' : Math.round(Math.abs(c.net)) + 'M'), c.net >= 0 ? 'net exporter' : 'net importer'));
-    var top = M.depsAll && M.depsAll[0];
-    if (top) f.push(row('Largest import', esc(top.label), _ctrKt(top.totalKt) + ', ' + Math.round((top.topShare || 0) * 100) + '% from ' + esc(top.topSupplier || 'n/a')));
+    f.push(row('Net food trade', (c.net >= 0 ? '+' : '-') + '$' + (Math.abs(c.net) >= 1000 ? (Math.abs(c.net) / 1000).toFixed(1) + 'B' : Math.round(Math.abs(c.net)) + 'M'), (c.net >= 0 ? 'net exporter' : 'net importer') + ' by value, all food'));
+    var tr = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.rows(c, 'import')[0] : null;
+    if (tr) f.push(row('Largest import', esc(tr.label), FSTrade.kt(tr.t) + (tr.canState && tr.partners[0] ? ', ' + FSTrade.pct(tr.partners[0].share) + ' from ' + esc(tr.partners[0].name) : ', main suppliers unknown')));
     if (M.ex) f.push(row('El Niño exposure', (M.ex.coverage * 100).toFixed(1) + '%', 'of staple use, modelled'));
     var st = '';
     if (!M.loaded) st = '<p class="cn-wait">Loading crop signals...</p>';
@@ -297,7 +317,7 @@
         st = '<p class="ctr-note">' + (mon ? 'No crop flag now. ' + mon + ' monitored row' + (mon === 1 ? '' : 's') + ' checked' + (M.ewAsOf ? ', as of ' + esc(_cnDate(M.ewAsOf)) : '') + '.' : 'No growing area of ' + esc(c.name) + ' is monitored, so crop stress is unchecked, not clear.') + '</p>';
       }
     }
-    var toc = [['ctr-s-verdict', 'Verdict'], ['ctr-s-crops', 'Crops now'], ['ctr-s-flows', 'Flows'], ['ctr-s-prices', 'Prices'], ['ctr-s-watch', 'What to watch']]
+    var toc = [['ctr-s-verdict', 'Verdict'], ['ctr-s-flows', 'Imports and suppliers'], ['ctr-s-exposure', 'Exposure'], ['ctr-s-crops', 'Crops now'], ['ctr-s-prices', 'Prices'], ['ctr-s-watch', 'What to watch']]
       .map(function (t) { return '<button type="button" class="ctr-toc-a" onclick="var e=document.getElementById(\'' + t[0] + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + t[1] + '</button>'; }).join('');
     return '<div class="ctr-rail-sec"><div class="ctr-rail-h">' + esc(c.name) + ' at a glance</div><dl class="cr-facts">' + f.join('') + '</dl></div>'
       + '<div class="ctr-rail-sec"><div class="ctr-rail-h">Flagged crops</div>' + st + '</div>'
@@ -327,7 +347,7 @@
   /* Fill every live slot. Called on first render and again once the feeds land. */
   function fill(c) {
     var M = ctrNowModel(c);
-    [['ctr-now-crops', crops, 'Crops now'], ['ctr-now-flows', flows, 'Flows'], ['ctr-now-prices', prices, 'Prices'], ['ctr-now-watch', watch, 'What to watch'], ['ctr-rail-live', rail, 'Rail']]
+    [['ctr-now-crops', crops, 'Crops now'], ['ctr-now-flows', flows, 'Imports and suppliers'], ['ctr-now-exposure', exposure, 'Exposure'], ['ctr-now-prices', prices, 'Prices'], ['ctr-now-watch', watch, 'What to watch'], ['ctr-rail-live', rail, 'Rail']]
       .forEach(function (s) { var el = document.getElementById(s[0]); if (el) el.innerHTML = safe(s[1], s[2], c, M); });
   }
   window.CtrReport = { fill: fill, verdict: verdict, cropRows: cropRows, nextHarvest: nextHarvest };

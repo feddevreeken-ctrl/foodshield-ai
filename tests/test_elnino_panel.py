@@ -127,6 +127,21 @@ def main() -> int:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, channel="chrome")
+        # 2026-12-21: the Sentinel-2 ground imagery (tiles.maps.eox.at) is a decorative third-party basemap;
+        # on slow days its tiles take 35-40 s each and every networkidle wait times out. Stub it in the gate
+        # only (the site still loads it): each tile is answered with a 1x1 dark JPEG, so no request fails and no
+        # console error is raised; the credit/src check below reads the img src, which stays the EOX URL.
+        _new_page = browser.new_page
+        _eox_tile = __import__("base64").b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiqKKKYj//2Q==")
+
+        def _page_without_eox(*a, **k):
+            pg = _new_page(*a, **k)
+            # GIBS and OpenFreeMap tiles can take 35 s on a bad day; networkidle then needs more than the 30 s default.
+            pg.set_default_navigation_timeout(90_000)
+            pg.route("**/tiles.maps.eox.at/**", lambda r: r.fulfill(status=200, content_type="image/jpeg", body=_eox_tile,
+                                                                   headers={"Access-Control-Allow-Origin": "*"}))
+            return pg
+        browser.new_page = _page_without_eox
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         # The Quick Start modal and the first-visit hint sit over the nav on a fresh
         # profile and swallow real clicks; the site stores both opt-outs in localStorage.
@@ -2117,6 +2132,36 @@ def main() -> int:
               and page.evaluate("() => ![...document.querySelectorAll('#enso-map .leaflet-tooltip')].some(t => /measured|coverage|log points/.test(t.textContent))"))
         page.mouse.move(1,1)
         check("SST readout hides on pointer leave", not page.locator('.enso-sst-readout').is_visible())
+        # 2026-12-20 (owner: "the el nino sea temp block is broken"): on a fresh load of the Ocean lens the daily GIBS sea map must
+        # be the drawn layer (a GIBS tile image decoded, not just requested), the four CPC boxes must read once under it, the
+        # legend must not still describe the OISST map it replaced (the +-5 seven-day key and the "Time bar" key under a map with
+        # no time bar) and the load must raise no console error. The legend was drawn before GIBS answered and never redrawn, so
+        # this needs a cold load: clicking the Now stop on a warm page redraws the legend and hides the fault.
+        _mp = browser.new_page(viewport={"width": 1440, "height": 1000})
+        _merr: list[str] = []
+        _mp.add_init_script("try { localStorage.setItem('foodshield_skip_intro', '1'); localStorage.setItem('foodshield_hint_shown', '1'); } catch (e) {}")
+        _mp.on("pageerror", lambda e: _merr.append(str(e)))
+        _mp.on("console", lambda m: _merr.append(m.text) if m.type == "error" and not any(k in m.text + str(m.location) for k in IGNORE) else None)
+        _mp.goto(f"{base}/index.html?tab=elnino", wait_until="networkidle")
+        _mp.evaluate("() => document.getElementById('enso-map').scrollIntoView({block:'center'})")
+        try:
+            _mp.wait_for_function(
+                "() => window.FSEnsoSST && FSEnsoSST.active() && [...document.querySelectorAll('#enso-map img.leaflet-tile')]"
+                ".some(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src) && i.complete && i.naturalWidth > 0)", timeout=25000)
+        except Exception:
+            pass
+        _mp.wait_for_timeout(800)
+        _mur = _mp.evaluate("""() => {
+            const tiles = [...document.querySelectorAll('#enso-map img.leaflet-tile')].filter(i => /gibs\\.earthdata\\.nasa\\.gov/.test(i.src));
+            const leg = document.getElementById('enso-legend').textContent;
+            return {active: !!(window.FSEnsoSST && FSEnsoSST.active()), tiles: tiles.length, ok: tiles.filter(i => i.complete && i.naturalWidth > 0).length,
+                    boxes: document.querySelectorAll('#enso-weekly b').length, daily: /Sea surface, daily/.test((document.getElementById('enso-mur-bar') || {}).textContent || ''),
+                    oisstKey: /Sea-surface anomaly, °C, .* mean/.test(leg), timeBar: /Time bar: central Pacific/.test(leg)};
+        }""")
+        _mp.close()
+        check("Ocean lens, cold load: GIBS sea tiles decode, the four boxes read once, the legend matches the daily map and the load raises no console error",
+              _mur['active'] and _mur['ok'] > 0 and _mur['boxes'] == 4 and _mur['daily'] and not _mur['oisstKey'] and not _mur['timeBar'] and not _merr,
+              f"{_mur}; errors: {'; '.join(_merr[:2])}")
         collapse = []
         for tab in ('elnino', 'ensowater', 'ensomoney', 'ensolive'):
             page.evaluate("tab => showTab(tab)", tab)
@@ -3047,6 +3092,26 @@ def main() -> int:
         src = (ROOT / "index.html").read_text()
         check("no hand-typed feed figures left in the page",
               not any(s in src for s in ("SOI −18.7", "up to 40 records", "a European drought among them")))
+        # 2026-12-20 (owner: "on first page put satellite first, risk score second then early warning"; "take away sea
+        # temperature part, fix live disturbances ... or add more about conflicts"; "the image on map for flood should be a
+        # better visual"): structural checks on the Map views. Honesty stays: conflict marks are ACLED, flood water observed.
+        _sat = (ROOT / "js" / "fs-satellite.js").read_text()
+        _dm = (ROOT / "js" / "fs-dist-map.js").read_text()
+        check("Map views: Satellite, Risk score, Early warning in that order; Satellite is the default; ?mode=risk and ?country= keep Risk score",
+              "b('satellite', 'Satellite') + b('risk', 'Risk score') + b('warning', 'Early warning')" in _sat
+              and "if (!mode) mode = p.get('country') ? 'risk' : 'satellite';" in _sat
+              and "mode: S.mode === 'satellite' ? null : S.mode" in _sat)
+        check("Risk score layers: Conflict and shocks (ACLED via HDX HAPI outlines, sourced shocks) and Trade flows; no Sea temperature row",
+              "'Conflict and shocks'" in src and "row('mlToggleSST'" not in src and "row('mlToggleFlows'" in src
+              and "ACLED via HDX HAPI" in _dm and "fatalities_90d >= 100" in _dm and "Derived by written rules" in src)
+        check("Satellite floods: water-blue footprint with no growing, no red squares, GDACS badge carries its start date",
+              "[47, 140, 255]" in _sat and "var rr = [0, 0, 0]" in _sat and "r0 >= 235 && g0 <= 50" in _sat and "['rgb(250,30,36)', 'Flood water" not in _sat and "red squares" not in _sat and "fssat-fl-d" in _sat)
+        # 2026-12-20 (owner: "dont you think switching from these maps should show other things like dots"): each Satellite
+        # layer loads js/fs-sat-dots.js points from the published files; no dot without a reading, fixed size, Nino boxes drawn there.
+        _dots = (ROOT / "js" / "fs-sat-dots.js").read_text()
+        check("Satellite layers bring their own points: fs-sat-dots.js is loaded, fixed-size, draws the Nino boxes, no dot without a reading",
+              '<script src="js/fs-sat-dots.js">' in src and "drawsNino: true" in _dots and "FSSatDots.drawsNino" in _sat
+              and "if (!ok(r.lat) || !ok(r.lon) || !ok(p) || !ok(r.vhi)) return;" in _dots and "circleMarker" not in _dots and "L.circle(" not in _dots)
         page.evaluate("showTab('ensoharvest')")
         page.wait_for_selector('#subview-ensoharvest.active .enso-subview-meta')
         # 2026-10-01 consolidation: only forecast-distribution pairs are rows; coverage distinctions moved to the literature fold.

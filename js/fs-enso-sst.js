@@ -40,6 +40,10 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (x) {
       var m = /<Domain>([^<]*)<\/Domain>/.exec(x), all = expand(m && m[1]);
       if (!all.length) throw new Error('no dates');
+      /* 2026-12-21: GIBS lists a day before all its MUR tiles exist (20 Dec listed, its tiles 404 and the browser reports
+         them as CORS errors). Drop yesterday and today; the newest complete day is two days back. */
+      var cut = iso(new Date(Date.now() - 2 * 864e5)), keep = all.filter(function (x) { return x <= cut; });
+      if (keep.length) all = keep;
       st.all = all; st.dates = all.slice(-DAYS); return st.dates;
     }).catch(function () { st.datesFailed = true; return []; });  /* not cached: the next sync retries */
   }
@@ -70,6 +74,8 @@
     var old = st.layer; st.layer = lyr; st.pending = lyr;
     var swap = function () { if (old && m.hasLayer(old)) m.removeLayer(old); old = null; };
     lyr.once('load', swap); setTimeout(swap, 2500);
+    /* a date whose tiles are still missing steps back one day, once per date (2026-12-21) */
+    lyr.once('tileerror', function () { var d = st.dates || [], i = d.indexOf(date); if (st.layer === lyr && !st.cmp && i > 0 && i === d.length - 1) { st.dates = d.slice(0, -1); show(d[i - 1]); } });
     lyr.addTo(m); renderBar();
     if (st.opts.onChange) try { st.opts.onChange(); } catch (e) {}
   }

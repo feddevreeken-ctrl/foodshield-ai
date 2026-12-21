@@ -335,9 +335,14 @@
     if (c && fx('commodityTradeDependency')) [['wheat', 'Wheat'], ['rice', 'Rice'], ['maize', 'Maize']].forEach(function (p) {
       var v = null, b = ''; try { v = commodityTradeDependency(c, p[1]); b = fx('commodityTradeBasis') ? commodityTradeBasis(c, p[1]) : ''; } catch (e) { v = null; }
       if (v == null || v < 10 || !/^psd/.test(b || '')) return;
-      var ps = tm && tm.imp && tm.imp[p[0]] ? (tm.imp[p[0]].partners || []).filter(function (q) { return q.share_pct >= 5; }).slice(0, 2) : [];
-      if (tm && tm.imp && tm.imp[p[0]] && tm.imp[p[0]].year) yr = tm.imp[p[0]].year;
-      dep.push(Math.round(v) + '% of its ' + p[0] + (ps.length ? ' (' + ps.map(function (q) { return ctyA(q.iso, cty(q.iso)) + ' ' + Math.round(q.share_pct) + '%'; }).join(', ') + ')' : ''));
+      /* 2026-12-20: suppliers only with their coverage (js/fs-trade.js). Under 50% traced, no share is stated. */
+      var R = window.FSTrade && tm ? FSTrade.row(c, p[0], 'import') : null, par = '';
+      if (R && R.year) yr = R.year;
+      if (R && R.canState) {
+        var ps = R.partners.filter(function (q) { return q.share >= 0.05; }).slice(0, 2);
+        if (ps.length) par = ' (' + ps.map(function (q) { return ctyA(q.iso, q.name) + ' ' + FSTrade.pct(q.share) + (q.kind === 'modelled' ? ' modelled' : ''); }).join(', ') + (R.cov < 0.9 ? '; partners known for ' + FSTrade.pct(R.cov) : '') + ')';
+      } else if (R && R.partners.length) par = ' (main suppliers unknown: ' + (R.cov == null ? 'only exporters reported' : 'reported trade covers ' + FSTrade.pct(R.cov)) + ')';
+      dep.push(Math.round(v) + '% of its ' + p[0] + par);
     });
     var out = [];
     if (dep.length) out.push(esc(cn) + ' imports ' + dep.join(', ') + '.');
@@ -384,7 +389,8 @@
     if (!ok()) return null;
     var rows = sorted(iso), L1 = cropsLine(iso, rows), L2 = supplyLine(iso, c, rows), L3 = scoreLine(iso, c);
     var asof = rows.map(function (r) { return r.as_of || ''; }).sort().pop();
-    var li = [['Crops', L1.html], ['Food supply', L2.html], ['Risk score', L3.html]].filter(function (x) { return x[1]; });
+    /* opts.noScore: the map panel shows the score line under its Crop condition bar already. */
+    var li = [['Crops', L1.html], ['Food supply', L2.html], ['Risk score', opts.noScore ? '' : L3.html]].filter(function (x) { return x[1]; });
     var src = [asof ? 'crop readings observed, as of ' + day(asof) : '', L2.year ? 'trade FAOSTAT ' + L2.year + ' and USDA PSD' : 'trade shares USDA PSD', L3.html ? 'score modelled' : ''].filter(Boolean).join('; ');
     var html = '<dl class="fsc-imp">' + li.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' +
       ((opts.strips || L1.off) && rows.length ? strips(rows, opts.strips || 6) : '') + (opts.noSrc ? '' : '<p class="fsc-foot">' + esc(cap(src)) + '.</p>');
