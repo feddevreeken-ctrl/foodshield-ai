@@ -631,12 +631,23 @@
                                            crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }).addTo(m);
       if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
       try { m.removeControl(S.zoom); } catch (e) {}
+      try { if (S.reset) m.removeControl(S.reset); } catch (e) {}
       m.getPane('overlayPane').style.opacity = ''; m.getPane('overlayPane').style.zIndex = '';
       if (m.getZoom() > RISK_MAX) m.setZoom(RISK_MAX);
       m.setMaxZoom(RISK_MAX);
       if (m.closePopup) m.closePopup();
     } else {
       S.zoom.addTo(m);
+      /* 2026-12-21 (owner: "needs a reset to size button when zoomed in"): one button back to the crop-belt framing. */
+      if (!S.reset) S.reset = new (L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () {
+        var d = L.DomUtil.create('div', 'leaflet-bar leaflet-control fssat-reset'), b = L.DomUtil.create('a', '', d);
+        b.href = '#'; b.title = 'Reset view'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Reset view to the whole crop belt');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); fitCropBelt(); });
+        return d;
+      } }))();
+      S.reset.addTo(m);
       if (opts.base && BASES[opts.base]) S.base = opts.base;
       if (opts.date && opts.layer) S.date[opts.layer] = opts.date;
       if (mode === 'warning' && S.base === 'osm') S.base = 's2';

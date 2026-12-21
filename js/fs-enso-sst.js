@@ -41,8 +41,9 @@
       var m = /<Domain>([^<]*)<\/Domain>/.exec(x), all = expand(m && m[1]);
       if (!all.length) throw new Error('no dates');
       /* 2026-12-21: GIBS lists a day before all its MUR tiles exist (20 Dec listed, its tiles 404 and the browser reports
-         them as CORS errors). Drop yesterday and today; the newest complete day is two days back. */
-      var cut = iso(new Date(Date.now() - 2 * 864e5)), keep = all.filter(function (x) { return x <= cut; });
+         them as CORS errors). Drop yesterday and today; the newest complete day is two days back.
+         Same day, later: 19 Dec also served a 404 tile at zoom 3 two days on, so the cut is three days back. */
+      var cut = iso(new Date(Date.now() - 3 * 864e5)), keep = all.filter(function (x) { return x <= cut; });
       if (keep.length) all = keep;
       st.all = all; st.dates = all.slice(-DAYS); return st.dates;
     }).catch(function () { st.datesFailed = true; return []; });  /* not cached: the next sync retries */

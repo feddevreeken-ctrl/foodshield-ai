@@ -1021,6 +1021,76 @@ body {
   #tab-country .ctr-head-actions { justify-content: flex-start; }
 }
 
+
+/* Country report: five type sizes, one accent family, no browser-blue links. */
+#tab-country, #tab-country :where(*) { font-family: 'Geist', sans-serif !important; font-size: 13px !important; }
+#tab-country :is(.cn-num,.num,.ft-n,.cv-n,.cx-val,.ctr-sbar-axis,.ctr-sbar-end) { font-family: 'Geist Mono', monospace !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#tab-country :is(.ctr-kicker,.ctr-rail-h,.cn-k,.cn-tag,.cn-flag,.cn-sub,.ct-ai-subhead,.ct-ai-eyebrow,.ai-narrative-eyebrow) { letter-spacing: 0; text-transform: none; }
+#tab-country :is(small,.prov-line,.prov-line *,.ctr-note,.ctr-kicker,.ctr-rail-h,.cn-dep-m,.cn-nw-m,.cn-nw-k,.cn-key,.cn-tag,.cn-k,.cn-strip-l,.cn-strip-l *,.ft-q,.ft-more,.cx-meta,.cx-thresh-lbl,.ctr-sbar-axis,.ctr-sbar-axis *,.ctr-sbar-key,.ctr-sbar-key *,.ct-ai-eyebrow,.ai-narrative-meta,.pz-axis,.pz-axis *,.cf-figure figcaption) { font-size: 11px !important; }
+#tab-country :is(.ctr-lead,.cv-lede p,.cv-lede p *,.cv-band) { font-size: 15px !important; }
+#tab-country :is(.ctr-sec-h,.ctr-title,.ctr-h,.ctr-method > summary) { font-size: 18px !important; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--t1); }
+#tab-country .cv-n { font-size: 52px !important; }
+#tab-country .ctr-now > .ctr-sec:first-child, #tab-country .ctr-sec { margin-top: 40px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 0; }
+#tab-country .ctr-sec::before, #tab-country .ctr-sec::after { display: none; }
+#tab-country #ctr-s-verdict { margin-top: 24px; }
+#tab-country .cv-bul { columns: auto; margin: 0 0 12px; }
+#tab-country .ctr-now .ctr-lead { max-width: 72ch; }
+#tab-country a { color: inherit !important; text-decoration: underline !important; text-decoration-color: rgba(255,255,255,.3) !important; text-underline-offset: 2px; }
+#tab-country a:hover { text-decoration-color: currentColor !important; }
+#tab-country [style*="color:#c44b3c"], #tab-country [style*="color: #c44b3c"] { color: #e0675a !important; }
+#tab-country { --lv-alert-ink: #e0675a; }
+#tab-country .ctr-more[open] > summary::before { content: '-'; }
+#tab-country .ctr-more > summary::before { font-family: 'Geist', sans-serif; }
+#tab-country :focus-visible { outline: 2px solid #d58b7e; outline-offset: 3px; }
+#tab-country ::selection { background: #d58b7e; color: #0b0b0d; }
+#tab-country input { caret-color: #e9b5ab; }
+#tab-country .ctr-method { margin-top: 40px; }
+#tab-country .cf-figure { margin: 18px 0 24px; }
+#tab-country .cf-map { display: block; width: 100%; height: auto; background: #0b0b0d; }
+#tab-country .cf-figure figcaption { margin-top: 8px; color: var(--t2); }
+#tab-country .cf-strips { margin: 20px 0 24px; }
+#tab-country .cf-strip-row { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--b1); }
+#tab-country .cf-strip-name .cn-num { display: block; margin-top: 3px; }
+#tab-country .cf-bar { display: flex; width: 100%; height: 16px; overflow: hidden; }
+#tab-country .cf-t0 { background: #e9b5ab; } #tab-country .cf-t1 { background: #d08b7e; } #tab-country .cf-t2 { background: #b56557; } #tab-country .cf-t3 { background: #91483d; }
+#tab-country .cf-hatch { background: repeating-linear-gradient(135deg,#303136 0 3px,#74757b 3px 4px); }
+#tab-country .cf-partners { margin-top: 5px; line-height: 1.5; color: var(--t2); }
+#tab-country .pz-row { grid-template-columns: minmax(100px,160px) minmax(0,1fr) 85px; padding: 7px 0; }
+#tab-country .pz-bar { height: 18px; }
+#tab-country .pz-bar.is-up { color: #e28b68; } #tab-country .pz-bar.is-down { color: #86b5df; }
+#tab-country .pz-stem { position: absolute; top: 8px; height: 1px; background: currentColor; }
+#tab-country .pz-dot { position: absolute; top: 5px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: currentColor; }
+#tab-country .pz-axis { margin-top: 12px; padding-bottom: 8px; color: var(--t2); }
+#tab-country .pz-axis .pz-bar { height: 16px; }
+#tab-country .pz-axis .pz-bar > span { top: 0; position: absolute; transform: translateX(-50%); white-space: nowrap; }
+#tab-country .pz-stem { height: 2px; top: 8px; }
+/* Numbers inside sentences stay in Geist with tabular figures: Geist Mono there spaced "46.4" as "46 . 4". Tables keep mono. */
+#tab-country :is(.ctr-lead,.cn-bul,.cf-partners,.cv-lede,.cr-ln,.ctr-note) .cn-num { font-family: 'Geist', sans-serif !important; }
+@media (max-width: 720px) {
+  /* Import table on phones: commodity and tonnes on one line, origins on a full-width line below. */
+  #tab-country .cr-trade table, #tab-country .cr-trade tbody { display: block; }
+  #tab-country .cr-trade thead { display: none; }
+  #tab-country .cr-trade tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--b1); }
+  #tab-country .cr-trade td { display: block; padding: 0 !important; border: 0 !important; text-align: left; }
+  #tab-country .cr-trade td:nth-child(3) { grid-column: 1 / -1; margin-top: 3px; white-space: normal; }
+}
+@media (max-width: 719px) { #tab-country .cf-figure { display: none; } }
+@media (max-width: 720px) {
+  #tab-country .ctr-grid { display: flex; flex-direction: column; gap: 0; }
+  #tab-country .ctr-main { display: contents; }
+  #tab-country .ctr-head { order: 0; width: 100%; }
+  #tab-country #ctr-s-verdict { order: 1; width: 100%; }
+  #tab-country .ctr-rail { order: 2; width: 100%; padding: 18px 0 0; border: 0; }
+  #tab-country .ctr-main > .ctr-s:not(#ctr-s-verdict) { order: 3; width: 100%; min-width: 0; }
+  #tab-country .ctr-method { order: 4; width: 100%; min-width: 0; }
+  #tab-country .cf-strip-row { grid-template-columns: 1fr; gap: 6px; }
+  #tab-country .cf-strip-name { display: flex; gap: 12px; justify-content: space-between; }
+  #tab-country .cf-strip-name .cn-num { margin: 0; }
+  #tab-country .pz-row { grid-template-columns: 1fr 85px; gap: 6px; }
+  #tab-country .pz-l { grid-column: 1 / -1; }
+  #tab-country .pz-axis > span:first-child { display: none; }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    v48 — TERMINAL LAYER
    Direction: a Bloomberg-style terminal, modernised, for food security.
@@ -26288,6 +26358,9 @@ function _simulateScenario(c, selected, severityById, paramsById) {
     'US-WV':[38.5,-80.5],'US-WY':[43.0,-107.6],
   };
 
+  window.fsCoord = getCoord;
+  window.fsLand = function () { return G.features || []; };
+
   function getCoord(nameOrISO) {
     if (!nameOrISO) return null;
     // US state ISO
@@ -27368,6 +27441,8 @@ function syncCountryFlowsSelect() {
   if (cs && ts && cs.value) ts.value = cs.value;
 }
 function onCountryFlowsSelect() {
+  const chosen = document.getElementById('country-sel')?.value;
+  if (chosen) updateURL({ country: chosen });
   // v46 — one selector, one renderer. There is no second view to branch on.
   syncCountryFlowsSelect();
   if (typeof renderCountryTab === 'function') renderCountryTab();
@@ -27463,7 +27538,7 @@ function buildPath(st) {
       ? '/elnino' + (tab !== 'elnino' && ENSO_SLUG[tab] ? '/' + ENSO_SLUG[tab] : '')
       : '/' + (TAB_SLUG[tab] || tab);
   }
-  if (st.country) { if (tab === 'country') path += '/' + countrySlug(st.country); else q.push(['country', st.country]); }
+  if (st.country) { if (tab === 'country' && byISO(st.country)) path += '/' + countrySlug(st.country); else q.push(['country', st.country]); }
   if (st.commodity) { if (tab === 'commodities' && !st.country) path += '/' + st.commodity; else q.push(['commodity', st.commodity]); }
   return { path, q };
 }
@@ -27482,7 +27557,7 @@ function readURLState() {
   return {
     /* 2026-12-15: ?tab=elnino&sub=ensoharvest opens the El Niño view named by sub (the crop drill-down's long link form). */
     tab:       ((p.get('tab') || '').toLowerCase() === 'elnino' && /^enso[a-z]+$/.test((p.get('sub') || '').toLowerCase()) ? p.get('sub').toLowerCase() : (p.get('tab') || '').toLowerCase()) || ps.tab || null,
-    country:   country && /^(US-)?[A-Z]{2,3}$/.test(country) ? country : null,
+    country:   country || null,
     commodity: (p.get('commodity') || ps.commodity || '').toLowerCase() || null,
     scenario:  (p.get('scenario') || '').toLowerCase() || null,
   };
@@ -27552,7 +27627,7 @@ function applyURLState() {
     // 2. Country — open side panel (if known)
     if (s.country && typeof byISO === 'function') {
       const c = byISO(s.country);
-      if (!c && typeof updateURL === 'function') updateURL({ country: null });
+      if (!c && s.tab === 'country') renderCountryTab();
       if (c) {
         // Defer so the tab transition completes first
         setTimeout(() => {
@@ -32792,10 +32867,11 @@ function ctrScoreBar(c) {
   try {
     const d = FoodShieldScore.decomposition(c.c, c._sce);
     const names = ['Import dependence','Supplier conc.','Production trend','Food inflation','Climate','Conflict / logistics','Supply-chain exp.','Economic access','Grain buffer'];
-    const cols = ['#c44b3c','#c47a3c','#c9a957','#b39449','#6ba36b','#58875a','#8aa6c4','#7c9fcf','#b08bd6'];
+    const cols = ['#e9b5ab','#dda095','#d08b7e','#c47769','#b56557','#a35447','#91483d','#7e3e34','#6b342c','#582a24'];
     const segs = d.contributions.map((v, i) => ({ v, i })).filter(x => x.v != null && x.v > 0.05).sort((a, b) => b.v - a.v)
-      .map(x => ({ w: x.v, col: cols[x.i], lab: names[x.i] }));
+      .map(x => ({ w: x.v, lab: names[x.i] }));
     if (d.amp > 0.05) segs.push({ w: d.amp, col: 'var(--accent)', lab: 'Amplifier' });
+    segs.sort((a, b) => b.w - a.w).forEach((x, i) => { x.col = cols[i]; });
     const adj = Number(c._fdrsAdj) || 0;
     const base = segs.reduce((a, x) => a + x.w, 0);
     const pct = v => Math.max(0, Math.min(100, v));
@@ -33249,7 +33325,7 @@ function ctrNowEnso(c, M) {
   else lead = `<p class="ctr-lead">${nm} has no crop in the El Niño model, so there is no modelled exposure at home.</p>`;
   const bl = [];
   if (ex) bl.push(ex.coverage > 0 ? `Crops with a modelled signal make up <b>${(ex.coverage * 100).toFixed(1)}%</b> of ${nm}'s staple use.` : `Crops with a modelled signal make up <b>0%</b> of ${nm}'s staple use${(ex.unmodelled_commodities || []).length ? '; not modelled: ' + _escFeed(ex.unmodelled_commodities.join(', ')) : ''}.`);
-  if (M.eoSup.length) bl.push(`<b>Through suppliers:</b> ${M.eoSup.slice(0, 3).map(s => `${fsCountryLink(s.origin.iso, s.origin.name)} ${_escFeed(s.dep.label.toLowerCase())} (${Math.round(s.origin.share * 100)}% of ${nm}'s imports) ${s.row.change_pct_observed > 0 ? '+' : ''}${s.row.change_pct_observed}%, harvest ${_escFeed(s.row.harvest)}`).join('; ')}.`);
+  if (M.eoSup.length) bl.push(`<b>Through suppliers:</b> ${M.eoSup.slice(0, 3).map(s => `${fsCountryLink(s.origin.iso, s.origin.name)} ${_escFeed(s.dep.label.toLowerCase())} (${window.FSTrade && FSTrade.ready(c.iso) && FSTrade.chokeOk(c, s.dep.key).ok ? Math.round(s.origin.share * 100) + '% of ' + nm + '\'s imports' : 'reported supplier; share withheld'}) ${s.row.change_pct_observed > 0 ? '+' : ''}${s.row.change_pct_observed}%, harvest ${_escFeed(s.row.harvest)}`).join('; ')}.`);
   else if (M.deps.length) bl.push(`None of ${nm}'s main supplier origins has a modelled El Niño change in the crop it sells to ${nm}.`);
   if (M.eoIod.length && sh.length) bl.push(`${M.eoIod.length} more crop${M.eoIod.length === 1 ? ' is' : 's are'} shared with the Indian Ocean Dipole and left out of the El Niño figures.`);
   const dv = pct => { const v = Math.max(-60, Math.min(60, pct)), w = Math.abs(v) / 60 * 50, col = pct < 0 ? '#c44b3c' : '#6ba36b';
@@ -33299,6 +33375,15 @@ function ctrNowNews(c, M) {
 }
 
 function renderCountryTab() {
+  const requested = readURLState().country;
+  if (requested && !byISO(requested)) {
+    const pill = document.querySelector('#tab-country .country-pill-row');
+    const header = document.querySelector('#tab-country .page-header');
+    if (pill && header && pill.parentNode !== header) header.appendChild(pill);
+    document.getElementById('country-sel').value = '';
+    document.getElementById('country-body').innerHTML = '<p class="ctr-lead">No country matches &#39;' + _escFeed(requested) + '&#39;. Pick one above.</p>';
+    return;
+  }
   const c = byISO(document.getElementById('country-sel').value); if (!c) return;
   /* Fetch this country's measured trade once, then draw again with it. */
   if (countryTrade(c.iso) === undefined) {
@@ -33468,216 +33553,10 @@ function renderCountryTab() {
     ${liveFeedWarningHTML(c, { context: 'country' })}
 
     <section id="ctr-s-verdict" class="ctr-now ctr-s">
-      ${_cnSec('Verdict')}
       ${window.CtrReport ? CtrReport.verdict(c, d1, d2) : ''}
-      ${ctrScoreBar(c)}
     </section>
-    <details class="ctr-more" ontoggle="_ctrRemount()">
-      <summary>Score detail <span class="ctr-more-count">nine components by points, the arithmetic, the indicators underneath</span></summary>
-      <div class="ctr-more-body">
-    ${ctrScoreComponentsChart(c, ctComp9, compLabels, compWeights, compW)}
-    ${ctrScoreArithmetic(c)}
-    ${chartSourceFooter('Composite · 9 weighted components · FAO + USDA + WB + ND-GAIN + INFORM + WGI + LPI', (sourceManifestSummary()||{}).loaded_at)}
-    <div class="ctr-h">The indicators underneath</div>
-    ${(function(){
-      const a = (typeof calibrationAnchors === 'function') ? calibrationAnchors(c) : {};
-      const liveInfl = a.food_inflation_pct;
-      const inflSrc  = a.food_inflation_source;
-      const inflVal  = liveInfl != null ? liveInfl : c.fi;
-      const sce = (typeof supplyChainExposure === 'function') ? supplyChainExposure(c) : 0;
-      const wTd = commodityTradeDependency(c, 'Wheat');
-      const rTd = commodityTradeDependency(c, 'Rice');
-      // v52 — two honesty bugs fixed here.
-      //
-      // 1. `null` and `0` rendered identically as "<0.5%". They are different
-      //    facts: one is "we have no figure", the other is "the figure is
-      //    approximately zero". Collapsing them states a measurement we do not
-      //    have.
-      // 2. The basis column hard-coded "USDA PSD · FAOSTAT food balance" for
-      //    these rows regardless of what the value actually is. For countries
-      //    still on the legacy vector it is not caloric share at all —
-      //    countries.json says so in the field's own method string: "Legacy
-      //    embedded import-dependency percentage (0-100) from index.html.
-      //    Semantically distinct from the FAOSTAT FBS caloric-share definition
-      //    this field now nominally holds." The label asserted a source the
-      //    data explicitly disclaims.
-      //
-      // The per-field provenance is already carried on c._provenance (populated
-      // at :16556) and was simply never read here.
-      /* Which balance the "% of trade" came from: a country's own USDA row, the EU bloc's, or the menu heuristic. */
-      let basisTag = '';
-      const calCell = (cal, td, crop) => {
-        const b = crop ? commodityTradeBasis(c, crop) : null;
-        basisTag = b === 'psd-eu27' ? ' (EU-27 bloc, extra-EU)' : b === 'heuristic' ? ' (heuristic)' : '';
-        const v = cal == null ? '<span style="color:var(--t3)">not sourced</span>'
-                : cal === 0   ? '&lt;0.5%'
-                              : cal + '%';
-        return v + (td != null ? ` <span style="color:var(--t3)">· ${td}% of trade${basisTag}</span>` : '');
-      };
-      // Label the row by what the field IS for this country, not by what the
-      // field is nominally meant to hold.
-      const calBasis = (field) => {
-        const p = (c._provenance || {})[field];
-        if (!p) return 'USDA PSD · FAOSTAT food balance';
-        const legacy = /legacy/i.test(String(p.method || ''));
-        if (legacy) return 'legacy import-dependency: not caloric share';
-        return [p.source, p.as_of].filter(Boolean).join(' · ')
-               || 'USDA PSD · FAOSTAT food balance';
-      };
-      const calLabel = (field, name) => {
-        const p = (c._provenance || {})[field];
-        return /legacy/i.test(String((p || {}).method || ''))
-          ? name + ', import dependence'      // say what it actually measures
-          : name + ', share of calories';
-      };
-      const rows = [];
-      rows.push([calLabel('w', 'Wheat'), calCell(c.w, wTd, 'Wheat'), calBasis('w'), '', TIP_COMMODITY]);
-      rows.push([calLabel('r', 'Rice'), calCell(c.r, rTd, 'Rice'), calBasis('r'), '', TIP_COMMODITY]);
-      /* Same chain as every other surface (foodInflation); all-items CPI is labelled as such, and an old year says so. */
-      const fiv = foodInflation(c);
-      const fiYear = fiv ? Math.max(0, ...((String(fiv.src || '') + ' ' + String(fiv.label || '')).match(/\b(19|20)\d{2}\b/g) || []).map(Number)) : 0;
-      const fiStale = fiYear && fiYear < new Date().getFullYear() - 1;
-      if (fiv) rows.push([fiv.food ? 'Food inflation' : 'Inflation (all items)',
-        `<span style="color:${fiv.v > 15 ? '#c44b3c' : fiv.v > 8 ? '#d27a3e' : 'var(--t1)'}">${fiv.v.toFixed(1)}%/yr</span>${fiv.v > 15 ? ' <span style="color:#c44b3c" title="Above the 15% shock threshold">▲</span>' : fiv.v > 8 ? ' <span style="color:#d27a3e">▲</span>' : ''}`,
-        esc0(fiv.src || 'live feed') + (fiStale ? ' <span style="color:#c9a957">· stale</span>' : ''),
-        '', 'Source priority: World Bank RTFP > Eurostat > IMF food CPI (when newer) > FAOSTAT food CPI > World Bank all-items CPI (shown, labelled, never scored).']);
-      else rows.push(['Food inflation', '<span style="color:var(--t3)">not sourced</span>', 'no feed covers this country', '', '']);
-      /* Market prices of the staples people buy, from FAO GIEWS FPMA (median across series, retail where available). */
-      const anc = calibrationAnchors(c);
-      if (anc.staple_price_yoy_pct != null) {
-        const v = anc.staple_price_yoy_pct, rv = anc.staple_price_real_yoy_pct;
-        rows.push(['Staple market prices',
-          `<span style="color:${v > 15 ? '#c44b3c' : v > 8 ? '#d27a3e' : 'var(--t1)'}">${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%/yr</span>${rv != null ? ` <span style="color:var(--t3)">· real ${rv > 0 ? '+' : ''}${Number(rv).toFixed(1)}%</span>` : ''}`,
-          'FAO GIEWS FPMA ' + esc0(anc.staple_price_month || ''), '',
-          'Median year-on-year change across ' + esc0((anc.staple_price_commodities || []).join(', ')) + '. "Real" deflates by the national CPI.']);
-      }
-      if (c.c && c.c[1] != null) rows.push(['Supplier concentration', `<span style="color:${riskColor(c.c[1])}">${c.c[1]}</span>/100`, 'damped HHI of import sources', '', '100 = single-source monopoly; 0 = perfectly diversified.']);
-      rows.push(['Supply-chain exposure', `<span style="color:${riskColor(sce)}">${sce}</span>/100`, 'composite of sourced inputs',
-        (typeof provenanceBadge === 'function') ? provenanceBadge((typeof sceProvenance === 'function') ? sceProvenance(c) : 'modeled') : '', TIP_SCE]);
-      if (c.c && c.c[4] != null) rows.push(['Climate volatility', `<span style="color:${riskColor(c.c[4])}">${c.c[4]}</span>/100`, 'ND-GAIN · Aqueduct · CCKP', '', 'Climate vulnerability composite, where sourced.']);
-      if (c.c && c.c[5] != null) rows.push(['Conflict / logistics', `<span style="color:${riskColor(c.c[5])}">${c.c[5]}</span>/100`, 'INFORM · WGI · LPI', '', 'Conflict and logistics composite, where sourced.']);
-      return `
-      <div class="ctr-tbl-wrap">
-        <table class="ctr-tbl">
-          <thead><tr><th style="width:30%">Indicator</th><th style="width:22%">Value</th><th>Basis</th></tr></thead>
-          <tbody>
-            ${rows.map(r => `<tr${r[4] ? ` title="${String(r[4]).replace(/"/g,'&quot;')}"` : ''}>
-              <td class="nm">${r[0]} ${r[3]}</td>
-              <td class="num" style="text-align:left;padding-right:14px;">${r[1]}</td>
-              <td style="color:var(--t3);font-size:11px;">${r[2]}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-      ${chartSourceFooter('FAOSTAT food balance · USDA PSD trade dependency · food CPI chain (RTFP, Eurostat, IMF, FAOSTAT) · ND-GAIN · Aqueduct · INFORM · WGI · LPI', chartSourceTime('faostat_trade'))}`;
-    })()}
-      </div>
-    </details>
-
-    <details class="ctr-more" ontoggle="_ctrRemount()">
-      <summary>All nine components and how they are weighted <span class="ctr-more-count">radar · weights · double-bind amplifier</span></summary>
-      <div class="ctr-more-body">
-        <div class="ctr-2">
-          <div>
-            <div class="ctr-tbl-wrap">
-              <table class="ctr-tbl">
-                <thead><tr><th>Component</th><th class="num">Weight</th><th class="num">Score</th></tr></thead>
-                <tbody>
-                ${ctComp9.map((v,i) => {
-                  const tip = i===6 ? TIP_SCE : i===7 ? 'Economic Access (affordability): structural capacity to pay for food: FX, reserve adequacy, external debt-service, income (GNI). Not a price index; price stress stays in Food Inflation.' : i===8 ? 'Grain Reserve Buffer: USDA PSD stocks-to-use. A thin buffer = less cushion against the next shock.' : '';
-                  // A stored null at c[7]/c[8] means UNSCORED (no source data; counts 0 =
-                  // resilient in the formula). Render "—", never a 0 a reader could mistake
-                  // for a genuinely scored zero (e.g. the Netherlands' economic access).
-                  const un = v == null;
-                  if (un) return `<tr style="opacity:.55" title="${tip ? tip.replace(/"/g,'&quot;')+' · ' : ''}No source data for this country; the component is left out and the other weights renormalised.">
-                    <td class="nm">${compLabels[i]} <span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:var(--t3);">NO DATA · left out, weights renormalised</span></td>
-                    <td class="num">${compWeights[i]}</td>
-                    <td class="num" style="color:var(--t3)">n/a</td>
-                  </tr>`;
-                  return `<tr${tip ? ` title="${tip.replace(/"/g,'&quot;')}"` : ''}>
-                    <td class="nm">${compLabels[i]}${ctCompBadge(i)}</td>
-                    <td class="num">${compWeights[i]}</td>
-                    <td class="num" style="color:${riskColor(v)}">${v}</td>
-                  </tr>`;
-                }).join('')}
-                ${(function(){
-                  // Bounded double-bind amplifier (import-dep × economic-access), capped +6, MODELED.
-                  const amp = FoodShieldScore.decomposition(c.c, ctSceFb).amp || 0;
-                  if (c.iso && c.iso.startsWith('US-')) return '';
-                  const ampZero = amp < 0.05;
-                  // A 0 amplifier is information, not absence — always render the row.
-                  const tip = ampZero
-                    ? ((Array.isArray(c.c) && typeof c.c[7]==='number' && isFinite(c.c[7])) ? 'No double-bind: this country scores low on import-dependency × economic-access: the compounding failure mode does not apply.' : 'Double-bind not assessable: economic access is unscored for this country (no source data), so the amplifier is 0 by construction.')
-                    : 'Amplifier (capped +6): imports most calories AND cannot pay for them → compounding fragility on the same balance-of-payments failure mode. Reasoned ceiling, not regressed.';
-                  return `<tr${ampZero ? ' style="opacity:.55"' : ''} title="${tip.replace(/"/g,'&quot;')}">
-                    <td class="nm">+ Double-bind amplifier ${(typeof provenanceBadge==='function')?provenanceBadge(ctEconProv):''}</td>
-                    <td class="num">≤6 pts</td>
-                    <td class="num" style="color:${ampZero ? 'var(--t3)' : 'var(--accent)'}">+${amp.toFixed(1)}</td>
-                  </tr>`;
-                })()}
-                </tbody>
-              </table>
-            </div>
-            ${chartSourceFooter('Composite · 9 weighted components + amplifier · see methodology', (sourceManifestSummary()||{}).loaded_at)}
-          </div>
-          <div>
-            <div class="ctr-h" style="margin-top:0">Shape of the risk</div>
-            <div class="ctr-note">The same nine components as a radar. A missing component is a gap, not a zero.</div>
-            <div style="display:flex;justify-content:center;align-items:center;height:260px;">
-              <canvas id="radar-ct" style="max-height:260px;max-width:340px;"></canvas>
-            </div>
-            ${chartSourceFooter('Composite · FAO + USDA + WB + ND-GAIN + INFORM + WGI + LPI', (sourceManifestSummary()||{}).loaded_at)}
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <details class="ctr-more" ontoggle="_ctrRemount()">
-      <summary>The score's daily record <span class="ctr-more-count">${(function(){ const r = fdrsRecord(c); return r.length ? r.length + ' days since ' + r[0].date : 'no days on record'; })()}</span></summary>
-      <div class="ctr-more-body">
-        <div class="ctr-note">One stored snapshot a day (data/fdrs_history.json). The structural score is the nine-component composite; the live line adds the nowcast and starts when the snapshot began storing it. A change of method breaks the line, because scores from two methods do not compare.</div>
-        <div style="height:200px;"><canvas id="fdrs-history-ct"></canvas></div>
-      </div>
-    </details>
-
-    <details class="ctr-more">
-      <summary>Background and recommended actions</summary>
-      <div class="ctr-more-body">
-        <div class="ct-ai-card" style="margin:0;">
-          <div class="ct-ai-eyebrow"><span class="ct-ai-asterisk">✱</span> Background, written May 2026 and updated since; dates in the text are the dates of each figure</div>
-          <p class="ct-ai-body">${_escFeed(c.narrative || '')} <span style="color:var(--t3)">Figures here are from May 2026; the report above is current.</span></p>
-          <div class="ct-ai-grid">
-            <div>
-              <div class="ct-ai-subhead">Main risk vector</div>
-              <div class="ct-ai-text">${c.risk}</div>
-            </div>
-            <div>
-              <div class="ct-ai-subhead">2030 modeled outlook</div>
-              <div class="ct-ai-text" style="color:${riskColor(c.f2030)}">FDRS → ${c.f2030} / 100 ${trendUp?'▲ deteriorating':'▼ stable / improving'} <span style="color:var(--t3);font-size:10px;">· modeled</span></div>
-            </div>
-          </div>
-          <div class="ct-ai-actions">
-            <div class="ct-ai-subhead">Recommended actions</div>
-            ${c.resp.split('·').map(a=>`<div class="ct-ai-action"><span class="ct-ai-arrow">→</span>${a.trim()}</div>`).join('')}
-          </div>
-        </div>
-        <div class="ai-narrative-panel" id="ct-ai-live-${c.iso}">
-          <div class="ai-narrative-eyebrow">
-            <span class="ai-narrative-dot"></span>
-            Indicator synthesis
-          </div>
-          <!-- v79 — "Generating analysis…" implied a model was thinking. This is a
-               deterministic template over already-loaded data; it resolves instantly. -->
-          <div id="ct-ai-live-text-${c.iso}" class="ai-narrative-text" style="color:var(--t3);font-style:italic;">Composing from live components…</div>
-          <div class="ai-narrative-meta">Deterministic synthesis from FDRS components + live shocks · no LLM</div>
-        </div>
-      </div>
-    </details>
-
-
-
     <section id="ctr-s-flows" class="ctr-now ctr-s">
-      ${_cnSec('Imports and suppliers')}
+      ${_cnSec('Where its food comes from')}
       <div id="ctr-now-flows">${_cnWait('trade partners')}</div>
     <!-- ═══ 03 · WHAT FLOWS ═══ -->
     ${/* 2026-12-20: the older trade views below (supply diagram, corridor bars, share tables, risk-ranked dependencies)
@@ -33941,7 +33820,6 @@ function renderCountryTab() {
 
       </div>
     </details>
-    </div>
     <!-- ═══ 04 · HOW WE KNOW ═══ -->
 
     ${/* v56 — the four trust cards are folded. Each carries a badge, source
@@ -33982,15 +33860,16 @@ function renderCountryTab() {
       <button type="button" class="ctr-link" onclick="scrollTradeMethod()">Trade-flow formulas and scoring method</button>
       <button type="button" class="ctr-link" onclick="showTab('methodology')">Full FDRS methodology</button>
     </div>
+    </div>
     </section>
 
     <section id="ctr-s-exposure" class="ctr-now ctr-s">
-      ${_cnSec('Exposure')}
+      ${_cnSec('What breaks first')}
       <div id="ctr-now-exposure">${_cnWait('supplier flags')}</div>
     </section>
 
     <section id="ctr-s-crops" class="ctr-now ctr-s">
-      ${_cnSec('Crops now')}
+      ${_cnSec('Crops and harvests')}
       <div id="ctr-now-crops">${_cnWait('crop signals')}</div>
     </section>
 
@@ -34003,6 +33882,216 @@ function renderCountryTab() {
       ${_cnSec('What to watch')}
       <div id="ctr-now-watch">${_cnWait('harvests, El Niño and shocks')}</div>
     </section>
+<details id="ctr-s-method" class="ctr-more ctr-method" ontoggle="_ctrRemount()">
+    <summary>How this score is built</summary>
+    <div class="ctr-more-body">
+    ${ctrScoreBar(c)}
+    <div class="ctr-h">Components and arithmetic</div>
+      <div class="ctr-more-body">
+    ${ctrScoreComponentsChart(c, ctComp9, compLabels, compWeights, compW)}
+    ${ctrScoreArithmetic(c)}
+
+    <div class="ctr-h">The indicators underneath</div>
+    ${(function(){
+      const a = (typeof calibrationAnchors === 'function') ? calibrationAnchors(c) : {};
+      const liveInfl = a.food_inflation_pct;
+      const inflSrc  = a.food_inflation_source;
+      const inflVal  = liveInfl != null ? liveInfl : c.fi;
+      const sce = (typeof supplyChainExposure === 'function') ? supplyChainExposure(c) : 0;
+      const wTd = commodityTradeDependency(c, 'Wheat');
+      const rTd = commodityTradeDependency(c, 'Rice');
+      // v52 - two honesty bugs fixed here.
+      //
+      // 1. `null` and `0` rendered identically as "<0.5%". They are different
+      //    facts: one is "we have no figure", the other is "the figure is
+      //    approximately zero". Collapsing them states a measurement we do not
+      //    have.
+      // 2. The basis column hard-coded "USDA PSD · FAOSTAT food balance" for
+      //    these rows regardless of what the value actually is. For countries
+      //    still on the legacy vector it is not caloric share at all -
+      //    countries.json says so in the field's own method string: "Legacy
+      //    embedded import-dependency percentage (0-100) from index.html.
+      //    Semantically distinct from the FAOSTAT FBS caloric-share definition
+      //    this field now nominally holds." The label asserted a source the
+      //    data explicitly disclaims.
+      //
+      // The per-field provenance is already carried on c._provenance (populated
+      // at :16556) and was simply never read here.
+      /* Which balance the "% of trade" came from: a country's own USDA row, the EU bloc's, or the menu heuristic. */
+      let basisTag = '';
+      const calCell = (cal, td, crop) => {
+        const b = crop ? commodityTradeBasis(c, crop) : null;
+        basisTag = b === 'psd-eu27' ? ' (EU-27 bloc, extra-EU)' : b === 'heuristic' ? ' (heuristic)' : '';
+        const v = cal == null ? '<span style="color:var(--t3)">not sourced</span>'
+                : cal === 0   ? '&lt;0.5%'
+                              : cal + '%';
+        return v + (td != null ? ` <span style="color:var(--t3)">· ${td}% of trade${basisTag}</span>` : '');
+      };
+      // Label the row by what the field IS for this country, not by what the
+      // field is nominally meant to hold.
+      const calBasis = (field) => {
+        const p = (c._provenance || {})[field];
+        if (!p) return 'USDA PSD · FAOSTAT food balance';
+        const legacy = /legacy/i.test(String(p.method || ''));
+        if (legacy) return 'legacy import-dependency: not caloric share';
+        return [p.source, p.as_of].filter(Boolean).join(' · ')
+               || 'USDA PSD · FAOSTAT food balance';
+      };
+      const calLabel = (field, name) => {
+        const p = (c._provenance || {})[field];
+        return /legacy/i.test(String((p || {}).method || ''))
+          ? name + ', import dependence'      // say what it actually measures
+          : name + ', share of calories';
+      };
+      const rows = [];
+      rows.push([calLabel('w', 'Wheat'), calCell(c.w, wTd, 'Wheat'), calBasis('w'), '', TIP_COMMODITY]);
+      rows.push([calLabel('r', 'Rice'), calCell(c.r, rTd, 'Rice'), calBasis('r'), '', TIP_COMMODITY]);
+      /* Same chain as every other surface (foodInflation); all-items CPI is labelled as such, and an old year says so. */
+      const fiv = foodInflation(c);
+      const fiYear = fiv ? Math.max(0, ...((String(fiv.src || '') + ' ' + String(fiv.label || '')).match(/\b(19|20)\d{2}\b/g) || []).map(Number)) : 0;
+      const fiStale = fiYear && fiYear < new Date().getFullYear() - 1;
+      if (fiv) rows.push([fiv.food ? 'Food inflation' : 'Inflation (all items)',
+        `<span style="color:${fiv.v > 15 ? '#c44b3c' : fiv.v > 8 ? '#d27a3e' : 'var(--t1)'}">${fiv.v.toFixed(1)}%/yr</span>${fiv.v > 15 ? ' <span style="color:#c44b3c" title="Above the 15% shock threshold">▲</span>' : fiv.v > 8 ? ' <span style="color:#d27a3e">▲</span>' : ''}`,
+        esc0(fiv.src || 'live feed') + (fiStale ? ' <span style="color:#c9a957">· stale</span>' : ''),
+        '', 'Source priority: World Bank RTFP > Eurostat > IMF food CPI (when newer) > FAOSTAT food CPI > World Bank all-items CPI (shown, labelled, never scored).']);
+      else rows.push(['Food inflation', '<span style="color:var(--t3)">not sourced</span>', 'no feed covers this country', '', '']);
+      /* Market prices of the staples people buy, from FAO GIEWS FPMA (median across series, retail where available). */
+      const anc = calibrationAnchors(c);
+      if (anc.staple_price_yoy_pct != null) {
+        const v = anc.staple_price_yoy_pct, rv = anc.staple_price_real_yoy_pct;
+        rows.push(['Staple market prices',
+          `<span style="color:${v > 15 ? '#c44b3c' : v > 8 ? '#d27a3e' : 'var(--t1)'}">${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%/yr</span>${rv != null ? ` <span style="color:var(--t3)">· real ${rv > 0 ? '+' : ''}${Number(rv).toFixed(1)}%</span>` : ''}`,
+          'FAO GIEWS FPMA ' + esc0(anc.staple_price_month || ''), '',
+          'Median year-on-year change across ' + esc0((anc.staple_price_commodities || []).join(', ')) + '. "Real" deflates by the national CPI.']);
+      }
+      if (c.c && c.c[1] != null) rows.push(['Supplier concentration', `<span style="color:${riskColor(c.c[1])}">${c.c[1]}</span>/100`, 'damped HHI of import sources', '', '100 = single-source monopoly; 0 = perfectly diversified.']);
+      rows.push(['Supply-chain exposure', `<span style="color:${riskColor(sce)}">${sce}</span>/100`, 'composite of sourced inputs',
+        (typeof provenanceBadge === 'function') ? provenanceBadge((typeof sceProvenance === 'function') ? sceProvenance(c) : 'modeled') : '', TIP_SCE]);
+      if (c.c && c.c[4] != null) rows.push(['Climate volatility', `<span style="color:${riskColor(c.c[4])}">${c.c[4]}</span>/100`, 'ND-GAIN · Aqueduct · CCKP', '', 'Climate vulnerability composite, where sourced.']);
+      if (c.c && c.c[5] != null) rows.push(['Conflict / logistics', `<span style="color:${riskColor(c.c[5])}">${c.c[5]}</span>/100`, 'INFORM · WGI · LPI', '', 'Conflict and logistics composite, where sourced.']);
+      return `
+      <div class="ctr-tbl-wrap">
+        <table class="ctr-tbl">
+          <thead><tr><th style="width:30%">Indicator</th><th style="width:22%">Value</th><th>Basis</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr${r[4] ? ` title="${String(r[4]).replace(/"/g,'&quot;')}"` : ''}>
+              <td class="nm">${r[0]} ${r[3]}</td>
+              <td class="num" style="text-align:left;padding-right:14px;">${r[1]}</td>
+              <td style="color:var(--t3);font-size:11px;">${r[2]}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${chartSourceFooter('FAOSTAT food balance · USDA PSD trade dependency · food CPI chain (RTFP, Eurostat, IMF, FAOSTAT) · ND-GAIN · Aqueduct · INFORM · WGI · LPI', chartSourceTime('faostat_trade'))}`;
+    })()}
+      </div>
+
+
+    <div class="ctr-h">All nine components and how they are weighted</div>
+      <div class="ctr-more-body">
+        <div class="ctr-2">
+          <div>
+            <div class="ctr-tbl-wrap">
+              <table class="ctr-tbl">
+                <thead><tr><th>Component</th><th class="num">Weight</th><th class="num">Score</th></tr></thead>
+                <tbody>
+                ${ctComp9.map((v,i) => {
+                  const tip = i===6 ? TIP_SCE : i===7 ? 'Economic Access (affordability): structural capacity to pay for food: FX, reserve adequacy, external debt-service, income (GNI). Not a price index; price stress stays in Food Inflation.' : i===8 ? 'Grain Reserve Buffer: USDA PSD stocks-to-use. A thin buffer = less cushion against the next shock.' : '';
+                  // A stored null at c[7]/c[8] means UNSCORED (no source data; counts 0 =
+                  // resilient in the formula). Render "-", never a 0 a reader could mistake
+                  // for a genuinely scored zero (e.g. the Netherlands' economic access).
+                  const un = v == null;
+                  if (un) return `<tr style="opacity:.55" title="${tip ? tip.replace(/"/g,'&quot;')+' · ' : ''}No source data for this country; the component is left out and the other weights renormalised.">
+                    <td class="nm">${compLabels[i]} <span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:var(--t3);">NO DATA · left out, weights renormalised</span></td>
+                    <td class="num">${compWeights[i]}</td>
+                    <td class="num" style="color:var(--t3)">n/a</td>
+                  </tr>`;
+                  return `<tr${tip ? ` title="${tip.replace(/"/g,'&quot;')}"` : ''}>
+                    <td class="nm">${compLabels[i]}${ctCompBadge(i)}</td>
+                    <td class="num">${compWeights[i]}</td>
+                    <td class="num" style="color:${riskColor(v)}">${v}</td>
+                  </tr>`;
+                }).join('')}
+                ${(function(){
+                  // Bounded double-bind amplifier (import-dep × economic-access), capped +6, MODELED.
+                  const amp = FoodShieldScore.decomposition(c.c, ctSceFb).amp || 0;
+                  if (c.iso && c.iso.startsWith('US-')) return '';
+                  const ampZero = amp < 0.05;
+                  // A 0 amplifier is information, not absence - always render the row.
+                  const tip = ampZero
+                    ? ((Array.isArray(c.c) && typeof c.c[7]==='number' && isFinite(c.c[7])) ? 'No double-bind: this country scores low on import-dependency × economic-access: the compounding failure mode does not apply.' : 'Double-bind not assessable: economic access is unscored for this country (no source data), so the amplifier is 0 by construction.')
+                    : 'Amplifier (capped +6): imports most calories AND cannot pay for them → compounding fragility on the same balance-of-payments failure mode. Reasoned ceiling, not regressed.';
+                  return `<tr${ampZero ? ' style="opacity:.55"' : ''} title="${tip.replace(/"/g,'&quot;')}">
+                    <td class="nm">+ Double-bind amplifier ${(typeof provenanceBadge==='function')?provenanceBadge(ctEconProv):''}</td>
+                    <td class="num">≤6 pts</td>
+                    <td class="num" style="color:${ampZero ? 'var(--t3)' : 'var(--accent)'}">+${amp.toFixed(1)}</td>
+                  </tr>`;
+                })()}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+          <div>
+            <div class="ctr-h" style="margin-top:0">Shape of the risk</div>
+            <div class="ctr-note">The same nine components as a radar. A missing component is a gap, not a zero.</div>
+            <div style="display:flex;justify-content:center;align-items:center;height:260px;">
+              <canvas id="radar-ct" style="max-height:260px;max-width:340px;"></canvas>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
+    <div class="ctr-h">The score's daily record</div>
+      <div class="ctr-more-body">
+        <div class="ctr-note">One stored snapshot a day (data/fdrs_history.json). The structural score is the nine-component composite; the live line adds the nowcast and starts when the snapshot began storing it. A change of method breaks the line, because scores from two methods do not compare.</div>
+        <div style="height:200px;"><canvas id="fdrs-history-ct"></canvas></div>
+      </div>
+
+
+    <div class="ctr-h">2030 projection</div>
+    <p class="ctr-note">${typeof c.f2030 === 'number' ? '2030 trend projection: ' + c.f2030 + ' (population and food-output trends, modelled, not a forecast).' : 'No 2030 projection is available.'}</p>
+    <div class="ctr-h">Background</div>
+      <div class="ctr-more-body">
+        <div class="ct-ai-card" style="margin:0;">
+          <div class="ct-ai-eyebrow"><span class="ct-ai-asterisk">✱</span> Background, written May 2026 and updated since; dates in the text are the dates of each figure</div>
+          <p class="ct-ai-body">${_escFeed(c.narrative || '')} <span style="color:var(--t3)">Figures here are from May 2026; the report above is current.</span></p>
+          <div class="ct-ai-grid">
+            <div>
+              <div class="ct-ai-subhead">Main risk vector</div>
+              <div class="ct-ai-text">${c.risk}</div>
+            </div>
+            <div>
+              <div class="ct-ai-subhead">2030 modeled outlook</div>
+              <div class="ct-ai-text" style="color:${riskColor(c.f2030)}">FDRS → ${c.f2030} / 100 ${trendUp?'▲ deteriorating':'▼ stable / improving'} <span style="color:var(--t3);font-size:10px;">· modeled</span></div>
+            </div>
+          </div>
+          <div class="ct-ai-actions">
+            <div class="ct-ai-subhead">Recommended actions</div>
+            ${c.resp.split('·').map(a=>`<div class="ct-ai-action"><span class="ct-ai-arrow">→</span>${a.trim()}</div>`).join('')}
+          </div>
+        </div>
+        <div class="ai-narrative-panel" id="ct-ai-live-${c.iso}">
+          <div class="ai-narrative-eyebrow">
+            <span class="ai-narrative-dot"></span>
+            Indicator synthesis
+          </div>
+          <!-- v79 - "Generating analysis…" implied a model was thinking. This is a
+               deterministic template over already-loaded data; it resolves instantly. -->
+          <div id="ct-ai-live-text-${c.iso}" class="ai-narrative-text" style="color:var(--t3);font-style:italic;">Composing from live components…</div>
+          <div class="ai-narrative-meta">Deterministic synthesis from FDRS components + live shocks · no LLM</div>
+        </div>
+      </div>
+
+
+
+
+
+    </div>
+      ${_cnProv('modelled', 'FoodShield FDRS: FAO, USDA, World Bank, ND-GAIN, INFORM, WGI and LPI; as of ' + _escFeed((sourceManifestSummary() || {}).loaded_at || 'the per-indicator dates shown') + '. Daily record: data/fdrs_history.json. Background dates are stated in the text.')}
+    </details>
    </div>
 
    <!-- v47 — THE RAIL. Before this it was never emitted: .ctr-grid reserved a
@@ -58988,6 +59077,7 @@ a.fsn-hl:hover{text-decoration:underline;}
 @media (prefers-reduced-motion:reduce){.fsd-mk{transition:none;}}
 </style>
 <script src="js/fs-dist-map.js"></script>
+<script src="js/ctr-flowmap.js"></script>
 <script src="js/ctr-report.js"></script>
 <script src="js/fs-trade.js"></script>
 <script src="js/ctry-panel.js"></script>

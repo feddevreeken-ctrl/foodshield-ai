@@ -131,10 +131,10 @@
     if (!M.loaded) return '<section class="spb-sec">' + head('Risks') + '<p class="spb-wait">Loading supplier flags...</p></section>';
     var li = [], held = {};
     (M.flagged || []).slice(0, 3).forEach(function (f) {
-      var what = f.items.map(function (i) { return esc(i.dep.label.toLowerCase()) + (known(c, i.dep.key) ? ' ' + pc(i.share) : ''); }).join(', ');
+      var what = f.items.map(function (i) { return esc(i.dep.label.toLowerCase()) + (known(c, i.dep.key) ? ', ' + pc(i.share) + ' of imports' : ''); }).join(', ');
       var why = [];
       f.items.forEach(function (i) { i.flags.forEach(function (g) { var w = g.type === 'measure' ? 'export measure in force' : 'weather ' + g.level + (g.area ? ' in ' + g.area : ''); if (why.indexOf(w) < 0) why.push(w); }); });
-      li.push('<b>Supplier</b> ' + ctyA(f.iso, f.name) + ' (' + what + '): ' + esc(why.join('; ')) + '.');
+      li.push(ctyA(f.iso, f.name) + ' (' + what + '): ' + esc(why.join('; ')) + '.');
     });
     var hits = fn('restrictionsAffecting') ? (restrictionsAffecting(c.iso) || []) : [];
     var live = hits.filter(function (h) { return fn('_cnLive') ? _cnLive(h.r) : true; });

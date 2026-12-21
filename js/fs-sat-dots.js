@@ -39,7 +39,10 @@
       'border:1.5px solid var(--c);color:#fff;font:600 9.5px/1 "Geist Mono",monospace;}.fsd-b.is-f{box-shadow:0 0 0 1.5px #fff;}' +
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
       '.fsd-nl.is-n{transform:translate(-50%,-100%);margin-top:-3px;}.fsd-nl.is-s{transform:translate(-50%,0);margin-top:3px;}.fsd-nl small{font:400 10px Geist,sans-serif;opacity:.8;}' +
-      '.fsdot-tw{padding:8px 10px;}.fsdot-t{font:11px/1.45 Geist,sans-serif;max-width:250px;white-space:normal;}.fsdot-t b{font-weight:600;}' +
+      /* 2026-12-21: a Leaflet tooltip is absolutely positioned at left 0 of a zero-width pane, so with wrapping on it shrank
+         to one word per line. width:max-content sizes it to the text, max-width caps it; same fix as the El Nino map tips. */
+      '.leaflet-tooltip.fssat-tip{width:max-content;max-width:min(280px,80vw);white-space:normal;overflow-wrap:break-word;line-height:1.45;}' +
+      '.fsdot-tw{padding:8px 10px;}.fsdot-t{font:11px/1.45 Geist,sans-serif;width:max-content;max-width:min(260px,76vw);white-space:normal;}.fsdot-t b{font-weight:600;}' +
       '.fsdot-big{font:600 14px/1.25 "Geist Mono",monospace;margin:3px 0 4px;}.fsdot-s{font-size:10px;color:var(--t-meta);margin-top:4px;}' +
       '.fsdot-kl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font:11px/1.4 Geist,sans-serif;color:var(--t2);}' +
       '.fsd-k{display:inline-block;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1px solid #0b0d10;}';
