@@ -48,6 +48,17 @@ DEFAULT_TIMEOUT = 30
 DEFAULT_STEP_TIMEOUT = int(os.environ.get("FOODSHIELD_STEP_TIMEOUT", "300"))
 
 
+def step_budget_s(own_s, started, margin=30):
+    """Seconds, counted from `started` (time.time()), a collector may spend: its own budget, cut to the step's real
+    alarm minus `margin`. safe_run publishes the alarm as FOODSHIELD_STEP_DEADLINE (epoch seconds), and run_all clamps
+    the alarm to the remaining global budget, so an absolute number in a collector can outlive it (2026-12-21)."""
+    try:
+        deadline = float(os.environ.get("FOODSHIELD_STEP_DEADLINE", ""))
+    except ValueError:
+        return own_s
+    return max(0.0, min(own_s, deadline - started - margin))
+
+
 def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries=3, backoff=2, patient=False):
     """GET with retries and a polite User-Agent. Returns requests.Response or raises.
 
@@ -312,6 +323,7 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
             raise _StepTimeout(f"step exceeded {int(timeout)}s wall-clock cap")
         prev_handler = signal.signal(signal.SIGALRM, _on_alarm)
         signal.alarm(int(timeout))
+        os.environ["FOODSHIELD_STEP_DEADLINE"] = str(time.time() + int(timeout))   # read by step_budget_s
 
     try:
         rv = fn()
@@ -361,6 +373,7 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
     finally:
         if use_alarm:
             signal.alarm(0)
+            os.environ.pop("FOODSHIELD_STEP_DEADLINE", None)
             if prev_handler is not None:
                 signal.signal(signal.SIGALRM, prev_handler)
 

@@ -22,10 +22,12 @@ Output: data/openmeteo_flood.json
 
 Coverage: 30 flood-vulnerable countries chosen for food-system exposure.
 """
-from _common import DATA_DIR, http_get, keep_last_good, write_json
+from _common import DATA_DIR, UA, keep_last_good, step_budget_s, write_json
 from datetime import date, datetime, timedelta, timezone
 import json
 import time
+
+import requests
 
 URL = "https://flood-api.open-meteo.com/v1/flood"
 
@@ -87,7 +89,84 @@ def _prev_count(filename):
 
 
 class _ApiLimit(RuntimeError):
-    """Open-Meteo answered with its daily (or hourly) request limit: the rest of the run would fail the same way."""
+    """Open-Meteo answered with its hourly or daily request limit: the rest of the run would fail the same way."""
+
+
+# 2026-12-21: 6 of 30 points (ETH, IDN, MOZ, PHL, SSD, VEN: scattered through the list, and all answer 200 with a full
+# 31-day series when fetched alone) failed in the cron run and the log kept no reason. They are transient failures, not
+# bad coordinates. The old loop made 30 single-point requests, each with one retry after a 1 s sleep, which does not
+# ride out the per-minute limit (600 weighted calls per 60 s, shared by every Open-Meteo feed that runs from the same
+# runner address). Now: 10 points per request, a retry schedule that honours Retry-After and the minute window, a
+# per-point fallback for a batch that still fails, and the reason of every failed point in _meta.failed_reasons.
+BATCH = 10                      # points per request: 3 calls instead of 30 (cost 10 each of the 600 per minute)
+ATTEMPTS = 4                    # tries per request
+BACKOFF_S = (5, 15, 45)         # sleep before try 2, 3, 4 when the server gives no Retry-After
+MAX_WAIT_S = 65                 # never sleep longer than one rate-limit window
+SOFT_BUDGET_S = 210             # the whole run, retries and waits included; run_all.STEP_TIMEOUTS gives this step 240 s
+
+
+class _OutOfTime(RuntimeError):
+    """The run's own deadline came before the answer."""
+
+
+def _wait_for(r, attempt):
+    """Seconds to sleep before the next try: Retry-After if the server sent one, else the backoff schedule."""
+    try:
+        if r is not None and r.headers.get("Retry-After"):
+            return min(MAX_WAIT_S, max(1, int(float(r.headers["Retry-After"]))))
+    except (TypeError, ValueError):
+        pass
+    return min(MAX_WAIT_S, BACKOFF_S[min(attempt, len(BACKOFF_S) - 1)])
+
+
+def _request(points, deadline):
+    """One GET for len(points) gauge points -> list of per-point JSON objects, in request order.
+
+    Retries 429, 5xx, timeouts and connection errors with backoff, all inside `deadline` (epoch seconds): no request
+    or wait runs past it (_OutOfTime). Raises _ApiLimit for an hourly or daily limit and RuntimeError(reason) with
+    the real HTTP status / API reason once the tries are used up (or at once for a 4xx that retrying cannot fix).
+    """
+    params = {
+        "latitude": ",".join(str(p[2]) for p in points),
+        "longitude": ",".join(str(p[3]) for p in points),
+        "daily": "river_discharge",
+        "past_days": 30,
+        "forecast_days": 1,
+    }
+    last = "no attempt"
+    for attempt in range(ATTEMPTS):
+        r = None
+        left = deadline - time.time()
+        if left < 5:
+            raise _OutOfTime(f"time budget used up ({last})" if attempt else "time budget used up")
+        try:
+            r = requests.get(URL, params=params, headers={"User-Agent": UA, "Accept": "application/json"},
+                             timeout=min(30, left))
+            try:
+                body = r.json()
+            except ValueError:
+                body = None
+            reason = str(body.get("reason") or "") if isinstance(body, dict) and body.get("error") else ""
+            if r.status_code == 200 and not reason:
+                if isinstance(body, dict):
+                    body = [body]            # one point comes back as an object, several as a list
+                if not isinstance(body, list) or len(body) != len(points):
+                    raise RuntimeError(f"expected {len(points)} point(s) in the answer, got "
+                                       f"{len(body) if isinstance(body, list) else type(body).__name__}")
+                return body
+            last = f"HTTP {r.status_code}" + (f": {reason}" if reason else "")
+            low = reason.lower()
+            if "limit" in low and ("hourly" in low or "daily" in low):
+                raise _ApiLimit(last)
+            if r.status_code < 500 and r.status_code != 429 and "minutely" not in low:
+                raise RuntimeError(last)     # 400 etc.: the request itself is wrong, retrying cannot help
+        except (requests.RequestException, ValueError) as e:
+            last = f"{type(e).__name__}: {str(e)[:120]}"
+        if attempt < ATTEMPTS - 1:
+            wait = min(_wait_for(r, attempt), max(0.0, deadline - time.time()))
+            print(f"  [retry] {last}; waiting {wait:.0f}s (try {attempt + 2} of {ATTEMPTS})")
+            time.sleep(wait)
+    raise RuntimeError(f"{last} after {ATTEMPTS} tries")
 
 
 def _window(pairs, last, days):
@@ -96,74 +175,113 @@ def _window(pairs, last, days):
     return [(t, v) for t, v in pairs if lo <= t <= last]
 
 
+def _point(iso3, river, lat, lon, j, today):
+    """The published row for one gauge from its API answer; RuntimeError(reason) when the answer is unusable."""
+    if isinstance(j, dict) and j.get("error"):          # a per-point error body keeps its own reason
+        raise RuntimeError(str(j.get("reason") or "error body from Open-Meteo")[:160])
+    daily = (j or {}).get("daily") or {}
+    pairs = [(t, v) for t, v in zip(daily.get("time") or [], daily.get("river_discharge") or [])
+             if isinstance(v, (int, float)) and isinstance(t, str) and t < today.isoformat()]
+    if not pairs:
+        raise RuntimeError("no daily values")
+    last = pairs[-1][0]
+    if (today - date.fromisoformat(last)).days > 3:
+        raise RuntimeError(f"newest value is {last}, more than 3 days old")
+    # Windows by calendar date, not by position, so a gap cannot stretch the "7 days" (2026-12-15).
+    w7, w30 = _window(pairs, last, 7), _window(pairs, last, 30)
+    if len(w7) < 5 or len(w30) < 20:
+        raise RuntimeError(f"too many missing days ({len(w7)}/7, {len(w30)}/30)")
+    d7 = sum(v for _, v in w7) / len(w7)
+    d30 = sum(v for _, v in w30) / len(w30)
+    # A point on a side channel reads a few m3/s while the named river carries thousands (2026-12-15: the old
+    # Yangtze point read 12): it is published as off_channel with no anomaly and no flag, so no reader takes
+    # its % change for the river's.
+    off = d30 < 20
+    anom = round((d7 - d30) / d30 * 100, 1) if d30 > 0 and not off else None
+    by_day = dict(w30)
+    grid = [(date.fromisoformat(last) - timedelta(days=29 - i)).isoformat() for i in range(30)]
+    return {
+        "river": river,
+        "lat": lat,   # gauge point, so the satellite map can draw it (2026-12-15)
+        "lon": lon,
+        "data_date": last,
+        "discharge_7d_m3s": round(d7, 1),
+        "discharge_30d_m3s": round(d30, 1),
+        # daily m3/s on a fixed 30-day grid ending on data_date, oldest first, null for a missing day (sparkline)
+        "series": [round(by_day[t], 1) if t in by_day else None for t in grid],
+        "discharge_anomaly_pct": anom,
+        "flood_flag": bool(anom is not None and anom > 75 and d7 >= 20),  # 2026-12-15: a dry-bed river (0.0 m3/s at +329%) is not a flood
+        "off_channel": off,
+    }
+
+
+def _take(group, answers, today, out, failed):
+    """Fold one request's per-point answers (or one shared error string) into out / failed."""
+    for g, ans in zip(group, answers):
+        try:
+            if isinstance(ans, str):
+                raise RuntimeError(ans)
+            out[g[0]] = _point(*g, ans, today)
+        except Exception as e:
+            print(f"  [warn] {g[0]}/{g[1]} skipped: {e}")
+            failed[g[0]] = str(e)[:160]
+
+
 def main():
-    out, failed = {}, []
+    out, failed = {}, {}
     # One cut-off for the whole run: forecast_days=1 adds today, which is a forecast and is dropped (2026-12-15).
     today = datetime.now(timezone.utc).date()
-    for iso3, river, lat, lon in RIVER_GAUGES:
+    started = time.time()
+    deadline = started + step_budget_s(SOFT_BUDGET_S, started)   # the step's real alarm minus 30 s, when run_all sets one
+    NO_TIME = "time budget used up before this point was answered"
+
+    def give_up(groups, reason):
+        for g in groups:          # never overwrite a reason an earlier request already recorded
+            if g[0] not in out:
+                failed.setdefault(g[0], reason[:160])
+
+    for i in range(0, len(RIVER_GAUGES), BATCH):
+        group = RIVER_GAUGES[i:i + BATCH]
+        if time.time() >= deadline:
+            give_up(group, NO_TIME)
+            continue
         try:
-            r = http_get(URL, params={
-                "latitude": lat,
-                "longitude": lon,
-                "daily": "river_discharge",
-                "past_days": 30,
-                "forecast_days": 1,
-            }, timeout=20, retries=2)
-            j = r.json()
-            if isinstance(j, dict) and j.get("error"):   # Open-Meteo can answer an error body, e.g. the daily request limit
-                reason = str(j.get("reason") or "error body")
-                if "limit" in reason.lower():
-                    raise _ApiLimit(reason)
-                raise RuntimeError(reason)
-            daily = j.get("daily") or {}
-            pairs = [(t, v) for t, v in zip(daily.get("time") or [], daily.get("river_discharge") or [])
-                     if isinstance(v, (int, float)) and isinstance(t, str) and t < today.isoformat()]
-            if not pairs:
-                raise RuntimeError("no daily values")
-            last = pairs[-1][0]
-            if (today - date.fromisoformat(last)).days > 3:
-                raise RuntimeError(f"newest value is {last}, more than 3 days old")
-            # Windows by calendar date, not by position, so a gap cannot stretch the "7 days" (2026-12-15).
-            w7, w30 = _window(pairs, last, 7), _window(pairs, last, 30)
-            if len(w7) < 5 or len(w30) < 20:
-                raise RuntimeError(f"too many missing days ({len(w7)}/7, {len(w30)}/30)")
-            d7 = sum(v for _, v in w7) / len(w7)
-            d30 = sum(v for _, v in w30) / len(w30)
-            # A point on a side channel reads a few m3/s while the named river carries thousands (2026-12-15: the old
-            # Yangtze point read 12): it is published as off_channel with no anomaly and no flag, so no reader takes
-            # its % change for the river's.
-            off = d30 < 20
-            anom = round((d7 - d30) / d30 * 100, 1) if d30 > 0 and not off else None
-            by_day = dict(w30)
-            grid = [(date.fromisoformat(last) - timedelta(days=29 - i)).isoformat() for i in range(30)]
-            out[iso3] = {
-                "river": river,
-                "lat": lat,   # gauge point, so the satellite map can draw it (2026-12-15)
-                "lon": lon,
-                "data_date": last,
-                "discharge_7d_m3s": round(d7, 1),
-                "discharge_30d_m3s": round(d30, 1),
-                # daily m3/s on a fixed 30-day grid ending on data_date, oldest first, null for a missing day (sparkline)
-                "series": [round(by_day[t], 1) if t in by_day else None for t in grid],
-                "discharge_anomaly_pct": anom,
-                "flood_flag": bool(anom is not None and anom > 75 and d7 >= 20),  # 2026-12-15: a dry-bed river (0.0 m3/s at +329%) is not a flood
-                "off_channel": off,
-            }
+            _take(group, _request(group, deadline), today, out, failed)
         except _ApiLimit as e:
-            print(f"  [warn] Open-Meteo request limit at {iso3}/{river}: {e}; stopping the run")
-            failed.extend(g[0] for g in RIVER_GAUGES if g[0] not in out)
+            print(f"  [warn] Open-Meteo request limit at {group[0][0]}: {e}; stopping the run")
+            give_up(RIVER_GAUGES[i:], str(e))
             break
         except Exception as e:
-            print(f"  [warn] {iso3}/{river} skipped: {e}")
-            failed.append(iso3)
-        time.sleep(0.2)
+            # A whole batch failed (a point the model rejects, or a long outage): ask for its points one by one so a
+            # single bad point cannot take nine good ones with it. Out of time: no point of the batch is retried.
+            if isinstance(e, _OutOfTime):
+                give_up(group, str(e))
+                continue
+            print(f"  [warn] batch of {len(group)} from {group[0][0]} failed ({e}); trying its points one by one")
+            stop = False
+            for k, g in enumerate(group):
+                if time.time() >= deadline:
+                    give_up(group[k:], NO_TIME)
+                    break
+                try:
+                    _take([g], _request([g], deadline), today, out, failed)
+                except _ApiLimit as e2:
+                    give_up(RIVER_GAUGES[i + k:], str(e2))
+                    stop = True
+                    break
+                except Exception as e2:
+                    print(f"  [warn] {g[0]}/{g[1]} skipped: {e2}")
+                    failed.setdefault(g[0], str(e2)[:160])
+            if stop:
+                break
+        time.sleep(0.5)
 
     prev = _prev_count("openmeteo_flood.json")
     # A full or a large partial outage (a request limit mid-run) must not publish a shrunken file that looks real.
     # A few missing gauges (a winter ice gap) still publish, and _meta names them.
     if not out or (prev and len(out) < 0.7 * prev):
         keep_last_good("openmeteo_flood.json", f"Open-Meteo flood gauges returned {len(out)} of {prev} previous entries"
-                                               + (f"; failed: {', '.join(sorted(set(failed)))}" if failed else ""))
+                                               + (f"; failed: {'; '.join(f'{k} ({v})' for k, v in sorted(failed.items()))}" if failed else ""))
 
     write_json(
         "openmeteo_flood.json",
@@ -174,9 +292,12 @@ def main():
             "flood_flag = 7d mean discharge >+75% vs 30d baseline and at least 20 m3/s. "
             "off_channel = 30-day mean under 20 m3/s: no anomaly is given and the map does not draw it (a side cell, "
             "or a main channel at its dry-season low, as the Mangoky at Banian in December)."
+            + (f" NOT UPDATED THIS RUN ({len(failed)} of {len(RIVER_GAUGES)}): "
+               + "; ".join(f"{k}: {v}" for k, v in sorted(failed.items())) + "." if failed else "")
         ),
         status="partial" if failed else "ok",
-        meta={"failed": sorted(set(failed)), "n_ok": len(out), "n_points": len(RIVER_GAUGES)},
+        meta={"failed": sorted(failed), "failed_reasons": dict(sorted(failed.items())),
+              "n_ok": len(out), "n_points": len(RIVER_GAUGES)},
     )
 
 

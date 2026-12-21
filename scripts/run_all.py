@@ -367,7 +367,12 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
                  # 2026-12-14 audit: CHIRPS gives each month its own 150 s budget, and the bulk FAOSTAT pulls run
                  # patient retries (15+30+60+120 s) that a 300 s cap cut off before the second attempt.
                  "Monthly rain": 600, "FAOSTAT net food trade": 600, "FAOSTAT food CPI": 600,  # forecast pull + at most one new ERA5 history point (~200 s with pauses)
-                 "Past El Niño composites": 600}  # a cold rebuild reads ~100 MB of ERSST and PREC/L  # ~80 s of rolling-origin quantile fits, plus the FPMA, Pink Sheet and ONI pulls
+                 "Past El Niño composites": 600,
+                 # 2026-12-21: ~1500 FPMA series in ~20 sequential requests (7-14 s each, server throttles
+                 # parallel); the collector stops new batches at 400 s and every request at 450 s.
+                 # 2026-12-21: Open-Meteo Flood retries a minute-limit (up to 65 s a wait); own budget 210 s, 30 s under this
+                 "Open-Meteo Flood": 240,
+                 "FAO GIEWS FPMA prices": 480}  # a cold rebuild reads ~100 MB of ERSST and PREC/L  # ~80 s of rolling-origin quantile fits, plus the FPMA, Pink Sheet and ONI pulls
 
 
 # v79 — GLOBAL WALL-CLOCK BUDGET.

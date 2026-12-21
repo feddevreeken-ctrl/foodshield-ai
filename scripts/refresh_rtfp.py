@@ -41,14 +41,20 @@ OUTPUT: data/rtfp.json
               "quality_flag": "sourced"} } }
 """
 import csv
+import io
 import json
 import os
 import re
 import statistics
+import time
+import zipfile
+from urllib.parse import urlparse
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 
-from _common import DATA_DIR, http_get, keep_last_good, write_json
+import requests
+
+from _common import DATA_DIR, UA, http_get, keep_last_good, step_budget_s, write_json
 
 CKAN_PACKAGE = ("https://data.humdata.org/api/3/action/package_show"
                 "?id=global-real-time-food-prices")
@@ -257,16 +263,29 @@ def main():
     else:
         print("    all 8 reference countries match within 0.1pp\n")
 
-    replaced = _merge_wfp(out)
+    wfp_replaced = _merge_wfp(out)
+    # 2026-12-21: HDX stopped mirroring RTFP after 2026-09-15 (dataset ends 2026-08-01, update_frequency 14 days), but the
+    # World Bank Microdata Library still publishes it weekly (version 2026-12-14, data to 2026-12-01). Only when HDX
+    # is stalled: any row still older than the World Bank's newest completed month takes the World Bank value, so a
+    # newer World Bank month beats an older WFP row, and WFP stays where its month is as new.
+    wb_replaced, wb_info = [], None
+    if stale_reason:
+        wb_replaced, wb_info = _wb_fallback(out, by_country)
+    replaced = sorted(set(wfp_replaced) | set(wb_replaced))
     if stale_reason and not replaced:
-        keep_last_good("rtfp.json", stale_reason + "; WFP market prices had no newer month for any RTFP country")
-    # RTFP stale and WFP replaced only some rows: the rest still carry the stalled RTFP month. Mark each one
-    # (row.stale, its own as_of) and the file (_meta.status "partial", _meta.stale_rows) so no consumer reads
-    # them as a fresh reading. food_inflation.pick() demotes stale rows behind every fresh source.
+        keep_last_good("rtfp.json", stale_reason + "; WFP market prices and the World Bank country series had no newer month for any RTFP country"
+                       + (f" (World Bank: {wb_info['reason']})" if wb_info and wb_info.get("reason") else ""))
+    # RTFP stale and neither WFP nor the World Bank replaced some rows: those still carry the stalled RTFP month. Mark
+    # each one (row.stale, its own as_of) and the file (_meta.status "partial", _meta.stale_rows) so no consumer reads
+    # them as a fresh reading. food_inflation.pick() demotes stale rows behind every fresh source. When every row was
+    # replaced the file is complete and says "ok": the stalled mirror is named in the notes, not in the status.
     stale_rows = sorted(i for i in out if i not in replaced) if stale_reason else []
     for iso3 in stale_rows:
         out[iso3]["stale"] = True
-    sources = SOURCE + (f"; {WFP_SOURCE} for {len(replaced)} countries where its month is newer" if replaced else "")
+    wfp_only = sorted(set(wfp_replaced) - set(wb_replaced))
+    wfp_n = len(wfp_only)
+    sources = (SOURCE + (f"; {WFP_SOURCE} for {wfp_n} countries where its month is newer" if wfp_n else "")
+               + (f"; {WB_SOURCE} for {len(wb_replaced)} countries where HDX is stalled" if wb_replaced else ""))
 
     write_json(
         "rtfp.json", out,
@@ -290,16 +309,24 @@ def main():
             "is not directly comparable with a FAOSTAT consumer price index."
             + (f" Partial run: {'; '.join(errors)}" if errors else "")
             + (f" STALE UPSTREAM: {stale_reason}." if stale_reason else "")
-            + (f" WFP SUBSTITUTION: for {len(replaced)} countries ({', '.join(sorted(replaced))}) the row is "
+            + (f" WFP SUBSTITUTION: for {wfp_n} countries ({', '.join(wfp_only)}) the row is "
                f"the {WFP_SOURCE} value from data/wfp_prices.json because its month is newer than the RTFP "
                "month (row.source says which; row.rtfp_superseded keeps the RTFP reading it replaced). "
                f"Method of those rows: {WFP_METHOD}. confidence is null for them: WFP publishes no "
                "confidence score. The two methods differ and their values are not directly comparable."
-               if replaced else "")
+               if wfp_n else "")
+            + (f" WORLD BANK COUNTRY SERIES: for {len(wb_replaced)} countries ({', '.join(sorted(wb_replaced))}) the row is "
+               f"the {WB_SOURCE} value ({WB_METHOD}) for the newest completed month, because the HDX mirror ends at "
+               f"{as_of_dates[0] if len(as_of_dates) == 1 else as_of_dates[-1]} and the World Bank itself publishes "
+               "newer. Same RTFP model, aggregated by the World Bank to the country, not the median of markets used "
+               "for the other rows, so the values are not directly comparable. row.rtfp_superseded keeps the HDX "
+               "reading it replaced; confidence is null."
+               if wb_replaced else "")
             + (f" STALE ROWS: {len(stale_rows)} countries ({', '.join(stale_rows)}) keep the stalled RTFP month; "
                "each carries stale: true and its own as_of." if stale_rows else "")
         ),
         status="partial" if stale_rows else "ok",
+        meta={"wb_fallback": wb_info} if wb_info else None,
     )
     if stale_rows:
         _set_meta("rtfp.json", stale_rows=[{"iso3": i, "as_of": out[i]["as_of"]} for i in stale_rows])
@@ -363,6 +390,165 @@ def _merge_wfp(out):
         replaced.append(iso3)
     if replaced:
         print(f"  [ok] WFP market prices newer than RTFP for {len(replaced)} countries: {', '.join(sorted(replaced))}")
+    return replaced
+
+
+WB_SOURCE = "World Bank Real-Time Food Prices, country series (Microdata Library)"
+WB_METHOD = "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year"
+WB_STUDY = "WLD_2021_RTFP-CTRY_v02_M"
+WB_RESOURCES = f"https://microdata.worldbank.org/index.php/api/catalog/{WB_STUDY}/resources"
+WB_URL = f"https://microdata.worldbank.org/index.php/catalog/study/{WB_STUDY}"
+WB_HOST = "microdata.worldbank.org"
+WB_ZIP_MAX = 50 * 1024 * 1024          # download cap
+WB_CSV_MAX = 200 * 1024 * 1024         # decompressed cap (the real file is under 1 MB)
+WB_BUDGET_S = 60                       # the whole World Bank phase, retries included
+WB_MAX_MEDIAN_GAP = 5.0                # pp: median |HDX - WB| over the months both publish; above this the series is not the same measure
+WB_MIN_SHARED = 20                     # (country, month) pairs needed to run that check
+WB_COLUMNS = ("ISO3", "price_date", "Inflation")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _wb_url_ok(url):
+    p = urlparse(str(url or ""))
+    return p.scheme == "https" and (p.hostname or "").lower().endswith(WB_HOST)
+
+
+def _wb_get(url, deadline, stream=False):
+    """GET from the Microdata Library: https and its host only, also after redirects; 2 tries of 20 s inside `deadline`."""
+    if not _wb_url_ok(url):
+        raise RuntimeError(f"refusing non-World-Bank url {str(url)[:80]}")
+    last = None
+    for attempt in range(2):
+        left = deadline - time.time()
+        if left < 3:
+            raise RuntimeError(f"time budget used up ({last})" if last else "time budget used up")
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=min(20, left), stream=stream)
+            r.raise_for_status()
+            if not all(_wb_url_ok(u) for u in [h.url for h in r.history] + [r.url]):
+                r.close()
+                raise RuntimeError(f"redirected away from {WB_HOST}: {r.url[:80]}")
+            return r
+        except requests.RequestException as e:
+            last = f"{type(e).__name__}: {str(e)[:100]}"
+    raise RuntimeError(last)
+
+
+def _wb_country_series(deadline):
+    """-> ({iso3: {YYYY-MM-DD: inflation}}, None) from the newest World Bank country-series release, or ({}, reason).
+
+    The release is a small zip (one CSV, ~15k rows) listed by the Microdata Library API; the newest one is the highest
+    resource_id. Checked before use: https and microdata.worldbank.org (also after redirects), at most WB_ZIP_MAX bytes
+    downloaded and WB_CSV_MAX decompressed, the expected header columns, ISO dates, utf-8-sig. Never raises.
+    """
+    try:
+        res = _wb_get(WB_RESOURCES, deadline).json().get("resources") or []
+        zips = [r for r in res if str(r.get("dctype", "")).startswith("[dat") and r.get("url")
+                and str(r.get("filename", "")).endswith(".zip")]
+        if not zips:
+            raise RuntimeError("no data-file resources listed")
+        newest = max(zips, key=lambda r: int(r.get("resource_id") or 0))
+        resp = _wb_get(newest["url"], deadline, stream=True)
+        try:
+            if int(resp.headers.get("Content-Length") or 0) > WB_ZIP_MAX:
+                raise RuntimeError("zip larger than the download cap")
+            buf, size = io.BytesIO(), 0
+            for chunk in resp.iter_content(65536):
+                size += len(chunk)
+                if size > WB_ZIP_MAX:
+                    raise RuntimeError("zip larger than the download cap")
+                buf.write(chunk)
+        finally:
+            resp.close()
+        z = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
+        infos = [i for i in z.infolist() if i.filename.lower().endswith(".csv")]
+        if not infos:
+            raise RuntimeError("no csv in the zip")
+        if infos[0].file_size > WB_CSV_MAX:
+            raise RuntimeError("csv larger than the decompressed cap")
+        reader = csv.DictReader(io.TextIOWrapper(z.open(infos[0]), encoding="utf-8-sig"))
+        missing = [c for c in WB_COLUMNS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise RuntimeError(f"expected column(s) missing from the header: {', '.join(missing)}")
+        out = {}
+        for row in reader:
+            iso3, when, infl = (row.get("ISO3") or "").strip().upper(), (row.get("price_date") or "").strip(), _num(row.get("Inflation"))
+            if len(iso3) == 3 and infl is not None and _DATE_RE.fullmatch(when):
+                out.setdefault(iso3, {})[when] = infl
+        if not out:
+            raise RuntimeError("no usable rows")
+        print(f"  [ok] World Bank country series {newest.get('filename')}: {len(out)} countries")
+        return out, None
+    except Exception as e:
+        print(f"  [warn] World Bank country series unavailable ({e}); rows stay as they are")
+        return {}, str(e)[:200]
+
+
+def _wb_check(series, by_country):
+    """None when the World Bank values are year-on-year percent like HDX's, else the reason they are not.
+
+    Compares the two for every (country, month) both publish: the median gap must stay within WB_MAX_MEDIAN_GAP points
+    (2026-12-21 measurement: 1.7, on 296 pairs).
+    """
+    gaps = []
+    for iso3, per_date in by_country.items():
+        for when, rows in per_date.items():
+            wb = (series.get(iso3) or {}).get(when)
+            if wb is not None and rows:
+                gaps.append(abs(statistics.median(v for _, v, _ in rows) - wb))
+    if len(gaps) < WB_MIN_SHARED:
+        return f"only {len(gaps)} months shared with HDX, too few to check the unit"
+    gap = statistics.median(gaps)
+    if gap > WB_MAX_MEDIAN_GAP:
+        return f"median gap to HDX is {gap:.1f} points over {len(gaps)} shared months (limit {WB_MAX_MEDIAN_GAP:g}): not the same measure"
+    return None
+
+
+def _wb_fallback(out, by_country):
+    """Fetch, check and merge the World Bank series. -> (replaced isos, {"used": bool, "reason": str|None, ...})."""
+    started = time.time()
+    series, reason = _wb_country_series(started + step_budget_s(WB_BUDGET_S, started))
+    if not reason:
+        reason = _wb_check(series, by_country)
+        if reason:
+            print(f"  [warn] World Bank series dropped: {reason}")
+    if reason:
+        return [], {"used": False, "reason": reason}
+    replaced = _merge_wb_country(out, series, date.today().strftime("%Y-%m"))
+    return replaced, {"used": bool(replaced), "reason": None if replaced else "no row older than the World Bank's newest completed month",
+                      "countries": len(replaced)}
+
+
+def _merge_wb_country(out, series, cutoff):
+    """Replace RTFP rows older than the World Bank's newest completed month (before `cutoff`, "YYYY-MM"). -> isos.
+
+    Precedence is by month, not by who replaced the row first: a WFP row is beaten by a newer World Bank month and
+    kept when its month is as new. Only countries RTFP already covers; the month in progress (a nowcast) is never used.
+    """
+    replaced = []
+    for iso3, row in out.items():
+        done = [(d, v) for d, v in (series.get(iso3) or {}).items() if d[:7] < cutoff]
+        if not done:
+            continue
+        when, v = max(done)
+        if when[:7] <= str(row.get("as_of") or "")[:7]:
+            continue
+        out[iso3] = {
+            "food_inflation_pct": _round1(v),
+            "markets": None,
+            "as_of": when,
+            "confidence": None,
+            "method": WB_METHOD,
+            "source": WB_SOURCE,
+            "source_url": WB_URL,
+            "quality_flag": "published",     # the World Bank's own published figure, not computed here
+            # the HDX reading stays the one superseded even when a WFP row stood in between
+            "rtfp_superseded": row.get("rtfp_superseded") or {"food_inflation_pct": row.get("food_inflation_pct"),
+                                                              "as_of": row.get("as_of"), "markets": row.get("markets")},
+        }
+        replaced.append(iso3)
+    if replaced:
+        print(f"  [ok] World Bank country series newer than the rows for {len(replaced)} countries: {', '.join(sorted(replaced))}")
     return replaced
 
 

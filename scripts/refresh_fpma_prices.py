@@ -37,7 +37,7 @@ import time
 from collections import defaultdict
 from datetime import date
 
-from _common import http_get, write_json
+from _common import http_get, step_budget_s, write_json
 
 API = "https://fpma.fao.org/giews/v4/global/price_module/api/v1"
 TOOL_URL = "https://fpma.fao.org/giews/fpmat4/"
@@ -48,8 +48,9 @@ STAPLE_RE = re.compile(
 NOT_STAPLE_RE = re.compile(r"\boil\b", re.I)   # "Maize oil (imported)" is not a staple grain
 MAX_SERIES_AGE_DAYS = 150   # a monthly series that stopped >5 months ago is not "current"
 POOL_WINDOW_MONTHS = 2      # pool series within 2 months of the country's newest month
-BATCH = 80                  # uuids per FpmaSeriePrice request (~1 MB, ~4 s)
-SOFT_BUDGET_S = 210         # stay well inside safe_run's 300 s wall-clock cap
+BATCH = 80                  # uuids per FpmaSeriePrice request (~1.5 MB; 7-14 s measured 2026-12-21, up to 55 s under load)
+SOFT_BUDGET_S = 400         # no new batch starts after this (a batch takes 7-14 s when the machine is otherwise idle)
+HARD_DEADLINE_S = 450       # no request may run past this: run_all gives this step 480 s (STEP_TIMEOUTS) and keeps the old file on a kill
 # 2026-12-15: per-crop medians for the Commodities tab. Millet, sorghum and cassava have no World Bank
 # benchmark; these local market series are the only price evidence FoodShield has for them.
 CROP_RE = {
@@ -119,11 +120,48 @@ def _series_yoy(datapoints):
     return month, nominal, real
 
 
+def _get_json(url, params, deadline):
+    """GET one price page; no request starts, runs or sleeps past `deadline` (epoch seconds)."""
+    last = None
+    for attempt in range(3):
+        left = deadline - time.time()
+        if left < 10:
+            raise RuntimeError(f"no time left for another request ({last or 'deadline reached'})")
+        try:
+            return http_get(url, params=params, timeout=min(90, left), retries=1).json()
+        except Exception as e:
+            last = str(e)[:140]
+            if attempt < 2:
+                time.sleep(min(2 * (attempt + 1), max(0.0, deadline - time.time())))
+    raise RuntimeError(f"3 tries failed: {last}")
+
+
+def _split_preferred(keep):
+    """(first, rest) uuids. `first` = what the country pool can actually use: RETAIL series where the country has any,
+    else WHOLESALE, and only those within POOL_WINDOW_MONTHS of the country's newest listed month. `rest` = the other
+    series, fetched only when `first` gave a country no year-on-year reading."""
+    by = defaultdict(list)
+    for uid, sr in keep.items():
+        by[sr["iso3_country_code"].upper()].append(uid)
+    first, rest = [], []
+    for uids in by.values():
+        retail = [u for u in uids if (keep[u].get("price_type") or "").upper() == "RETAIL"]
+        pool = retail or [u for u in uids if (keep[u].get("price_type") or "").upper() == "WHOLESALE"]
+        ends = {u: _month_index(_monthly_end(keep[u])[:7] + "-01") for u in uids}
+        newest = max((ends[u] for u in pool), default=0)
+        use = {u for u in pool if newest - ends[u] <= POOL_WINDOW_MONTHS}
+        first += [u for u in uids if u in use]
+        rest += [u for u in uids if u not in use]
+    return first, rest
+
+
 def main():
     started = time.time()
+    # run_all clamps the step's alarm to the global budget that is left, so the absolute numbers are cut to it (30 s margin)
+    soft_s, hard_at = step_budget_s(SOFT_BUDGET_S, started), started + step_budget_s(HARD_DEADLINE_S, started)
     today = date.today()
     series = http_get(f"{API}/FpmaSerieDomestic/", params={"format": "json"},
-                      timeout=120, patient=True).json().get("results") or []
+                      timeout=60, retries=3).json().get("results") or []
     print(f"[FPMA] {len(series)} domestic series listed")
 
     keep = {}
@@ -145,29 +183,55 @@ def main():
     if not keep:
         raise RuntimeError("FPMA series list parsed to zero current staple series")
 
-    ids = list(keep)
-    prices = {}
-    truncated = False
-    for i in range(0, len(ids), BATCH):
-        if time.time() - started > SOFT_BUDGET_S:
-            truncated = True
-            print(f"[FPMA] soft budget reached after {i} of {len(ids)} series; stopping")
-            break
-        chunk = ids[i:i + BATCH]
-        # The API pages its results ("next"); follow every page (2026-09-27: before this, most series in
-        # a batch past the first page were silently dropped).
-        url, params = f"{API}/FpmaSeriePrice/", {"uuid__in": ",".join(chunk), "periodicity": "monthly", "format": "json"}
-        while url:
-            try:
-                body = http_get(url, params=params, timeout=90).json()
-            except Exception as e:
-                print(f"[FPMA] batch {i // BATCH} failed: {e}")
-                truncated = True
-                break
-            for row in (body.get("results") if isinstance(body, dict) else body) or []:
-                if isinstance(row, dict) and row.get("uuid") in keep:
-                    prices[row["uuid"]] = row.get("datapoints") or []
-            url, params = (body.get("next") if isinstance(body, dict) else None), None
+    prices, fetch = {}, {"batches": 0, "done": 0, "requested": 0, "errors": [], "budget_hit": False}
+
+    def fetch_all(uids):
+        """Fetch the monthly prices of `uids` into `prices`, batch by batch, inside the time budget.
+
+        The API pages its results ("next"); follow every page (2026-09-27: before this, most series in a batch past
+        the first page were silently dropped). Sequential on purpose: four parallel requests were slower than four
+        in a row (55 s against ~40 s, measured 2026-12-21), the server throttles per client.
+        """
+        fetch["requested"] += len(uids)
+        for i in range(0, len(uids), BATCH):
+            if time.time() - started > soft_s:
+                fetch["budget_hit"] = True
+                print(f"[FPMA] soft budget reached after {fetch['done']} of {fetch['batches']} batches; stopping")
+                return
+            url, params = f"{API}/FpmaSeriePrice/", {"uuid__in": ",".join(uids[i:i + BATCH]), "periodicity": "monthly", "format": "json"}
+            ok = True
+            while url:
+                try:
+                    body = _get_json(url, params, hard_at)
+                except Exception as e:
+                    print(f"[FPMA] request after {fetch['done']} good ones failed: {e}")
+                    fetch["errors"].append(str(e)[:160])
+                    ok = False
+                    break
+                for row in (body.get("results") if isinstance(body, dict) else body) or []:
+                    if isinstance(row, dict) and row.get("uuid") in keep:
+                        prices[row["uuid"]] = row.get("datapoints") or []
+                url, params = (body.get("next") if isinstance(body, dict) else None), None
+            if ok:
+                fetch["done"] += 1     # successes only; a failed request is in fetch["errors"]
+
+    # 2026-12-21: the step ran 300 s+ and was killed (1774 series = 23 batches at 7-14 s each), so the feed sat at
+    # "incomplete result; the collector gave no reason". The pool below only ever uses RETAIL series where a country has
+    # any, and only series within POOL_WINDOW_MONTHS of the country's newest month, so those are fetched first (~1500
+    # series); the rest are fetched only for a country none of whose preferred series gave a year-on-year pair. Not
+    # identical to fetching everything in one edge case: a country whose listed-newest series lacks a pair keeps the
+    # pool of the older preferred series, where a full fetch could have pooled a series now left out.
+    first, rest = _split_preferred(keep)
+    fetch["batches"] = -(-len(first) // BATCH)
+    fetch_all(first)
+    got = {keep[u]["iso3_country_code"].upper() for u in first if u in prices and _series_yoy(prices[u])}
+    need = [u for u in rest if keep[u]["iso3_country_code"].upper() not in got]
+    if need and not fetch["budget_hit"]:
+        fetch["batches"] += -(-len(need) // BATCH)
+        print(f"[FPMA] {len(need)} fallback series for countries whose preferred series gave no year-on-year pair")
+        fetch_all(need)
+    # series the API returned no price rows for count as missing too: a short answer is not a complete one
+    truncated = bool(fetch["budget_hit"] or fetch["errors"] or len(prices) < fetch["requested"])
 
     per_country = defaultdict(list)
     for uid, dps in prices.items():
@@ -212,15 +276,31 @@ def main():
         }
 
     if not out:
-        raise RuntimeError("FPMA produced zero countries with a year-on-year staple price")
+        raise RuntimeError("FPMA produced zero countries with a year-on-year staple price"
+                           + (f" ({'; '.join(fetch['errors'][:2])})" if fetch["errors"] else ""))
     n_series = sum(v["n_series"] for v in out.values())
     months = sorted({v["latest_month"] for v in out.values()})
-    status = "degraded_partial" if truncated else "ok"
+    listed = {sr["iso3_country_code"].upper() for sr in keep.values()}
+    missing = sorted(listed - set(out))
+    status, reason = "ok", None
+    if truncated:
+        why = []
+        if fetch["budget_hit"]:
+            why.append(f"the {soft_s:.0f} s time budget ran out after {fetch['done']} of {fetch['batches']} price requests")
+        if fetch["errors"]:
+            why.append(f"{len(fetch['errors'])} price request(s) failed (first: {fetch['errors'][0]})")
+        if len(prices) < fetch["requested"] and not (fetch["budget_hit"] or fetch["errors"]):
+            why.append(f"the API returned no price rows for {fetch['requested'] - len(prices)} series")
+        status = "degraded_partial"
+        reason = (f"fetched {len(prices)} of {fetch['requested']} staple price series: {' and '.join(why)}; "
+                  f"{len(out)} of {len(listed)} listed countries have a reading"
+                  + (f" (missing: {', '.join(missing[:12])}{' +%d more' % (len(missing) - 12) if len(missing) > 12 else ''})" if missing else ""))
     write_json(
         "fpma_prices.json", out,
         source=f"{SOURCE} ({API})",
         status=status,
-        meta={"reason": "some price batches failed or the time budget ran out, so the result is incomplete"} if truncated else None,
+        meta={"reason": reason, "series_fetched": len(prices), "series_requested": fetch["requested"],
+              "request_errors": fetch["errors"][:5]} if truncated else None,
         notes=(
             "Staple food (cereals, flour, bread, cassava/gari) price change, NOMINAL local "
             "currency, latest month vs the same month a year earlier; median across series; "
@@ -231,7 +311,7 @@ def main():
             f"Covered {len(out)} countries from {n_series} series; latest months "
             f"{months[0]}..{months[-1]}. Series without a same-month-last-year observation "
             "are skipped, never imputed."
-            + (" PARTIAL: some price batches failed or the time budget ran out." if truncated else "")
+            + (f" PARTIAL: {reason}." if truncated else "")
         ),
     )
 
