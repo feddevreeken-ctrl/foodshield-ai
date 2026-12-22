@@ -130,7 +130,7 @@ def _get(url: str, a: int | None = None, b: int | None = None) -> bytes:
     if left < 10:
         raise RuntimeError(f"CHIRPS time budget ({BUDGET_S} s) spent")
     hdr = dict(UA, **({"Range": f"bytes={a}-{b}"} if a is not None else {}))
-    r = http_get(url, timeout=min(60, left), headers=hdr, retries=2, backoff=3)
+    r = http_get(url, timeout=min(60, left), headers=hdr, retries=3, backoff=3, max_wait_429=min(45, left - 10), deadline=_deadline[0])
     c = r.content
     if a is not None and r.status_code == 200:  # server ignored the Range
         c = c[a:b + 1]
@@ -205,7 +205,8 @@ def _newest() -> tuple[int, int]:
     """Newest (year, pentad of year) for which CHC has posted both the 6-pentad and the 1-pentad total."""
     got = []
     for n in (6, 1):
-        html = http_get(EE_DIR.format(n=n), timeout=60, headers=UA, retries=3).text
+        left = _deadline[0] - time.monotonic()
+        html = http_get(EE_DIR.format(n=n), timeout=60, headers=UA, retries=4, max_wait_429=max(1, min(45, left - 10)), deadline=_deadline[0]).text
         got.append({(int(y), int(p)) for y, p in re.findall(rf"Total_{n:02d}PentAccum_(\d{{4}})_p(\d\d)\.tif", html)})
     both = got[0] & got[1]
     if not both:
@@ -217,7 +218,7 @@ def _final_through(y: int, p: int, window: list[tuple[int, int]]) -> str | None:
     """Last day of the newest window pentad CHC summed from CHIRPS final (older ones are final too), from its
     run log; None when the log does not list the window's pentads."""
     try:
-        log = http_get(EE_LOG.format(y=y, p=p), timeout=60, headers=UA, retries=2).text
+        log = http_get(EE_LOG.format(y=y, p=p), timeout=60, headers=UA, retries=2, deadline=_deadline[0]).text
     except RuntimeError:
         return None
     kind = {(int(yy), MONTHS.index(mo) * 6 + int(k)): v

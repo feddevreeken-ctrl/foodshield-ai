@@ -15,8 +15,11 @@ Rules (threshold -> alert):
   observed  gdacs.json         current GDACS drought at Orange or Red; any current Red event
   observed  ipc.json           any population in IPC Phase 5 (analysis within 365 days), or Phase 3+ at 25% or more
                                (analysis within 180 days); older analyses are standing context, not news
-  policy    trade_restrictions.json  a measure on record as official with no end date passed, or one that takes
-                               effect within 30 days
+  policy    trade_restrictions.json  a measure on record as official, end date not passed and, when open-ended,
+                               reconfirmed within the last 90 days; or one that takes effect within 30 days
+  observed  early_warning.json a region at Alert or Warning, by the crop-signal rules
+Order: high rows that rest on observations, policy or analyses first, then regions at Warning (observed readings), then
+  high forecast-only rows, then watch rows; newest first inside each group.
   composite daily_summary.json nowcast adjustment of +10 or more against the structural baseline
   el_nino   enso_changes.json  the 7-day changes the change ranker scored 0.5 or higher
 
@@ -31,6 +34,7 @@ from xml.sax.saxutils import escape
 
 from _common import DATA_DIR, keep_last_good, write_json
 from build_daily_summary import _ipc_period_ended
+from _policy_rules import restriction_in_force
 
 SITE = "https://www.foodshield.nl"
 CROP = {"corn": "maize"}
@@ -215,7 +219,7 @@ def build(today: date | None = None) -> dict:
         for r in tr:
             eff, st, ends = _day(r.get("effective_date")), str(r.get("status") or ""), _iso_day(r.get("ends_date"), end=True)
             upcoming = bool(eff) and today.isoformat() < eff <= soon
-            live = st in ("official", "in force", "active") and (not ends or ends >= today.isoformat())
+            live = st in ("official", "in force", "active") and restriction_in_force(dict(r, ends_date=ends), today)
             if not (live or upcoming):
                 continue
             cname = r.get("country") or name_of(r.get("iso"))
@@ -257,9 +261,13 @@ def build(today: date | None = None) -> dict:
         print(f"[WARN] alerts: early_warning.json skipped ({type(e).__name__}: {e})")
         skipped["early_warning.json"] = f"{type(e).__name__}: {str(e)[:120]}"
 
-    rank = {"high": 0, "watch": 1}
+    # an observed Warning outranks a forecast-only row, whose region has no public level (2026-12-22)
+    def rank(a):
+        if a.get("level") == "warning":
+            return 1
+        return {"high": 2 if a.get("kind") == "forecast" else 0}.get(a["severity"], 3)
     alerts.sort(key=lambda a: a.get("as_of") or "", reverse=True)    # newest first within a severity
-    alerts.sort(key=lambda a: rank.get(a["severity"], 2))            # stable: high before watch
+    alerts.sort(key=lambda a: rank(a))   # stable
     for a in alerts:
         a["id"] = re.sub(r"[^A-Za-z0-9._-]+", "-", a["id"])
     missing = [f for f in ("crop_stress.json", "asap.json", "gdacs.json", "ipc.json", "trade_restrictions.json",

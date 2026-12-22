@@ -152,18 +152,6 @@
     return html + '</p>';
   }
 
-  /* Notable (the rule in scripts/build_crop_signals.py): rain under 70% or over 150% of normal outside the dry season,
-     and 10+ mm from normal, or the region's own VHI moving 10+ points in 4 weeks or stressed 4+ weeks. A national-fallback VHI never counts. */
-  function isNotable(r) {
-    var s = r.signals || {}, rn = s.rain || {}, v = s.vhi || {};
-    var rain = rn.basis === 'observed' && !rn.dry_season && rn.pct_of_normal != null && (rn.pct_of_normal < 70 || rn.pct_of_normal > 150) && (rn.mm == null || rn.normal_mm == null || Math.abs(rn.mm - rn.normal_mm) >= 10);
-    var veg = v.basis === 'observed' && v.basis_scope !== 'national' && ((v.weeks_stressed || 0) >= 4 || Math.abs(v.trend_4w || 0) >= 10);
-    return rain || veg;
-  }
-  function notableRegion(rows) {
-    var all = []; rows.forEach(function (row) { all = all.concat(regs(row)); });
-    return all.filter(function (r) { return SENS[r.stage] && isNotable(r); }).sort(function (a, b) { return (b.share_of_national || 0) - (a.share_of_national || 0); })[0] || null;
-  }
   var offSeason = function (row) { return !FLAG[row.level] && regs(row).every(function (r) { return r.stage === 'off season'; }); };
   /* "Aug-Oct 2027" + "Sep-Nov 2027" -> "Aug-Nov 2027": earliest start to latest end of the next harvests */
   function span(list) {
@@ -248,9 +236,7 @@
     var has = function (k) { return fam.indexOf(k) >= 0; };
     if (FLAG[r.level]) {
       if (has('veg') || has('heat')) return 'stress';
-      if (has('rain')) return /_wet$/.test(String(rn.class || '')) || rn.pct_of_normal > 100 ? 'wet' : 'dry';
-      if (has('soil')) return (s.soil || {}).direction === 'wet' ? 'wet' : 'dry';
-      return 'stress';
+      return (r.score || {}).direction || 'stress';
     }
     return (v.basis === 'observed' && v.value != null) || rn.basis === 'observed' ? 'ok' : 'na';
   }

@@ -41,10 +41,14 @@ RULE TABLE  (points; the UI and validate_data.py read RULES_DOC verbatim)
   ipc_context     a named country has >=20% of the IPC-analysed population in
                   Phase 3+: +6 (context, NOT confirmation)
   regional        an outlet based in a named country carries it: +6
+  food_route      conflict/port/logistics story on a food route (names food,
+                  feed, fertiliser or grain, a staple, or a chokepoint 10+
+                  countries import food through): +20
+  corridor_kt and exporter_share count staples and inputs only (STAPLES).
   recency         total x 0.5^(hours since last seen / 72)
   tiers           Major >= 55, event type not "other", and at least one of: agency-confirmed,
                   2+ outlets, corridor >= 1,000 kt.
-                  Notable >= 30. Background otherwise.
+                  Notable >= 30 and event type not "other". Background otherwise.
 """
 import json
 import math
@@ -53,10 +57,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 try:
-    from _news_corridors import headline_frame, _SURFACE_FORMS
+    from _news_corridors import headline_frame, _SURFACE_FORMS, US_TOKEN
 except Exception:  # pragma: no cover
     headline_frame = None
     _SURFACE_FORMS = []
+    US_TOKEN = re.compile(r"(?!)")
 
 # Agency acronyms the gazetteer maps to a country ("USDA" -> USA). They name the
 # reporter, not the place, so they never decide where a story sits on the map.
@@ -76,6 +81,10 @@ def place_iso(title, countries):
         m = re.search(r"\b" + re.escape(form) + r"\b", low)
         if m and m.start() < pos:
             best, pos = iso, m.start()
+    us = US_TOKEN.search(title or "")
+    # +1 lines the position up with the space padded onto `low`
+    if us and "USA" in countries and not (title or "").isupper() and us.start() + 1 < pos:
+        best = "USA"
     return best or countries[0]
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -87,21 +96,25 @@ TIER_NOTABLE = 30.0
 
 RULES_DOC = [
     {"rule": "event_type", "text": "Event type: export restriction 30, conflict/port/logistics 22, crop damage/weather 20, disease/pest 18, policy/tariff 15, harvest estimate revision 12, price spike 12, demand/import tender 8, other 0"},
-    {"rule": "corridor_kt", "text": "Largest trade corridor touched (trade atlas, kt): 5,000+ = 25, 1,000+ = 18, 250+ = 12, 50+ = 6"},
-    {"rule": "exporter_share", "text": "Named country's share of world exports of the crop (USDA PSD): 20%+ = 20, 10%+ = 14, 5%+ = 8, 2%+ = 4"},
+    {"rule": "corridor_kt", "text": "Largest trade corridor touched (trade atlas, kt; staples and inputs only): 5,000+ = 25, 1,000+ = 18, 250+ = 12, 50+ = 6"},
+    {"rule": "exporter_share", "text": "Named country's share of world exports of a staple or input (USDA PSD): 20%+ = 20, 10%+ = 14, 5%+ = 8, 2%+ = 4"},
     {"rule": "chokepoint", "text": "Named chokepoint, by importing countries whose food imports route through it (chokepoint_flows): 30+ = 18, 10+ = 12, 1+ = 6"},
     {"rule": "sources", "text": "Independent outlets carrying the story: 2 = 8, 3-4 = 14, 5+ = 20"},
     {"rule": "agency", "text": "Matching agency record (export-restriction tracker, GDACS Orange/Red, early-warning alert/warning, crop-stress flag): +25"},
     {"rule": "ipc_context", "text": "Named country with 20%+ of the IPC-analysed population in Phase 3+: +6 (context, not confirmation)"},
     {"rule": "regional", "text": "Carried by an outlet based in a named country: +6"},
+    {"rule": "food_route", "text": "Conflict, port or logistics story on a food route (names food, feed, fertiliser or grain, a staple, or a chokepoint 10+ countries import food through): +20"},
     {"rule": "recency", "text": "Total halves every 72 hours since the story was last seen"},
-    {"rule": "tier", "text": "Major: 55+, a classified event type, and agency-confirmed, 2+ outlets or a 1,000+ kt corridor. Notable: 30+. Background: the rest"},
+    {"rule": "tier", "text": "Major: 55+, a classified event type, and agency-confirmed, 2+ outlets or a 1,000+ kt corridor. Notable: 30+ and a classified event type. Background: the rest"},
 ]
 
 # ── Event types: first matching rule wins, in this order ─────────────────────
-_LOGI = r"(ports?|shipping|freight|rail|canal|strait|corridor|vessels?|tankers?|ships?|cargo(es)?|terminals?)"
+_LOGI = r"(ports?|shipping|freight|convoys?|rail|canal|strait|corridor|vessels?|tankers?|ships?|cargo(es)?|terminals?)"
 _DISR = r"(disrupt\w*|halt\w*|clos(e|ed|es|ure)\w*|congest\w*|delay\w*|strikes?|attack\w*|block\w*|suspend\w*|divert\w*|reroute\w*|mines?|seiz\w*|stuck|stranded)"
 _REVISE = r"(cuts?|raises?|lowers?|trims?|revises?|slashes?|ups|boosts?|downgrades?|upgrades?)"
+# A drone is only conflict when it hits something; farm drones are not war.
+_HIT = r"(hits?|struck|strikes?|attack\w*|damag\w+|destroy\w*)"
+_DRONE = r"\bdrones?\b.{0,40}\b" + _HIT + r"\b|\b" + _HIT + r"\b.{0,40}\bdrones?\b"
 EVENT_TYPES = [
     ("export_restriction", "Export restriction", 30, [
         r"export (ban|bans|banned|restriction|restrictions|curb|curbs|quota|quotas|tax|taxes|levy|duty|duties|permit|permits|licen[cs]e)",
@@ -120,7 +133,9 @@ EVENT_TYPES = [
     ]),
     ("conflict_logistics", "Conflict, port or logistics", 22, [
         _LOGI + r"\b.{0,50}\b" + _DISR, _DISR + r"\b.{0,50}\b" + _LOGI,
-        r"blockade", r"\bwar\b", r"\bconflict\b", r"\bmissiles?\b", r"\bdrones?\b", r"\battacks?\b",
+        r"blockade", r"(?<!trade )(?<!price )\bwar\b", r"\bconflict\b", r"\bfighting\b", r"\bshelling\b",
+        r"\bair ?strikes?\b", r"\bprojectiles?\b", r"\bhouthis?\b", r"\bmilitia\w*", r"\bsiege\b", r"\binvasion\b",
+        r"freight rates?", r"container rates?", r"\bmissiles?\b", _DRONE, r"\battacks?\b",
         r"red sea", r"black sea", r"\bhormuz\b", r"\bsuez\b", r"\bbosporus\b", r"bab el",
         r"port strike", r"dock(er)?s? strike",
     ]),
@@ -160,12 +175,64 @@ OTHER = ("other", "Other", 0)
 _EVENT_RE = [(k, lab, w, [re.compile(p) for p in pats]) for k, lab, w, pats in EVENT_TYPES]
 
 
+# Somebody asking for a ban is not a ban: it is a policy story until a government acts.
+_REQUEST = re.compile(r"\b(seek(s|ing)?|sought|urg(e|es|ed|ing)|ask(s|ed|ing)?|call(s|ed|ing)? for|lobb\w+|petition\w*)\b"
+                      r".{0,80}\b(ban|bans|curbs?|restrictions?|quotas?|dut(y|ies)|tax(es)?|levy|limits?)\b")
+
+
+# ... unless the same headline says a government already acted ("seek relief after India bans rice exports").
+_ENACTED = re.compile(r"(?<!export )(?<!import )\b(bans|banned|imposes|imposed|halts|halted|suspends|suspended|extends|extended)\b")
+# Wars and attacks that are not armed conflict.
+_NOT_WAR = re.compile(r"\b(trade|price|tariff|bidding|turf)[- ]wars?\b|\b(heart|shark|asthma|panic)[- ]attacks?\b")
+
+
 def classify_event(title):
-    low = (title or "").lower()
+    full = (title or "").lower()
+    peace = _NOT_WAR.sub(" ", full)
     for key, label, weight, pats in _EVENT_RE:
+        low = peace if key == "conflict_logistics" else full
         if any(p.search(low) for p in pats):
+            if key == "export_restriction" and _REQUEST.search(low) and not _ENACTED.search(low):
+                return "policy_tariff", "Policy or tariff", 15
             return key, label, weight
     return OTHER
+
+
+# ── Food routes: conflict or a blocked port/road that touches food ──────────
+_FOOD = re.compile(r"\b(food|grains?|wheat|maize|corn|rice|soy\w*|fertili[sz]ers?|urea|potash|feed|farm(s|ers|land|ing)?|"
+                   r"crops?|harvests?|famine|hunger|livestock|odes+a|chornomorsk|novorossiysk|port sudan|hodeidah)\b")
+_CONFLICT = re.compile(r"(?<!trade )(?<!price )\bwar\b|\b(conflict|fighting|shelling|air ?strikes?|attack\w*|missiles?|"
+                       r"projectiles?|struck|blockade\w*|militia\w*|houthis?|siege|invasion|hijack\w*|pirac\w*|troops|ceasefire)\b|" + _DRONE)
+_BLOCKED = re.compile(_LOGI + r"\b.{0,50}\b" + _DISR + "|" + _DISR + r"\b.{0,50}\b" + _LOGI)
+
+
+def food_route_terms(title):
+    """The words that make a headline a conflict or logistics story about food, or []."""
+    low = _NOT_WAR.sub(" ", (title or "").lower())
+    if re.search(r"\bfamine\b", low):
+        return ["famine"]
+    food = _FOOD.search(low)
+    hit = _CONFLICT.search(low) or _BLOCKED.search(low)
+    return [hit.group(0), food.group(0)] if food and hit else []
+
+
+# Commodities whose trade decides a country's food supply. Only these earn corridor and exporter-share points:
+# a large almond or grape corridor is trade, not food security.
+STAPLES = {"wheat", "maize", "rice", "soybeans", "palm_oil", "fertilizer", "barley", "sorghum", "sugar",
+           "oilseeds", "sunoil", "rapeoil", "soyoil", "vegoils", "urea", "dap", "potash"}
+FOOD_ROUTE_POINTS = 20
+FOOD_ROUTE_MIN_IMPORTERS = 10
+
+
+def news_group(event_type, title):
+    """The page's filter group for a story."""
+    if event_type == "conflict_logistics":
+        return "conflict" if _CONFLICT.search(_NOT_WAR.sub(" ", (title or "").lower())) else "logistics"
+    if event_type == "export_restriction":
+        return "export_curbs"
+    if event_type in ("crop_weather", "disease_pest"):
+        return "weather_pests"
+    return "markets"
 
 
 # ── Step tables ─────────────────────────────────────────────────────────────
@@ -410,7 +477,7 @@ class AgencyContext:
                 if r.get("iso") in cset and r.get("level") in ("alert", "warning") \
                         and self._crop_hits(r.get("crop") or r.get("crop_label"), commodities):
                     recs.append({"feed": "early_warning", "label": f"Early warning {r.get('level')}: {r.get('crop_label') or r.get('crop')}, {r.get('area')}",
-                                 "url": f"?tab=warning#ew-row-{r.get('id')}", "date": self.ew_asof, "row_id": r.get("id")})
+                                 "url": f"/?tab=warning&ew={r.get('id')}", "date": self.ew_asof, "row_id": r.get("id")})
             for p in self.cs_points:
                 if p.get("iso") in cset and p.get("status") not in (None, "ok") \
                         and self._crop_hits(p.get("crop"), commodities):
@@ -459,7 +526,9 @@ def score_story(members, ctx, now):
             if c not in commodities:
                 commodities.append(c)
     exposed = max((m.get("exposed") or [] for m in members), key=lambda e: (e[0]["kt"] if e else 0))
-    kt = exposed[0]["kt"] if exposed else 0
+    top = max((e for m in members for e in m.get("exposed") or [] if e.get("commodity") in STAPLES),
+              key=lambda e: e["kt"], default=None)
+    kt = top["kt"] if top else 0
 
     domains = []
     for m in members:
@@ -473,14 +542,13 @@ def score_story(members, ctx, now):
                     "text": f"{ev_label}: {ev_pts} points"})
     cpts = _step(kt, CORRIDOR_STEPS)
     if cpts:
-        top = exposed[0]
         reasons.append({"rule": "corridor_kt", "points": cpts, "value": kt,
                         "text": f"Touches a {_fmt_kt(kt)} {top.get('commodity', '').replace('_', ' ')} corridor"
                                 f"{' from ' + top['via'] if top.get('via') else ''} into {top.get('iso')} (trade atlas)"})
     best_share = None
     # Exporter weight only when the headline is not about the named country BUYING.
     frame = headline_frame(lead.get("title")) if headline_frame else None
-    for c in (commodities if frame != "import" else []):
+    for c in ([c for c in commodities if c in STAPLES] if frame != "import" else []):
         for iso in countries:
             s = ctx.exporter_share(c, iso)
             if s and (best_share is None or s[0] > best_share[0]):
@@ -496,13 +564,17 @@ def score_story(members, ctx, now):
     best_ck_key = None
     for term, key, label in CHOKE_KEYS:
         n = ctx.choke.get(key)
-        if term in low and n and (best_ck is None or n > best_ck[0]):
+        if re.search(r"\b" + term + r"\b", low) and n and (best_ck is None or n > best_ck[0]):
             best_ck = (n, label)
             best_ck_key = key
     if best_ck:
         ckp = _step(best_ck[0], CHOKE_STEPS)
         reasons.append({"rule": "chokepoint", "points": ckp, "value": best_ck[0],
                         "text": f"Names the {best_ck[1]}: {best_ck[0]} importing countries route food through it (chokepoint_flows)"})
+    if ev_key == "conflict_logistics" and (STAPLES & set(commodities) or _FOOD.search(low)
+                                           or (best_ck and best_ck[0] >= FOOD_ROUTE_MIN_IMPORTERS)):
+        reasons.append({"rule": "food_route", "points": FOOD_ROUTE_POINTS, "value": True,
+                        "text": "Conflict or logistics disruption on a food, feed, fertiliser or grain route"})
     sp = _source_points(n_src)
     if sp:
         reasons.append({"rule": "sources", "points": sp, "value": n_src,
@@ -536,7 +608,8 @@ def score_story(members, ctx, now):
                     "text": f"Last seen {age_h:.0f} h ago: {raw} points x {decay:.2f}"})
 
     gate = ev_key != "other" and (bool(records) or n_src >= 2 or kt >= 1000)
-    tier = "Major" if score >= TIER_MAJOR and gate else "Notable" if score >= TIER_NOTABLE else "Background"
+    tier = ("Major" if score >= TIER_MAJOR and gate
+            else "Notable" if score >= TIER_NOTABLE and ev_key != "other" else "Background")
 
     sources = []
     for m in sorted(members, key=lambda m: _ts(m) or now):
@@ -551,6 +624,7 @@ def score_story(members, ctx, now):
         "source": lead.get("source"),
         "event_type": ev_key,
         "event_label": ev_label,
+        "group": news_group(ev_key, lead.get("title")),
         "countries": countries,
         # Where the map pins it: the country the headline is about (see place_iso).
         "place_iso": place_iso(lead.get("title"), countries),

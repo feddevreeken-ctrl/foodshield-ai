@@ -90,6 +90,9 @@ def _build_surface_forms():
 
 _SURFACE_FORMS = _build_surface_forms()
 
+# Bare "US" is matched on the ORIGINAL headline, case-sensitively: lower-cased it is the pronoun. "US$" is a currency.
+US_TOKEN = re.compile(r"\bUS\b(?!\$)")
+
 
 def detect_countries(title):
     """Return ISO3 codes mentioned in a headline.
@@ -110,6 +113,9 @@ def detect_countries(title):
     for form, iso in DOTTED_FORMS.items():
         if re.search(rf"(?<![a-z0-9]){re.escape(form)}", low):
             hits.append(iso)
+
+    if US_TOKEN.search(title) and not title.isupper():
+        hits.append("USA")
 
     for region, members in REGIONS.items():
         if re.search(rf"\b{re.escape(region)}\b", low):

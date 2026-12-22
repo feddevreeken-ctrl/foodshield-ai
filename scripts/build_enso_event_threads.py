@@ -19,6 +19,10 @@ curated first, then GDACS, ReliefWeb, wire, each by date, and a report joins the
      before the thread starts to 14 days after it ends;
   4. place: two located events are within 350 km, or share a distinctive place word; an unlocated headline must share
      at least two distinctive words (not hazard, country or El Niño words) with a report already in the thread.
+Test 4 is waived when both sides name one and the same single country and their dates overlap within 3 days: that is one flood or
+drought in that country, however differently the headlines word it. Threads that such a report connects are joined as well. Three
+limits: two GDACS entries stay two events, a regional entry (several countries) still needs a place match, and cyclones need the
+same storm name, because two storms can hit one country in one week.
 No score, no fuzzy model: each test is a yes or no, and the failed test is what keeps two reports apart.
 
 Two measures per thread, never combined:
@@ -78,7 +82,10 @@ from _common import DATA_DIR, stamp_inputs, write_json  # noqa: E402
 from _news_corridors import detect_countries  # noqa: E402
 import refresh_enso_auto_events as ae  # noqa: E402
 
+STORM = re.compile(r"\b(?i:cyclone|hurricane|typhoon|tropical storm)\s+([A-Z][A-Za-z]{2,})")
 SLACK_STRUCT, SLACK_BEFORE, SLACK_AFTER = 3, 3, 14
+WIDE = {"USA", "CAN", "BRA", "CHN", "IND", "RUS", "AUS"}   # one country, many weather systems: the place test always applies
+MAX_JOIN_DAYS = 7      # a joined event may outlast its longest single report by this much, so weekly reports never chain into one
 KM_SAME_PLACE = 350
 MIN_SHARED_WORDS = 2
 NEW_DAYS, TREND_PCT, END_CONTRADICT_DAYS = 7, 10, 7
@@ -202,12 +209,13 @@ def gather(today: date):
             continue
         isos = [v.get("iso3")] + list(v.get("affected_iso3") or [])
         isos = [i for i in dict.fromkeys(isos) if i]
-        if len(isos) > MAX_PRIMARY_ONLY:
+        regional = len(isos) > MAX_PRIMARY_ONLY
+        if regional:
             isos = isos[:1]
         reps.append({"feed": "gdacs", "id": key, "title": v.get("title") or "", "url": v.get("url") or "",
                      "publisher": "GDACS (European Commission JRC and UN OCHA)", "src_title": v.get("title") or "",
                      "date": _d(v.get("date_modified")) or a, "start": a, "end": _d(v.get("to_date")) or today,
-                     "hazard": kind, "iso3": isos, "loc": (v["lat"], v["lng"]) if v.get("lat") is not None else None,
+                     "hazard": kind, "iso3": isos, "regional": regional, "loc": (v["lat"], v["lng"]) if v.get("lat") is not None else None,
                      "place": v.get("country") or "", "text": (v.get("title") or "") + " " + (v.get("severity_text") or ""),
                      "link": None, "impact": v.get("severity_text") or "", "alert": ALERT_RANK.get(str(v.get("alert_level")).lower()),
                      "current": bool(v.get("is_current")), "pop": v.get("population_affected") or 0})
@@ -256,6 +264,42 @@ def gather(today: date):
     return reps, drop, n_raw, cnames
 
 
+def storm_names(members) -> set[str]:
+    return {n.lower() for m in members for n in STORM.findall(m["title"] + " " + (m.get("src_title") or ""))}
+
+
+def same_country_event(a, b) -> bool:
+    """Place test waived: one and the same country on both sides, same hazard, dates within 3 days. a and b are threads."""
+    if a["hazard"] != b["hazard"] or len(a["iso3"]) != 1 or a["iso3"] != b["iso3"]:
+        return False
+    both = a["members"] + b["members"]
+    if any(m.get("regional") for m in both) or all(any(m["feed"] == "gdacs" for m in t["members"]) for t in (a, b)):
+        return False
+    slack = timedelta(days=SLACK_STRUCT)
+    if a["start"] > b["end"] + slack or b["start"] > a["end"] + slack:
+        return False
+    if a["hazard"] != "cyclone" and (set(a["iso3"]) & WIDE or a["loc"] and b["loc"] and km(a["loc"], b["loc"]) > KM_SAME_PLACE):   # a named storm moves
+        return False
+    if max(a["end"], b["end"]) - min(a["start"], b["start"]) > max(m["end"] - m["start"] for m in both) + timedelta(days=MAX_JOIN_DAYS):
+        return False
+    return a["hazard"] != "cyclone" or bool(storm_names(a["members"]) & storm_names(b["members"]))
+
+
+def join_same_country(threads: list) -> list:
+    """Join threads until no two of them are the same event in the same country."""
+    out = []
+    for th in threads:
+        while True:
+            hit = next((o for o in out if same_country_event(o, th)), None)
+            if hit is None:
+                break
+            out.remove(hit)
+            th = {**hit, "members": hit["members"] + th["members"], "loc": hit["loc"] or th["loc"],
+                  "start": min(hit["start"], th["start"]), "end": max(hit["end"], th["end"])}
+        out.append(th)
+    return out
+
+
 def same_thread(r, th, cn) -> bool:
     if r["hazard"] != th["hazard"]:
         return False
@@ -283,10 +327,6 @@ def same_thread(r, th, cn) -> bool:
 def build(today: date | None = None):
     today = today or date.today()
     reps, dropped, n_raw, cnames = gather(today)
-    try:
-        from _common import COUNTRY_COORDS  # noqa: F401
-    except Exception:
-        pass
     names = {}
     try:
         from _news_gazetteer import COUNTRY_NAMES
@@ -311,9 +351,8 @@ def build(today: date | None = None):
                 break
         else:
             threads.append({"hazard": r["hazard"], "iso3": set(r["iso3"]), "start": r["start"], "end": r["end"], "loc": r["loc"], "members": [r]})
-    out = [finish(th, today) for th in threads]
+    out = [finish(th, today) for th in join_same_country(threads)]
     rank = {"high": 2, "medium": 1, "low": 0}
-    out.sort(key=lambda t: (-rank[t["event_confidence"]["level"]], -t["event_confidence"]["n_independent"], -t["n_reports"], t["last_reported"]), reverse=False)
     out.sort(key=lambda t: (-rank[t["event_confidence"]["level"]], -t["event_confidence"]["n_independent"], -t["n_reports"],
                             -date.fromisoformat(t["last_reported"]).toordinal()))
     kept = len(reps)
@@ -331,7 +370,8 @@ def build(today: date | None = None):
 
 RULE = {
     "merge": "Same hazard, a shared country, overlapping dates (3 days for two dated events; 3 days before to 14 days after for a headline), and either "
-             "two located events within 350 km or a shared place word, or two shared distinctive words for an unlocated headline. Every test is yes or no.",
+             "two located events within 350 km or a shared place word, or two shared distinctive words for an unlocated headline. The place test is waived when both sides name the same single country and dates overlap within 3 days "
+             "(cyclones then need the same storm name; two GDACS entries and regional entries are never joined this way). Every test is yes or no.",
     "confidence": "Independent publishing organisations and their class (agency, ngo, press). low = 1; medium = 2 or more in one class; high = 2 or more across two classes. "
                   "Syndication is caught only where the credit names the wire or says 'via'.",
     "attribution": "attributed, pattern_consistent or not_assessed, taken from the hand-curated entry (or the flagged machine pattern rule). Merging never raises it; a headline naming El Niño is a mention only.",

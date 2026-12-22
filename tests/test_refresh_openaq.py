@@ -17,6 +17,7 @@ WHY THIS EXISTS:
 Run: python3 tests/test_refresh_openaq.py
 """
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -90,6 +91,7 @@ class TestOpenAQJoin(unittest.TestCase):
     def _run(self):
         with mock.patch.object(refresh_openaq, "http_get", fake_http_get), \
              mock.patch.object(refresh_openaq, "write_json", self.capture), \
+             mock.patch.object(refresh_openaq, "MIN_COUNTRIES", 1), \
              mock.patch.object(refresh_openaq, "env", lambda *a, **k: "test-key"):
             refresh_openaq.main()
         return self.written["payload"]
@@ -141,6 +143,7 @@ class TestOpenAQJoin(unittest.TestCase):
 
         with mock.patch.object(refresh_openaq, "http_get", flaky_http_get), \
              mock.patch.object(refresh_openaq, "write_json", self.capture), \
+             mock.patch.object(refresh_openaq, "MIN_COUNTRIES", 1), \
              mock.patch.object(refresh_openaq, "env", lambda *a, **k: "test-key"):
             refresh_openaq.main()
 
@@ -151,11 +154,27 @@ class TestOpenAQJoin(unittest.TestCase):
                       "the payload must say the country list is incomplete")
 
     def test_missing_key_writes_honest_stub(self):
-        with mock.patch.object(refresh_openaq, "write_json", self.capture), \
+        with tempfile.TemporaryDirectory() as d, \
+             mock.patch.object(refresh_openaq, "DATA_DIR", Path(d)), \
+             mock.patch.object(refresh_openaq, "write_json", self.capture), \
              mock.patch.object(refresh_openaq, "env", lambda *a, **k: None):
             refresh_openaq.main()
-        self.assertEqual(self.written["payload"], {})
-        self.assertEqual(self.written["meta"].get("status"), "empty")
+            self.assertEqual(self.written["payload"], {})
+            self.assertEqual(self.written["meta"].get("status"), "empty")
+            # With a good file on disk a run without a key leaves it alone.
+            self.written = {}
+            (Path(d) / "openaq.json").write_text("{}")
+            refresh_openaq.main()
+            self.assertEqual(self.written, {})
+
+    def test_too_few_countries_never_ships(self):
+        with mock.patch.object(refresh_openaq, "http_get", fake_http_get), \
+             mock.patch.object(refresh_openaq, "write_json", self.capture), \
+             mock.patch.object(refresh_openaq, "keep_last_good", mock.Mock(side_effect=RuntimeError("kept"))), \
+             mock.patch.object(refresh_openaq, "env", lambda *a, **k: "test-key"):
+            with self.assertRaises(RuntimeError):
+                refresh_openaq.main()
+        self.assertEqual(self.written, {})
 
 
 if __name__ == "__main__":

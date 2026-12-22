@@ -554,6 +554,12 @@ class ManifestReasons(unittest.TestCase):
         self.assertIn("ETH 2026-08", why)
         self.assertIn("2 countries", why)
 
+    def test_failed_world_bank_fetch_is_not_called_upstream_lag(self):
+        st, why = self._infer({"status": "partial", "stale_rows": [{"iso3": "ETH", "as_of": "2026-08-01"}],
+                               "wb_fallback": {"used": False, "reason": "ConnectionError: no route"}})
+        self.assertIn("not used (ConnectionError", why)
+        self.assertNotIn("no newer upstream month", why)
+
     def test_failed_points_are_named(self):
         st, why = self._infer({"status": "partial", "failed": ["ETH", "IDN"]})
         self.assertEqual(st, "degraded")

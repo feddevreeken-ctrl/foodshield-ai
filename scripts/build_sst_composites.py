@@ -76,6 +76,8 @@ DS = "nceiErsstv5_LonPM180"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 PRECL_FILE = "https://downloads.psl.noaa.gov/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
 PRECL_DAP = "https://psl.noaa.gov/thredds/dodsC/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
+# The archive CoastWatch copies: one file per month, so its listing names the newest ERSST v5 month.
+ERSST_LIST = "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/netcdf/"
 UA = {"User-Agent": "FoodShield-AI data refresh (github.com/feddevreeken-ctrl/foodshield-ai)"}
 # CPC answers browser user agents more reliably (same choice as refresh_enso_indices).
 CPC_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -306,15 +308,29 @@ def _encode(field, scale: float = 1.0) -> list:
     return [None if not np.isfinite(v) else int(round(scale * v)) for v in field.ravel()]
 
 
+def ersst_last() -> tuple[int, int]:
+    """(year, month) of the newest ERSST v5 month: NCEI's own file list, else CoastWatch. Both read live; when neither
+    answers this raises, and the last good maps stay marked as such."""
+    try:
+        got = re.findall(r"ersst\.v5\.(\d{4})(\d\d)\.nc", http_get(ERSST_LIST, timeout=30, headers=UA, retries=2).text)
+        if not got:
+            raise RuntimeError("no ersst.v5 file listed")
+        return max((int(y), int(m)) for y, m in got)
+    except RuntimeError as e:
+        print(f"[warn] NCEI ERSST list unreadable ({str(e)[:160]}); asking CoastWatch")
+    j = http_get(f"{ERDDAP}/{DS}.json?time%5B(last)%5D", timeout=30, headers=UA, retries=1).json()
+    last = datetime.fromisoformat(j["table"]["rows"][0][0].replace("Z", "+00:00"))
+    return last.year, last.month
+
+
 def _span() -> tuple[list, tuple[int, int], int]:
     """ONI rows, the last ERSST month read, and the year of the latest complete El Nino winter."""
     oni = load_oni()
-    j = http_get(f"{ERDDAP}/{DS}.json?time%5B(last)%5D", timeout=90, headers=UA, retries=2).json()
-    last = datetime.fromisoformat(j["table"]["rows"][0][0].replace("Z", "+00:00"))
-    last_year = last.year if last.month >= 2 else last.year - 1
+    last = ersst_last()
+    last_year = last[0] if last[1] >= 2 else last[0] - 1
     djf_oni = {y: v for y, m, v in oni if m == 1}
     last_year = min(last_year, max(djf_oni))
-    return oni, min((last.year, last.month), (last_year, 5)), last_year
+    return oni, min(last, (last_year, 5)), last_year
 
 
 def _key(winters: list, end: tuple[int, int], precl_months: int) -> dict:

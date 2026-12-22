@@ -106,9 +106,15 @@ for _iso, _crop in (("VNM", "coffee"), ("BRA", "coffee"), ("COL", "coffee"), ("E
                     ("GHA", "cocoa"), ("IND", "sugarcane"), ("THA", "sugarcane"), ("BRA", "sugarcane")):
     EXTRA_CAL[(_iso, _crop)] = {"perennial": True, "note": _YEAR_ROUND[_crop]}
 
-# Northern-hemisphere winter cereals in crop_calendars.json: Dec-Feb is treated as dormancy (FoodShield rule, stated
-# on the page). Only for crops sown Aug-Dec and harvested the next summer, at points 34N or further north.
+# Northern-hemisphere autumn-sown cereals and rapeseed in crop_calendars.json (sown Aug-Dec, cut the next summer, 34N or
+# further north): a month between sowing and harvest is dormant where its 1991-2020 mean temperature is below 5 C, the
+# ETCCDI growing-season threshold (data/ref/winter_temps.json, refresh_winter_temps.py). In mild winters (Andalusia,
+# southern Italy) the crop grows on and is scored. Points without a temperature yet use Dec-Feb.
 WINTER_DORMANT = [12, 1, 2]
+DORMANT_BELOW_C = 5.0
+WINTER_CROPS = ("wheat", "barley", "rapeseed")
+WINTER_TEMPS_PATH = DATA_DIR / "ref" / "winter_temps.json"
+_WINTER_TEMPS = None
 
 # (id, iso, crop, area, lat, lon). Where a row matches a refresh_crop_stress.POINTS entry, lat/lon are identical so
 # the builder can attach that feed's ERA5-based odds.
@@ -174,18 +180,42 @@ EW_POINTS = [
 ]
 
 
-def calendar_for(cals: dict, iso: str, crop: str, lat: float | None = None) -> dict | None:
+def is_winter_crop(crop: str, base: dict, lat: float | None) -> bool:
+    """Autumn-sown cereal or rapeseed where winters can stop growth (34N and up): not Punjab or Morocco."""
+    return bool(crop in WINTER_CROPS and base.get("plant") and base.get("harvest") and base["plant"][0] >= 8
+                and base["harvest"][-1] <= 8 and (lat is None or lat >= 34))
+
+
+def _winter_temps(lat, lon):
+    """Twelve monthly mean temperatures (Jan-Dec) at the point, or None."""
+    global _WINTER_TEMPS
+    if _WINTER_TEMPS is None:
+        try:
+            _WINTER_TEMPS = json.loads(WINTER_TEMPS_PATH.read_text())["data"]
+        except (OSError, ValueError, KeyError) as e:
+            print(f"[WARN] winter_temps.json unreadable ({type(e).__name__}); Dec-Feb dormancy used everywhere")
+            _WINTER_TEMPS = {}
+    return _WINTER_TEMPS.get(f"{lat},{lon}")
+
+
+def calendar_for(cals: dict, iso: str, crop: str, lat: float | None = None, lon: float | None = None) -> dict | None:
     """Calendar with optional flower and dormant months. crop_calendars.json first, EXTRA_CAL where it has none."""
     extra = EXTRA_CAL.get((iso, crop))
     base = (cals.get(iso) or {}).get(crop)
     if base and base.get("plant") and base.get("harvest"):
         cal = {"plant": list(base["plant"]), "harvest": list(base["harvest"]), "source": base.get("source"),
                "note": base.get("note")}
-        p0, hN = cal["plant"][0], cal["harvest"][-1]
-        # northern winter cereal (sown Aug-Dec, cut next summer) where winters are cold (34N and up): not Punjab or Morocco
-        if crop in ("wheat", "barley") and p0 >= 8 and hN <= 8 and (lat is None or lat >= 34):
-            cal["dormant"] = WINTER_DORMANT
-            cal["dormant_basis"] = "FoodShield rule: Dec-Feb dormancy for northern winter cereals"
+        if is_winter_crop(crop, cal, lat):
+            t = _winter_temps(lat, lon) if lon is not None else None
+            if t:
+                mid = _months_between(cal["plant"][-1], cal["harvest"][0])[1:-1]
+                cal["dormant"] = [m for m in mid if t[m - 1] < DORMANT_BELOW_C]
+                cal["dormant_basis"] = ("Months with a 1991-2020 mean temperature below 5 C (NASA POWER; ETCCDI growing-season "
+                                        "threshold)" if cal["dormant"] else
+                                        "No dormant month: every month between sowing and harvest averages 5 C or more (NASA POWER 1991-2020)")
+            else:
+                cal["dormant"] = WINTER_DORMANT
+                cal["dormant_basis"] = "FoodShield rule: Dec-Feb dormancy for northern autumn-sown crops (no temperature on file for this point)"
         return cal
     return dict(extra) if extra else None
 
@@ -597,7 +627,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
             with gzip.open(ERA5_PATH, "rt", encoding="utf-8") as fh:
                 era5 = json.load(fh)
     def _start(pt) -> date:
-        cal = calendar_for(cals, pt[1], pt[2], pt[4])
+        cal = calendar_for(cals, pt[1], pt[2], pt[4], pt[5])
         season = season_for(cal, today) if cal else None
         start = today - timedelta(days=20)
         if cal and cal.get("perennial"):
@@ -612,7 +642,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     rows, errors = [], 0
     for pt, f in zip(EW_POINTS, fc):
         pid, iso, crop, area, lat, lon = pt
-        cal = calendar_for(cals, iso, crop, lat)
+        cal = calendar_for(cals, iso, crop, lat, lon)
         perennial = bool(cal and cal.get("perennial"))
         season = season_for(cal, today) if cal else None
         row = {"id": pid, "iso": iso, "crop": crop, "area": area, "lat": lat, "lon": lon,

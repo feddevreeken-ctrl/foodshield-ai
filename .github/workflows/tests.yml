@@ -1,0 +1,31 @@
+name: Tests
+# Offline tests on every pushed code change. Separate from the data refresh, so a failing test here never stops new data.
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "tests/**", "js/**", "api/**", "index.html", ".github/workflows/tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r scripts/requirements.txt
+      - name: Run every test that needs no browser
+        run: |
+          # left out: the two tests that need a browser
+          fail=0
+          for t in tests/test_*.py scripts/test_*.py; do
+            case $t in *elnino_panel*|*site_smoke*) continue;; esac
+            python "$t" > out.log 2>&1 && echo "ok   $t" || { echo "FAIL $t"; tail -30 out.log; fail=1; }
+          done
+          for t in tests/*.cjs scripts/test_*.mjs; do
+            node "$t" > out.log 2>&1 && echo "ok   $t" || { echo "FAIL $t"; tail -30 out.log; fail=1; }
+          done
+          exit $fail

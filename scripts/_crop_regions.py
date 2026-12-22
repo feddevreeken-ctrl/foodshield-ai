@@ -260,8 +260,27 @@ except FileNotFoundError:
     print(f"[WARN] _crop_regions: {_POINTS} missing; method-placed regions left out (run scripts/locate_crop_regions.py)")
     _P = {"rows": [], "unplaced": []}
 _have = {t[0] for t in BASE_REGIONS}
+# Placed on karst and mountain land by that even spread; the crop stands in the Sava and Danube plains (the second region of each).
+NOT_THE_CROP = {"hrv-corn-m", "hrv-wheat-m", "bih-corn-m", "bih-wheat-m"}
+_ROWS = [r for r in _P["rows"] if r["id"] not in _have and r["id"] not in NOT_THE_CROP]
 PLACED: list[tuple] = [(r["id"], r["iso"], r["crop"], r["area"], r["lat"], r["lon"], r.get("noaa_admin1"))
-                       for r in _P["rows"] if r["id"] not in _have]
-PLACED_ROWS: list[dict] = [r for r in _P["rows"] if r["id"] not in _have]
+                       for r in _ROWS]
+# 2026-12-22: MIRCA2000 has no area per region for some countries and spreads each national total over all cropland. Every crop
+# then has the same share in the same unit (Croatian maize and wheat both 14.6% in Zadar), so the unit is the one with the most
+# farmland, not the crop's main area. Those places are kept as approximate, without a share.
+def _even_countries(rows: list[dict]) -> set[str]:
+    by: dict = {}
+    for r in rows:
+        by.setdefault(r["iso"], {}).setdefault(r.get("admin1_ne"), {})[r["mirca_class"]] = r["share"]
+    out = set()
+    for iso, units in by.items():
+        many = [list(c.values()) for c in units.values() if len(c) > 1]
+        if many and all(max(v) - min(v) < 0.002 for v in many):
+            out.add(iso)
+    return out
+
+
+EVEN_SHARE = _even_countries(_P["rows"])
+PLACED_ROWS: list[dict] = _ROWS
 UNPLACED: list[dict] = list(_P.get("unplaced") or [])
 REGIONS: list[tuple] = BASE_REGIONS + PLACED

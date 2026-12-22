@@ -48,8 +48,8 @@
   function diverging(value) {
     /* 2026-12-21: neutral water is the dark page tone, not white, so on the dark site only real anomalies carry
        colour (a white midpoint lit the whole ocean). Ends: blue #4a8fd8 at -5 C, red #e0483c at +5 C; below 0.5 C reads as neutral,
-       full colour at 4 C, so the El Nino band stands out from the broad +1 C warmth. */
-    var mid = [32, 36, 44], end = value < 0 ? [74, 143, 216] : [224, 72, 60], t = Math.max(0, Math.min(1, (Math.abs(value) - 0.5) / 3.5));
+       full colour at 5 C as in the key below, so the structure above 4 C shows. */
+    var mid = [32, 36, 44], end = value < 0 ? [74, 143, 216] : [224, 72, 60], t = Math.max(0, Math.min(1, (Math.abs(value) - 0.5) / 4.5));
     return end.map(function (c, i) { return Math.round(mid[i] + (c - mid[i]) * t); });
   }
   function createLayer(date, options, legend) {
@@ -138,7 +138,7 @@
       if (!entries.length) throw new Error('empty palette');
       var cache = {};
       entries.forEach(function (e) { cache[e.rgb[0] * 65536 + e.rgb[1] * 256 + e.rgb[2]] = diverging(e.value); });
-      st.legend = { ramp: 'linear-gradient(90deg,#4a8fd8,#20242c 44%,#20242c 56%,#e0483c)', entries: entries, cache: cache,
+      st.legend = { ramp: 'linear-gradient(90deg,#4a8fd8,#20242c 45%,#20242c 55%,#e0483c)', entries: entries, cache: cache,
         range: [-5, 5], ticks: [-4, -2, 0, 2, 4], units: '°C' };
       return st.legend;
     }).catch(function () {
@@ -150,6 +150,18 @@
   }
 
   /* ---------- the tile layer: the new day is added, the old one removed once the new tiles have loaded ---------- */
+  /* 2026-12-22: blank sea looked like "no anomaly" while the tiles came in, so the map says it is loading. Held back
+     0.3 s so that play and quick pans do not flicker. */
+  function loading(on) {
+    clearTimeout(st.loadTimer);
+    if (!on) { if (st.loadNote) st.loadNote.remove(); st.loadNote = null; return; }
+    if (st.loadNote) return;
+    st.loadTimer = setTimeout(function () {
+      if (!st.on || !st.map || st.loadNote) return;
+      var n = st.loadNote = document.createElement('div'); n.className = 'fsmur-loading'; n.setAttribute('role', 'status'); n.textContent = 'Loading sea temperature';
+      st.map.getContainer().appendChild(n);
+    }, 300);
+  }
   function ensurePane(m) {
     if (!m.getPane('ensoMur')) { var p = m.createPane('ensoMur'); p.style.zIndex = 381; p.style.pointerEvents = 'none'; }
   }
@@ -158,17 +170,19 @@
     if (!m || !date || typeof L === 'undefined') return;
     resolveDate(date).then(function (available) {
       if (token !== st.request || !st.on || st.map !== m) return;
-      if (!available) { if (st.opts.onFail) st.opts.onFail(); return; }
+      if (!available) { loading(false); if (st.opts.onFail) st.opts.onFail(); return; }
       st.date = available; ensurePane(m);
       if (st.layer && m.hasLayer(st.layer)) m.removeLayer(st.layer);
       st.layer = createLayer(available, { pane: 'ensoMur', maxNativeZoom: 7, maxZoom: 19, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, className: 'fs-mur-tiles' }, st.legend);
-      st.layer.addTo(m); renderBar();
+      var lay = st.layer;
+      lay.on('loading', function () { if (lay === st.layer) loading(true); }).on('load', function () { if (lay === st.layer) loading(false); });
+      lay.addTo(m); renderBar();
       if (st.opts.onChange) try { st.opts.onChange(); } catch (e) {}
     });
   }
   function hide() {
     st.request = (st.request || 0) + 1;
-    stop();
+    stop(); loading(false);
     if (st.map && st.layer && st.map.hasLayer(st.layer)) st.map.removeLayer(st.layer);
     st.layer = null;
     if (st.bar) st.bar.hidden = true;
@@ -266,6 +280,7 @@
         '.fsmur-cmp{grid-column:3;grid-row:1}.fsmur-fold{margin-top:10px;font-size:12px}.fsmur-fold summary{cursor:pointer;color:var(--t2,#b9b6ad)}.fsmur-fold ul{margin:6px 0 0;padding-left:16px;max-width:72ch}' +
         '.fsmur-plume{margin:0}.fsmur-plume figcaption{font-size:12px;line-height:1.45;margin-bottom:4px}.fsmur-plume svg text{font-size:10px;fill:var(--t3,#8b8f94)}' +
         '.fsmur-note{font-size:11px;color:var(--t3,#8b8f94);margin:2px 0 0;line-height:1.4}.fsmur-note a{color:var(--t2,#b9b6ad)}' +
+        '.fsmur-loading{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:850;padding:4px 10px;background:rgba(11,16,23,.92);border:1px solid var(--rule,#3a424b);color:var(--t1,#ebe9e2);font-size:12px;pointer-events:none}@media (max-width:760px){.fsmur-loading{left:12px;top:auto;bottom:12px;transform:none}}' +
         '@media (max-width:760px){.fsmur-bar{grid-template-columns:1fr;gap:16px;padding:12px 14px}}';
       document.head.appendChild(css);
     }
@@ -282,10 +297,11 @@
       ensureBar(st.opts.host);
       if (!st.on) { hide(); return; }
       if (st.bar) st.bar.hidden = false;
+      if (!st.layer) loading(true);
       Promise.all([loadDates(), loadLegend()]).then(function (r) {
         if (!st.on || st.map !== map) return;
         var d = r[0];
-        if (!d.length) { renderBar(); if (st.opts.onFail) st.opts.onFail(); return; }
+        if (!d.length) { loading(false); renderBar(); if (st.opts.onFail) st.opts.onFail(); return; }
         var want = st.date && (d.indexOf(st.date) >= 0 || st.cmp) ? st.date : d[d.length - 1];
         if (!st.layer || !map.hasLayer(st.layer) || want !== st.date) show(want); else renderBar();
       });

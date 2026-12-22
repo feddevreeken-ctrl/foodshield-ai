@@ -8,7 +8,7 @@ const node=id=>nodes[id]||(nodes[id]={innerHTML:'',style:{},setAttribute(){},que
 let plot=null;
 const ctx=vm.createContext({console,Date,URL,URLSearchParams,charts:{},window:{location:{href:'http://localhost',search:''}},document:{addEventListener(){},getElementById:node,querySelector(){return plot;}}});
 vm.runInContext(html.slice(start,end)+`
- globalThis.api={S,panamaSincePlate,renderIndices,renderLegend,coverageColor,fillFor,placeChokepointLabels,analogPlate,alignAnalogLeaders,drawCharts,renderMoney,rtfpColor,oceanHeading};
+ globalThis.api={S,panamaSincePlate,renderIndices,renderLegend,coverageColor,fillFor,placeChokepointLabels,analogPlate,alignAnalogLeaders,drawCharts,renderMoney,rtfpColor,oceanHeading,storyFacts};
  mk=function(id,cfg){if(!S._chartFilter||S._chartFilter.indexOf(id)>=0)globalThis.charts[id]=cfg;};
  syncInstruments=renderMapRanking=renderMapTag=compactLegend=function(){};
 })();`,ctx);
@@ -21,7 +21,7 @@ S.oniLive=S.enso.latest.anom;S.showSST=S.showRegions=S.showLanes=S.showAlerts=fa
 let passed=0;function test(name,fn){fn();passed++;console.log('ok',name);}
 test('hero leads with the sourced CPC outlook and separates RONI from ONI',()=>{
  const out=api.oceanHeading()+S.statusShort,cpc=S.bulletins.bulletins.find(b=>b.agency==='NOAA CPC');
- assert(cpc.summary.includes('very strong'));const roniV=Math.abs(S.indices.indices.find(r=>r.key==='roni').value),cls=roniV<0.5?'neutral':roniV<1?'weak El Niño':roniV<1.5?'moderate El Niño':roniV<2?'strong El Niño':'very strong El Niño';/* 2026-12-15 pass 3 (owner: "reprioritize ... what it says on all el nino tabs"): plain words first; the RONI class still sets the heading, the index name moved to the band tooltip. */assert(out.includes('<h2>'+(/^(very )?strong/.test(cls)?'A '+cls+' is at its peak':cls.charAt(0).toUpperCase()+cls.slice(1)))||out.includes('<h2>'+cls.charAt(0).toUpperCase()+cls.slice(1)),'heading is built from the RONI class');
+ assert(cpc.summary.includes('very strong'));const roniV=Math.abs(S.indices.indices.find(r=>r.key==='roni').value),cls=roniV<0.5?'neutral':roniV<1?'weak El Niño':roniV<1.5?'moderate El Niño':roniV<2?'strong El Niño':'very strong El Niño';/* 2026-12-15 pass 3 (owner: "reprioritize ... what it says on all el nino tabs"): plain words first; the RONI class still sets the heading, the index name moved to the band tooltip. *//* 2026-12-22: the lens has one h2, the lead's headline; the fold's block under it is an h3 without a second headline */const head=api.storyFacts().lead.elnino.h,up=cls.charAt(0).toUpperCase()+cls.slice(1);assert(head.startsWith('A '+cls+' ')||head.startsWith(up),'heading is built from the RONI class');assert(!out.includes('<h2'));
  for(const text of ['RONI','ONI','more than 90%'])assert(out.includes(text));
  assert(!out.includes('ONI band is'));assert(out.includes('The east runs hottest'));
 });

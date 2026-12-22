@@ -28,7 +28,7 @@
    "UKR/barley",
    "UKR/millet"
   ],
-  "generated_at": "2026-12-20T21:10:10.901849+00:00",
+  "generated_at": "2026-12-22T00:44:13.266677+00:00",
   "next_review_due": "2027-09-01",
   "notes": "harvest months drive the ENSO seasonal alignment in build_enso_model.py: harvest Jan-Aug uses ONI DJF(Y), Sep-Dec uses DJF(Y+1)",
   "notes_2026_12_14": "Added sourced calendars for El Nino-sensitive cash and root crops (sugarcane, coffee, cocoa, palm_oil, groundnuts, beans, cotton) and PRY soybeans, BGD rice. Perennial and ratoon crops carry perennial: true and no sowing months. Pairs asked for but left out because no citable calendar was found: sugarcane IND THA AUS PHL IDN ZAF; coffee VNM IDN BRA ETH HND GTM; cassava IDN THA NGA MWI MOZ; groundnuts NGA ZAF; beans GTM ETH.",
@@ -58,7 +58,8 @@
   "notes_2026_12_15b": "Added for the crop-signal regions (scripts/_crop_regions.py), read from archived USDA FAS IPAD charts (Wayback 2021-2022 snapshots; bar edges measured against the month gridlines, a month listed when the bar covers 35% or more of it): CHN/rice, CHN/soybeans, CAN/wheat, CAN/barley, RUS/barley, DEU/wheat, DEU/barley, ESP/wheat, ESP/barley, UGA/corn, UGA/millet, SSD/sorghum, SOM/sorghum, SOM/corn, SYR/wheat, SYR/barley, YEM/sorghum, MDG/rice, MMR/rice, KHM/rice, HTI/corn, HTI/rice. Main season only; extra seasons (CHN early/late rice, UGA northern and second seasons, SOM Deyr, MMR and KHM dry rice, HTI second and third seasons, BGD aman rice) left out. No IPAD chart has a potato row; AFG has no IPAD chart.",
   "notes_2026_12_16": "Added from the FAO Crop Calendar database (scripts/build_fao_crop_calendars.py; most common first-season window across FAO's agro-ecological zones): 71 pairs in 40 countries, for top-3 staples by harvested area and top-15 exporters (data/ref/crop_region_targets.json).",
   "notes_2026_12_16b": "Added 46 pairs in 35 countries from FAO GIEWS country briefs (archive PDFs, text read, quote string-matched) and USDA FAS GAIN annual reports (ITA corn, JPN wheat and rice). Months come only from the quoted text; where planting and harvest sit in different years' briefs the note says so, and several pairs name the crop within 'coarse grains' (SEN, TCD) or 'cereals' (BWA sorghum). Left out as too thin: LSO corn and sorghum (planting given only as the start of a delayed season), USA groundnuts (state table, no national row), SLE sorghum (quote not found). The rest of the 298 pairs have no GIEWS or GAIN text with both a sowing and a harvest window, or no GIEWS brief at all.",
-  "notes_2026_12_20": "Added 18 pairs read from FEWS NET livelihood-zone text, USDA FAS GAIN reports (some via APEDA mirrors), FAO Rice Information 2002 country pages, JIRCAS, NIBIO, Teagasc, CFI Argentina and LEBTRADE; each carries source URL, quote string-matched against the fetched page, and a note. Months come only from the quoted text; where a source gave several seasons the note names the one used. Left out: pairs with only a start or an end (partial source), quotes not found on the fetched page (LSO corn and sorghum, SAU sorghum), overlapping windows (AFG rice, PYF potatoes)."
+  "notes_2026_12_20": "Added 18 pairs read from FEWS NET livelihood-zone text, USDA FAS GAIN reports (some via APEDA mirrors), FAO Rice Information 2002 country pages, JIRCAS, NIBIO, Teagasc, CFI Argentina and LEBTRADE; each carries source URL, quote string-matched against the fetched page, and a note. Months come only from the quoted text; where a source gave several seasons the note names the one used. Left out: pairs with only a start or an end (partial source), quotes not found on the fetched page (LSO corn and sorghum, SAU sorghum), overlapping windows (AFG rice, PYF potatoes).",
+  "notes_2026_12_22": "Added European calendars for crops of 100,000 ha or more, or a country's three largest (FAOSTAT 2020-2024 area): Sacks et al. 2010 (SAGE) national rows from USDA MWCACP and FAO GIEWS, the JRC-commissioned EC crop calendars of Boons-Prins et al. 1993, and one Teagasc page. Not found with both a sowing and a harvest window: AUT and CHE cereals, NLD wheat, GRC and PRT wheat, SRB, ROU and BGR sunflower."
  },
  "data": {
   "AGO": {
@@ -1004,6 +1005,64 @@
      11
     ],
     "source": "https://web.archive.org/web/20200717162333id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_fr_calendar.png"
+   },
+   "rapeseed": {
+    "plant": [
+     8,
+     9
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'France, Rapeseed' (MWCACP Updates, about 1990s-2000s): plant 8/1-10/3, harvest 5/29-7/30. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "France, Rapeseed: Plant.start.date 8/1, Plant.end.date 10/3, Harvest.start.date 5/29, Harvest.end.date 7/30"
+   },
+   "sunflower": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'France, Sunflower' (MWCACP Updates, about 1990s-2000s): plant 3/29-5/31, harvest 7/27-9/25. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "France, Sunflower: Plant.start.date 3/29, Plant.end.date 5/31, Harvest.start.date 7/27, Harvest.end.date 9/25"
+   },
+   "sugar_beet": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'France, Sugarbeets' (MWCACP Updates, about 1990s-2000s): plant 3/28-5/30, harvest 8/31-10/30. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "France, Sugarbeets: Plant.start.date 3/28, Plant.end.date 5/30, Harvest.start.date 8/31, Harvest.end.date 10/30"
+   },
+   "potatoes": {
+    "plant": [
+     4
+    ],
+    "harvest": [
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table F4 (potato), compiled for the JRC crop forecasting system: sowing day 105 (15 Apr), harvest day 258 (15 Sep). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R23 3325 105 258 150 1550 Nord - Pas-de-Calais"
    }
   },
   "GHA": {
@@ -2195,6 +2254,36 @@
      10
     ],
     "source": "https://web.archive.org/web/20200820011534id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_pl_calendar.png"
+   },
+   "rapeseed": {
+    "plant": [
+     8,
+     9
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Poland, Rapeseed' (MWCACP Updates, about 1990s-2000s): plant 8/1-10/4, harvest 6/1-8/1. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Poland, Rapeseed: Plant.start.date 8/1, Plant.end.date 10/4, Harvest.start.date 6/1, Harvest.end.date 8/1"
+   },
+   "sugar_beet": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Poland, Sugarbeets' (MWCACP Updates, about 1990s-2000s): plant 3/27-5/30, harvest 10/2-12/1. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Poland, Sugarbeets: Plant.start.date 3/27, Plant.end.date 5/30, Harvest.start.date 10/2, Harvest.end.date 12/1"
    }
   },
   "PRY": {
@@ -2635,6 +2724,50 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Spring barley (2021 briefs); winter barley also grown but not given a window in GIEWS",
     "quote": "Harvesting of other spring cereals (mainly barley), planted between April and June, finished in September [...] the harvest is expected to take place in August and September"
+   },
+   "sunflower": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Ukraine, Sunseed' (MWCACP Updates, about 1990s-2000s): plant 4/9-5/27, harvest 9/6-10/29. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Ukraine, Sunseed: Plant.start.date 4/9, Plant.end.date 5/27, Harvest.start.date 9/6, Harvest.end.date 10/29"
+   },
+   "sugar_beet": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Ukraine, Sugarbeets' (MWCACP Updates, about 1990s-2000s): plant 4/1-5/19, harvest 9/3-10/26. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Ukraine, Sugarbeets: Plant.start.date 4/1, Plant.end.date 5/19, Harvest.start.date 9/3, Harvest.end.date 10/26"
+   },
+   "rapeseed": {
+    "plant": [
+     9
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Ukraine, Winter Rapeseed' (MWCACP Updates): plant 8/16-9/24, harvest 7/9-8/14. A month is listed when the window covers 35% or more of it; month [8] is in both windows (the next crop is sown while the last is cut) and counts as harvest. National window.",
+    "quote": "Ukraine, Winter Rapeseed: Plant.start.date 8/16, Plant.end.date 9/24, Harvest.start.date 7/9, Harvest.end.date 8/14"
    }
   },
   "URY": {
@@ -3454,6 +3587,65 @@
     "source": "https://web.archive.org/web/20220615184424id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_gm_calendar.png",
     "note": "Chart row 'Barley (Winter)'. Bars measured from image pixels against the day-proportional month gridlines (month units, 4.00 = 1 Apr, 4.50 = mid Apr): plant 9.04-10.98, harvest 6.03-7.97. A month is listed when the bar covers >=35% of it. Winter barley chosen (larger share of German barley). Spring barley on the same chart: plant 4.02-5.29, harvest 8.02-9.48.",
     "added": "2026-12-15"
+   },
+   "rapeseed": {
+    "plant": [
+     8,
+     9
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Germany, Rapeseed' (MWCACP Updates, about 1990s-2000s): plant 7/31-10/3, harvest 6/1-7/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Germany, Rapeseed: Plant.start.date 7/31, Plant.end.date 10/3, Harvest.start.date 6/1, Harvest.end.date 7/31"
+   },
+   "sugar_beet": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Germany, Sugarbeet' (MWCACP Updates, about 1990s-2000s): plant 3/26-5/30, harvest 8/31-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Germany, Sugarbeet: Plant.start.date 3/26, Plant.end.date 5/30, Harvest.start.date 8/31, Harvest.end.date 10/31"
+   },
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table B4 (grain maize), compiled for the JRC crop forecasting system: sowing day 121-127 (1 May to 7 May), harvest day 293 (20 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R19 3037 121 207 293 658 745 Bayern"
+   },
+   "potatoes": {
+    "plant": [
+     4
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table F4 (potato), compiled for the JRC crop forecasting system: sowing day 105 (15 Apr), harvest day 253-278 (10 Sep to 5 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R13 3834 105 253 150 1550 Niedersachsen; R19 3037 105 278 150 1550 Bayern"
    }
   },
   "ESP": {
@@ -3482,6 +3674,40 @@
     "source": "https://web.archive.org/web/20220615185812id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_sp_calendar.png",
     "note": "Chart row 'Barley (Winter)'. Bars measured from image pixels against the day-proportional month gridlines (month units, 4.00 = 1 Apr, 4.50 = mid Apr): plant 11.04-12.98, harvest 5.67-7.97. A month is listed when the bar covers >=35% of it. Partial-month overlaps (20-50%) at: harvest May. Winter barley chosen as the main crop. Barley (Spring) is a separate row.",
     "added": "2026-12-15"
+   },
+   "sunflower": {
+    "plant": [
+     3,
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Spain, Sunflower' (MWCACP Updates, about 1990s-2000s): plant 3/1-5/29, harvest 7/30-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Spain, Sunflower: Plant.start.date 3/1, Plant.end.date 5/29, Harvest.start.date 7/30, Harvest.end.date 10/31"
+   },
+   "corn": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     8,
+     9,
+     10,
+     11
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Spain, Corn' (MWCACP Updates, about 1990s-2000s): plant 2/25-4/30, harvest 8/21-12/3. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Spain, Corn: Plant.start.date 2/25, Plant.end.date 4/30, Harvest.start.date 8/21, Harvest.end.date 12/3"
    }
   },
   "UGA": {
@@ -4934,6 +5160,82 @@
     "source_label": "USDA FAS GAIN Italian Grain and Feed Report 2012",
     "note": "Plant end of March to mid-May; harvest late Aug-early Sep through end Oct.",
     "quote": "Corn is planted in Italy between the end of March and mid-May while the harvest season begins in late August-early September and runs through the end of October."
+   },
+   "wheat": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Italy, Winter wheat' (MWCACP Updates, about 1990s-2000s): plant 10/3-12/5, harvest 5/31-7/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Italy, Winter wheat: Plant.start.date 10/3, Plant.end.date 12/5, Harvest.start.date 5/31, Harvest.end.date 7/31"
+   },
+   "soybeans": {
+    "plant": [
+     5
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Italy, Soybean' (MWCACP, about 1990s-2000s): plant 4/26-5/31, harvest 10/1-11/30. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Italy, Soybean: Plant.start.date 4/26, Plant.end.date 5/31, Harvest.start.date 10/1, Harvest.end.date 11/30"
+   },
+   "barley": {
+    "plant": [
+     11,
+     12,
+     1,
+     2
+    ],
+    "harvest": [
+     5,
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Italy, Barley' (MWCACP, about 1990s-2000s): plant 11/6-3/2, harvest 5/21-7/15. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Italy, Barley: Plant.start.date 11/6, Plant.end.date 3/2, Harvest.start.date 5/21, Harvest.end.date 7/15"
+   },
+   "rice": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Italy, Rice' (MWCACP, about 1990s-2000s): plant 4/5-5/28, harvest 9/26-11/6. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Italy, Rice: Plant.start.date 4/5, Plant.end.date 5/28, Harvest.start.date 9/26, Harvest.end.date 11/6"
+   },
+   "sunflower": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Italy, Sunflower' (MWCACP Updates, about 1990s-2000s): plant 3/30-6/1, harvest 9/26-11/21. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Italy, Sunflower: Plant.start.date 3/30, Plant.end.date 6/1, Harvest.start.date 9/26, Harvest.end.date 11/21"
    }
   },
   "JPN": {
@@ -5033,6 +5335,21 @@
     "source_label": "FAO GIEWS country brief",
     "note": "Spring maize planted May, harvested October-November.",
     "quote": "Planting of the 2019 maize crop took place in May and crops are expected to be harvested in October and November."
+   },
+   "sunflower": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Moldova, Sunflower' (GIEWS, about 1990s-2000s): plant 4/17-5/31, harvest 9/10-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Moldova, Sunflower: Plant.start.date 4/17, Plant.end.date 5/31, Harvest.start.date 9/10, Harvest.end.date 10/31"
    }
   },
   "LBN": {
@@ -5118,6 +5435,35 @@
     "source_label": "Teagasc potato growing guide (vegetables)",
     "note": "Maincrop potatoes, Ireland; harvest months from Teagasc earlies/second early/maincrop classification, haulm dies back allowing lifting in October.",
     "quote": "Main crops are planted in April to early May. ... Maincrop (September-October)"
+   },
+   "barley": {
+    "plant": [
+     2,
+     3
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table C4 (spring barley), compiled for the JRC crop forecasting system: sowing day 51 (20 Feb), harvest day 253 (10 Sep). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R8 4211 51 161 253 835 1264 Ireland"
+   },
+   "wheat": {
+    "plant": [
+     10
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://teagasc.ie/news--events/daily/crops-advice-management-tips-for-spring-and-winter-barley-and-winter-wheat/",
+    "source_label": "Teagasc (sowing); Boons-Prins et al. 1993, table A4 (maturity)",
+    "note": "Sowing month from Teagasc; harvest from the JRC-commissioned table A4 (https://edepot.wur.nl/308997), row 'R8 4211 176 238 1204 877 Ireland': maturity day 238 (26 Aug), months within 10 days of it (FoodShield rule).",
+    "quote": "leaf three will be fully emerged in a large proportion of crops sown that were sown in the first two weeks of October"
    }
   },
   "NOR": {
@@ -5270,6 +5616,756 @@
     "source_label": "FAO Rice Information Vol. 3 (Dec 2002), Venezuela page",
     "note": "Wet season used; dry season is planting Nov-Dec, harvest May-Jun.",
     "quote": "Two rice crops are grown in a year Cropping season Planting Harvesting Wet season jul-aug nov-dec Dry season nov-dec may-jun"
+   }
+  },
+  "ALB": {
+   "corn": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Albania, Maize' (GIEWS, about 1990s-2000s): plant 4/16-6/16, harvest 8/16-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Albania, Maize: Plant.start.date 4/16, Plant.end.date 6/16, Harvest.start.date 8/16, Harvest.end.date 10/31"
+   },
+   "wheat": {
+    "plant": [
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     5,
+     6
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Albania, Wheat' (GIEWS, about 1990s-2000s): plant 10/16-12/15, harvest 5/1-6/30. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Albania, Wheat: Plant.start.date 10/16, Plant.end.date 12/15, Harvest.start.date 5/1, Harvest.end.date 6/30"
+   },
+   "potatoes": {
+    "plant": [
+     2,
+     3,
+     4
+    ],
+    "harvest": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Albania, Potato' (GIEWS, about 1990s-2000s): plant 2/15-4/16, harvest 5/17-9/14. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Albania, Potato: Plant.start.date 2/15, Plant.end.date 4/16, Harvest.start.date 5/17, Harvest.end.date 9/14"
+   }
+  },
+  "BGR": {
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Bulgaria, Winter Wheat' (MWCACP Updates, about 1990s-2000s): plant 8/30-11/2, harvest 6/13-8/12. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Bulgaria, Winter Wheat: Plant.start.date 8/30, Plant.end.date 11/2, Harvest.start.date 6/13, Harvest.end.date 8/12"
+   },
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Bulgaria, Corn' (MWCACP Updates, about 1990s-2000s): plant 3/25-5/27, harvest 8/12-10/11. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Bulgaria, Corn: Plant.start.date 3/25, Plant.end.date 5/27, Harvest.start.date 8/12, Harvest.end.date 10/11"
+   }
+  },
+  "BIH": {
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Corn' (MWCACP, about 1990s-2000s): plant 4/3-5/20, harvest 9/6-11/6. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for BIH.",
+    "quote": "Yugoslavia (Former), Corn: Plant.start.date 4/3, Plant.end.date 5/20, Harvest.start.date 9/6, Harvest.end.date 11/6"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Winter Wheat' (MWCACP, about 1990s-2000s): plant 9/1-10/31, harvest 7/1-8/31. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for BIH.",
+    "quote": "Yugoslavia (Former), Winter Wheat: Plant.start.date 9/1, Plant.end.date 10/31, Harvest.start.date 7/1, Harvest.end.date 8/31"
+   }
+  },
+  "CZE": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Czechoslovakia, Spring Grains' (MWCACP, about 1990s-2000s): plant 4/6-5/31, harvest 8/21-10/1. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Czechoslovakia, used here for CZE.",
+    "quote": "Czechoslovakia, Spring Grains: Plant.start.date 4/6, Plant.end.date 5/31, Harvest.start.date 8/21, Harvest.end.date 10/1"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Czechoslovakia, Winter Grains' (MWCACP): plant 8/16-10/20, harvest 7/1-8/20. A month is listed when the window covers 35% or more of it; month [8] is in both windows (the next crop is sown while the last is cut) and counts as harvest. National window. Published for the former Czechoslovakia ('Winter Grains' covers wheat, rye and barley), used here for CZE.",
+    "quote": "Czechoslovakia, Winter Grains: Plant.start.date 8/16, Plant.end.date 10/20, Harvest.start.date 7/1, Harvest.end.date 8/20"
+   }
+  },
+  "DNK": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Denmark, Barley' (MWCACP, about 1990s-2000s): plant 4/4-5/30, harvest 8/21-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Denmark, Barley: Plant.start.date 4/4, Plant.end.date 5/30, Harvest.start.date 8/21, Harvest.end.date 10/31"
+   },
+   "wheat": {
+    "plant": [
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Denmark, Winter Wheat' (MWCACP, about 1990s-2000s): plant 9/21-11/5, harvest 7/13-9/8. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Denmark, Winter Wheat: Plant.start.date 9/21, Plant.end.date 11/5, Harvest.start.date 7/13, Harvest.end.date 9/8"
+   },
+   "rapeseed": {
+    "plant": [
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Denmark, Winter Rapeseed' (MWCACP, about 1990s-2000s): plant 9/21-11/5, harvest 7/13-9/8. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Denmark, Winter Rapeseed: Plant.start.date 9/21, Plant.end.date 11/5, Harvest.start.date 7/13, Harvest.end.date 9/8"
+   }
+  },
+  "EST": {
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Estonia, Winter Wheat' (GIEWS, about 1990s-2000s): plant 8/22-10/11, harvest 7/11-8/22. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Estonia, Winter Wheat: Plant.start.date 8/22, Plant.end.date 10/11, Harvest.start.date 7/11, Harvest.end.date 8/22"
+   },
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Estonia, Spring Coarse Grains' (GIEWS, about 1990s-2000s): plant 4/1-5/31, harvest 8/6-10/4. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Estonia, Spring Coarse Grains: Plant.start.date 4/1, Plant.end.date 5/31, Harvest.start.date 8/6, Harvest.end.date 10/4"
+   }
+  },
+  "FIN": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Finland, Spring Barley' (MWCACP Updates, about 1990s-2000s): plant 4/9-5/30, harvest 8/10-9/29. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Finland, Spring Barley: Plant.start.date 4/9, Plant.end.date 5/30, Harvest.start.date 8/10, Harvest.end.date 9/29"
+   }
+  },
+  "GBR": {
+   "wheat": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'United Kingdom, Winter wheat' (MWCACP Updates, about 1990s-2000s): plant 10/3-11/28, harvest 7/2-8/21. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "United Kingdom, Winter wheat: Plant.start.date 10/3, Plant.end.date 11/28, Harvest.start.date 7/2, Harvest.end.date 8/21"
+   },
+   "barley": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'United Kingdom, Spring barley' (MWCACP Updates, about 1990s-2000s): plant 2/28-4/26, harvest 7/2-8/21. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "United Kingdom, Spring barley: Plant.start.date 2/28, Plant.end.date 4/26, Harvest.start.date 7/2, Harvest.end.date 8/21"
+   },
+   "rapeseed": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'United Kingdom, Rapeseed' (MWCACP Updates, about 1990s-2000s): plant 9/15-10/31, harvest 6/15-8/15. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "United Kingdom, Rapeseed: Plant.start.date 9/15, Plant.end.date 10/31, Harvest.start.date 6/15, Harvest.end.date 8/15"
+   },
+   "potatoes": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table F4 (potato), compiled for the JRC crop forecasting system: sowing day 115 (25 Apr), harvest day 288 (15 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R74 3822 115 288 150 1800 East Anglia"
+   }
+  },
+  "HRV": {
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Corn' (MWCACP, about 1990s-2000s): plant 4/3-5/20, harvest 9/6-11/6. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for HRV.",
+    "quote": "Yugoslavia (Former), Corn: Plant.start.date 4/3, Plant.end.date 5/20, Harvest.start.date 9/6, Harvest.end.date 11/6"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Winter Wheat' (MWCACP, about 1990s-2000s): plant 9/1-10/31, harvest 7/1-8/31. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for HRV.",
+    "quote": "Yugoslavia (Former), Winter Wheat: Plant.start.date 9/1, Plant.end.date 10/31, Harvest.start.date 7/1, Harvest.end.date 8/31"
+   }
+  },
+  "HUN": {
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Hungary, Winter Wheat' (MWCACP Updates, about 1990s-2000s): plant 8/30-11/2, harvest 6/1-7/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Hungary, Winter Wheat: Plant.start.date 8/30, Plant.end.date 11/2, Harvest.start.date 6/1, Harvest.end.date 7/31"
+   },
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Hungary, Corn' (MWCACP Updates, about 1990s-2000s): plant 3/28-5/31, harvest 9/1-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Hungary, Corn: Plant.start.date 3/28, Plant.end.date 5/31, Harvest.start.date 9/1, Harvest.end.date 10/31"
+   },
+   "sunflower": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Hungary, Sunflower' (MWCACP Updates, about 1990s-2000s): plant 3/25-5/28, harvest 8/30-10/29. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Hungary, Sunflower: Plant.start.date 3/25, Plant.end.date 5/28, Harvest.start.date 8/30, Harvest.end.date 10/29"
+   }
+  },
+  "LTU": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Lithuania, Spring Barley' (GIEWS, about 1990s-2000s): plant 4/1-5/31, harvest 8/6-10/5. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Lithuania, Spring Barley: Plant.start.date 4/1, Plant.end.date 5/31, Harvest.start.date 8/6, Harvest.end.date 10/5"
+   },
+   "wheat": {
+    "plant": [
+     9
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Lithuania, Winter Wheat' (GIEWS): plant 8/21-10/10, harvest 7/11-8/21. A month is listed when the window covers 35% or more of it; month [8] is in both windows (the next crop is sown while the last is cut) and counts as harvest. National window.",
+    "quote": "Lithuania, Winter Wheat: Plant.start.date 8/21, Plant.end.date 10/10, Harvest.start.date 7/11, Harvest.end.date 8/21"
+   }
+  },
+  "LVA": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Latvia, Spring Barley' (GIEWS, about 1990s-2000s): plant 4/1-5/31, harvest 8/6-10/5. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Latvia, Spring Barley: Plant.start.date 4/1, Plant.end.date 5/31, Harvest.start.date 8/6, Harvest.end.date 10/5"
+   },
+   "wheat": {
+    "plant": [
+     9
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Latvia, Winter Wheat' (GIEWS): plant 8/20-10/9, harvest 7/10-8/20. A month is listed when the window covers 35% or more of it; month [8] is in both windows (the next crop is sown while the last is cut) and counts as harvest. National window.",
+    "quote": "Latvia, Winter Wheat: Plant.start.date 8/20, Plant.end.date 10/9, Harvest.start.date 7/10, Harvest.end.date 8/20"
+   }
+  },
+  "MKD": {
+   "wheat": {
+    "plant": [
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Macedonia, Wheat' (GIEWS, about 1990s-2000s): plant 10/16-12/15, harvest 6/1-7/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Macedonia, Wheat: Plant.start.date 10/16, Plant.end.date 12/15, Harvest.start.date 6/1, Harvest.end.date 7/31"
+   },
+   "barley": {
+    "plant": [
+     10,
+     11,
+     12
+    ],
+    "harvest": [
+     5,
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Macedonia, Barley' (GIEWS, about 1990s-2000s): plant 10/16-12/15, harvest 5/16-7/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Macedonia, Barley: Plant.start.date 10/16, Plant.end.date 12/15, Harvest.start.date 5/16, Harvest.end.date 7/31"
+   },
+   "corn": {
+    "plant": [
+     4,
+     5,
+     6
+    ],
+    "harvest": [
+     8,
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from FAO GIEWS",
+    "note": "Row 'Macedonia, Maize' (GIEWS, about 1990s-2000s): plant 4/17-6/15, harvest 8/16-10/31. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Macedonia, Maize: Plant.start.date 4/17, Plant.end.date 6/15, Harvest.start.date 8/16, Harvest.end.date 10/31"
+   }
+  },
+  "SRB": {
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Corn' (MWCACP, about 1990s-2000s): plant 4/3-5/20, harvest 9/6-11/6. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for SRB.",
+    "quote": "Yugoslavia (Former), Corn: Plant.start.date 4/3, Plant.end.date 5/20, Harvest.start.date 9/6, Harvest.end.date 11/6"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Winter Wheat' (MWCACP, about 1990s-2000s): plant 9/1-10/31, harvest 7/1-8/31. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for SRB.",
+    "quote": "Yugoslavia (Former), Winter Wheat: Plant.start.date 9/1, Plant.end.date 10/31, Harvest.start.date 7/1, Harvest.end.date 8/31"
+   }
+  },
+  "SVK": {
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Czechoslovakia, Spring Grains' (MWCACP, about 1990s-2000s): plant 4/6-5/31, harvest 8/21-10/1. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Czechoslovakia, used here for SVK.",
+    "quote": "Czechoslovakia, Spring Grains: Plant.start.date 4/6, Plant.end.date 5/31, Harvest.start.date 8/21, Harvest.end.date 10/1"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Czechoslovakia, Winter Grains' (MWCACP): plant 8/16-10/20, harvest 7/1-8/20. A month is listed when the window covers 35% or more of it; month [8] is in both windows (the next crop is sown while the last is cut) and counts as harvest. National window. Published for the former Czechoslovakia ('Winter Grains' covers wheat, rye and barley), used here for SVK.",
+    "quote": "Czechoslovakia, Winter Grains: Plant.start.date 8/16, Plant.end.date 10/20, Harvest.start.date 7/1, Harvest.end.date 8/20"
+   }
+  },
+  "SVN": {
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Corn' (MWCACP, about 1990s-2000s): plant 4/3-5/20, harvest 9/6-11/6. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for SVN.",
+    "quote": "Yugoslavia (Former), Corn: Plant.start.date 4/3, Plant.end.date 5/20, Harvest.start.date 9/6, Harvest.end.date 11/6"
+   },
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     7,
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Yugoslavia (Former), Winter Wheat' (MWCACP, about 1990s-2000s): plant 9/1-10/31, harvest 7/1-8/31. A month is listed when the window covers 35% or more of it. National window, not the region's own. Published for the former country Yugoslavia, used here for SVN.",
+    "quote": "Yugoslavia (Former), Winter Wheat: Plant.start.date 9/1, Plant.end.date 10/31, Harvest.start.date 7/1, Harvest.end.date 8/31"
+   }
+  },
+  "SWE": {
+   "wheat": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Sweden, Winter Wheat' (MWCACP Updates, about 1990s-2000s): plant 8/31-11/2, harvest 5/31-7/30. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Sweden, Winter Wheat: Plant.start.date 8/31, Plant.end.date 11/2, Harvest.start.date 5/31, Harvest.end.date 7/30"
+   },
+   "barley": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     8,
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Sweden, Spring barley' (MWCACP Updates, about 1990s-2000s): plant 4/12-6/2, harvest 8/12-10/1. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Sweden, Spring barley: Plant.start.date 4/12, Plant.end.date 6/2, Harvest.start.date 8/12, Harvest.end.date 10/1"
+   },
+   "rapeseed": {
+    "plant": [
+     9,
+     10
+    ],
+    "harvest": [
+     6,
+     7
+    ],
+    "added": "2026-12-22",
+    "source": "https://sage-public-files.s3.amazonaws.com/crop-calendar-dataset/All_data_with_climate.csv",
+    "source_label": "Sacks et al. 2010 crop calendar dataset (SAGE, University of Wisconsin), from USDA MWCACP",
+    "note": "Row 'Sweden, Winter rapeseed' (MWCACP Updates, about 1990s-2000s): plant 8/29-10/30, harvest 5/31-7/28. A month is listed when the window covers 35% or more of it. National window, not the region's own.",
+    "quote": "Sweden, Winter rapeseed: Plant.start.date 8/29, Plant.end.date 10/30, Harvest.start.date 5/31, Harvest.end.date 7/28"
+   }
+  },
+  "NLD": {
+   "potatoes": {
+    "plant": [
+     4
+    ],
+    "harvest": [
+     9
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table F4 (potato), compiled for the JRC crop forecasting system: sowing day 105 (15 Apr), harvest day 263 (20 Sep). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R47 3626 105 263 150 1800 West-Nederland"
+   },
+   "sugar_beet": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     10,
+     11
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table E4 (sugar beet), compiled for the JRC crop forecasting system: sowing day 100 (10 Apr), harvest day 300 (27 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R47 3626 100 175 300 573 1909 West-Nederland (marked as an estimate in the table)"
+   }
+  },
+  "BEL": {
+   "potatoes": {
+    "plant": [
+     4
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table F4 (potato), compiled for the JRC crop forecasting system: sowing day 105 (15 Apr), harvest day 288 (15 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R51 3426 105 288 150 1800 Belgium Vlaams Gewest"
+   },
+   "sugar_beet": {
+    "plant": [
+     3,
+     4
+    ],
+    "harvest": [
+     9,
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table E4 (sugar beet), compiled for the JRC crop forecasting system: sowing day 100 (10 Apr), harvest day 283 (10 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "R5 3427 100 174 283 695 1886 Belgium"
+   },
+   "wheat": {
+    "plant": [
+     10,
+     11
+    ],
+    "harvest": [
+     8
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Appendix A2h, one winter wheat trial at the Helecine experiment station, Belgium: sown 10 Nov 1984, harvested 12 Aug 1985. A single trial, not a national survey; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "sowing date 10-11-84; harvest date 12-08-85"
+   }
+  },
+  "GRC": {
+   "corn": {
+    "plant": [
+     4
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table B4 (grain maize), compiled for the JRC crop forecasting system: sowing day 110 (20 Apr), harvest day 293 (20 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "RA 1156 110 191 293 1016 1622 Greece"
+   }
+  },
+  "PRT": {
+   "corn": {
+    "plant": [
+     4,
+     5
+    ],
+    "harvest": [
+     10
+    ],
+    "added": "2026-12-22",
+    "source": "https://edepot.wur.nl/308997",
+    "source_label": "Boons-Prins et al. 1993, crop calendars for the EC (CABO-DLO for the JRC)",
+    "note": "Table B4 (grain maize), compiled for the JRC crop forecasting system: sowing day 115 (25 Apr), harvest day 293 (20 Oct). The table gives single dates; a month is listed when it falls within 10 days of the date (FoodShield rule).",
+    "quote": "RC1 1605 115 207 293 720 1066 Portugal Continente"
    }
   }
  }

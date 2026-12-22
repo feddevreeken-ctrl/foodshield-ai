@@ -15,7 +15,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from _common import DATA_DIR
+from _common import DATA_DIR, step_budget_s
 from build_news_interpretation import (
     PROVIDERS,
     call_llm_rotating,
@@ -36,6 +36,8 @@ MAX_LLM_PAIRS = int(os.environ.get("SCENARIO_PROFILE_LLM_PAIR_LIMIT", "380"))
 CALL_SPACING_SECONDS = float(
     os.environ.get("SCENARIO_LLM_SPACING", os.environ.get("NEWS_LLM_SPACING", "2"))
 )
+# Model calls stop here so the templates and the write fit inside run_all's 300 s step cap.
+LLM_WALL_SECONDS = int(os.environ.get("SCENARIO_LLM_WALL_SECONDS", "240"))
 MAX_CONSECUTIVE_API_ERRORS = int(os.environ.get("SCENARIO_MAX_API_ERRORS", "3"))
 
 DIGIT_RE = re.compile(r"\d")
@@ -405,8 +407,16 @@ def main(argv=None):
     consecutive_api_errors = 0
     llm_disabled_reason = None
     quota_stop = False
+    started = time.time()
+    llm_wall = step_budget_s(LLM_WALL_SECONDS, started, margin=60)
 
     for idx, (iso, commodity, facts) in enumerate(pairs):
+        if provider and llm_disabled_reason is None and time.time() - started >= llm_wall:
+            llm_disabled_reason = (
+                f"model time limit of {llm_wall:.0f} s reached after {llm_pairs_started} pairs; "
+                "remaining profiles are deterministic"
+            )
+            print(f"[GUARD] {llm_disabled_reason}")
         can_call_llm = (
             provider is not None
             and not args.dry_run
@@ -489,6 +499,7 @@ def main(argv=None):
                 "against locked facts"
             ),
             "pairs": len(pairs),
+            "llm_stopped": llm_disabled_reason,
             "llm_count": llm_count,
             "deterministic_count": deterministic_count,
         },

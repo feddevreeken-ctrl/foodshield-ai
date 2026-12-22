@@ -186,13 +186,26 @@ RESERVE_CURRENCY_ISSUERS = {
 }
 
 
+MAX_INPUT_AGE_YEARS = 5   # 2026-12-22: Iran's newest reserves figure is 1982, Syria's 2010; that is not today's buffer
+
+
+def _wdi_recent(wdi, iso, code):
+    """The World Bank value, or None when its year is missing or more than MAX_INPUT_AGE_YEARS ago."""
+    rec = wdi.get(iso, {}).get(code, {}) or {}
+    try:
+        old = datetime.now(timezone.utc).year - int(rec.get("year")) > MAX_INPUT_AGE_YEARS
+    except (TypeError, ValueError):
+        return None
+    return None if old else rec.get("value")
+
+
 def compute_economic_access(iso, fx, wdi, hdi):
     """Economic Access fragility 0–100 + provenance. Spec §3.1–3.2."""
     fx_row = (fx.get(iso) or {})
     depr = ((fx_row.get("structural") or {}).get("depr_12m_pct"))
     fx_v = _fx_sub(depr)
-    res_v = _reserves_sub((wdi.get(iso, {}).get(WDI_RESERVES, {}) or {}).get("value"))
-    debt_v = _debt_sub((wdi.get(iso, {}).get(WDI_DEBT_SVC, {}) or {}).get("value"))
+    res_v = _reserves_sub(_wdi_recent(wdi, iso, WDI_RESERVES))
+    debt_v = _debt_sub(_wdi_recent(wdi, iso, WDI_DEBT_SVC))
     inc_v = _income_sub((hdi.get(iso, {}).get("gnipc", {}) or {}).get("value"))
 
     if iso in RESERVE_CURRENCY_ISSUERS:

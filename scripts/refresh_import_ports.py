@@ -24,17 +24,21 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import http_get, write_json  # noqa: E402
+from _common import http_get, step_budget_s, write_json  # noqa: E402
 
 URL = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/"
        "Daily_Ports_Data/FeatureServer/0/query")
 UA = {"User-Agent": "Mozilla/5.0 (FoodShield AI; public food-security dashboard)", "Accept": "*/*"}
 WINDOW = 28
+BUDGET_S = 270          # of the 300 s step cap
+QUOTA_WAIT_S = 65       # ArcGIS: "Retry after 60 sec."
+QUOTA_TRIES = 4
 PORTS = [
     # portid, name, iso3, region, what it serves (named inland routes only)
     ("port311", "Durban", "ZAF", "Southern Africa", "South Africa's main grain port; transit to Zimbabwe, Botswana"),
@@ -75,20 +79,44 @@ def coords() -> dict[str, tuple[float, float]]:
         return {}
 
 
-def fetch(portid: str, since: str) -> list[dict]:
-    rows, offset = [], 0
+def _page(params: dict, started: float) -> dict:
+    """One page. ArcGIS reports its per-minute quota as HTTP 200 with {"error": {"code": 429}}, so http_get's own
+    retries never see it: wait out the minute and ask again while the step's time allows."""
+    for attempt in range(1, QUOTA_TRIES + 1):
+        r = http_get(URL, timeout=90, headers=UA, retries=3, params=params).json()
+        err = r.get("error")
+        if not err:
+            return r
+        left = step_budget_s(BUDGET_S, started) - (time.time() - started)
+        if err.get("code") != 429 or attempt == QUOTA_TRIES or left < QUOTA_WAIT_S + 20:
+            raise RuntimeError(f"PortWatch answered {err}")
+        print(f"  PortWatch quota reached; waiting {QUOTA_WAIT_S} s (try {attempt} of {QUOTA_TRIES})")
+        time.sleep(QUOTA_WAIT_S)
+
+
+def needed_dates(today: date) -> str:
+    """SQL for the days summarise() reads: the last two years for the monthly line, and in each earlier year only the
+    weeks around today's date (the feed can lag up to a month). About a third of the rows, so less of the quota."""
+    parts = [f"date >= '{(today - timedelta(days=800)).isoformat()}'"]
+    for back in range(2, 9):
+        end = today - timedelta(days=round(365.25 * back) - 3)
+        parts.append(f"(date >= '{(end - timedelta(days=WINDOW + 45)).isoformat()}' AND date <= '{end.isoformat()}')")
+    return "(" + " OR ".join(parts) + ")"
+
+
+def fetch_all(dates: str, started: float) -> dict[str, list[dict]]:
+    """{portid: daily rows} for every port from one paged query. One query per port ran into the shared quota."""
+    ids, by, offset = ",".join(f"'{p[0]}'" for p in PORTS), defaultdict(list), 0
     while True:
-        r = http_get(URL, timeout=90, headers=UA, retries=3, params={
-            "where": f"portid='{portid}' AND date >= '{since}'",
-            "outFields": "date,portcalls_dry_bulk,import_dry_bulk",
-            "orderByFields": "date ASC", "resultOffset": offset, "resultRecordCount": 2000,
-            "returnGeometry": "false", "f": "json"}).json()
-        if "error" in r:
-            raise RuntimeError(f"{portid}: {r['error']}")
+        r = _page({"where": f"portid IN ({ids}) AND {dates}",
+                   "outFields": "portid,date,portcalls_dry_bulk,import_dry_bulk",
+                   "orderByFields": "portid ASC,date ASC", "resultOffset": offset, "resultRecordCount": 2000,
+                   "returnGeometry": "false", "f": "json"}, started)
         feats = [f["attributes"] for f in r.get("features", [])]
-        rows += feats
+        for a in feats:
+            by[a["portid"]].append(a)
         if not r.get("exceededTransferLimit") or not feats:
-            return rows
+            return by
         offset += len(feats)
 
 
@@ -138,12 +166,14 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def main() -> int:
-    since = (date.today() - timedelta(days=366 * 8)).isoformat()
     ports, unavailable = [], []
+    rows = fetch_all(needed_dates(date.today()), time.time())   # a half-read set raises: safe_run keeps the last file and stamps the reason
     at = coords()
     for pid, name, iso, region, serves in PORTS:
         try:
-            s = summarise(fetch(pid, since))
+            if not rows.get(pid):
+                raise RuntimeError("PortWatch returned no rows")
+            s = summarise(rows[pid])
             pos = {"lat": at[pid][0], "lon": at[pid][1]} if pid in at else {}
             ports.append({"portid": pid, "name": name, "iso3": iso, "region": region, "serves": serves, **pos, **s})
             print(f"  ok   {name}: {s['dry_bulk_import_t']:,} t in {WINDOW}d to {s['latest_date']}, "

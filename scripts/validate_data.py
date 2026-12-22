@@ -152,6 +152,8 @@ EXPECTED_FILES = {
     # Satellite crop signals (keyless, 6-hourly; histories cached in data/ref). SOFT: a failed step keeps the last good file.
     'sat_vegetation.json':        ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_vegetation.py (NOAA STAR VH cropland averages)
     'sat_rain.json':              ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_rain.py (CHIRPS v3 Early Estimates vs 1991-2020)
+    'edo_drought.json':           ('soft',     'edo_drought'),    # cron: scripts/refresh_edo_drought.py (Copernicus EDO CDI, European crop regions)
+    'eurostat_crops.json':        ('soft',     'dict_nonempty'),  # cron: scripts/refresh_eurostat_crops.py (Eurostat apro_cpsh1)
     'sat_fires.json':             ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_fires.py (FIRMS VIIRS global 7-day CSVs)
     'enso_replay.json':           ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_replay.py (selection-safe vintage replay)
     'enso_published_effects.json': ('soft',  'enso_published_effects'),  # hand-curated; contract in scripts/check_enso_published_effects.py
@@ -692,6 +694,12 @@ def validate_one(filename, spec):
         if not isinstance(data, dict) or not data:
             return False, f"no weekly archive yet ({notes[:60] if notes else 'no notes'})"
         return (_check_rain_weeks if shape == 'rain_weeks' else _check_sst_weeks)(data, env.get('_meta'))
+    elif shape == 'edo_drought':
+        regs = data.get('regions') if isinstance(data, dict) else None
+        if not isinstance(regs, dict) or not regs:
+            return False, "no EDO drought regions"
+        bad = [k for k, r in regs.items() if not r.get('as_of') or not r.get('label') or not 0 <= r.get('share_warning_pct', -1) <= 100]
+        return (not bad), (f"regions without a date, class or share: {bad[:5]}" if bad else f"ok - {len(regs)} regions, map {data.get('as_of')}")
     elif shape == 'sat_regions':
         # refresh_sat_vegetation / _rain / _fires: {"regions": {row id: record}}, every record dated and labelled
         regs = data.get('regions') if isinstance(data, dict) else None
@@ -1402,7 +1410,7 @@ NEWS_ITEM_ALLOWED_KEYS = {
 NEWS_STORY_KEYS = {
     'id', 'lead_key', 'title', 'url', 'source', 'event_type', 'event_label',
     'countries', 'place_iso', 'commodities', 'exposed', 'exposure_kt', 'chokepoint', 'first_seen', 'last_seen',
-    'n_sources', 'sources', 'confirmation', 'score', 'tier', 'reasons',
+    'n_sources', 'sources', 'confirmation', 'score', 'tier', 'reasons', 'group',
 }
 NEWS_STORY_TIERS = {'Major', 'Notable', 'Background'}
 NEWS_STORY_SOURCE_KEYS = {'source', 'url', 'title', 'published_at'}
@@ -1532,9 +1540,9 @@ def validate_commodity_news():
             # for a Cargill or Red Sea story, and inventing a commodity tag to
             # satisfy a schema would be exactly the fabrication the rule was
             # written to prevent.
-            if not (item.get('companies') or item.get('chokepoints')):
+            if not (item.get('companies') or item.get('chokepoints') or item.get('disruption')):
                 failures.append(
-                    f"item[{i}].matched is empty and no companies/chokepoints "
+                    f"item[{i}].matched is empty and no companies/chokepoints/disruption "
                     f"explain why the item qualified — unattributed item")
 
     print()

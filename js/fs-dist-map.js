@@ -183,7 +183,7 @@
     if (!!S.outline === hidden().has('conflict')) drawOutlines();  /* draws on first paint, removes when the Conflict chip is off */
     S.group.clearLayers();
     var list = visibleEvents(), res = clusterUnits(m, list);
-    S.lastPlaced = res.placed; S.lastTotal = list.length;
+    S.lastPlaced = res.placed; S.lastTotal = list.length; setTimeout(tell, 0);
     res.units.forEach(function (u) {
       var top = u.list[0], n = u.list.length, ty = typeOf(top.type);
       var ctx = !top.live || top.type === 'claim' || top.type === 'restriction';
@@ -280,8 +280,10 @@
     var m = mapObj();
     if (S.group && m) { m.removeLayer(S.group); }
     if (S.outline && m) m.removeLayer(S.outline);
-    S.group = null; S.outline = null; renderLegend([]);
+    S.group = null; S.outline = null; renderLegend([]); tell();
   }
+  /* js/fs-news-map.js leaves conflict pins out while this layer shows them. */
+  function tell() { var on = !!(S.group && S.lastPlaced); if (on !== !!S.told) { S.told = on; document.dispatchEvent(new CustomEvent('fsdist:change')); } }
   function extraCounts() { var c = {}; S.extras.forEach(function (e) { c[e.type] = (c[e.type] || 0) + 1; }); return c; }
-  window.FSDistMap = { show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, get count() { return S.lastPlaced || 0; } };
+  window.FSDistMap = { show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, get count() { return S.group ? S.lastPlaced || 0 : 0; } };
 })();

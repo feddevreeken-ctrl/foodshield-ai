@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import requests
@@ -59,7 +60,22 @@ def step_budget_s(own_s, started, margin=30):
     return max(0.0, min(own_s, deadline - started - margin))
 
 
-def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries=3, backoff=2, patient=False):
+def retry_after_s(value):
+    """Seconds asked for by a Retry-After header (a number or an HTTP date), or None when absent or unreadable."""
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        pass
+    try:
+        when = parsedate_to_datetime(value)
+        return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError):
+        return None
+
+
+def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries=3, backoff=2, patient=False, max_wait_429=0, deadline=None):
     """GET with retries and a polite User-Agent. Returns requests.Response or raises.
 
     Args:
@@ -73,6 +89,9 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
                   in the same 30-min window — short retries don't ride out
                   partial-outage windows that long. Patient mode covers
                   ~4 minutes of upstream flapping.
+        max_wait_429: opt-in. When above 0, an HTTP 429 waits for the server's Retry-After (15 s per attempt when
+                  it sends none), never longer than this many seconds. A longer Retry-After raises at once.
+        deadline: time.monotonic() value that no attempt or wait may pass.
     """
     if patient:
         retries = max(retries, 5)
@@ -83,9 +102,10 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
     if headers:
         hdrs.update(headers)
     last_exc = None
+    left = (lambda: deadline - time.monotonic()) if deadline is not None else (lambda: float("inf"))
     for attempt in range(retries):
         try:
-            r = requests.get(url, params=params, headers=hdrs, timeout=timeout)
+            r = requests.get(url, params=params, headers=hdrs, timeout=min(timeout, max(1, left())) if deadline is not None else timeout)
             r.raise_for_status()
             return r
         except Exception as e:
@@ -95,8 +115,16 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
                     delay = sleeps[min(attempt, len(sleeps) - 1)]
                 else:
                     delay = backoff ** attempt
+                resp = getattr(e, "response", None)
+                if max_wait_429 > 0 and getattr(resp, "status_code", None) == 429:
+                    ask = retry_after_s(resp.headers.get("Retry-After"))
+                    if ask is not None and ask > max_wait_429:
+                        break
+                    delay = min(max_wait_429, 15 * (attempt + 1) if ask is None else max(ask, 1))
+                if delay + 1 > left():
+                    break
                 time.sleep(delay)
-    raise RuntimeError(f"GET {url} failed after {retries} attempts: {last_exc}")
+    raise RuntimeError(f"GET {url} failed after {attempt + 1} attempts: {last_exc}")
 
 
 def stamp_inputs(filename):

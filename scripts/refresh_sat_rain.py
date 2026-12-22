@@ -124,7 +124,7 @@ def read_cells(url: str, cells: list[int]) -> dict:
         rng = ",".join(f"{a}-{b}" for a, b, _ in chunk)
         # CHC answers 429 to bursts: few, sequential requests and a patient back-off
         r = http_get(url, timeout=min(60, left), headers=dict(F.UA, Range=f"bytes={rng}", Accept="*/*"),
-                     retries=3, backoff=5)
+                     retries=3, backoff=5, max_wait_429=min(45, left), deadline=F._deadline[0])
         if r.status_code != 206:
             raise RuntimeError(f"{url}: server ignored the Range request ({r.status_code})")
         ct = r.headers.get("Content-Type", "")
@@ -226,14 +226,17 @@ def main() -> None:
     moving, moving_err = {}, {}
     for n in (6, 18):   # cached per newest pentad: a run with no new pentad reads nothing
         key = f"m{n}_{y}_{p}"
-        hit = pc.setdefault("moving", {}).get(key)
-        if hit and all(str(k) in hit for k in cells):
+        hit = pc.setdefault("moving", {}).get(key) or {}
+        lack = [k for k in cells if str(k) not in hit]
+        if hit:   # 2026-12-22: cells already read stay in use when the read for newly added cells fails
             moving[n] = {int(k): tuple(v) for k, v in hit.items()}
+        if not lack:
             continue
         try:
-            moving[n] = read_cells(F.EE_TIF.format(n=n, y=y, p=p), cells)
+            moving[n] = {**moving.get(n, {}), **read_cells(F.EE_TIF.format(n=n, y=y, p=p), lack)}
             pc["moving"] = {kk: vv for kk, vv in pc["moving"].items() if not kk.startswith(f"m{n}_")}
             pc["moving"][key] = {str(k): [round(v[0], 3), v[1]] for k, v in moving[n].items()}
+            save_cache(pc)
         except Exception as e:  # noqa: BLE001
             moving_err[n] = f"CHIRPS {n}-pentad total not read: {type(e).__name__}: {str(e)[:150]}"
             print(f"[WARN] {moving_err[n]}")
@@ -353,7 +356,7 @@ def main() -> None:
         prev = d30.get("spi_3p_earlier")
         rec["spi_change_3p"] = round(rec["spi_30d"] - prev, 2) if sc and prev is not None else None
         rec["trend"] = I.spi_trend(rec["spi_change_3p"])
-        rec["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+        rec["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today, r["lon"])
         if sc:
             rec.update(sc)
             rec["meaning"] = I.meaning_spi(r["area"], r["crop"], rec["stage"], sc, rec["season_pct_of_normal"])
@@ -404,7 +407,8 @@ def main() -> None:
             "and season totals have no fitted percentile, only the change from the 1991-2020 mean.",
         ],
     }, source=f"CHIRPS v3.0 via CHC Early Estimates ({F.EE}/), normal: CHIRPS v3.0 final pentads 1991-2020",
-        notes="Observed rain (satellite and gauge) against the 1991-2020 normal of the same product", status="ok")
+        notes="Observed rain (satellite and gauge) against the 1991-2020 normal of the same product",
+        status="partial" if moving_err else "ok")   # some regions have no 30- or 90-day reading: never call that healthy
 
 
 def _spi_earlier(pc: dict, norm: dict, k: int, y: int, p: int, m: dict):

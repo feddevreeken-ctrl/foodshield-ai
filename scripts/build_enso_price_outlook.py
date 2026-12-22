@@ -50,7 +50,6 @@ API = "https://fpma.fao.org/giews/v4/global/price_module/api/v1"
 TOOL_URL = "https://fpma.fao.org/giews/fpmat4/"
 SOURCE = ("FAO GIEWS FPMA Tool (domestic prices API, CPI-deflated); World Bank Pink Sheet (monthly, deflated by US CPI, "
           "FRED CPIAUCSL); FoodShield El Niño harvest model; NOAA CPC ONI")
-FRED_CPI = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
 # iso3, market, commodity, price type (as FPMA names them), staple key
 SERIES = [
@@ -763,18 +762,17 @@ def failed_countries(listing, failed):
 
 
 def world_real():
-    """{staple: {month index: Pink Sheet nominal USD price / US CPI}} for the staples in WORLD."""
+    """({staple: {month index: Pink Sheet nominal USD price / US CPI}} for the staples in WORLD, CPI note or None).
+    The CPI comes through _market_inputs.us_cpi, whose committed cache rides out a FRED refusal; the note says so."""
+    import _market_inputs
     import refresh_worldbank_pink_sheet as pink
     rows = pink.load_workbook_rows(pink.resolve_workbook_url())
     labels, _units, _codes, data_rows, _i = pink._find_header_block(rows)
     col = {str(c).strip(): i for i, c in enumerate(labels) if c}
-    cpi = {}
-    for line in http_get(FRED_CPI, params={"id": "CPIAUCSL"}, headers={"Accept": "text/csv"}, timeout=60).text.splitlines()[1:]:
-        d, _, v = line.partition(",")
-        try:
-            cpi[mi(d)] = float(v)
-        except ValueError:
-            continue
+    months, _as_of, info = _market_inputs.us_cpi()
+    if not months:
+        raise RuntimeError(info.get("note") or "no US CPI available")
+    cpi = {mi(k): v for k, v in months.items()}
     out = {}
     for staple, (label, _desc) in WORLD.items():
         i = col.get(label)
@@ -786,7 +784,7 @@ def world_real():
             if mo and v and mi(mo) in cpi:
                 ser[mi(mo)] = v / cpi[mi(mo)]
         out[staple] = ser
-    return out
+    return out, info.get("note")
 
 
 def main():
@@ -811,9 +809,12 @@ def main():
     except (OSError, ValueError, KeyError, AttributeError) as e:
         print(f"[price outlook][WARN] no readable last good file for stale rows: {e}")
         previous = []
+    world, cpi_note = world_real()
+    if cpi_note:
+        print(f"[price outlook][WARN] {cpi_note}")
     out = build(listing, prices, _load("enso.json")["history"], _load("enso_model.json"),
                 _load("enso_outlook.json"), _load("enso_regions.json")["regions"], _load("enso_published_effects.json"),
-                world=world_real(), failed=failed, previous=previous)
+                world=world, failed=failed, previous=previous)
     stale = [f"{r['iso3']} {r['commodity']} (as of {r['stale']['as_of']})" for r in out["rows"] if r.get("stale")]
     if failed:
         print(f"[price outlook][ERROR] FPMA fetch failed for {len(failed)} series in {', '.join(bad)}; kept stale: "
@@ -830,12 +831,14 @@ def main():
           f"{rs.get('mae_nochange')} on {rs.get('n')} samples; best {rs.get('best')}; verdict {rs.get('verdict')}")
     # _meta.status is feed health (the page flags anything but "ok"); the model's own verdict
     # (ok / no_skill / insufficient_data) lives in data.model_status, which the page and validate_data read.
-    path = write_json("enso_price_outlook.json", out, source=SOURCE, status="ok",
+    path = write_json("enso_price_outlook.json", out, source=SOURCE, status="partial" if cpi_note else "ok",
                notes=("Domestic staple prices (FPMA, CPI-deflated) in countries where El Niño's harvest damage is "
                       "documented, against 2015-16 and 2023-24 at the same stage. The model is published only when "
                       "it passes its leave-one-event-out skill gate against no change, the analog average and a "
                       "leave-one-year-out climatology; see data.method."))
     env = json.loads(path.read_text())
+    if cpi_note:   # an older CPI is a degraded input: said here, and status is "partial"
+        env["_meta"]["reason"] = cpi_note
     if stale:
         env["_meta"]["stale_series"] = stale
     if out["fit_excluded"]:

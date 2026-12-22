@@ -56,8 +56,9 @@ function commodityTradeDependency(c, commodity, live, menus) {
 
     /* 'psd-eu27': the member carries the EU bloc's extra-EU balance, not its own position. */
     if (commodityTradeDependency.basisOut) commodityTradeDependency.basisOut.basis = bloc ? 'psd-eu27' : 'psd';
-    var netImports = imports - exports;
-    var ratio = (netImports > 0) ? Math.round((netImports / cons) * 100) : Math.max(0, Math.round((imports / (cons + exports)) * 100));
+    /* 2026-12-22: imports as a share of all use (eaten at home or sold on), one formula for everyone. The old pair of formulas
+       jumped at zero net trade: a country at 1% went to tens of percent by exporting one tonne more. */
+    var ratio = Math.round((imports / (cons + exports)) * 100);
     return Math.max(0, Math.min(100, ratio));
   }
 
@@ -89,7 +90,8 @@ function commodityTradeDependency(c, commodity, live, menus) {
     }
   } else if (isCoreStaple) {
 
-    /* A listed exporter of a core staple is not import-dependent for it. */
+    /* A listed exporter of a core staple is not import-dependent for it. In neither list: not known, so left out (it used to count as 95). */
+    if (!inExports && !inImports) return null;
     dep = inExports ? 10 : 95;
   } else {
 
@@ -107,7 +109,7 @@ function commodityTradeDependency(c, commodity, live, menus) {
       var v = commodityTradeDependency(c, crop, live, menus);
       if (v !== null) parts.push({val:v, weight:ws[i]});
     });
-    if (!parts.length) return 0;
+    if (!parts.length) return null;
     var w = parts.reduce(function (s,p) { return s+p.weight; },0);
     var v = parts.reduce(function (s,p) { return s+p.val*p.weight; },0)/w;
     var hhi = (c.c || [])[1];

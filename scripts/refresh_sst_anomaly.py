@@ -60,7 +60,19 @@ _NCEI_INDEX: dict = {}
 
 
 def served_meta() -> dict:
-    return {"hosts": dict(SERVED), "erddap_errors": ERDDAP_ERRORS[:3]}
+    errs = ERDDAP_ERRORS[:3] or (["an ERDDAP request was cut off by the step time cap"] if _ERDDAP_DOWN else [])
+    return {"hosts": dict(SERVED), "erddap_errors": errs}
+
+
+def _erddap_json(path: str, timeout: int) -> dict:
+    """One short try. The host is marked down BEFORE the request and cleared after an answer: the step alarm raises a
+    BaseException that no `except Exception` sees, so a flag set only on failure stayed False when the alarm struck
+    inside the request, and the next SST step sat through the same wait (2026-12-21: both steps lost at 300 s)."""
+    global _ERDDAP_DOWN
+    _ERDDAP_DOWN = True
+    j = http_get(f"{ERDDAP}/{path}", timeout=timeout, headers=UA, retries=1).json()
+    _ERDDAP_DOWN = False
+    return j
 
 
 def _erddap_failed(e: Exception) -> None:
@@ -74,7 +86,7 @@ def _ncei_index(yyyymm: str) -> dict:
     """{date: {"final": fname|None, "prelim": fname|None}} from NCEI's directory listing for one month."""
     if yyyymm not in _NCEI_INDEX:
         try:
-            html = http_get(f"{NCEI_LIST}/{yyyymm}/", timeout=60, headers=UA, retries=3).text
+            html = http_get(f"{NCEI_LIST}/{yyyymm}/", timeout=25, headers=UA, retries=4).text
         except RuntimeError as e:
             if "404 Client Error" in str(e):   # a month not started yet (the status line, not a 404 inside a URL)
                 _NCEI_INDEX[yyyymm] = {}
@@ -109,7 +121,8 @@ def _ncei_last(ds: str) -> datetime:
 
 def _ncei_day(fname: str, d: date) -> list:
     url = f"{NCEI_DODS}/{d.year}{d.month:02d}/{fname}.ascii?{NCEI_SUBSET}"
-    txt = http_get(url, timeout=120, headers=UA, retries=3).text
+    # A day answers in about 1 s, but a connection sometimes stalls without a byte: drop it soon and ask again.
+    txt = http_get(url, timeout=25, headers=UA, retries=4).text
     body = txt.split("---------------------------------------------", 1)[-1]
     vals, lats, lons, in_anom = [], None, None, False
     for line in body.splitlines():
@@ -182,8 +195,7 @@ BOXES = {"nino12": (-10, 0, -90, -80), "nino3": (-5, 5, -150, -90),
 def _last_time(ds: str) -> datetime:
     if not _ERDDAP_DOWN:
         try:
-            url = f"{ERDDAP}/{ds}.json?time%5B(last)%5D"
-            j = http_get(url, timeout=90, headers=UA, retries=2).json()
+            j = _erddap_json(f"{ds}.json?time%5B(last)%5D", timeout=30)
             t = j["table"]["rows"][0][0]
             return datetime.fromisoformat(t.replace("Z", "+00:00"))
         except Exception as e:  # noqa: BLE001
@@ -195,9 +207,8 @@ def _fetch(ds: str, t0: datetime, t1: datetime, deadline: float | None = None) -
     if not _ERDDAP_DOWN:
         q = (f"anom%5B({t0.strftime('%Y-%m-%dT%H:%M:%SZ')}):1:({t1.strftime('%Y-%m-%dT%H:%M:%SZ')})%5D"
              f"%5B(0.0)%5D%5B({LAT0}):{STEP}:({LAT1})%5D%5B({LON0}):{STEP}:({LON1})%5D")
-        url = f"{ERDDAP}/{ds}.json?{q}"
         try:
-            j = http_get(url, timeout=300, headers=UA, retries=2).json()
+            j = _erddap_json(f"{ds}.json?{q}", timeout=120)   # a 30-day field takes about 80 s to start
             cols = j["table"]["columnNames"]
             SERVED[ds] = "coastwatch-erddap"
             return [dict(zip(cols, r)) for r in j["table"]["rows"]]

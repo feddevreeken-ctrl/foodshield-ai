@@ -1,17 +1,449 @@
 {
   "_meta": {
-    "generated_at": "2026-12-21T15:44:44.204063+00:00",
+    "generated_at": "2026-12-22T08:31:29.625672+00:00",
     "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
     "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
     "version": "v23",
     "status": "ok",
-    "levels_synced_at": "2026-12-21T23:04:14.626816+00:00"
+    "levels_synced_at": "2026-12-22T08:34:03.488953+00:00"
   },
   "data": {
-    "as_of": "2026-12-21",
+    "as_of": "2026-12-22",
     "forecast_issued": "2026-12-21",
     "horizon_to": "2027-02-04",
     "rows": [
+      {
+        "id": "bra-soy-pr",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Parana (west)",
+        "lat": -24.5,
+        "lon": -53.0,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "crop_label": "soybeans",
+        "production_share": 0.077,
+        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
+        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
+        "country": "Brazil",
+        "region": "Americas",
+        "geo": {
+          "lat": -24.5,
+          "lon": -53.0,
+          "bbox": [
+            -54.0,
+            -25.5,
+            -52.0,
+            -23.5
+          ],
+          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
+        },
+        "stage_now": "planting",
+        "stages_next_6w": [
+          "planting",
+          "mid-season"
+        ],
+        "satellite": {
+          "vhi": {
+            "class": "normal",
+            "class_label": "no stress",
+            "colour": "#b5d99c",
+            "trend": "steady",
+            "meaning": "Parana (west) soy cropland shows no stress during planting.",
+            "data_date": "2026-12-16",
+            "value_text": "VHI 59: no stress, -1 in 4 weeks (steady)",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "fired": false,
+            "strong": false
+          },
+          "spi": {
+            "class": "extremely_wet",
+            "class_label": "extremely wet",
+            "colour": "#08519c",
+            "trend": "steady",
+            "meaning": "The last 30 days in Parana (west) were extremely wet for soy during planting; season so far 210% of normal.",
+            "data_date": "2026-12-15",
+            "value_text": "30-day SPI +2.6: extremely wet; season so far 210% of normal",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "fired": true,
+            "strong": true
+          },
+          "fires": {
+            "class": "few",
+            "class_label": "few fires",
+            "colour": "#f0f0f0",
+            "trend": "steady",
+            "meaning": "Few fires near Parana (west): 1 detection in 7 days, 5 in the same week last year.",
+            "data_date": "2026-12-20",
+            "value_text": "1 VIIRS detections, 5 in the same week last year",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "fired": false,
+            "strong": false
+          }
+        },
+        "level": "alert",
+        "why": [
+          "Too wet during planting: 444 mm in 30 days against 166 mm normal (SPI +2.6); root-zone soil wet (0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.410)); soybeans harvest Mar-May 2027."
+        ],
+        "drivers": [
+          "obs_rain",
+          "soil"
+        ],
+        "indicators": [
+          {
+            "key": "fc_dry",
+            "label": "Forecast dry spell",
+            "basis": "forecast",
+            "direction": "dry",
+            "value_text": "10% of runs below the driest fifth (median 286.8 mm vs normal 250 mm)",
+            "percentile_text": "20% of runs in a normal year (NASA POWER 1991-2020)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_wet",
+            "label": "Forecast excess rain",
+            "basis": "forecast",
+            "direction": "wet",
+            "value_text": "45% of runs above the wettest fifth",
+            "percentile_text": "20% normal (NASA POWER 1991-2020)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": true,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_heat",
+            "label": "Forecast heat",
+            "basis": "forecast",
+            "direction": "heat",
+            "value_text": "0% of runs with more days at or above 35 C than the hottest tenth",
+            "percentile_text": "10% normal (NASA POWER 1991-2020)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "30% of runs (strong 50%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_frost",
+            "label": "Forecast frost",
+            "basis": "forecast",
+            "direction": "frost",
+            "value_text": "0% of runs with a day below 0 C (lowest Tmin, median run 18.3 C)",
+            "percentile_text": "0% of 1991-2020 years had one on the same days (NASA POWER)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "30% of runs and 20 points above history",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "wet",
+            "value_text": "809.5 mm since the first planting month (normal 421.4 mm)",
+            "percentile_text": "0 of 30 years wetter in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-15)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-15",
+            "threshold": "wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_wet",
+            "value_text": "0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.410)",
+            "percentile_text": "0 of 30 years wetter on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-15)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-15",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true
+          },
+          {
+            "key": "sat_vhi",
+            "label": "Vegetation health (VHI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VHI 59: no stress, -1 in 4 weeks (steady)",
+            "percentile_text": "percentile 45 for the same week in 1991-2020",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "class": "normal",
+            "class_label": "no stress",
+            "colour": "#b5d99c",
+            "trend": "steady",
+            "meaning": "Parana (west) soy cropland shows no stress during planting.",
+            "evidence": "vhp",
+            "critical_stage": false
+          },
+          {
+            "key": "sat_tci",
+            "label": "Thermal condition (TCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "TCI 81",
+            "percentile_text": "percentile 95 for the same week (1982-2025)",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "TCI < 25 and at or below percentile 10 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_vci",
+            "label": "Vegetation condition (VCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VCI 36, 6 weeks below p20",
+            "percentile_text": "percentile 5 for the same week",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
+            "as_of": "2026-12-16",
+            "threshold": "below the 20th percentile for 3+ weeks",
+            "fired": true,
+            "strong": false,
+            "stage_ok": false,
+            "persist": true,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_rain",
+            "label": "Satellite rain (CHIRPS)",
+            "basis": "satellite",
+            "direction": "wet",
+            "value_text": "30-day SPI +2.6: extremely wet; season so far 210% of normal",
+            "percentile_text": "percentile 100 of 1991-2020",
+            "lead": "last 30 days",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "as_of": "2026-12-15",
+            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true,
+            "observed": true,
+            "data_date": "2026-12-15",
+            "class": "extremely_wet",
+            "class_label": "extremely wet",
+            "colour": "#08519c",
+            "trend": "steady",
+            "meaning": "The last 30 days in Parana (west) were extremely wet for soy during planting; season so far 210% of normal.",
+            "evidence": "season_rain",
+            "season_pct_of_normal": 210.0
+          },
+          {
+            "key": "sat_fires",
+            "label": "Fire detections, 7 days",
+            "basis": "satellite",
+            "direction": "context",
+            "value_text": "1 VIIRS detections, 5 in the same week last year",
+            "percentile_text": null,
+            "lead": "last 7 days",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "as_of": "2026-12-20",
+            "threshold": "context only: fires do not set the level",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-20",
+            "class": "few",
+            "class_label": "few fires",
+            "colour": "#f0f0f0",
+            "trend": "steady",
+            "meaning": "Few fires near Parana (west): 1 detection in 7 days, 5 in the same week last year.",
+            "evidence": "fires",
+            "last_year_7d": 5.0
+          },
+          {
+            "key": "enso",
+            "label": "El Niño fitted yield change",
+            "basis": "modelled",
+            "direction": "context",
+            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
+            "percentile_text": null,
+            "lead": null,
+            "source": "FoodShield El Niño model",
+            "url": "https://www.foodshield.nl/elnino/harvests",
+            "as_of": "2026-12-22",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "enso_lit",
+            "label": "El Niño teleconnection (published)",
+            "basis": "published",
+            "direction": "context",
+            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
+            "percentile_text": null,
+            "lead": null,
+            "source": "Published ENSO literature compiled in data/enso_regions.json",
+            "url": "https://www.foodshield.nl/elnino",
+            "as_of": "2026-12-22",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "market_world",
+            "label": "World price, 3 months",
+            "basis": "market",
+            "direction": "context",
+            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
+            "percentile_text": null,
+            "lead": null,
+            "source": "World Bank Pink Sheet",
+            "url": "https://www.worldbank.org/en/research/commodity-markets",
+            "as_of": "2026-11",
+            "threshold": "+15% over 3 months",
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          }
+        ],
+        "notes": [],
+        "what_would_change": [
+          "Warning if one of the observed families falls back under its threshold"
+        ],
+        "field_outlook_point": false,
+        "next_critical": {
+          "stage": "mid-season",
+          "from": "2027-01-01",
+          "days": 10
+        },
+        "skill": {
+          "status": "ok",
+          "years": "1982-2020",
+          "n_seasons": 39,
+          "base_rate_below_trend": 0.49,
+          "dry": {
+            "flagged": 8,
+            "below_trend": 6,
+            "mean_yield_anomaly_pct": -6.7,
+            "years": [
+              1982,
+              1984,
+              1991,
+              1992,
+              2004,
+              2005,
+              2012,
+              2014
+            ],
+            "p_chance": 0.128
+          },
+          "heat": {
+            "flagged": 9,
+            "below_trend": 7,
+            "mean_yield_anomaly_pct": -6.0,
+            "years": [
+              1985,
+              1986,
+              1988,
+              1991,
+              1992,
+              2005,
+              2012,
+              2013,
+              2014
+            ]
+          },
+          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -6.7% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+        },
+        "ew_level_raw": "alert",
+        "ew_why_raw": [
+          "two strong observed indicators at sensitive stages"
+        ],
+        "ew_what_would_change_raw": [
+          "Warning if season rain so far falls back below its threshold: wettest 10% of 1991-2020"
+        ],
+        "level_source": "crop_signals.json"
+      },
       {
         "id": "aus-wheat-wa",
         "iso": "AUS",
@@ -328,7 +760,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -344,7 +776,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -739,7 +1171,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -755,7 +1187,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -787,7 +1219,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -828,6 +1260,457 @@
           "Alert if world price, 3 months reaches 15% (now 5%)",
           "Alert if season rain so far falls into the driest 10% of 1991-2020 (now 7 of 30 years drier in 1991-2020 (ERA5))",
           "Watch if root-zone soil moisture falls back below its threshold: driest or wettest 10% of 1991-2020"
+        ],
+        "level_source": "crop_signals.json"
+      },
+      {
+        "id": "bra-soy-rs",
+        "iso": "BRA",
+        "crop": "soybeans",
+        "area": "Rio Grande do Sul",
+        "lat": -28.3,
+        "lon": -53.5,
+        "calendar": {
+          "plant": [
+            10,
+            11,
+            12
+          ],
+          "harvest": [
+            3,
+            4,
+            5
+          ],
+          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
+          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
+        },
+        "season": {
+          "start": "2026-10-01",
+          "end": "2027-05-31",
+          "in_season": true,
+          "stages": [
+            {
+              "stage": "planting",
+              "from": "2026-10-01",
+              "to": "2026-12-31"
+            },
+            {
+              "stage": "mid-season",
+              "from": "2027-01-01",
+              "to": "2027-02-28"
+            },
+            {
+              "stage": "harvest",
+              "from": "2027-03-01",
+              "to": "2027-05-31"
+            }
+          ]
+        },
+        "crop_label": "soybeans",
+        "production_share": 0.116,
+        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
+        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
+        "country": "Brazil",
+        "region": "Americas",
+        "geo": {
+          "lat": -28.3,
+          "lon": -53.5,
+          "bbox": [
+            -54.5,
+            -29.3,
+            -52.5,
+            -27.3
+          ],
+          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
+        },
+        "stage_now": "planting",
+        "stages_next_6w": [
+          "planting",
+          "mid-season"
+        ],
+        "satellite": {
+          "vhi": {
+            "class": "favorable",
+            "class_label": "favorable",
+            "colour": "#38a800",
+            "trend": "steady",
+            "meaning": "Rio Grande do Sul soy cropland looks better than usual during planting; 59th percentile for the week in 1991-2020.",
+            "data_date": "2026-12-16",
+            "value_text": "VHI 60: favorable, +1 in 4 weeks (steady)",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "fired": false,
+            "strong": false
+          },
+          "spi": {
+            "class": "very_wet",
+            "class_label": "very wet",
+            "colour": "#4292c6",
+            "trend": "wetter",
+            "meaning": "The last 30 days in Rio Grande do Sul were very wet for soy during planting; season so far 127% of normal.",
+            "data_date": "2026-12-15",
+            "value_text": "30-day SPI +1.7: very wet; season so far 127% of normal",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "fired": true,
+            "strong": true
+          },
+          "fires": {
+            "class": "no_baseline",
+            "class_label": "no baseline yet",
+            "colour": "#ffffff",
+            "trend": "steady",
+            "meaning": "0 fire detections near Rio Grande do Sul in 7 days; no baseline yet to compare with last year.",
+            "data_date": "2026-12-20",
+            "value_text": "0 VIIRS detections; no baseline yet",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "fired": false,
+            "strong": false
+          }
+        },
+        "level": "warning",
+        "why": [
+          "Too wet during planting: 321 mm in 30 days against 145 mm normal (SPI +1.7); root-zone soil wet (0.486 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.407)); soybeans harvest Mar-May 2027."
+        ],
+        "drivers": [
+          "soil",
+          "sat_rain",
+          "fc_wet"
+        ],
+        "indicators": [
+          {
+            "key": "fc_dry",
+            "label": "Forecast dry spell",
+            "basis": "forecast",
+            "direction": "dry",
+            "value_text": "8% of runs below the driest fifth (median 358.3 mm vs normal 254.9 mm)",
+            "percentile_text": "20% of runs in a normal year (ERA5 1991-2020)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_wet",
+            "label": "Forecast excess rain",
+            "basis": "forecast",
+            "direction": "wet",
+            "value_text": "55% of runs above the wettest fifth",
+            "percentile_text": "20% normal (ERA5 1991-2020)",
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "40% of runs (strong 60%)",
+            "fired": true,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_heat",
+            "label": "Forecast heat",
+            "basis": "forecast",
+            "direction": "heat",
+            "value_text": "not computed: the hottest tenth of 1991-2020 had no day at the limit",
+            "percentile_text": null,
+            "lead": "2026-12-21 to 2027-02-03",
+            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
+            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+            "as_of": "2026-12-21",
+            "threshold": "limit 35 C",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "fc_frost",
+            "label": "Forecast frost",
+            "basis": "forecast",
+            "direction": "frost",
+            "value_text": "withheld: model and history minimum temperatures differ by 2.1 C",
+            "percentile_text": null,
+            "lead": null,
+            "source": "ECMWF EC46 via Open-Meteo",
+            "url": null,
+            "as_of": "2026-12-21",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_rain",
+            "label": "Season rain so far",
+            "basis": "observed",
+            "direction": "dry",
+            "value_text": "642.4 mm since 2026-10-01 (normal 466.3 mm)",
+            "percentile_text": "23 of 30 years drier in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-16)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-16",
+            "threshold": "driest 10% of 1991-2020 (strong 5%)",
+            "fired": false,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "obs_heat",
+            "label": "Hot days so far",
+            "basis": "observed",
+            "direction": "heat",
+            "value_text": "0 days at or above 35 C (mean 0.1)",
+            "percentile_text": "4 of 30 years hotter in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-16)",
+            "source": "ERA5 reanalysis via Open-Meteo",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-16",
+            "threshold": "hotter than 90% of 1991-2020",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false
+          },
+          {
+            "key": "soil",
+            "label": "Root-zone soil moisture",
+            "basis": "observed",
+            "direction": "soil_wet",
+            "value_text": "0.486 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.407)",
+            "percentile_text": "2 of 30 years wetter on the same week in 1991-2020 (ERA5)",
+            "lead": "now (to 2026-12-15)",
+            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
+            "url": "https://open-meteo.com/en/docs/historical-weather-api",
+            "as_of": "2026-12-15",
+            "threshold": "driest or wettest 10% of 1991-2020",
+            "fired": true,
+            "strong": false,
+            "stage_ok": true
+          },
+          {
+            "key": "sat_vhi",
+            "label": "Vegetation health (VHI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VHI 60: favorable, +1 in 4 weeks (steady)",
+            "percentile_text": "percentile 59 for the same week in 1991-2020",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "class": "favorable",
+            "class_label": "favorable",
+            "colour": "#38a800",
+            "trend": "steady",
+            "meaning": "Rio Grande do Sul soy cropland looks better than usual during planting; 59th percentile for the week in 1991-2020.",
+            "evidence": "vhp",
+            "critical_stage": false
+          },
+          {
+            "key": "sat_tci",
+            "label": "Thermal condition (TCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "TCI 75",
+            "percentile_text": "percentile 88 for the same week (1982-2025)",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
+            "as_of": "2026-12-16",
+            "threshold": "TCI < 25 and at or below percentile 10 for the week",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_vci",
+            "label": "Vegetation condition (VCI)",
+            "basis": "satellite",
+            "direction": "veg",
+            "value_text": "VCI 46, 1 weeks below p20",
+            "percentile_text": "percentile 14 for the same week",
+            "lead": "now",
+            "source": "NOAA STAR Vegetation Health (satellite, observed)",
+            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
+            "as_of": "2026-12-16",
+            "threshold": "below the 20th percentile for 3+ weeks",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "persist": false,
+            "observed": true,
+            "data_date": "2026-12-16",
+            "evidence": "vhp"
+          },
+          {
+            "key": "sat_rain",
+            "label": "Satellite rain (CHIRPS)",
+            "basis": "satellite",
+            "direction": "wet",
+            "value_text": "30-day SPI +1.7: very wet; season so far 127% of normal",
+            "percentile_text": "percentile 95 of 1991-2020",
+            "lead": "last 30 days",
+            "source": "CHIRPS (satellite and gauge, observed)",
+            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
+            "as_of": "2026-12-15",
+            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
+            "fired": true,
+            "strong": true,
+            "stage_ok": true,
+            "observed": true,
+            "data_date": "2026-12-15",
+            "class": "very_wet",
+            "class_label": "very wet",
+            "colour": "#4292c6",
+            "trend": "wetter",
+            "meaning": "The last 30 days in Rio Grande do Sul were very wet for soy during planting; season so far 127% of normal.",
+            "evidence": "season_rain",
+            "season_pct_of_normal": 127.0
+          },
+          {
+            "key": "sat_fires",
+            "label": "Fire detections, 7 days",
+            "basis": "satellite",
+            "direction": "context",
+            "value_text": "0 VIIRS detections; no baseline yet",
+            "percentile_text": null,
+            "lead": "last 7 days",
+            "source": "NASA FIRMS VIIRS (satellite, observed)",
+            "url": "https://firms.modaps.eosdis.nasa.gov/",
+            "as_of": "2026-12-20",
+            "threshold": "context only: fires do not set the level",
+            "fired": false,
+            "strong": false,
+            "stage_ok": false,
+            "observed": true,
+            "data_date": "2026-12-20",
+            "class": "no_baseline",
+            "class_label": "no baseline yet",
+            "colour": "#ffffff",
+            "trend": "steady",
+            "meaning": "0 fire detections near Rio Grande do Sul in 7 days; no baseline yet to compare with last year.",
+            "evidence": "fires",
+            "last_year_7d": null
+          },
+          {
+            "key": "enso",
+            "label": "El Niño fitted yield change",
+            "basis": "modelled",
+            "direction": "context",
+            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
+            "percentile_text": null,
+            "lead": null,
+            "source": "FoodShield El Niño model",
+            "url": "https://www.foodshield.nl/elnino/harvests",
+            "as_of": "2026-12-22",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "enso_lit",
+            "label": "El Niño teleconnection (published)",
+            "basis": "published",
+            "direction": "context",
+            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
+            "percentile_text": null,
+            "lead": null,
+            "source": "Published ENSO literature compiled in data/enso_regions.json",
+            "url": "https://www.foodshield.nl/elnino",
+            "as_of": "2026-12-22",
+            "threshold": null,
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          },
+          {
+            "key": "market_world",
+            "label": "World price, 3 months",
+            "basis": "market",
+            "direction": "context",
+            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
+            "percentile_text": null,
+            "lead": null,
+            "source": "World Bank Pink Sheet",
+            "url": "https://www.worldbank.org/en/research/commodity-markets",
+            "as_of": "2026-11",
+            "threshold": "+15% over 3 months",
+            "fired": false,
+            "strong": false,
+            "stage_ok": null
+          }
+        ],
+        "notes": [],
+        "what_would_change": [
+          "Alert if a second observed family fires (score 4+ from 2+ families, or 3+ with a forecast or El Niño loss agreeing)",
+          "Watch if the observed score falls to 1 with no forecast or El Niño agreement"
+        ],
+        "field_outlook_point": true,
+        "next_critical": {
+          "stage": "mid-season",
+          "from": "2027-01-01",
+          "days": 10
+        },
+        "skill": {
+          "status": "ok",
+          "years": "1982-2020",
+          "n_seasons": 39,
+          "base_rate_below_trend": 0.49,
+          "dry": {
+            "flagged": 8,
+            "below_trend": 6,
+            "mean_yield_anomaly_pct": -7.2,
+            "years": [
+              1982,
+              1991,
+              2004,
+              2005,
+              2006,
+              2012,
+              2013,
+              2020
+            ],
+            "p_chance": 0.128
+          },
+          "heat": {
+            "flagged": 9,
+            "below_trend": 8,
+            "mean_yield_anomaly_pct": -6.9,
+            "years": [
+              1986,
+              1991,
+              2000,
+              2005,
+              2012,
+              2013,
+              2014,
+              2019,
+              2020
+            ]
+          },
+          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -7.2% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
+        },
+        "ew_level_raw": "alert",
+        "ew_why_raw": [
+          "strong satellite rain (chirps) at a sensitive stage",
+          "forecast excess rain agrees, one step up"
+        ],
+        "ew_what_would_change_raw": [
+          "Warning if root-zone soil moisture falls back below its threshold: driest or wettest 10% of 1991-2020"
         ],
         "level_source": "crop_signals.json"
       },
@@ -1085,7 +1968,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -1477,7 +2360,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -1493,7 +2376,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -1888,7 +2771,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -1920,7 +2803,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-02-01",
-          "days": 42
+          "days": 41
         },
         "skill": {
           "status": "ok",
@@ -2292,7 +3175,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -2308,7 +3191,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -2340,7 +3223,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -2738,7 +3621,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -2754,25 +3637,9 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "policy",
-            "label": "Export measure",
-            "basis": "policy",
-            "direction": "context",
-            "value_text": "Maize export ban (official, from 2025-11)",
-            "percentile_text": null,
-            "lead": null,
-            "source": "Malawi Ministry of Trade spokesperson, reported by Times 360 Malawi, 2 Jun 2026",
-            "url": "https://times.mw/maize-export-ban-still-intact-ministry/",
-            "as_of": "2025-11",
-            "threshold": "official measure in force",
-            "fired": true,
             "strong": false,
             "stage_ok": null
           },
@@ -2809,9 +3676,7 @@
             "stage_ok": null
           }
         ],
-        "notes": [
-          "Export measure: Maize export ban (official, from 2025-11) (listed, never sets a level)"
-        ],
+        "notes": [],
         "what_would_change": [
           "Alert if a second observed family fires (score 4+ from 2+ families, or 3+ with a forecast or El Niño loss agreeing)",
           "Watch if the observed score falls to 1 with no forecast or El Niño agreement"
@@ -2943,7 +3808,7 @@
         },
         "level": "warning",
         "why": [
-          "30-day rain moderately dry (SPI -1.1); El Niño published effect -13.2% (raises the level one step); rests on one signal (rain); palm oil harvest all year."
+          "30-day rain moderately dry (SPI -1.1); El Niño modelled effect -9.6% (raises the level one step); rests on one signal (rain); palm oil harvest all year."
         ],
         "drivers": [
           "sat_rain",
@@ -3154,7 +4019,7 @@
             "lead": "harvest Jan-Dec 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": true,
             "strong": false,
@@ -3170,7 +4035,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -3291,7 +4156,7 @@
         },
         "level": "warning",
         "why": [
-          "30-day rain severely dry (SPI -1.8); El Niño published effect -13.2% (agrees, level unchanged); rests on one signal (rain); palm oil harvest all year."
+          "30-day rain severely dry (SPI -1.8); El Niño modelled effect -9.6% (raises the level one step); rests on one signal (rain); palm oil harvest all year."
         ],
         "drivers": [
           "sat_tci",
@@ -3470,7 +4335,7 @@
             "lead": "harvest Jan-Dec 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": true,
             "strong": false,
@@ -3486,7 +4351,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -3876,7 +4741,7 @@
             "lead": "harvest May-Jun 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": true,
             "strong": false,
@@ -3892,7 +4757,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -3924,7 +4789,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -4263,7 +5128,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -4279,7 +5144,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -4327,7 +5192,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -4710,7 +5575,7 @@
             "lead": "harvest Apr-Jun 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -4726,7 +5591,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -5149,7 +6014,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -5165,7 +6030,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -5196,7 +6061,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -5561,7 +6426,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -5577,7 +6442,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -5992,7 +6857,7 @@
             "lead": "harvest Mar-Jun 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -6008,7 +6873,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -6039,7 +6904,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-02-01",
-          "days": 42
+          "days": 41
         },
         "skill": {
           "status": "ok",
@@ -6404,7 +7269,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -6420,7 +7285,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -6558,7 +7423,7 @@
         },
         "level": "none",
         "why": [
-          "Root-zone soil 0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.460), wet soil counts only at harvest; coffee harvest Apr-Sep."
+          "Root-zone soil 0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.460), wet soil is not scored for this crop outside harvest; coffee harvest Apr-Sep."
         ],
         "drivers": [
           "obs_rain",
@@ -6770,7 +7635,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -7126,7 +7991,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -7142,7 +8007,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -7173,7 +8038,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -7528,7 +8393,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -7544,7 +8409,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -7577,7 +8442,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -7622,888 +8487,6 @@
         "ew_why_raw": [],
         "ew_what_would_change_raw": [
           "Watch if world price, 3 months reaches 15% (now -5%)"
-        ],
-        "level_source": "crop_signals.json"
-      },
-      {
-        "id": "bra-soy-pr",
-        "iso": "BRA",
-        "crop": "soybeans",
-        "area": "Parana (west)",
-        "lat": -24.5,
-        "lon": -53.0,
-        "calendar": {
-          "plant": [
-            10,
-            11,
-            12
-          ],
-          "harvest": [
-            3,
-            4,
-            5
-          ],
-          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
-          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
-        },
-        "season": {
-          "start": "2026-10-01",
-          "end": "2027-05-31",
-          "in_season": true,
-          "stages": [
-            {
-              "stage": "planting",
-              "from": "2026-10-01",
-              "to": "2026-12-31"
-            },
-            {
-              "stage": "mid-season",
-              "from": "2027-01-01",
-              "to": "2027-02-28"
-            },
-            {
-              "stage": "harvest",
-              "from": "2027-03-01",
-              "to": "2027-05-31"
-            }
-          ]
-        },
-        "crop_label": "soybeans",
-        "production_share": 0.077,
-        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
-        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
-        "country": "Brazil",
-        "region": "Americas",
-        "geo": {
-          "lat": -24.5,
-          "lon": -53.0,
-          "bbox": [
-            -54.0,
-            -25.5,
-            -52.0,
-            -23.5
-          ],
-          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
-        },
-        "stage_now": "planting",
-        "stages_next_6w": [
-          "planting",
-          "mid-season"
-        ],
-        "satellite": {
-          "vhi": {
-            "class": "normal",
-            "class_label": "no stress",
-            "colour": "#b5d99c",
-            "trend": "steady",
-            "meaning": "Parana (west) soy cropland shows no stress during planting.",
-            "data_date": "2026-12-16",
-            "value_text": "VHI 59: no stress, -1 in 4 weeks (steady)",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "fired": false,
-            "strong": false
-          },
-          "spi": {
-            "class": "extremely_wet",
-            "class_label": "extremely wet",
-            "colour": "#08519c",
-            "trend": "steady",
-            "meaning": "The last 30 days in Parana (west) were extremely wet for soy during planting; season so far 210% of normal.",
-            "data_date": "2026-12-15",
-            "value_text": "30-day SPI +2.6: extremely wet; season so far 210% of normal",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "fired": true,
-            "strong": true
-          },
-          "fires": {
-            "class": "few",
-            "class_label": "few fires",
-            "colour": "#f0f0f0",
-            "trend": "steady",
-            "meaning": "Few fires near Parana (west): 1 detection in 7 days, 5 in the same week last year.",
-            "data_date": "2026-12-20",
-            "value_text": "1 VIIRS detections, 5 in the same week last year",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "fired": false,
-            "strong": false
-          }
-        },
-        "level": "none",
-        "why": [
-          "Rain 210% of normal since Oct 2026 (922 vs 440 mm normal), not scored when wet outside harvest; vegetation: no stress (VHI 59, normal 59 for the week); root-zone soil 0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.410), wet soil counts only at harvest; soybeans harvest Mar-May 2027."
-        ],
-        "drivers": [
-          "obs_rain",
-          "soil"
-        ],
-        "indicators": [
-          {
-            "key": "fc_dry",
-            "label": "Forecast dry spell",
-            "basis": "forecast",
-            "direction": "dry",
-            "value_text": "10% of runs below the driest fifth (median 286.8 mm vs normal 250 mm)",
-            "percentile_text": "20% of runs in a normal year (NASA POWER 1991-2020)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_wet",
-            "label": "Forecast excess rain",
-            "basis": "forecast",
-            "direction": "wet",
-            "value_text": "45% of runs above the wettest fifth",
-            "percentile_text": "20% normal (NASA POWER 1991-2020)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": true,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_heat",
-            "label": "Forecast heat",
-            "basis": "forecast",
-            "direction": "heat",
-            "value_text": "0% of runs with more days at or above 35 C than the hottest tenth",
-            "percentile_text": "10% normal (NASA POWER 1991-2020)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "30% of runs (strong 50%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_frost",
-            "label": "Forecast frost",
-            "basis": "forecast",
-            "direction": "frost",
-            "value_text": "0% of runs with a day below 0 C (lowest Tmin, median run 18.3 C)",
-            "percentile_text": "0% of 1991-2020 years had one on the same days (NASA POWER)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "30% of runs and 20 points above history",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "obs_rain",
-            "label": "Season rain so far",
-            "basis": "observed",
-            "direction": "wet",
-            "value_text": "809.5 mm since the first planting month (normal 421.4 mm)",
-            "percentile_text": "0 of 30 years wetter in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-15)",
-            "source": "ERA5 reanalysis via Open-Meteo",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-15",
-            "threshold": "wettest 10% of 1991-2020",
-            "fired": true,
-            "strong": true,
-            "stage_ok": true
-          },
-          {
-            "key": "soil",
-            "label": "Root-zone soil moisture",
-            "basis": "observed",
-            "direction": "soil_wet",
-            "value_text": "0.499 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.410)",
-            "percentile_text": "0 of 30 years wetter on the same week in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-15)",
-            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-15",
-            "threshold": "driest or wettest 10% of 1991-2020",
-            "fired": true,
-            "strong": true,
-            "stage_ok": true
-          },
-          {
-            "key": "sat_vhi",
-            "label": "Vegetation health (VHI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VHI 59: no stress, -1 in 4 weeks (steady)",
-            "percentile_text": "percentile 45 for the same week in 1991-2020",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "class": "normal",
-            "class_label": "no stress",
-            "colour": "#b5d99c",
-            "trend": "steady",
-            "meaning": "Parana (west) soy cropland shows no stress during planting.",
-            "evidence": "vhp",
-            "critical_stage": false
-          },
-          {
-            "key": "sat_tci",
-            "label": "Thermal condition (TCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "TCI 81",
-            "percentile_text": "percentile 95 for the same week (1982-2025)",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=16&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "TCI < 25 and at or below percentile 10 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_vci",
-            "label": "Vegetation condition (VCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VCI 36, 6 weeks below p20",
-            "percentile_text": "percentile 5 for the same week",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
-            "as_of": "2026-12-16",
-            "threshold": "below the 20th percentile for 3+ weeks",
-            "fired": true,
-            "strong": false,
-            "stage_ok": false,
-            "persist": true,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_rain",
-            "label": "Satellite rain (CHIRPS)",
-            "basis": "satellite",
-            "direction": "wet",
-            "value_text": "30-day SPI +2.6: extremely wet; season so far 210% of normal",
-            "percentile_text": "percentile 100 of 1991-2020",
-            "lead": "last 30 days",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "as_of": "2026-12-15",
-            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
-            "fired": true,
-            "strong": true,
-            "stage_ok": true,
-            "observed": true,
-            "data_date": "2026-12-15",
-            "class": "extremely_wet",
-            "class_label": "extremely wet",
-            "colour": "#08519c",
-            "trend": "steady",
-            "meaning": "The last 30 days in Parana (west) were extremely wet for soy during planting; season so far 210% of normal.",
-            "evidence": "season_rain",
-            "season_pct_of_normal": 210.0
-          },
-          {
-            "key": "sat_fires",
-            "label": "Fire detections, 7 days",
-            "basis": "satellite",
-            "direction": "context",
-            "value_text": "1 VIIRS detections, 5 in the same week last year",
-            "percentile_text": null,
-            "lead": "last 7 days",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "as_of": "2026-12-20",
-            "threshold": "context only: fires do not set the level",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-20",
-            "class": "few",
-            "class_label": "few fires",
-            "colour": "#f0f0f0",
-            "trend": "steady",
-            "meaning": "Few fires near Parana (west): 1 detection in 7 days, 5 in the same week last year.",
-            "evidence": "fires",
-            "last_year_7d": 5.0
-          },
-          {
-            "key": "enso",
-            "label": "El Niño fitted yield change",
-            "basis": "modelled",
-            "direction": "context",
-            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
-            "percentile_text": null,
-            "lead": null,
-            "source": "FoodShield El Niño model",
-            "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "enso_lit",
-            "label": "El Niño teleconnection (published)",
-            "basis": "published",
-            "direction": "context",
-            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
-            "percentile_text": null,
-            "lead": null,
-            "source": "Published ENSO literature compiled in data/enso_regions.json",
-            "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "market_world",
-            "label": "World price, 3 months",
-            "basis": "market",
-            "direction": "context",
-            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
-            "percentile_text": null,
-            "lead": null,
-            "source": "World Bank Pink Sheet",
-            "url": "https://www.worldbank.org/en/research/commodity-markets",
-            "as_of": "2026-11",
-            "threshold": "+15% over 3 months",
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          }
-        ],
-        "notes": [],
-        "what_would_change": [
-          "Watch if an observed reading (NOAA vegetation, CHIRPS rain, ERA5 soil or heat) crosses its threshold at a sensitive stage"
-        ],
-        "field_outlook_point": false,
-        "next_critical": {
-          "stage": "mid-season",
-          "from": "2027-01-01",
-          "days": 11
-        },
-        "skill": {
-          "status": "ok",
-          "years": "1982-2020",
-          "n_seasons": 39,
-          "base_rate_below_trend": 0.49,
-          "dry": {
-            "flagged": 8,
-            "below_trend": 6,
-            "mean_yield_anomaly_pct": -6.7,
-            "years": [
-              1982,
-              1984,
-              1991,
-              1992,
-              2004,
-              2005,
-              2012,
-              2014
-            ],
-            "p_chance": 0.128
-          },
-          "heat": {
-            "flagged": 9,
-            "below_trend": 7,
-            "mean_yield_anomaly_pct": -6.0,
-            "years": [
-              1985,
-              1986,
-              1988,
-              1991,
-              1992,
-              2005,
-              2012,
-              2013,
-              2014
-            ]
-          },
-          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -6.7% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
-        },
-        "ew_level_raw": "alert",
-        "ew_why_raw": [
-          "two strong observed indicators at sensitive stages"
-        ],
-        "ew_what_would_change_raw": [
-          "Warning if season rain so far falls back below its threshold: wettest 10% of 1991-2020"
-        ],
-        "level_source": "crop_signals.json"
-      },
-      {
-        "id": "bra-soy-rs",
-        "iso": "BRA",
-        "crop": "soybeans",
-        "area": "Rio Grande do Sul",
-        "lat": -28.3,
-        "lon": -53.5,
-        "calendar": {
-          "plant": [
-            10,
-            11,
-            12
-          ],
-          "harvest": [
-            3,
-            4,
-            5
-          ],
-          "source": "https://web.archive.org/web/20210322140634id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/br_br_calendar.png",
-          "note": "Grey (mid-season) covers Jan-Feb, orange starts at the Feb/Mar gridline; could be read as Feb-May."
-        },
-        "season": {
-          "start": "2026-10-01",
-          "end": "2027-05-31",
-          "in_season": true,
-          "stages": [
-            {
-              "stage": "planting",
-              "from": "2026-10-01",
-              "to": "2026-12-31"
-            },
-            {
-              "stage": "mid-season",
-              "from": "2027-01-01",
-              "to": "2027-02-28"
-            },
-            {
-              "stage": "harvest",
-              "from": "2027-03-01",
-              "to": "2027-05-31"
-            }
-          ]
-        },
-        "crop_label": "soybeans",
-        "production_share": 0.116,
-        "production_share_source": "MIRCA2000 v1.1 harvested area around 2000, irrigated + rainfed (Portmann, Siebert and Doell 2010, doi:10.1029/2008GB003435): share of the country's harvested area of the crop inside the 2-degree box around the point. Area, not production.",
-        "production_share_basis": "harvested area, MIRCA2000 (about 2000), inside the 2-degree box",
-        "country": "Brazil",
-        "region": "Americas",
-        "geo": {
-          "lat": -28.3,
-          "lon": -53.5,
-          "bbox": [
-            -54.5,
-            -29.3,
-            -52.5,
-            -27.3
-          ],
-          "bbox_note": "2-degree box around the grid point; not the growing-area outline"
-        },
-        "stage_now": "planting",
-        "stages_next_6w": [
-          "planting",
-          "mid-season"
-        ],
-        "satellite": {
-          "vhi": {
-            "class": "favorable",
-            "class_label": "favorable",
-            "colour": "#38a800",
-            "trend": "steady",
-            "meaning": "Rio Grande do Sul soy cropland looks better than usual during planting; 59th percentile for the week in 1991-2020.",
-            "data_date": "2026-12-16",
-            "value_text": "VHI 60: favorable, +1 in 4 weeks (steady)",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "fired": false,
-            "strong": false
-          },
-          "spi": {
-            "class": "very_wet",
-            "class_label": "very wet",
-            "colour": "#4292c6",
-            "trend": "wetter",
-            "meaning": "The last 30 days in Rio Grande do Sul were very wet for soy during planting; season so far 127% of normal.",
-            "data_date": "2026-12-15",
-            "value_text": "30-day SPI +1.7: very wet; season so far 127% of normal",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "fired": true,
-            "strong": true
-          },
-          "fires": {
-            "class": "no_baseline",
-            "class_label": "no baseline yet",
-            "colour": "#ffffff",
-            "trend": "steady",
-            "meaning": "0 fire detections near Rio Grande do Sul in 7 days; no baseline yet to compare with last year.",
-            "data_date": "2026-12-20",
-            "value_text": "0 VIIRS detections; no baseline yet",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "fired": false,
-            "strong": false
-          }
-        },
-        "level": "none",
-        "why": [
-          "Root-zone soil 0.486 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.407), wet soil counts only at harvest; soybeans harvest Mar-May 2027."
-        ],
-        "drivers": [
-          "soil",
-          "sat_rain",
-          "fc_wet"
-        ],
-        "indicators": [
-          {
-            "key": "fc_dry",
-            "label": "Forecast dry spell",
-            "basis": "forecast",
-            "direction": "dry",
-            "value_text": "8% of runs below the driest fifth (median 358.3 mm vs normal 254.9 mm)",
-            "percentile_text": "20% of runs in a normal year (ERA5 1991-2020)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_wet",
-            "label": "Forecast excess rain",
-            "basis": "forecast",
-            "direction": "wet",
-            "value_text": "55% of runs above the wettest fifth",
-            "percentile_text": "20% normal (ERA5 1991-2020)",
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "40% of runs (strong 60%)",
-            "fired": true,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_heat",
-            "label": "Forecast heat",
-            "basis": "forecast",
-            "direction": "heat",
-            "value_text": "not computed: the hottest tenth of 1991-2020 had no day at the limit",
-            "percentile_text": null,
-            "lead": "2026-12-21 to 2027-02-03",
-            "source": "ECMWF EC46 via Open-Meteo, against ERA5 1991-2020 (field weather outlook)",
-            "url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
-            "as_of": "2026-12-21",
-            "threshold": "limit 35 C",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "fc_frost",
-            "label": "Forecast frost",
-            "basis": "forecast",
-            "direction": "frost",
-            "value_text": "withheld: model and history minimum temperatures differ by 2.1 C",
-            "percentile_text": null,
-            "lead": null,
-            "source": "ECMWF EC46 via Open-Meteo",
-            "url": null,
-            "as_of": "2026-12-21",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "obs_rain",
-            "label": "Season rain so far",
-            "basis": "observed",
-            "direction": "dry",
-            "value_text": "642.4 mm since 2026-10-01 (normal 466.3 mm)",
-            "percentile_text": "23 of 30 years drier in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-16)",
-            "source": "ERA5 reanalysis via Open-Meteo",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-16",
-            "threshold": "driest 10% of 1991-2020 (strong 5%)",
-            "fired": false,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "obs_heat",
-            "label": "Hot days so far",
-            "basis": "observed",
-            "direction": "heat",
-            "value_text": "0 days at or above 35 C (mean 0.1)",
-            "percentile_text": "4 of 30 years hotter in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-16)",
-            "source": "ERA5 reanalysis via Open-Meteo",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-16",
-            "threshold": "hotter than 90% of 1991-2020",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false
-          },
-          {
-            "key": "soil",
-            "label": "Root-zone soil moisture",
-            "basis": "observed",
-            "direction": "soil_wet",
-            "value_text": "0.486 m3/m3 at 0-100 cm, 2026-12-09 to 2026-12-15 (normal 0.407)",
-            "percentile_text": "2 of 30 years wetter on the same week in 1991-2020 (ERA5)",
-            "lead": "now (to 2026-12-15)",
-            "source": "ERA5 reanalysis via Open-Meteo (soil moisture 0-100 cm)",
-            "url": "https://open-meteo.com/en/docs/historical-weather-api",
-            "as_of": "2026-12-15",
-            "threshold": "driest or wettest 10% of 1991-2020",
-            "fired": true,
-            "strong": false,
-            "stage_ok": true
-          },
-          {
-            "key": "sat_vhi",
-            "label": "Vegetation health (VHI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VHI 60: favorable, +1 in 4 weeks (steady)",
-            "percentile_text": "percentile 59 for the same week in 1991-2020",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "NOAA moderate drought or worse (VHI < 36; strong: severe or worse, VHI < 26) and VHI at or below percentile 20 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "class": "favorable",
-            "class_label": "favorable",
-            "colour": "#38a800",
-            "trend": "steady",
-            "meaning": "Rio Grande do Sul soy cropland looks better than usual during planting; 59th percentile for the week in 1991-2020.",
-            "evidence": "vhp",
-            "critical_stage": false
-          },
-          {
-            "key": "sat_tci",
-            "label": "Thermal condition (TCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "TCI 75",
-            "percentile_text": "percentile 88 for the same week (1982-2025)",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/get_TS_admin.php?provinceID=21&country=BRA&adminVHversion=GC_current&yearlyTag=Weekly&type=Mean&TagCropland=crop&year1=1982&year2=2026",
-            "as_of": "2026-12-16",
-            "threshold": "TCI < 25 and at or below percentile 10 for the week",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_vci",
-            "label": "Vegetation condition (VCI)",
-            "basis": "satellite",
-            "direction": "veg",
-            "value_text": "VCI 46, 1 weeks below p20",
-            "percentile_text": "percentile 14 for the same week",
-            "lead": "now",
-            "source": "NOAA STAR Vegetation Health (satellite, observed)",
-            "url": "https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/",
-            "as_of": "2026-12-16",
-            "threshold": "below the 20th percentile for 3+ weeks",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "persist": false,
-            "observed": true,
-            "data_date": "2026-12-16",
-            "evidence": "vhp"
-          },
-          {
-            "key": "sat_rain",
-            "label": "Satellite rain (CHIRPS)",
-            "basis": "satellite",
-            "direction": "wet",
-            "value_text": "30-day SPI +1.7: very wet; season so far 127% of normal",
-            "percentile_text": "percentile 95 of 1991-2020",
-            "lead": "last 30 days",
-            "source": "CHIRPS (satellite and gauge, observed)",
-            "url": "https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/Total_06PentAccum_2026_p69.tif",
-            "as_of": "2026-12-15",
-            "threshold": "30-day SPI <= -1 or >= +1 (WMO moderately dry/wet; strong at 1.5), or season -40% / +60% vs normal after 6+ pentads",
-            "fired": true,
-            "strong": true,
-            "stage_ok": true,
-            "observed": true,
-            "data_date": "2026-12-15",
-            "class": "very_wet",
-            "class_label": "very wet",
-            "colour": "#4292c6",
-            "trend": "wetter",
-            "meaning": "The last 30 days in Rio Grande do Sul were very wet for soy during planting; season so far 127% of normal.",
-            "evidence": "season_rain",
-            "season_pct_of_normal": 127.0
-          },
-          {
-            "key": "sat_fires",
-            "label": "Fire detections, 7 days",
-            "basis": "satellite",
-            "direction": "context",
-            "value_text": "0 VIIRS detections; no baseline yet",
-            "percentile_text": null,
-            "lead": "last 7 days",
-            "source": "NASA FIRMS VIIRS (satellite, observed)",
-            "url": "https://firms.modaps.eosdis.nasa.gov/",
-            "as_of": "2026-12-20",
-            "threshold": "context only: fires do not set the level",
-            "fired": false,
-            "strong": false,
-            "stage_ok": false,
-            "observed": true,
-            "data_date": "2026-12-20",
-            "class": "no_baseline",
-            "class_label": "no baseline yet",
-            "colour": "#ffffff",
-            "trend": "steady",
-            "meaning": "0 fire detections near Rio Grande do Sul in 7 days; no baseline yet to compare with last year.",
-            "evidence": "fires",
-            "last_year_7d": null
-          },
-          {
-            "key": "enso",
-            "label": "El Niño fitted yield change",
-            "basis": "modelled",
-            "direction": "context",
-            "value_text": "not fitted or no El Niño slope for this pair in FAOSTAT 1961-2024",
-            "percentile_text": null,
-            "lead": null,
-            "source": "FoodShield El Niño model",
-            "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "enso_lit",
-            "label": "El Niño teleconnection (published)",
-            "basis": "published",
-            "direction": "context",
-            "value_text": "Brazil · Centre-West, North & Northeast: El Niño tends to bring drier conditions (Oct-Dec planting, Feb-Jun safrinha); confidence medium",
-            "percentile_text": null,
-            "lead": null,
-            "source": "Published ENSO literature compiled in data/enso_regions.json",
-            "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
-            "threshold": null,
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          },
-          {
-            "key": "market_world",
-            "label": "World price, 3 months",
-            "basis": "market",
-            "direction": "context",
-            "value_text": "Soybeans: 508 ($/mt), +5.4% since 2026-08",
-            "percentile_text": null,
-            "lead": null,
-            "source": "World Bank Pink Sheet",
-            "url": "https://www.worldbank.org/en/research/commodity-markets",
-            "as_of": "2026-11",
-            "threshold": "+15% over 3 months",
-            "fired": false,
-            "strong": false,
-            "stage_ok": null
-          }
-        ],
-        "notes": [],
-        "what_would_change": [
-          "Watch if an observed reading (NOAA vegetation, CHIRPS rain, ERA5 soil or heat) crosses its threshold at a sensitive stage"
-        ],
-        "field_outlook_point": true,
-        "next_critical": {
-          "stage": "mid-season",
-          "from": "2027-01-01",
-          "days": 11
-        },
-        "skill": {
-          "status": "ok",
-          "years": "1982-2020",
-          "n_seasons": 39,
-          "base_rate_below_trend": 0.49,
-          "dry": {
-            "flagged": 8,
-            "below_trend": 6,
-            "mean_yield_anomaly_pct": -7.2,
-            "years": [
-              1982,
-              1991,
-              2004,
-              2005,
-              2006,
-              2012,
-              2013,
-              2020
-            ],
-            "p_chance": 0.128
-          },
-          "heat": {
-            "flagged": 9,
-            "below_trend": 8,
-            "mean_yield_anomaly_pct": -6.9,
-            "years": [
-              1986,
-              1991,
-              2000,
-              2005,
-              2012,
-              2013,
-              2014,
-              2019,
-              2020
-            ]
-          },
-          "text": "In the 8 driest mid-season windows at this point (1982-2020), national yield came in below trend 6 times, against 49% of all 39 seasons (mean -7.2% vs trend; 6 or more by chance: p = 0.13). Driest fifth of mid-season rain, weather known; not a test of the forecast."
-        },
-        "ew_level_raw": "alert",
-        "ew_why_raw": [
-          "strong satellite rain (chirps) at a sensitive stage",
-          "forecast excess rain agrees, one step up"
-        ],
-        "ew_what_would_change_raw": [
-          "Warning if root-zone soil moisture falls back below its threshold: driest or wettest 10% of 1991-2020"
         ],
         "level_source": "crop_signals.json"
       },
@@ -8761,7 +8744,7 @@
             "lead": "harvest Apr-Nov 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -9032,7 +9015,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -9063,7 +9046,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-06-01",
-          "days": 162
+          "days": 161
         },
         "skill": {
           "status": "ok",
@@ -9230,7 +9213,7 @@
         },
         "level": "none",
         "why": [
-          "Off season, not scored: rain 161% of normal since Oct 2026 (153 vs 95 mm normal) (30-day SPI +0.2); vegetation: no stress (VHI 54, normal 49 for the week); wheat harvest Jun 2027."
+          "Winter dormancy, not scored: rain 161% of normal since Oct 2026 (153 vs 95 mm normal) (30-day SPI +0.2); vegetation: no stress (VHI 54, normal 49 for the week); wheat harvest Jun 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -9406,7 +9389,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -9437,7 +9420,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -9724,7 +9707,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -10019,7 +10002,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -10321,7 +10304,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -10368,7 +10351,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-06-01",
-          "days": 162
+          "days": 161
         },
         "skill": {
           "status": "ok",
@@ -10514,7 +10497,7 @@
         },
         "level": "none",
         "why": [
-          "Off season, not scored: rain 35% below normal since Oct 2026 (122 vs 187 mm normal) (30-day SPI +0.5); vegetation: no stress (VHI 44, normal 46 for the week); wheat harvest Jul-Aug 2027."
+          "Winter dormancy, not scored: rain 35% below normal since Oct 2026 (122 vs 187 mm normal) (30-day SPI +0.5); vegetation: no stress (VHI 44, normal 46 for the week); Copernicus drought indicator at Warning or Alert on 89% of the area (2026-12-01, not scored at this stage); wheat harvest Jul-Aug 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -10690,7 +10673,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -10721,7 +10704,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -11005,7 +10988,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -11329,7 +11312,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -11345,7 +11328,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -11691,7 +11674,7 @@
             "lead": "harvest Sep-Dec 2026",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -12012,7 +11995,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -12028,7 +12011,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -12335,7 +12318,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -12640,7 +12623,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -12805,7 +12788,7 @@
         },
         "level": "none",
         "why": [
-          "Rain 153% of normal since Oct 2026 (74 vs 48 mm normal), not scored when wet outside harvest; vegetation below the stress line (VHI 34, normal 44 for the week), not scored at planting; wheat harvest Feb-Jun 2027."
+          "Rain 153% of normal since Oct 2026 (74 vs 48 mm normal), under the wet line that sets a level (30-day SPI +1.5 with 100 mm, or a season 60% and 100 mm above normal); vegetation below the stress line (VHI 34, normal 44 for the week), not scored at planting; wheat harvest Feb-Jun 2027."
         ],
         "drivers": [
           "sat_vhi"
@@ -12999,7 +12982,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -13015,7 +12998,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -13062,7 +13045,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -13433,7 +13416,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -13740,7 +13723,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -13771,7 +13754,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-08-01",
-          "days": 223
+          "days": 222
         },
         "skill": {
           "status": "not back-tested"
@@ -14029,7 +14012,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -14076,7 +14059,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-07-01",
-          "days": 192
+          "days": 191
         },
         "skill": {
           "status": "ok",
@@ -14355,7 +14338,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -14402,7 +14385,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-08-01",
-          "days": 223
+          "days": 222
         },
         "skill": {
           "status": "ok",
@@ -14729,7 +14712,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -14778,7 +14761,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "not back-tested"
@@ -14912,7 +14895,7 @@
         },
         "level": "none",
         "why": [
-          "Off season; wheat harvest Jul-Aug 2027."
+          "Winter dormancy; wheat harvest Jul-Aug 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -15088,7 +15071,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -15119,7 +15102,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -15276,7 +15259,7 @@
         },
         "level": "none",
         "why": [
-          "Off season, not scored: vegetation below the stress line (VHI 37, normal 36 for the week, 20 weeks running); wheat harvest Jul 2027."
+          "Winter dormancy, not scored: vegetation below the stress line (VHI 37, normal 36 for the week, 20 weeks running); wheat harvest Jul 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -15452,7 +15435,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -15483,7 +15466,7 @@
         "next_critical": {
           "stage": "flowering",
           "from": "2027-05-01",
-          "days": 131
+          "days": 130
         },
         "skill": {
           "status": "ok",
@@ -15796,7 +15779,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -16149,7 +16132,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -16474,7 +16457,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -16842,7 +16825,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -16873,7 +16856,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -17137,7 +17120,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -17168,7 +17151,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-06-01",
-          "days": 162
+          "days": 161
         },
         "skill": {
           "status": "ok",
@@ -17331,7 +17314,7 @@
         },
         "level": "none",
         "why": [
-          "Off season; wheat harvest Jul-Aug 2027."
+          "Winter dormancy; wheat harvest Jul-Aug 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -17507,7 +17490,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -17554,7 +17537,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -17816,7 +17799,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -17832,7 +17815,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -17863,7 +17846,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-06-01",
-          "days": 162
+          "days": 161
         },
         "skill": {
           "status": "ok",
@@ -18194,7 +18177,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -18450,7 +18433,7 @@
             "lead": "harvest Sep-Oct 2026",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -18466,7 +18449,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -18497,7 +18480,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-07-01",
-          "days": 192
+          "days": 191
         },
         "skill": {
           "status": "ok",
@@ -18665,7 +18648,7 @@
         },
         "level": "none",
         "why": [
-          "Off season; wheat harvest Jul-Aug 2027."
+          "Winter dormancy; wheat harvest Jul-Aug 2027."
         ],
         "drivers": [],
         "indicators": [
@@ -18841,7 +18824,7 @@
             "lead": "harvest Jul-Aug 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": false,
             "strong": false,
@@ -18857,7 +18840,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -18888,7 +18871,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-03-01",
-          "days": 70
+          "days": 69
         },
         "skill": {
           "status": "ok",
@@ -19204,7 +19187,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -19571,7 +19554,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -19994,7 +19977,7 @@
             "lead": "harvest Jun-Jul 2027",
             "source": "FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": "-5% or worse, pair passes the test",
             "fired": true,
             "strong": false,
@@ -20010,7 +19993,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -20041,7 +20024,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-02-01",
-          "days": 42
+          "days": 41
         },
         "skill": {
           "status": "ok",
@@ -20439,7 +20422,7 @@
             "lead": null,
             "source": "FoodShield El Niño model",
             "url": "https://www.foodshield.nl/elnino/harvests",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -20455,7 +20438,7 @@
             "lead": null,
             "source": "Published ENSO literature compiled in data/enso_regions.json",
             "url": "https://www.foodshield.nl/elnino",
-            "as_of": "2026-12-21",
+            "as_of": "2026-12-22",
             "threshold": null,
             "fired": false,
             "strong": false,
@@ -20486,7 +20469,7 @@
         "next_critical": {
           "stage": "mid-season",
           "from": "2027-01-01",
-          "days": 11
+          "days": 10
         },
         "skill": {
           "status": "ok",
@@ -20530,10 +20513,10 @@
       }
     ],
     "counts": {
-      "alert": 0,
-      "warning": 10,
+      "alert": 1,
+      "warning": 11,
       "watch": 1,
-      "none": 45,
+      "none": 43,
       "no_data": 0
     },
     "counts_ew_raw": {
@@ -20546,16 +20529,16 @@
     "levels_from": {
       "file": "crop_signals.json",
       "used": true,
-      "as_of": "2026-12-21",
-      "generated_at": "2026-12-21T23:04:14.569220+00:00",
+      "as_of": "2026-12-22",
+      "generated_at": "2026-12-22T08:34:03.409976+00:00",
       "rows_matched": 56
     },
-    "rules": "Indicators fire on these thresholds:\n  forecast dry     share of EC46 runs below the driest fifth of 1991-2020 for the same in-season days >= 40% (strong >= 60%; normal 20%)\n  forecast wet     share of runs above the wettest fifth >= 40% (strong >= 60%; normal 20%)\n  forecast heat    share of runs with more days at or above the crop heat limit than the hottest tenth of 1991-2020 >= 30% (strong >= 50%; normal 10%)\n  forecast frost   share of runs with a day below 0 C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)\n  season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet\n  season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)\n  root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet\n  satellite VHI   NOAA STAR class moderate drought or worse (VHI < 36), strong at severe or worse (VHI < 26), in a week\n                   where VHI is at or below its 20th percentile for that week in 1991-2020. Classes: NOAA STAR VH\n                   (exceptional 0-5, extreme 6-15, severe 16-25, moderate 26-35, stressed under 40, favorable over 60)\n  satellite TCI    TCI below 25 in a week where TCI is at or below its 10th percentile (unusual canopy heat; same NOAA\n                   product as VHI: counted once with it, never strong)\n  satellite VCI    VCI below its 20th percentile for 3 or more weeks (same NOAA product as VHI: counted once with it)\n  satellite rain   CHIRPS 30-day SPI, WMO SPI classes: moderately dry (<= -1) or wet (>= +1) fires, severely dry\n                   (<= -1.5) or very wet (>= +1.5) is strong; also fires (not strong) when season rain so far is 40% or\n                   more below normal (dry) or 60% or more above (wet) after 6 or more pentads, where CHIRPS has no\n                   season-length SPI (counted once with the ERA5 season rain)\n  satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level\n  El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI\n  policy           an export measure on record as official, with no end date passed, on this crop from this country (listed, never sets a level)\n  market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year (listed, never sets a level)\nA satellite reading older than 21 days counts as no reading.\nEach weather indicator counts only when the crop stage it falls in is sensitive to it:\n  planting: dry, wet, frost, soil | vegetative: dry, frost, soil | mid-season and flowering: dry, heat, frost, soil, satellite\n  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none\n  year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite\nLevels come from observed indicators only (ERA5 season rain, heat and soil; NOAA vegetation health; CHIRPS rain):\n  Alert    two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at\n           sensitive stages; or two strong observed indicators fire at sensitive stages\n  Warning  one strong observed indicator at a sensitive stage; or two observed indicators at sensitive stages\n  Watch    one observed indicator at a sensitive stage; or an observed indicator outside a sensitive stage while the\n           crop is in season (out of season and dormant rows list their readings but do not rise on them)\n  No flag  nothing observed fired\n  No data  no weather or satellite reading for the row (an input is missing, kept from an earlier run or stale)\nA forecast (EC46) in the same direction as a fired observed indicator, or the El Niño model pointing to a loss with a\ndry observed indicator, lifts the level by one step, never more and never on its own. A forecast or El Niño signal with\nno observed indicator behind it sets no level; it is listed as a forecast note. Prices and export measures are listed\napart and never set a level.\nThe public level on the site is the crop-signal level (data/crop_signals.json); this table's own result is kept as\new_level_raw.",
+    "rules": "Indicators fire on these thresholds:\n  forecast dry     share of EC46 runs below the driest fifth of 1991-2020 for the same in-season days >= 40% (strong >= 60%; normal 20%)\n  forecast wet     share of runs above the wettest fifth >= 40% (strong >= 60%; normal 20%)\n  forecast heat    share of runs with more days at or above the crop heat limit than the hottest tenth of 1991-2020 >= 30% (strong >= 50%; normal 10%)\n  forecast frost   share of runs with a day below 0 C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)\n  season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet\n  season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)\n  root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet\n  satellite VHI   NOAA STAR class moderate drought or worse (VHI < 36), strong at severe or worse (VHI < 26), in a week\n                   where VHI is at or below its 20th percentile for that week in 1991-2020. Classes: NOAA STAR VH\n                   (exceptional 0-5, extreme 6-15, severe 16-25, moderate 26-35, stressed under 40, favorable over 60)\n  satellite TCI    TCI below 25 in a week where TCI is at or below its 10th percentile (unusual canopy heat; same NOAA\n                   product as VHI: counted once with it, never strong)\n  satellite VCI    VCI below its 20th percentile for 3 or more weeks (same NOAA product as VHI: counted once with it)\n  satellite rain   CHIRPS 30-day SPI, WMO SPI classes: moderately dry (<= -1) or wet (>= +1) fires, severely dry\n                   (<= -1.5) or very wet (>= +1.5) is strong; also fires (not strong) when season rain so far is 40% or\n                   more below normal (dry) or 60% or more above (wet) after 6 or more pentads, where CHIRPS has no\n                   season-length SPI (counted once with the ERA5 season rain)\n  satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level\n  El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI\n  policy           an export measure on record as official, end date not passed, reconfirmed within 90 days if open-ended, on this crop from this country (listed, never sets a level)\n  market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year (listed, never sets a level)\nA satellite reading older than 21 days counts as no reading.\nEach weather indicator counts only when the crop stage it falls in is sensitive to it:\n  planting: dry, wet, frost, soil | vegetative: dry, frost, soil | mid-season and flowering: dry, heat, frost, soil, satellite\n  grain fill: dry, heat, soil, satellite | harvest: wet | dormant: none\n  year-round (oil palm, coffee, cocoa, sugarcane; no season window): dry, soil, satellite\nLevels come from observed indicators only (ERA5 season rain, heat and soil; NOAA vegetation health; CHIRPS rain):\n  Alert    two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at\n           sensitive stages; or two strong observed indicators fire at sensitive stages\n  Warning  one strong observed indicator at a sensitive stage; or two observed indicators at sensitive stages\n  Watch    one observed indicator at a sensitive stage; or an observed indicator outside a sensitive stage while the\n           crop is in season (out of season and dormant rows list their readings but do not rise on them)\n  No flag  nothing observed fired\n  No data  no weather or satellite reading for the row (an input is missing, kept from an earlier run or stale)\nA forecast (EC46) in the same direction as a fired observed indicator, or the El Niño model pointing to a loss with a\ndry observed indicator, lifts the level by one step, never more and never on its own. A forecast or El Niño signal with\nno observed indicator behind it sets no level; it is listed as a forecast note. Prices and export measures are listed\napart and never set a level.\nThe public level on the site is the crop-signal level (data/crop_signals.json); this table's own result is kept as\new_level_raw.",
     "inputs": {
       "ew_weather": "2026-12-21T13:54:13.526848+00:00",
       "crop_stress": "2026-12-21T13:47:44.839969+00:00",
       "satellite": {
-        "sat_vegetation": "2026-12-21T13:55:02.486188+00:00",
+        "sat_vegetation": "2026-12-22T07:23:03.313784+00:00",
         "sat_rain": "2026-12-20T21:12:04.557303+00:00",
         "sat_fires": "2026-12-21T13:56:28.857785+00:00"
       }
@@ -20565,7 +20548,7 @@
       {
         "input": "sat_rain.json",
         "generated_at": "2026-12-20T21:12:04.557303+00:00",
-        "age_days": 0.8,
+        "age_days": 1.5,
         "kept_since": "2026-12-21T03:09:44.283001+00:00"
       }
     ]

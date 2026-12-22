@@ -41,6 +41,9 @@ import refresh_sat_fires       # NASA FIRMS VIIRS 7-day fire detections in boxes
 import refresh_usgs_water
 import refresh_openaq
 import refresh_eurostat
+import refresh_eurostat_crops  # Eurostat area, yield and production by country and crop (keyless)
+import refresh_edo_drought     # Copernicus EDO Combined Drought Indicator at the European crop regions (keyless)
+import refresh_winter_temps    # NASA POWER 1991-2020 monthly temperature at autumn-sown regions (only new points)
 import refresh_faostat
 import refresh_faostat_fbs
 import refresh_net_food_trade
@@ -149,14 +152,17 @@ STEPS = [
     ("Open-Meteo Flood",       refresh_openmeteo_flood.main,    "openmeteo_flood.json"),
     ("Flood water hotspots",   build_flood_hotspots.main,       "flood_hotspots.json"),
     ("Field weather outlook",  refresh_crop_stress.main,        "crop_stress.json"),
+    ("Winter temperatures",    refresh_winter_temps.main,       "ref/winter_temps.json"),  # before every step that reads crop stages
     ("Early-warning weather",  refresh_ew_weather.main,         "ew_weather.json"),
     # Satellite crop signals at the same rows (scripts/_sat_regions.py), read by build_early_warning.py.
     ("Satellite vegetation",   refresh_sat_vegetation.main,     "sat_vegetation.json"),  # NOAA STAR VHI/VCI/TCI
     ("Satellite rain",         refresh_sat_rain.main,           "sat_rain.json"),        # CHIRPS 30d/90d/season
     ("Satellite fires",        refresh_sat_fires.main,          "sat_fires.json"),       # FIRMS VIIRS 7-day
+    ("EDO drought",            refresh_edo_drought.main,        "edo_drought.json"),     # Copernicus EDO CDI, European regions
     ("USGS Water",            refresh_usgs_water.main,         "usgs_water.json"),
     ("OpenAQ Air Quality",     refresh_openaq.main,             "openaq.json"),
     ("Eurostat food HICP",     refresh_eurostat.main,           "eurostat_food.json"),
+    ("Eurostat crops",         refresh_eurostat_crops.main,     "eurostat_crops.json"),
     ("FAOSTAT food CPI",       refresh_faostat.main,            "faostat_food.json"),
     ("FAOSTAT FBS shares",     refresh_faostat_fbs.main,        "country_caloric_shares.json"),
     ("FAOSTAT net food trade", refresh_net_food_trade.main,     "net_food_trade.json"),
@@ -359,6 +365,7 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
                  "CPC observed rain": 450,  # CPC ~30 s (4 parallel Range requests, 2026-12-15) + the CHIRPS fill's 150 s budget
                  "Price-risk band": 600,
                  "Field weather outlook": 420,  # 2026-12-15: ERA5 season-to-date batched (3 requests, ~15 s locally), own 300 s deadline
+                 "Winter temperatures": 600,  # own 500 s budget; no request unless a region is new
                  "Early-warning weather": 600,  # EC46 in 6 requests + batched ERA5 recent data; one new ERA5 history point (~200 s with pauses) only when 330 s of its own 420 s deadline remain; 2026-12-14: 40 -> 56 rows
                  "Satellite rain": 600,  # own 540 s read budget (2026-12-15: 20 pentads a run for backfills); normally one new pentad or none
                  # 2026-12-14 review: these four ran close to the 300 s default (many year files, NOAA provinces,

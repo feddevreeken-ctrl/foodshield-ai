@@ -55,6 +55,7 @@ from datetime import datetime, timedelta, timezone
 from _common import DATA_DIR, http_get, keep_last_good, write_json, env
 
 LOCATIONS_URL = "https://api.openaq.org/v3/locations"
+MIN_COUNTRIES = 80   # see the check in main()
 LATEST_URL = "https://api.openaq.org/v3/parameters/2/latest"   # 2 = PM2.5
 PAGE_LIMIT = 1000          # documented max; default is 100
 MAX_PAGES = 60             # backstop against a pagination bug looping forever
@@ -200,8 +201,8 @@ def main():
 
     # ~120 countries on a healthy run; under 80 is an outage or a gutted pull, not a
     # quieter sky. A short partial pull above the floor still ships as degraded_partial.
-    if len(out) < 80:
-        keep_last_good("openaq.json", f"OpenAQ compiled only {len(out)} countries (floor 80)"
+    if len(out) < MIN_COUNTRIES:
+        keep_last_good("openaq.json", f"OpenAQ compiled only {len(out)} countries (floor {MIN_COUNTRIES})"
                                       + (" from a PARTIAL fetch" if not complete else ""))
 
     write_json(

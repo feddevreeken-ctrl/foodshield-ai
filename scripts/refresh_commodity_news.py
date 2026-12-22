@@ -85,7 +85,8 @@ from xml.etree import ElementTree as ET
 from _common import _has_existing_data, http_get, keep_last_good, write_json
 
 from _news_corridors import annotate, exposure_leaderboard, load_flows
-from _news_importance import LAST_SKIPPED as IMPORTANCE_SKIPPED, RULES_DOC, build_stories, public_story
+from _news_importance import (LAST_SKIPPED as IMPORTANCE_SKIPPED, RULES_DOC, build_stories, classify_event, food_route_terms,
+                              public_story)
 
 from _news_taxonomy import (
     COMMODITIES,
@@ -355,6 +356,10 @@ def fetch_ec_rss():
 # item counts and freshness were observed, not assumed.
 #
 # DELIBERATELY EXCLUDED, with reasons, so nobody "helpfully" re-adds them:
+#   Brownfield    — 403 to every client (2026-12-22).
+#   Fertilizer Daily — robots.txt is `Disallow: */feed/` (2026-12-22).
+#   The Loadstar  — its copyright policy restricts systematic aggregation.
+#   Seatrade Maritime — robots.txt disallows.  UKMTO 403, IMO 500, USDA grain transportation has no feed.
 #   Google News   — owner decision, and its terms don't sanction this use.
 #   WTO           — robots.txt is `Disallow: *` with a Googlebot-only Allow.
 #                   The feed serves fine; that is not the same as permission.
@@ -375,9 +380,9 @@ def fetch_ec_rss():
 #
 # Several declare Crawl-delay: 5-10s. A 6-hourly poll sits well inside that.
 
-# Some publishers 403 the default python-requests UA.
-BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+# 2026-12-22: the browser string this used to send is what the Guardian and Fertilizer Daily answered 403 to.
+# A plain feed-reader name is accepted by every feed listed below.
+FEED_UA = "FeedReader/1.0"
 
 # Tier 1 — dedicated agriculture / commodity trade press. Near-100% on-topic,
 # so these carry the page. No commodity hint is passed for any feed here:
@@ -393,7 +398,6 @@ TRADE_PRESS_FEEDS = [
     ("Feedstuffs",          "https://www.feedstuffs.com/rss.xml"),
     ("National Hog Farmer", "https://www.nationalhogfarmer.com/rss.xml"),
     ("BEEF Magazine",       "https://www.beefmagazine.com/rss.xml"),
-    ("Brownfield Ag News",  "https://www.brownfieldagnews.com/feed/"),
     ("Grain Central",       "https://www.graincentral.com/feed/"),
     ("Beef Central",        "https://www.beefcentral.com/feed/"),
     ("FreshPlaza",          "https://www.freshplaza.com/rss.xml"),
@@ -426,10 +430,11 @@ TRADE_PRESS_FEEDS = [
      "https://www.thehindu.com/sci-tech/agriculture/feeder/default.rss"),
     ("Farmers Weekly SA",   "https://www.farmersweekly.co.za/feed/"),
     ("Food For Mzansi",     "https://www.foodformzansi.co.za/feed/"),
-    ("Fertilizer Daily",    "https://fertilizerdaily.com/feed/"),
     ("Maritime Executive",  "https://maritime-executive.com/articles.rss"),
     ("gCaptain",            "https://gcaptain.com/feed/"),
     ("Hellenic Shipping News", "https://www.hellenicshippingnews.com/feed/"),
+    # 2026-12-22 ports and freight. Its robots.txt signals search=yes, use=reference (headline and link).
+    ("Splash247",           "https://splash247.com/feed/"),
     # v9-07 — three science/climate desks verified live on 7 Sep 2026 (200,
     # fresh items, robots allow the feed). They carry the ENSO science and the
     # regional harvest reporting the trade press does not: Carbon Brief and
@@ -459,10 +464,6 @@ WIRE_FEEDS = [
     ("FT Commodities",      "https://www.ft.com/commodities?format=rss"),
     ("FT Companies",        "https://www.ft.com/companies?format=rss"),
     ("FT World",            "https://www.ft.com/world?format=rss"),
-    ("Guardian Environment", "https://www.theguardian.com/environment/rss"),
-    ("Guardian Global Development", "https://www.theguardian.com/global-development/rss"),
-    ("Guardian Business",   "https://www.theguardian.com/business/rss"),
-    ("Guardian World",      "https://www.theguardian.com/world/rss"),
     ("BBC Business",        "https://feeds.bbci.co.uk/news/business/rss.xml"),
     ("BBC Sci/Environment", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"),
     ("BBC World",           "https://feeds.bbci.co.uk/news/world/rss.xml"),
@@ -475,6 +476,10 @@ WIRE_FEEDS = [
     ("SCMP Business",       "https://www.scmp.com/rss/92/feed"),
     ("CNA Business",        "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6936"),
     ("IPS News",            "https://www.ipsnews.net/feed/"),
+    # 2026-12-22 conflict and humanitarian desks: war that stops farming, aid and shipping.
+    ("UN News Peace and Security", "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml"),
+    ("UN News Humanitarian", "https://news.un.org/feed/subscribe/en/news/topic/humanitarian-aid/feed/rss.xml"),
+    ("The New Humanitarian", "https://www.thenewhumanitarian.org/rss/all.xml"),
     ("The Conversation",    "https://theconversation.com/global/environment/articles.atom"),
 ]
 
@@ -510,7 +515,7 @@ def _xml_repair(body):
 def fetch_institutional_rss(label, url):
     """Return RAW dicts from one institutional RSS/Atom feed."""
     r = http_get(url, timeout=45, retries=2,
-                 headers={"User-Agent": BROWSER_UA,
+                 headers={"User-Agent": FEED_UA,
                           "Accept": "application/rss+xml, application/xml, text/xml"})
     body = (r.text or "").lstrip("\ufeff").strip()   # a byte-order mark read as "non-XML" (BusinessWorld)
     if not body.startswith("<"):
@@ -806,10 +811,14 @@ def classify(title, hint=None):
     companies = detect_companies(norm)
     chokepoints = detect_chokepoints(norm)
 
-    if not matched and not companies and not chokepoints:
+    food_route = food_route_terms(title)
+
+    if not matched and not companies and not chokepoints and not food_route:
         return [], 0.0
 
     score = 1.0
+    if food_route:
+        score += 2.5  # clears MIN_RELEVANCE unaided: war and aid desks use none of the market words below
     # A named trader or chokepoint is concrete evidence of topicality, worth
     # the same as a commodity match rather than more.
     if companies:
@@ -1055,7 +1064,8 @@ def main():
         # detect_companies() fired, the score cleared the floor, and the item
         # was dropped one line later.
         _norm = normalize_title(rawitem["title"])
-        if not matched and not detect_companies(_norm) and not detect_chokepoints(_norm):
+        food_route = food_route_terms(rawitem["title"])
+        if not matched and not detect_companies(_norm) and not detect_chokepoints(_norm) and not food_route:
             rejected_no_match += 1
             continue
         if relevance < MIN_RELEVANCE:
@@ -1097,7 +1107,7 @@ def main():
             # v46.2 — which concrete disruptive action the headline names, if
             # any. Empty for ordinary market commentary. Only non-empty items
             # with a resolved country are eligible for the Disturbances board.
-            "disruption": detect_disruption(_norm),
+            "disruption": detect_disruption(_norm) or (food_route[:1] if classify_event(rawitem["title"])[0] == "conflict_logistics" else []),
         }
         if rawitem.get("_gdelt_country"):
             item["_gdelt_country"] = rawitem["_gdelt_country"]   # internal, popped before write

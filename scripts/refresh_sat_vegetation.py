@@ -408,7 +408,7 @@ def main() -> None:
                                     lon=r["lon"], series_key=ck,
                                     match="country cropland series (NOAA's province series is a copy of another country's)")
             rr = regions[r["id"]]
-            rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+            rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today, r["lon"])
             rr["meaning"] = I.meaning_vhi(r["area"], r["crop"], rr["stage"], rr, rr.get("vhi_pct_1991_2020"), rr["trend"])
             continue
         queued = k not in recs and not k.endswith(":0")
@@ -424,7 +424,7 @@ def main() -> None:
                                        else "country cropland series (province series not fetched yet)" if queued
                                        else "country cropland series (no NOAA province matched)"))
         rr = regions[r["id"]]
-        rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today)
+        rr["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today, r["lon"])
         rr["meaning"] = I.meaning_vhi(r["area"], r["crop"], rr["stage"],
                                       rr, rr.get("vhi_pct_1991_2020"), rr["trend"])
     try:

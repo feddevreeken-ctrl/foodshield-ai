@@ -1,10 +1,11 @@
-/* FoodShield - map modes on the Explore map: Risk score | Satellite | Early warning (2026-12-14).
+/* FoodShield - map modes on the Explore map: Satellite | Risk score (2026-12-14). 2026-12-22 (owner): the Early
+   warning map is folded into Satellite > All signals; ?mode=warning opens it.
    Satellite: EOX Sentinel-2 cloudless, NASA GIBS daily true colour or OpenStreetMap as the ground, one NASA GIBS
    data overlay at a time (layer ids, tile matrix sets and dates checked against the GIBS EPSG:3857 "best"
    GetCapabilities on 2026-12-14; dates are re-read at runtime from GIBS DescribeDomains), legends built from the
    GIBS colour maps. Heat is the 8-day LST composite with pixels colder than -10 C cleared; Floods is the VIIRS 3-day
    flood product with the grey "insufficient data" and the cyan normal-water pixels cleared (2026-12-15, ids checked in
-   the GIBS EPSG:3857 GetCapabilities that day). Early warning: the crop regions of data/early_warning.json, coloured by level.
+   the GIBS EPSG:3857 GetCapabilities that day).
    State is shareable: ?tab=global&mode=satellite&layer=ndvi&date=YYYY-MM-DD. */
 (function () {
   'use strict';
@@ -20,18 +21,22 @@
              credit: 'VIIRS NOAA-20 NDVI, rolling 8-day, via NASA GIBS', noReading: 'No reading: snow, cloud or polar night' },
     lst:   { id: 'MODIS_Aqua_L3_Land_Surface_Temp_8Day_Day', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'MODIS_Land_Surface_Temp',
              name: 'Heat', long: 'Land surface temperature, day, 8-day composite', basis: 'observed', basisText: 'Observed by satellite', kelvin: true,
-             range: [-10, 60], ticks: [-10, 0, 20, 40, 60], clipC: -10, south: -58,  /* south: Antarctic ice is not cropland and read as green specks */
+             range: [-10, 60], ticks: [-10, 0, 20, 40, 60], clipC: -10,
+             pal: [[-10, 28, 34, 52, .8], [10, 52, 44, 76, .85], [25, 104, 48, 84, .9], [35, 158, 58, 74, .95], [45, 206, 84, 62, 1], [60, 240, 146, 96, 1]], south: -58,  /* south: Antarctic ice is not cropland and read as green specks */
              note: 'Temperature of the ground surface in the early-afternoon pass, averaged over the 8 days from the date, not air temperature. Cloud-free days only; ground colder than -10 °C (snow, ice) is not drawn.',
              credit: 'MODIS Aqua land surface temperature (day), 8-day composite, via NASA GIBS', noReading: 'No reading: cloud all 8 days, polar night, or colder than -10 °C (not drawn)' },
     soil:  { id: 'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'SMAP_Analyzed_Soil_Moisture',
+             range: [0, .6], ticks: [0, .2, .4, .6], pal: [[0, 132, 88, 48, 1], [.12, 108, 84, 60, 1], [.24, 70, 78, 80, 1], [.36, 44, 102, 114, 1], [.6, 60, 156, 168, 1]],
              name: 'Soil moisture', long: 'Root-zone soil moisture, 0-100 cm', basis: 'modelled', basisText: 'Modelled from satellite data',
              note: 'NASA land model with SMAP satellite readings assimilated (SMAP Level 4), 12:00 UTC. A model value, not a direct reading.',
              credit: 'SMAP L4 analysed root-zone soil moisture, via NASA GIBS', noReading: 'No reading: outside the model land mask (ice, open water)' },
     rain:  { id: 'IMERG_Precipitation_Rate', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'GPM_Precipitation_Rate',
+             range: [.1, 50], ticks: [.1, 1, 10, 50], log: true, pal: [[.1, 58, 98, 140, .35], [.5, 66, 126, 188, .6], [2, 84, 164, 232, .8], [10, 158, 214, 255, .95], [50, 236, 248, 255, 1]],
              name: 'Rain', long: 'Rain rate, daily', basis: 'observed', basisText: 'Satellite estimate',
              note: 'GPM IMERG rain estimate merged from several satellites, shown as a rate in mm per hour. Light rain below 0.1 mm/h is not drawn.',
              credit: 'GPM IMERG precipitation rate, via NASA GIBS', noReading: 'No colour: no rain, or under 0.1 mm/h' },
-    fires: { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', wms: true, name: 'Fires', long: 'Active fires and hot spots',
+    fires: { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', wms: true, dim: .5,  /* the hot spots sit under the crop marks (2026-12-22) */
+             name: 'Fires', long: 'Active fires and hot spots',
              basis: 'observed', basisText: 'Observed by satellite', swatches: [['#ef2727', 'Fire or thermal anomaly, 375 m pixel']],
              note: 'Hot spots detected on the date, day and night passes. Includes crop-residue burning and gas flares, so a dot is not a wildfire by itself.',
              credit: 'VIIRS NOAA-20 thermal anomalies 375 m (FIRMS), via NASA GIBS', noReading: 'No dot: no fire seen (cloud also hides fires)' },
@@ -86,7 +91,7 @@
           S.date.sst = date;
           if (S.layers.data) m.removeLayer(S.layers.data);
           S.layers.data = helper.createLayer(date, { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true,
-            keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS', maxNativeZoom: 7, maxZoom: 19 }, S.legends.sst);
+            keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false, attribution: 'NASA GIBS', maxNativeZoom: 7, maxZoom: 19 }, S.legends.sst);
           S.layers.data._fsKey = 'sst'; S.layers.data.addTo(m);
           floodEvents(); ninoBox(); refreshAttr(); renderPanel(); syncUrl(); renderState();
           var caption = document.getElementById('map-state');
@@ -115,8 +120,6 @@
   };
   var LABELS = { url: 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
                  attribution: 'Esri', credit: 'Labels: Esri World Boundaries and Places' };
-  var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
-  var LEVELS = { alert: { c: LC.alert, t: 'Alert' }, warning: { c: LC.warning, t: 'Warning' }, watch: { c: LC.watch, t: 'Watch' }, none: { c: LC.none, t: 'No flag' }, no_data: { c: LC.no_data, t: 'No data' } };
   var RISK_MAX = 6;
 
   /* 2026-12-15: flat ground under data layers, the Sources popover, the no-reading swatch. */
@@ -124,7 +127,7 @@
     var st = document.createElement('style'); st.id = 'fs-satellite-styles-2';
     st.textContent = /* 2026-12-15 (owner: "same with vegetation on top"): a hidden ground left a hard dark band where NDVI has no reading (snow,
        polar night). The ground now stays, in dim greyscale, so land reads as background and only data is in colour. */
-      '#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane{filter:saturate(.45) brightness(.62);}' /* 2026-12-15 (owner: top looked cut off): muted real colour, not near-black, so land without a reading still reads as land */ +
+      '#map-canvas .leaflet-fsSatBase-pane svg{display:none;z-index:3;}#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane svg{display:block;}#map-canvas.fs-sat-flat .leaflet-fsSatBase-pane{filter:saturate(.55) brightness(.5);}' /* 2026-12-22 (owner: "make the all signals map dark like the early warning tab"): every layer sits on this ground unless full-colour imagery is on */ +
       '#map-canvas.fs-sat-flat #map{background:#26282c !important;}' +
       '.fssat-srcbtn{background:none;border:0;padding:0 2px;color:var(--accent);font:inherit;cursor:pointer;}' +
       '.fssat-srcbtn:focus-visible{outline:2px solid var(--accent);}' +
@@ -167,7 +170,7 @@
     document.head.appendChild(st);
   })();
   var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
-            layers: {}, legends: {}, ew: null, ewLayer: null, ewErr: null, userMoved: false, open: null, imgUnder: false };
+            layers: {}, legends: {}, userMoved: false, open: null, imgUnder: false };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var iso = function (d) { return d.toISOString().slice(0, 10); };
   var fmtDate = function (s) { var d = new Date(s + 'T00:00:00Z'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
@@ -212,6 +215,16 @@
     return last >= iso(new Date()) && list.length > 1 ? list[list.length - 2] : last;
   }
 
+  /* 2026-12-22 (owner: heat, soil and rain are hard to read): NASA's rainbow ramps drown the marks, so heat, soil and rain are
+     recoloured on the canvas. pal = [value, r, g, b, alpha] stops in the layer's unit; the value still comes from NASA's colour
+     map, and the legend ramp is drawn from the same stops. */
+  function palAt(o, v) {
+    var P = o.pal, f = o.log ? function (x) { return Math.log(Math.max(x, 1e-6)); } : function (x) { return x; };
+    if (v <= P[0][0]) return P[0].slice(1); if (v >= P[P.length - 1][0]) return P[P.length - 1].slice(1);
+    for (var i = 1; P[i][0] < v; i++);
+    var a = P[i - 1], b = P[i], t = (f(v) - f(a[0])) / (f(b[0]) - f(a[0]));
+    return [1, 2, 3, 4].map(function (k) { var x = a[k] + (b[k] - a[k]) * t; return k < 4 ? Math.round(x) : x; });
+  }
   /* ---------- legends from GIBS colour maps ---------- */
   function loadLegend(key, o) {
     if (S.legends[key] || !o.cm) return Promise.resolve(S.legends[key]);
@@ -236,9 +249,10 @@
         var off = o.kelvin ? 273.15 : 0, lut = {}, inr = [];
         ents.forEach(function (e) { var k = num(e); if (!isFinite(k)) return; var c = e.getAttribute('rgb').split(',').map(Number); lut[c[0] * 65536 + c[1] * 256 + c[2]] = k - off; if (k - off >= o.range[0] && k - off <= o.range[1]) inr.push(e); });
         if (!inr.length) throw new Error('empty range');
-        for (var j = 0; j < n; j++) stops.push(rgb(inr[Math.round(j * (inr.length - 1) / (n - 1))]));
+        var f0 = o.log ? Math.log : function (x) { return x; }, f1 = o.log ? Math.exp : f0, a0 = f0(o.range[0]), span = f0(o.range[1]) - a0;
+        for (var j = 0; j < n; j++) { if (o.pal) { var q = palAt(o, f1(a0 + span * j / (n - 1))); stops.push('rgba(' + q.slice(0, 3).join(',') + ',' + q[3].toFixed(2) + ')'); } else stops.push(rgb(inr[Math.round(j * (inr.length - 1) / (n - 1))])); }
         S.legends[key] = { ramp: 'linear-gradient(90deg,' + stops.join(',') + ')', units: o.kelvin ? '°C' : (cm.getAttribute('units') || ''), lut: lut,
-                           ticks: o.ticks.map(function (t) { return { p: (t - o.range[0]) / (o.range[1] - o.range[0]) * 100, l: (t >= o.range[1] ? '≥' : '') + t }; }) };
+                           ticks: o.ticks.map(function (t) { return { p: (f0(t) - a0) / span * 100, l: (t >= o.range[1] ? '≥' : '') + t }; }), log: !!o.log };
         return S.legends[key];
       }
       for (var i = 0; i < n; i++) stops.push(rgb(ents[Math.round(i * (ents.length - 1) / (n - 1))]));
@@ -251,7 +265,7 @@
       var units = o.kelvin ? '°C' : (cm.getAttribute('units') || '');
       var f = function (v) { return !isFinite(v) ? '' : Math.abs(v) >= 10 ? String(Math.round(v)) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2); };
       S.legends[key] = { ramp: 'linear-gradient(90deg,' + stops.join(',') + ')', lo: '≤ ' + f(lo), mid: f(mid), hi: '≥ ' + f(hi), units: units,
-                         log: o.cm === 'GPM_Precipitation_Rate' };
+                         log: false };
       return S.legends[key];
     }).catch(function () { S.legends[key] = { failed: true }; return S.legends[key]; });
   }
@@ -265,6 +279,17 @@
   function gibsUrl(o, date) {
     return GIBS_TILE.replace('{layer}', o.id || o.gibs).replace('{time}', date).replace('{tms}', o.tms).replace('{ext}', o.ext);
   }
+  /* 2026-12-22: Antarctica and Greenland are white in the imagery, the brightest patches on the dark map. A flat dark fill
+     covers both while the dark ground is on (CSS hides it with full-colour imagery). */
+  function iceCover(m) {
+    if (S.ice || !window._geoPromise) return;
+    S.ice = window._geoPromise.then(function (g) {
+      var fs = g.features.filter(function (f) { return /^(ATA|GRL)$/.test((f.properties || {}).ADM0_A3 || ''); }), r = L.svg({ pane: 'fsSatBase', padding: .5 });
+      [-360, 0, 360].forEach(function (d) {
+        L.geoJSON(fs, { pane: 'fsSatBase', renderer: r, interactive: false, style: { stroke: false, fillColor: '#3a4048', fillOpacity: 1, className: 'fssat-ice' }, coordsToLatLng: function (c) { return L.latLng(Math.max(-85, c[1]), c[0] + d); } }).addTo(m);
+      });
+    }).catch(function () { S.ice = null; });
+  }
   function setBase(key) {
     var m = map(); if (!m) return;
     var b = BASES[key] || BASES.s2; S.base = BASES[key] ? key : 's2';
@@ -276,17 +301,18 @@
     var make = function (url) {
       if (tok !== S.baseTok) return;
       if (S.layers.base) { m.removeLayer(S.layers.base); S.layers.base = null; }
-      var opt = { pane: 'fsSatBase', maxNativeZoom: b.maxNative, maxZoom: 19, attribution: b.attribution, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true };
+      var opt = { pane: 'fsSatBase', maxNativeZoom: b.maxNative, maxZoom: 19, attribution: b.attribution, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false };
       if (b.gibs) {
         /* 2026-12-15 (owner: "nasa daily still bugs on top"): VIIRS true colour is black where no swath saw daylight (polar
            night, swath gaps), drawn as a hard black band with a ragged edge. Those pure-black pixels are cleared and the
            Sentinel-2 2024 composite shows through, so the daily image sits on a full map; the key says where it is filled. */
         var g = BASES.s2;
         S.layers.base = L.layerGroup([
-          L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }),
+          L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false }),
           dropTile(url, Object.assign(opt, { zIndex: 2, feather: 48, bounds: L.latLngBounds([[-60, -720], [85, 720]]) /* Antarctic sea ice left a cut rectangle; the composite covers it */, px: function (rr, gg, bb) { var mx = Math.max(rr, gg, bb); return mx <= 8 ? 0 : mx >= 56 ? 1 : (mx - 8) / 48; } /* 2026-12-15: twilight fades into the composite instead of a hard cut */ }))
         ]).addTo(m);
       } else S.layers.base = L.tileLayer(url, opt).addTo(m);
+      iceCover(m);
       refreshAttr();
     };
     m.setMaxZoom(b.max);
@@ -302,17 +328,18 @@
   function setLabels() {
     var m = map(); if (!m) return;
     var want = S.mode !== 'risk' && S.labels && S.base !== 'osm';
-    if (want && !S.layers.labels) S.layers.labels = L.tileLayer(LABELS.url, { pane: 'fsSatLabels', maxNativeZoom: 17, maxZoom: 19, attribution: LABELS.attribution, keepBuffer: 1, updateWhenIdle: true });
+    if (want && !S.layers.labels) S.layers.labels = L.tileLayer(LABELS.url, { pane: 'fsSatLabels', maxNativeZoom: 17, maxZoom: 19, attribution: LABELS.attribution, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false });
     if (S.layers.labels) { if (want && !m.hasLayer(S.layers.labels)) S.layers.labels.addTo(m); if (!want && m.hasLayer(S.layers.labels)) m.removeLayer(S.layers.labels); }
     refreshAttr();
   }
+  function pacific(fly) { map()[fly ? 'flyToBounds' : 'fitBounds']([[-35, -200], [40, -60]], { duration: 0.8, animate: !!fly, paddingTopLeft: [320, 60] }); }
   function setOverlay(key) {
     var m = map(); if (!m) return;
     if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
     S.overlay = OVERLAYS[key] ? key : null;
     floodEvents(); ninoBox();
     /* Sea temp: bring the Pacific in, with Niño 3.4 clear of the left panel, unless it is already in view. */
-    if (S.overlay === 'sst' && !S.applying) m.flyToBounds([[-35, -200], [40, -60]], { duration: 0.8, paddingTopLeft: [320, 60] });
+    if (S.overlay === 'sst' && !S.applying) pacific(true);
     renderPanel(); syncUrl(); refreshAttr(); flatGround();
     try { document.dispatchEvent(new CustomEvent('fssat:layer', { detail: S.overlay })); } catch (e) {}  /* the right rail (fs-sat-rail.js) follows the layer */
     if (!S.overlay) return;
@@ -326,7 +353,7 @@
       drawOverlay(); renderPanel(); syncUrl();
     });
   }
-  /* A tile layer that scales the alpha of tile pixels by colour on a canvas: options.px(r, g, b) returns 0 (clear) to 1 (keep). */
+  /* A tile layer that scales the alpha of tile pixels by colour on a canvas: options.px(r, g, b) returns 0 (clear) to 1 (keep), or [r, g, b, alpha]. */
   var DropTile = null;
   function dropTile(url, opts) { DropTile = DropTile || L.TileLayer.extend({ createTile: function (coords, done) {
     var c = document.createElement('canvas'), sz = this.getTileSize(), img = new Image(), px = this.options.px, fe = this.options.feather | 0;
@@ -335,6 +362,7 @@
       try { var x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); var d = x.getImageData(0, 0, c.width, c.height), p = d.data, last = -1, a = 1;
         for (var i = 0; i < p.length; i += 4) {
           var k = p[i] * 65536 + p[i + 1] * 256 + p[i + 2]; if (k !== last) { last = k; a = px(p[i], p[i + 1], p[i + 2]); }
+          if (a.length) { p[i] = a[0]; p[i + 1] = a[1]; p[i + 2] = a[2]; p[i + 3] = Math.round(p[i + 3] * a[3]); continue; }   /* a recoloured pixel */
           if (a !== 1) p[i + 3] = Math.round(p[i + 3] * a);
         }
         /* feather: below a cleared run (polar night cut by NASA's sun-angle limit, a straight edge), alpha ramps up over
@@ -423,17 +451,27 @@
   function pixelRule(key, o) {
     if (o.alpha) { var m = {}; Object.keys(o.alpha).forEach(function (k) { var c = k.split(',').map(Number); m[c[0] * 65536 + c[1] * 256 + c[2]] = o.alpha[k]; }); return function (r, g, b) { var a = m[r * 65536 + g * 256 + b]; return a == null ? 1 : a; }; }
     var lut = (S.legends[key] || {}).lut;
-    if (o.clipC != null && lut) return function (r, g, b) { var t = lut[r * 65536 + g * 256 + b]; return t != null && t < o.clipC ? 0 : 1; };
+    if (o.pal && lut) {
+      /* The browser's PNG decode can land a channel a step off, so an unknown colour takes the nearest entry (cached). */
+      var seen = {}, keys = Object.keys(lut).map(Number);
+      return function (r, g, b) {
+        var k = r * 65536 + g * 256 + b; if (seen[k]) return seen[k];
+        var v = lut[k];
+        if (v == null) { var bd = Infinity; keys.forEach(function (q) { var d = Math.pow((q >> 16) - r, 2) + Math.pow((q >> 8 & 255) - g, 2) + Math.pow((q & 255) - b, 2); if (d < bd) { bd = d; v = lut[q]; } }); }
+        return (seen[k] = o.clipC != null && v < o.clipC ? [0, 0, 0, 0] : palAt(o, v));
+      };
+    }
     return null;
   }
+  var dataOp = function () { return S.opacity * ((OVERLAYS[S.overlay] || {}).dim || 1); };
   function drawOverlay() {
     var m = map(), key = S.overlay, o = OVERLAYS[key]; if (!m || !o) return;
     var d = S.date[key]; if (!d) return;
     /* WMTS layers are rebuilt on a date change: Leaflet 1.9 setUrl() redraws at the map's fractional zoom (zoomSnap 0.25)
        and asks GIBS for tiles like .../2.5/2/4.png, which answer HTTP 400. */
-    if (S.layers.data && S.layers.data._fsKey === key && o.wms) { S.layers.data.setParams({ TIME: d }); S.layers.data.setOpacity(S.opacity); return; }
+    if (S.layers.data && S.layers.data._fsKey === key && o.wms) { S.layers.data.setParams({ TIME: d }); S.layers.data.setOpacity(dataOp()); return; }
     if (S.layers.data) m.removeLayer(S.layers.data);
-    var common = { pane: 'fsSatData', opacity: S.opacity, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, attribution: 'NASA GIBS' };
+    var common = { pane: 'fsSatData', opacity: dataOp(), crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false, attribution: 'NASA GIBS' };
     if (o.south != null) common.bounds = L.latLngBounds([[o.south, -720], [85, 720]]);
     S.layers.data = key === 'flood' ? floodTile(gibsUrl(o, d), Object.assign(common, { maxNativeZoom: 9, maxZoom: 19 }))
       : o.wms
@@ -498,6 +536,16 @@
   var PUDDLE = '<svg viewBox="0 0 18 13" width="18" height="13" aria-hidden="true"><path d="M3.2 3.4C5 .9 9.4 1.5 11.6 2.3c2.6.9 5.3 2.2 4.9 5-.4 2.9-4.3 4.3-7.6 3.9C5.5 10.8 1.6 9.9 1.5 7.1c-.1-1.4.8-2.6 1.7-3.7z"/></svg>';
   /* The flood wave glyph (same drawing as the Flood type on the Risk score map), w px. */
   function waveSvg(W) { return '<svg viewBox="0 0 24 24" width="' + W + '" height="' + W + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 15.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg>'; }
+  /* 2026-12-22 (owner: "flood tab it doesnt show anything when you click"): a click flies to the water, keeps the mark on it and
+     opens what was seen there, with the growing regions that have flood water in their box. */
+  function floodPop(sp, date) {
+    var m = map(), near = (((S.fhot || {}).data || {}).crop_regions || []).map(function (c) { var r = window.FSCrop && FSCrop.region(c.id); return r && Math.abs(r.lat - sp.lat) <= 3 && Math.abs(r.lon - sp.lon) <= 3 ? r : null; }).filter(Boolean);
+    S.floodPopup = L.popup({ className: 'fssat-popup', maxWidth: 270, offset: [0, -6], autoPan: false }).setLatLng([sp.lat, sp.lon]).setContent('<div class="fssat-pop"><b>Flood water seen from space</b><p>' +
+      (sp.recurring_px > sp.flood_px ? 'Mostly land that floods in most years, such as a wetland or lake edge.' : 'Water where this product does not expect it.') + ' Bright blue is the water itself.</p>' +
+      (near.length ? '<p><b>Growing regions with flood water nearby</b></p>' + near.slice(0, 6).map(function (r) { return '<button type="button" class="fssat-link" data-satq="' + esc(r.id) + '">' + esc((r.crop_label || r.crop) + ', ' + r.place) + '</button>'; }).join(' ')
+        : '<p>No growing region we track has flood water within 3 degrees of this spot.</p>') +
+      '<div class="fssat-pop-m">VIIRS, 3 days to ' + esc(date ? fmtDate(date) : 'n/a') + ', observed. Reservoirs and cloud shadow can read as water.</div></div>').openOn(m);
+  }
   /* Scan spots locate flood water at world and regional scale; from zoom 8 the water itself resolves, so they step aside. */
   function floodSpotZoom() { var m = map(); if (!m || !S.floodLayer || !S.floodSpots) return; var on = m.getZoom() < 8;
     S.floodSpots.forEach(function (mk) { if (on && !S.floodLayer.hasLayer(mk)) S.floodLayer.addLayer(mk); if (!on && S.floodLayer.hasLayer(mk)) S.floodLayer.removeLayer(mk); }); }
@@ -529,6 +577,7 @@
     var m = map(); if (!m) return;
     if (!m._fsFloodZ) { m._fsFloodZ = true; m.on('zoomend', floodSpotZoom); }
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
+    if (S.floodPopup) { S.floodPopup.remove(); S.floodPopup = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
     Promise.all([loadGdacs().catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
@@ -558,8 +607,8 @@
         var hm = L.marker([la, lo], { keyboard: true, zIndexOffset: 300, title: 'Flood water seen by satellite',
           icon: L.divIcon({ className: 'fssat-fhot' + (seasonal ? ' is-seasonal' : ''), iconSize: [18, 13], iconAnchor: [9, 6], html: PUDDLE }) });
         hm.bindTooltip('<b>Flood water seen</b> (VIIRS, 3 days to ' + esc(fh.date || '') + ')<br>' + sp.flood_px + ' flood pixels in this ' + (360 / 64).toFixed(1) + '° tile (zoom-6 index, not km²)' +
-          (seasonal ? '<br>Mostly where it floods most years (wetland, lake edge)' : '') + '<br>Can include reservoirs and wetlands above their usual extent. Click to zoom in.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
-        hm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 8), { duration: 0.8 }); });
+          (seasonal ? '<br>Mostly where it floods most years (wetland, lake edge)' : '') + '<br>Can include reservoirs and wetlands above their usual extent. Click to see the water and the crops near it.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
+        hm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); floodPop({ lat: la, lon: lo, flood_px: sp.flood_px, recurring_px: sp.recurring_px }, fh.date); });
         S.floodSpots.push(hm); if (m.getZoom() < 8) marks.push(hm);
       });
       S.floodLayer = L.layerGroup(marks).addTo(m);
@@ -576,50 +625,7 @@
     }).catch(function (e) { S.floodErr = String(e.message || e); renderKey(); });
   }
 
-  /* ---------- early warning regions ---------- */
-  function loadEw() {
-    if (S.ew || S.ewErr) return Promise.resolve();
-    return fetch('data/early_warning.json').then(function (r) { if (!r.ok) throw new Error('not published'); return r.json(); }).then(function (j) {
-      var d = (j && j.data) || j || {};
-      if (!Array.isArray(d.rows)) throw new Error('no rows');
-      S.ew = d; S.ewMeta = (j && j._meta) || {};
-    }).catch(function (e) { S.ewErr = String(e.message || e); });
-  }
-  function ewRowHtml(r) {
-    var lv = LEVELS[r.level] || LEVELS.none, why = (r.why || []).slice(0, 2).map(esc).join('; ');
-    return '<div class="fssat-pop"><div class="fssat-pop-lv" style="--lv:' + lv.c + '"><i></i>' + lv.t + '</div>' +
-      /* Country and crop link to their Country & Flows and Commodities pages (index.html fsCountryLink / fsCropLink). */
-      '<b>' + (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(r.crop, r.crop_label || r.crop) : typeof fsCropLink === 'function' ? fsCropLink(r.crop, r.crop_label || r.crop) : esc(r.crop_label || r.crop)) + ' · ' + esc(r.area || '') + '</b><div class="fssat-pop-m">' +
-      (typeof fsCountryLink === 'function' ? fsCountryLink(r.iso, r.country || r.iso) : esc(r.country || r.iso)) +
-      (r.stage_now ? ' · stage now: ' + esc(r.stage_now) : '') + '</div>' + (why ? '<p>' + why + '</p>' : '') +
-      '<div class="fssat-pop-m">Rule-based level, as of ' + esc(S.ew.as_of || 'n/a') + '. Box = 2° around the forecast grid point, not the growing-area outline.</div>' +
-      '<button type="button" class="fssat-link" data-ew-open="' + esc(r.id) + '">Open in the Early warning table</button> ' +
-      '<a class="fssat-link" href="?tab=global&amp;mode=satellite&amp;sat_q=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">See on satellite map</a></div>';
-  }
-  function drawEw() {
-    var m = map(); if (!m) return;
-    if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
-    if (S.mode !== 'warning' || !S.ew) return;
-    if (window.FSWarnMap) return;  /* 2026-12-15: js/fs-warning.js draws the Early warning marks from FSCrop */
-    var g = L.layerGroup();
-    S.ew.rows.forEach(function (r) {
-      var geo = r.geo || {}, bb = geo.bbox, lat = +(geo.lat != null ? geo.lat : r.lat), lon = +(geo.lon != null ? geo.lon : r.lon);
-      if (!isFinite(lat) || !isFinite(lon)) return;
-      var lv = LEVELS[r.level] || LEVELS.none, flagged = r.level && r.level !== 'none' && r.level !== 'no_data';
-      var bounds = Array.isArray(bb) && bb.length === 4 ? [[bb[1], bb[0]], [bb[3], bb[2]]] : [[lat - 1, lon - 1], [lat + 1, lon + 1]];
-      var rect = L.rectangle(bounds, { pane: 'fsEw', color: lv.c, weight: flagged ? 2 : 1, opacity: flagged ? 0.95 : 0.6, dashArray: flagged ? null : '3 3',
-                                       fillColor: lv.c, fillOpacity: flagged ? 0.28 : 0.06, keyboard: false });
-      rect.bindPopup(function () { return ewRowHtml(r); }, { className: 'fssat-popup', maxWidth: 280 });
-      rect.bindTooltip(esc((r.crop_label || r.crop) + ', ' + (r.area || '') + ': ' + lv.t), { sticky: true, className: 'fssat-tip' });
-      g.addLayer(rect);
-      /* A keyboard-reachable mark at the grid point: fixed size, icon + level text, never scaled. */
-      var mk = L.marker([lat, lon], { pane: 'fsEw', keyboard: true, title: (r.crop_label || r.crop) + ', ' + (r.area || '') + ': ' + lv.t,
-        icon: L.divIcon({ className: 'fssat-ewmark', iconSize: [14, 14], html: '<span style="--lv:' + lv.c + '" class="' + (flagged ? 'is-on' : '') + '"></span>' }) });
-      mk.bindPopup(function () { return ewRowHtml(r); }, { className: 'fssat-popup', maxWidth: 280 });
-      g.addLayer(mk);
-    });
-    S.ewLayer = g.addTo(m);
-  }
+  /* ---------- link into the Early warning tab ---------- */
   function openEwRow(id) {
     if (typeof showTab === 'function') showTab('warning');
     var tries = 0, go = function () {
@@ -663,22 +669,23 @@
      instead of showing the true-colour imagery through. Imagery stays for the plain view and the risk fills. */
   function flatGround() {
     var cv = canvas(); if (!cv) return;
-    cv.classList.toggle('fs-sat-flat', S.mode === 'satellite' && !!S.overlay && !S.imgUnder);
+    cv.classList.toggle('fs-sat-flat', S.mode === 'satellite' && !S.imgUnder);
   }
   function setMode(mode, opts) {
     var m = map(); if (!m) { S.pending = { mode: mode, opts: opts }; return; }
-    mode = ({ satellite: 1, warning: 1 })[mode] ? mode : 'risk';
     opts = opts || {};
+    if (mode === 'warning') { mode = 'satellite'; opts = { layer: '', base: opts.base }; }   /* 2026-12-22: Early warning is All signals */
+    if (mode !== 'satellite') mode = 'risk';
     S.mode = mode; ensurePanes(m); floodEvents(); ninoBox();
     if (!m._fsClip) { m._fsClip = true; m.on('move zoomend resize viewreset', clipLabels); }
-    /* Satellite and Early warning: the view stays between 75°S and 70°N (was 84°N: the band above 70°N is polar night and snow
+    /* Satellite: the view stays between 75°S and 70°N (was 84°N: the band above 70°N is polar night and snow
        in winter, blank in every data layer), so the map never shows the empty band beyond the tile edge. Risk score keeps its own limits. */
     m.options.maxBoundsViscosity = mode === 'risk' ? 0 : 1;
     if (mode === 'risk') m.setMaxBounds(null); else limitBounds();
     m.setMinZoom(mode === 'risk' ? 2 : 1.5);  /* the crop belt does not fit the width left of the panel at zoom 2 on a 1280 px page */
     if (mode === 'risk') S.fitDone = false;
     else if (!S.fitDone) { S.fitDone = true; S.fitPending = !(S.applying && new URLSearchParams(location.search).get('sat_q')); }
-    var cv = canvas(); if (cv) { cv.classList.remove('fs-mode-risk', 'fs-mode-satellite', 'fs-mode-warning'); cv.classList.add('fs-mode-' + mode); cv.classList.toggle('fs-score-off', S.score === 0); }
+    var cv = canvas(); if (cv) { cv.classList.remove('fs-mode-risk', 'fs-mode-satellite'); cv.classList.add('fs-mode-' + mode); cv.classList.toggle('fs-score-off', S.score === 0); }
     if (!S.zoom) S.zoom = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' });
     if (mode === 'risk') {
       ['base', 'data', 'labels'].forEach(function (k) { if (S.layers[k] && m.hasLayer(S.layers[k])) m.removeLayer(S.layers[k]); });
@@ -687,8 +694,7 @@
          go semi-transparent through the overlay pane (CSS .fs-risk-sat); the dark vector ground and hillshade are hidden. */
       var g = BASES.s2; S.baseTok = (S.baseTok || 0) + 1;  /* a pending NASA-daily switch must not land on the risk map */
       S.layers.base = L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution,
-                                           crossOrigin: true, keepBuffer: 1, updateWhenIdle: true }).addTo(m);
-      if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
+                                           crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false }).addTo(m);
       try { m.removeControl(S.zoom); } catch (e) {}
       try { if (S.reset) m.removeControl(S.reset); } catch (e) {}
       m.getPane('overlayPane').style.opacity = ''; m.getPane('overlayPane').style.zIndex = '';
@@ -707,24 +713,17 @@
         return d;
       } }))();
       S.reset.addTo(m);
-      if (opts.base && BASES[opts.base]) S.base = opts.base;
+      if (opts.base && BASES[opts.base]) { S.base = opts.base; S.imgUnder = true; }
       if (opts.date && opts.layer) S.date[opts.layer] = opts.date;
-      if (mode === 'warning' && S.base === 'osm') S.base = 's2';
       setBase(S.base);
       /* The score sits over the satellite data layer (pane 420) when it is turned up, so 30% reads over imagery and data. */
       m.getPane('overlayPane').style.opacity = String(S.score); m.getPane('overlayPane').style.zIndex = '425';
-      if (mode === 'satellite') {
-        if (S.ewLayer) { m.removeLayer(S.ewLayer); S.ewLayer = null; }
-        setOverlay(opts.layer !== undefined ? opts.layer : (S.overlay || ''));
-      } else {
-        if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
-        loadEw().then(function () { drawEw(); renderPanel(); renderState(); });
-      }
+      setOverlay(opts.layer !== undefined ? opts.layer : (S.overlay || ''));
     }
     renderToggle(); renderPanel(); syncUrl(); refreshAttr();
     try { document.dispatchEvent(new CustomEvent('fssat:mode', { detail: mode })); } catch (e) {}
     if (typeof renderExploreMapState === 'function') renderExploreMapState();
-    setTimeout(function () { m.invalidateSize(); if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) fitCropBelt(); } if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
+    setTimeout(function () { m.invalidateSize(); if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) { fitCropBelt(); if (S.overlay === 'sst') pacific(); } } if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
   }
   /* 2026-12-15 (owner: the top third was empty dark): the view opens on the crop belt, 45°S to 62°N, with the Americas
      (105°W) just right of the left panel. Zoom comes from the width left of the panel; the spare height is split 10/90
@@ -788,14 +787,14 @@
     }
     var el = wrap.querySelector('.fsmode-seg');
     var b = function (k, t) { var on = S.mode === k; return '<button type="button" role="radio" data-fsmode="' + k + '" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '">' + t + '</button>'; };
-    /* 2026-12-20 (owner: "on first page put satellite first, risk score second then early warning") */
-    el.innerHTML = b('satellite', 'Satellite') + b('risk', 'Risk score') + b('warning', 'Early warning');
+    /* 2026-12-20 (owner): Satellite first, Risk score second. 2026-12-22 (owner): Early warning is part of All signals. */
+    el.innerHTML = b('satellite', 'Satellite') + b('risk', 'Risk score');
   }
   /* Units in full beside the ramp, with what they mean. */
   var UNIT_GLOSS = { 'm³/m³': 'water volume per volume of soil', '°C': 'ground surface, not air', 'mm/hr': 'millimetres of rain per hour' };
   function noReadingHtml(key) {
     var o = OVERLAYS[key]; if (!o.noReading) return '';
-    return '<div class="fssat-sw fssat-nr"><span><i style="background:' + (S.imgUnder ? 'transparent' : 'linear-gradient(135deg,#3a3c40,#2a2c30)') + '"></i>' + esc(o.noReading) + (S.imgUnder ? ' (imagery shows through)' : ' (muted ground shows through)') + '</span></div>';
+    return '<div class="fssat-sw fssat-nr"><span><i style="background:' + ('linear-gradient(135deg,#3a3c40,#2a2c30)') + '"></i>' + esc(o.noReading) + ' (the ground shows through)' + '</span></div>';
   }
   function legendHtml(key) {
     var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
@@ -941,11 +940,11 @@
     el.hidden = S.mode === 'risk';
     if (S.mode === 'risk') { el.innerHTML = ''; renderKey(); return; }
     var open = S.open == null ? !window.matchMedia('(max-width:600px)').matches : S.open;
-    var baseMenu = '<div class="fssat-bases" role="radiogroup" aria-label="Ground layer">' + Object.keys(BASES).filter(function (k) { return S.mode === 'satellite' || k !== 'osm'; }).map(function (k) {
+    var baseMenu = '<div class="fssat-bases" role="radiogroup" aria-label="Ground layer">' + Object.keys(BASES).map(function (k) {
       return '<button type="button" role="radio" data-fsbase="' + k + '" aria-checked="' + (S.base === k) + '">' + esc(BASES[k].short) + '</button>'; }).join('') + '</div>';
     var b = BASES[S.base], baseNote = S.base === 's2' ? b.asOf + ', 10 m pixels to zoom 14' : S.base === 'daily' ? '' : 'Street map, zoom to 19';
     var body = '', about = [];
-    if (S.mode === 'satellite') {
+    {
       /* 2026-12-21 court map spec: one panel. The layer chips come first (2026-12-21 owner: the old compact wrapping chip grid, as the Ground row), then
          this layer's legend (the marks, then the imagery colours and date), then the layer settings and the ground. The
          ranked list lives only in the right rail (js/fs-sat-rail.js). The descriptions sit in the "What this means" fold. */
@@ -956,36 +955,20 @@
         '</div></div><div class="fssat-sec fssat-keysec" id="fssat-keyslot" hidden></div><div class="fssat-sec">@@MEANS@@';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
-        body += '<div class="fssat-layer"><div class="fssat-lth"><label class="fssat-chk" title="Off: pixels without a reading show the ground in muted colour"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Imagery under data</label></div>' +
-          '<label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
+        body += '<div class="fssat-layer"><label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
         about.push(esc(o.basisText) + '. ' + esc(o.long) + ': ' + esc(o.note));
-        about.push('Imagery under data off: pixels without a reading show as flat grey, so a gap is not mistaken for ground.');
+        about.push('The ground is dimmed so the marks read first. Full-colour imagery turns that off.');
         about.push('Source: ' + esc(o.credit) + '. Layer <code>' + esc(o.id) + '</code>.');
         var lgd = S.legends[S.overlay] || {}, ug = UNIT_GLOSS[lgd.units] || (S.overlay === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
         if (ug || lgd.log) about.push('Units: ' + esc((lgd.units ? lgd.units + ', ' : '') + ug + (lgd.log ? (ug ? '; ' : '') + 'the colour steps widen with the value' : '')) + '.');
       }
       body += '</div><div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu +
         (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
+        '<label class="fssat-chk"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Full-colour imagery</label>' +
         (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '');
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
-    } else {
-      var ew = S.ew;
-      body += '<div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu + '<div class="fssat-note">Imagery dimmed so the regions read first.</div></div>';
-      if (window.FSWarnMap) body += FSWarnMap.panelHtml();  /* 2026-12-15: level key from js/fs-warning.js; the ranked list is in the right rail */
-      else if (!ew) {
-        body += '<div class="fssat-sec"><p class="fssat-empty">' + (S.ewErr ? 'The early-warning table is not published yet (data/early_warning.json: ' + esc(S.ewErr) + '). Nothing is drawn rather than a guess.' : 'Loading crop regions…') + '</p></div>';
-      } else {
-        var n = { alert: 0, warning: 0, watch: 0, none: 0, no_data: 0 }; ew.rows.forEach(function (r) { n[LEVELS[r.level] ? r.level : 'none']++; });
-        body += '<div class="fssat-sec"><div class="fssat-h">Crop regions <span>as of ' + esc(ew.as_of ? fmtDate(ew.as_of) : 'n/a') + '</span></div><div class="fssat-lv">' +
-          ['alert', 'warning', 'watch', 'none'].concat(n.no_data ? ['no_data'] : []).map(function (k) { return '<span style="--lv:' + LEVELS[k].c + '" class="' + (k === 'none' || k === 'no_data' ? '' : 'is-on') + '"><i></i>' + LEVELS[k].t + '<b>' + n[k] + '</b></span>'; }).join('') + '</div>' +
-          '<p class="fssat-note">Levels come from written rules on forecast (modelled) and observed indicators. Each box is 2° around the grid point, not the growing-area outline. Click a box for the row.</p>' +
-          (ew.rows.length ? '' : '<p class="fssat-empty">No crop regions in the table today.</p>') +
-          '<button type="button" class="fssat-link" data-ew-open="">Open the Early warning table</button></div>';
-      }
     }
-    /* 2026-12-21: no Risk score slider in Satellite mode (it sat half-clipped at the panel foot); Risk score is its own view. */
-    if (S.mode !== 'satellite') body += '<div class="fssat-sec">' + '<label class="fssat-sl">Risk score <input type="range" min="0" max="100" step="10" value="' + Math.round(S.score * 100) + '" data-fsscore aria-label="Risk score overlay opacity"><output>' + Math.round(S.score * 100) + '%</output></label>';
-    if (S.mode === 'satellite') {
+    {
       about.push('Boxes: each layer draws its own footprint (the 2° crop box, or the 2.5° CHIRPS cell for rain). Brown is worse than normal, blue-teal outline is much wetter, a small grey tick is a region read as normal, and no mark means no reading. Heat and soil read only at early-warning points, so they are dots. Click a box for its region.');
       /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
@@ -996,9 +979,9 @@
         (mm ? '<p class="fssat-mn-l">' + esc(mm.lede) + '</p><ul>' + [mm.now, mm.next].filter(Boolean).map(function (t) { var i = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, i)) + '</b> ' + esc(t.slice(i + 2)) + '</li>'; }).join('') + '</ul>'
             : '<p class="fssat-mn-l">Reading the crop-region files…</p>') +
         '<details class="fssat-more"><summary>Source and method</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details></div>');
-    } else body += '<div class="fssat-note">Modelled FoodShield score by country, over the imagery.</div>';
+    }
     body += '</div>';
-    el.innerHTML = '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + (S.mode === 'satellite' ? 'Satellite' + (S.overlay ? ' · ' + esc(OVERLAYS[S.overlay].name) : '') : 'Early warning') +
+    el.innerHTML = '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + 'Satellite · ' + (S.overlay ? esc(OVERLAYS[S.overlay].name) : 'All signals') +
       '</summary><div class="fssat-body">' + body + '</div></details>';
     el.querySelector('details').addEventListener('toggle', function () { S.open = this.open; layout(); });
     Array.prototype.forEach.call(el.querySelectorAll('.fssat-more'), function (d) { d.addEventListener('toggle', layout); });
@@ -1009,8 +992,6 @@
     if (S.mode === 'risk') return false;
     var b = BASES[S.base], parts = [b.label + (S.base === 'daily' && S.date.daily ? ' ' + fmtDate(S.date.daily) : '')];
     if (S.mode === 'satellite' && S.overlay) parts.push(OVERLAYS[S.overlay].basisText + ': ' + OVERLAYS[S.overlay].long + (S.date[S.overlay] ? ', as of ' + fmtDate(S.date[S.overlay]) : '') + '. Source: NASA GIBS');
-    if (S.mode === 'warning') parts.push(S.ew ? 'Early warning levels as of ' + (S.ew.as_of ? fmtDate(S.ew.as_of) : 'n/a') + ', rule-based on modelled forecasts and observed data' : 'Early-warning table not available');
-    if (S.score > 0) parts.push('Risk score (modelled) at ' + Math.round(S.score * 100) + '%');
     st.textContent = parts.join(' · ') + '.';
     return true;
   }
@@ -1034,7 +1015,7 @@
     if (t.hasAttribute('data-ew-open')) { ev.preventDefault(); var id = t.getAttribute('data-ew-open'); if (id) openEwRow(id); else if (typeof showTab === 'function') showTab('warning'); return; }
     if (!document.getElementById('map-canvas') || !document.getElementById('map-canvas').contains(t)) return;
     if (t.hasAttribute('data-fsmode')) setMode(t.getAttribute('data-fsmode'));
-    else if (t.hasAttribute('data-fsbase')) { if (S.overlay) S.imgUnder = true; /* 2026-12-15: a picked ground is shown under the data layer (the flat grey hid it, so the switch looked broken) */ setBase(t.getAttribute('data-fsbase')); flatGround(); renderPanel(); syncUrl(); renderState(); }
+    else if (t.hasAttribute('data-fsbase')) { S.imgUnder = true; /* a picked ground is shown at full colour, else the switch looks broken */ setBase(t.getAttribute('data-fsbase')); flatGround(); renderPanel(); syncUrl(); renderState(); }
     else if (t.hasAttribute('data-fslayer')) { setOverlay(t.getAttribute('data-fslayer') || null); renderState(); }
     else if (t.hasAttribute('data-fsstep')) step(t.getAttribute('data-fskey'), +t.getAttribute('data-fsstep'));
     else if (t.hasAttribute('data-fsnewest')) { var nk = t.getAttribute('data-fsnewest'), nd = defaultDate(nk, S.dates[nk] || []); if (nd) pickDate(nk, nd); }
@@ -1058,11 +1039,7 @@
       var box = t.closest('#sat-key, .fssat-sec'), lab = box && box.querySelector('.fssat-asof b'); if (lab) lab.textContent = fmtDate(d);
       clearTimeout(dateTimer); dateTimer = setTimeout(function () { pickDate(key, d); }, 250);  /* one tile request burst per settle, not per tick */
     } else if (t.hasAttribute('data-fsopacity')) {
-      S.opacity = +t.value / 100; if (S.layers.data) S.layers.data.setOpacity(S.opacity); t.nextElementSibling.textContent = t.value + '%';
-    } else if (t.hasAttribute('data-fsscore')) {
-      S.score = +t.value / 100; var m = map(); if (m) m.getPane('overlayPane').style.opacity = String(S.score);
-      if (canvas()) canvas().classList.toggle('fs-score-off', S.score === 0);
-      t.nextElementSibling.textContent = t.value + '%'; renderState();
+      S.opacity = +t.value / 100; if (S.layers.data) S.layers.data.setOpacity(dataOp()); t.nextElementSibling.textContent = t.value + '%';
     }
   });
   document.addEventListener('change', function (ev) {
@@ -1113,14 +1090,14 @@
     var mode = (p.get('mode') || '').toLowerCase();
     if (!mode && (tab === 'satellite' || location.pathname === '/satellite')) mode = 'satellite';
     /* 2026-12-20 (owner): the map opens on Satellite. ?mode=risk and the older country links (?country=XXX on the map,
-       which open the country report over the risk fills) keep Risk score; ?mode=warning keeps Early warning. */
+       which open the country report over the risk fills) keep Risk score; ?mode=warning opens All signals. */
     if (!mode) mode = p.get('country') ? 'risk' : 'satellite';
     var layer = p.get('layer'), date = p.get('date');
     if (layer === 'none') layer = '';
     if (layer != null && layer !== '' && !OVERLAYS[layer]) layer = undefined;
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) date = null;
     if (S.pending) { mode = S.pending.mode; }
-    if (mode === 'satellite' || mode === 'warning') {
+    if (mode === 'satellite' || mode === 'warning') {   /* setMode turns warning into All signals */
       var go = function () {
         if (S.mode !== 'risk' || S.booted) return; S.booted = true;
         S.applying = true;

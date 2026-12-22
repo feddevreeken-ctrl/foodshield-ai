@@ -19,6 +19,11 @@ on:
   workflow_dispatch:
     # Allows manual trigger from the GitHub Actions UI
 
+# Shared with rebuild-models.yml: both commit data/, so they must never interleave.
+concurrency:
+  group: data-writers
+  cancel-in-progress: false
+
 env:
   # Opt into Node 24 early to silence Node 20 deprecation warnings.
   # GitHub will force this default starting June 2nd, 2026.
@@ -55,6 +60,7 @@ jobs:
           pip install -r scripts/requirements.txt
 
       - name: Run all refresh scripts
+        id: refresh
         env:
           ACLED_EMAIL: ${{ secrets.ACLED_EMAIL }}
           ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
@@ -203,7 +209,8 @@ jobs:
             done
             echo "pushed=$pushed" >> "$GITHUB_OUTPUT"
             if [ "$pushed" != "true" ]; then
-              echo "::warning::All 3 push attempts failed — data committed locally but not pushed this run; next run will retry."
+              echo "::error::All 3 push attempts failed — this run's data was not published."
+              exit 1
             fi
           fi
 
@@ -225,6 +232,14 @@ jobs:
           fi
           echo "Triggering Vercel deploy hook…"
           curl -fsS -X POST "$HOOK" && echo "Deploy triggered." || echo "::warning::Deploy hook call failed."
+
+      # continue-on-error above lets the gates and commit run; the failure still has to turn the run red and
+      # skip the healthy heartbeat below.
+      - name: Fail if the refresh failed
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "::error::run_all.py failed or timed out; see the refresh step"
+          exit 1
 
       # v40 — dead-man's-switch + stale-data alert. Fixes the "green-but-silently-stale"
       # blind spot: a run can commit fine while a core crisis feed quietly rots, and a solo

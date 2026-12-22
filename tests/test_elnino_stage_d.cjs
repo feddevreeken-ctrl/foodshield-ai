@@ -146,10 +146,10 @@ test('Stage I price rail lists every teleconnection country, valued first, and n
  const teleShown=shown.filter(k=>tele.includes(k)), teleValued=teleShown.filter(valued);
  assert.deepEqual(teleShown.slice(0,teleValued.length),teleValued,'valued teleconnection rows lead');
  teleValued.forEach((k,i)=>{if(i)assert(saved[teleValued[i-1]].food_inflation_pct>=saved[k].food_inflation_pct);});
- teleValued.forEach(k=>{assert(list.textContent.includes(((d)=>{const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1]:d;})(saved[k].as_of)));assert(list.textContent.includes(saved[k].markets+' markets'));});
+ teleValued.forEach(k=>{assert(list.textContent.includes(((d)=>{const m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2]-1]+' '+m[1]:d;})(saved[k].as_of)));/* 2026-12-22: the feed leaves the market count empty for modelled-only countries; the row then prints its month and no count */if(saved[k].markets!=null)assert(list.textContent.includes(saved[k].markets+' markets'));});
  // 2026-09-24: unmonitored countries rank by official food CPI or are named as having no value.
  if(teleShown.length>teleValued.length)assert(list.textContent.includes('official food CPI')||list.textContent.includes('No value in either source'));
- assert.equal(api.mapState().title,'Food inflation, year on year');assert(api.priceMapSentence().includes('August 2026'));
+ assert.equal(api.mapState().title,'Food inflation, year on year');/* 2026-12-22: the newest month comes from the feed, not a typed one */{const newest=Object.values(saved).filter(r=>Number.isFinite(r.food_inflation_pct)).map(r=>r.as_of).sort().at(-1);assert(api.priceMapSentence().includes(new Date(newest).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})));}
  S.isoIndex={ZWE:[{}],KEN:[{}]};
  S.rtfp={ZWE:{food_inflation_pct:0,markets:2,as_of:'2026-07-01'},USA:{food_inflation_pct:-2,markets:3,as_of:'2026-08-01'},BAD:{food_inflation_pct:null},NAN:{food_inflation_pct:NaN}};
  api.renderMapRanking();
@@ -367,7 +367,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
  });
  test('diagram keys describe actual marks, windows and dated series',()=>{
   const analog=api.analogPlate();for(const label of ['five strongest past events','last published season','±0.5','five marked analog winters'])assert(analog.includes(label));
-  api.renderCalendar();for(const label of ['Outlined: planting','Filled: harvest','El Niño slope falls','El Niño slope rises','Tinted band: DJF','Vertical rule: this month','grows through DJF'])assert(node('enso-calendar').textContent.includes(label));
+  api.renderCalendar();for(const label of ['Outlined: planting','Filled: harvest','El Niño slope falls','El Niño slope rises','Tinted band: Dec-Feb','Vertical rule: this month','grows through Dec-Feb'])assert(node('enso-calendar').textContent.includes(label));
   assert(node('enso-calendar').innerHTML.indexOf('cal-key')<node('enso-calendar').innerHTML.indexOf('class="enso-cal"'));
   api.renderMoney();assert(node('enso-money').querySelector('#enso-c-record'));for(const label of ['vs the previous six months','vs the same months a year earlier'])assert(node('enso-money').textContent.includes(label));
   api.drawCharts('ensowater');assert(!ctx.charts['enso-c-panama']);

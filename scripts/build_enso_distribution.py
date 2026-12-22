@@ -37,7 +37,8 @@ B. Monte Carlo (N draws, fixed seed) for every pair the outlook shows:
      4. A residual drawn from the pair's own fit residuals (same design, same years as
         build_enso_model.py, refit here; in-sample, so a floor on real harvest noise).
    change = exp(slope * ONI + residual) - 1. Baseline and area are NOT in the draw: the file holds
-   percent distributions and a production_kt copy of the row; the page multiplies at render time.
+   percent distributions, and the page multiplies them by the row's baseline at render time. `total` and
+   `sensitivity` use that same baseline: neutral_kt (trend yield x area), production_kt only where a row has none.
    Aggregate per crop: production-weighted percent change over the shown pairs of the crop,
    sharing one ONI draw per iteration, slopes and residuals independent across pairs.
 
@@ -72,7 +73,7 @@ SEED = 20260930
 TARGET = "DJF"
 ORDER = ["JJA", "JAS", "ASO", "SON", "OND", "NDJ", "DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ"]
 PCTS = [5, 10, 25, 50, 75, 90, 95]
-from pipeline_dag import MATURITY  # noqa: E402  (maturity by surface, shared by every builder that states it)
+from pipeline_dag import MATURITY, stamp_file  # noqa: E402  (maturity by surface, shared by every builder that states it)
 
 
 def fetch(url: str, gz_name: str, refresh: bool) -> tuple[str, str]:
@@ -99,6 +100,10 @@ def fetch(url: str, gz_name: str, refresh: bool) -> tuple[str, str]:
         txt = fh.read()
     d = datetime.fromtimestamp(os.path.getmtime(p), timezone.utc).date().isoformat()
     return txt, d
+
+
+def baseline_kt(row: dict) -> float | None:   # as on the page: the El Niño-free baseline, else USDA's figure
+    return next((float(row[k]) for k in ("neutral_kt", "production_kt") if isinstance(row.get(k), (int, float))), None)
 
 
 def parse(txt: str, ncol: int, col: int) -> dict:
@@ -332,7 +337,7 @@ def main() -> int:
             "key": f"{iso}/{crop}", "iso": iso, "crop": crop, "harvest": r.get("harvest"),
             "crop_group": m.get("crop_group", "staple"), "production_unit": r.get("production_unit", "t"),
             "harvest_year": r.get("harvest_year"), "in_season": r.get("in_season"),
-            "production_kt": r.get("production_kt"), "production_basis": r.get("production_basis"),
+            "production_kt": r.get("production_kt"), "neutral_kt": r.get("neutral_kt"), "baseline_kt": baseline_kt(r), "production_basis": r.get("production_basis"),
             "slope_pct_per_oni": m["yield_pct_per_oni_nino"], "slope_se_pct": m["se_nino_pct"],
             "resid_sd_log_pts": round(float(res.std(ddof=3 if len(res) > 3 else 0)) * 100, 1), "n_resid": int(len(res)),
             "change_pct": pct_summary(pct),
@@ -374,10 +379,10 @@ def main() -> int:
     # table shows, so it can be read off that table: staple, harvest still ahead (not in_season) and model-quality tier
     # supported or moderate. Exploratory pairs (BRA rice now) sit in the weak-evidence list and are never added.
     tier_of = {f"{r['iso']}/{r['crop']}": ((r.get("model_quality") or {}).get("tier")) for r in shown}
-    tps = [p for p in pairs if isinstance(p["production_kt"], (int, float))
+    tps = [p for p in pairs if p["baseline_kt"] is not None
            and model[p["iso"]][p["crop"]].get("crop_group", "staple") == "staple"
            and not p.get("in_season") and tier_of.get(p["key"]) in ("supported", "moderate")]
-    tw = np.array([p["production_kt"] for p in tps], float)
+    tw = np.array([p["baseline_kt"] for p in tps], float)
     def total_kt(draws):
         t = sum(tw[i] * draws[(p["iso"], p["crop"])] / 100 for i, p in enumerate(tps))
         q = np.percentile(t, PCTS)
@@ -388,8 +393,8 @@ def main() -> int:
 
     # Does direction and ranking survive the linear vs capped specification? Rank by median tonnes (kt x median %).
     def med_kt(p, field):
-        return float(p["production_kt"]) * p[field]["p50"] / 100 if isinstance(p["production_kt"], (int, float)) else 0.0
-    rows = [{"key": p["key"], "production_kt": p["production_kt"],
+        return p["baseline_kt"] * p[field]["p50"] / 100 if p["baseline_kt"] is not None else 0.0
+    rows = [{"key": p["key"], "baseline_kt": p["baseline_kt"],
              "median_pct_linear": p["change_pct"]["p50"], "median_pct_capped": p["change_pct_capped"]["p50"],
              "median_kt_linear": round(med_kt(p, "change_pct")), "median_kt_capped": round(med_kt(p, "change_pct_capped")),
              "sign_same": bool((p["change_pct"]["p50"] < 0) == (p["change_pct_capped"]["p50"] < 0)),
@@ -404,7 +409,7 @@ def main() -> int:
     top3_l = {r_["key"] for r_ in rows if r_["rank_linear"] <= 3}
     top3_c = {r_["key"] for r_ in rows if r_["rank_capped"] <= 3}
     sensitivity = {
-        "rule": "Linear: effect = slope x ONI. Capped: effect = slope x min(ONI, record winter ONI), same slope, residual and ONI draws. Rank 1 = largest median fall in tonnes (production_kt x median percent).",
+        "rule": "Linear: effect = slope x ONI. Capped: effect = slope x min(ONI, record winter ONI), same slope, residual and ONI draws. Rank 1 = largest median fall in tonnes (baseline_kt x median percent).",
         "record_oni": rec_oni, "table": rows,
         "all_signs_survive": all(r_["sign_same"] for r_ in rows),
         "rank_spearman": None if rho is None else round(rho, 2),
@@ -439,8 +444,7 @@ def main() -> int:
             "oni": {"url": ONI_URL, "fetched": oni_date, "cache": "data/ref/cpc_oni_ascii.txt.gz", "licence": "NOAA CPC, public domain"},
             "roni": {"url": RONI_URL, "fetched": roni_date, "cache": "data/ref/cpc_roni_ascii.txt.gz", "licence": "NOAA CPC, public domain"},
             "outlook": "data/enso_strengths.json roni_outlook (CPC RONI outlook, issued " + str(row_out["issued"]) + ")",
-            "slopes": "data/enso_model.json (FAOSTAT QCL yields, HAC standard errors)",
-            "baseline": "data/enso_outlook.json rows_all production_kt, copied as production_kt; NOT part of the distribution",
+            "slopes": "data/enso_model.json (FAOSTAT QCL yields, HAC standard errors)", "baseline": "data/enso_outlook.json rows_all neutral_kt (production_kt where a row has none), copied as baseline_kt; total and sensitivity use it; the crops block is weighted by production_kt. NOT part of the distribution",
         },
         "draws": N_DRAWS, "seed": SEED, "target_season": TARGET,
         "method": (
@@ -482,9 +486,7 @@ def main() -> int:
         "crops": crops,
     }}
     with open(os.path.join(DATA, "enso_distribution.json"), "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=1, ensure_ascii=False)
-        fh.write("\n")
-    from pipeline_dag import stamp_file
+        fh.write(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     stamp_file("enso_distribution.json")
     t = payload["data"]["target"]
     print(f"[OK] bridge at RONI {med}: ONI fit {bridge_at_median['oni_fit']}, sd {bridge_at_median['oni_sd']}; "

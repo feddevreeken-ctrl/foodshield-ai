@@ -321,8 +321,6 @@ AMBIGUOUS = {
     "mali": ["bamako", "sahel", "junta"],
     "oman": ["muscat", "gulf", "import"],
     "chile": ["santiago", "copper", "export", "harvest"],
-    "india": ["export", "import", "rice", "wheat", "sugar", "onion", "tariff",
-              "delhi", "monsoon", "crop", "ban", "mandi"],
 }
 
 # Region/aggregate codes that are not sovereign states. Never emitted as an

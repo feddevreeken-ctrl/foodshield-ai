@@ -82,7 +82,7 @@ function rateLimited(ip) {
 }
 
 function allowedOrigin(origin, host) {
-  if (!origin) return true;                        // same-origin fetches may omit it
+  if (!origin) return false;                       // browsers send Origin on every POST
   try {
     const o = new URL(origin).host;
     return o === host || /^localhost(:\d+)?$/.test(o) || /^127\.0\.0\.1(:\d+)?$/.test(o);
@@ -117,7 +117,7 @@ function buildMessages(body) {
   if (merged.length && merged[merged.length - 1].role === 'user') merged.pop();
   merged.push({
     role: 'user',
-    content: `<site_data>\n${JSON.stringify(body.context)}\n</site_data>\n\nQuestion: ${body.question.trim()}`,
+    content: `<site_data>\n${JSON.stringify(body.context).replace(/</g, '\\u003c')}\n</site_data>\n\nQuestion: ${body.question.trim()}`,
   });
   return merged;
 }

@@ -68,6 +68,13 @@ SOURCES = [
         "mode": "reference",
     },
     {
+        "key": "eurostat_crops",
+        "file": "eurostat_crops.json",
+        "label": "Eurostat crop area, yield and production",
+        "cadence": "6h fetch / annual statistics, revised through the year",
+        "mode": "reference",
+    },
+    {
         "key": "faostat_food",
         "file": "faostat_food.json",
         "label": "FAOSTAT food CPI",
@@ -565,6 +572,13 @@ SOURCES = [
         "mode": "live",
     },
     {
+        "key": "edo_drought",
+        "file": "edo_drought.json",
+        "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
+        "cadence": "6h fetch / ten-day maps, posted about two weeks later",
+        "mode": "live",
+    },
+    {
         "key": "sat_vegetation",
         "file": "sat_vegetation.json",
         "label": "Satellite vegetation health at crop regions (NOAA STAR VHI)",
@@ -685,7 +699,7 @@ def payload_count(key, payload):
         return len(payload.get("rows") or [])
     if key == "crop_stress":
         return len(payload.get("points") or [])
-    if key in ("sat_rain", "sat_fires", "sat_vegetation"):
+    if key in ("sat_rain", "sat_fires", "sat_vegetation", "edo_drought"):
         return len(payload.get("regions") or {})
     if key == "market_briefs":
         return len(payload.get("crops") or {})
@@ -797,8 +811,13 @@ def _rows_detail(meta):
         _more = f" +{len(_iso) - 12} more" if len(_iso) > 12 else ""
         _n = len(_old) or len(_sr)
         _list = f" ({', '.join(_iso[:12])}{_more})" if _iso else ""
+        # A second source that could not be read is our failure, not upstream lag: never call that "nothing newer"
+        _wb = meta.get("wb_fallback")
+        _why = "no newer upstream month found"
+        if isinstance(_wb, dict) and not _wb.get("used") and str(_wb.get("reason") or "").strip():
+            _why = f"World Bank country series not used ({str(_wb['reason'])[:160]})"
         return (f"{_n} {'country still shows' if _n == 1 else 'countries still show'} an older month: "
-                f"no newer upstream month found{_list}")
+                f"{_why}{_list}")
     _fl = meta.get("failed")
     if isinstance(_fl, list) and _fl:
         _nm = [str(x.get('name') or x.get('id') or x.get('key') or '?') if isinstance(x, dict) else str(x) for x in _fl]

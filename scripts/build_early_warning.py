@@ -38,6 +38,7 @@ import os
 
 from _common import DATA_DIR, file_age_days, keep_last_good, kept_but_fresh, load_input, write_json
 import _sat_interpret as I
+from _policy_rules import restriction_in_force
 import refresh_sat_vegetation as SV
 
 OUT = "early_warning.json"
@@ -63,7 +64,7 @@ RULES = """Indicators fire on these thresholds:
                    season-length SPI (counted once with the ERA5 season rain)
   satellite fires  FIRMS VIIRS detections against the same 7 days last year: shown as context, never sets a level
   El Niño          the site's fitted model passes its test for the pair and gives a yield change of -5% or worse at the observed ONI
-  policy           an export measure on record as official, with no end date passed, on this crop from this country (listed, never sets a level)
+  policy           an export measure on record as official, end date not passed, reconfirmed within 90 days if open-ended, on this crop from this country (listed, never sets a level)
   market           world benchmark up 15% or more over 3 months, or local retail price of the crop up 30% or more on the year (listed, never sets a level)
 A satellite reading older than 21 days counts as no reading.
 Each weather indicator counts only when the crop stage it falls in is sensitive to it:
@@ -548,9 +549,7 @@ def other_indicators(row, eo, tr, pink, wfp, today):
     for t in tr or []:
         if t.get("iso") != row["iso"] or word not in str(t.get("commodity", "")).lower():
             continue
-        ends = str(t.get("ends_date") or "")
-        live = t.get("status") in ("official", "in force", "active") and (not ends or ends[:10] >= today.isoformat())
-        if not live:
+        if t.get("status") not in ("official", "in force", "active") or not restriction_in_force(t, today):
             continue
         inds.append(_ind("policy", "Export measure", "policy", "context",
                          f"{t.get('commodity')} {t.get('measure')} ({t.get('status')}, from {t.get('effective_date') or 'date not stated'})",
@@ -945,13 +944,13 @@ def feed_alerts(today: date | None = None) -> tuple[list[dict], set[str]]:
         alerts.append(dict(id=f"ew-{r['id']}-{data['as_of']}",
                            # levels are set by observed readings; a forecast can only lift one, so the kind is observed
                            kind="observed",
-                           severity="high" if r["level"] == "alert" else "watch", iso=r["iso"], country=r.get("country"),
+                           severity="high" if r["level"] == "alert" else "watch", level=r["level"], iso=r["iso"], country=r.get("country"),
                            commodity=r["crop_label"], title=f"{r['level'].title()}: {r['crop_label']} in {r['area']}, {r.get('country') or r['iso']} ("
                                  + (r['stage_now'] if r['stage_now'] != 'out of season' else 'next: ' + ', then '.join(r.get('stages_next_6w') or ['out of season'])) + ")",
                            detail=detail[:600],
                            source=("FoodShield crop-signal level (observed NOAA VHI, CHIRPS, ERA5; rules in data/crop_signals.json)" if cs_levels
                                    else "FoodShield early-warning fallback rules (data/early_warning.json; crop_signals.json unavailable)"),
-                           url=f"{SITE}/#ew-{r['id']}", as_of=data["as_of"]))
+                           url=f"{SITE}/?tab=warning&ew={r['id']}", as_of=data["as_of"]))
     # keep only keys of rows the table rates (any level), so crop_stress alerts for them fold into the row
     return alerts, keys
 
