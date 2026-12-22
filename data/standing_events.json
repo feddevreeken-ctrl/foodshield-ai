@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-22T00:23:05.258865+00:00",
+    "generated_at": "2026-12-22T05:14:49.736451+00:00",
     "source": "Derived (no network): data/ipc.json, fews.json, giews_crea.json, hapi_conflict.json, asap.json, gdacs.json, fpma_prices.json, hapi_idps.json",
     "notes": "Rule-based standing crises for the Disturbances board; every sentence is one feed row with its source and date. Rules:\n(points):\n  ipc_famine    IPC/CH (data/ipc.json): any population in Phase 5, analysis period not yet ended        3\n  ipc_crisis    IPC/CH: Phase 3+ share >= 25% of the analysed population and >= 1 million people,\n                analysis period not yet ended                                                          2\n  fews          FEWS NET (data/fews.json): current phase 4 (Emergency) or 5 (Famine), period <= 9 months\n                old                                                                             2 (5 -> 3)\n  giews         FAO GIEWS (data/giews_crea.json): on the external-assistance list as \"exceptional\n                shortfall\" or \"widespread lack of access\"                                              1\n  conflict      ACLED via HDX HAPI (data/hapi_conflict.json): >= 500 conflict deaths in the window\n                (>= 2,000 -> 2 points)                                                               1-2\n  crop          JRC ASAP (data/asap.json): \"major hotspot\"                                             1\n  drought       GDACS (data/gdacs.json): current drought alert, Orange or Red, naming the country\n                among at most 10 affected countries                                                    1\n  prices        FAO GIEWS FPMA (data/fpma_prices.json): staple price >= 50% above a year earlier,\n                month within the last 4 months                                                         1\n  displacement  HDX HAPI (data/hapi_idps.json): >= 1 million internally displaced, round within 24 months 1\n\nA country is a standing crisis when it has at least one hunger signal (ipc_famine, ipc_crisis, fews, giews) and\n3 points or more, or an IPC Phase 5 population on its own. Severity: critical with Phase 5 (IPC or FEWS) or 6+\npoints; high with 4-5 points; otherwise medium. The card type follows the strongest signal family. At most 14 cards,\nmost points first.",
     "version": "v23",
@@ -66,6 +66,58 @@
         }
       ],
       "points": 11
+    },
+    {
+      "id": "standing_SSD",
+      "type": "famine",
+      "severity": "critical",
+      "title": "Standing crisis: South Sudan (hunger, conflict, crop stress)",
+      "country": "South Sudan",
+      "iso": "SSD",
+      "lat": 4.85,
+      "lng": 31.58,
+      "detail": "152,035 people in IPC Phase 5 (Catastrophe); 7.3 million in IPC Phase 3 or worse (48% of the 15.1 million analysed). Source: IPC/CH (IPC - Oct 2026, period Dec 2026 - Mar 2027 (Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 1,026 conflict deaths and 390 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-22. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
+      "date": "2026-12-22",
+      "live": true,
+      "derived": true,
+      "affectedISOs": [
+        "SSD"
+      ],
+      "affectedLabels": [
+        "South Sudan: conflict, crop, displacement, fews, giews, ipc_famine (9 points under the written rules)"
+      ],
+      "duration": "IPC analysis period: Dec 2026 - Mar 2027 (Projection).",
+      "foodImpact": "JRC ASAP assessment 2026-11-11: At harvest time low productivity is expected following successive months of below-average rainfall and high temperatures. Persistent moisture deficits have affected crops and rangelands, particularly in Eastern Equatoria, Lakes, Unity, Abyei and Upper Nile. According to the NOAA-VIIRS flood product in ASAP, flooded areas in the last 3 dekads along the Sudd are larger than average at this time of the year. According to the Copernicus multi-model seasonal forecasts there is a high likeliness of below average rainfall at the beginning of the next rainy season in 2027, whereas worst case scenario high intensity rainfall expected for this season due to El Nino have not materialized. Reduced harvests and poor pasture conditions are likely to constrain household food availability and livestock productivity. Renewed conflict in Upper Nile and Jonglei, displacement, economic deterioration and arrivals from Sudan continue to compound agricultural losses and restrict access to assistance.",
+      "commoditiesAffected": [],
+      "peopleAffected": "7.3 million in IPC Phase 3 or worse (48% of the 15.1 million analysed), 152,035 in Phase 5",
+      "signals": [
+        {
+          "key": "ipc_famine",
+          "points": 3
+        },
+        {
+          "key": "fews",
+          "points": 2
+        },
+        {
+          "key": "giews",
+          "points": 1
+        },
+        {
+          "key": "conflict",
+          "points": 1
+        },
+        {
+          "key": "crop",
+          "points": 1
+        },
+        {
+          "key": "displacement",
+          "points": 1
+        }
+      ],
+      "points": 9
     },
     {
       "id": "standing_HTI",
@@ -242,54 +294,6 @@
         },
         {
           "key": "giews",
-          "points": 1
-        },
-        {
-          "key": "displacement",
-          "points": 1
-        }
-      ],
-      "points": 6
-    },
-    {
-      "id": "standing_SSD",
-      "type": "famine",
-      "severity": "critical",
-      "title": "Standing crisis: South Sudan (hunger, conflict, crop stress)",
-      "country": "South Sudan",
-      "iso": "SSD",
-      "lat": 4.85,
-      "lng": 31.58,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 1,026 conflict deaths and 390 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-22. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
-      "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA (scripts/build_standing_events.py)",
-      "date": "2026-12-22",
-      "live": true,
-      "derived": true,
-      "affectedISOs": [
-        "SSD"
-      ],
-      "affectedLabels": [
-        "South Sudan: conflict, crop, displacement, fews, giews (6 points under the written rules)"
-      ],
-      "duration": "No end date: listed while the feeds keep meeting the rules.",
-      "foodImpact": "JRC ASAP assessment 2026-11-11: At harvest time low productivity is expected following successive months of below-average rainfall and high temperatures. Persistent moisture deficits have affected crops and rangelands, particularly in Eastern Equatoria, Lakes, Unity, Abyei and Upper Nile. According to the NOAA-VIIRS flood product in ASAP, flooded areas in the last 3 dekads along the Sudd are larger than average at this time of the year. According to the Copernicus multi-model seasonal forecasts there is a high likeliness of below average rainfall at the beginning of the next rainy season in 2027, whereas worst case scenario high intensity rainfall expected for this season due to El Nino have not materialized. Reduced harvests and poor pasture conditions are likely to constrain household food availability and livestock productivity. Renewed conflict in Upper Nile and Jonglei, displacement, economic deterioration and arrivals from Sudan continue to compound agricultural losses and restrict access to assistance.",
-      "commoditiesAffected": [],
-      "peopleAffected": "",
-      "signals": [
-        {
-          "key": "fews",
-          "points": 2
-        },
-        {
-          "key": "giews",
-          "points": 1
-        },
-        {
-          "key": "conflict",
-          "points": 1
-        },
-        {
-          "key": "crop",
           "points": 1
         },
         {
