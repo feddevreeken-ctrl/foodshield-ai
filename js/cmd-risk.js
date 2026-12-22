@@ -128,7 +128,7 @@
       prov: 'Publisher RSS, matched to the commodity by keyword.' });
   }
 
-  function method(r, extra) {
+  function method(r) {
     var mx = r.mx, li = [], cs = K.csAsOf();
     li.push('Price: World Bank Pink Sheet (CMO), monthly averages in nominal US dollars, observed' + (r.p ? ', latest ' + esc(mon(r.p.month)) : '') + '. No futures feed: no keyless daily futures source returns data.' + (r.lost.length ? ' Not in the latest workbook: ' + esc(r.lost.join(', ').replace(/_/g, ' ')) + '.' : ''));
     li.push('El Niño periods on the chart: months at or above the El Niño threshold (ONI +0.5, NOAA CPC). Monthly seasons are on file for the last 14 only; earlier events show their Dec-Feb peak season alone.');
@@ -137,7 +137,6 @@
       + ' "Reported only": the matrix covers under half of the importer\'s USDA PSD import estimate, so its supplier shares are partial.');
     if (r.enso && r.enso.regs.length) li.push('El Niño exposure: per-area average harvest change in past El Niño years, from the El Niño harvest model (fitted = modelled, literature = published). Word from the largest fall: High below -20%, Medium -5 to -20%, Low above -5%.');
     if (r.loc) li.push('Local prices: FAO GIEWS FPMA, ' + esc(r.loc.crop) + ' series in nominal local currency, latest months ' + esc(mon(r.loc.from)) + (r.loc.to !== r.loc.from ? ' to ' + esc(mon(r.loc.to)) : '') + ', observed.');
-    if (extra && extra.photo) li.push('Photo: ' + extra.photo + '.');
     var B = K.briefs(), brief = B && K.BRIEF[r.m.dataKey] && B.crops && B.crops[K.BRIEF[r.m.dataKey]];
     return '<details class="cp-fold cp-method"><summary>Method and sources</summary><ul class="cp-meth">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
       + (brief && typeof _mbCrop === 'function' ? '<h4>Market brief</h4>' + _mbCrop(B, brief) : '') + '</details>';

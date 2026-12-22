@@ -22,7 +22,7 @@ const ctx = vm.createContext({ console: { warn: (...a) => warns.push(a) }, d3, D
 ctx.window = ctx;
 /* r9: one crop row per crop, as country_crops is (it was one 'wheat' row holding every region). */
 ctx.FSCrop = { country: () => { const m = {}; cropRegions.forEach(r => (m[r.crop] = m[r.crop] || { crop: r.crop, crop_label: r.crop_label, regions: [] }).regions.push(r.id)); return Object.values(m); }, region: id => cropRegions.find(r => r.id === id), meta: () => ({ generated_at: '2026-12-20' }) };
-for (const file of ['fdrs.js', 'fs-trade.js', 'ctr-flowmap.js', 'ctr-flows.js', 'ctr-score.js', 'ctry-panel.js', 'ctr-report.js']) vm.runInContext(fs.readFileSync('js/' + file, 'utf8'), ctx);
+for (const file of ['fdrs.js', 'fs-trade.js', 'ctr-flowmap.js', 'ctr-flows.js', 'ctr-score.js', 'ctr-supply.js', 'ctry-panel.js', 'ctr-report.js']) vm.runInContext(fs.readFileSync('js/' + file, 'utf8'), ctx);
 const c = { iso: 'TST', name: 'Test country', net: -20, fdrs: 60, c: [80, 60, 30, 20, 40, 50, 20, 10, 30] };
 function setup(coverage = 0.8) {
   cropRegions = [];
@@ -282,7 +282,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'snapshot', 'stress', 'flows', 'prices', 'method'];   // r9: prices folds follow the flows
+  const ids = ['verdict', 'supply', 'stress', 'snapshot', 'data', 'flows', 'score', 'prices', 'method'];   // 22 Dec 2026: exposure first
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));
@@ -366,11 +366,15 @@ test('suppliers and routes: groups in order (supplier, measure, route, scenario,
   ctx.LIVE.chokepoints = [{ id: 'turkish_straits', name: 'Turkish Straits', lat: 41, lng: 29 }];
   cropRegions = [wr(REG, { crop: 'wheat', crop_label: 'wheat' })]; model.ewMine = ewRow();
   const r = rows();
-  assert.deepEqual(r.map(x => x[0]), ['Supplier', 'Export measure', 'Route', 'Scenario', 'News']);
+  /* 22 Dec 2026: the route of a crop in the first picture is stated there, and not a second time in this list. */
+  assert.deepEqual(r.map(x => x[0]), ['Supplier', 'Export measure', 'Scenario', 'News']);
+  assert(/<b>81%<\/b> via Turkish Straits, no alternative/.test(nodes['ctr-now-supply'].innerHTML));
+  const pick = ctx.CtrFlows.pick; ctx.CtrFlows.pick = x => ({ ...pick(x), imports: [] }); const q = rows(); ctx.CtrFlows.pick = pick;
+  assert.deepEqual(q.map(x => x[0]), ['Supplier', 'Export measure', 'Route', 'Scenario', 'News']);
   assert.match(r[0][1], /Russia<\/a>: <a[^>]*>wheat<\/a> at Warning \(rain 32% below normal\); supplies 80%/);
   assert.match(r[1][1], /restricts wheat exports \(export ban\); it supplies 80%/);
-  assert.match(r[2][1], /^81% of its wheat imports pass the Turkish Straits, with no practical alternative route\. <span class="cn-tag is-model">modelled route<\/span>/);
-  assert.match(r[3][1], /^<a[^>]*>Russia<\/a>'s wheat harvest -10% at ONI \+2\.5; it supplies 80%.*scenario, not a forecast/);
+  assert.match(q[2][1], /^81% of its wheat imports pass the Turkish Straits, with no practical alternative route\. <span class="cn-tag is-model">modelled route<\/span>/);
+  assert.match(r[2][1], /^<a[^>]*>Russia<\/a>'s wheat harvest -10% at ONI \+2\.5; it supplies 80%.*scenario, not a forecast/);
   // the country's own crop is not repeated here: it is a row of Crops at home
   const out = nodes['ctr-now-stress'].innerHTML;
   assert(!out.includes('Manica') && !out.includes('Full reason') && !out.includes('<p class="ctr-lead">'));
@@ -418,12 +422,12 @@ test('score formula (r10): parts and amplifier round to the structural score; no
   const neg = ctx.CtrScore.section({ ...cs, fdrs_displayed: 42, _fdrsAdj: -3 });
   assert(neg.includes('class="sc-seg is-cut"') && /class="is-tot">.*<b>42<\/b>/.test(neg));
 });
-test('header fact row: risk score modelled, GIEWS, undernourishment, food prices (r9)', () => {
+test('header fact row: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
-  assert(/Risk score.*60\/100 High.*Largest parts: import dependence 18\.4.*Cereal imports.*Main supplier.*Grain stocks.*Food inflation.*Undernourished.*22\.3% .*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
-  assert.equal((row.match(/class="cv-f"/g) || []).length, 8);
+  assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
+  assert.equal((row.match(/class="cv-f"/g) || []).length, 3);
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));
@@ -431,6 +435,24 @@ test('header fact row: risk score modelled, GIEWS, undernourishment, food prices
   assert.equal(ctx.CtrReport.priceFact(c, model), '17.5% lower than a year ago, after inflation <span class="cv-when">2026-10</span>');
   ctx.LIVE.fpma_prices = {}; assert(ctx.CtrReport.priceFact(c, model).includes('No local price series'));
   delete ctx.LIVE.giews_crea; ctx.calibrationAnchors = () => ({});
+});
+test('comparison strips: more exposed is always right, counts match, a US state is compared with states only', () => {
+  const old = ctx.COUNTRIES, mk = (iso, i) => ({ iso, name: iso, fdrs: i, _usMmgFI: i / 2, _provenance: {} });
+  ctx.COUNTRIES = Array.from({ length: 40 }, (_, i) => mk('C' + i, i)).concat(Array.from({ length: 25 }, (_, i) => mk('US-' + i, 60 + i)));
+  ctx.LIVE.psd = Object.fromEntries(ctx.COUNTRIES.slice(0, 40).map((x, i) => [x.iso, { wheat: { stocks_kt: i + 1, consumption_kt: 100, year: 2026 } }]));
+  const hi = ctx.CtrSupply.peers(ctx.COUNTRIES[39]), at = (h, k) => +h.split('<dt>' + k)[1].match(/left:([\d.]+)%/)[1];
+  assert(hi.includes('the most exposed of 40')); assert.equal(at(hi, 'Risk score'), 100); assert.equal(at(hi, 'Grain stocks'), 0);
+  assert(hi.split('<dt>Grain stocks')[1].includes('39 of 40 more exposed'));
+  const st = ctx.CtrSupply.peers(ctx.COUNTRIES[64]);
+  assert(st.includes('the most exposed of 25') && st.includes('Each tick is one state') && st.includes('Food insecure people'));
+  assert(!/NaN|undefined/.test(hi + st)); ctx.COUNTRIES = old; delete ctx.LIVE.psd;
+});
+test('US state score: the food insecurity share is drawn and named, and the bar ends on the base', () => {
+  const s = { ...c, iso: 'US-TT', fdrs_displayed: 48, fdrs_displayed_base: 48, fdrs_nowcast_delta: 0, _fdrsRaw: ctx.CtrScore.parts(c).raw };
+  const P = ctx.CtrScore.parts(s), out = ctx.CtrScore.section(s); assert(P.blend);
+  assert(out.includes('food insecurity makes up ' + (48 - 0.3 * P.raw).toFixed(1) + ' of its 48 base points'));
+  const segs = [...out.matchAll(/class="sc-seg[^"]*" style="left:([\d.]+)%?;width:([\d.]+)%/g)].map(m => +m[1] + +m[2]);
+  assert(Math.abs(Math.max(...segs) - 48) < 0.3);
 });
 test('place names lose source jargon everywhere: map labels, titles, rows', () => {
   assert.equal(ctx.CtrFlowMap.clean('Niassa (main MIRCA2000 groundnuts province)'), 'Niassa');

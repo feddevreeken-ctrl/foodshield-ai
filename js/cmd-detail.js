@@ -1,6 +1,6 @@
 /* FoodShield - Commodities tab, the commodity page (window.CmdDetail). Loaded by js/cmd-page.js on first open.
    Reads like an analyst's brief, in this order:
-     header      name, crop photo (assets/crops, credited), price now with 1- and 12-month change, one verdict sentence
+     header      name, price now with 1- and 12-month change, one verdict sentence
                  (what moved, what is happening alongside it, who is exposed);
      Price       lead chart (js/cmd-chart.js), drivers from the rule-based market brief, local prices folded;
      Supply now  producing areas ranked by crop-monitor level, season strip, next harvest, linked to the region views;
@@ -13,9 +13,6 @@
   'use strict';
   var K = window.CmdKit; if (!K) return;
   var esc = K.esc, pct = K.pct, mon = K.mon, day = K.day, clink = K.clink, S = K.S, cleanPlace = K.cleanPlace;
-  /* dataKey -> assets/crops photo key (CREDITS.json). No credit, no photo. */
-  var PHOTO = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', coffee: 'coffee', cocoa: 'cocoa',
-    tea: 'tea', sorghum: 'sorghum', barley: 'barley', groundnuts: 'groundnuts', millet: 'millet', cassava: 'cassava', pulses: 'beans', soyoil: 'soybeans' };
   /* A source footnote over 35 words goes into a closed fold. */
   var provNote = function (h) {
     var n = String(h).replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -26,8 +23,8 @@
     return String(t).replace(/\bVHI under (\d+)/g, function (m, n, off, str) { return /stressed \($/i.test(str.slice(Math.max(0, off - 12), off)) ? m : 'vegetation stressed (VHI under ' + n + ')'; });
   };
   var sec = function (o, extraCls) {
-    return '<section class="cp-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + o.id + '" aria-labelledby="' + o.id + '-h"><h3 id="' + o.id + '-h">' + esc(o.label) + '</h3>'
-      + (o.verdict ? '<p class="cp-vl">' + (o.plainVerdict ? esc(o.verdict) : o.verdict) + '</p>' : '') + (o.html || '') + (o.prov ? provNote(o.prov) : '') + '</section>';
+    return '<section class="cp-sec' + (extraCls ? ' ' + extraCls : '') + '" id="' + o.id + '" aria-labelledby="' + o.id + '-h"><div class="cp-sl"><h3 id="' + o.id + '-h">' + esc(o.label) + '</h3>'
+      + (o.verdict ? '<p class="cp-vl">' + (o.plainVerdict ? esc(o.verdict) : o.verdict) + '</p>' : '') + (o.prov ? provNote(o.prov) : '') + '</div><div class="cp-sr">' + (o.html || '') + '</div></section>';
   };
   var list = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
 
@@ -121,12 +118,6 @@
   var LV_SET = { watch: 1, warning: 1, alert: 1 };
 
   /* ---------- header ---------- */
-  function photo(m) {
-    var k = PHOTO[m.dataKey], c = k && S.credits && S.credits[k]; if (!c || !c.file) return null;
-    var who = String(c.author || '').replace(/^User:/, '');
-    return { img: '<img src="' + esc(K.ROOT) + 'assets/crops/' + esc(c.file) + '" width="120" height="90" alt="" loading="lazy">',
-      credit: '<a href="' + esc(c.source_url) + '" target="_blank" rel="noopener">' + esc(who) + '</a>, ' + (c.licence_url ? '<a href="' + esc(c.licence_url) + '" target="_blank" rel="noopener">' + esc(c.licence) + '</a>' : esc(c.licence)) };
-  }
   function verdict(r, rs) {
     var p = r.p, name = K.title(r.m), sp = r.sup, why = [], out;
     if (p) out = esc(name) + ' is ' + (p.chg12 == null ? 'at ' + K.money(p, p.value) : (p.chg12 >= 0 ? 'up ' : 'down ') + pct(Math.abs(p.chg12)).replace('+', '') + ' on the year at ' + K.money(p, p.value)) + ' (' + esc(mon(p.month)) + ')';
@@ -143,14 +134,13 @@
     var dep = singles(r).filter(function (f) { var it = ((r.mx && r.mx.top_importers) || []).find(function (e) { return e.iso === f.to; }), cv = coverage(f.to, r.m.dataKey, it ? it.t : null); return cv == null || cv >= cmin; })[0];
     if (dep) bul.push('Largest importer relying on one supplier: ' + clink(dep.to) + ', ' + Math.round(dep.share_of_importer_pct) + '% of its imports from ' + clink(dep.from));
     else if (r.top) bul.push(clink(r.top.iso) + ' ships ' + Math.round(r.top.share_pct) + '% of world exports');
-    return '<p class="cp-answer">' + out + '</p>' + (bul.length ? '<ul class="cp-bul cp-dh-bul">' + bul.slice(0, 4).map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '');
+    /* The price row above already says the price and its change: the sentence shows only where there is no price row. */
+    return (p ? '' : '<p class="cp-answer">' + out + '</p>') + (bul.length ? '<ul class="cp-bul cp-dh-bul">' + bul.slice(0, 4).map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '');
   }
-  function header(r, rs, ph) {
+  function header(r, rs) {
     var m = r.m, p = r.p;
     var kv = p ? '<dl class="cp-dh-kv"><div><dt>' + esc(p.label) + ', ' + esc(mon(p.month)) + '</dt><dd class="cp-big">' + K.money(p, p.value) + '</dd></div><div><dt>1 month</dt><dd>' + K.chg(p.chg1) + '</dd></div><div><dt>12 months</dt><dd>' + K.chg(p.chg12) + '</dd></div></dl>' : '';
-    return '<header class="cp-dh"><div class="cp-dh-main"><h2 id="cp-title">' + esc(K.title(m)) + (r.sup && r.sup.worst ? ' <span class="cp-dh-lv">' + K.lv(r.sup.worst) + '</span>' : '') + '</h2>' + kv
-      + verdict(r, rs) + '</div>'
-      + (ph ? '<figure class="cp-photo">' + ph.img + '<figcaption>Photo: ' + ph.credit + '</figcaption></figure>' : '') + '</header>';
+    return '<header class="cp-dh"><div class="cp-dh-main"><h2 id="cp-title">' + esc(K.title(m)) + (r.sup && r.sup.worst ? ' <span class="cp-dh-lv">' + K.lv(r.sup.worst) + '</span>' : '') + '</h2>' + kv + '</div><div class="cp-dh-why">' + verdict(r, rs) + '</div></header>';
   }
 
   /* ---------- Price ---------- */
@@ -258,12 +248,12 @@
   }
   function render(root, dk) {
     var m = K.meta(dk); if (!m) return;
-    var r = K.row(m), rs = CmdRisk.restrictions(r), regs = regionsOf(r), ph = photo(m);
+    var r = K.row(m), rs = CmdRisk.restrictions(r), regs = regionsOf(r);
     var secs = [price(r, rs), supply(r, regs), trade(r), CmdRisk.risks(r), CmdRisk.watch(r, regs), CmdRisk.news(r)];
     var back = '<a class="cp-back" href="' + esc('/commodities') + '" data-cpback>All commodities</a>';
-    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div>' + header(r, rs, ph) + nav(m, secs, r.p)
+    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div>' + header(r, rs) + nav(m, secs, r.p)
       + '<div class="cp-body">' + secs.map(function (s, i) { return sec(s, i === 0 ? 'cp-lead' : ''); }).join('') + '</div>'
-      + CmdRisk.method(r, { photo: ph ? K.title(m) + ' photo by ' + ph.credit + ', via Wikimedia Commons' : '' }) + '</article>';
+      + CmdRisk.method(r) + '</article>';
     var fig = root.querySelector('[data-cpchart]'); if (fig && secs[0]._chart) { fig._m = secs[0]._chart; CmdChart.draw(fig); }
     var mp = root.querySelector('[data-cpmap]'); if (mp && r.mx) CmdChart.map(mp, r.mx);
     growsFill(root, r, regs, 0);

@@ -75,7 +75,7 @@
     if (!g) return null;
     var cap = function (s) { return String(s || '').replace(/^./, function (x) { return x.toUpperCase(); }); };
     var lvl = g.type === 'measure' ? 'warning' : (g.level || 'watch');
-    return { measure: g.type === 'measure', text: g.type === 'measure' ? cap(g.measure || 'export measure') : cap(lvl) + ': ' + String(g.area || g.reason || 'weather').replace(/\s*\(.*$/, ''), colour: LV[lvl] || LV.warning };
+    return { measure: g.type === 'measure', text: g.type === 'measure' ? cap(g.measure || 'export measure') : cap(lvl) + (g.area ? ' in ' : ': ') + String(g.area || g.reason || 'weather').replace(/\s*\(.*$/, ''), colour: LV[lvl] || LV.warning };
   }
   var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : Math.round(t / 1000) + ' kt'; };
   var pct = function (v) { return window.FSTrade ? FSTrade.pct(v) : Math.round(v * 100) + '%'; };
@@ -167,7 +167,7 @@
         return '<tr><td>' + esc(r.label) + '</td><td>' + (r.dir === 'export' ? 'Export' : 'Import') + '</td><td>' + kt(r.t) + '</td><td>' + (p ? esc(p.name) + ' ' + (r.canState ? pct(p.t / r.t) : kt(p.t)) + esc(q) : 'not recorded') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="ctr-note">FAOSTAT ' + esc(years.sort().join(', ') || '(year unavailable)') + ', tonnes. A share is shown only where the flow is mostly the country\'s own report; otherwise the partner shows tonnes.</p>';
   }
-  var api = { flowRow: flowRow, rows: rowsOf, pick: pick, bands: bands, answer: answer, diagram: diagram, flowSource: flowSource, tradedKeys: tradedKeys, allTable: allTable };
+  var api = { flagFor: flagFor, flowRow: flowRow, rows: rowsOf, pick: pick, bands: bands, answer: answer, diagram: diagram, flowSource: flowSource, tradedKeys: tradedKeys, allTable: allTable };
   window.CtrFlows = api;
   if (window.CtrFlowMap) ['diagram', 'bands', 'flowSource', 'tradedKeys', 'allTable'].forEach(function (k) { window.CtrFlowMap[k] = api[k]; });
 })();

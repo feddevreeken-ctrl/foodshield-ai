@@ -1,4 +1,4 @@
-/* Country & Flows: "How the risk score is built", the country data list and the extra header facts (r10, 21 Dec 2026).
+/* Country & Flows: "How the risk score is built" (r10, 21 Dec 2026).
    The score is never recomputed here. The parts come from FoodShieldScore.decomposition(c.c, c._sce), the same call
    js/fdrs.js makes for the displayed score; the total shown is c.fdrs_displayed (data/countries.json), else c.fdrs.
    Where the rounded parts do not add up exactly, a rounding note says so. Every input names its source and year.
@@ -67,7 +67,7 @@
       .filter(function (r) { return r.v !== null; }).sort(function (a, b) { return b.pts - a.pts; });
     var sum = rows.reduce(function (s, r) { return s + r.pts; }, 0) + d.amp;
     return { d: d, rows: rows, missing: d.components.map(function (v, i) { return v === null ? NAMES[i] : null; }).filter(Boolean), amp: d.amp, sum: sum, raw: raw, base: base, now: now, shown: shown,
-      us: /^US-/.test(c.iso || '') };
+      us: /^US-/.test(c.iso || ''), blend: /^US-/.test(c.iso || '') && base !== raw };
   }
   function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
   /* World and region medians of the same displayed score (fdrs_displayed, else the live fdrs); the region only when it holds
@@ -87,28 +87,34 @@
   }
 
   function bar(c, P, pe) {
-    var x = 0, segs = '', labs = '';
+    var x = 0, segs = '', labs = '', k0 = P.blend ? 0.3 : 1;   /* a US state: 0.7 x food insecurity score, then the parts at 0.3 */
+    if (P.blend) {
+      x = P.base - 0.3 * P.raw;
+      segs = '<span class="sc-seg" style="left:0;width:' + x.toFixed(2) + '%" title="Food insecurity: ' + f1(x) + ' points"></span>';
+      labs = '<span class="sc-lab" style="left:0;width:' + x.toFixed(2) + '%">Food insecurity ' + f1(x) + '</span>';
+    }
     P.rows.forEach(function (r, k) {
-      var w = Math.max(0, r.pts);
-      segs += '<span class="sc-seg' + (k % 2 ? ' is-alt' : '') + '" style="left:' + x.toFixed(2) + '%;width:' + w.toFixed(2) + '%" title="' + esc(r.name + ': ' + f1(r.pts) + ' points') + '"></span>';
+      var w = Math.max(0, r.pts) * k0; if (P.blend) k++;
+      segs += '<span class="sc-seg' + (k % 2 ? ' is-alt' : '') + '" style="left:' + x.toFixed(2) + '%;width:' + w.toFixed(2) + '%" title="' + esc(r.name + ': ' + f1(w) + ' points') + '"></span>';
       if (w >= 7) labs += '<span class="sc-lab" style="left:' + x.toFixed(2) + '%;width:' + w.toFixed(2) + '%">' + esc(r.name.split(' ')[0]) + ' ' + f1(r.pts) + '</span>';
       x += w;
     });
-    if (P.amp > 0.05) { segs += '<span class="sc-seg is-amp" style="left:' + x.toFixed(2) + '%;width:' + P.amp.toFixed(2) + '%" title="Amplifier: ' + f1(P.amp) + ' points"></span>'; x += P.amp; }
+    var amp = P.amp * k0;
+    if (amp > 0.05) { segs += '<span class="sc-seg is-amp" style="left:' + x.toFixed(2) + '%;width:' + amp.toFixed(2) + '%" title="Amplifier: ' + f1(amp) + ' points"></span>'; x += amp; }
     var b = P.base;
     if (P.now > 0) segs += '<span class="sc-seg is-now" style="left:' + b + '%;width:' + P.now + '%" title="Nowcast, modelled: +' + P.now + ' points"></span>';
     if (P.now < 0) segs += '<span class="sc-seg is-cut" style="left:' + (b + P.now) + '%;width:' + (-P.now) + '%" title="Nowcast, modelled: ' + P.now + ' points"></span>';
     var tick = function (v, t, cls) { return v == null ? '' : '<span class="sc-tick ' + cls + '" style="left:' + v + '%">' + (t ? '<b>' + esc(t) + '</b>' : '') + '</span>'; };
     return '<figure class="sc-bar" aria-label="' + esc(c.name + ' risk score ' + P.shown + ' of 100, built from ' + P.rows.length + ' weighted parts') + '"><div class="sc-labs">' + labs + '</div>'
       + '<div class="sc-track">' + segs + '<span class="sc-end" style="left:' + P.shown + '%"></span></div>'
-      + '<div class="sc-axis"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:100%">100</span>' + tick(P.shown, 'Score ' + P.shown, 'is-score')
+      + '<div class="sc-axis"><span style="left:0">0</span>' + (Math.abs(P.shown - 48) < 6 ? '' : '<span style="left:50%">50</span>') + '<span style="left:100%">100</span>' + tick(P.shown, 'Score ' + P.shown, 'is-score')
       + (pe ? tick(pe.world, '', 'is-peer') + (pe.region != null ? tick(pe.region, '', 'is-peer') : '') : '') + '</div></figure>';
   }
   function section(c) {
     if (!window.FoodShieldScore || !Array.isArray(c.c)) return '<p class="ctr-note">The score parts are not loaded.</p>';
     var P = parts(c), I = inputs(c), pe = peers(c), top = P.rows[0];
     var W = P.d.weights, eq = NAMES.map(function (n, i) { return W[i].toFixed(2) + ' × ' + n.toLowerCase(); }).join(' + ');
-    var lede = esc(c.name) + ' scores ' + P.shown + ' out of 100' + (top ? '; ' + top.name.toLowerCase() + ' adds the most, ' + f1(top.pts) + ' points' : '') + '.'
+    var lede = esc(c.name) + ' scores ' + P.shown + ' out of 100' + (P.blend ? '; food insecurity makes up ' + f1(P.base - 0.3 * P.raw) + ' of its ' + P.base + ' base points' : top ? '; ' + top.name.toLowerCase() + ' adds the most, ' + f1(top.pts) + ' points' : '') + '.'
       + (pe ? ' The world median is ' + pe.world + (pe.region != null ? ', ' + esc(pe.rname) + ' ' + pe.region : '') + '.' : '');
     var nd = nowDrivers(c.iso), when = c.fdrs_displayed_at ? dt(c.fdrs_displayed_at) : '';
     var trs = P.rows.map(function (r) {
@@ -116,7 +122,7 @@
       return '<tr><th scope="row">' + esc(r.name) + '</th><td class="sc-in">' + esc(x.v || 'Sub-score only') + '</td><td class="n">' + Math.round(r.v) + (x.blend ? '<sup>*</sup>' : '') + '</td><td class="n">' + r.w.toFixed(2) + '</td><td class="n"><b>' + f1(r.pts) + '</b></td><td class="sc-src">' + esc(x.src || '') + '</td></tr>';
     }).join('')
       + '<tr class="is-amp"><th scope="row">Amplifier</th><td class="sc-in">Import dependence × economic access</td><td class="n"></td><td class="n"></td><td class="n"><b>' + f1(P.amp) + '</b></td><td class="sc-src">FoodShield, max 6</td></tr>'
-      + (P.us && P.base !== P.raw ? '<tr><th scope="row">US state blend</th><td class="sc-in">0.7 × food insecurity score + 0.3 × ' + P.raw + '</td><td></td><td></td><td class="n"><b>' + P.base + '</b></td><td class="sc-src">Feeding America</td></tr>' : '')
+      + (P.blend ? '<tr><th scope="row">US state blend</th><td class="sc-in">0.7 × food insecurity score + 0.3 × ' + P.raw + '</td><td></td><td></td><td class="n"><b>' + P.base + '</b></td><td class="sc-src">Feeding America</td></tr>' : '')
       + '<tr class="is-now"><th scope="row">Nowcast, modelled</th><td class="sc-in">' + esc(nd || 'No live signal moved it') + '</td><td></td><td></td><td class="n"><b>' + sg(P.now) + '</b></td><td class="sc-src">FoodShield nowcast' + (when ? ', ' + esc(when) : '') + '</td></tr>'
       + '<tr class="is-tot"><th scope="row">Risk score</th><td class="sc-in">' + esc(typeof riskLabel === 'function' ? riskLabel(P.shown) : '') + '</td><td></td><td></td><td class="n"><b>' + P.shown + '</b></td><td class="sc-src">' + (when ? 'Published ' + esc(when) : '') + '</td></tr>';
     var round = Math.abs(P.sum - P.raw) >= 0.05 ? 'The parts add to ' + f1(P.sum) + '; the score rounds this to ' + P.raw + '.' : '';
@@ -134,43 +140,9 @@
       + '<details class="ctr-more"><summary>Notes on the arithmetic</summary><div class="ctr-more-body"><ul class="sc-notes">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></details>';
   }
 
-  /* Country data the page did not show yet: compact rows, each with its source and date. */
-  function facts(c) {
-    var P = function (f) { return prov(c, f); }, li = [];
-    var add = function (k, v, s) { if (v) li.push('<div class="sd-r"><dt>' + k + '</dt><dd>' + v + (s ? '<span class="sd-s">' + esc(s) + '</span>' : '') + '</dd></div>'); };
-    var cal = [['wheat', c.w], ['maize', c.m], ['rice', c.r]].filter(function (x) { return fin(x[1]) && x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
-    add('Calories from', cal.map(function (x) { return esc(x[0]) + ' ' + Math.round(x[1]) + '%'; }).join(', '), 'FAOSTAT Food Balance Sheets ' + (P('w').as_of || ''));
-    var is = importShare(c);
-    add('Cereal imports', is ? pctTxt(is.ratio * 100) + ' of supply (' + mt(is.im) + ')' : '', 'FAOSTAT ' + (is ? is.year : ''));
-    add('Net food trade', fin(c.net) ? (c.net >= 0 ? 'Exporter, +' : 'Importer, -') + '$' + (Math.abs(c.net) >= 1000 ? (Math.abs(c.net) / 1000).toFixed(1) + ' bn' : Math.round(Math.abs(c.net)) + ' M') : '', 'FAOSTAT ' + (P('net').as_of || ''));
-    var pt = P('prod_trend').sub_provenance || {};
-    add('Food production', fin(pt.trend_pct_per_year) ? sg(pt.trend_pct_per_year, 1) + '% a year, ' + esc(pt.window || '') : '', 'FAOSTAT production index ' + (P('prod_trend').as_of || ''));
-    var st = stocks(c.iso);
-    add('Grain stocks', st ? pctTxt(st.ratio * 100) + ' of a year\'s use (wheat, rice, maize)' : '', st ? 'USDA PSD ' + st.year : '');
-    add('Economic access', fin(c.econ_access) ? Math.round(c.econ_access) + '/100 fragility (currency, reserves, debt, income)' : '', 'WDI, UNDP; oldest input ' + (P('econ_access').as_of || ''));
-    add('Food inflation', fin(c.fi) ? sg(c.fi, 1) + '% on a year' : '', short(P('fi').source) + ', ' + dt(P('fi').as_of));
-    add('Crop condition', fin(c.crop_condition) ? Math.round(c.crop_condition) + '/100 stress at tracked growing regions' : '', 'FoodShield crop signals, ' + dt(P('crop_condition').as_of));
-    var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) || {} : {};
-    add('Child stunting', fin(a.stunting_pct) ? a.stunting_pct + '% (wasting ' + (fin(a.wasting_pct) ? a.wasting_pct + '%' : 'n/a') + ')' : '', 'World Bank, via the WFP country feed');
-    return li.length ? '<dl class="sd-list">' + li.join('') + '</dl>' : '<p class="ctr-note">No further country data on record.</p>';
-  }
-
-  /* Extra header facts (r10): drivers, import dependence, main supplier, grain stocks. Cells as factRow builds them. */
-  function headCells(c, cell) {
-    var out = [], when = function (s) { return s ? ' <span class="cv-when">' + esc(s) + '</span>' : ''; };
-    var is = importShare(c);
-    out.push(cell('Cereal imports', is ? pctTxt(is.ratio * 100) + ' of supply' + when('FAOSTAT ' + is.year) : '<span class="cv-none">No FAOSTAT balance</span>'));
-    var pk = window.CtrFlows ? CtrFlows.pick(c) : null, r = pk && pk.imports.filter(function (x) { return x.canState && x.partners[0]; })[0];
-    out.push(cell('Main supplier', r ? esc(r.partners[0].name) + ', ' + Math.round(r.partners[0].t / r.t * 100) + '% of ' + esc(r.label.toLowerCase()) + when('FAOSTAT ' + r.year) : '<span class="cv-none">' + (window.FSTrade && FSTrade.ready(c.iso) ? 'No traced main supplier' : 'Loading trade') + '</span>', 'ctr-fact-sup'));
-    var st = stocks(c.iso);
-    out.push(cell('Grain stocks', st ? pctTxt(st.ratio * 100) + ' of a year\'s use' + when('USDA PSD ' + st.year) : '<span class="cv-none">No USDA balance</span>'));
-    var fp = prov(c, 'fi');
-    out.push(cell('Food inflation', fin(c.fi) && fp.quality_flag !== 'outlier' ? sg(c.fi, 1) + '% on a year' + when(short(fp.source).split(' ')[0] + ', ' + dt(fp.as_of)) : '<span class="cv-none">No sourced reading</span>'));
-    return out;
-  }
   /* "Largest parts: import dependence 15.6, supplier concentration 8.0 points", under the score in the header. */
   function drivers(c) {
     try { var P = parts(c); return P.rows.slice(0, 2).map(function (r) { return r.name.toLowerCase() + ' ' + f1(r.pts); }).join(', '); } catch (e) { return ''; }
   }
-  window.CtrScore = { section: section, facts: facts, parts: parts, inputs: inputs, peers: peers, headCells: headCells, drivers: drivers, stocks: stocks };
+  window.CtrScore = { section: section, importShare: importShare, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks };
 })();

@@ -94,7 +94,7 @@
     var lanes = ms.map(function (s, i) { var q = xs(s), a = clamp(q[0]), bx = clamp(q[1]), yy = Hp + 2 + i * 24;
       return '<text class="ms-t" x="' + (a > W / 2 ? bx : a).toFixed(1) + '" y="' + (yy + 9) + '" text-anchor="' + (a > W / 2 ? 'end' : 'start') + '">' + esc(s.label + (s.why || '')) + '</text><rect class="ms' + (s.on ? '' : ' is-off') + '" x="' + a.toFixed(1) + '" y="' + (yy + 13) + '" width="' + Math.max(4, bx - a).toFixed(1) + '" height="6"/>'; }).join('');
     fig.querySelector('.cp-svg').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" width="' + W + '" height="' + Ht + '" role="img" aria-label="' + esc(c.p.label + ', monthly average, ' + mon(first) + ' to ' + mon(last) + (five ? '' : ', against the ' + c.from + '-' + c.to + ' range for each month')) + '">'
-      + '<defs><pattern id="' + pid + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(210,122,62,.18)"/><line x1="0" y1="0" x2="0" y2="5" stroke="#d27a3e" stroke-width="2"/></pattern></defs>'
+      + '<defs><pattern id="' + pid + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(168,165,152,.14)"/><line x1="0" y1="0" x2="0" y2="5" stroke="#a8a598" stroke-width="2"/></pattern></defs>'
       + en + tk + band + (five ? '' : '<path class="ln prior" d="' + path('prev') + '"/>') + '<path class="ln" d="' + path('v') + '"/>'
       + '<circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(e.v).toFixed(1) + '" r="3.5" class="dot"/>'
       + lab.map(function (l) { return '<text class="' + l.cls + '" x="' + (W - R + 8) + '" y="' + (l.y + 4).toFixed(1) + '">' + esc(l.t) + '</text>'; }).join('')
@@ -153,7 +153,7 @@
   /* Where it grows: countries shaded by share of world production (one green ramp, five steps; solid = sourced row, lighter
      and dashed = a "modeled" row, hatch = EU member inside the EU27 aggregate), the tracked growing regions on top as fixed-size
      boxes coloured by today's level (quiet = grey outline). Same projection and fit as the corridor map, so the two line up. */
-  var RAMP = [[1, '#253630'], [5, '#2c4e3c'], [10, '#3a6e50'], [25, '#5b9c6d'], [101, '#a3d49c']];
+  var RAMP = [[1, '#26272b'], [5, '#383833'], [10, '#525049'], [25, '#7d7a70'], [101, '#b9b5a8']];
   var LVC = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var shade = function (s) { for (var i = 0; i < RAMP.length; i++) if (s < RAMP[i][0]) return RAMP[i][1]; return RAMP[RAMP.length - 1][1]; };
   var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
@@ -189,7 +189,7 @@
           + '<rect class="rb' + (c ? ' is-f' : '') + '" x="' + (q[0] - Z / 2).toFixed(1) + '" y="' + (q[1] - Z / 2).toFixed(1) + '" width="' + Z + '" height="' + Z + '"' + (c ? ' style="fill:' + c + '"' : '') + '/><title>' + esc(t) + '</title></a>';
       }).join('');
       box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc('Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions') + '">'
-        + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#55996b" stroke-width="1.6"/></pattern></defs>'
+        + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6b6960" stroke-width="1.6"/></pattern></defs>'
         + '<path class="land" d="' + land + '"/>' + fills + bx + '</svg>';
     }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the production map is not drawn.</p>'; });
   }

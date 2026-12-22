@@ -1,6 +1,6 @@
-/* Country & Flows report (r9, 21 Dec 2026). The page answers for one country, in this order: the verdict and a row of four facts,
-   Crops at home (map and flagged crops), Through suppliers and routes (observed first), Imports and exports (one flow picture),
-   price folds, and every source line in "How this is built".
+/* Country & Flows report (r9, 21 Dec 2026). The page answers for one country, in this order: the verdict and three facts,
+   Where its food comes from (js/ctr-supply.js), What could interrupt it (observed first), Crops at home (map and flagged crops),
+   Against other countries (js/ctr-supply.js), the score, trade in tonnes and price folds, and every source line in "How this is built".
    Crop rows come from FSCrop (js/fs-crop-signal.js over data/crop_signals.json) when it is loaded.
    Until then they come from the early-warning rows and USDA crop calendars already in data/.
    Every block states its source and as-of date. Observed and modelled are labelled. Nothing is a forecast.
@@ -154,7 +154,7 @@
     if (!T || !T.ready(c.iso)) return _cnWait('trade partners');
     tradeC = c;
     var n = window.CtrFlowMap ? CtrFlowMap.tradedKeys(c).length : 0;
-    return (window.CtrFlowMap ? CtrFlowMap.diagram(c, M) : '')
+    return (window.CtrFlowMap ? '<details class="ctr-more"><summary>Suppliers and buyers in tonnes</summary><div class="ctr-more-body">' + CtrFlowMap.diagram(c, M) + '</div></details>' : '')
       + (n ? '<details class="ctr-more" id="ctr-all-trade" ontoggle="window.CtrReport&amp;&amp;CtrReport.fillTrade(this)"><summary>All ' + n + ' traded commodit' + (n === 1 ? 'y' : 'ies') + '</summary><div class="ctr-more-body"></div></details>' : '');
   }
   function fillTrade(el) {
@@ -374,12 +374,12 @@
      The country's own crops are not repeated here: they are the rows of Crops at home. */
   var cutWords = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; var k = t.lastIndexOf(' ', n); return t.slice(0, k > n * 0.6 ? k : n).replace(/[\s,;:.-]+$/, '').replace(/\s+(?:and|or|of|the|to|for|in|on|at|a|an|with)$/i, '') + '…'; };
   var MODEL_TAG = function (t) { return ' <span class="cn-tag is-model">' + t + '</span>'; };
-  function routeItems(c) {
+  function routeItems(c, skip) {
     if (!window.CtrFlowMap || typeof LIVE === 'undefined' || !LIVE.chokepoint_flows) return [];
     var meta = LIVE.chokepoint_flows._meta || {}, d = meta.live_refreshed_at || meta.generated;
     /* Chokepoints on one route (Black Sea ports, then the Turkish Straits) carry the same share of the same commodity: one row names both. */
     var groups = [];
-    CtrFlowMap.chokes(c).filter(function (x) { return x.canState; }).forEach(function (x) {
+    CtrFlowMap.chokes(c).filter(function (x) { return x.canState && (skip || []).indexOf(x.commodity) < 0; }).forEach(function (x) {
       var g = groups.find(function (y) { return y.commodity === x.commodity && Math.round(y.share) === Math.round(x.share); });
       if (g) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; } else groups.push({ commodity: x.commodity, share: x.share, names: [x.name], noalt: x.noalt });
     });
@@ -427,7 +427,7 @@
     });
     var of = function (k) { return items.filter(function (x) { return x.kind === k; }); };
     var shocks = of('shock'), fc = shocks.filter(isForecast), news = shocks.filter(function (x) { return !isForecast(x); });
-    var nw = isNarrow() ? 1 : 2, groups = [['Supplier', of('weather'), nw + 1], ['Export measure', of('measure'), nw + 1], ['Route', routeItems(c), nw], ['Scenario', of('enso'), nw], ['Forecast', fc, nw], ['News', news, nw]];
+    var nw = isNarrow() ? 1 : 2, groups = [['Supplier', of('weather'), nw + 1], ['Export measure', of('measure'), nw + 1], ['Route', routeItems(c, window.CtrSupply && window.CtrFlows && window.FSTrade && FSTrade.ready(c.iso) ? CtrFlows.pick(c).imports.map(function (r) { return r.key; }) : []), nw], ['Scenario', of('enso'), nw], ['Forecast', fc, nw], ['News', news, nw]];
     var html = '', more = 0;
     groups.forEach(function (g) {
       more += Math.max(0, g[1].length - g[2]);
@@ -477,6 +477,8 @@
     var staples = window.CtrFlowMap ? CtrFlowMap.staples : ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
     var row = T.rows(c, 'import').find(function (r) { return staples.indexOf(r.key) >= 0 && r.canState && r.partners[0] && r.partners[0].share >= 0.5; });
     if (row) return { kind: 'supplier', text: T.pct(row.partners[0].share) + ' of its ' + row.label.toLowerCase() + ' imports come from ' + row.partners[0].name + (row.partners[0].kind === 'modelled' ? ' (modelled).' : '.') };
+    /* A US state's score is 70% its food insecurity rate (Feeding America), so the parts below it are not the reason. */
+    if (/^US-/.test(c.iso || '') && typeof c._usMmgFI === 'number') return { kind: 'state', text: c._usMmgFI + '% of its people are food insecure, which sets most of its risk score.' };
     if (c.net > 0 && ds[0]) return { kind: 'exporter', text: 'Net food exporter. The score comes mostly from ' + ds[0].label.toLowerCase() + '.' };
     return { kind: 'drivers', text: fallbackHeadline(ds) };
   }
@@ -523,17 +525,14 @@
     var giews = !G ? '<span class="cv-none">List not loaded</span>'
       : g && g.category ? (gu ? '<a href="' + esc(gu) + '" target="_blank" rel="noopener noreferrer" title="' + esc(g.category + ((g.main_reasons || []).length ? ': ' + g.main_reasons.join(', ') : '')) + '">Needs external food assistance</a>' : 'Needs external food assistance') + ', ' + esc(shortPeriod(g.list_period || anyP))
       : 'Not on the list' + (anyP ? ', ' + esc(shortPeriod(anyP)) : '');
-    var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {}, u = a && a.undernourishment_pct;
-    var state = /^US-/.test(c.iso || '');   /* a US state has no trade balance, FAO list or price series: only the cells with a value */
-    var cell = function (k, v, id) { return state && (id || k === 'FAO GIEWS' || v.indexOf('cv-none') >= 0) ? '' : '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
-    /* r10: two rows of four. The score names its two largest parts and links to "How the risk score is built". */
-    var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '';
-    var ipc = a && typeof a.ipc_phase3plus_pct === 'number' ? '; IPC Phase 3+ ' + esc(a.ipc_phase3plus_pct) + '%' + (a.ipc_period ? ' (' + esc(shortPeriod(a.ipc_period)) + ')' : '') : '';
+    /* 2026-12-22: three facts on one line. Everything that has a value for other countries too moved to "Against other countries". */
+    var state = /^US-/.test(c.iso || '');   /* a US state has no FAO list or price series */
+    var cell = function (k, v, id) { return state && k !== 'Risk score' ? '' : '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
+    var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '', a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {};
+    var ipc = a && typeof a.ipc_phase3plus_pct === 'number' ? cell('IPC Phase 3+', esc(a.ipc_phase3plus_pct) + '%' + (a.ipc_period ? ' <span class="cv-when">' + esc(shortPeriod(a.ipc_period)) + '</span>' : '')) : '';
     return '<dl class="cv-row">'
-      + cell('Risk score', '<a class="cv-mod" href="#ctr-s-score" title="Modelled by FoodShield: how the score is built">' + esc(shown) + '/100 ' + esc(band) + '</a>' + (drv ? '<span class="cv-sub">Largest parts: ' + esc(drv) + ' points</span>' : ''))
-      + (S ? S.headCells(c, cell).join('') : '')
-      + cell('Undernourished', (u != null ? (u <= 2.5 ? '&lt;2.5' : esc(u)) + '% <span class="cv-when">FAO</span>' : '<span class="cv-none">No FAO figure</span>') + ipc)
-      + cell('FAO GIEWS', giews)
+      + cell('Risk score', '<a class="cv-mod" href="#ctr-s-score" title="' + esc('Modelled by FoodShield: how the score is built' + (drv ? '. Largest parts: ' + drv + ' points' : '')) + '">' + esc(shown) + '/100 ' + esc(band) + '</a>')
+      + cell('FAO GIEWS', giews) + ipc
       + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>';
   }
   /* ── "How this is built": every observed / modelled source line of the page, in one list. ── */
@@ -583,11 +582,9 @@
     if (fl) { try { fl.innerHTML = facts(c, M, info && info.kind).map(function (x) { return '<li>' + x + '</li>'; }).join(''); } catch (e) { fl.innerHTML = ''; console.warn('[FoodShield] country facts failed', e); } }
     var fp = document.getElementById('ctr-fact-price');
     if (fp && M.loaded) { try { fp.innerHTML = priceFact(c, M); } catch (e) { fp.textContent = 'Unavailable'; console.warn('[FoodShield] price fact failed', e); } }
-    var fs = document.getElementById('ctr-fact-sup');
-    if (fs && window.CtrScore && window.FSTrade && FSTrade.ready(c.iso)) { try { var tmp = CtrScore.headCells(c, function (k, v) { return v; })[1]; if (tmp) fs.innerHTML = tmp; } catch (e) { console.warn('[FoodShield] supplier fact failed', e); } }
     var S = window.CtrScore;
-    [['ctr-now-snapshot', snapshot, 'Crops at home'], ['ctr-now-stress', stresses, 'Through suppliers and routes'], ['ctr-now-flows', flows, 'Imports and exports'],
-      ['ctr-now-score', function (x) { return S ? S.section(x) : ''; }, 'Risk score'], ['ctr-now-data', function (x) { return S ? S.facts(x) : ''; }, 'Country data'],
+    [['ctr-now-supply', function (x, m) { return window.CtrSupply ? CtrSupply.spread(x, m) : ''; }, 'Where its food comes from'], ['ctr-now-snapshot', snapshot, 'Crops at home'], ['ctr-now-stress', stresses, 'Through suppliers and routes'], ['ctr-now-flows', flows, 'Imports and exports'],
+      ['ctr-now-score', function (x) { return S ? S.section(x) : ''; }, 'Risk score'], ['ctr-now-data', function (x) { return window.CtrSupply ? CtrSupply.peers(x) : ''; }, 'Against other countries'],
       ['ctr-now-prices', prices, 'Prices'], ['ctr-now-sources', sources, 'Sources']]
       .forEach(function (s) { var el = document.getElementById(s[0]); if (el) el.innerHTML = safe(s[1], s[2], c, M); });
     plainText();

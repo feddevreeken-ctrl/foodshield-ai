@@ -1286,23 +1286,23 @@ body {
 }
 
 /* ── r9 (21 Dec 2026): Country & Flows rebuilt to the coordinator spec (scratchpad r9/country_spec.md).
-   One column of max 1200 px; section titles 20 px, body 15 px, muted 13 px, nothing under 12 px; one 56 px section gap.
+   One column of max 1280 px; section titles 20 px, body 15 px, muted 13 px, nothing under 12 px; one 56 px section gap.
    These rules come last in the country block and carry !important only where the older blanket rules (13px / 11px !important) need beating. ── */
-#tab-country #country-body { max-width: 1200px; margin-inline: auto; }
+#tab-country #country-body { width: 100%; max-width: 1280px; margin-inline: auto; }
 /* The report rail holds nothing, so the main column takes the width. */
 #tab-country .ctr-grid:has(#ctr-rail-live:empty) { grid-template-columns: minmax(0, 1fr); }
 #tab-country .ctr-rail:has(#ctr-rail-live:empty) { display: none; }
 #tab-country .ctr-main :is(.ctr-note, .cf-figure figcaption, .cw-t, .cw-d, .cw-m, .cv-f dt, .cv-when, .ch-m, .ch-m *, .ch-q span, .ch-lv, .pz-axis, .pz-axis *) { font-size: 13px !important; }
 #tab-country .ctr-main :is(.ctr-lead, .cw-b, .cw-b *, .ch-why, .ch-h, .ch-h b, .ch-q li, .ch-q a, .cv-f dd, .cv-f dd a, .ctr-more > summary, .cf-parts, .cw-nw .cn-hl, .cv-src li, .cv-src li *) { font-size: 15px !important; }
 #tab-country .ctr-main .cn-tag { font-size: 12px !important; padding: 0 6px; line-height: 1.55; border-radius: 3px; text-transform: none; letter-spacing: 0; vertical-align: 1px; white-space: nowrap; }
-#tab-country .ctr-main .cn-tag.is-model { border-style: dashed; border-color: #c9a957; color: #d8bd73; }
+#tab-country .ctr-main .cn-tag.is-model { border-style: dashed; border-color: var(--t3); color: var(--t2); }
 #tab-country .ctr-main .ctr-sec-h, #tab-country .ctr-main .ctr-method > summary { font-size: 20px !important; font-weight: 600; letter-spacing: -0.005em; color: var(--t1); }
 #tab-country .ctr-main .ctr-now > .ctr-sec, #tab-country .ctr-main .ctr-sec { margin: 56px 0 16px; padding-top: 18px; border-top: 1px solid var(--b2); }
 #tab-country .ctr-main .ctr-lead { max-width: 80ch; line-height: 1.55; color: var(--t2); }
 /* Header */
 #tab-country .cv-head { margin-top: 28px; }
 #tab-country .cv-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 40px; align-items: start; }
-#tab-country .cv-head .ctr-title { font-family: 'Iowan Old Style', 'Palatino Linotype', ui-serif, Georgia, serif !important; font-size: 40px !important; font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 12px; }
+#tab-country .cv-head .ctr-title { font-family: inherit !important; font-size: 32px !important; font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 8px; }
 #tab-country .ctr-main .cv-verdict { font-size: 18px !important; line-height: 1.5; color: var(--t1); max-width: 70ch; margin: 0; text-wrap: pretty; }
 #tab-country .cv-head .ctr-head-actions { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
 #tab-country .cv-head .ct-brief-btn { margin: 0; padding: 7px 12px; border-radius: 6px; background: transparent; border: 1px solid var(--b2); color: var(--t2); font-weight: 500; }
@@ -1317,7 +1317,7 @@ body {
 #tab-country .ctr-main a.cv-mod { text-decoration-style: dashed !important; text-decoration-color: var(--t3) !important; text-underline-offset: 5px; }
 /* Crops at home */
 #tab-country .ctr-main .ch-ans { color: var(--t1); margin: 0 0 22px; }
-#tab-country .ch-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 40px; align-items: start; }
+#tab-country .ch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
 #tab-country .ch-grid > .ch-map:only-child { grid-column: 1 / -1; max-width: 700px; }
 #tab-country .ctr-main .cf-figure { margin: 0; }
 #tab-country .ctr-main .cf-snapshot { display: block; width: 100%; height: auto; max-height: 420px; background: #0b0b0d; }
@@ -1330,7 +1330,7 @@ body {
 #tab-country .ch-h b { color: var(--t1); font-weight: 600; }
 #tab-country .ch-lv { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 500; }
 #tab-country .ch-lv i { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
-#tab-country .ch-lv.is-alert { color: #e0675a; } #tab-country .ch-lv.is-warning { color: #e9915f; } #tab-country .ch-lv.is-watch { color: #ebb27a; }
+#tab-country .ch-lv { color: var(--t1); } #tab-country .ch-lv i { border-radius: 0; } #tab-country .ch-lv.is-alert i { background: #d0402f; } #tab-country .ch-lv.is-warning i { background: #e8703a; } #tab-country .ch-lv.is-watch i { background: #e8c25a; }
 #tab-country .ch-why { margin: 4px 0 0; color: var(--t2); line-height: 1.5; }
 #tab-country .ch-m { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 0; color: var(--t3); }
 #tab-country .ch-quiet { margin-top: 10px; }
@@ -1342,7 +1342,7 @@ body {
 #tab-country .ctr-main .cw-row { display: grid; grid-template-columns: 136px minmax(0, 1fr) 150px; gap: 4px 24px; padding: 13px 0; border-top: 1px solid var(--b1); line-height: 1.5; color: var(--t2); align-items: baseline; }
 #tab-country .ctr-main .cw-row:first-child { border-top: 0; }
 #tab-country .ctr-main .cw-t { color: var(--t3); padding: 0; }
-#tab-country .ctr-main .cw-b { color: var(--t2); }
+#tab-country .ctr-main .cw-b { color: var(--t1); }
 #tab-country .ctr-main .cw-row.is-empty .cw-b { color: var(--t3); }
 #tab-country .ctr-main .cw-d { color: var(--t3); text-align: right; white-space: nowrap; }
 #tab-country .ctr-main .cw-l a { margin-left: 10px; }
@@ -1377,9 +1377,9 @@ body {
 #tab-country .ctr-main .fb-tag { font-size: 12px !important; color: var(--t3); }
 #tab-country .fb-row.is-other .fb-n, #tab-country .fb-row.is-ut .fb-n { color: var(--t2); }
 #tab-country .fb-b { position: relative; height: 12px; }
-#tab-country .fb-b i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; background: #bb8f80; border-radius: 0 3px 3px 0; }
-#tab-country .fb-row.is-other .fb-b i { background: #7d6a63; }
-#tab-country .fb-row:is(.is-pr, .is-mod) .fb-b i { background: rgba(187, 143, 128, .16); border: 1.5px dashed #bb8f80; }
+#tab-country .fb-b i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; background: #a8a598; border-radius: 0 3px 3px 0; }
+#tab-country .fb-row.is-other .fb-b i { background: #66645c; }
+#tab-country .fb-row:is(.is-pr, .is-mod) .fb-b i { background: rgba(168, 165, 152, .12); border: 1.5px dashed #a8a598; }
 #tab-country .fb-row.is-ut .fb-b i { background: repeating-linear-gradient(135deg, #2a2b30 0 3px, #5c5d63 3px 4px); }
 #tab-country .fb-mk { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 4px; background: var(--mk); transform: rotate(45deg); }
 #tab-country .ctr-main .fb-v { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; font-size: 13px !important; color: var(--t1); text-align: right; white-space: nowrap; }
@@ -1390,7 +1390,7 @@ body {
 #tab-country .ctr-main :is(.fb-key, .sc-key) { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: 12.5px !important; color: var(--t3); }
 #tab-country .ctr-main :is(.fb-key, .sc-key) span { font-size: 12.5px !important; display: inline-flex; align-items: center; gap: 7px; }
 #tab-country :is(.fb-key, .sc-key) i { width: 16px; height: 9px; display: inline-block; }
-#tab-country .fb-key .k-rep { background: #bb8f80; } #tab-country .fb-key .k-pr { border: 1.5px dashed #bb8f80; }
+#tab-country .fb-key .k-rep { background: #a8a598; } #tab-country .fb-key .k-pr { border: 1.5px dashed #a8a598; }
 #tab-country .fb-key .k-ut { background: repeating-linear-gradient(135deg, #2a2b30 0 3px, #5c5d63 3px 4px); }
 /* r10: How the risk score is built (js/ctr-score.js). */
 #tab-country .ctr-main .sc-ans { color: var(--t1); margin: 0 0 18px; }
@@ -1398,11 +1398,11 @@ body {
 #tab-country .sc-labs { position: relative; height: 18px; }
 #tab-country .ctr-main .sc-lab { position: absolute; bottom: 3px; font-size: 12px !important; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px; }
 #tab-country .sc-track { position: relative; height: 22px; background: var(--bg2, #16181b); }
-#tab-country .sc-seg { position: absolute; top: 0; bottom: 0; background: #bb8f80; box-shadow: inset -2px 0 0 var(--bg0, #0b0b0d); }
-#tab-country .sc-seg.is-alt { background: #a07668; }
-#tab-country .sc-seg.is-amp { background: #6f5a52; }
-#tab-country .sc-seg.is-now { background: rgba(216, 189, 115, .14); border: 1.5px dashed #d8bd73; box-shadow: none; }
-#tab-country .sc-seg.is-cut { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 189, 115, .5) 3px 4px); border: 1.5px dashed #d8bd73; box-shadow: none; }
+#tab-country .sc-seg { position: absolute; top: 0; bottom: 0; background: #a8a598; box-shadow: inset -2px 0 0 var(--bg0, #0b0b0d); }
+#tab-country .sc-seg.is-alt { background: #86837a; }
+#tab-country .sc-seg.is-amp { background: #5c5a53; }
+#tab-country .sc-seg.is-now { background: rgba(222, 219, 208, .10); border: 1.5px dashed #dedbd0; box-shadow: none; }
+#tab-country .sc-seg.is-cut { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(222, 219, 208, .5) 3px 4px); border: 1.5px dashed #dedbd0; box-shadow: none; }
 #tab-country .sc-end { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--t1); }
 #tab-country .sc-axis { position: relative; height: 40px; margin-top: 4px; }
 #tab-country .ctr-main .sc-axis > span { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px !important; color: var(--t3); font-family: 'Geist Mono', monospace; }
@@ -1413,7 +1413,7 @@ body {
 #tab-country .ctr-main .sc-axis .sc-tick.is-score b { color: var(--t1); font-weight: 600; }
 #tab-country .ctr-main .sc-axis .sc-tick.is-peer { top: -30px; height: 34px; padding: 0; border-left: 1.5px dashed var(--t2); }
 #tab-country .sc-key .k-peer { width: 0 !important; height: 12px !important; border-left: 1.5px dashed var(--t2); }
-#tab-country .sc-key .k-part { background: #bb8f80; } #tab-country .sc-key .k-amp { background: #6f5a52; } #tab-country .sc-key .k-now { border: 1.5px dashed #d8bd73; }
+#tab-country .sc-key .k-part { background: #a8a598; } #tab-country .sc-key .k-amp { background: #5c5a53; } #tab-country .sc-key .k-now { border: 1.5px dashed #dedbd0; }
 #tab-country .ctr-main .sc-eq { margin: 18px 0 6px; font-family: 'Geist Mono', monospace; font-size: 12.5px !important; line-height: 1.7; color: var(--t2); max-width: 110ch; }
 #tab-country .ctr-main .sc-eq span { color: var(--t1); }
 #tab-country .sc-t { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -1428,12 +1428,6 @@ body {
 #tab-country .ctr-main .sc-notes { margin: 6px 0 0; padding-left: 18px; color: var(--t2); line-height: 1.55; }
 #tab-country .ctr-main .sc-notes li { font-size: 13px !important; margin: 3px 0; }
 /* r10: Country data and the header's second fact row. */
-#tab-country .sd-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
-#tab-country .sd-r { padding: 11px 0; border-top: 1px solid var(--b1); min-width: 0; }
-#tab-country .ctr-main .sd-r dt { font-size: 13px !important; color: var(--t3); margin: 0 0 3px; }
-#tab-country .ctr-main .sd-r dd { margin: 0; font-size: 15px !important; color: var(--t1); line-height: 1.4; }
-#tab-country .ctr-main .sd-s { display: block; font-size: 12.5px !important; color: var(--t3); margin-top: 2px; }
-#tab-country .ctr-main .cv-sub { display: block; font-size: 12.5px !important; color: var(--t3); margin-top: 3px; line-height: 1.4; }
 @media (min-width: 1101px) {
   #tab-country .cv-f:nth-child(4n+1) { border-left: 0; padding-left: 0; }
   #tab-country .cv-f:nth-child(n+5) { border-top: 1px solid var(--b1); }
@@ -1443,7 +1437,6 @@ body {
   #tab-country .fb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "b b" "f f"; gap: 1px 10px; padding: 5px 0; }
   #tab-country .fb-n { grid-area: n; } #tab-country .fb-v { grid-area: v; } #tab-country .fb-b { grid-area: b; height: 10px; }
   #tab-country .ctr-main .fb-f { grid-area: f; }
-  #tab-country .sd-list { grid-template-columns: minmax(0, 1fr); }
   #tab-country .sc-t thead { display: none; }
   #tab-country .sc-t tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; border-bottom: 1px solid var(--b1); }
   #tab-country .ctr-main .sc-t :is(th, td) { border: 0; padding: 1px 0; }
@@ -10049,6 +10042,51 @@ table.enso-tbl thead th:first-child { z-index:3; }
 .fc-lever-list em{font-family:'Geist Mono',monospace;font-style:normal;color:#6ba36b;font-size:11px;}
 .fc-lever-foot{margin-top:10px;font-size:11.5px;color:var(--t3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
 .fc-ask{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:5px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;}
+
+/* 2026-12-22 (js/ctr-supply.js): neutral ink for all data, colour only for a flag. Same grammar as the Commodities tab. */
+#tab-country .cv-row { display: flex; flex-wrap: wrap; gap: 4px 36px; margin: 14px 0 0; border: 0; }
+#tab-country .cv-f, #tab-country .cv-f:first-child { display: flex; gap: 8px; align-items: baseline; padding: 0; border: 0 !important; }
+#tab-country .ctr-main .cv-f :is(dt, dd, dd a, .cv-when) { font-size: 14px !important; margin: 0; }
+#tab-country .ctr-main #ctr-s-supply .ctr-sec { margin-top: 28px; }
+#tab-country .sp-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 236px; gap: 0 28px; padding: 12px 0; align-items: start; }
+#tab-country .sp-hd { padding: 0 0 2px; } #tab-country .ctr-main .sp-hd div { font-size: 13px !important; color: var(--t3); }
+#tab-country .sp-c { padding-top: 3px; } #tab-country .ctr-main .sp-c b { display: block; font-size: 15px !important; font-weight: 600; color: var(--t1); }
+#tab-country .ctr-main .sp-c span { font-size: 13px !important; color: var(--t3); font-variant-numeric: tabular-nums; }
+#tab-country .sp-b { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; height: 44px; }
+#tab-country .sp-s { flex: 1 1 0; min-width: 2px; overflow: hidden; background: #45433d; container-type: inline-size; position: relative; }
+#tab-country .sp-s:first-child { background: #5a5850; } #tab-country .sp-s.is-o { background: #2b2a28; }
+#tab-country .sp-s.is-d { background: #1d1d1f; outline: 1.5px dashed #86837a; outline-offset: -1.5px; }
+#tab-country .sp-s.is-ut { background: repeating-linear-gradient(135deg, #1d1d1f 0 4px, #45433d 4px 5px); }
+#tab-country .sp-s.is-f { background: var(--f); outline: 0; }
+#tab-country .ctr-main .sp-s span { position: absolute; left: 9px; right: 4px; white-space: nowrap; overflow: hidden; font-size: 13px !important; line-height: 1.3; color: var(--t1); }
+#tab-country .sp-n { top: 5px; font-weight: 500; } #tab-country .sp-v { top: 22px; font-variant-numeric: tabular-nums; }
+#tab-country .ctr-main .sp-s.is-f span { color: #17120d; }
+@container (max-width: 74px) { #tab-country .sp-s .sp-n { display: none; } #tab-country .sp-s .sp-v { top: 13px; left: 6px; } }
+@container (max-width: 34px) { #tab-country .sp-s .sp-v { display: none; } }
+#tab-country .ctr-main .sp-w { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 6px 0 0; }
+#tab-country .ctr-main .sp-w a { font-size: 13px !important; color: var(--t2); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+#tab-country .ctr-main .sp-w a:hover { color: var(--t1); text-decoration: underline; } #tab-country .sp-w i { width: 9px; height: 9px; background: var(--f); flex: none; }
+#tab-country .sp-r { padding-top: 4px; } #tab-country .sp-rb { display: block; height: 10px; margin-bottom: 6px; background: linear-gradient(var(--b2), var(--b2)) 0 100% / 100% 1px no-repeat; }
+#tab-country .sp-rb i { display: block; height: 10px; border: 1.5px dashed var(--t1); box-sizing: border-box; }
+#tab-country .ctr-main :is(.sp-rt, .sp-rt b, .sp-r0) { font-size: 13px !important; line-height: 1.4; } #tab-country .sp-rt { color: var(--t2); } #tab-country .sp-rt b { color: var(--t1); font-weight: 600; } #tab-country .sp-r0 { color: var(--t3); }
+#tab-country .ctr-main .sp-key { font-size: 13px !important; line-height: 1.55; color: var(--t3); margin: 12px 0 0; max-width: 120ch; }
+#tab-country .pr { margin: 0; } #tab-country .pr-row, #tab-country .pr-ax { display: grid; grid-template-columns: 172px 150px minmax(0, 1fr) 176px; gap: 0 20px; align-items: center; }
+#tab-country .pr-row { padding: 9px 0; border-top: 1px solid var(--b1); } #tab-country .pr-row dd { margin: 0; }
+#tab-country .ctr-main .pr-ax span { font-size: 13px !important; color: var(--t3); grid-column: 3; grid-row: 1; padding-bottom: 6px; } #tab-country .pr-ax span + span { text-align: right; }
+#tab-country .ctr-main .pr-row dt { font-size: 14px !important; color: var(--t2); } #tab-country .ctr-main .pr-v { font-size: 14px !important; font-weight: 600; color: var(--t1); font-variant-numeric: tabular-nums; }
+#tab-country .pr-g { position: relative; height: 24px; } #tab-country .pr-g svg { display: block; width: 100%; height: 24px; overflow: visible; }
+#tab-country .pr-t { stroke: #86837a; stroke-width: 1; stroke-opacity: .55; vector-effect: non-scaling-stroke; fill: none; } #tab-country .pr-md { stroke: #a8a598; stroke-width: 1; vector-effect: non-scaling-stroke; }
+#tab-country .pr-g i { position: absolute; top: 1px; width: 4px; height: 22px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px var(--bg1); }
+#tab-country .ctr-main :is(.pr-w, .pr-s) { font-size: 13px !important; color: var(--t2); } #tab-country .ctr-main .pr-s { grid-column: 3 / -1; color: var(--t3); font-size: 12px !important; line-height: 1.2; }
+@media (max-width: 1000px) {
+  #tab-country .sp-row { grid-template-columns: minmax(0, 1fr); gap: 6px 0; padding: 14px 0; } #tab-country .sp-hd { display: none; } #tab-country .sp-c { display: flex; gap: 10px; align-items: baseline; }
+  #tab-country .pr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; } #tab-country .pr-v { text-align: right; } #tab-country .pr-g { grid-column: 1 / -1; } #tab-country .ctr-main .pr-s { grid-column: 2; grid-row: 3; text-align: right; } #tab-country .pr-ax { grid-template-columns: 1fr; } #tab-country .pr-ax span { grid-column: 1 !important; }
+}
+#tab-country .ctr-main .sp-s.is-al span { color: #fff; }
+#tab-country .sp-s.is-f.is-d { outline: 1.5px dashed #17120d; }
+#tab-country .cv-f dt { white-space: nowrap; }
+#tab-country .no-r .sp-row { grid-template-columns: 132px minmax(0, 1fr); }
+@media (max-width: 1000px) { #tab-country .no-r .sp-row { grid-template-columns: minmax(0, 1fr); } #tab-country .sp-r:has(> .sp-r0) { display: none; } }
 </style>
 <style id="fs-hero-deepening">
 /* Score-hero deepening (Plan 1). AA-compliant on --bg0..3 (verified). */
@@ -33606,12 +33644,13 @@ function renderCountryTab() {
      rewritten (innerHTML would destroy it), then move it into the new row below. */
   const _ctrPill = document.querySelector('#tab-country .country-pill-row'), _ctrPh = document.querySelector('#tab-country .page-header');
   if (_ctrPill && _ctrPh && _ctrPill.parentNode !== _ctrPh) _ctrPh.appendChild(_ctrPill);
+  const _ctrState = /^US-/.test(c.iso);   /* a US state has no trade record of its own: no supplier, interruption or tonnes block */
   document.getElementById('country-body').innerHTML = `
   <div class="ctr-grid">
    <div class="ctr-main">
 
-    ${/* r9 (21 Dec 2026): the header answers first. Country name and verdict on the left, picker and PDF on the right, then one row of
-          four facts (risk score, FAO GIEWS, undernourishment, food prices). The kicker, the GIEWS banner and the bullet lists are gone;
+    ${/* r9 (21 Dec 2026): the header answers first. Country name and verdict on the left, picker and PDF on the right, then one line of
+          facts (risk score, FAO GIEWS, undernourishment, food prices). The kicker, the GIEWS banner and the bullet lists are gone;
           their source lines are in "How this is built". */''}
     <section id="ctr-s-verdict" class="ctr-now ctr-s cv-head">
       <div class="cv-top">
@@ -33632,16 +33671,24 @@ function renderCountryTab() {
 
     ${liveFeedWarningHTML(c, { context: 'country' })}
 
+    <section id="ctr-s-supply" class="ctr-now ctr-s"${_ctrState ? ' hidden' : ''}>
+      ${_cnSec('Where its food comes from')}
+      <div id="ctr-now-supply">${_cnWait('trade partners')}</div>
+    </section>
+    <section id="ctr-s-stress" class="ctr-now ctr-s"${_ctrState ? ' hidden' : ''}>
+      ${_cnSec('What could interrupt it')}
+      <div id="ctr-now-stress">${_cnWait('crop and supplier stresses')}</div>
+    </section>
     <section id="ctr-s-snapshot" class="ctr-now ctr-s">
       ${_cnSec('Crops at home')}
       <div id="ctr-now-snapshot">${_cnWait('crop regions')}</div>
     </section>
-    <section id="ctr-s-stress" class="ctr-now ctr-s">
-      ${_cnSec('Through suppliers and routes')}
-      <div id="ctr-now-stress">${_cnWait('crop and supplier stresses')}</div>
+    <section id="ctr-s-data" class="ctr-now ctr-s">
+      ${_cnSec(_ctrState ? 'Against other states' : 'Against other countries')}
+      <div id="ctr-now-data">${_cnWait('country comparison')}</div>
     </section>
-    <section id="ctr-s-flows" class="ctr-now ctr-s">
-      ${_cnSec('Imports and exports')}
+    <section id="ctr-s-flows" class="ctr-now ctr-s"${_ctrState ? ' hidden' : ''}>
+      ${_cnSec('Trade in tonnes')}
       <div id="ctr-now-flows">${_cnWait('trade partners')}</div>
     <!-- ═══ 03 · WHAT FLOWS ═══ -->
     ${/* 2026-12-20: the older trade views below (supply diagram, corridor bars, share tables, risk-ranked dependencies)
@@ -33947,14 +33994,10 @@ function renderCountryTab() {
     </div>
     </div>
     </section>
-    ${/* r10 (21 Dec 2026): the score formula with this country's parts, then the country data (js/ctr-score.js). */''}
+    ${/* r10 (21 Dec 2026): the score formula with this country's parts, (js/ctr-score.js). */''}
     <section id="ctr-s-score" class="ctr-now ctr-s">
       ${_cnSec('How the risk score is built')}
       <div id="ctr-now-score">${_cnWait('score parts')}</div>
-    </section>
-    <section id="ctr-s-data" class="ctr-now ctr-s">
-      ${_cnSec('Country data')}
-      <div id="ctr-now-data">${_cnWait('country data')}</div>
     </section>
     <section id="ctr-s-prices" class="ctr-now ctr-s">
       <div id="ctr-now-prices">${_cnWait('market prices')}</div>
@@ -59366,6 +59409,7 @@ a.fsn-hl:hover{text-decoration:underline;}
 <script src="js/ctr-flows.js"></script>
 <script src="js/ctr-score.js"></script>
 <script src="js/ctr-us.js"></script>
+<script src="js/ctr-supply.js"></script>
 <script src="js/ctr-report.js"></script>
 <script src="js/fs-trade.js"></script>
 <script src="js/ctry-panel.js"></script>
