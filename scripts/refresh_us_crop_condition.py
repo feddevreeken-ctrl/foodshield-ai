@@ -159,7 +159,7 @@ def main() -> int:
                       "surveyed states, not all states. No weekly report from December to early April."),
                status="ok", meta={"as_of": week_ending, "season_paused": paused, "issues_read": len(wanted), "url": PAGE,
                                   "release_urls": sorted(wanted), "parser": PARSER})
-    print(f"[OK] us_crop_condition: {len(wanted)} issues{" (unchanged)" if same else ""}, {len(areas) - 1} states, released {release}, paused {paused}")
+    print(f"[OK] us_crop_condition: {len(wanted)} issues{' (unchanged)' if same else ''}, {len(areas) - 1} states, released {release}, paused {paused}")
     return 0
 
 

@@ -200,7 +200,7 @@ def main() -> int:
                status="ok", meta={"as_of": newest, "newest_listed": listed, "releases_read": len(files),
                                   "psd_check": psd_check(areas), "release_urls": sorted(files), "parser": PARSER,
                                   "url": PUB + "crop-production"})
-    print(f"[OK] us_crop_production: {len(areas) - 1} states, newest release {newest}, {len(files)} releases{" (unchanged)" if same else ""}")
+    print(f"[OK] us_crop_production: {len(areas) - 1} states, newest release {newest}, {len(files)} releases{' (unchanged)' if same else ''}")
     return 0
 
 
