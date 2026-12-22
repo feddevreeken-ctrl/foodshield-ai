@@ -62,6 +62,7 @@ Wired into:
 """
 import csv
 import io
+import time
 import zipfile
 
 from _common import http_get, keep_last_good, write_json
@@ -412,7 +413,7 @@ def main():
         except Exception as e:
             # One missing ZIP ships half the commodity groups as if complete: keep last good.
             keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}")
-        zip_bytes = r.content
+        zip_bytes = _ZIPS[url] = r.content
         if not zip_bytes or len(zip_bytes) < 1024:
             keep_last_good("usda_psd.json", f"USDA PSD {group_label} returned an empty body ({len(zip_bytes)} bytes)")
         print(f"  [INFO] {len(zip_bytes)//1024} KB ZIP")
@@ -594,6 +595,87 @@ def _parse_one_csv(reader, by_country):
     return rows_seen, rows_kept
 
 
+# ── More commodities (data/usda_psd_more.json) ────────────────────────────
+# A separate file on purpose: builders and the page loop over every crop of usda_psd.json, so new keys there would
+# move existing totals and scores.
+_ZIPS = {}   # url -> bytes main() already fetched in this run
+MORE_URL = "https://apps.fas.usda.gov/psdonline/downloads/psd_{}_csv.zip"
+MORE = {"grains_pulses": {"0452000": "oats", "0451000": "rye"},
+        "oilseeds": {"2226000": "rapeseed", "2224000": "sunflowerseed", "2221000": "peanut", "4243000": "palm_oil",
+                     "0813100": "soybean_meal", "4232000": "soybean_oil"},
+        "cotton": {"2631000": "cotton"}, "sugar": {"0612000": "sugar"}, "coffee": {"0711100": "coffee"}}
+MORE_ATTRS = {"Production": "production", "Imports": "imports", "Exports": "exports", "Ending Stocks": "stocks",
+              "Domestic Consumption": "consumption", "Domestic Use": "consumption", "Total Disappearance": "consumption"}
+# PSD unit -> MT in one published unit (the published numbers are in thousands of it, so the factor gives 1000 MT)
+MORE_UNITS = {"(1000 MT)": 1.0, "1000 480 lb. Bales": 480 * 0.45359237 / 1000, "(1000 60 KG BAGS)": 0.06}
+
+
+def parse_more(rows, keys, by):
+    """Add {iso3: {commodity: {year: {metric: (value, unit)}}}} rows of one bulk CSV into `by`."""
+    for row in rows:
+        key = keys.get((row.get("Commodity_Code") or "").strip().zfill(7))
+        metric = MORE_ATTRS.get((row.get("Attribute_Description") or "").strip())
+        if not key or not metric:
+            continue
+        iso = FAS_TO_ISO3.get((row.get("Country_Code") or "").strip()) or NAME_TO_ISO3.get((row.get("Country_Name") or "").strip())
+        year, value = _int(row.get("Market_Year")), _num(row.get("Value"))
+        if not iso or year is None or value is None:
+            continue
+        unit = (row.get("Unit_Description") or "").strip()
+        MORE_UNITS[unit]   # KeyError: a unit we cannot convert must not be published
+        by.setdefault(iso, {}).setdefault(key, {}).setdefault(year, {})[metric] = (value, unit)
+
+
+def more_record(years):
+    """The newest marketing year, every number from that year only; production of the year before beside it."""
+    year = max(years)
+    rec = {"year": year, "unit": "1000 MT", "source": "USDA PSD"}
+    original = {}
+    for metric, (value, unit) in years[year].items():
+        rec[metric + "_kt"] = round(value * MORE_UNITS[unit], 1)
+        if unit != "(1000 MT)":
+            original[metric], original["unit"] = value, unit.strip("()")
+    if "production" in years.get(year - 1, {}):
+        value, unit = years[year - 1]["production"]
+        rec["production_kt_prev"] = round(value * MORE_UNITS[unit], 1)
+    if original:
+        rec["original"] = original
+    return rec
+
+
+def main_more():
+    out_name, by = "usda_psd_more.json", {}
+    headers = {"Accept": "application/zip,*/*", "User-Agent": "Mozilla/5.0 (compatible; data-refresh/1.0)"}
+    deadline = time.monotonic() + 160
+    for group, keys in MORE.items():
+        try:
+            url = MORE_URL.format(group)
+            body = _ZIPS.get(url) or http_get(url, headers=headers, timeout=60, deadline=deadline).content
+            zf = zipfile.ZipFile(io.BytesIO(body))
+            with zf.open(next(n for n in zf.namelist() if n.endswith(".csv"))) as f:
+                parse_more(csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline="")), keys, by)
+        except Exception as e:
+            keep_last_good(out_name, f"USDA PSD {group}: {type(e).__name__}: {e}")
+    got = {k for c in by.values() for k in c}
+    lack = sorted({k for keys in MORE.values() for k in keys.values()} - got)
+    if lack or len(by) < 100:
+        keep_last_good(out_name, f"USDA PSD gave {len(by)} countries, missing {lack}")
+    data = {iso: {k: more_record(v) for k, v in sorted(crops.items())} for iso, crops in sorted(by.items())}
+    latest = max(r["year"] for c in data.values() for r in c.values())
+    for c in data.values():
+        for r in c.values():
+            if r["year"] < latest - 2:
+                r["quality_flag"] = "stale"
+    write_json(out_name, data, source="USDA PSD bulk (apps.fas.usda.gov/psdonline/downloads/)",
+               notes=("Oats, rye, rapeseed, sunflowerseed, peanut (in shell), cotton lint, sugar (raw value), green coffee, "
+                      "palm oil, soybean meal and oil, per country and marketing year, in 1000 MT. Cotton (1000 480-lb "
+                      "bales) and coffee (1000 60-kg bags) are converted and keep the published figures under original. "
+                      "quality_flag stale: more than two marketing years behind the newest."),
+               status="ok", meta={"newest_year": latest, "url": "https://apps.fas.usda.gov/psdonline/"})
+    print(f"[OK] usda_psd_more: {len(data)} countries, newest marketing year {latest}")
+    return 0
+
+
 def _num(v):
     try:
         return float(v) if v not in (None, "", "..") else None
@@ -610,3 +692,4 @@ def _int(v):
 
 if __name__ == "__main__":
     main()
+    main_more()

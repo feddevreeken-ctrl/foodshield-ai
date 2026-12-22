@@ -45,6 +45,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
+import _crop_regions as _CR
 from _common import DATA_DIR, http_get, keep_last_good, write_json
 
 FORECAST_URL = "https://seasonal-api.open-meteo.com/v1/seasonal"
@@ -198,10 +199,12 @@ def _winter_temps(lat, lon):
     return _WINTER_TEMPS.get(f"{lat},{lon}")
 
 
-def calendar_for(cals: dict, iso: str, crop: str, lat: float | None = None, lon: float | None = None) -> dict | None:
-    """Calendar with optional flower and dormant months. crop_calendars.json first, EXTRA_CAL where it has none."""
+def calendar_for(cals: dict, iso: str, crop: str, lat: float | None = None, lon: float | None = None,
+                 rid: str | None = None) -> dict | None:
+    """Calendar with optional flower and dormant months. A region's own calendar (rid) first, then crop_calendars.json,
+    EXTRA_CAL where it has none."""
     extra = EXTRA_CAL.get((iso, crop))
-    base = (cals.get(iso) or {}).get(crop)
+    base = _CR.REGION_CALS.get(rid) or (cals.get(iso) or {}).get(crop)
     if base and base.get("plant") and base.get("harvest"):
         cal = {"plant": list(base["plant"]), "harvest": list(base["harvest"]), "source": base.get("source"),
                "note": base.get("note")}
@@ -627,7 +630,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
             with gzip.open(ERA5_PATH, "rt", encoding="utf-8") as fh:
                 era5 = json.load(fh)
     def _start(pt) -> date:
-        cal = calendar_for(cals, pt[1], pt[2], pt[4], pt[5])
+        cal = calendar_for(cals, pt[1], pt[2], pt[4], pt[5], pt[0])
         season = season_for(cal, today) if cal else None
         start = today - timedelta(days=20)
         if cal and cal.get("perennial"):
@@ -642,7 +645,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     rows, errors = [], 0
     for pt, f in zip(EW_POINTS, fc):
         pid, iso, crop, area, lat, lon = pt
-        cal = calendar_for(cals, iso, crop, lat, lon)
+        cal = calendar_for(cals, iso, crop, lat, lon, pid)
         perennial = bool(cal and cal.get("perennial"))
         season = season_for(cal, today) if cal else None
         row = {"id": pid, "iso": iso, "crop": crop, "area": area, "lat": lat, "lon": lon,

@@ -42,6 +42,9 @@ import refresh_usgs_water
 import refresh_openaq
 import refresh_eurostat
 import refresh_eurostat_crops  # Eurostat area, yield and production by country and crop (keyless)
+import refresh_us_drought        # US Drought Monitor by state and crops in drought (keyless)
+import refresh_us_crop_condition # USDA NASS Crop Progress by state and crop (keyless)
+import refresh_us_crop_production  # USDA NASS area, yield and production by state and crop (keyless)
 import refresh_edo_drought     # Copernicus EDO Combined Drought Indicator at the European crop regions (keyless)
 import refresh_winter_temps    # NASA POWER 1991-2020 monthly temperature at autumn-sown regions (only new points)
 import refresh_faostat
@@ -115,6 +118,7 @@ import build_nowcast
 import build_source_manifest
 import build_daily_summary
 import build_early_warning   # region x crop early-warning table (rules over the feeds above; no network)
+import build_us_crop_area    # US harvested area by state (USDA NASS annual summary)
 import build_crop_signals    # shared crop-signal table for every page (early warning + satellite regions; no network)
 import build_crop_history    # season-so-far VHI and 30-day rain per crop region from the cached histories (no network)
 import build_market_briefs   # 2026-12-14: rule-based market briefs per crop and region (Pink Sheet, USDA PSD bulk cached in data/ref)
@@ -167,6 +171,11 @@ STEPS = [
     ("FAOSTAT FBS shares",     refresh_faostat_fbs.main,        "country_caloric_shares.json"),
     ("FAOSTAT net food trade", refresh_net_food_trade.main,     "net_food_trade.json"),
     ("USDA PSD",               refresh_usda_psd.main,           "usda_psd.json"),
+    ("USDA PSD more crops",    refresh_usda_psd.main_more,      "usda_psd_more.json"),
+    ("US drought",             refresh_us_drought.main,         "us_drought.json"),      # USDM states + crops in drought
+    ("US crop condition",      refresh_us_crop_condition.main,  "us_crop_condition.json"),
+    # after both PSD steps: it records where NASS and PSD US totals differ
+    ("US crop production",     refresh_us_crop_production.main, "us_crop_production.json"),
     # Derived, no network: needs this run's USDA PSD; the FAOSTAT matrix is checked twice a month by rebuild-models.yml.
     ("Trade atlas live numbers", build_commodity_flows_live.main, "commodity_flows.json"),
     ("ND-GAIN climate",        refresh_ndgain.main,             "ndgain.json"),
@@ -278,6 +287,7 @@ STEPS = [
     # 2026-12-14: Early warning moved up from after "Daily summary": "Countries dataset" reads its rows (and the
     # satellite files above) for crop condition now, which feeds the displayed score. All its inputs run above.
     # Still before Market briefs and Alerts, which read its Warning/Alert rows.
+    ("US crop area",           build_us_crop_area.main,         "ref/us_state_crop_area.json"),   # before the two readers below
     ("Early warning",          build_early_warning.main,        "early_warning.json"),
     # 2026-12-15: after Early warning (reads its rows) and the satellite, El Niño and price steps above.
     ("Crop signals",           build_crop_signals.main,         "crop_signals.json"),
@@ -373,6 +383,7 @@ STEP_TIMEOUTS = {"Comtrade": 2700, "Commodity interpretation": 900, "Article not
                  "Market briefs": 600, "WFP market prices": 600, "Satellite vegetation": 600, "Satellite fires": 600,
                  # 2026-12-14 audit: CHIRPS gives each month its own 150 s budget, and the bulk FAOSTAT pulls run
                  # patient retries (15+30+60+120 s) that a 300 s cap cut off before the second attempt.
+                 "CPC weekly rain": 600,  # 2026-12-22: CPC days for four weeks + the 150 s CHIRPS budget ran past the 300 s default
                  "Monthly rain": 600, "FAOSTAT net food trade": 600, "FAOSTAT food CPI": 600,  # forecast pull + at most one new ERA5 history point (~200 s with pauses)
                  "Past El Niño composites": 600,
                  # 2026-12-21: ~1500 FPMA series in ~20 sequential requests (7-14 s each, server throttles

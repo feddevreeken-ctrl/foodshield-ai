@@ -152,7 +152,7 @@
     }).filter(Boolean).sort(function (a, b) { return a.v.yoy.dry_bulk_pct - b.v.yoy.dry_bulk_pct; });
   }
   function records() { return conflicts().concat(straits()).filter(function (r) { return !S.off[r.kind]; }); }
-  var REC_ICON = { conflict: '<path d="M8 1.5l1.6 3.9 4-1.2-2 3.6 3 2.8-4.1.3L10 15l-2.4-3.2L4.7 14l.2-4L1 8.7l3.3-2.2L2.8 2.9l3.8 1.4z"/>', logistics: '<path d="M2 10h12l-2 3H4z"/><path d="M8 3v7M8 3l3 4H8"/>' };
+  var REC_ICON = { conflict: '<path d="M2.5 2.5l8.500 8.500M13.5 2.5L5 11M9.200 12.700l3.500-3.500M3.300 9.200l3.500 3.500M11.800 11.800l1.700 1.700M4.200 11.800l-1.700 1.700"/>', logistics: '<path d="M2 9.500h12l-2 4H4z"/><path d="M4.500 9.500V6.200h7v3.300M8 6.200V3"/>' };
   function recIcon(k) { return '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + REC_ICON[k] + '</svg>'; }
   function recHtml(r) {
     var v = r.v, c = r.crops, head, body, src;
@@ -183,6 +183,7 @@
   }
   function ll(iso) { try { if (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]) return COUNTRY_LL[iso]; } catch (e) {} return null; }
 
+  var PIN_UP = 19;   /* px from the place up to the centre of its pin; the pin's point touches the place */
   function draw() {
     var m = mapObj(); if (!m || typeof L === 'undefined') return;
     if (!m.getPane('fsNews')) { var p = m.createPane('fsNews'); p.style.zIndex = 655; }
@@ -201,7 +202,7 @@
       var rec = pl.recs[0], top = list[0], n = pl.recs.length + list.length, what = rec ? recTitle(rec) : top.tier + ', ' + (TYPES[top.event_type] || TYPES.other).label;
       var mk = L.marker(pl.ll, {
         pane: 'fsNews', keyboard: true, riseOnHover: true,
-        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + esc(rec ? rec.kind : top.tier.toLowerCase()) + '">' + (rec ? recIcon(rec.kind) : icon(top.event_type)) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: rec ? [22, 22] : [26, 26], iconAnchor: rec ? [11, 11] : [13, 13] }),
+        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + esc(rec ? rec.kind : top.tier.toLowerCase()) + '">' + (rec ? recIcon(rec.kind) : icon(top.event_type)) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: [26, 26], iconAnchor: [13, PIN_UP + 13], popupAnchor: [0, -PIN_UP - 12] }),
         alt: pl.name + ': ' + what + (list.length ? ', ' + list.length + ' news ' + (list.length === 1 ? 'story' : 'stories') : '')
       });
       mk.bindPopup(function () {
@@ -209,7 +210,7 @@
           list.slice(0, 3).map(function (s, i) { return cardHtml(s, i === 0 && n === 1); }).join('') +
           (list.length > 3 ? '<p class="fsn-m">' + (list.length - 3) + ' more in the list.</p>' : '') + '</div>';
       }, { className: 'fsn-popup', maxWidth: 340, minWidth: 280, autoPanPaddingTopLeft: [330, 80], autoPanPaddingBottomRight: [20, 40] });
-      mk.bindTooltip('<b>' + esc(pl.name) + '</b><br>' + esc(what), { direction: 'top', offset: [0, -12], className: 'fsn-tip' });
+      mk.bindTooltip('<b>' + esc(pl.name) + '</b><br>' + esc(what), { direction: 'top', offset: [0, -PIN_UP - 12], className: 'fsn-tip' });
       S.layer.addLayer(mk); S.pins[key] = mk;
     });
     S.layer.addTo(m); spread();
@@ -223,7 +224,7 @@
     var free = function (x, y) { return !taken.some(function (t) { return Math.abs(t.x - x) < t.w && Math.abs(t.y - y) < t.h; }); };
     Object.keys(S.pins).forEach(function (k) {
       var mk = S.pins[k], el = mk.getElement(), pin = el && el.querySelector('.fsn-pin'); if (!pin) return;
-      var q = px(mk.getLatLng()), dx = 0, dy = 0;
+      var q = px(mk.getLatLng()).subtract([0, PIN_UP]), dx = 0, dy = 0;
       if (!free(q.x, q.y)) [30, 44, 58].some(function (r) {
         return [0, 45, 315, 90, 270, 135, 225, 180].some(function (a) {
           var x = Math.round(r * Math.cos(a * Math.PI / 180)), y = Math.round(r * Math.sin(a * Math.PI / 180));
@@ -231,9 +232,10 @@
         });
       });
       taken.push({ x: q.x + dx, y: q.y + dy, w: 25, h: 25 });
+      pin.classList.toggle('is-moved', !!(dx || dy));
       pin.style.transform = dx || dy ? 'translate(' + dx + 'px,' + dy + 'px)' : '';
       var ln = el.querySelector('.fsn-lead'); if (ln) ln.remove();
-      if (dx || dy) { ln = document.createElement('i'); ln.className = 'fsn-lead'; ln.style.width = Math.hypot(dx, dy) + 'px'; ln.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)'; el.insertBefore(ln, pin); }
+      if (dx || dy) { ln = document.createElement('i'); ln.className = 'fsn-lead'; ln.style.width = Math.hypot(dx, dy - PIN_UP) + 'px'; ln.style.transform = 'rotate(' + Math.atan2(dy - PIN_UP, dx) + 'rad)'; el.insertBefore(ln, pin); }
     });
   }
   function recTitle(r) { return r.kind === 'conflict' ? num(r.v.fatalities_90d) + ' conflict deaths in three months' : 'dry-bulk ships ' + Math.round(r.v.yoy.dry_bulk_pct) + '% on a year ago'; }

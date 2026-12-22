@@ -154,7 +154,7 @@
      and dashed = a "modeled" row, hatch = EU member inside the EU27 aggregate), the tracked growing regions on top as fixed-size
      boxes coloured by today's level (quiet = grey outline). Same projection and fit as the corridor map, so the two line up. */
   var RAMP = [[1, '#253630'], [5, '#2c4e3c'], [10, '#3a6e50'], [25, '#5b9c6d'], [101, '#a3d49c']];
-  var LVC = { watch: '#e8c25a', warning: '#e8603a', alert: '#c44b3c' };
+  var LVC = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var shade = function (s) { for (var i = 0; i < RAMP.length; i++) if (s < RAMP[i][0]) return RAMP[i][1]; return RAMP[RAMP.length - 1][1]; };
   var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
   function growsKey(P, boxes, alert) {

@@ -75,6 +75,34 @@ SOURCES = [
         "mode": "reference",
     },
     {
+        "key": "us_drought",
+        "file": "us_drought.json",
+        "label": "US drought by state and crop",
+        "cadence": "6h fetch / weekly map",
+        "mode": "reference",
+    },
+    {
+        "key": "us_crop_condition",
+        "file": "us_crop_condition.json",
+        "label": "US crop condition and progress (NASS)",
+        "cadence": "6h fetch / weekly April to November",
+        "mode": "reference",
+    },
+    {
+        "key": "us_crop_production",
+        "file": "us_crop_production.json",
+        "label": "US crop area, yield and production (NASS)",
+        "cadence": "6h fetch / monthly upstream",
+        "mode": "reference",
+    },
+    {
+        "key": "usda_psd_more",
+        "file": "usda_psd_more.json",
+        "label": "USDA PSD oilseeds, oils, cotton, sugar, coffee, oats, rye",
+        "cadence": "6h fetch / monthly upstream (WASDE)",
+        "mode": "trade",
+    },
+    {
         "key": "faostat_food",
         "file": "faostat_food.json",
         "label": "FAOSTAT food CPI",
@@ -636,6 +664,7 @@ DATA_DATE = {
     "worldbank_pink_sheet": ("as_of_month", "monthly"),
     "fao_ffpi": ("month", "monthly"),
     "eurostat_food": ("month", "monthly"),
+    "us_drought": ("as_of", "weekly"),
     "reliefweb_alerts": ("date", "daily"),
     "gdacs": ("to_date", "daily"),
     "asap": ("assessment_date", "monthly"),
@@ -701,6 +730,10 @@ def payload_count(key, payload):
         return len(payload.get("points") or [])
     if key in ("sat_rain", "sat_fires", "sat_vegetation", "edo_drought"):
         return len(payload.get("regions") or {})
+    if key == "us_drought":
+        return len(payload.get("states") or {})
+    if key in ("us_crop_condition", "us_crop_production"):
+        return len(payload.get("areas") or {})
     if key == "market_briefs":
         return len(payload.get("crops") or {})
     # Ignore internal underscore-prefixed keys (e.g. fx_rates' _ccy_history rolling

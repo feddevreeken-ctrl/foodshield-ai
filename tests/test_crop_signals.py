@@ -161,6 +161,18 @@ def test_every_calendar_pair_has_a_region_or_a_reason():
     assert not gaps, f"{len(gaps)} calendar pairs with neither a region nor a stated reason: {gaps[:10]}"
 
 
+def test_us_shares_from_nass():
+    shares = B.CR.us_shares()
+    assert set(shares) == set(B.CR.US_AREA)
+    crop = {"usa-corn": "corn", "usa-soy": "soybeans", "usa-wheat": "wheat", "usa-cotton": "cotton"}
+    crop.update({t[0]: t[2] for t in B.CR.BASE_REGIONS if t[1] == "USA"})
+    total = {}
+    for rid, s in shares.items():
+        total[crop[rid]] = total.get(crop[rid], 0) + s["share"]
+    assert all(v <= 1.0 for v in total.values()), total
+    assert 0.13 <= shares["usa-corn"]["share"] <= 0.15   # Iowa
+
+
 # 2026-12-21 (owner: "make sure the logic is correct, when is something an early warning and when does it trigger")
 PRICE_UP = {"change_pct": 45.0, "real_change_pct": 38.0, "basis": "observed"}
 

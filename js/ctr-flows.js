@@ -16,7 +16,7 @@
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
-  var LV = { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a' };
+  var LV = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var EX_GATE = 0.05, NAMED = 4;
   var isPR = function (p) { return p.kind === 'mirror'; };
   var isMod = function (p) { return p.kind === 'modelled'; };

@@ -32,7 +32,7 @@ def points() -> list[tuple[float, float]]:
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     rows = [tuple(p[:6]) for p in EW.EW_POINTS] + [tuple(t[:6]) for t in CR.REGIONS]
     return sorted({(la, lo) for _i, iso, crop, _a, la, lo in rows
-                   if EW.is_winter_crop(crop, (cals.get(iso) or {}).get(crop) or {}, la)})
+                   if EW.is_winter_crop(crop, CR.REGION_CALS.get(_i) or (cals.get(iso) or {}).get(crop) or {}, la)})
 
 
 def fetch(la: float, lo: float, deadline: float | None = None) -> list[float]:

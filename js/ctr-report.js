@@ -168,7 +168,11 @@
      when it is higher than the crop's own, so the row, the map label and the headline agree. One link per row: "Region report". */
   var stripPlace = function (t) { return String(t || '').replace(/^[A-Z][^:;]{0,60}:\s+/, ''); };
   function homeCrops(c) {
-    var crops = window.FSCrop && typeof FSCrop.country === 'function' ? (FSCrop.country(c.iso) || []) : [];
+    var state = /^US-/.test(c.iso || ''), crops = window.FSCrop && typeof FSCrop.country === 'function' ? (FSCrop.country(state ? 'USA' : c.iso) || []) : [];
+    /* 2026-12-22: a US state shows its own growing regions, one row each (region.admin1 = the state's name). */
+    if (state) crops = crops.reduce(function (out, x) {
+      return out.concat((x.regions || []).map(function (id) { return FSCrop.region(id); }).filter(function (r) { return r && r.admin1 === c.name; }).map(function (r) { return Object.assign({}, r, { regions: [r.id] }); }));
+    }, []);
     return crops.map(function (x) {
       var regs = (x.regions || []).map(function (id) { return FSCrop.region(id); }).filter(Boolean)
         .sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0) || (b.share_of_national || 0) - (a.share_of_national || 0); });
@@ -205,8 +209,9 @@
   function snapshot(c, M) {
     var rows = homeCrops(c), fl = rows.filter(function (r) { return (RANK[r.level] || 0) >= 1; }), quiet = rows.filter(function (r) { return !((RANK[r.level] || 0) >= 1); });
     /* No tracked crop: the answer line alone; an empty country outline says nothing. */
-    if (!rows.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>';
-    var map = window.CtrFlowMap ? CtrFlowMap.snapshot(c, M) : _cnWait('country outline');
+    var usBlock = window.CtrUS ? CtrUS.html(c, function () { var s = document.getElementById('country-sel'); if (!s || s.value === c.iso) fill(c); }) : '';
+    if (!rows.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + usBlock;
+    var map = /^US-/.test(c.iso) ? '' : window.CtrFlowMap ? CtrFlowMap.snapshot(c, M) : _cnWait('country outline');
     var capN = isNarrow() ? 3 : 99, extra = fl.slice(capN);
     var side = (fl.length ? '<ul class="ch-list">' + fl.slice(0, capN).map(homeRow).join('') + '</ul>' : '')
       + (extra.length ? '<details class="ctr-more ch-quiet"><summary>' + extra.length + ' more flagged</summary><ul class="ch-list">' + extra.map(homeRow).join('') + '</ul></details>' : '')
@@ -214,7 +219,7 @@
         var nm = esc(r.crop) + (r.place ? ', ' + esc(r.place) : '');
         return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + nm + '</a>' : nm) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>';
       }).join('') + '</ul></details>' : '');
-    return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p><div class="ch-grid"><div class="ch-map">' + map + '</div>' + (side ? '<div class="ch-side">' + side + '</div>' : '') + '</div>';
+    return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p><div class="ch-grid">' + (map ? '<div class="ch-map">' + map + '</div>' : '') + (side ? '<div class="ch-side">' + side + '</div>' : '') + '</div>' + usBlock;
   }
 
   /* ── Prices (r9): the one-line answer sits in the header's fact row (priceFact); this block is folds only: the WFP change by item when
@@ -471,7 +476,7 @@
     if (cp) return { kind: 'choke', text: Math.round(cp.share) + '% of its ' + cp.commodity + ' imports pass the ' + cp.name + (cp.noalt ? ', with no practical alternative route.' : '.') };
     var staples = window.CtrFlowMap ? CtrFlowMap.staples : ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
     var row = T.rows(c, 'import').find(function (r) { return staples.indexOf(r.key) >= 0 && r.canState && r.partners[0] && r.partners[0].share >= 0.5; });
-    if (row) return { kind: 'supplier', text: T.pct(row.partners[0].share) + ' of its ' + row.label.toLowerCase() + ' comes from ' + row.partners[0].name + (row.partners[0].kind === 'modelled' ? ' (modelled).' : '.') };
+    if (row) return { kind: 'supplier', text: T.pct(row.partners[0].share) + ' of its ' + row.label.toLowerCase() + ' imports come from ' + row.partners[0].name + (row.partners[0].kind === 'modelled' ? ' (modelled).' : '.') };
     if (c.net > 0 && ds[0]) return { kind: 'exporter', text: 'Net food exporter. The score comes mostly from ' + ds[0].label.toLowerCase() + '.' };
     return { kind: 'drivers', text: fallbackHeadline(ds) };
   }
@@ -519,7 +524,8 @@
       : g && g.category ? (gu ? '<a href="' + esc(gu) + '" target="_blank" rel="noopener noreferrer" title="' + esc(g.category + ((g.main_reasons || []).length ? ': ' + g.main_reasons.join(', ') : '')) + '">Needs external food assistance</a>' : 'Needs external food assistance') + ', ' + esc(shortPeriod(g.list_period || anyP))
       : 'Not on the list' + (anyP ? ', ' + esc(shortPeriod(anyP)) : '');
     var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {}, u = a && a.undernourishment_pct;
-    var cell = function (k, v, id) { return '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
+    var state = /^US-/.test(c.iso || '');   /* a US state has no trade balance, FAO list or price series: only the cells with a value */
+    var cell = function (k, v, id) { return state && (id || k === 'FAO GIEWS' || v.indexOf('cv-none') >= 0) ? '' : '<div class="cv-f"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
     /* r10: two rows of four. The score names its two largest parts and links to "How the risk score is built". */
     var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '';
     var ipc = a && typeof a.ipc_phase3plus_pct === 'number' ? '; IPC Phase 3+ ' + esc(a.ipc_phase3plus_pct) + '%' + (a.ipc_period ? ' (' + esc(shortPeriod(a.ipc_period)) + ')' : '') : '';

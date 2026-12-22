@@ -154,6 +154,10 @@ EXPECTED_FILES = {
     'sat_rain.json':              ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_rain.py (CHIRPS v3 Early Estimates vs 1991-2020)
     'edo_drought.json':           ('soft',     'edo_drought'),    # cron: scripts/refresh_edo_drought.py (Copernicus EDO CDI, European crop regions)
     'eurostat_crops.json':        ('soft',     'dict_nonempty'),  # cron: scripts/refresh_eurostat_crops.py (Eurostat apro_cpsh1)
+    'us_drought.json':            ('soft',     'dict_nonempty'),  # cron: scripts/refresh_us_drought.py (USDM + crops in drought)
+    'us_crop_condition.json':     ('soft',     'dict_nonempty'),  # cron: scripts/refresh_us_crop_condition.py (NASS Crop Progress)
+    'us_crop_production.json':    ('soft',     'dict_nonempty'),  # cron: scripts/refresh_us_crop_production.py (NASS)
+    'usda_psd_more.json':         ('soft',     'dict_nonempty'),  # cron: refresh_usda_psd.main_more (more PSD commodities)
     'sat_fires.json':             ('soft',     'sat_regions'),    # cron: scripts/refresh_sat_fires.py (FIRMS VIIRS global 7-day CSVs)
     'enso_replay.json':           ('soft',     'dict_or_empty'),  # hand-run: scripts/build_enso_replay.py (selection-safe vintage replay)
     'enso_published_effects.json': ('soft',  'enso_published_effects'),  # hand-curated; contract in scripts/check_enso_published_effects.py

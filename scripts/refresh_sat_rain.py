@@ -56,6 +56,8 @@ ARID_MM_DAY = 0.5
 # 20 pentads a run, still one file at a time with a 2 s pause between files (CHC answers bursts with 429).
 BUDGET_S = int(os.environ.get("FOODSHIELD_SAT_RAIN_BUDGET", "540"))  # reads stop after this; pentads not yet cached leave season totals null this run
 READ_RESERVE_S = 75
+WHOLE_FILE_REQS = 10     # 2026-12-22: a file that needs more range requests than this is read whole (F._tif_cells: 10
+                         # requests). 407 cells had grown to ~100 requests a file and CHC answered 429 for days.
 RANGES_PER_REQ = 200     # byte ranges per multi-range request (keeps the Range header under ~6 KB)
 MAX_NEW_PENTADS = int(os.environ.get("FOODSHIELD_SAT_RAIN_MAX_PENTADS", "20"))   # single pentads read per run
 KEEP_PENTADS = 80        # cache length (the longest season is under a year)
@@ -115,6 +117,9 @@ def read_cells(url: str, cells: list[int]) -> dict:
             spans.append(_span(offs[0], i, grp))
             grp = [ck]
         spans.append(_span(offs[0], i, grp))
+    if len(spans) > WHOLE_FILE_REQS * RANGES_PER_REQ:
+        sums, n = F._tif_cells(url)
+        return {k: (sums[k], n[k]) for k in cells if k // F.NLON < F.NBAND}
     got = {}
     for j in range(0, len(spans), RANGES_PER_REQ):
         chunk = spans[j:j + RANGES_PER_REQ]
@@ -248,7 +253,7 @@ def main() -> None:
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     seasons = {}
     for r in rows:
-        cal = EW.calendar_for(cals, r["iso"], r["crop"])
+        cal = EW.calendar_for(cals, r["iso"], r["crop"], rid=r["id"])
         s = EW.season_for(cal, today) if cal else None
         seasons[r["id"]] = (cal, s)
     need = set()
@@ -356,7 +361,7 @@ def main() -> None:
         prev = d30.get("spi_3p_earlier")
         rec["spi_change_3p"] = round(rec["spi_30d"] - prev, 2) if sc and prev is not None else None
         rec["trend"] = I.spi_trend(rec["spi_change_3p"])
-        rec["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today, r["lon"])
+        rec["stage"] = I.stage_for(r["iso"], r["crop"], r["lat"], today, r["lon"], r["id"])
         if sc:
             rec.update(sc)
             rec["meaning"] = I.meaning_spi(r["area"], r["crop"], rec["stage"], sc, rec["season_pct_of_normal"])

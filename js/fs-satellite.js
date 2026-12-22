@@ -22,19 +22,19 @@
     lst:   { id: 'MODIS_Aqua_L3_Land_Surface_Temp_8Day_Day', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'MODIS_Land_Surface_Temp',
              name: 'Heat', long: 'Land surface temperature, day, 8-day composite', basis: 'observed', basisText: 'Observed by satellite', kelvin: true,
              range: [-10, 60], ticks: [-10, 0, 20, 40, 60], clipC: -10,
-             pal: [[-10, 28, 34, 52, .8], [10, 52, 44, 76, .85], [25, 104, 48, 84, .9], [35, 158, 58, 74, .95], [45, 206, 84, 62, 1], [60, 240, 146, 96, 1]], south: -58,  /* south: Antarctic ice is not cropland and read as green specks */
+             pal: [[-10, 49, 84, 165, 1], [5, 94, 168, 214, 1], [17, 171, 217, 196, 1], [27, 254, 224, 139, 1], [37, 246, 142, 72, 1], [47, 214, 47, 39, 1], [60, 128, 0, 38, 1]], south: -58,  /* south: Antarctic ice is not cropland and read as green specks */
              note: 'Temperature of the ground surface in the early-afternoon pass, averaged over the 8 days from the date, not air temperature. Cloud-free days only; ground colder than -10 °C (snow, ice) is not drawn.',
              credit: 'MODIS Aqua land surface temperature (day), 8-day composite, via NASA GIBS', noReading: 'No reading: cloud all 8 days, polar night, or colder than -10 °C (not drawn)' },
     soil:  { id: 'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'SMAP_Analyzed_Soil_Moisture',
-             range: [0, .6], ticks: [0, .2, .4, .6], pal: [[0, 132, 88, 48, 1], [.12, 108, 84, 60, 1], [.24, 70, 78, 80, 1], [.36, 44, 102, 114, 1], [.6, 60, 156, 168, 1]],
+             range: [0, .6], ticks: [0, .2, .4, .6], pal: [[0, 140, 81, 10, 1], [.1, 205, 145, 66, 1], [.2, 236, 212, 150, 1], [.3, 150, 208, 160, 1], [.4, 53, 151, 178, 1], [.6, 20, 72, 150, 1]],
              name: 'Soil moisture', long: 'Root-zone soil moisture, 0-100 cm', basis: 'modelled', basisText: 'Modelled from satellite data',
              note: 'NASA land model with SMAP satellite readings assimilated (SMAP Level 4), 12:00 UTC. A model value, not a direct reading.',
              credit: 'SMAP L4 analysed root-zone soil moisture, via NASA GIBS', noReading: 'No reading: outside the model land mask (ice, open water)' },
     rain:  { id: 'IMERG_Precipitation_Rate', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'GPM_Precipitation_Rate',
-             range: [.1, 50], ticks: [.1, 1, 10, 50], log: true, pal: [[.1, 58, 98, 140, .35], [.5, 66, 126, 188, .6], [2, 84, 164, 232, .8], [10, 158, 214, 255, .95], [50, 236, 248, 255, 1]],
+             range: [.1, 50], ticks: [.1, 1, 10, 50], log: true,
              name: 'Rain', long: 'Rain rate, daily', basis: 'observed', basisText: 'Satellite estimate',
              note: 'GPM IMERG rain estimate merged from several satellites, shown as a rate in mm per hour. Light rain below 0.1 mm/h is not drawn.',
-             credit: 'GPM IMERG precipitation rate, via NASA GIBS', noReading: 'No colour: no rain, or under 0.1 mm/h' },
+             credit: 'GPM IMERG precipitation rate, via NASA GIBS', noReading: 'Pale blue to purple is snow. No colour: no rain, or under 0.1 mm/h' },
     fires: { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', wms: true, dim: .5,  /* the hot spots sit under the crop marks (2026-12-22) */
              name: 'Fires', long: 'Active fires and hot spots',
              basis: 'observed', basisText: 'Observed by satellite', swatches: [['#ef2727', 'Fire or thermal anomaly, 375 m pixel']],
@@ -215,8 +215,8 @@
     return last >= iso(new Date()) && list.length > 1 ? list[list.length - 2] : last;
   }
 
-  /* 2026-12-22 (owner: heat, soil and rain are hard to read): NASA's rainbow ramps drown the marks, so heat, soil and rain are
-     recoloured on the canvas. pal = [value, r, g, b, alpha] stops in the layer's unit; the value still comes from NASA's colour
+  /* 2026-12-22 (owner: "the soil moisture and heat colours are not the best and more representative", "rain before it was better"): rain keeps
+     NASA's own colours; heat runs blue (cold) to dark red (hot) and soil brown (dry) to blue (wet). Heat and soil are recoloured on the canvas. pal = [value, r, g, b, alpha] stops in the layer's unit; the value still comes from NASA's colour
      map, and the legend ramp is drawn from the same stops. */
   function palAt(o, v) {
     var P = o.pal, f = o.log ? function (x) { return Math.log(Math.max(x, 1e-6)); } : function (x) { return x; };

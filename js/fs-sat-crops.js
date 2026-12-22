@@ -54,7 +54,7 @@
     '#sat-sugg button:hover,#sat-sugg button:focus-visible{background:var(--bg3);outline:none;}' +
     '#sat-sugg button span{display:block;font-size:10.5px;color:var(--t-meta);}' +
     '.fsr-wait{padding:6px 10px;}' +
-    '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 180px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
+    '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 222px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
     '#sat-report[hidden]{display:none;}#sat-report.is-region{width:400px;}' +
     '.fsr-head{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--b1);z-index:1;}' +
     '.fsr-head h3{margin:0;font-size:14px;font-weight:600;}.fsr-sub{font-size:11px;color:var(--t-meta);}' +
@@ -104,7 +104,7 @@
       '<u style="left:' + pos.toFixed(1) + '%"></u></div>' +
       (opts && opts.labels ? '<div class="fsc-mon" aria-hidden="true">' + MON.map(function (m) { return '<span>' + m[0] + '</span>'; }).join('') + '</div>' : '');
   }
-  function stageWord(r) { return r.stage === 'harvest' ? 'harvest' : r.stage === 'off season' ? 'off season' : r.stage || 'stage n/a'; }
+  function stageWord(r) { return r.dormant ? 'winter rest' : r.stage === 'harvest' ? 'harvest' : r.stage === 'off season' ? 'off season' : r.stage || 'stage n/a'; }
   function lvHtml(lv) { return FLAG[lv] ? '<span class="fsc-lv" style="--c:' + FSCrop.colour[lv] + '"><i></i>' + esc(FSCrop.word[lv]) + '</span>' : ''; }
 
   var regs = function (row) { return (row.regions || []).map(FSCrop.region).filter(Boolean).sort(function (a, b) { return ORD[a.level] - ORD[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0); }); };
@@ -283,8 +283,8 @@
   var why = function (r) { return cap(String(r.reason || '').replace(/;[^;]*\bharvest\b[^;]*$/, '').replace(/\.?$/, '.')); };
   function implication(r) {
     var cls = reading(r), st = RULES[r.stage] ? r.stage : null, t;
-    if (st === 'off season') t = RULES[st].any;
-    else if (FLAG[r.level] && r.reason) t = why(r);
+    if (FLAG[r.level] && r.reason) t = why(r);   /* first: a winter crop at rest can be on Watch */
+    else if (st === 'off season') t = RULES[st].any;
     else if (cls === 'na' || !st) t = 'No reading for this region; condition unknown.';
     else if (r.reason && !/^No stress signal/.test(r.reason)) t = why(r);
     else t = (cls === 'ok' && RULES[st].okNoVeg && /^no /.test(vegWords(r)) ? RULES[st].okNoVeg : RULES[st][cls]);
@@ -294,8 +294,8 @@
   var TSRC = { fao: 'FAOSTAT', faostatTCL: 'FAOSTAT', icco: 'ICCO', wits: 'WITS', gapki: 'GAPKI', mpob: 'MPOB', wtex: 'WTEx' };
   /* How much a region matters: its share of the national crop area and the country's place in world trade. */
   function weight(r) {
-    var row = (FSCrop.country(r.iso) || []).filter(function (x) { return x.crop === r.crop; })[0] || {}, t = row.trade, crop = r.crop_label || r.crop, cn = r.country || cty(r.iso), out = [];
-    if (r.share_of_national != null) out.push(pcs(r.share_of_national) + ' of ' + cn + '\'s ' + crop + ' area');
+    var row = (FSCrop.country(r.iso) || []).filter(function (x) { return x.crop === r.crop; })[0] || {}, t = row.trade, crop = r.crop_label || r.crop, us = r.iso === 'USA', cn = us ? 'the US' : r.country || cty(r.iso), out = [];
+    if (r.share_of_national != null) out.push(pcs(r.share_of_national) + ' of ' + (us ? 'the US' : cn + '\'s') + ' ' + crop + ' area');
     if (t && t.exports_share >= 1) out.push(cn + ' ships ' + pcs(t.exports_share) + ' of world ' + crop + ' exports');
     else if (t && t.imports_dependency >= 10) out.push(cn + ' imports ' + Math.round(t.imports_dependency) + '% of its ' + crop + ' use');
     else if (t) out.push('little traded, so a domestic supply question');

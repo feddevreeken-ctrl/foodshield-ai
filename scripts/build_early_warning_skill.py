@@ -75,7 +75,7 @@ def main() -> int:
     wx = power_long(EW_POINTS)
     rows = {}
     for pid, iso, crop, area, lat, lon in EW_POINTS:
-        cal = calendar_for(cals, iso, crop, lat, lon)
+        cal = calendar_for(cals, iso, crop, lat, lon, pid)
         series = (panel.get(iso) or {}).get(crop) or {}
         if not cal or cal.get("perennial") or not series:
             rows[pid] = {"status": "not back-tested",

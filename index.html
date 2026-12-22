@@ -11,7 +11,7 @@
      country page renders with that country's name + score in the link preview. -->
 <!-- Pipeline count is also derived at runtime by updatePageTitle(); keep this
      static copy in step with data/source_manifest.json summary.total_sources. -->
-<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 77 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 81 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta name="theme-color" content="#0b0b0d">
 <!-- middleware.js rewrites the title, description, og:* and twitter:* tags below and adds
      the canonical for each page path, from seo.json; updatePageTitle() keeps them in step
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoodShield">
 <meta property="og:title" content="FoodShield: food intelligence platform for global food risk">
-<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 77 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 81 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta property="og:url" content="https://www.foodshield.nl/">
 <meta property="og:image" content="https://www.foodshield.nl/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FoodShield: food intelligence platform for global food risk">
-<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 193 countries + 50 US states across 77 public pipelines.">
+<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 193 countries + 50 US states across 81 public pipelines.">
 <meta name="twitter:image" content="https://www.foodshield.nl/og-image.png">
 <meta name="twitter:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
 
@@ -47,7 +47,7 @@
       "@id": "https://www.foodshield.nl/#website",
       "url": "https://www.foodshield.nl/",
       "name": "FoodShield",
-      "description": "Open-data food-security risk dashboard tracking 193 countries + 50 US states across 77 public pipelines.",
+      "description": "Open-data food-security risk dashboard tracking 193 countries + 50 US states across 81 public pipelines.",
       "inLanguage": "en",
       "publisher": { "@id": "https://www.foodshield.nl/#org" }
     },
@@ -1564,9 +1564,9 @@ body {
 #fs-now .fsn-tag { --c: var(--t2); display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 6px; border-radius: 2px; font: 500 11px/1 'Geist', sans-serif;
   color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
 #fs-now .fsn-tag b { font-weight: 500; color: var(--t1); }
-#fs-now .fsn-tag.is-alert, #fs-now .fsn-dot.is-alert { --c: var(--lv-alert, #c44b3c); }
-#fs-now .fsn-tag.is-warning, #fs-now .fsn-dot.is-warning { --c: var(--lv-warning, #dc7a48); }
-#fs-now .fsn-tag.is-watch, #fs-now .fsn-dot.is-watch { --c: var(--lv-watch, #ebb27a); }
+#fs-now .fsn-tag.is-alert, #fs-now .fsn-dot.is-alert { --c: var(--lv-alert, #d0402f); }
+#fs-now .fsn-tag.is-warning, #fs-now .fsn-dot.is-warning { --c: var(--lv-warning, #e8703a); }
+#fs-now .fsn-tag.is-watch, #fs-now .fsn-dot.is-watch { --c: var(--lv-watch, #e8c25a); }
 #fs-now .fsn-of { color: var(--t-meta); font-size: 12px; }
 #fs-now .fsn-sub { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--t2); white-space: nowrap; }
 #fs-now .fsn-chips { display: grid; gap: 5px; min-width: 0; }
@@ -4378,7 +4378,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 /* 2026-12-16: early-warning level colours come from the one site palette, FSCrop.colour (js/fs-crop-signal.js), which
    sets --lv-* on :root at load. These defaults match it (ordinal ramp, dataviz validator --ordinal on dark: PASS).
    The -ink steps are the level hue lifted toward white so text on the 20% tint clears 4.5:1. */
-:root { --lv-alert:#c44b3c; --lv-warning:#dc7a48; --lv-watch:#ebb27a; --lv-none:#8a887e; --lv-no_data:#6b6b6b;
+:root { --lv-alert:#d0402f; --lv-warning:#e8703a; --lv-watch:#e8c25a; --lv-none:#8a887e; --lv-no_data:#6b6b6b;
   --lv-alert-ink:color-mix(in srgb, var(--lv-alert) 62%, #fff); --lv-warning-ink:color-mix(in srgb, var(--lv-warning) 75%, #fff); --lv-watch-ink:var(--lv-watch); }
 .ew-chip.is-alert { background:color-mix(in srgb, var(--lv-alert) 20%, transparent); color:var(--lv-alert-ink); }
 .ew-chip.is-warning { background:color-mix(in srgb, var(--lv-warning) 18%, transparent); color:var(--lv-warning-ink); }
@@ -15178,7 +15178,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-src { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 2px 8px; padding: 7px 0; border-top: 1px dashed var(--b1); font-size: 12.5px; line-height: 1.45; color: var(--t2); }
   #tab-about .ab-src .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; background: #6ba36b; }
   #tab-about .ab-src .dot.manual { background: transparent; border: 1px solid var(--t3); }
-  #tab-about .ab-src .dot.bad { background: var(--lv-warning, #dc7a48); }
+  #tab-about .ab-src .dot.bad { background: var(--lv-warning, #e8703a); }
   #tab-about .ab-src .lbl { color: var(--t1); }
   #tab-about .ab-src .cad { grid-column: 2; color: var(--t3); font-size: 12px; }
   #tab-about .ab-src .when { grid-row: 1; grid-column: 3; color: var(--t2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
@@ -38065,7 +38065,7 @@ function _aboutMethodFill(tries) {
     const regions = d && Array.isArray(d.regions) ? d.regions.length : null;
     const nCountries = d && d.country_crops ? Object.keys(d.country_crops).length : null;
     const nCrops = d && d.crops ? Object.keys(d.crops).length : null;
-    const COL = (window.FSCrop && FSCrop.colour) || { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a' };
+    const COL = (window.FSCrop && FSCrop.colour) || { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
     const sq = k => `<i style="background:${COL[k]}" aria-hidden="true"></i>`;
 
     /* Pipeline. */
@@ -38109,7 +38109,7 @@ function _aboutMethodFill(tries) {
     $('ab-limits').innerHTML = [
       'A level is a flag to look closer, not a yield or price forecast. A scenario is never a forecast either.',
       lag ? `Satellite readings lag: ${esc(lag)}. A reading over 21 days old counts as no reading.` : '',
-      unmon != null ? `<b>${unmon}</b> crop-country pairs are not watched yet: no cited crop calendar or no mapped crop area. Area shares come from MIRCA2000 (about 2000), harvested area and not production.` : '',
+      unmon != null ? `<b>${unmon}</b> crop-country pairs are not watched yet: no cited crop calendar or no mapped crop area. Area shares come from MIRCA2000 (about 2000) and, for the US, USDA NASS: harvested area and not production.` : '',
       aucLine
     ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
   };
@@ -59231,17 +59231,18 @@ function fsReportMailHref() {
 .fsn-chip-sub[hidden]{display:none;}
 .fsn-chip:focus-visible,#fsn-panel :focus-visible,.fsn-pop :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .fsn-pin-wrap{background:none;border:0;}
-.fsn-lead{position:absolute;left:50%;top:50%;height:1.5px;background:#c9c6bd;opacity:.75;transform-origin:0 50%;pointer-events:none;}
-.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:3px;background:#0f1115;color:#ebe9e2;border:1.5px solid #8b8980;box-shadow:0 0 0 2px rgba(11,13,16,.85);}
-.fsn-pin.is-major{border-color:#d27a3e;color:#f0c49c;}
-.fsn-pin.is-notable{border-style:dashed;}
-.fsn-pin.is-conflict{border-color:#c99ae6;color:#e2c6f3;}.fsn-pin.is-logistics{border-color:#7fd0c4;color:#c3ebe4;}
+.fsn-lead{position:absolute;left:50%;top:32px;height:1.5px;background:#c9c6bd;opacity:.75;transform-origin:0 50%;pointer-events:none;}
+/* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
+   a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
+.fsn-pin,.fsd-mk{--pc:#6b7280;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:7px;background:color-mix(in srgb,var(--pc) 72%,#000);color:#fff;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b0d10,0 2px 5px rgba(0,0,0,.55);}
+.fsn-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:inherit;border:solid #fff;border-width:0 1.5px 1.5px 0;border-radius:0 0 2px 0;}
+.fsn-pin>svg{position:relative;z-index:1;}.fsn-pin.is-moved::after{display:none;}
+.fsn-pin.is-major{--pc:#e07a34;}.fsn-pin.is-conflict{--pc:#b06be0;}.fsn-pin.is-logistics{--pc:#22a699;}
 .fsn-rec-h{display:flex;align-items:center;gap:6px;color:#c99ae6;margin-bottom:3px;}.fsn-rec.is-logistics .fsn-rec-h{color:#7fd0c4;}.fsn-rec-h b{font-weight:500;font-size:12px;color:var(--t2);}
-.fsn-pin.is-conflict,.fsn-pin.is-logistics{width:20px;height:20px;}
 .fsn-row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:500 12px/1.3 'Geist',sans-serif;cursor:pointer;}
 .fsn-row:hover span{text-decoration:underline;}.fsn-row small{display:block;font-size:11px;font-weight:400;color:var(--t2);}.fsn-row b{font:500 11.5px 'Geist Mono',monospace;}.fsn-row svg{color:#c99ae6;}.fsn-row.is-logistics svg{color:#7fd0c4;}
 .fsn-recs>summary{font-size:12px;font-weight:500;color:var(--t1);}.fsn-recs>summary span{font:10px 'Geist Mono',monospace;color:var(--t-meta);}
-.fsn-count{position:absolute;top:-8px;right:-9px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#ebe9e2;color:#0b0b0d;font:600 9.5px/15px 'Geist Mono',monospace;font-style:normal;text-align:center;}
+.fsn-count{position:absolute;z-index:2;top:-8px;right:-9px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#ebe9e2;color:#0b0b0d;font:600 9.5px/15px 'Geist Mono',monospace;font-style:normal;text-align:center;}
 .leaflet-marker-icon.fsn-pin-wrap:focus-visible{outline:2px solid #f2efe6 !important;outline-offset:2px;}
 .fsn-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);font:11px 'Geist',sans-serif;}
 .fsn-popup .leaflet-popup-content-wrapper,.fsn-popup .leaflet-popup-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);border-radius:3px;}
@@ -59298,9 +59299,8 @@ a.fsn-hl:hover{text-decoration:underline;}
 <!-- 2026-12-14 — Live disturbances layer on the Explore map (js/fs-dist-map.js). -->
 <style id="fs-dist-map-styles">
 .fsd-wrap{background:none;border:0;}
-.fsd-mk{position:relative;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg1);color:var(--dc);border:1.5px solid var(--dc);box-shadow:0 1px 3px rgba(0,0,0,.6);transition:transform .12s;}
-.fsd-mk.is-hi{border-width:2.5px;}
-.fsd-mk.is-ctx{border-style:dashed;background:color-mix(in srgb,var(--bg1) 80%,transparent);}
+.fsd-mk{--pc:var(--dc);transition:transform .12s;}
+.fsd-mk.is-ctx{background:#0e1218;color:var(--dc);border-color:var(--dc);border-style:dashed;}
 .fsd-wrap:hover .fsd-mk,.fsd-wrap:focus-visible .fsd-mk{transform:scale(1.12);opacity:1 !important;}
 .fsd-wrap:focus-visible{outline:none;}
 .fsd-wrap:focus-visible .fsd-mk{box-shadow:0 0 0 2px var(--accent);}
@@ -59365,6 +59365,7 @@ a.fsn-hl:hover{text-decoration:underline;}
 <script src="js/ctr-flowmap.js"></script>
 <script src="js/ctr-flows.js"></script>
 <script src="js/ctr-score.js"></script>
+<script src="js/ctr-us.js"></script>
 <script src="js/ctr-report.js"></script>
 <script src="js/fs-trade.js"></script>
 <script src="js/ctry-panel.js"></script>

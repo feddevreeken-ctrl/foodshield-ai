@@ -155,7 +155,7 @@ _CALS = None
 _CALS_ERR = None
 
 
-def stage_for(iso: str, crop: str, lat, today: date, lon=None) -> str:
+def stage_for(iso: str, crop: str, lat, today: date, lon=None, rid=None) -> str:
     """'planting', 'mid-season', ..., 'year-round', or 'out of season' (crop calendar as refresh_ew_weather)."""
     global _CALS, _CALS_ERR
     import refresh_ew_weather as EW
@@ -167,7 +167,7 @@ def stage_for(iso: str, crop: str, lat, today: date, lon=None) -> str:
                 _CALS_ERR = str(e)
                 print(f"[WARN] _sat_interpret: crop calendar unreadable ({type(e).__name__}: {str(e)[:120]}); stage unknown")
             return "stage unknown"
-    cal = EW.calendar_for(_CALS, iso, crop, lat, lon)
+    cal = EW.calendar_for(_CALS, iso, crop, lat, lon, rid)
     if not cal:
         return "no calendar"
     if cal.get("perennial"):

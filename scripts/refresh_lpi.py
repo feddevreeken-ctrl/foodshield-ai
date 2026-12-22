@@ -49,6 +49,8 @@ Wired into:
   - build_source_manifest.py (mode='reference')
   - foodshield-v19.html: LIVE.lpi loader + lpiCardHTML(iso3) renderer
 """
+import time
+
 from _common import http_get, keep_last_good, write_json
 
 BASE = "https://api.worldbank.org/v2/country/all/indicator/{code}"
@@ -68,11 +70,19 @@ INDICATORS = {
 # World Bank API year -> published LPI edition (only 2023 differs).
 EDITION_BY_API_YEAR = {2022: 2023}
 
+RETRY_PAUSE_S = 20
+
+
 def main():
     out = {}
     failures = []
-    for code, (key, label) in INDICATORS.items():
-        print(f"[INFO] LPI {code} — {label}")
+    # 2026-12-22: the API drops a single indicator for a minute now and then, so a failed one gets a second try at the end.
+    queue = [(code, False) for code in INDICATORS]
+    for code, again in queue:
+        key, label = INDICATORS[code]
+        if again:
+            time.sleep(RETRY_PAUSE_S)
+        print(f"[INFO] LPI {code} — {label}{' (second try)' if again else ''}")
         try:
             r = http_get(
                 BASE.format(code=code),
@@ -80,14 +90,16 @@ def main():
                 timeout=45,
                 retries=3,
             )
+            data = r.json()
         except Exception as e:
             print(f"  [warn] {code} fetch failed: {e}")
-            failures.append(code)
-            continue
-        data = r.json()
+            data = None
         if not isinstance(data, list) or len(data) < 2:
-            print(f"  [warn] {code} unexpected response shape")
-            failures.append(code)
+            print(f"  [warn] {code} no usable reply")
+            if again:
+                failures.append(code)
+            else:
+                queue.append((code, True))
             continue
         rows = data[1] or []
         kept = 0

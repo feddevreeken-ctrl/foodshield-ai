@@ -67,6 +67,18 @@ def test_dormant_region_is_not_scored():
     assert B.reason("wheat", "off season", s, {}, "none", None, dormant=True).startswith("Winter dormancy, not scored")
 
 
+def test_winter_rule_gives_a_watch_and_never_more():
+    dry = {**rain(-0.2), "d90_pct_of_normal": 60}
+    assert level("dormant", sig(r=dry)) == "none"                                  # dry season start alone: no level
+    s = sig(r={**dry, "drought_agrees": True})
+    assert level("dormant", s) == "watch"
+    fam, _m = B.score("dormant", s, "wheat")
+    assert B.reason("wheat", "dormant", s, fam, "watch", None).startswith("Dry start for the winter crop: 90-day rain 60%")
+    assert level("dormant", sig(r={**dry, "drought_agrees": True, "d90_pct_of_normal": 85})) == "none"
+    assert level("dormant", sig(r=rain(2.6, mm=190))) == "watch"                    # very wet ground, capped at watch
+    assert level("off season", sig(r=rain(2.6, mm=190))) == "none"                  # no crop in the field
+
+
 # ---- excess wetness
 def test_too_wet_scores_with_the_rain_floor():
     assert level("growing", sig(r=rain(2.3, mm=190))) == "warning"
@@ -144,6 +156,17 @@ def _tif(value):
     out = io.BytesIO()
     Image.fromarray(a).save(out, format="TIFF", tiffinfo=tags)
     return out.getvalue()
+
+
+def test_us_drought_monitor_agrees_but_never_sets():
+    def us(d1, day="2026-12-15"):
+        return B.sig_usdm("Texas", {"states": {"TX": {"name": "Texas", "weeks": [{"date": day, "d1": d1, "d2": 10.0}]}}}, date(2026, 12, 22), None)
+    assert us(50.0)["fired"] and not us(49.9)["fired"]
+    assert us(80.0, "2026-10-01")["basis"] == "no_data"                       # an old map is no reading
+    assert B.sig_usdm("Iowa", {"states": {}}, date(2026, 12, 22), None)["basis"] == "no_data"
+    assert level("growing", {**sig(r=rain(0.0)), "usdm": us(90.0)}) == "none"
+    assert level("growing", {**sig(r=rain(-1.2)), "usdm": us(90.0)}) == "warning"
+    assert level("growing", {**sig(r=rain(-1.2)), "usdm": us(10.0)}) == "watch"
 
 
 def test_edo_box_shares_mask_and_unknown_class():

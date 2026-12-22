@@ -55,7 +55,7 @@ WET_MM_30D = 100          # and at least this much rain in 30 days, so a wet spe
 WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14,
+MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 RULES = """Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
@@ -63,7 +63,11 @@ RULES = """Stage: from the cited crop calendar. Planting = calendar planting mon
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
   Autumn-sown wheat, barley and rapeseed north of 34N: a month between sowing and harvest whose 1991-2020 mean
   temperature is below 5 C (NASA POWER; the ETCCDI growing-season threshold) is winter dormancy, shown as off season
-  and not scored; in milder winters the crop is growing and scored. Points without a temperature use Dec-Feb.
+  and scored only by the winter rule below; in milder winters the crop is growing and scored. Points without a
+  temperature use Dec-Feb.
+Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give a watch, never
+  more: very wet ground (the "too wet" 30-day rule), or a dry season start (90-day CHIRPS rain 70% of normal or less while
+  the Copernicus drought indicator is at Warning or Alert on half the area, or half the US state is in drought). The 70% line is FoodShield's.
 Observed signals score only at planting, growing and grain fill (stress only matters then):
   vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
               severe or worse (< 26), also at or below its 20th percentile (or no percentile on file): 2; VHI under 40 for 3+ weeks in a row while at or below its 30th percentile
@@ -85,7 +89,8 @@ A vegetation or rain reading older than 21 days counts as no reading. A NOAA ser
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest, and in Europe the
   Copernicus EDO Combined Drought Indicator at Warning or Alert, which mixes rain, modelled soil moisture and satellite
-  greenness) and published El Niño effects never set a level alone. They agree with dry readings only; with wet
+  greenness, or in the United States the US Drought Monitor with half of the state or more in drought (D1+), an expert
+  map of rain, soil, streamflow and crop data) and published El Niño effects never set a level alone. They agree with dry readings only; with wet
   readings only the EC46 wet forecast agrees. Where an observed signal already fired, modelled agreement lifts observed
   score 1 to warning and score 3+ from 2+ families to alert; any other level is not lifted.
 Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ families with modelled agreement;
@@ -99,7 +104,7 @@ Prices: the FAO FPMA staple price move is a separate market tag per country (dat
   the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
 Country x crop: a level stands for the country when the regions at that level or worse hold 25% or more of the
   national crop area together (or the only region has no share); 10-25%: one step lower; under 10%: two steps lower,
-  never below watch when a region fired. Shares are harvested-area shares (MIRCA2000, about 2000), not production.
+  never below watch when a region fired. Shares are harvested-area shares (MIRCA2000, about 2000; US states: USDA NASS, latest year), not production.
   Where that source spreads a national total evenly over all cropland, the place is approximate and carries no share."""
 
 
@@ -130,10 +135,10 @@ def _mlist(ms):
     return MONTHS[ms[0] - 1] + ("" if len(ms) == 1 else "-" + MONTHS[ms[-1] - 1])
 
 
-def calendar(cals, iso, crop, lat, lon=None):
+def calendar(cals, iso, crop, lat, lon=None, rid=None):
     """(calendar dict with source, perennial flag) or None when no cited calendar exists."""
     base = (cals.get(iso) or {}).get(crop) or {}
-    cal = EW.calendar_for(cals, iso, crop, lat, lon)
+    cal = EW.calendar_for(cals, iso, crop, lat, lon, rid)
     if cal and cal.get("plant") and cal.get("harvest"):
         return {**cal, "perennial": False}
     if base.get("perennial") or (cal or {}).get("perennial") or crop in CR.YEAR_ROUND:
@@ -301,6 +306,25 @@ def sig_edo(rid, edo, today, problem):
             "fired": rec["share_warning_pct"] >= 50, "as_of": rec["as_of"], "basis": "modelled",
             "note": "combined index: rain, modelled soil moisture and satellite greenness",
             "source": "Copernicus European Drought Observatory, Combined Drought Indicator", "url": EDO_URL}
+
+
+def sig_usdm(state, usdm, today, problem):
+    """US Drought Monitor for the region's state: a weekly expert map, state-wide and mixed, so like EDO it is labelled
+    modelled and can only agree with an observed dry reading."""
+    rec = next((s for s in ((usdm or {}).get("states") or {}).values() if s.get("name") == state), None)
+    if problem or not rec or not rec.get("weeks"):
+        return {"basis": "no_data", "note": f"us_drought.json {problem} this run" if problem else f"no US Drought Monitor row for {state}"}
+    wk = rec["weeks"][0]
+    if _stale(wk["date"], today):
+        return {"basis": "no_data", "note": f"newest US Drought Monitor map ({wk['date']}) is older than {SIGNAL_MAX_DAYS} days"}
+    return {"state": state, "share_drought_pct": wk["d1"], "share_severe_pct": wk["d2"], "fired": wk["d1"] >= 50, "as_of": wk["date"],
+            "basis": "modelled", "note": "weekly expert map of rain, soil, streamflow and crop data; share of the whole state",
+            "source": "US Drought Monitor (NDMC, USDA, NOAA)", "url": "https://droughtmonitor.unl.edu/"}
+
+
+def drought_index(sig):
+    """The mixed drought index of this region: Copernicus EDO in Europe, the US Drought Monitor in the US, else {}."""
+    return sig.get("edo") or sig.get("usdm") or {}
 
 
 EDO_MAX_DAYS = 35   # ten-day maps, posted about two weeks after the period
@@ -484,6 +508,9 @@ def sig_price(iso, crop, fpma):
             "source": "FAO GIEWS FPMA", "url": rec.get("source_url")}
 
 
+WINTER_DRY_PCT = 70
+
+
 def wet_rule(r, crop):
     """(points, "wet_spi" | "wet_season", value) for too much rain while a dryland annual crop stands or is sown."""
     if crop not in WET_CROPS:
@@ -519,11 +546,17 @@ def rain_rule(st, r, crop=None):
             return pp, "season", pc
     elif st == "harvest" and spi is not None and spi >= 1.5:
         return 1, "harvest_wet", spi
+    elif st == "dormant":
+        if wet_rule(r, crop)[1] == "wet_spi":
+            return 1, "winter_wet", spi
+        d90 = _num(r.get("d90_pct_of_normal"))
+        if r.get("drought_agrees") and d90 is not None and d90 <= WINTER_DRY_PCT:
+            return 1, "winter_dry", d90
     return 0, None, None
 
 
 def _is_wet(rule):
-    return rule in ("wet_spi", "wet_season", "harvest_wet")
+    return rule in ("wet_spi", "wet_season", "harvest_wet", "winter_wet")
 
 
 def score(st, sig, crop=None):
@@ -560,7 +593,7 @@ def score(st, sig, crop=None):
         modelled = st in SENSITIVE and bool((fc.get("wet") or {}).get("fired"))
     else:
         modelled = st in SENSITIVE and (any((fc.get(k) or {}).get("fired") for k in ("dry", "heat"))
-                                        or bool((sig.get("edo") or {}).get("fired"))
+                                        or bool(drought_index(sig).get("fired"))
                                         or bool(en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5))
     return fam, modelled
 
@@ -693,6 +726,8 @@ FAM_WORD = {"veg": "vegetation", "rain": "rain", "soil": "root-zone soil", "heat
 def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
     cw, bits = LABEL.get(crop, crop), []
     v, r = sig["vhi"], sig["rain"]
+    if st == "dormant" and not fam:
+        st, dormant = "off season", True
     if "veg" in fam:
         wk = v.get("weeks_stressed") or 0
         who = "National vegetation average" if v.get("basis_scope") == "national" else "Vegetation"
@@ -704,6 +739,10 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
             bits.append(f"rain {round(100 - val)}% below normal {r['window']}" + (f" (30-day SPI {spi:+.1f})" if spi is not None else ""))
         elif rule == "harvest_wet":
             bits.append(f"30-day rain wet at harvest (SPI {val:+.1f})")
+        elif rule == "winter_wet":
+            bits.append(f"very wet ground under the winter crop: {round(r['mm_30d'])} mm in 30 days (SPI {val:+.1f})")
+        elif rule == "winter_dry":
+            bits.append(f"dry start for the winter crop: 90-day rain {round(val)}% of normal")
         elif rule == "wet_spi":
             bits.append(f"too wet during {st}: {round(r['mm_30d'])} mm in 30 days against {round(r['normal_mm_30d'])} mm normal (SPI {val:+.1f})"
                         if _num(r.get("normal_mm_30d")) is not None else f"too wet during {st}: {round(r['mm_30d'])} mm in 30 days (SPI {val:+.1f})")
@@ -723,11 +762,13 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
         note = (("raises the level one step" if lvl != level_of(st, sig, fam, False) else "agrees, level unchanged")
                 if agrees else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone")
         bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
-    edo = sig.get("edo") or {}
+    edo = drought_index(sig)
     if edo.get("fired"):
-        bits.append(f"Copernicus drought indicator at Warning or Alert on {edo['share_warning_pct']}% of the area ({edo['as_of']}"
-                    + (", agrees)" if agrees else ", does not set the level alone)" if st in SENSITIVE else ", not scored at this stage)"))
-    nb = notable(sig, fam, st, crop)
+        what = (f"US Drought Monitor: drought on {round(edo['share_drought_pct'])}% of {edo['state']}" if "state" in edo
+                else f"Copernicus drought indicator at Warning or Alert on {edo['share_warning_pct']}% of the area")
+        bits.append(f"{what} ({edo['as_of']}"
+                    + (", agrees)" if agrees or st == "dormant" and direction(st, sig, fam, crop) == "dry" else ", does not set the level alone)" if st in SENSITIVE else ", not scored at this stage)"))
+    nb = notable(sig, fam, "off season" if st == "dormant" else st, crop)
     if st == "off season":
         off = "Winter dormancy" if dormant else "Off season"
         bits = ([f"{off}, not scored: " + nb[0]] + nb[1:] if nb else [off]) + bits
@@ -774,6 +815,7 @@ def main() -> int:
     pub, pubm, pubp = _load("enso_published_effects.json")
     enso, _em, _ep = _load("enso.json")
     edo, _edm, edop = _load("edo_drought.json")
+    usdm, _um, usdmp = _load("us_drought.json")
     strengths, _sm, _sp = _load("enso_strengths.json")
     ens_state = None if (_ep or _sp) else enso_state(enso, strengths)   # a stale ENSO file gives no clause
     fpma, fpmam, fpp = _load("fpma_prices.json")
@@ -786,7 +828,7 @@ def main() -> int:
     problems = {n: p for n, p in (("early_warning.json", ewp), ("sat_vegetation.json", vegp), ("sat_rain.json", rainp),
                                   ("enso_outlook.json", eop), ("enso_published_effects.json", pubp),
                                   ("fpma_prices.json", fpp), ("worldbank_pink_sheet.json", pkp),
-                                  ("enso.json", _ep), ("edo_drought.json", edop), ("enso_strengths.json", _sp)) if p}
+                                  ("enso.json", _ep), ("edo_drought.json", edop), ("us_drought.json", usdmp), ("enso_strengths.json", _sp)) if p}
     for n, p in problems.items():
         print(f"[WARN] crop_signals: {n} {p}; its signals are left out this run")
     veg = veg if not vegp else None
@@ -836,11 +878,12 @@ def main() -> int:
     seen = {s[0] for s in src}
     src += [t[:6] for t in CR.REGIONS if t[0] not in seen]
 
+    us = CR.us_shares()
     regions, dropped = [], []
     eo_asof = str(eom.get("generated_at", ""))[:10] or None
     pub_asof = str(pubm.get("reviewed_at") or pubm.get("generated_at", ""))[:10] or None
     for rid, iso, crop, area, lat, lon in src:
-        cal = calendar(cals, iso, crop, lat, lon)
+        cal = calendar(cals, iso, crop, lat, lon, rid)
         if not cal:
             print(f"[WARN] crop_signals: {rid} ({iso} {crop}) dropped: no cited crop calendar")
             dropped.append({"id": rid, "reason": "no cited crop calendar"})
@@ -856,18 +899,25 @@ def main() -> int:
                "price": sig_price(iso, crop, fpma)}   # context only: data.market carries the price tag
         if iso in EDO_ISO:
             sig["edo"] = sig_edo(rid, edo, today, edop)
-        fam, modelled = score(st, sig, crop)
-        lvl = level_of(st, sig, fam, modelled)
+        state = CR.US_AREA[rid][1] if rid in CR.US_AREA else None
+        if state:
+            sig["usdm"] = sig_usdm(state, usdm, today, usdmp)
+        sig["rain"]["drought_agrees"] = bool(drought_index(sig).get("fired"))
+        sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
+        fam, modelled = score(sst, sig, crop)
+        lvl = level_of(sst, sig, fam, modelled)
         sh = (shares.get(rid) or {}).get("share")
         sh_basis, sh_src = "harvested area, MIRCA2000 (about 2000)", share_src
         if _num(sh) is None and rid in placed_share:   # method-placed rows: share of the admin-1 unit (locate_crop_regions.py)
             sh = placed_share[rid]
             sh_basis = "harvested area in the admin-1 unit, MIRCA2000 (about 2000)"
             sh_src = share_src.replace("inside the 2-degree box", "inside the admin-1 unit (Natural Earth 1:10m)")
+        if rid in us:   # US rows: NASS state share replaces MIRCA2000
+            sh, sh_basis, sh_src = us[rid]["share"], us[rid]["basis"], us[rid]["source"]
         regions.append({
             "id": rid, "iso": iso, "country": names.get(iso) or iso, "crop": CROP_KEY.get(crop, crop),
             "crop_label": LABEL.get(crop, crop), "area": plain_area(area), "area_source": area, "place": place(plain_area(area), crop),
-            "lat": lat, "lon": lon,
+            "lat": lat, "lon": lon, "admin1": state,
             "share_of_national": round(sh * 100, 1) if _num(sh) is not None else None,
             "share_basis": sh_basis if _num(sh) is not None else None,
             "share_source": sh_src if _num(sh) is not None else "MIRCA2000 has no area per region for this country" if rid in approx else "no cited share for this region",
@@ -878,9 +928,9 @@ def main() -> int:
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "direction": direction(st, sig, fam, crop),
+            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "direction": direction(sst, sig, fam, crop),
                       "one_signal": lvl in ("watch", "warning", "alert") and len(fam) == 1},
-            "signals": sig, "reason": reason(crop, st, sig, fam, lvl, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
+            "signals": sig, "reason": reason(crop, sst, sig, fam, lvl, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
             # and the reason is stated; an early-warning point that is not a row this run says so too
             "early_warning_row": None if ewprob else rid in ew_rows,
@@ -910,7 +960,7 @@ def main() -> int:
                                  "FoodShield El Niño model", "Published El Niño effects (data/enso_published_effects.json)",
                                  "FAO GIEWS FPMA", "World Bank Pink Sheet", "USDA PSD / commodity_flows.json",
                                  "USDA FAS IPAD crop calendars (Wayback)", "MIRCA2000",
-                                 "Copernicus European Drought Observatory (CDI)", "NASA POWER (winter temperatures)"],
+                                 "Copernicus European Drought Observatory (CDI)", "US Drought Monitor", "NASA POWER (winter temperatures)"],
                      "as_of": as_of, "input_problems": problems, "dropped": len(dropped),
                      "inputs_kept_last_good_but_fresh": sorted(set(KEPT_FRESH)),
                      "copied_vhi_series": sorted(copies)}, compact=True)

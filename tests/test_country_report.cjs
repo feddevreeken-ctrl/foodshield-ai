@@ -39,7 +39,7 @@ test('headline priority: chokepoint, supplier, exporter, drivers; fallback while
   assert.match(ctx.CtrReport.headline(c, model), /^81%.*Turkish Straits, with no practical alternative route\.$/);
   assert.match(ctx.CtrReport.headline(c, { loaded: false }), /^Exposure comes mostly from/);
   ctx.LIVE.chokepoint_flows.chokepoints = {};
-  assert.equal(ctx.CtrReport.headline(c, model), '80% of its wheat comes from Russia.');
+  assert.equal(ctx.CtrReport.headline(c, model), '80% of its wheat imports come from Russia.');
   assert.match(ctx.CtrReport.headline({ ...c, net: 5 }, model), /^80%/);
   trade.imp.wheat.partners = [{ iso: 'RUS', t: 400000 }, { iso: 'BRA', t: 400000 }];
   assert.match(ctx.CtrReport.headline({ ...c, net: 5 }, model), /^Net food exporter\. The score comes mostly from staple import dependence\.$/);

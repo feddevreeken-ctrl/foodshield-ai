@@ -5,7 +5,7 @@
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
   var STAPLES = ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
-  var colours = { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a', none: '#8a887e' };
+  var colours = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a', none: '#8a887e' };
   var WORDS = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag' };
   /* Source jargon in place names ("Zambezia (main MIRCA2000 rice province)") is dropped everywhere in the report. */
   function clean(s) {

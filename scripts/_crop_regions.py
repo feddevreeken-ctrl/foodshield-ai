@@ -47,7 +47,50 @@ BASE_REGIONS: list[tuple] = [
     ('usa-soy-mn', 'USA', 'soybeans', 'south-west Minnesota', 44.1, -95.6, 'Minnesota'),
     ('usa-sorghum', 'USA', 'sorghum', 'western Kansas', 38.0, -99.8, 'Kansas'),
     ('usa-rice', 'USA', 'rice', 'Arkansas Delta', 34.8, -91.2, 'Arkansas'),
-    ('usa-barley', 'USA', 'barley', 'North Dakota and Montana', 47.5, -101.0, 'North Dakota'),
+    ('usa-barley', 'USA', 'barley', 'North Dakota barley', 47.5, -101.0, 'North Dakota'),
+    # 2026-12-22: further leading US states (NASS 2025 harvested area); calendars in data/ref/us_state_crop_calendars.json
+    ('usa-corn-ks', 'USA', 'corn', 'Kansas maize (south-west and north)', 38.4, -100.0, 'Kansas'),
+    ('usa-corn-sd', 'USA', 'corn', 'eastern South Dakota maize', 44.3, -97.2, 'South Dakota'),
+    ('usa-corn-in', 'USA', 'corn', 'central Indiana maize', 40.2, -86.5, 'Indiana'),
+    ('usa-soy-nd', 'USA', 'soybeans', 'eastern North Dakota soybeans', 46.8, -97.5, 'North Dakota'),
+    ('usa-soy-mo', 'USA', 'soybeans', 'northern Missouri soybeans', 39.4, -93.0, 'Missouri'),
+    ('usa-soy-in', 'USA', 'soybeans', 'central Indiana soybeans', 40.5, -86.3, 'Indiana'),
+    ('usa-soy-sd', 'USA', 'soybeans', 'eastern South Dakota soybeans', 44.2, -97.0, 'South Dakota'),
+    ('usa-soy-oh', 'USA', 'soybeans', 'north-west Ohio soybeans', 40.8, -83.9, 'Ohio'),
+    ('usa-wheat-ok', 'USA', 'wheat', 'western Oklahoma winter wheat', 36.0, -98.5, 'Oklahoma'),
+    ('usa-wheat-tx', 'USA', 'wheat', 'Texas High Plains and Rolling Plains winter wheat', 34.5, -100.5, 'Texas'),
+    ('usa-wheat-co', 'USA', 'wheat', 'eastern Colorado winter wheat', 39.5, -103.0, 'Colorado'),
+    ('usa-wheat-ne', 'USA', 'wheat', 'western Nebraska winter wheat', 41.2, -102.5, 'Nebraska'),
+    ('usa-wheat-mt', 'USA', 'wheat', 'north-central Montana winter wheat', 47.8, -110.8, 'Montana'),
+    ('usa-wheat-wa', 'USA', 'wheat', 'eastern Washington winter wheat', 46.9, -118.4, 'Washington'),
+    ('usa-swheat-nd', 'USA', 'wheat', 'North Dakota spring wheat', 48.0, -100.5, 'North Dakota'),
+    ('usa-swheat-mt', 'USA', 'wheat', 'north-eastern Montana spring wheat', 48.4, -105.5, 'Montana'),
+    ('usa-swheat-mn', 'USA', 'wheat', 'north-western Minnesota spring wheat', 47.9, -96.5, 'Minnesota'),
+    ('usa-sorghum-tx', 'USA', 'sorghum', 'Texas High Plains sorghum', 35.2, -101.8, 'Texas'),
+    ('usa-barley-mt', 'USA', 'barley', 'north-central Montana barley', 48.2, -111.6, 'Montana'),
+    ('usa-barley-id', 'USA', 'barley', 'eastern Idaho barley', 43.3, -112.0, 'Idaho'),
+    ('usa-cotton-ga', 'USA', 'cotton', 'southern Georgia cotton', 31.5, -83.6, 'Georgia'),
+    ('usa-cotton-ar', 'USA', 'cotton', 'north-east Arkansas cotton', 35.6, -90.3, 'Arkansas'),
+    ('usa-rice-ca', 'USA', 'rice', 'Sacramento Valley rice', 39.3, -122.0, 'California'),
+    ('usa-rice-la', 'USA', 'rice', 'south-west Louisiana rice', 30.3, -92.5, 'Louisiana'),
+    ('usa-groundnuts-ga', 'USA', 'groundnuts', 'south-west Georgia peanuts', 31.3, -84.3, 'Georgia'),
+    ('usa-groundnuts-tx', 'USA', 'groundnuts', 'west Texas peanuts', 33.2, -102.6, 'Texas'),
+    ('usa-groundnuts-al', 'USA', 'groundnuts', 'south-east Alabama peanuts', 31.3, -85.6, 'Alabama'),
+    ('usa-potatoes-id', 'USA', 'potatoes', 'Snake River Plain potatoes', 43.0, -113.0, 'Idaho'),
+    ('usa-potatoes-wa', 'USA', 'potatoes', 'Columbia Basin potatoes', 46.8, -119.2, 'Washington'),
+    ('usa-potatoes-nd', 'USA', 'potatoes', 'Red River Valley potatoes', 48.0, -97.4, 'North Dakota'),
+    ('usa-potatoes-co', 'USA', 'potatoes', 'San Luis Valley potatoes', 37.7, -106.0, 'Colorado'),
+    ('usa-sugarbeet-mn', 'USA', 'sugar_beet', 'Minnesota Red River Valley sugar beet', 47.5, -96.5, 'Minnesota'),
+    ('usa-sugarbeet-nd', 'USA', 'sugar_beet', 'North Dakota Red River Valley sugar beet', 47.3, -97.1, 'North Dakota'),
+    ('usa-sugarbeet-id', 'USA', 'sugar_beet', 'south Idaho sugar beet', 42.6, -114.0, 'Idaho'),
+    ('usa-sugarbeet-mi', 'USA', 'sugar_beet', 'Michigan Thumb sugar beet', 43.6, -83.4, 'Michigan'),
+    ('usa-sugarcane-la', 'USA', 'sugarcane', 'south Louisiana cane', 29.9, -91.2, 'Louisiana'),
+    ('usa-sugarcane-fl', 'USA', 'sugarcane', 'Everglades Agricultural Area cane', 26.6, -80.7, 'Florida'),
+    ('usa-sunflower-nd', 'USA', 'sunflower', 'North Dakota sunflower', 46.8, -100.0, 'North Dakota'),
+    ('usa-sunflower-sd', 'USA', 'sunflower', 'central South Dakota sunflower', 44.5, -99.8, 'South Dakota'),
+    ('usa-beans-nd', 'USA', 'beans', 'north-east North Dakota dry beans', 48.4, -97.8, 'North Dakota'),
+    ('usa-beans-mn', 'USA', 'beans', 'western Minnesota dry beans', 46.3, -96.0, 'Minnesota'),
+    ('usa-beans-mi', 'USA', 'beans', 'Michigan Thumb dry beans', 43.4, -83.1, 'Michigan'),
     ('bra-soy-go', 'BRA', 'soybeans', 'Goias (south-west)', -17.5, -50.5, 'Goiás'),
     ('bra-soy-ba', 'BRA', 'soybeans', 'western Bahia (MATOPIBA)', -12.2, -45.5, 'Bahia'),
     ('bra-soy-ms', 'BRA', 'soybeans', 'Mato Grosso do Sul', -21.5, -54.8, 'Mato Grosso do Sul'),
@@ -247,6 +290,13 @@ BASE_REGIONS: list[tuple] = [
     ('khm-rice', 'KHM', 'rice', 'Battambang and Tonle Sap plain', 13.1, 103.2, 'Batdambang'),
     ('hti-corn', 'HTI', 'corn', 'Plateau Central', 19.0, -72.0, 'Centre'),
     ('hti-rice', 'HTI', 'rice', 'Artibonite valley', 19.2, -72.5, 'Artibonite'),
+    # 2026-12-22: tree crops placed by hand (year-round rule, no share)
+    ('chn-tea', 'CHN', 'tea', 'Fujian', 26.3, 118.0, 'Fujian'),
+    ('idn-tea', 'IDN', 'tea', 'West Java', -7.1, 107.6, 'Jawa Barat'),
+    ('tur-tea', 'TUR', 'tea', 'Rize (Black Sea coast)', 41.0, 40.5, 'Rize'),
+    ('ind-coffee-ka', 'IND', 'coffee', 'Karnataka (Chikmagalur)', 13.3, 75.8, 'Karnataka'),
+    ('gtm-coffee-hu', 'GTM', 'coffee', 'Huehuetenango', 15.4, -91.7, 'Huehuetenango'),
+    ('uga-coffee-c', 'UGA', 'coffee', 'central Uganda (Mukono)', 0.4, 32.8, 'Mukono'),
 ]
 
 
@@ -261,7 +311,9 @@ except FileNotFoundError:
     _P = {"rows": [], "unplaced": []}
 _have = {t[0] for t in BASE_REGIONS}
 # Placed on karst and mountain land by that even spread; the crop stands in the Sava and Danube plains (the second region of each).
-NOT_THE_CROP = {"hrv-corn-m", "hrv-wheat-m", "bih-corn-m", "bih-wheat-m"}
+NOT_THE_CROP = {"hrv-corn-m", "hrv-wheat-m", "bih-corn-m", "bih-wheat-m",
+                # 2026-12-22: spread the same way (Konya cotton, Peten and north Uganda coffee) or far off today (Kerala coffee)
+                "tur-cotton-m", "gtm-coffee-m", "uga-coffee-m", "ind-coffee-m"}
 _ROWS = [r for r in _P["rows"] if r["id"] not in _have and r["id"] not in NOT_THE_CROP]
 PLACED: list[tuple] = [(r["id"], r["iso"], r["crop"], r["area"], r["lat"], r["lon"], r.get("noaa_admin1"))
                        for r in _ROWS]
@@ -284,3 +336,41 @@ EVEN_SHARE = _even_countries(_P["rows"])
 PLACED_ROWS: list[dict] = _ROWS
 UNPLACED: list[dict] = list(_P.get("unplaced") or [])
 REGIONS: list[tuple] = BASE_REGIONS + PLACED
+
+# 2026-12-22: US rows carry their state's share of national harvested area (USDA NASS, scripts/build_us_crop_area.py).
+# State = the row's NOAA province; the EW rows below have no tuple here. Wheat is split by class, over all-wheat area.
+_US_EW = {"usa-corn": ("corn", "Iowa"), "usa-soy": ("soybeans", "Illinois"), "usa-wheat": ("winter_wheat", "Kansas"),
+          "usa-cotton": ("cotton", "Texas")}
+US_AREA = dict(_US_EW)
+for _t in BASE_REGIONS:
+    if _t[1] == "USA":
+        _k = _t[2] if _t[2] != "wheat" else "spring_wheat" if _t[0].startswith("usa-swheat") else "winter_wheat"
+        US_AREA[_t[0]] = (_k, _t[6])
+
+
+def _ref(name: str) -> dict:
+    try:
+        return json.loads((_POINTS.parent / name).read_text())
+    except (OSError, ValueError) as e:
+        print(f"[WARN] _crop_regions: data/ref/{name} unreadable ({type(e).__name__})")
+        return {}
+
+
+# Per-region crop calendars (state planting and harvest months) that replace the country calendar.
+REGION_CALS: dict = _ref("us_state_crop_calendars.json").get("rows") or {}
+
+
+def us_shares() -> dict:
+    """{region id: {"share": fraction, "basis", "source"}} for US rows; a row the file cannot answer is left out."""
+    doc = _ref("us_state_crop_area.json")
+    crops, url = doc.get("data") or {}, (doc.get("_meta") or {}).get("url")
+    out = {}
+    for rid, (key, state) in US_AREA.items():
+        c = crops.get(key) or {}
+        base = crops.get("wheat" if key.endswith("_wheat") else key) or {}
+        ha, us = (c.get("states") or {}).get(state), base.get("united_states")
+        if ha is not None and us:
+            kind = {"winter_wheat": "winter wheat over all-wheat", "spring_wheat": "spring wheat over all-wheat"}.get(key, "state over national")
+            out[rid] = {"share": ha / us, "basis": f"harvested area, {kind}, USDA NASS {c['year']}",
+                        "source": f"USDA NASS Crop Production Annual Summary, {c['year']} harvested area ({url})"}
+    return out

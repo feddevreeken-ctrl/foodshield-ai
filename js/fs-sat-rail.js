@@ -465,7 +465,7 @@
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops, or far above last year, point to wildfire.'],
       flood: ['Bright blue is flood water the satellite saw in the last three days; grey-blue is land that floods most years. A blue box is a growing region with flood water near it. River dots run brown (low flow) through grey to blue (high flow).',
               'A river rising into a harvest region is the case to watch: flooded fields cannot be harvested and roads to market close.'] };
-    var t = tx[key] || ['Each mark is a growing region flagged by the crop-signal rules: hollow diamond is Watch, filled diamond is Warning, triangle is Alert. Regions with no flag are small dots when you zoom in. Zoomed out, a number counts the regions merged there and its bar shows the split; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
+    var t = tx[key] || ['Each mark is a growing region flagged by the crop-signal rules: a ring is Watch, a filled dot is Warning, a triangle is Alert. Regions with no flag are small dots when you zoom in. Zoomed out, a number counts the regions merged there and its ring shows the split; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = 'Watch: ' + t[1];

@@ -36,7 +36,7 @@
   var C = { mod: '#d98b3a', strong: '#a4531a', better: '#4aa3c7', tick: '#9aa3ad', case: '#0b0d10' };
   /* Court verdict 21 Dec 2026: three brown steps where a class scale has them (VHI, SPI dry); wet = blue-teal outline steps. */
   var B3 = { 1: '#e3b26f', 2: '#cf7d36', 3: '#9c4716' }, WET = { 1: '#86c6e0', 2: '#3f9fc9' }, GREY = '#9aa3ad';
-  var LV = { alert: '#c62828', warning: '#e8603a', watch: '#e8c25a' };
+  var LV = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var X = { d: {}, m: {}, err: {}, layer: null, pts: [], info: null, group: null, labels: null, tok: 0, timer: 0, map: null, tap: null };
 
   (function () {
@@ -53,9 +53,9 @@
       /* 2026-12-22 (owner: "for the heat and soil moisture you barely see the circles"): a flagged point is 16 px with a dashed
          white ring (dashed = modelled) on a dark casing; an unflagged point stays small. */
       '.fsd.is-m.is-f{width:16px;height:16px;opacity:1;border:2px dashed #fff;box-shadow:0 0 0 2px #0b0d10;}' +
-      /* Zoomed out a 2-degree box is about 6 px, so a flagged box is a fixed 13 px square there: same colour, same meaning. */
-      '.fsd-sq{display:block;width:13px;height:13px;box-sizing:border-box;border-radius:2px;background:var(--c);border:1.5px solid #f4f1ea;box-shadow:0 0 0 1.5px #0b0d10;}' +
-      '.fsd-sq.is-o{background:rgba(11,13,16,.55);border:2px solid var(--c);width:11px;height:11px;}.fsd-sq.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#0b0d10 2px 4px);}' +
+      /* Zoomed out a 2-degree box is about 6 px, so a flagged box is a fixed 14 px round mark there: same colour, same meaning. */
+      '.fsd-sq{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--c);border:1.5px solid #f4f1ea;box-shadow:0 0 0 1.5px #0b0d10;}' +
+      '.fsd-sq.is-o{background:rgba(11,13,16,.55);border:2.5px solid var(--c);width:13px;height:13px;}.fsd-sq.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#0b0d10 2px 4px);}' +
       '.fsd-fl{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#0e1218;border:2px solid var(--c);color:var(--c);box-shadow:0 0 0 1px #0b0d10;}.fsd-fl.is-much{background:var(--c);border-color:#f4f1ea;color:#fff;}' +
       '.fsdot:focus-visible .fsd-sq,.fsdot:focus-visible .fsd-fl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}.fsdot:hover .fsd-sq,.fsdot:hover .fsd-fl{filter:brightness(1.2);}' +
       '.fsd-q{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#c3cbd3;border:1.5px solid #0b0f14;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}' +
@@ -82,10 +82,10 @@
       '.fsk-s.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 1.5px,transparent 1.5px 4px);}' +
       '.fsk-m{flex:none;width:14px;display:flex;justify-content:center;}.fsk-m i{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--c);background:color-mix(in srgb,var(--c) 45%,transparent);}' +
       '.fsk-f{margin-top:4px;font:10.5px/1.45 Geist,sans-serif;color:var(--t-meta);}.fsk-f summary{cursor:pointer;color:var(--t2);}.fsk-f ul{margin:3px 0 0;padding-left:14px;}' +
-      /* 2026-12-22 (owner: "the squares showing how many etc can be better designed"): a dark pill, the count, and a bar split by
-         level, so a badge says how many and how bad. */
-      '.fsd-cl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:28px;height:26px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:rgba(14,18,24,.94);border:1px solid rgba(255,255,255,.34);color:#fff;font:600 12.5px/1 "Geist Mono",monospace;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.55);transition:border-color .15s;}' +
-      '.fsd-cl u{display:flex;width:18px;height:4px;border-radius:2px;overflow:hidden;gap:1px;}.fsd-cl u i{display:block;height:4px;background:var(--c);}.fsd-clw:hover .fsd-cl{border-color:#fff;}' +
+      /* 2026-12-22 (owner: "the squares showing how many etc can be better designed"): a ring split by
+         level around the count, one fixed size, so a badge says how many and how bad. */
+      '.fsd-cl{display:flex;align-items:center;justify-content:center;width:32px;height:32px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle closest-side,#0e1218 73%,transparent 76%),var(--ring);color:#fff;font:600 12.5px/1 "Geist Mono",monospace;cursor:pointer;box-shadow:0 0 0 1.5px #0b0d10,0 2px 6px rgba(0,0,0,.6);transition:transform .15s;}.fsd-clw:hover .fsd-cl{transform:scale(1.08);}' +
+      '@media (prefers-reduced-motion:reduce){.fsd-cl{transition:none;}}' +
       '.fsd-clw{overflow:visible;}.fsd-clw:focus-visible .fsd-cl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsk-t{flex:none;width:14px;display:flex;justify-content:center;}.fsk-t::before{content:"";width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.8;}' +
       '.fsk-n{flex:none;width:14px;height:11px;box-sizing:border-box;border:1px dotted var(--t-meta);}' +
@@ -359,7 +359,7 @@
     var line = legend(['alert', 'warning', 'watch'].filter(function (k) { return n[k]; }).map(function (k) { return '<div class="fsk-r"><span class="fsk-m">' + FSWarnMap.icon(k, 13) + '</span><span>' + ((window.FSCrop && FSCrop.word[k]) || k) + '</span><b>' + n[k] + '</b></div>'; }).concat([
       '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag (dots when zoomed in)</span><b>' + ticks + '</b></div>', nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '']),
-      'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, a number counts the regions merged there and its bar shows the split. ' +
+      'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, a number counts the regions merged there and its ring shows the split. ' +
       (X.err.gdacs ? 'GDACS flood feed missing' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at)) +
       (X.err.fires ? '' : '; ' + pl(fire.length, 'fire box', 'fire boxes') + ' above last year on the Fires layer') + '. Levels: FoodShield rules on NOAA VHI, CHIRPS, ERA5.');
     return { pts: pts, count: count + X.floods.length, line: line };
@@ -400,6 +400,11 @@
     var m = map(); if (X.group && m) m.removeLayer(X.group); X.group = null;
     if (X.labels && m) m.removeLayer(X.labels); X.labels = null; }
   var FLAME = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M13 2c1 4-4 6-4 10 0 1 .5 2 1.2 2.6C10 12.500 12 11.500 12.500 9.500 15 11.500 17 13.500 17 16.500A5.500 5.500 0 0 1 6 16.500C6 10 12 8 13 2z"/></svg>';
+  /* The badge ring: one arc per level, as long as its share of the regions inside. */
+  function ringOf(nl, n) {
+    var at = 0;
+    return 'conic-gradient(' + ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { var a = at; at += 100 * nl[k] / n; return LV[k] + ' ' + a.toFixed(1) + '% ' + at.toFixed(1) + '%'; }).join(',') + ')';
+  }
   function iconFor(p) {
     if (p.box) return L.divIcon({ className: 'fsdot', iconSize: [22, 22], html: p.lv ? FSWarnMap.icon(p.lv, 18) : p.fire ? '<span class="fsd-fl' + (p.much ? ' is-much' : '') + '" style="--c:' + p.col + '">' + FLAME + '</span>'
       : '<span class="fsd-sq' + (p.outline ? ' is-o' : p.hatch ? ' is-h' : '') + '" style="--c:' + p.col + '"></span>' });
@@ -431,6 +436,9 @@
     });
     return best;
   }
+  /* 2026-12-22: the 2-degree boxes overlapped into a patchwork from zoom 4. A round mark stands for the box until zoom 7,
+     where neighbouring boxes no longer cover each other. */
+  var BOX_ZOOM = 7;
   function draw() {
     var m = map(); if (!m) return;
     if (X.layer !== 'sst') clear();
@@ -438,18 +446,18 @@
     m.getContainer().classList.toggle('fs-all-signals', all);
     m.getContainer().classList.toggle('fs-sat-own', !!X.layer);
     if (!X.layer || X.layer === 'sst') return;
-    /* All signals at regional zoom reuses the report's rectangles (their hover and nearest-centre click), restoring their
-       styles and tooltips on exit. Below zoom 4 our own boxes draw. */
-    if (all && m.getZoom() >= 4) m.eachLayer(function (l) {
+    /* All signals from BOX_ZOOM reuses the report's rectangles (their hover and nearest-centre click), restoring their
+       styles and tooltips on exit. Below that zoom our own round marks draw. */
+    if (all && m.getZoom() >= BOX_ZOOM) m.eachLayer(function (l) {
       if (l.options && l.options.pane === 'fsSatReport' && l.getBounds && l._fsId) report[l._fsId] = l;  /* js/fs-sat-report.js tags each box with its region id */
     });
-    var pts = all && X.flt ? X.pts.filter(function (p) { return X.flt(p.row); }) : X.pts, far = m.getZoom() < 4;   /* X.flt: the side panel's filters */
+    var pts = all && X.flt ? X.pts.filter(function (p) { return X.flt(p.row); }) : X.pts, far = m.getZoom() < 4, boxed = m.getZoom() >= BOX_ZOOM;   /* X.flt: the side panel's filters */
     var b = m.getBounds().pad(0.08), g = L.layerGroup(), cases = [], mains = [], top = [];
     /* Ticks first, then boxes lowest level first (last on top), then dots. Every casing is drawn before every stroke. */
     var order = pts.filter(function (p) { return p.tick; }).concat(pts.filter(function (p) { return p.box; }).sort(boxRank), pts.filter(function (p) { return !p.tick && !p.box; }));
     X.drawn = []; X.badges = []; X.marks = [];
-    /* Court: All signals below zoom 4 merges boxes that fall in one 48 px cell into a fixed-size count badge (the number, over a
-       bar split by level). A lone box still draws. A badge click zooms in to the boxes. */
+    /* Court: All signals below zoom 4 merges boxes that fall in one 48 px cell into a fixed-size count badge (the number, in a
+       ring split by level). A lone box still draws. A badge click zooms in to the boxes. */
     var clus = {};
     if (all && far) {
       /* One copy per point (the world copy nearest the map centre), so a badge never counts a region twice; the other
@@ -468,7 +476,7 @@
         var c = cells[key]; if (c.length < 2) return;
         var pt = function (list) { var x = 0, y = 0; list.forEach(function (e) { var q = m.latLngToContainerPoint([e.p.lat, e.lo]); x += q.x; y += q.y; }); return { x: x / list.length, y: y / list.length }; };
         var q = pt(c), hit = null;
-        groups.forEach(function (gr) { if (!hit && Math.abs(gr.q.x - q.x) < 36 && Math.abs(gr.q.y - q.y) < 32) hit = gr; });
+        groups.forEach(function (gr) { if (!hit && Math.abs(gr.q.x - q.x) < 38 && Math.abs(gr.q.y - q.y) < 38) hit = gr; });
         if (hit) { hit.c = hit.c.concat(c); hit.q = pt(hit.c); } else groups.push({ c: c, q: q });
       });
       groups.forEach(function (gr) {
@@ -478,12 +486,12 @@
         lat /= c.length; lon /= c.length;
         var names = c.slice().sort(function (a1, a2) { return typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a1.p.row, a2.p.row) : 0; }).slice(0, 3).map(function (x) { return ttl(x.p.row); });
         var split = ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { return nl[k] + ' ' + (((window.FSCrop && FSCrop.word) || {})[k] || k); }).join(', ');
-        var mk = L.marker([lat, lon], { pane: X.pane, keyboard: true, zIndexOffset: 800, icon: L.divIcon({ className: 'fsd-clw', iconSize: [28, 26], html: '<span class="fsd-cl">' + c.length + '<u>' + ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { return '<i style="--c:' + LV[k] + ';flex:' + nl[k] + '"></i>'; }).join('') + '</u></span>' }) });
-        mk.bindTooltip('<div class="fsdot-t"><b>' + c.length + ' flagged growing regions</b><div>' + esc(split) + '</div><div>' + esc(names.join('; ')) + (c.length > 3 ? '; more' : '') + '</div><div class="fsdot-s">Click to zoom in to the boxes</div></div>', { direction: 'top', offset: [0, -12], className: 'fssat-tip fsdot-tw' });
+        var mk = L.marker([lat, lon], { pane: X.pane, keyboard: true, zIndexOffset: 800, icon: L.divIcon({ className: 'fsd-clw', iconSize: [32, 32], html: '<span class="fsd-cl" style="--ring:' + ringOf(nl, c.length) + '">' + c.length + '</span>' }) });
+        mk.bindTooltip('<div class="fsdot-t"><b>' + c.length + ' flagged growing regions</b><div>' + esc(split) + '</div><div>' + esc(names.join('; ')) + (c.length > 3 ? '; more' : '') + '</div><div class="fsdot-s">Click to zoom in</div></div>', { direction: 'top', offset: [0, -16], className: 'fssat-tip fsdot-tw' });
         mk.on('click', function () { m.setView([lat, lon], Math.max(4, m.getZoom() + 2)); });
         mk.on('add', function () { var el = this.getElement(); if (el) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', c.length + ' flagged growing regions: ' + split + '. Zoom in.'); } });
         g.addLayer(mk);
-        var q = m.latLngToContainerPoint([lat, lon]); X.marks.push([lat, lon]); X.badges.push({ l: q.x - 16, r: q.x + 16, t: q.y - 15, b: q.y + 15 });
+        var q = m.latLngToContainerPoint([lat, lon]); X.marks.push([lat, lon]); X.badges.push({ l: q.x - 18, r: q.x + 18, t: q.y - 18, b: q.y + 18 });
       });
     }
     order.forEach(function (p) {
@@ -496,7 +504,7 @@
         /* A dry-season box is context, so zoomed out it is the quiet tick. */
         if (far && p.box && p.pri < 0) { p.tick = true; }
         else if (p.tick && p.box) p.tick = false;
-        if (p.box && !far) {
+        if (p.box && boxed) {
           var bounds = [[p.box[1], p.box[0] + sh], [p.box[3], p.box[2] + sh]];
           /* 1.5 px solid stroke, 28% fill, a 1 px dark casing under the stroke; hatched = a published stand-in (national average,
              dry season); wet = outline only (weight is its step). Dashed is kept for modelled marks, never a box. */

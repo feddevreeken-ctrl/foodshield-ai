@@ -69,16 +69,14 @@
     }).join('');
     var says = []; p.rows.forEach(function (x) { var t = clause((x.reg && x.reg.reason) || x.row.reason); if (t && says.indexOf(t) < 0) says.push(t); });
     var hv = []; p.rows.forEach(function (x) { var t = x.row.next_harvest ? 'Harvest ' + x.row.next_harvest : (x.reg && x.reg.perennial ? 'Year-round crop' : ''); if (t && hv.indexOf(t) < 0) hv.push(t); });
-    /* The country level can sit one step under its worst region (rule: that region holds under 25% of the national area). */
-    var step = reg && ORD[reg.level] < ORD[p.level] ? '<small>' + esc(FSCrop.word[reg.level]) + ' on the map; one step lower here because this region holds a small part of the national area.</small>' : '';
     var one = reg && reg.score && reg.score.one_signal ? '<small title="The level rests on one observed signal family">Based on one signal</small>' : '';
     if (reg && reg.approximate_place) one += '<small title="' + esc(reg.share_source) + '">Approximate place</small>';
     return '<li class="ew-cl-it is-' + esc(p.level) + '">' +
       '<div class="ew-cl-n">' + icon(p.level) + '<span>' + (reg ? '<a class="ew-cl-pl" href="/?tab=map&amp;region=' + encodeURIComponent(reg.id) + '" data-satgo="' + esc(reg.id) + '">' + esc(plain(reg.place || reg.area)) + '</a>' : '') + '<span class="ew-cl-c">' + cty + '</span></span></div>' +
       '<ul class="ew-cl-crops">' + crops + '</ul>' +
-      '<div class="ew-cl-r">' + says.map(esc).join(' ') + step + one + '</div>' +
+      '<div class="ew-cl-r">' + says.map(esc).join(' ') + one + '</div>' +
       '<div class="ew-cl-m">' + (reg && window.FSSatRail && FSSatRail.gauges ? FSSatRail.gauges(reg) : '') + '</div>' +
-      '<div class="ew-cl-h">' + (reg && reg.stage && reg.stage !== 'year-round' ? '<b>' + esc(cap(reg.stage)) + '</b>' : '') + hv.map(esc).join('<br>') + '</div></li>';
+      '<div class="ew-cl-h">' + (reg && reg.stage && reg.stage !== 'year-round' ? '<b>' + (reg.dormant ? 'Winter rest' : esc(cap(reg.stage))) + '</b>' : '') + hv.map(esc).join('<br>') + '</div></li>';
   }
   /* What drives the flags, counted over the flagged crops by the reading families that fired. */
   var FAMILY = { veg: 'plants under stress', heat: 'heat' };
@@ -102,22 +100,25 @@
       var all = [];
       Object.keys(d.country_crops || {}).forEach(function (iso) { (d.country_crops[iso] || []).forEach(function (r) { if (r) all.push(Object.assign({ iso: iso }, r)); }); });
       var shareOf = function (r) { var g = regionOfRow(r); return (g && g.share_of_national) || 0; };
-      var flagged = all.filter(function (r) { return ORD[r.level] <= 2; }).sort(function (a, b) { var x = regionOfRow(a), y = regionOfRow(b);
+      /* 2026-12-22 (owner: "why is this different"): this list counted crops per country and the map growing regions, so the
+         levels never matched. Both now count growing regions, each with its own level. */
+      var flagged = d.regions.filter(function (r) { return ORD[r.level] <= 2; }).map(function (r) { return Object.assign({}, r, { driver: r.id }); }).sort(function (a, b) { var x = regionOfRow(a), y = regionOfRow(b);
         /* Same order as the answer line and the map rail (fsRankFlagged), so the first row here is the first one there. */
         return ORD[a.level] - ORD[b.level] || (x && y && typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(x, y) : 0) || shareOf(b) - shareOf(a); });
       var asOf = (f && f.asOf) || fmtDate(d.as_of_date || ''), dr = drivers(flagged);
       var atHarvest = flagged.filter(function (r) { var g = regionOfRow(r); return g && g.stage === 'harvest'; }).length;
-      var lead = f ? '<b>' + f.n + ' crop' + (f.n === 1 ? '' : 's') + ' in ' + f.countries + ' countr' + (f.countries === 1 ? 'y' : 'ies') + ' show stress that can cut the harvest</b>, as of ' + esc(f.asOf) + '. ' +
+      var nLv = { alert: 0, warning: 0, watch: 0 }; flagged.forEach(function (r) { nLv[r.level]++; });
+      var lead = f ? '<b>' + flagged.length + ' of ' + d.regions.length + ' growing regions show stress that can cut the harvest</b>, as of ' + esc(f.asOf) + '. They cover ' + f.n + ' crop' + (f.n === 1 ? '' : 's') + ' in ' + f.countries + ' countr' + (f.countries === 1 ? 'y' : 'ies') + '. ' +
           (dr.length ? 'Main cause' + (dr.length > 1 ? 's' : '') + ': ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + (atHarvest ? atHarvest + (atHarvest === 1 ? ' is' : ' are') + ' being harvested now.' : '')
         : 'No crop is flagged in any covered country, as of ' + esc(asOf) + '.';
       var MEAN = { alert: 'Several readings agree on severe stress', warning: 'Clear stress while the crop can still lose yield', watch: 'Early or mild stress, look again next week' };
       var tiles = f ? '<div class="ew-cl-tiles" role="group" aria-label="Filter by level">' + LV.map(function (lv) {
-        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + f.levels[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + MEAN[lv] + '</small></span></button>'; }).join('') + '</div>' : '';
+        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + nLv[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + MEAN[lv] + '</small></span></button>'; }).join('') + '</div>' : '';
       var opts = function (vals, cur, t) { var u = {}; vals.forEach(function (v) { if (v) u[v] = (u[v] || 0) + 1; }); return '<option value="">' + t + '</option>' + Object.keys(u).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(cap(k)) + ' (' + u[k] + ')</option>'; }).join(''); };
       var tools = f ? '<div class="ew-cl-tools"><select data-ewf="crop" aria-label="Crop">' + opts(flagged.map(cropOf), F.crop, 'All crops') + '</select><select data-ewf="zone" aria-label="Part of the world">' + opts(flagged.map(function (r) { return zoneOf(r.iso); }), F.zone, 'Whole world') + '</select>' : '';
       var sel = flagged.filter(function (r) { return (!F.lv || r.level === F.lv) && (!F.crop || cropOf(r) === F.crop) && (!F.zone || zoneOf(r.iso) === F.zone); });
       var ps = places(sel), vis = F.all ? ps : ps.slice(0, SHOW);
-      if (tools) tools += '<span>' + (sel.length < flagged.length ? sel.length + ' of ' + flagged.length + ' crops. <button type="button" class="ew-cl-btn" data-ewf-clear>Clear</button>' : '') + '</span><a href="/?tab=map" data-tabgo="map" data-fsmode-go="warning">See them on the map</a></div>';
+      if (tools) tools += '<span>' + (sel.length < flagged.length ? sel.length + ' of ' + flagged.length + ' regions. <button type="button" class="ew-cl-btn" data-ewf-clear>Clear</button>' : '') + '</span><a href="/?tab=map" data-tabgo="map" data-fsmode-go="warning">See them on the map</a></div>';
       var groups = ps.length ? '<div class="ew-cl-hd" aria-hidden="true"><span>Place</span><span>Crops</span><span>What was measured</span><span>Reading against normal</span><span>Crop stage</span></div><ol class="ew-cl">' + vis.map(itemHtml).join('') + '</ol>' +
         (ps.length > SHOW ? '<button type="button" class="ew-cl-btn ew-cl-all" data-ewf-all aria-expanded="' + F.all + '">' + (F.all ? 'Show the first ' + SHOW + ' only' : 'Show all ' + ps.length + ' places') + '</button>' : '') : (f ? '<p class="ew-cl-lead">No flagged crop matches this filter.</p>' : '');
       var quiet = all.filter(function (r) { return r.level === 'none'; }), nod = all.filter(function (r) { return r.level === 'no_data'; });
@@ -128,8 +129,8 @@
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
         '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +
-        '<li>A country\'s crop takes the level of its worst region, one step lower when that region holds under 25% of the national crop area. "One signal" means the level rests on one reading family.</li>' +
-        '<li>Off-season regions are read but not scored.</li></ul>' +
+        '<li>The count here and on the map is growing regions. Country pages give one level per crop: its worst region, one step lower when that region holds under 25% of the national crop area. "One signal" means the level rests on one reading family.</li>' +
+        '<li>Off-season regions are read but not scored. Winter crops at rest can reach Watch at most: very wet ground, or a dry start that the Copernicus indicator or the US Drought Monitor confirms.</li></ul>' +
         (d.rules ? '<details class="ew-rules"><summary>The written rules</summary><pre>' + esc(d.rules) + '</pre></details>' : '') + '</details>';
     });
   }
@@ -309,13 +310,13 @@
   var cname = function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && c.name) || (W.d && (W.d.regions.filter(function (r) { return r.iso === iso; })[0] || {}).country) || iso; };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
 
-  /* Fixed-size level mark: Alert a filled triangle, Warning a filled diamond, Watch a hollow diamond, no flag a small dot.
-     Shape carries the level as well as colour, so it reads without colour vision. */
+  /* Fixed-size level mark: Alert a triangle with "!", Warning a filled disc, Watch a ring, no flag a small dot. White edge on a
+     dark casing, so it stands out on every map layer. Shape carries the level as well as colour, so it reads without colour vision. */
   function icon(lv, px) {
     var c = col(lv), s = px || 14;
-    var path = lv === 'alert' ? '<path d="M7 1.2 13 12.4H1Z" fill="' + c + '" stroke="#0b0d10" stroke-width="1.3" stroke-linejoin="round"/>'
-      : lv === 'warning' ? '<path d="M7 1 13 7 7 13 1 7Z" fill="' + c + '" stroke="#0b0d10" stroke-width="1.3"/>'
-      : lv === 'watch' ? '<path d="M7 2.2 11.8 7 7 11.8 2.2 7Z" fill="#0b0d10" stroke="' + c + '" stroke-width="2"/>'
+    var path = lv === 'alert' ? '<path d="M7 1.6 12.7 12H1.300Z" fill="none" stroke="#0b0d10" stroke-width="2.600" stroke-linejoin="round"/><path d="M7 1.6 12.7 12H1.300Z" fill="' + c + '" stroke="#fff" stroke-width="1.100" stroke-linejoin="round"/><path d="M7 5.200v3.200M7 10.200v.1" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>'
+      : lv === 'warning' ? '<circle cx="7" cy="7" r="6.4" fill="#0b0d10"/><circle cx="7" cy="7" r="5.200" fill="' + c + '" stroke="#fff" stroke-width="1.100"/>'
+      : lv === 'watch' ? '<circle cx="7" cy="7" r="6.2" fill="#0b0d10"/><circle cx="7" cy="7" r="4.200" fill="none" stroke="' + c + '" stroke-width="2.300"/>'
       : '<circle cx="7" cy="7" r="2.6" fill="' + (lv === 'none' ? '#c9c6bb' : 'none') + '" stroke="#0b0d10" stroke-width="1.2"' + (lv === 'none' ? '' : ' stroke-dasharray="1.5 1.5"') + '/>';
     return '<svg class="ewm-ic" viewBox="0 0 14 14" width="' + s + '" height="' + s + '" aria-hidden="true">' + path + '</svg>';
   }

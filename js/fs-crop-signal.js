@@ -19,7 +19,7 @@
   /* The one level palette for the site (EW table, satellite popups, cards). Alert-warning-watch is a one-hue ordinal
      ramp checked with the dataviz validator (--ordinal, dark surface #0f0f12: monotone L, step gaps, 35 deg hue spread);
      none and no data are neutral greys and always carry their word. */
-  var COLOUR = { alert: '#c44b3c', warning: '#dc7a48', watch: '#ebb27a', none: '#8a887e', no_data: '#6b6b6b' };
+  var COLOUR = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a', none: '#8a887e', no_data: '#6b6b6b' };
   var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag', no_data: 'No data' };
   /* 2026-12-16: CSS reads the same palette (--lv-alert ... in index.html); this keeps the two from drifting. */
   try { Object.keys(COLOUR).forEach(function (k) { document.documentElement.style.setProperty('--lv-' + k, COLOUR[k]); }); } catch (e) {}
