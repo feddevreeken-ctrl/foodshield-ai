@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-22T04:41:29.173815+00:00",
+    "generated_at": "2026-12-22T13:12:40.368703+00:00",
     "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
     "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
     "version": "v23",
@@ -19,35 +19,33 @@
         "lon": -93.6,
         "calendar": {
           "plant": [
-            4,
             5
           ],
           "harvest": [
-            9,
             10,
             11
           ],
-          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
-          "note": "Single Corn row; unambiguous."
+          "source": "https://downloads.usda.library.cornell.edu/usda-esmis/files/vm40xr56k/dv13zw65p/w9505297d/planting-10-29-2010.pdf",
+          "note": "Iowa, Corn for grain (USDA NASS, Agricultural Handbook 628, October 2010, page 39; months with 7+ days of the most active window)"
         },
         "season": {
-          "start": "2027-04-01",
+          "start": "2027-05-01",
           "end": "2027-11-30",
           "in_season": false,
           "stages": [
             {
               "stage": "planting",
-              "from": "2027-04-01",
+              "from": "2027-05-01",
               "to": "2027-05-31"
             },
             {
               "stage": "mid-season",
               "from": "2027-06-01",
-              "to": "2027-08-31"
+              "to": "2027-09-30"
             },
             {
               "stage": "harvest",
-              "from": "2027-09-01",
+              "from": "2027-10-01",
               "to": "2027-11-30"
             }
           ]
@@ -74,11 +72,10 @@
             6
           ],
           "harvest": [
-            9,
             10
           ],
-          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
-          "note": "Green band ~late Apr through Jun; orange Sep-Oct."
+          "source": "https://downloads.usda.library.cornell.edu/usda-esmis/files/vm40xr56k/dv13zw65p/w9505297d/planting-10-29-2010.pdf",
+          "note": "Illinois, Soybeans (USDA NASS, Agricultural Handbook 628, October 2010, page 38; months with 7+ days of the most active window)"
         },
         "season": {
           "start": "2027-05-01",
@@ -93,11 +90,11 @@
             {
               "stage": "mid-season",
               "from": "2027-07-01",
-              "to": "2027-08-31"
+              "to": "2027-09-30"
             },
             {
               "stage": "harvest",
-              "from": "2027-09-01",
+              "from": "2027-10-01",
               "to": "2027-10-31"
             }
           ]
@@ -124,21 +121,20 @@
             10
           ],
           "harvest": [
-            7,
-            8
+            6
           ],
           "dormant": [
             12,
             1,
             2
           ],
-          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
-          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
-          "note": "Chose 'Wheat (Winter)' - winter wheat is ~70% of US wheat production. Orange left edge sits on the Jun/Jul gridline so harvest may start in Jun. 'Wheat (Spring)' plants Apr-May and harvests Aug-Sep."
+          "dormant_basis": "Months with a 1991-2020 mean temperature below 5 C (NASA POWER; ETCCDI growing-season threshold)",
+          "source": "https://downloads.usda.library.cornell.edu/usda-esmis/files/vm40xr56k/dv13zw65p/w9505297d/planting-10-29-2010.pdf",
+          "note": "Kansas, Wheat, winter (USDA NASS, Agricultural Handbook 628, October 2010, page 39; months with 7+ days of the most active window)"
         },
         "season": {
           "start": "2026-09-01",
-          "end": "2027-08-31",
+          "end": "2027-06-30",
           "in_season": true,
           "stages": [
             {
@@ -159,12 +155,12 @@
             {
               "stage": "mid-season",
               "from": "2027-03-01",
-              "to": "2027-06-30"
+              "to": "2027-05-31"
             },
             {
               "stage": "harvest",
-              "from": "2027-07-01",
-              "to": "2027-08-31"
+              "from": "2027-06-01",
+              "to": "2027-06-30"
             }
           ]
         },
@@ -1020,11 +1016,13 @@
             8
           ],
           "dormant": [
+            11,
             12,
             1,
-            2
+            2,
+            3
           ],
-          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "dormant_basis": "Months with a 1991-2020 mean temperature below 5 C (NASA POWER; ETCCDI growing-season threshold)",
           "source": "https://web.archive.org/web/20210321024352id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/umb_up_cenwest_calendar.png",
           "note": "REGIONAL image, not national: 'Ukraine: Central-West (Western Forest-Steppe)' covering Kyiv, Zhitomir, Vinnytsia, Ternopil, Khmelnitskiy, Lviv, Rivne, Lutsk. Wheat (Winter) row; this chart's legend is Planting/Dormancy/Resume Tillering/Flowering/Harvest with no mid-season colour. Planting is a single narrow green block in Sep."
         },
@@ -1041,16 +1039,16 @@
             {
               "stage": "mid-season",
               "from": "2026-10-01",
-              "to": "2026-11-30"
+              "to": "2026-10-31"
             },
             {
               "stage": "dormant",
-              "from": "2026-12-01",
-              "to": "2027-02-28"
+              "from": "2026-11-01",
+              "to": "2027-03-31"
             },
             {
               "stage": "mid-season",
-              "from": "2027-03-01",
+              "from": "2027-04-01",
               "to": "2027-06-30"
             },
             {
@@ -1262,7 +1260,7 @@
             1,
             2
           ],
-          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "dormant_basis": "Months with a 1991-2020 mean temperature below 5 C (NASA POWER; ETCCDI growing-season threshold)",
           "source": "https://web.archive.org/web/20200717162333id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_fr_calendar.png",
           "note": "Wheat (Winter), the only wheat row."
         },
@@ -1349,7 +1347,7 @@
             1,
             2
           ],
-          "dormant_basis": "FoodShield rule: Dec-Feb dormancy for northern winter cereals",
+          "dormant_basis": "Months with a 1991-2020 mean temperature below 5 C (NASA POWER; ETCCDI growing-season threshold)",
           "source": "https://web.archive.org/web/20200718195333id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/europe_ro_calendar.png",
           "note": "Wheat (Winter), the only wheat row."
         },
@@ -3759,8 +3757,27 @@
           }
         },
         "observed": {
-          "status": "no_history",
-          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+          "latest_day": "2026-12-16",
+          "soil": {
+            "value": 0.371,
+            "unit": "m3/m3",
+            "from": "2026-12-10",
+            "to": "2026-12-16",
+            "share_years_drier": 0.3,
+            "history_p50": 0.385,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 271.9,
+            "from": "2026-09-18",
+            "to": "2026-12-16",
+            "history_p50_mm": 321.2,
+            "share_years_drier": 0.267,
+            "share_years_wetter": 0.733,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -4176,15 +4193,17 @@
         "calendar": {
           "plant": [
             4,
-            5
+            5,
+            6
           ],
           "harvest": [
+            9,
             10,
             11,
             12
           ],
-          "source": "https://web.archive.org/web/20210319163943id_/https://ipad.fas.usda.gov/rssiws/al/crop_calendar/images/us_us_calendar.png",
-          "note": "Cotton, US-wide chart: planting Apr-May, mid-season Jun-Sep, harvest Oct-Dec. The chart is national, not the Texas High Plains' own."
+          "source": "https://downloads.usda.library.cornell.edu/usda-esmis/files/vm40xr56k/dv13zw65p/w9505297d/planting-10-29-2010.pdf",
+          "note": "Texas, Cotton, all (USDA NASS, Agricultural Handbook 628, October 2010, page 47; months with 7+ days of the most active window)"
         },
         "season": {
           "start": "2026-04-01",
@@ -4194,16 +4213,16 @@
             {
               "stage": "planting",
               "from": "2026-04-01",
-              "to": "2026-05-31"
+              "to": "2026-06-30"
             },
             {
               "stage": "mid-season",
-              "from": "2026-06-01",
-              "to": "2026-09-30"
+              "from": "2026-07-01",
+              "to": "2026-08-31"
             },
             {
               "stage": "harvest",
-              "from": "2026-10-01",
+              "from": "2026-09-01",
               "to": "2026-12-31"
             }
           ]
@@ -4452,7 +4471,7 @@
     ],
     "coverage": {
       "forecast_ok": 56,
-      "observed_ok": 29,
+      "observed_ok": 30,
       "total": 56,
       "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
     }

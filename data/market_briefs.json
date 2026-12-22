@@ -1,21 +1,21 @@
 {
   "_meta": {
-    "generated_at": "2026-12-22T05:29:01.423053+00:00",
+    "generated_at": "2026-12-22T13:51:19.693608+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
-      "worldbank_pink_sheet.json": "2026-12-22T04:33:36.344959+00:00",
-      "early_warning.json": "2026-12-22T05:28:54.782686+00:00",
+      "worldbank_pink_sheet.json": "2026-12-22T13:02:39.100661+00:00",
+      "early_warning.json": "2026-12-22T13:51:10.158784+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-22T05:28:42.176999+00:00",
+      "enso_outlook.json": "2026-12-22T13:50:55.197034+00:00",
       "trade_matrix.json": "2026-12-15T14:56:56.454762+00:00",
       "tm_staples.json": "2026-12-15T14:56:56.252482+00:00",
-      "fx_rates.json": "2026-12-22T05:14:51.234488+00:00",
-      "fpma_prices.json": "2026-12-22T05:11:44.197515+00:00",
-      "rtfp.json": "2026-12-22T04:59:55.799755+00:00",
-      "enso_price_outlook.json": "2026-12-22T05:28:53.639950+00:00",
+      "fx_rates.json": "2026-12-22T13:45:41.540560+00:00",
+      "fpma_prices.json": "2026-12-22T13:43:05.728498+00:00",
+      "rtfp.json": "2026-12-22T13:33:26.562071+00:00",
+      "enso_price_outlook.json": "2026-12-22T13:51:08.623964+00:00",
       "data/ref/market_psd_world.json": "2026-12-16T21:25:58+00:00"
     }
   },
@@ -3116,6 +3116,28 @@
               "flags": [
                 {
                   "type": "early_warning",
+                  "level": "alert",
+                  "id": "bra-soy-pr",
+                  "area": "Parana (west)",
+                  "rated_areas": 3,
+                  "text": "Alert in Parana (west); 1 of 3 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-22"
+                },
+                {
+                  "type": "early_warning",
+                  "level": "alert",
+                  "id": "bra-soy-rs",
+                  "area": "Rio Grande do Sul",
+                  "rated_areas": 3,
+                  "text": "Alert in Rio Grande do Sul; 1 of 3 rated areas, one point, not area-weighted",
+                  "basis": "rules over observed and forecast weather",
+                  "source": "FoodShield early warning",
+                  "as_of": "2026-12-22"
+                },
+                {
+                  "type": "early_warning",
                   "level": "warning",
                   "id": "bra-soy-mt",
                   "area": "Mato Grosso",
@@ -3166,7 +3188,7 @@
           {
             "rule": "exporter_warning",
             "direction": "upward",
-            "evidence": "Brazil (61.1% of world exports): warning in Mato Grosso; 1 of 3 rated areas, one point per area, not area-weighted",
+            "evidence": "Brazil (61.1% of world exports): alert and warning in Parana (west), Rio Grande do Sul, Mato Grosso; 3 of 3 rated areas, one point per area, not area-weighted",
             "number": 61.1,
             "source": "FoodShield early warning",
             "as_of": "2026-12-22",
@@ -11767,10 +11789,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 6.1,
-          "staple_real_yoy_median_pct": 0.3,
+          "staple_nominal_yoy_median_pct": 7.7,
+          "staple_real_yoy_median_pct": -2.0,
           "food_yoy_median_pct": 10.7,
-          "n_fpma": 8,
+          "n_fpma": 6,
           "n_food": 3,
           "by_country": {
             "DZA": {
@@ -11809,25 +11831,18 @@
               "food_as_of": null
             },
             "LBN": {
-              "staple_yoy_pct": 17.4,
-              "staple_real_yoy_pct": 1.8,
+              "staple_yoy_pct": 8.0,
+              "staple_real_yoy_pct": -6.4,
               "staple_month": "2026-10",
               "food_yoy_pct": -3.9,
               "food_as_of": "2026-11-01"
             },
             "LBY": {
-              "staple_yoy_pct": 3.7,
-              "staple_real_yoy_pct": 1.7,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 16.4,
               "food_as_of": "2026-11-01"
-            },
-            "SAU": {
-              "staple_yoy_pct": 0.5,
-              "staple_real_yoy_pct": -1.1,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -12086,10 +12101,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": -3.4,
-          "staple_real_yoy_median_pct": -8.8,
+          "staple_nominal_yoy_median_pct": -7.6,
+          "staple_real_yoy_median_pct": -9.2,
           "food_yoy_median_pct": 3.1,
-          "n_fpma": 11,
+          "n_fpma": 5,
           "n_food": 10,
           "by_country": {
             "BEN": {
@@ -12135,30 +12150,30 @@
               "food_as_of": "2026-11-01"
             },
             "LBR": {
-              "staple_yoy_pct": -13.3,
-              "staple_real_yoy_pct": -15.3,
-              "staple_month": "2026-08",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 11.2,
               "food_as_of": "2026-11-01"
             },
             "MLI": {
-              "staple_yoy_pct": 1.2,
-              "staple_real_yoy_pct": -2.7,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 1.7,
               "food_as_of": "2026-11-01"
             },
             "MRT": {
-              "staple_yoy_pct": 7.0,
-              "staple_real_yoy_pct": -3.1,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 11.1,
               "food_as_of": "2026-11-15"
             },
             "NER": {
-              "staple_yoy_pct": 7.6,
-              "staple_real_yoy_pct": 3.2,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": -1.6,
               "food_as_of": "2026-11-01"
             },
@@ -12170,18 +12185,11 @@
               "food_as_of": "2026-11-15"
             },
             "SEN": {
-              "staple_yoy_pct": -0.4,
-              "staple_real_yoy_pct": -2.0,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": -5.3,
               "food_as_of": "2026-11-01"
-            },
-            "SLE": {
-              "staple_yoy_pct": -4.4,
-              "staple_real_yoy_pct": -18.3,
-              "staple_month": "2026-09",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -12415,10 +12423,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 7.5,
+          "staple_nominal_yoy_median_pct": 4.2,
           "staple_real_yoy_median_pct": -0.8,
           "food_yoy_median_pct": 10.6,
-          "n_fpma": 7,
+          "n_fpma": 4,
           "n_food": 7,
           "by_country": {
             "BDI": {
@@ -12449,24 +12457,17 @@
               "food_yoy_pct": 4.0,
               "food_as_of": "2026-11-15"
             },
-            "RWA": {
-              "staple_yoy_pct": 7.2,
-              "staple_real_yoy_pct": -12.6,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
             "SDN": {
-              "staple_yoy_pct": 306.6,
-              "staple_real_yoy_pct": 193.6,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 198.7,
               "food_as_of": "2026-11-15"
             },
             "SOM": {
-              "staple_yoy_pct": 13.9,
+              "staple_yoy_pct": null,
               "staple_real_yoy_pct": null,
-              "staple_month": "2026-10",
+              "staple_month": null,
               "food_yoy_pct": 1.5,
               "food_as_of": "2026-11-01"
             },
@@ -12719,10 +12720,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": -1.4,
-          "staple_real_yoy_median_pct": -7.6,
+          "staple_nominal_yoy_median_pct": 2.7,
+          "staple_real_yoy_median_pct": -5.7,
           "food_yoy_median_pct": -6.8,
-          "n_fpma": 6,
+          "n_fpma": 2,
           "n_food": 3,
           "by_country": {
             "AGO": {
@@ -12739,13 +12740,6 @@
               "food_yoy_pct": null,
               "food_as_of": null
             },
-            "LSO": {
-              "staple_yoy_pct": -5.0,
-              "staple_real_yoy_pct": -7.4,
-              "staple_month": "2026-09",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
             "MDG": {
               "staple_yoy_pct": null,
               "staple_real_yoy_pct": null,
@@ -12754,25 +12748,18 @@
               "food_as_of": "2026-11-01"
             },
             "MOZ": {
-              "staple_yoy_pct": -12.2,
-              "staple_real_yoy_pct": -17.5,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": -6.8,
               "food_as_of": "2026-11-01"
             },
             "MWI": {
-              "staple_yoy_pct": -3.6,
-              "staple_real_yoy_pct": -18.0,
-              "staple_month": "2026-11",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 0.0,
               "food_as_of": "2026-11-15"
-            },
-            "NAM": {
-              "staple_yoy_pct": 0.9,
-              "staple_real_yoy_pct": -4.3,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -13063,10 +13050,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 3.5,
-          "staple_real_yoy_median_pct": -3.8,
+          "staple_nominal_yoy_median_pct": 4.6,
+          "staple_real_yoy_median_pct": -1.5,
           "food_yoy_median_pct": 5.2,
-          "n_fpma": 6,
+          "n_fpma": 3,
           "n_food": 3,
           "by_country": {
             "AFG": {
@@ -13091,25 +13078,11 @@
               "food_as_of": null
             },
             "LKA": {
-              "staple_yoy_pct": 0.2,
-              "staple_real_yoy_pct": -8.2,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": null,
+              "staple_real_yoy_pct": null,
+              "staple_month": null,
               "food_yoy_pct": 5.2,
               "food_as_of": "2026-11-01"
-            },
-            "NPL": {
-              "staple_yoy_pct": 5.0,
-              "staple_real_yoy_pct": 56.9,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "PAK": {
-              "staple_yoy_pct": 2.4,
-              "staple_real_yoy_pct": -6.9,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -13347,10 +13320,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 12.6,
-          "staple_real_yoy_median_pct": 0.0,
+          "staple_nominal_yoy_median_pct": 1.6,
+          "staple_real_yoy_median_pct": -3.5,
           "food_yoy_median_pct": 7.0,
-          "n_fpma": 4,
+          "n_fpma": 2,
           "n_food": 3,
           "by_country": {
             "IDN": {
@@ -13368,18 +13341,11 @@
               "food_as_of": "2026-11-01"
             },
             "MMR": {
-              "staple_yoy_pct": 25.0,
+              "staple_yoy_pct": null,
               "staple_real_yoy_pct": null,
-              "staple_month": "2026-11",
+              "staple_month": null,
               "food_yoy_pct": 28.5,
               "food_as_of": "2026-11-01"
-            },
-            "PHL": {
-              "staple_yoy_pct": 21.9,
-              "staple_real_yoy_pct": 12.7,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
@@ -13686,9 +13652,9 @@
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 0.8,
-          "staple_real_yoy_median_pct": -3.7,
+          "staple_real_yoy_median_pct": -5.3,
           "food_yoy_median_pct": 0.6,
-          "n_fpma": 15,
+          "n_fpma": 10,
           "n_food": 2,
           "by_country": {
             "ARG": {
@@ -13760,51 +13726,32 @@
               "staple_month": "2026-10",
               "food_yoy_pct": -2.0,
               "food_as_of": "2026-11-01"
-            },
-            "MEX": {
-              "staple_yoy_pct": 1.5,
-              "staple_real_yoy_pct": -1.4,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "NIC": {
-              "staple_yoy_pct": 7.2,
-              "staple_real_yoy_pct": 2.0,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "PER": {
-              "staple_yoy_pct": 4.0,
-              "staple_real_yoy_pct": -1.4,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "PRY": {
-              "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": -1.9,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "SLV": {
-              "staple_yoy_pct": -20.5,
-              "staple_real_yoy_pct": -24.2,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 0,
+          "alert": 2,
           "warning": 2,
           "watch": 0,
           "rows": [
+            {
+              "id": "bra-soy-pr",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "soybeans",
+              "area": "Parana (west)",
+              "level": "alert"
+            },
+            {
+              "id": "bra-soy-rs",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "soybeans",
+              "area": "Rio Grande do Sul",
+              "level": "alert"
+            },
             {
               "id": "bra-soy-mt",
               "iso": "BRA",
@@ -13844,7 +13791,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.6% weaker against the dollar; 2 growing areas at Alert or Warning."
+        "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.6% weaker against the dollar; 4 growing areas at Alert or Warning."
       },
       {
         "id": "black_sea",
@@ -14026,23 +13973,16 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": -1.1,
-          "staple_real_yoy_median_pct": -8.3,
+          "staple_nominal_yoy_median_pct": -6.0,
+          "staple_real_yoy_median_pct": -14.1,
           "food_yoy_median_pct": null,
-          "n_fpma": 2,
+          "n_fpma": 1,
           "n_food": 0,
           "by_country": {
             "KAZ": {
               "staple_yoy_pct": -6.0,
               "staple_real_yoy_pct": -14.1,
               "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "RUS": {
-              "staple_yoy_pct": 3.7,
-              "staple_real_yoy_pct": -2.6,
-              "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
             }
@@ -14448,10 +14388,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 0.7,
-          "staple_real_yoy_median_pct": -4.0,
+          "staple_nominal_yoy_median_pct": 11.5,
+          "staple_real_yoy_median_pct": -6.0,
           "food_yoy_median_pct": null,
-          "n_fpma": 3,
+          "n_fpma": 2,
           "n_food": 0,
           "by_country": {
             "ARG": {
@@ -14467,23 +14407,32 @@
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
-            },
-            "PRY": {
-              "staple_yoy_pct": 0.0,
-              "staple_real_yoy_pct": -1.9,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
             }
           },
           "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
           "basis": "observed, median across countries with data"
         },
         "warnings": {
-          "alert": 0,
+          "alert": 2,
           "warning": 1,
           "watch": 0,
           "rows": [
+            {
+              "id": "bra-soy-pr",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "soybeans",
+              "area": "Parana (west)",
+              "level": "alert"
+            },
+            {
+              "id": "bra-soy-rs",
+              "iso": "BRA",
+              "country": "Brazil",
+              "crop": "soybeans",
+              "area": "Rio Grande do Sul",
+              "level": "alert"
+            },
             {
               "id": "bra-soy-mt",
               "iso": "BRA",
@@ -14515,7 +14464,7 @@
             "basis": "modelled"
           }
         ],
-        "headline": "Ships 68.4% of world soybeans exports and 61.4% of world soybean oil exports; 1 growing area at Alert or Warning."
+        "headline": "Ships 68.4% of world soybeans exports and 61.4% of world soybean oil exports; 3 growing areas at Alert or Warning."
       },
       {
         "id": "eu",
@@ -14744,10 +14693,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 17.8,
-          "staple_real_yoy_median_pct": 12.6,
+          "staple_nominal_yoy_median_pct": 12.1,
+          "staple_real_yoy_median_pct": 9.0,
           "food_yoy_median_pct": null,
-          "n_fpma": 17,
+          "n_fpma": 12,
           "n_food": 0,
           "by_country": {
             "AUT": {
@@ -14830,41 +14779,6 @@
             "ITA": {
               "staple_yoy_pct": 10.5,
               "staple_real_yoy_pct": 5.3,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "LTU": {
-              "staple_yoy_pct": 21.0,
-              "staple_real_yoy_pct": 13.0,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "LVA": {
-              "staple_yoy_pct": 30.2,
-              "staple_real_yoy_pct": 26.4,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "POL": {
-              "staple_yoy_pct": 20.2,
-              "staple_real_yoy_pct": 15.4,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "PRT": {
-              "staple_yoy_pct": 18.3,
-              "staple_real_yoy_pct": 14.8,
-              "staple_month": "2026-10",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "ROU": {
-              "staple_yoy_pct": 16.7,
-              "staple_real_yoy_pct": 9.4,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -15278,10 +15192,10 @@
           "as_of": "2026-12-22"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 3.3,
-          "staple_real_yoy_median_pct": -1.5,
+          "staple_nominal_yoy_median_pct": 3.9,
+          "staple_real_yoy_median_pct": -0.8,
           "food_yoy_median_pct": 2.5,
-          "n_fpma": 3,
+          "n_fpma": 2,
           "n_food": 1,
           "by_country": {
             "IDN": {
@@ -15294,13 +15208,6 @@
             "IND": {
               "staple_yoy_pct": 4.6,
               "staple_real_yoy_pct": -1.5,
-              "staple_month": "2026-11",
-              "food_yoy_pct": null,
-              "food_as_of": null
-            },
-            "PAK": {
-              "staple_yoy_pct": 2.4,
-              "staple_real_yoy_pct": -6.9,
               "staple_month": "2026-11",
               "food_yoy_pct": null,
               "food_as_of": null
