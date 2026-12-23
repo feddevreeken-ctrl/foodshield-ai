@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-23T04:12:31.278791+00:00",
+    "generated_at": "2026-12-23T13:22:05.140014+00:00",
     "source": "NOAA CPC; BoM Australia; IRI/Columbia; JMA; ENFEN (Peru); WMO",
     "notes": "Agency products, not press coverage — the news view keeps them in their own strip. Every item carries the date its agency published it, parsed from the page; an undated item is dropped rather than stamped with the collection time. Items past their cadence are flagged stale rather than hidden. NOAA Climate.gov's ENSO blog is probed every run and deliberately excluded: it returns 200 with a fresh Last-Modified while its newest post is more than a year old.",
     "version": "v23",
@@ -15,7 +15,7 @@
         "summary": "",
         "published": "2026-12-22T08:04:54+01:00",
         "url": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
-        "age_days": 0,
+        "age_days": 1,
         "stale": false
       },
       {
@@ -51,7 +51,9 @@
         "published": "2026-12-15T00:00:00+00:00",
         "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2253&refresh=6b2b4a27c55e91797999143",
         "age_days": 8,
-        "stale": false
+        "stale": false,
+        "carried_over": true,
+        "fetch_failed": "RuntimeError: GET https://enfen.imarpe.gob.pe/ failed after 3 attempts: 403 Client Error: Forbidden for url: https://enf"
       },
       {
         "agency": "WMO",
@@ -60,7 +62,7 @@
         "summary": "",
         "published": "2026-12-11T14:07:58+01:00",
         "url": "https://wmo.int/media/news/temperature-records-smashed-november",
-        "age_days": 11,
+        "age_days": 12,
         "stale": false
       },
       {
@@ -95,6 +97,11 @@
       }
     ],
     "unavailable": [
+      {
+        "key": "enfen_monthly",
+        "reason": "RuntimeError: GET https://enfen.imarpe.gob.pe/ failed after 3 attempts: 403 Client Error: Forbidden for url: https://enfen.imarpe.gob.pe/",
+        "carried_over": 1
+      },
       {
         "key": "climate_gov_enso_blog",
         "url": "https://www.climate.gov/news-features/department/enso-blog",
