@@ -90,7 +90,7 @@
   var prodNote = function (r) { var P = production(r.m); return P && P.note ? ' ' + P.note : P && P.pending ? ' Production map: USDA PSD country rows (USDA estimates); the EU27 is one PSD row, so its member states are hatched.' : ''; };
   var verb = function (m) { return GROWS.test(m.dataKey) ? 'grows' : 'is produced'; };
   function growsFig() {
-    return '<figure class="cp-map" data-cpgrow="1"><div class="cp-mapsvg"></div><figcaption></figcaption></figure>';
+    return '<figure class="cp-map" data-cpgrow="1"><p class="cp-vl" data-cpgrowa="1"></p><div class="cp-mapsvg"></div><figcaption></figcaption></figure>';
   }
   /* Fills the answer line and caption once PSD is in, then draws the map (js/cmd-chart.js grows). */
   function growsFill(root, r, regs, tries) {
@@ -101,7 +101,7 @@
       /* 2026-12-21 review: USDA PSD never arrived (15 s): fall back to the commodity_flows rows, else say so; never a blank map. */
       P = production(r.m, true); lost = !P;
     }
-    if (!P && !regs.length && !lost) { fig.remove(); var w = root.querySelector('.cp-maps'); if (w) w.classList.add('is-one'); return; }
+    if (!P && !regs.length && !lost) { var w = root.querySelector('.cp-hero'); if (w) w.classList.add('is-bare'); fig.remove(); return; }
     var flagged = regs.filter(function (g) { return LV_SET[g.level]; }).length, ans = [];
     if (P) {
       var t3 = P.rows.slice(0, 3), s3 = t3.reduce(function (a, x) { return a + x.share; }, 0);
@@ -235,8 +235,7 @@
       var com = typeof _beefData === 'function' ? (_beefData() || {})[r.m.dataKey] : null, fl = com && Array.isArray(com.flows) ? com.flows.slice().sort(function (a, b) { return (b.value || 0) - (a.value || 0); }) : [];
       if (!fl.length) return Object.assign(o, { verdict: 'No trade flows on file for ' + esc(name) + '.' });
       return Object.assign(o, { verdict: 'Largest corridor: ' + clink(fl[0].from) + ' to ' + clink(fl[0].to) + '.', html: '<table class="cp-mini"><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="n">' + esc(com.unit || 'kt') + '</th><th scope="col">Basis</th></tr></thead><tbody>'
-        + fl.slice(0, 10).map(function (f) { return '<tr><td>' + clink(f.from) + '</td><td>' + clink(f.to) + '</td><td class="n">' + Number(f.value || 0).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '</td><td class="cp-mute">' + (f.kind === 'observed' ? 'observed' : 'modelled') + '</td></tr>'; }).join('') + '</tbody></table>'
-        + '<p class="cp-vl cp-maps-a" data-cpgrowa="1"></p><div class="cp-maps is-one">' + growsFig() + '</div>',
+        + fl.slice(0, 10).map(function (f) { return '<tr><td>' + clink(f.from) + '</td><td>' + clink(f.to) + '</td><td class="n">' + Number(f.value || 0).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '</td><td class="cp-mute">' + (f.kind === 'observed' ? 'observed' : 'modelled') + '</td></tr>'; }).join('') + '</tbody></table>',
         prov: 'Curated corridor atlas; FAOSTAT\'s trade matrix does not cover this commodity.' + prodNote(r) });
     }
     var maxE = mx.top_exporters[0] ? mx.top_exporters[0].share_pct : 1, big = {}, rep = 0;
@@ -254,7 +253,7 @@
       + (single.length ? '<h4>Importers taking half or more from one supplier</h4><ul class="cp-bul cp-dep">' + single.slice(0, 4).map(function (f) {
         var it = mx.top_importers.find(function (e) { return e.iso === f.to; }), cv = it ? coverage(f.to, r.m.dataKey, it.t) : null, part = cv != null && cv < 0.5; if (part) rep++;
         return '<li>' + clink(f.to) + ' <span class="cp-num">' + Math.round(f.share_of_importer_pct) + '%</span> from ' + clink(f.from) + (part ? ' <span class="cp-rep" title="' + esc('The trade matrix sees ' + Math.round(cv * 100) + '% of the USDA PSD import estimate') + '">reported only</span>' : '') + '</li>'; }).join('') + '</ul>' + (single.length > 4 ? '<p class="cp-quiet">' + (single.length - 4) + ' more importers in the same position.</p>' : '') : '')
-      + '<p class="cp-vl cp-maps-a" data-cpgrowa="1"></p><div class="cp-maps"><figure class="cp-map" data-cpmap="1"><div class="cp-mapsvg"></div><figcaption>Largest ' + Math.min(14, (mx.flows || []).length) + ' corridors, ' + mx.year + '; line width by tonnes.</figcaption></figure>' + growsFig() + '</div>';
+      + '<div class="cp-maps is-one"><figure class="cp-map" data-cpmap="1"><div class="cp-mapsvg"></div><figcaption>Largest ' + Math.min(14, (mx.flows || []).length) + ' corridors, ' + mx.year + '; line width by tonnes.</figcaption></figure></div>';
     var e0 = mx.top_exporters[0];
     return Object.assign(o, { verdict: (e0 ? clink(e0.iso) + ' ships ' + Math.round(e0.share_pct) + '% of world exports; the top three ' + Math.round(top3) + '%.' : '') + (single.length ? ' ' + single.length + ' importer' + (single.length > 1 ? 's take' : ' takes') + ' half or more from one supplier.' : ''), html: html,
       prov: 'FAOSTAT detailed trade matrix, ' + mx.year + ', tonnes.' + (rep ? ' "Reported only": the matrix covers under half of that country\'s USDA PSD imports, so its supplier share is partial.' : '') + prodNote(r) });
@@ -271,7 +270,7 @@
     var secs = [price(r, rs), supply(r, regs), hurts(r), trade(r), CmdRisk.risks(r), CmdRisk.watch(r, regs), CmdRisk.news(r)].filter(Boolean);
     var ef = atStake(r), nx = nav(m, ef ? [ef].concat(secs) : secs, r.p);
     var back = '<a class="cp-back" href="' + esc('/commodities') + '" data-cpback>All commodities</a>';
-    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div>' + header(r, rs) + nx
+    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div><div class="cp-hero">' + header(r, rs) + growsFig() + '</div>' + nx
       + (ef ? '<section class="cp-eff" id="' + ef.id + '" aria-labelledby="' + ef.id + '-h"><h3 id="' + ef.id + '-h">' + esc(ef.label) + '</h3><p class="cp-vl">' + ef.verdict + '</p>' + (ef.html || '') + '</section>' : '')
       + '<div class="cp-body">' + secs.map(function (s, i) { return sec(s, i === 0 ? 'cp-lead' : ''); }).join('') + '</div>'
       + CmdRisk.method(r) + '</article>';

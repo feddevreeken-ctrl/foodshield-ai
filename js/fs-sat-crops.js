@@ -19,7 +19,8 @@
   var sgn = function (v, dp) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(dp || 0); };
   var ok = function () { return !!(window.FSCrop && FSCrop.region && !(FSCrop.error && FSCrop.error())); };
   /* Season stages, an ordinal one-hue ramp checked with the dataviz validator (--ordinal, dark surface #1a1a21). */
-  var STAGE = { p: ['planting', '#4c4c50'], g: ['growing', '#6b6a66'], f: ['grain fill', '#97948b'], h: ['harvest', '#dedbd0'], o: ['off season', 'transparent'] };
+  /* 2026-12-24 (owner: "put colors here"): a ripening ramp, blue soil to straw. Each step is lighter than the last, so it reads without colour too; none is a level colour. */
+  var STAGE = { p: ['planting', '#3a7ca5'], g: ['growing', '#3f9b62'], f: ['grain fill', '#a9b846'], h: ['harvest', '#f2dfa0'], o: ['off season', 'transparent'], d: ['winter rest', '#39424c'], y: ['year-round', '#3f9b62'] };
 
   var CSS = '.fsc-v{margin:8px 0 2px;font-size:13px;line-height:1.5;color:var(--t1);}.fsc-v b{font-weight:600;}' +
     '.fsc-lv{display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;}.fsc-lv i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;}' +

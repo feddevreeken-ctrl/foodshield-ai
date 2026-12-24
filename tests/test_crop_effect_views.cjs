@@ -32,4 +32,24 @@ test('an old or partial file says so, a fresh one does not', () => {
   d._meta = keep; old = false;
 });
 test('links to the gap tool open the right harvest in a new tab too', () => assert.match(ctx.FSExposed.html(d.exposed, d), /href="\/\?tab=gap#gap=[A-Z]{3}-[a-z_]+"/));
-console.log(passed + ' passed');
+test('the export share split by region level adds up to the country share', () => {
+  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.watch - ctx.FSEffect.stake(x)) < 1e-6, x.iso + ' ' + x.crop); }
+});
+test('a country dry in one region and wet in another names both', () => {
+  const keep = ctx.FSCrop.region, R = { a: { level: 'warning', place: 'North', share_of_national: 0.4, driver: { side: 'dry' } }, b: { level: 'watch', place: 'South', share_of_national: 0.3, driver: { side: 'flood' } }, c: { level: 'none', place: 'East', share_of_national: 0.3, driver: { side: 'wet' } } };
+  ctx.FSCrop.region = id => R[id];
+  assert.equal(ctx.FSEffect.cause({ regions: ['a', 'b', 'c'], cause: 'x' }), 'Too dry in North; too wet in South.');
+  assert.equal(ctx.FSEffect.cause({ regions: ['a', 'c'], cause: 'The published cause.' }), 'The published cause.');
+  ctx.FSCrop.region = keep;
+});
+(async () => {
+  /* The page rewords stages and soil readings on load; it never changes a level or drops a region. */
+  const c2 = vm.createContext({ console, document: { getElementById: () => null, createElement: el, head: el(), addEventListener() {}, documentElement: { style: { setProperty() {} } } },
+    fetch: async () => ({ ok: true, json: async () => JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')) }) });
+  c2.window = c2; vm.runInContext(fs.readFileSync('js/fs-crop-signal.js', 'utf8'), c2);
+  const got = await c2.FSCrop.load(), raw = JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')).data;
+  assert.deepEqual(got.regions.map(r => r.id + r.level), raw.regions.map(r => r.id + r.level));
+  assert(!got.regions.some(r => /sugar_?beet|potato|cassava/.test(r.crop) && /\bflowering\b/.test(r.reason || '')), 'a root crop is judged "at flowering"');
+  assert(!got.regions.some(r => /m3\/m3 at 0-100 cm/.test(r.reason || '') && /[Rr]oot-zone soil (dry|wet) \([\d.]+ m3/.test(r.reason) && !/normal/.test(r.reason)));
+  passed++; console.log('ok - wording on load keeps every region and level'); console.log(passed + ' passed');
+})().catch(e => { console.error(e); process.exit(1); });

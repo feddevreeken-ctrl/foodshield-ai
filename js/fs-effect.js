@@ -36,9 +36,15 @@
 
   /* Past weak seasons on one shared scale: line = worst to best, mark = average. Observed history, so solid. */
   var LO = -60, HI = 30, X = function (v) { return 100 * (Math.max(LO, Math.min(HI, v)) - LO) / (HI - LO); };
+  /* The same crop hit the same way at the same stage, in all countries with figures (used where the country has too few of its own). */
+  function pooled(p) {
+    var m = Math.round(p.mean_pct);
+    return '<div class="fe-big">' + (m > 0 ? '+' : '') + m + '%<small>average harvest after a ' + esc(p.side) + ' ' + esc(p.stage_label || '') + '</small></div><p class="fe-s">' + p.cases + ' seasons in ' + p.countries + ' countries' +
+      (p.loss5_pct != null ? '; ' + p.loss5_pct + '% of them lost 5% or more' + (p.loss5_other_pct != null ? ', against ' + p.loss5_other_pct + '% of other seasons' : '') : '') + '.</p>';
+  }
   function record(e) {
     var h = e.harvest;
-    if (!h) return '<p class="fe-none">Not tested: too few official harvest figures.</p>';
+    if (!h) return e.record && e.record.mean_pct != null ? pooled(e.record) : '<p class="fe-none">Not tested: too few official harvest figures.</p>';
     if (!h.linked) return '<p class="fe-none">No proven link between weak seasons and the national harvest, so no loss is estimated.</p>';
     if (h.fits === 'no') return '<p class="fe-none">Rain this late mostly costs quality. The harvest record here measures weak plants, not late rain, so no loss is estimated.</p>';
     var m = Math.round(h.mean_pct), now = e.season;
@@ -92,12 +98,67 @@
       (says.length ? '<ul class="fe-says">' + says.slice(0, 4).map(function (r) { return '<li>' + esc(r.say) + (r.url ? ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.source) + '</a>' : '') + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="fe-src">Strong and Some: how much weight the crop monitor gives that stress at that stage. The % is the average national harvest against trend after such seasons (FAOSTAT yields against NOAA rain and heat, all countries pooled); shown only where the loss passed the test.</p>';
   }
+  var pname = function (x) { return String((x.effect || {}).product || (PULSE[x.crop] ? 'pulse' : SOLD_AS[x.crop]) || x.crop_label || x.crop).replace(/(bean|nut|pea|lentil|banana)s$/, '$1'); };
+  var yearOn = function (v) { return Math.abs(v) < 0.5 ? 'about the same as a year ago' : (v > 0 ? 'up ' : 'down ') + Math.abs(Math.round(v)) + '% in a year'; };
+  /* What it could mean, in up to four lines: harvest, supply, buyers, price. One form for a region report and for a place on the
+     news map. Every figure is read from the row; a line without a figure is left out. */
+  function means(x, o) {
+    o = o || {}; var e = x && x.effect; if (!e) return '';
+    var L = [], add = function (k, h) { L.push('<li><em>' + k + '</em><span>' + h + '</span></li>'); }, h = e.harvest, p = o.record || e.record, t = e.timing || {}, w = e.exports, out = e.output, pr = e.price, crop = String(x.crop_label || x.crop).toLowerCase();
+    if (o.flagged) {
+      if (h && h.linked && h.fits !== 'no') add('Harvest', '<b>' + (h.mean_pct > 0 ? '+' : '') + Math.round(h.mean_pct) + '%</b> on average in past weak seasons; ' + h.below + ' of ' + h.low_n + ' ended below trend.' + (h.fits === 'if_weak' ? '<small>If the plants stay weak.</small>' : ''));
+      else if (p && p.mean_pct != null && p.harmful !== false) add('Harvest', '<b>' + (p.mean_pct > 0 ? '+' : '') + Math.round(p.mean_pct) + '%</b> on average after a ' + esc(p.side) + ' ' + esc(p.stage_label || p.stage || '') + '.<small>' + p.cases + ' seasons in ' + p.countries + ' countries' + (p.loss5_pct != null ? '; ' + p.loss5_pct + '% of them lost 5% or more, against ' + p.loss5_other_pct + '% of other seasons' : '') + '.</small>');
+      else add('Harvest', h && !h.linked ? 'No proven link between weak seasons and the national harvest, so no loss is estimated.' : 'Too few official harvest figures to estimate a loss.');
+    }
+    if (out && out.t) add('Supply', cname(x.iso) + ' grows ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b> of the world\'s ' + esc(e.grown || crop) : 'under 1% of the world\'s ' + esc(e.grown || crop)) + ', ' + mt(out.t) + ' a year.');
+    if (w && w.world_pct >= 1) { var b = (w.top || []).filter(function (y) { return y.share_pct >= 3; }).slice(0, 2);
+      add('Buyers', '<b>' + Math.round(w.world_pct) + '%</b> of world ' + esc(pname(x)) + ' exports.' + (b.length ? '<small>' + b.map(function (y) { return clink(y.iso, y.name) + ' takes ' + Math.round(y.share_pct) + '%' + (y.need_pct >= 1 ? ' (' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports)' : ''); }).join('; ') + '.</small>' : '')); }
+    else if (w) add('Buyers', 'Under 1% of world ' + esc(pname(x)) + ' exports, so a loss is felt mostly at home.');
+    if (pr && pr.change_12m_pct != null && o.price !== false) add('Price', esc(pr.series) + ': <b>' + yearOn(pr.change_12m_pct) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.<small>' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : pr.value + ' ' + (pr.unit || '')) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank. A world price, set before this flag.</small>');
+    return L.length ? '<ul class="fe-st4">' + L.join('') + '</ul>' : '';
+  }
+  /* What is at stake in one country: flagged crops first, then what it sells most of to the world. For news and conflict cards. */
+  function atStake(iso, crops, n) {
+    var d = data(), rows = ((d && d.country_crops[iso]) || []).filter(function (x) { return x.effect && (!crops || !crops.length || crops.indexOf(FSCrop.commodityKey(x.crop)) >= 0 || crops.indexOf(x.crop) >= 0); }).map(function (x) { return Object.assign({ iso: iso }, x); });
+    var ex = function (x) { return (x.effect.exports || {}).world_pct || 0; }, seen = {};
+    var tn = function (x) { return (x.effect.exports || {}).t || 0; };
+    rows.sort(function (a, b) { return (ex(b) >= 1) - (ex(a) >= 1) || tn(b) - tn(a) || (RANK[b.level] || 0) - (RANK[a.level] || 0); });
+    return rows.filter(function (x) { var k = pname(x); if (seen[k] || !(ex(x) >= 1 || RANK[x.level])) return false; seen[k] = 1; return true; }).slice(0, n || 3);
+  }
+  function stakeHtml(iso, crops, n) {
+    return atStake(iso, crops, n).map(function (x) {
+      var w = x.effect.exports || {}, t = x.effect.timing || {}, b = (w.top || []).filter(function (y) { return y.need_pct >= 5 && y.share_pct >= 3; }).sort(function (p, q) { return q.need_pct - p.need_pct; }).slice(0, 2);
+      return '<li><div class="fe-sk1"><b>' + esc(cap(SOLD_AS[x.crop] || x.crop_label || x.crop)) + '</b>' + (RANK[x.level] ? '<span class="fe-lv">' + icon(x.level, 12) + esc(word(x.level)) + '</span>' : '') + '<u>' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '% of world exports, ' + mt(w.t) : 'mostly eaten at home') + '</u></div>' +
+        '<p>' + (t.stage === 'off season' ? 'Between harvests; next harvest ' + esc(t.harvest || 'not on file') + '. ' : t.stage ? esc(cap(t.stage)) + ' now' + (t.harvest && t.stage !== 'harvest' && t.stage !== 'year-round' ? ', harvest ' + esc(t.harvest) : '') + '. ' : '') + (b.length ? b.map(function (y) { return clink(y.iso, y.name) + ' gets ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports here'; }).join('; ') + '.' : '') + '</p></li>';
+    }).join('');
+  }
+  function calKey(d) { var c = window.FSSatCrops && FSSatCrops.stage; return c ? '<span class="fe-ck">' + ['p', 'g', 'f', 'h'].concat(d || []).map(function (k) { return '<span><i style="background:' + c[k][1] + '"></i>' + esc(k === 'f' ? 'Filling' : cap(c[k][0])) + '</span>'; }).join('') + '</span>' : ''; }
+  /* 2026-12-24 court: regions of one crop can be hit in opposite ways (Brazil's soybeans: Mato Grosso dry, the south too wet) and can stand
+     above the national level. Both are said, from the regions' own rows. */
+  function regionsOf(x) { return (x.regions || []).map(function (id) { return window.FSCrop && FSCrop.region(id); }).filter(function (r) { return r && RANK[r.level]; }).sort(function (a, b) { return (b.share_of_national || 0) - (a.share_of_national || 0); }); }
+  function cause(x) {
+    var g = { dry: [], wet: [] }, sum = { dry: 0, wet: 0 };
+    regionsOf(x).forEach(function (r) { var s = (r.driver || {}).side, k = s === 'flood' ? 'wet' : s; if (g[k]) { var p = r.place || r.area; if (g[k].indexOf(p) < 0) g[k].push(p); sum[k] += r.share_of_national || 0; } });
+    var tot = sum.dry + sum.wet; if (!tot || Math.min(sum.dry, sum.wet) < 0.2 * tot) return x.cause || '';
+    var nm = function (a) { return a.length > 2 ? a.slice(0, 2).join(', ') + ' and ' + (a.length - 2) + ' more' : a.join(' and '); }, f = sum.dry >= sum.wet ? ['dry', 'wet'] : ['wet', 'dry'];
+    return 'Too ' + f[0] + ' in ' + nm(g[f[0]]) + '; too ' + f[1] + ' in ' + nm(g[f[1]]) + '.';
+  }
+  /* The part of world exports in flagged fields, split by the level of each region. */
+  function stakeBy(x) {
+    var by = { alert: 0, warning: 0, watch: 0 }, R = regionsOf(x), sum = R.reduce(function (a, r) { return a + (r.share_of_national || 0); }, 0), s = stake(x);
+    if (!sum) by[x.level] = s; else R.forEach(function (r) { by[r.level] += s * (r.share_of_national || 0) / sum; });
+    return by;
+  }
+  function above(x) {
+    var up = regionsOf(x).filter(function (r) { return RANK[r.level] > RANK[x.level]; }).sort(function (a, b) { return RANK[b.level] - RANK[a.level]; })[0];
+    return up ? '<br>' + esc(word(up.level)) + ' in ' + esc(up.place || up.area) : '';
+  }
   function item(x, o) {
     var r = window.FSCrop && FSCrop.region(x.driver), e = x.effect, crop = x.crop_label || x.crop;
     var head = (o.hideCrop ? '' : (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(x.crop, cap(crop)) : esc(cap(crop)))) + (o.hideCountry ? '' : (o.hideCrop ? '' : ', ') + clink(x.iso));
-    var pl = r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '<br>' + e.flagged_share_pct + '% of the national crop area is flagged' : '') : '';
+    var pl = r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '<br>' + e.flagged_share_pct + '% of the national crop area is flagged' : '') + above(x) : '';
     return '<li class="fe-row is-' + esc(x.level) + '"><div class="fe-c fe-who"><span class="fe-lv">' + icon(x.level) + esc(word(x.level)) + '</span><h4>' + head + '</h4><p class="fe-s">' + pl + '</p></div>' +
-      '<div class="fe-c" data-l="Why">' + (x.cause ? '<p class="fe-why">' + esc(x.cause) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div>' +
+      '<div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div>' +
       '<div class="fe-c" data-l="What it can do to the harvest"><span class="fe-sr">What it can do to the harvest: </span>' + record(e) + '</div><div class="fe-c" data-l="When"><span class="fe-sr">When: </span>' + strip(x) + '</div><div class="fe-c" data-l="Who buys it"><span class="fe-sr">Who buys it: </span>' + trade(x) + also(x.iso, x.crop) + '</div></li>';
   }
   var asOf = function (d) { return (d._meta && d._meta.as_of) || {}; };
@@ -108,7 +169,7 @@
     return '<p class="fe-src fe-old" role="note"><b>' + (miss.length ? 'Some inputs are missing in this run: ' + esc(miss.join(', ')) + '. A level can be too low.' : 'These levels are from ' + esc(day(String(m.generated_at || d.as_of_date).slice(0, 10))) + '; a newer run has not come in.') + '</b></p>';
   }
   function src(d) {
-    return '<p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade: FAOSTAT. Ships: IMF PortWatch. Line = worst to best weak season, square = average.</p>';
+    return '<p class="fe-src">' + calKey() + '</p><p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade: FAOSTAT. Ships: IMF PortWatch. Line = worst to best weak season, square = average.</p>';
   }
   function list(rows, o) {
     o = o || {}; var d = data(); if (!d) return '';
@@ -122,7 +183,8 @@
     var m = (data() || {}).meaning; if (!m) return '';
     return '<dl class="fe-key" aria-label="What the levels mean">' + ['watch', 'warning', 'alert'].map(function (l) { return '<div><dt>' + icon(l, 13) + esc(word(l)) + '</dt><dd>' + esc(m[l]) + '</dd></div>'; }).join('') + '</dl>';
   }
-  /* Flagged crops among this country's suppliers, with the part of its imports that comes from there. */
+  /* Flagged crops among this country's suppliers, with the part of its imports that comes from there. A crop the country grows at least
+     20 times as much of as it buys there is left out (Brazil's soybeans from Paraguay). */
   function suppliers(iso) {
     var T = window.FSTrade; if (!T || !T.ready(iso)) return [];
     var c = typeof byISO === 'function' ? byISO(iso) : null, F = {}; if (!c) return [];
@@ -130,7 +192,8 @@
     var out = [];
     T.rows(c, 'import').forEach(function (r) {
       if (!r.canState) return;
-      (r.partners || []).forEach(function (p) { (F[r.key + '|' + p.iso] || []).slice(0, 1).forEach(function (x) { if (p.share >= 0.05) out.push({ x: x, need: 100 * p.share, t: p.t, key: r.key, label: r.label }); }); });
+      (r.partners || []).forEach(function (p) { (F[r.key + '|' + p.iso] || []).slice(0, 1).forEach(function (x) { var own = (((data() || {}).country_crops || {})[iso] || []).filter(function (y) { return FSCrop.commodityKey(y.crop) === r.key; })[0], ot = own && own.effect && own.effect.output;
+        if (p.share >= 0.05 && !(ot && p.t < 0.05 * ot.t)) out.push({ x: x, need: 100 * p.share, t: p.t, key: r.key, label: r.label }); }); });
     });
     return out.sort(function (a, b) { return b.t - a.t; });
   }
@@ -142,11 +205,13 @@
     '.fe-big{font-size:22px;line-height:1.1;font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums}.fe-big small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;font-weight:400;color:var(--t2)}' +
     '.fe-rng{position:relative;height:16px;margin:7px 0 4px;max-width:210px}.fe-rng i{position:absolute}.fe-rng .z{top:0;bottom:0;width:1px;background:var(--t3)}.fe-rng .l{top:7px;height:2px;background:var(--t2)}.fe-rng .d{top:4px;width:8px;height:8px;margin-left:-4px;background:var(--t1)}' +
     '.fe-cal{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;max-width:230px;margin:3px 0 7px}.fe-cal i{position:relative;height:24px;background:var(--bg2);font-style:normal;text-align:center}.fe-cal i b{font-size:10.5px;line-height:24px;font-weight:400;color:var(--t3)}' +
-    '.fe-cal .is-p{background:rgba(222,219,208,.14)}.fe-cal .is-g,.fe-cal .is-y{background:rgba(222,219,208,.24)}.fe-cal .is-f{background:rgba(222,219,208,.42)}.fe-cal .is-h{background:#dedbd0}.fe-cal .is-h b{color:#17171a}.fe-cal .is-g b,.fe-cal .is-f b,.fe-cal .is-y b{color:var(--t1)}' +
+    '.fe-cal .is-p{background:#3a7ca5}.fe-cal .is-g,.fe-cal .is-y{background:#3f9b62}.fe-cal .is-f{background:#a9b846}.fe-cal .is-h{background:#f2dfa0}.fe-cal .is-d{background:#39424c}.fe-cal :is(.is-p,.is-g,.is-y,.is-f,.is-h) b{color:#0e1218;font-weight:500}.fe-cal .is-p b{color:#fff}' +
+    '.fe-ck{display:inline-flex;flex-wrap:wrap;gap:3px 12px}.fe-ck i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:1px}' +
+    '.fe-st4{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.45;color:var(--t2)}.fe-st4 li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:0 12px;padding:9px 0;border-top:1px solid var(--b1)}.fe-st4 li:first-child{border-top:0}.fe-st4 em{font-style:normal;color:var(--t2)}.fe-st4 b{color:var(--t1);font-weight:600}.fe-st4 small{display:block;font-size:12px;color:var(--t2)}.fe-st4 a{color:var(--t1)}' +
     '.fe-cal .now{outline:2px solid var(--t1);outline-offset:1px;z-index:1}.fe-buy{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.5}.fe-buy span{color:var(--t2)}.fe-src{margin:9px 0 0;font-size:12px;line-height:1.45;color:var(--t3);max-width:110ch}' +
     '.fe-also{list-style:none;margin:8px 0 0;padding:7px 0 0;border-top:1px solid var(--b1);font-size:12.5px;line-height:1.45;color:var(--t2)}.fe-also b{color:var(--t1);font-weight:600}.fe-also a{color:var(--t2)}.fe-stw{overflow-x:auto}.fe-st{width:100%;max-width:860px;border-collapse:collapse;font-size:13px}.fe-st :is(th,td){padding:8px 14px 8px 0;border-bottom:1px solid var(--b1);text-align:left;font-weight:400;color:var(--t2);vertical-align:top}.fe-st tbody th{color:var(--t1);font-weight:500}.fe-st b{font-weight:400}.fe-st .w2 b{font-weight:600;color:var(--t1)}.fe-st small{display:block;font-size:12px;color:var(--t2)}.fe-says{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;color:var(--t1);max-width:90ch}.fe-says a{font-size:12.5px;color:var(--t2)}.fe-more summary{cursor:pointer;padding:11px 0;font-size:13px;color:var(--t1)}.fe-key{display:flex;flex-wrap:wrap;gap:6px 30px;margin:10px 0 14px}.fe-key div{display:flex;gap:9px;align-items:baseline}.fe-key dt{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--t1)}.fe-key dd{margin:0;font-size:13px;color:var(--t2)}' +
     '@media(max-width:1120px){.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:560px){.fe-row{grid-template-columns:minmax(0,1fr)}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress };
+  window.FSEffect = { stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey };
 })();

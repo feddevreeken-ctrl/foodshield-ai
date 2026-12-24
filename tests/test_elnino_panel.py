@@ -205,7 +205,7 @@ def main() -> int:
                 const tabs = [...el.querySelectorAll('[role="tab"]')];
                 const widths = tabs.map(t => t.getBoundingClientRect().width);
                 const lab = tabs.map(t => ((t.querySelector('.enso-view-label') || {}).textContent || '').trim());
-                return tabs.length === 6 && lab.join('|') === 'Harvests|Shipping|Prices|People|Rain|Ocean'  // 2026-12-24 (owner: redo the El Niño tabs): what it does first, the cause last
+                return tabs.length === 6 && lab.join('|') === 'Ocean|Rain|Harvests|Shipping|Prices|People'  // 2026-12-24 (owner: "first tab of el nino tab needs to be the ocean one"): the cause first, then what it does
                     && tabs.every(t => t.querySelector('.ch-s')?.textContent.trim() && t.querySelector('.ch-n')?.textContent.trim())
                     && tabs.every(t => t.title && /\\((observed|forecast|our model|published|projection)\\)$/.test(t.title))
                     && tabs.every(t => t.classList.contains('is-obs') !== t.classList.contains('is-exp'))
@@ -706,6 +706,7 @@ def main() -> int:
             page.eval_on_selector_all("#tab-elnino details", "els => els.forEach(e => e.open = true)")
             page.wait_for_timeout(350)
             rounded.extend(page.evaluate("""() => [...document.querySelectorAll('#tab-elnino *')]
+                .filter(e => !e.matches('.enso-sat-mark i, i.enso-satk'))  // 2026-12-24: crop readings on the map are dots, a data mark, not a box
                 .filter(e => { const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius]
                     .some(r => parseFloat(r) > 0); })
                 .map(e => e.id || e.className).slice(0, 10)"""))
@@ -1165,7 +1166,7 @@ def main() -> int:
         }""")
         check("the chain replaces the status band: band and rail gone, each step a live figure, every lens ends in one closed 'Evidence and method' fold that holds the trust notes",
               bool(band) and band['gone'] and band['noRail'] and len(band['figures']) == 6 and all(band['figures'])
-              and bool(band['harv']) and band['harv'] in band['figures'][0] and band['figures'][3].startswith(band['wfp'])
+              and bool(band['harv']) and band['harv'] in band['figures'][2] and band['figures'][5].startswith(band['wfp'])
               and band['folds'] == 6 and band['closed'] and band['named'] and band['fsmore'] == 1 and band['leads'] == 6  # 2026-12-16 (owner: Rain step "doesnt open anything"): Rain is a sixth lens with its own lead and fold
               and 'A scenario, not a forecast' in band['scen'], str({k: band[k] for k in band if k != 'scen'})[:400])
         check("the tonnage copy never says grain has to be found elsewhere, and east-based is east-weighted", page.evaluate("""() => !/to find from other exporters|Grain to find|east-based/i.test(document.getElementById('tab-elnino').innerText)"""))
@@ -1188,7 +1189,7 @@ def main() -> int:
             // the explainer and the twelve months sit, in that order, in the one evidence fold that follows.
             document.querySelectorAll('#tab-elnino .enso-evfold').forEach(d => d.open = false);
             const ev = document.getElementById('enso-evfold-elnino'), evk = ev ? [...ev.children].map(c => c.id) : [];
-            return first && first.id === 'enso-lead-elnino' && second && second.classList.contains('enso-oni-plate') && third && third.id === 'enso-strengths' && fourth && fourth.classList.contains('enso-mapgrid') && fifth === ev && !ev.open  /* 2026-12-22 (coordinator round 2): the run against past events opens Ocean, unfolded, above the odds table */  /* 2026-12-16 (owner: "too much duplicate info" on Ocean): the where-rain-shifts table moved to the Rain lens */
+            return first && first.id === 'enso-lead-elnino' && second && second.classList.contains('enso-mapgrid') && third && third.classList.contains('enso-oni-plate') && fourth && fourth.id === 'enso-strengths' && fifth === ev && !ev.open  /* 2026-12-24 (owner: Ocean first, think what opens it): the sea map leads, then the run against past events and the odds */  /* 2026-12-22 (coordinator round 2): the run against past events opens Ocean, unfolded, above the odds table */  /* 2026-12-16 (owner: "too much duplicate info" on Ocean): the where-rain-shifts table moved to the Rain lens */
                 && evk.indexOf('enso-hero') > 0 && evk.indexOf('enso-pacific') > 0 && evk.indexOf('enso-next12') > evk.indexOf('enso-pacific')
                 && items.length >= 6 && items.every(li => /^is-(forecast|published|modelled|precedent)$/.test(li.className) && li.querySelector('[data-goto-lens]'))
                 // 2026-09-27: the fitted harvests are one pointer row naming each (sizes live on Harvests).

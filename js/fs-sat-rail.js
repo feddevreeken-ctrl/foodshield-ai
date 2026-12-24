@@ -394,7 +394,7 @@
     hit.forEach(function (r) { n[r._c.level]++; crops[r._c.crop] = (crops[r._c.crop] || 0) + 1; var z = zoneOf(r.iso); zones[z] = (zones[z] || 0) + 1; });
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.crop) : null, shown = hit.filter(function (r) { return pass(r._c); });
     var opt = function (o, cur, t) { return '<option value="">' + t + '</option>' + Object.keys(o).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(up1(k.replace(/_/g, ' '))) + ' (' + o[k] + ')</option>'; }).join(''); };
-    var tools = hit.length ? '<div class="fsrl-tiles" role="group" aria-label="Filter by level">' + ['alert', 'warning', 'watch'].map(function (k) { return '<button type="button" class="fsrl-tile" data-fsrl-lv="' + k + '" aria-pressed="' + (F.lv === k) + '">' + FSWarnMap.icon(k, 14) + '<b>' + n[k] + '</b><span>' + esc(W[k] || k) + '</span></button>'; }).join('') + '</div>' +
+    var tools = hit.length ? FSWarnMap.levels(n, { attr: 'data-fsrl-lv', on: F.lv }) +
       '<div class="fsrl-f"><select data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
     var items = byPlace(shown).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
     return { title: 'Where harvests are in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
@@ -443,7 +443,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#sat-rail [data-fsrl-lv],#sat-rail [data-fsrl-clear],#sat-rail [data-fsrl-all]'); if (!b) return;
     if (b.hasAttribute('data-fsrl-all')) { X.all = !X.all; render(); var a = document.querySelector('#sat-rail .fsrl-all'); if (a) a.focus({ preventScroll: true }); return; }
-    if (b.hasAttribute('data-fsrl-clear')) { F.lv = F.crop = F.zone = ''; refilter('.fsrl-tile'); return; }
+    if (b.hasAttribute('data-fsrl-clear')) { F.lv = F.crop = F.zone = ''; refilter('[data-fsrl-lv]'); return; }
     var lv = b.getAttribute('data-fsrl-lv'); F.lv = F.lv === lv ? '' : lv; refilter('[data-fsrl-lv="' + lv + '"]');
   });
   document.addEventListener('click', function (ev) {

@@ -221,8 +221,10 @@
       }).join('') + '</ul></details>' : '');
     /* 2026-12-24: each flagged crop with what it can do to the harvest, when, and who buys it: the row every tab shares (js/fs-effect.js). */
     var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }) : [];
-    if (ef.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + FSEffect.key() + FSEffect.list(ef, { max: isNarrow() ? 2 : 4, hideCountry: true })
-      + '<details class="ctr-more"><summary>Map of its growing regions, and the crops without a flag</summary><div class="ch-grid">' + (map ? '<div class="ch-map">' + map + '</div>' : '') + '<div class="ch-side"><ul class="ch-q">' + quiet.map(function (r) { return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + esc(r.crop) + (r.place ? ', ' + esc(r.place) : '') + '</a>' : esc(r.crop)) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>'; }).join('') + '</ul></div></div></details>' + usBlock;
+    /* 2026-12-24 (owner: "doesnt have the map of the country regions"): the map stands first and open; it used to sit in a closed fold. */
+    var mapBlock = map ? '<div class="ch-map is-lead">' + map + '</div>' : '';
+    if (ef.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + mapBlock + '<h4 class="ch-sub">What it could do</h4>' + FSEffect.key() + FSEffect.list(ef, { max: isNarrow() ? 2 : 4, hideCountry: true })
+      + (quiet.length ? '<details class="ctr-more"><summary>' + quiet.length + ' tracked, no flag</summary><ul class="ch-q">' + quiet.map(function (r) { return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + esc(r.crop) + (r.place ? ', ' + esc(r.place) : '') + '</a>' : esc(r.crop)) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>'; }).join('') + '</ul></details>' : '') + usBlock;
     return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p><div class="ch-grid">' + (map ? '<div class="ch-map">' + map + '</div>' : '') + (side ? '<div class="ch-side">' + side + '</div>' : '') + '</div>' + usBlock;
   }
 
@@ -307,7 +309,7 @@
   };
   var isStated = function (c, key) { var T = window.FSTrade; try { return !!(T && T.ready(c.iso) && T.chokeOk(c, key).ok); } catch (e) { return false; } };
   /* FoodShield's own early-warning alerts reach the disturbance feed too; At home already shows the same regions at their current level. */
-  var ownAlert = function (d) { return /early warning|crop signal/i.test(String(d.source || '')) || /#ew-/.test(String(d.url || '')) || /^ew-/.test(String(d.id || '')); };
+  var ownAlert = function (d) { return /early warning|crop[ -]signal/i.test(String(d.source || '')) || /#ew-/.test(String(d.url || '')) || /^ew-/.test(String(d.id || '')); };
   function watchItems(c, M) {
     var nm = esc(c.name), nmP = nm + poss(c.name), items = [];
     var stated = function (key) { return isStated(c, key); };
@@ -335,7 +337,7 @@
     (M.eoShown || []).forEach(function (r, k) {
       var cov = M.ex && M.ex.coverage > 0 && k === 0 ? '; modelled crops are ' + (M.ex.coverage * 100).toFixed(1) + '% of its staple use' : '', ch = Math.round(r.change_pct_observed), cr = esc(String(r.crop).replace(/_/g, ' '));
       items.push({ kind: 'enso', own: true, rank: 6, impact: Math.abs(r.change_pct_observed) / 100, type: 'El Niño, modelled',
-        what: cr + ' ' + sgn(ch) + '% at ONI +2.5', why: 'own crop' + cov,
+        what: cr + ' ' + sgn(ch) + '% at ONI +2.5', why: 'own crop' + cov + (noLink(c.iso, r.crop) ? '; its own harvest record shows no proven link to weak seasons' : ''),
         date: 'harvest ' + esc(r.harvest || 'date unknown'), links: ensoLink(c.iso, r.crop),
         lede: 'El Niño scenario (modelled, not a forecast): ' + nmP + ' own ' + cr + ' harvest ' + sgn(ch) + '% at ONI +2.5.' });
     });
@@ -394,6 +396,10 @@
   }
   function rowHtml(label, x) {
     return '<li class="cw-row"><span class="cw-t">' + label + '</span><span class="cw-b">' + x.sent + (x.links ? ' <span class="cw-l">' + x.links + '</span>' : '') + '</span><span class="cw-d">' + (x.date || '') + '</span></li>';
+  }
+  function noLink(iso, crop) {
+    var k = crop === 'corn' ? 'maize' : crop, x = ((window.FSCrop && FSCrop.country && FSCrop.country(iso)) || []).filter(function (y) { return y.crop === k; })[0], h = x && x.effect && x.effect.harvest;
+    return !!h && h.linked === false;
   }
   function newsBlock(c, M) {
     var st = M.news;

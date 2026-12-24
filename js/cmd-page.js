@@ -232,7 +232,7 @@
     var cats = '<div class="cp-cats" role="group" aria-label="Category">' + [['', 'All']].concat(GROUPS.map(function (g) { return [g[0], g[0]]; })).map(function (g) { return '<button type="button" data-cpcat="' + esc(g[0]) + '" aria-pressed="' + ((S.cat || '') === g[0]) + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>';
     var down2 = Object.keys(S.st).filter(function (k) { return S.st[k] === 'failed'; }).map(function (k) { return FAIL[k]; });
     root.innerHTML = '<section class="cp" aria-label="Commodities">'
-      + '<header class="cp-head"><h2>Commodities</h2><p class="cp-answer">' + answer + '</p>' + (bl.length ? '<ul class="cp-bul cp-lede-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</header>'
+      + '<div class="cp-hero"><header class="cp-head"><h2>Commodities</h2><p class="cp-answer">' + answer + '</p>' + (bl.length ? '<ul class="cp-bul cp-lede-bul">' + bl.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</header><figure class="cp-map" data-cpworld="1"><div class="cp-mapsvg"></div><figcaption>Growing regions the crop monitor flags today, coloured by level. Click one for its report.</figcaption></figure></div>'
       + atRisk(rows) + '<h3 class="cp-h3">All commodities</h3>'
       + '<div class="cp-tools"><label class="cp-search"><span class="sr-only">Search commodities</span><input type="search" id="cp-q" placeholder="Find a commodity" value="' + esc(S.q) + '" autocomplete="off"></label>' + cats
       + '<span class="cp-count" aria-live="polite">' + shown + ' of ' + rows.length + '</span></div>'
@@ -241,6 +241,10 @@
       + (body || '<tbody><tr><td colspan="8" class="cp-mute">No commodity matches "' + esc(S.q) + '".</td></tr></tbody>') + '</table></div>'
       + '<details class="cp-fold"' + (atRisk(rows) ? '' : ' open') + '><summary>Price map: change on the year against the 5-year range</summary>' + priceMap(rows, wb, asOf) + '</details>'
       + (down2.length ? '<p class="cp-src">Did not load in this session: ' + esc(down2.join(', ')) + '.</p>' : '') + '<details class="cp-fold"><summary>Sources and definitions</summary><p class="cp-src">Prices: World Bank Pink Sheet monthly averages, nominal US dollars, observed; no futures feed. Price map: place in range = (latest - lowest) / (highest - lowest) month of the last 5 years. Crop condition: worst crop-monitor level and countries at Watch or above (satellite vegetation and rain, observed). Top exporter: FAOSTAT detailed trade matrix, 2024. El Niño: largest average harvest fall in past El Niño years across monitored areas, High below -20%, Medium -5 to -20%, Low above -5%; pattern-consistent, not a forecast.</p></details></section>';
+    var wm = root.querySelector('[data-cpworld]'), fr = S.st.cs === 'ok' && window.FSEffect ? ((FSCrop.data() || {}).regions || []).filter(function (r) { return LV_ORD[r.level] != null && r.level !== 'none'; }) : [];
+    /* the map code sits in the commodity-page modules, which the list did not load; a map that cannot draw leaves no gap */
+    if (wm && !fr.length) wm.remove();
+    else if (wm) mods().then(function () { if (wm.isConnected) CmdChart.grows(wm, null, fr, 'flagged crops', true); }, function () { wm.remove(); });
   }
 
   /* Supply at risk (2026-12-24): one row per commodity with a flagged crop, largest share of world exports first. The bar is
@@ -249,7 +253,7 @@
     if (S.st.cs !== 'ok' || !window.FSEffect) return '';
     var L = rows.filter(function (r) { return r.sup && r.sup.rows.length && (!TRADE_ONLY[r.m.dataKey] || r.m.dataKey === 'roots'); }).map(function (r) {
       var by = { alert: 0, warning: 0, watch: 0 }, a = r.sup.rows.slice().sort(function (x, y) { return FSEffect.stake(y) - FSEffect.stake(x); });
-      a.forEach(function (x) { by[x.level] += FSEffect.stake(x); });
+      a.forEach(function (x) { var b = FSEffect.stakeBy(x); Object.keys(by).forEach(function (l) { by[l] += b[l]; }); });
       return { r: r, by: by, sum: by.alert + by.warning + by.watch, top: a[0], n: isos(a).length };
     }).filter(function (x) { return x.sum >= 0.5; }).sort(function (a, b) { return b.sum - a.sum; });
     /* Roots repeats cassava or potatoes when one of those is its largest flagged crop. */
@@ -258,16 +262,16 @@
     var max = Math.max.apply(null, L.map(function (x) { return x.sum; }).concat(20));
     var tr = function (x) {
       var t = x.top, h = t.effect.harvest, tm = t.effect.timing || {}, p = x.r.p;
-      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(t.level, 13) + esc(FSCrop.word[t.level]) + '</span></th>'
+      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.r.sup.worst, 13) + esc(FSCrop.word[x.r.sup.worst]) + '</span></th>'
         + '<td class="cp-risk" data-l="World exports from flagged fields"><b>' + (x.sum < 1 ? 'under 1' : Math.round(x.sum)) + '%</b><span class="cp-rb" aria-hidden="true">' + ['alert', 'warning', 'watch'].map(function (l) { return x.by[l] ? '<i style="width:' + (100 * x.by[l] / max).toFixed(1) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + '</span></td>'
-        + '<td data-l="Where and why">' + clink(t.iso) + (x.n > 1 ? ' <span class="cp-mute">and ' + (x.n - 1) + ' more' + (x.r.sup.worst !== t.level ? ', worst ' + esc(FSCrop.word[x.r.sup.worst]) + ' in ' + esc(cname(x.r.sup.rows[0].iso)) : '') + '</span>' : '') + '<small>' + esc(t.cause || '') + '</small></td>'
+        + '<td data-l="Where and why">' + clink(t.iso) + (x.n > 1 ? ' <span class="cp-mute">and ' + (x.n - 1) + ' more' + (x.r.sup.worst !== t.level ? '; ' + esc(FSCrop.word[t.level]) + ' there, ' + esc(FSCrop.word[x.r.sup.worst]) + ' in ' + esc(cname(x.r.sup.rows[0].iso)) : '') + '</span>' : '') + '<small>' + esc(FSEffect.cause(t)) + '</small></td>'
         + '<td data-l="Past weak seasons there">' + (h && h.linked && h.fits === 'no' ? '<span class="cp-mute">Late rain: quality risk</span>' : h && h.linked ? '<b class="cp-num">' + Math.round(h.mean_pct) + '%</b><small>' + (h.fits === 'if_weak' ? 'if plants stay weak' : h.below + ' of ' + h.low_n + ' below trend') + '</small>' : '<span class="cp-mute">' + (h ? 'No proven link' : 'Not tested') + '</span>') + '</td>'
         + '<td data-l="Next harvest there">' + (tm.harvest ? esc(tm.harvest) + (tm.months === 0 ? '<small>on now</small>' : tm.months > 0 ? '<small>in ' + tm.months + ' month' + (tm.months > 1 ? 's' : '') + '</small>' : '') : 'All year') + '</td>'
-        + '<td class="n" data-l="Price, 12 months">' + (p ? pct(p.chg12) + '<small>' + (p.place == null ? '' : p.place >= 80 ? 'near its 5-year high' : p.place <= 20 ? 'near its 5-year low' : 'mid 5-year range') + '</small>' : '<span class="cp-mute">none</span>') + '</td></tr>';
+        + '<td class="n" data-l="Price, 12 months">' + (p ? pct(p.chg12) + '<small>' + (p.place == null ? '' : p.place >= 80 ? 'near its 5-year high' : p.place <= 20 ? 'near its 5-year low' : '') + '</small>' : '<span class="cp-mute">none</span>') + '</td></tr>';
     };
-    return '<section class="cp-ar" aria-labelledby="cp-ar-h"><h3 id="cp-ar-h">Supply at risk now</h3>' + FSEffect.key() + '<div class="cp-tblw"><table class="cp-tbl cp-art"><thead><tr><th scope="col">Commodity</th><th scope="col">World exports from flagged fields</th><th scope="col">Where and why</th><th scope="col">Past weak seasons there</th><th scope="col">Next harvest there</th><th scope="col" class="n">Price, 12 months</th></tr></thead><tbody>'
+    return '<section class="cp-ar" aria-labelledby="cp-ar-h"><h3 id="cp-ar-h">Supply at risk now</h3>' + FSEffect.key() + '<div class="cp-tblw"><table class="cp-tbl cp-art"><thead><tr><th scope="col">Commodity</th><th scope="col">World exports from flagged fields</th><th scope="col">Where and why</th><th scope="col">Past weak seasons there</th><th scope="col">Next harvest there</th><th scope="col" class="n">World price, year to ' + esc(mon((LIVE.pink_sheet || {}).as_of_month)) + '</th></tr></thead><tbody>'
       + L.slice(0, 8).map(tr).join('') + '</tbody></table></div>' + (L.length > 8 ? '<p class="cp-quiet">Also flagged, smaller share: ' + L.slice(8).map(function (x) { return link(x.r.m, lower(x.r.m)); }).join(', ') + '.</p>' : '')
-      + '<p class="cp-src">Share = a country\'s part of world exports (FAOSTAT) times the part of its crop area that is flagged. It shows how much supply stands in stressed fields, not a forecast loss. Pulses are left out: trade lists them as one product. "There" is the country named first. Crop readings to ' + esc(day(csAsOf())) + '.</p></section>';
+      + '<p class="cp-src">Share = a country\'s part of world exports (FAOSTAT) times the part of its crop area that is flagged. It shows how much supply stands in stressed fields, not a forecast loss. The bar is split by the level of each growing region. Prices moved before these flags and are not their effect. Pulses are left out: trade lists them as one product. "There" is the country named first. Crop readings to ' + esc(day(csAsOf())) + '.</p></section>';
   }
 
   /* Price map: one square per live World Bank series (observed). Across = change on 12 months, up = place in its own 5-year

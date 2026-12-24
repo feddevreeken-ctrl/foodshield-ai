@@ -105,11 +105,7 @@
         a.appendChild(document.createTextNode(' growing ' + plural(hit.length, 'region', 'regions') + ' flagged'));
         top.appendChild(a);
         var tags = el('span', 'fsn-tags');
-        ['alert', 'warning', 'watch'].forEach(function (k) {
-          if (!n[k]) return;
-          var t = el('span', 'fsn-tag is-' + k); t.appendChild(document.createTextNode(WORD[k] + ' ')); t.appendChild(el('b', 'fsn-num', String(n[k])));
-          tags.appendChild(t);
-        });
+        if (window.FSWarnMap && FSWarnMap.levels) tags.innerHTML = FSWarnMap.levels(n);   /* counts and fixed words only */
         top.appendChild(el('span', 'fsn-of', 'of ' + R.length));
         line.appendChild(top);
         var sub = el('div', 'fsn-sub'); sub.appendChild(tags);
@@ -211,7 +207,7 @@
         ' transits a day (all ship types) over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
         ' in the same window a year earlier. As of ' + asOf + '. Source: IMF PortWatch (data/portwatch.json).';
       var nm = r.name.replace(/^Strait of /, ''), pct = String(Math.round(worst.y)) + '%';
-      slot.appendChild(evChip(tabLink('ensowater', '', title), 'ship', [nm + ' transits ', { n: pct }, ' vs a year ago'], shortDate(r.latest_date)));
+      slot.appendChild(evChip(tabLink('ensowater', '', title), 'ship', [nm + ', all ships ', { n: pct }, ' vs a year ago'], shortDate(r.latest_date)));
       showGroup(slot);
     }).catch(function (e) { warn('chokepoint', e); });
   }

@@ -24,7 +24,8 @@
     '.frv-map{height:150px;margin:8px 0 2px;border:1px solid var(--b1);border-radius:3px;background:#15151b;}' +
     '.frv-map .leaflet-container{background:#15151b !important;}' +
     '.frv-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:8px 0 0;font-size:12px;}.frv-facts dt{color:var(--t-meta);}.frv-facts dd{margin:0;color:var(--t1);}' +
-    '.frv-season .fsc-strip{height:16px;}.fsc-mon{display:flex;gap:1px;font:10px/1.6 "Geist Mono",monospace;color:var(--t-meta);}.fsc-mon span{flex:1;text-align:center;}' +
+    '.frv-why{list-style:none;margin:8px 0 0;padding:0;font-size:13px;line-height:1.45;color:var(--t1);}.frv-why li{padding:5px 0;border-top:1px solid var(--b1);}.frv-share{margin:0 0 2px;font-size:13px;color:var(--t2);}.frv-share b{color:var(--t1);}.frv-ck{margin-top:5px;}' +
+    '.frv-season .fsc-strip{height:18px;}.fsc-mon{display:flex;gap:1px;font:10px/1.6 "Geist Mono",monospace;color:var(--t-meta);}.fsc-mon span{flex:1;text-align:center;}' +
     '.frv-sp{margin-top:10px;}.frv-sph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;}.frv-sph b{font-weight:600;}.frv-sph span{font-variant-numeric:tabular-nums;color:var(--t1);}' +
     '.frv-svg{position:relative;margin-top:3px;}.frv-svg svg{display:block;width:100%;height:64px;overflow:visible;}' +
     '.frv-ax{display:flex;justify-content:space-between;font:10px/1.5 "Geist Mono",monospace;color:var(--t-meta);}' +
@@ -33,7 +34,7 @@
     '.frv-tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--bg3,#24242c);border:1px solid var(--b2);border-radius:3px;padding:3px 6px;font-size:11px;white-space:nowrap;color:var(--t1);pointer-events:none;display:none;z-index:2;}' +
     '.frv-k{display:inline-block;width:14px;height:0;border-top:2px solid var(--t1);vertical-align:3px;margin-right:4px;}.frv-k.is-n{border-top:1.5px dashed #8a887e;}.frv-k.is-b{height:7px;border:0;background:rgba(138,136,126,.22);vertical-align:0;}' +
     '.frv-lines{margin:8px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.45;}.frv-lines li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--b1);}.frv-lines em{font-style:normal;color:var(--t-meta);}' +
-    '.frv-h{margin:16px 0 4px;font:600 10.5px/1.4 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t-meta);}.frv-h:first-child{margin-top:4px;}' +
+    '.frv-h{margin:20px 0 6px;font:600 13.5px/1.35 Geist,sans-serif;color:var(--t1);}.frv-h:first-child{margin-top:4px;}' +
     '.frv-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 16px;margin:10px 0 4px;}.frv-key span{display:block;font-size:11px;color:var(--t-meta);}.frv-key b{display:block;font:600 26px/1.15 "Geist Mono",monospace;font-variant-numeric:tabular-nums;color:var(--t1);}.frv-key.is-low b{color:#e2a35c;}.frv-key small{display:block;font-size:11px;color:var(--t2,#b9b7ae);line-height:1.35;}.frv-key small+small{color:var(--t-meta);}' +
     '.frv-k.is-h{width:12px;height:8px;border:0;vertical-align:-1px;background:repeating-linear-gradient(45deg,#8a887e 0 1.5px,transparent 1.5px 4px);}' +
     '.frv-fold{margin-top:14px;font-size:11.5px;color:var(--t-meta);}.frv-fold summary{cursor:pointer;color:var(--t2,#b9b7ae);}.frv-fold .frv-src{margin:6px 0 0;padding-left:16px;line-height:1.5;}' +
@@ -127,6 +128,7 @@
     if (ew && (ew.observed || {}).status === 'no_history') return '<span class="frv-meta">Not read yet: this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run).</span>';
     return '<span class="frv-meta">No reading this run' + (k === 'heat' ? ' (heat days are counted only in season, for crops with a heat limit)' : '') + '.</span>';
   }
+  function crLabel(cr) { return String(cr.crop_label || cr.crop).toLowerCase(); }
   function title(cr) { return cap(cr.crop_label || cr.crop) + ' in ' + (cr.place || cr.area); }
   function sub(cr) { return cr.country || cr.iso; }
   var sec = function (t, body) { return '<h4 class="frv-h">' + t + '</h4>' + body; };
@@ -150,8 +152,16 @@
       head = cr.dormant ? 'No sign of stress; the crop rests for winter' : cr.stage === 'off season' ? 'No crop in the field now' : 'No sign of stress' + (cr.stage ? ' during ' + esc(cr.stage) : '');
       if (cr.dormant || cr.stage === 'off season') more = '';
     }
+    var why = flag ? causes(parts) : '';
     return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
-      (wt && wt.text ? '<p class="frv-w">' + esc(cap(wt.text)) + '.</p>' : '');
+      why + (wt && wt.text && !flag ? '<p class="frv-w">' + esc(cap(wt.text)) + '.</p>' : '');
+  }
+  /* The rest of the reason, one line each: every cause behind the level, not only the first. "it counts until harvest" belongs to
+     the cause before it. */
+  function causes(parts) {
+    var out = [];
+    parts.forEach(function (t) { t = t.trim(); if (!t) return; if (/^it counts until harvest$/.test(t)) { if (out.length) out[out.length - 1] += ' (counts until harvest)'; return; } out.push(t); });
+    return out.length ? '<ul class="frv-why">' + out.map(function (t) { return '<li>' + esc(cap(t.replace(/\b30 C\b/, '30 °C').replace(/(\d) C or more/, '$1 °C or more'))) + '.</li>'; }).join('') + '</ul>' : '';
   }
   /* 2026-12-22 (owner: "improve these side boxes"): every reading of the region as one row - what, how far from normal, the
      value and its normal. The rows that set the level come first and say so; the old list could leave out the very reading
@@ -160,14 +170,14 @@
     var s = cr.signals || {}, v = s.vhi || {}, r = s.rain || {}, d = s.edo || {}, um = s.usdm || {}, fam = (cr.score || {}).families || [], set = [], rest = [];
     var wet = (cr.score || {}).direction === 'wet', DRY = '#d9813f', WET = '#4aa3c7', OK = '#8a9a86';
     var row = function (on, name, val, sub, pos, mark, col, src) {
-      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? ' <em>set the level</em>' : '') + '</span><b>' + val + '</b></div>' +
+      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? ' <em>behind the level</em>' : '') + '</span><b>' + val + '</b></div>' +
         (pos == null ? '' : '<div class="frv-bar"><i style="width:' + Math.max(2, Math.min(100, pos)).toFixed(0) + '%;background:' + col + '"></i>' + (mark == null ? '' : '<u style="left:' + mark.toFixed(0) + '%"></u>') + '</div>') +
         '<div class="frv-r2"><span>' + sub + '</span><span>' + src + '</span></div></li>');
     };
     if (v.value != null) {
       var last = h.vhi && h.vhi.points ? (h.vhi.points.filter(function (p) { return p[1] != null; }).pop() || []) : [];
       var nrm = v.normal != null ? v.normal : last[2] != null ? Math.round(last[2]) : null, nat = v.basis_scope === 'national';
-      row(fam.indexOf('veg') >= 0, 'Plant health', esc(Math.round(v.value)) + ' of 100', (nrm != null ? 'Normal ' + esc(Math.round(nrm)) + ' this week, stress under 40' : 'Stress under 40') + (nat ? '; national average' : ''),
+      row(fam.indexOf('veg') >= 0 && v.value < 40, 'Plant health', esc(Math.round(v.value)) + ' of 100', (nrm != null ? 'Normal ' + esc(Math.round(nrm)) + ' this week, stress under 40' : 'Stress under 40') + (nat ? '; national average' : ''),
         v.value, nrm, v.value < 40 ? DRY : OK, 'NOAA, ' + esc(day(v.as_of)));
     }
     if (r.basis === 'observed') {
@@ -186,7 +196,7 @@
     });
     if (d.share_warning_pct != null) row(false, 'Drought indicator', esc(d.share_warning_pct) + '% of area', 'at Warning or Alert; modelled, supports a level only', d.share_warning_pct, null, d.fired ? DRY : OK, 'Copernicus, ' + esc(day(d.as_of)));
     if (um.share_drought_pct != null) row(false, 'Drought in ' + esc(um.state), Math.round(um.share_drought_pct) + '% of the state', 'Moderate or worse; supports a level only', um.share_drought_pct, null, um.fired ? DRY : OK, 'US Drought Monitor, ' + esc(day(um.as_of)));
-    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">The white line is normal.</p>' : '';
+    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|watch)$/.test(cr.level) ? ' Today\'s readings are not what raised the level: it comes from earlier in this season, listed above.' : '') + '</p>' : '';
   }
   /* The 46-day forecast bullet, the El Nino line (printed once: modelled fit, else the published sentence as written)
      and the ENSO state for the fold. Never a certainty: each says modelled or published, not a forecast. */
@@ -204,7 +214,8 @@
     } else if (e && e.basis === 'published') {
       out.enso = '<i class="frv-k is-h"></i>El Niño: ' + esc(e.text) + (e.harvest ? ' Harvest: ' + esc(e.harvest) + '.' : '') +
         ' <span class="frv-meta">(published, not a forecast: ' + (e.url && /^https?:/.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(e.source) + '</a>' : esc(e.source)) + (e.match === 'cereals' ? '; about cereals, not this crop alone' : '') + '.)</span>';
-    } else out.enso = 'El Niño has no published effect on ' + esc(crop) + ' here.';
+    } else out.enso = '';   /* no published effect: said in the fold, not as news */
+    if (!out.enso) miss.push('a published El Niño effect on ' + crop + ' here');
     if (e && e.lookup && out.enso) out.enso += ' <a href="' + esc(e.lookup) + '">El Niño harvest lookup</a>';
     if (e && o.enso_state) out.state = esc(o.enso_state);
     return out;
@@ -224,10 +235,16 @@
     var top = im ? answer(cr, im, wt, lvh, flag) : '<p class="frv-lv">' + lvh + ' ' + esc(cr.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>';
     var p = s.price, price = p && p.change_pct != null ? '<b>Staple price ' + esc(sgn(p.change_pct, 1)) + '%</b> on the year. <span class="frv-meta">FAO FPMA' + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ', observed.</span>' : '';
     var wy = readings(cr, h), fl = era + (nx.state ? '<li><em>ENSO now</em><span>' + nx.state + '</span></li>' : '');
-    return top + (wy ? sec('Readings', wy) : '') +
-      sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta"><b style="color:var(--t1);font-weight:500">Now ' + esc(cr.stage || 'n/a') + (cr.next_harvest ? ', harvest ' + esc(cr.next_harvest) : '') + '.</b> ' +
-        (window.FSSatCrops ? ['p', 'g', 'f', 'h'].map(function (c) { return '<i style="display:inline-block;width:8px;height:8px;background:' + FSSatCrops.stage[c][1] + ';margin:0 3px 0 4px;vertical-align:-1px"></i>' + FSSatCrops.stage[c][0]; }).join(' ') : '') + '; bar = today.</p></div>') +
-      sec('What comes next', '<ul class="frv-nx">' + (nx.fc ? '<li>' + nx.fc[0] + ' <span class="frv-meta">' + nx.fc[1] + '.</span></li>' : '') + '<li>' + nx.enso + '</li>' + (price ? '<li>' + price + '</li>' : '') + '</ul>') +
+    return top +
+      (function () {
+        var x = (FSCrop.country(cr.iso) || []).filter(function (y) { return y.crop === cr.crop; })[0], t = (cr.driver || {}).tested, own = t && t.mean_pct != null ? Object.assign({ stage_label: (cr.driver || {}).stage_label }, t) : null;
+        var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own }) : '';
+        return m ? sec('What it could mean', (flag && cr.share_of_national != null ? '<p class="frv-share"><b>' + Math.round(cr.share_of_national) + '%</b> of ' + esc(cr.iso === 'USA' ? 'US' : (cr.country || cr.iso) + '\'s') + ' ' + esc(crLabel(cr)) + ' area is here.</p>' : '') + m) : '';
+      })() +
+      sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta"><b style="color:var(--t1);font-weight:500">Now ' + esc(cr.stage || 'n/a') + (cr.next_harvest ? (cr.stage === 'harvest' ? ', ' : ', harvest ') + esc(cr.next_harvest) : '') + '.</b></p><p class="frv-meta frv-ck">' +
+        (window.FSEffect && FSEffect.calKey ? FSEffect.calKey() : '') + '</p></div>') +
+      (wy ? sec(flag ? 'Readings today' : 'Readings', wy) : '') +
+      (nx.fc || nx.enso || price ? sec('What comes next', '<ul class="frv-nx">' + (nx.fc ? '<li>' + nx.fc[0] + ' <span class="frv-meta">' + nx.fc[1] + '.</span></li>' : '') + (nx.enso ? '<li>' + nx.enso + '</li>' : '') + (price ? '<li>' + price + '</li>' : '') + '</ul>') : '') +
       '<details class="frv-fold frv-more"><summary>Season charts, ENSO and sources</summary>' + charts +
         (fl ? '<ul class="frv-lines">' + fl + '</ul>' : '') +
         '<div class="frv-map" id="frv-map" role="img" aria-label="' + esc('Locator: ' + (cr.place || cr.area) + ' in ' + (cr.country || cr.iso)) + '"></div>' +

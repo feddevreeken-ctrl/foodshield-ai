@@ -164,7 +164,8 @@
       + (boxes ? '<span><b class="k-box"></b>no flag</span><span><b class="k-box" style="background:' + LVC.watch + ';border-color:' + LVC.watch + '"></b>watch</span><span><b class="k-box" style="background:' + LVC.warning + ';border-color:' + LVC.warning + '"></b>warning</span>'
         + (alert ? '<span><b class="k-box" style="background:' + LVC.alert + ';border-color:' + LVC.alert + '"></b>alert</span>' : '') : '') + '</span>';
   }
-  function grows(fig, P, regs, name) {
+  /* `over`: the overview map, many flagged regions and no production; the table below it is the keyboard route. */
+  function grows(fig, P, regs, name, over) {
     if (!window.d3) return;
     var geo = window._geoPromise || (window._geoPromise = fetch(K.ROOT + 'data/geo/ne_50m_admin_0_countries.geojson').then(function (r) { if (!r.ok) throw new Error('geo ' + r.status); return r.json(); }));
     geo.then(function (g) {
@@ -181,14 +182,14 @@
         else if (eu && euRow && eu.has(iso)) fills += '<path class="pc is-eu" d="' + d + '"><title>' + esc(K.cname(iso) + ': inside the EU27 total, ' + share(euRow.share) + ' of world ' + name + '; USDA does not split it by member state') + '</title></path>';
         else land += d;
       });
-      var Z = 7, hit = 24, bx = (regs || []).slice().sort(function (a, b) { return (LVC[a.level] ? 1 : 0) - (LVC[b.level] ? 1 : 0); }).map(function (rg) {
+      var Z = over ? 6 : 8, hit = over ? 14 : 24, bx = (regs || []).slice().sort(function (a, b) { return (LVC[a.level] ? 1 : 0) - (LVC[b.level] ? 1 : 0); }).map(function (rg) {
         var q = rg.lon != null && rg.lat != null ? pr([rg.lon, rg.lat]) : null; if (!q) return '';
         var c = LVC[rg.level], href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/?tab=map&region=' + encodeURIComponent(rg.id);
         var t = K.cleanPlace(rg.area) + ', ' + K.cname(rg.iso) + ': ' + ((window.FSCrop && FSCrop.word[rg.level]) || rg.level);
-        return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '" aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
+        return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '"' + (over ? ' tabindex="-1"' : '') + ' aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
           + '<rect class="rb' + (c ? ' is-f' : '') + '" x="' + (q[0] - Z / 2).toFixed(1) + '" y="' + (q[1] - Z / 2).toFixed(1) + '" width="' + Z + '" height="' + Z + '"' + (c ? ' style="fill:' + c + '"' : '') + '/><title>' + esc(t) + '</title></a>';
       }).join('');
-      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc('Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions') + '">'
+      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(over ? (regs || []).length + ' flagged growing regions in the world, by level' : 'Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions') + '">'
         + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6b6960" stroke-width="1.6"/></pattern></defs>'
         + '<path class="land" d="' + land + '"/>' + fills + bx + '</svg>';
     }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the production map is not drawn.</p>'; });

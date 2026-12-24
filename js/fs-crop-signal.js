@@ -32,6 +32,22 @@
     return d.toLocaleDateString('en-GB', s.length === 7 ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   };
 
+  /* Words for the reader (2026-12-24): a beet or potato has no grain to fill, and "0.346 m3/m3 ... (normal 0.488)" says nothing to a
+     buyer. Only the text changes here; stages, numbers and levels stay as the pipeline wrote them. */
+  var FILL = { sugar_beet: 'root filling', cassava: 'root filling', yams: 'tuber filling', sweet_potatoes: 'root filling', potatoes: 'tuber filling', soybeans: 'pod filling', groundnuts: 'pod filling',
+    beans: 'pod filling', peas: 'pod filling', chickpeas: 'pod filling', lentils: 'pod filling', cowpeas: 'pod filling', cotton: 'boll filling', sunflower: 'seed filling', rapeseed: 'seed filling' };
+  var ROOTS = { sugar_beet: 1, cassava: 1, yams: 1, sweet_potatoes: 1, potatoes: 1 };
+  function plainText(s, crop) {
+    s = s.replace(/([Rr]oot-zone soil) (dry|wet) \(([\d.]+) m3\/m3 at 0-100 cm, \d{4}-\d{2}-\d{2} to (\d{4}-\d{2}-\d{2}) \(normal ([\d.]+)\)\)/g, function (m, a, w, v, to, n) {
+      var p = Math.round(100 * (v / n - 1)); return isFinite(p) && p && (p < 0) === (w === 'dry') ? a + ' ' + Math.abs(p) + '% ' + (p < 0 ? 'drier' : 'wetter') + ' than normal (week to ' + fmtDate(to) + ')' : m; });
+    if (FILL[crop]) s = s.replace(/grain fill(?!ing)/g, FILL[crop]);
+    return ROOTS[crop] ? s.replace(/\bflowering\b/g, 'mid-season') : s;
+  }
+  function plain(o, crop) {
+    ['reason', 'cause'].forEach(function (k) { if (typeof o[k] === 'string') o[k] = plainText(o[k], crop); });
+    [o.driver, o.effect && o.effect.record].forEach(function (x) { if (x && x.stage_label) x.stage_label = plainText(x.stage_label, crop); });
+    var t = o.effect && o.effect.timing; if (t && t.stage) t.stage = plainText(t.stage, crop);
+  }
   function load() {
     if (S.data) return Promise.resolve(S.data);
     if (S.p) return S.p;
@@ -40,6 +56,8 @@
       if (!d || !Array.isArray(d.regions) || !d.country_crops || typeof d.country_crops !== 'object' || !d.crops || typeof d.crops !== 'object') throw new Error('crop_signals.json malformed');
       d._meta = j._meta || {}; S.data = d; S.byId = {};
       d.regions.forEach(function (r) { S.byId[r.id] = r; });
+      /* wording never costs the reader the data */
+      try { d.regions.forEach(function (r) { plain(r, r.crop); }); Object.keys(d.country_crops).forEach(function (iso) { d.country_crops[iso].forEach(function (x) { plain(x, x.crop); }); }); } catch (e) { console.warn('[FoodShield] crop wording failed', e); }
       return d;
     }).catch(function (e) { S.err = String(e.message || e); S.p = null; throw e; });
     return S.p;

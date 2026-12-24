@@ -107,7 +107,7 @@
       var tot = ar.reduce(function (a, b) { return a + b; }, 0), keep = ps.filter(function (p, i) { return ar[i] >= tot * 0.03; });
       if (keep.length && keep.length < ps.length) { fit = { type: 'MultiPolygon', coordinates: keep.map(function (p) { return p.coordinates; }) }; centre = d3.geoCentroid(fit); note = ' Main landmass shown.'; }
     }
-    var W = narrow ? 330 : 680, H = narrow ? 270 : 420, LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 172, gapW = narrow ? 18 : 44;
+    var W = narrow ? 330 : 1100, H = narrow ? 270 : 470, LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 290, gapW = narrow ? 18 : 60;
     var located = rows.filter(function (r) { return cropBox(r, M) || (Number.isFinite(r.lon) && Number.isFinite(r.lat)); });
     var nFlag = located.filter(flagged).length, maxLab = Math.max(1, Math.floor((H - 8) / (blockH + 6)));
     var right = nFlag ? W - labelW - gapW : W - 16;
@@ -136,7 +136,7 @@
       } else if (xy) mark = '<circle class="cf-region-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="3"';
       if (!mark) return;
       var area = place(r), nm = cap(clean(r.crop_label || r.crop));
-      visual += '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(nm + ', ' + area + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + mark + ' pointer-events="all" fill="' + (fl ? col : 'none') + '" fill-opacity="' + (fl ? '.4' : '0') + '" stroke="' + col + '" stroke-opacity="' + (fl ? '1' : '.7') + '" stroke-width="1.5"/></a>';
+      visual += '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(nm + ', ' + area + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + mark + ' pointer-events="all" fill="' + (fl ? col : 'none') + '" fill-opacity="' + (fl ? '.28' : '0') + '" stroke="' + col + '" stroke-opacity="' + (fl ? '.75' : '.4') + '" stroke-width="1"/></a>';
       if (fl && xy && Number.isFinite(xy[0]) && Number.isFinite(xy[1])) labels.push({ r: r, xy: xy, col: col, nm: nm, area: shortPlace(r) });
     });
     /* Too many flagged regions for the frame: keep the highest levels, the rest are in the crop list beside the map. */
@@ -156,14 +156,14 @@
       labels.forEach(function (l) { l.y = Math.max(4, l.y); });
     }
     labels.forEach(function (l) {
-      var cy = l.y + LH / 2 + 1, lines = narrow ? [trunc(l.nm, 18), trunc(l.area, 18)] : [trunc(l.nm + ', ' + l.area, 26)];
+      var cy = l.y + LH / 2 + 1, lines = narrow ? [trunc(l.nm, 18), trunc(l.area, 18)] : [trunc(l.nm + ', ' + l.area, 44)];
       visual += '<a href="' + esc(CtrReport.regionHref(l.r.id)) + '" data-satgo="' + esc(l.r.id) + '"><polyline points="' + l.xy[0] + ',' + l.xy[1] + ' ' + (xl - 6) + ',' + cy + '" fill="none" stroke="' + l.col + '" stroke-opacity=".8" stroke-width="1" vector-effect="non-scaling-stroke"/>'
-        + '<circle cx="' + l.xy[0] + '" cy="' + l.xy[1] + '" r="2" fill="' + l.col + '"/>';
+        + '<circle cx="' + l.xy[0] + '" cy="' + l.xy[1] + '" r="' + (narrow ? 3 : 5) + '" fill="' + l.col + '" stroke="#0b0b0d" stroke-width="1.5"/>';
       lines.forEach(function (s, k) { visual += '<text x="' + xl + '" y="' + (l.y + 11 + k * LH) + '" fill="#eee">' + esc(s) + '</text>'; });
       visual += '<text x="' + xl + '" y="' + (l.y + 11 + lines.length * LH) + '" fill="' + l.col + '">' + esc(WORDS[l.r.level] || l.r.level) + '</text></a>';
     });
     visual += '</svg>';
-    var cap1 = 'Filled box = flagged growing region, grey outline = tracked, no flag. ' + rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', as of ' + dt(date) + '.' + note + (hidden ? ' ' + hidden + ' more flagged in the list.' : '');
+    var cap1 = 'Coloured box = flagged growing region, as the satellite reads it; grey outline = tracked, no flag. ' + rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', as of ' + dt(date) + '.' + note + (hidden ? ' ' + hidden + ' more flagged in the list.' : '');
     return '<figure class="cf-figure cf-mapfig">' + visual + '<figcaption>' + esc(cap1) + '</figcaption></figure>';
   }
   function market(iso) { return cropData && cropData.market ? cropData.market[iso] || null : null; }

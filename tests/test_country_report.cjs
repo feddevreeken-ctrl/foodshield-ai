@@ -282,7 +282,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'supply', 'stress', 'snapshot', 'data', 'flows', 'score', 'prices', 'method'];   // 22 Dec 2026: exposure first
+  const ids = ['verdict', 'snapshot', 'supply', 'stress', 'data', 'flows', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));

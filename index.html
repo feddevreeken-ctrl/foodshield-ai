@@ -1364,6 +1364,10 @@ body {
 #tab-country .ch-why { margin: 4px 0 0; color: var(--t2); line-height: 1.5; }
 #tab-country .ch-m { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 0; color: var(--t3); }
 #tab-country .ch-quiet { margin-top: 10px; }
+#tab-country .ch-map.is-lead { margin: 0 0 28px; }
+#tab-country .ctr-main .is-lead .cf-snapshot { max-height: 560px; }
+#tab-country .ctr-main .fe-big { font-size: 22px !important; } #tab-country .ctr-main .fe-big small { font-size: 12.5px !important; } #tab-country .ctr-main .fe-who h4 { font-size: 16px !important; } #tab-country .ctr-main .fe-why { font-size: 14px !important; }
+#tab-country .ctr-main .ch-sub { margin: 0 0 8px; font-size: 18px !important; font-weight: 600; color: var(--t1); }
 #tab-country .ch-q { list-style: none; margin: 6px 0 0; padding: 0; }
 #tab-country .ch-q li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--b1); color: var(--t2); }
 #tab-country .ch-q span { color: var(--t3); white-space: nowrap; }
@@ -9088,9 +9092,9 @@ body::before {
 .enso-sat-mark { pointer-events:auto !important; }
 .enso-sat-mark i { display:block; width:11px; height:11px; box-sizing:border-box; border:1.5px solid #f2efe6; box-shadow:0 0 0 1px rgba(11,16,23,.75); }
 .enso-sat-mark.is-off i { opacity:.42; }
-/* Rain marks are diamonds, so they never read as the square headline counts on Reported; near-normal rain stays quiet. */
-.enso-sat-mark.is-rain i { width:9px; height:9px; margin:1px; transform:rotate(45deg); }
-.enso-sat-mark.is-rain.is-quiet i { opacity:.5; }
+/* Crop readings are dots, so they never read as the square headline counts; near-normal rain stays quiet. */
+#tab-elnino .enso-sat-mark i { border-radius:50% !important; }
+.enso-sat-mark.is-quiet i { width:7px; height:7px; margin:2px; border-width:1px; opacity:.45; }
 .enso-sat-mark:hover i { border-color:#fff; box-shadow:0 0 0 2px rgba(11,16,23,.9); }
 .enso-callout { display:block; width:210px; padding:2px 0 2px 9px; border-left:1px solid #3a4250; text-decoration:none; }
 .enso-callout .t { display:block; font-size:12px; line-height:1.3; font-weight:500; color:#ebe9e2; text-shadow:0 0 3px #0b1017, 0 0 6px #0b1017; }
@@ -9193,7 +9197,7 @@ body::before {
 #enso-map .leaflet-marker-icon.enso-pchip { position:absolute; box-sizing:border-box; background:rgba(11,16,23,.9); border:1px solid #3a3d44; padding:3px 6px 3px 8px; color:#c9c6bd; font:11px/1.25 'Geist',sans-serif; white-space:nowrap; cursor:pointer; overflow:hidden; }
 .enso-pchip { position:relative; box-sizing:border-box; background:rgba(11,16,23,.9); border:1px solid #3a3d44; padding:3px 6px 3px 8px; font:11px/1.25 'Geist',sans-serif; white-space:nowrap; width:max-content; }
 #enso-map .enso-pchip:hover, #enso-map .enso-pchip:focus-visible { border-color:#8b8980; outline:none; z-index:1000 !important; }
-.enso-pchip > .enso-pchip-s { position:absolute; left:0; top:0; bottom:0; width:3px; }
+.enso-pchip > .enso-pchip-s { display:none; }
 .enso-pchip > .enso-pchip-h { display:flex; gap:8px; justify-content:space-between; align-items:baseline; }
 .enso-pchip-h > .enso-pchip-n { color:#c9c6bd; }
 .enso-pchip-h > b { color:#ebe9e2; font:500 11.5px/1.2 'Geist Mono',monospace; }
@@ -11493,7 +11497,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 @media (max-width:1359px) { #tab-elnino .enso-view-desc .enso-view-cap { display:none; } }
 #tab-elnino #enso-live-count { display:inline; margin-left:8px; padding:0; border:0; background:none; color:inherit; font:12px/1.3 'Geist Mono',monospace; }
 #tab-elnino #enso-view-nav .viewswitch-btn:focus-visible { outline-offset:-3px; }
-#tab-elnino .enso-log { font-size:12px; }
+#tab-elnino .enso-log { font:400 12.5px/1.5 'Geist',sans-serif !important; color:var(--t3); }
 #tab-elnino .enso-ruler { gap:0; padding-bottom:16px; }
 #tab-elnino .enso-ruler-axis { height:32px; stroke-width:1; }
 #tab-elnino .enso-ruler-axis rect { fill:var(--plate); }
@@ -14144,6 +14148,16 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino #enso-view-nav.enso-chain6 { align-items:stretch; }
 #tab-elnino .enso-plate > .plate-body { padding-left:0; padding-right:0; }
 #tab-elnino .enso-kpi { border-top-width:1px; padding-top:10px; } #tab-elnino .enso-kpi-v { font-size:24px; }
+/* 2026-12-24 court: the figures stand beside the headline, so the map or chart starts in the first screen. */
+@media (min-width:1100px) {
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-story-main { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:0 56px; align-items:start; max-width:none; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-story-main > * { grid-column:1; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-story-main > .enso-kpis { grid-column:2; grid-row:1 / span 5; grid-template-columns:minmax(0,1fr); gap:0; max-width:none; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-kpi { display:grid; grid-template-columns:150px minmax(0,1fr); gap:0 20px; padding:9px 0; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-kpi-v { grid-row:1 / span 2; font-size:22px; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-kpi-l { margin:0; }
+  #tab-elnino .enso-story-row:not(:has(.enso-watch)) .enso-kpi-d { margin-top:3px; }
+}
 #tab-elnino .enso-kpi-d, #tab-elnino .enso-story-upd { font:400 12.5px/1.4 'Geist',sans-serif; }
 #tab-elnino #enso-view-nav.enso-chain6 .enso-view-label { font:600 14px/1.3 'Geist',sans-serif !important; letter-spacing:0; text-transform:none; color:var(--t1); }
 #tab-elnino #enso-view-nav.enso-chain6 .ch-s { font:400 12.5px/1.35 'Geist',sans-serif; color:var(--t2); }
@@ -14156,7 +14170,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .hve-c { min-width:0; } #tab-elnino .hve-c small { display:block; font-size:12.5px; line-height:1.4; color:var(--t2); margin-top:2px; }
 #tab-elnino .hve-big { font-size:19px; font-weight:600; font-variant-numeric:tabular-nums; }
 #tab-elnino .hve-t { position:relative; display:block; height:16px; margin:4px 0; } #tab-elnino .hve-t i { position:absolute; display:block; }
-#tab-elnino .hve-t .z { top:0; bottom:0; width:1px; background:var(--t3); } #tab-elnino .hve-t .r { top:7px; border-top:2px dashed var(--t1); } #tab-elnino .hve-t .m { top:2px; height:12px; width:3px; margin-left:-1px; background:var(--t1); }
+#tab-elnino .hve-t .z { top:0; bottom:0; width:1px; background:var(--t3); } #tab-elnino .hve-t .r { top:5px; height:6px; background:#c9773a; opacity:.6; } #tab-elnino .hve-t .m { top:2px; height:12px; width:3px; margin-left:-1px; background:var(--t1); }
 #tab-elnino .hve-ax { position:relative; padding-bottom:18px; } #tab-elnino .hve-ax i { position:absolute; bottom:0; transform:translateX(-50%); font-style:normal; font-size:12px; white-space:nowrap; } #tab-elnino .hve-ax i:first-of-type { transform:none; } #tab-elnino .hve-ax i:last-of-type { transform:translateX(-100%); }
 #tab-elnino #enso-hitlist .hit-table :is(th,td).num, #tab-elnino #enso-hitlist .hit-table .num :is(b,span,a), #tab-elnino #enso-whopays .awb-table :is(th,td,th *,td *) { font-family:'Geist',sans-serif !important; }
 #tab-elnino .hve-lv { display:inline-flex; gap:7px; align-items:center; font-weight:600; }
@@ -14268,7 +14282,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino #subview-ensolive .p4-track { position:relative; height:34px; margin-inline:8px; isolation:isolate; }
 #tab-elnino #subview-ensolive .p4-month { position:absolute; inset-block:0; border-left:1px solid var(--grid); pointer-events:none; }
 #tab-elnino #subview-ensolive .p4-today { position:absolute; inset-block:-18px -18px; border-left:1px solid var(--warm); opacity:.65; pointer-events:none; }
-#tab-elnino #subview-ensolive .p4-bar { position:absolute; top:12px; height:10px; box-sizing:border-box; min-width:2px; color:var(--t2); border:1px solid currentColor; }
+#tab-elnino #subview-ensolive .p4-bar { position:absolute; top:12px; height:10px; box-sizing:border-box; min-width:4px; color:#e0a37a; border:1px solid currentColor; }
 #tab-elnino #subview-ensolive .p4-attributed { background:var(--t2); }
 #tab-elnino #subview-ensolive .p4-pattern_consistent { border:2px dashed var(--t2); background:var(--plate); }
 #tab-elnino #subview-ensolive .p4-not_assessed { border:2px dotted var(--t3); opacity:.55; }
@@ -14646,7 +14660,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <button class="subnav-btn active" data-tab="global" data-sub-group="explore" onclick="showTab('global',this)" title="World map: risk score, satellite imagery and data, and early-warning crop regions.">Map</button>
   <button class="subnav-btn" data-tab="country" data-sub-group="explore" onclick="showTab('country',this)" title="A country's full profile: and, in the same tab, its import/export flow atlas, supplier concentration and chokepoint exposure.">Country &amp; Flows</button>
   <button class="subnav-btn" data-tab="commodities" data-sub-group="explore" onclick="showTab('commodities',this)">Commodities</button>
-  <button class="subnav-btn" data-tab="elnino" data-sub-group="explore" onclick="showTab('ensoharvest',this)" title="El Niño / La Niña: the live ENSO state, and each country's crop response measured from 64 years of FAOSTAT yield history.">El Niño<span class="subnav-shock-pill" id="enso-nav-pill" style="display:none"></span></button>
+  <button class="subnav-btn" data-tab="elnino" data-sub-group="explore" onclick="showTab('elnino',this)" title="El Niño / La Niña: the live ENSO state, and each country's crop response measured from 64 years of FAOSTAT yield history.">El Niño<span class="subnav-shock-pill" id="enso-nav-pill" style="display:none"></span></button>
   <!-- Analyze -->
   <button class="subnav-btn" data-tab="scenario" data-sub-group="analyze" onclick="showTab('gap',this)" title="What a flagged harvest does to supply, a shock stress test, and the 2030 outlook: scenarios, not predictions.">Supply gap</button>
   <button class="subnav-btn" data-tab="score" data-sub-group="analyze" onclick="showTab('score',this)" title="Global ranking by risk score, how the score is built, and the 2×2 dependency matrix. Country comparison opens from this tab.">Rankings</button>
@@ -15349,12 +15363,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     <div class="content-page enso-root">
 
   <div id="enso-view-nav" class="viewswitch" hidden role="tablist" aria-label="El Niño views">
+    <button class="viewswitch-btn active" id="viewbtn-elnino" role="tab" aria-selected="true" tabindex="0" aria-controls="subview-elnino" onclick="showTab('elnino',this)"><span class="enso-view-label">Ocean</span><span class="enso-view-desc">climate signal</span></button>
+    <button class="viewswitch-btn" id="viewbtn-ensorain" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensorain" title="Rain: where El Niño usually shifts rain, and whether the crop belts show it now." onclick="showTab('ensorain',this)"><span class="enso-view-label">Rain</span><span class="enso-view-desc">rain belts</span></button>
     <button class="viewswitch-btn" id="viewbtn-ensoharvest" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensoharvest" title="Production exposure: which harvests El Niño could hit, and whether the risk is confirming." onclick="showTab('ensoharvest',this)"><span class="enso-view-label">Harvests</span><span class="enso-view-desc">production exposure</span></button>
     <button class="viewswitch-btn" id="viewbtn-ensowater" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensowater" title="Supply movement: whether lost supply can still move and be replaced." onclick="showTab('ensowater',this)"><span class="enso-view-label">Shipping</span><span class="enso-view-desc">supply movement</span></button>
     <button class="viewswitch-btn" id="viewbtn-ensomoney" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensomoney" title="Market transmission: whether the shock is reaching prices and affordability." onclick="showTab('ensomoney',this)"><span class="enso-view-label">Prices</span><span class="enso-view-desc">market transmission</span></button>
     <button class="viewswitch-btn" id="viewbtn-ensolive" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensolive" title="Observed impacts: what agencies and reporters say is actually happening." onclick="showTab('ensolive',this)"><span class="enso-view-label">Reported</span><span class="enso-view-desc">observed impacts</span></button>
-    <button class="viewswitch-btn" id="viewbtn-ensorain" role="tab" aria-selected="false" tabindex="-1" aria-controls="subview-ensorain" title="Rain: where El Niño usually shifts rain, and whether the crop belts show it now." onclick="showTab('ensorain',this)"><span class="enso-view-label">Rain</span><span class="enso-view-desc">rain belts</span></button>
-    <button class="viewswitch-btn active" id="viewbtn-elnino" role="tab" aria-selected="true" tabindex="0" aria-controls="subview-elnino" onclick="showTab('elnino',this)"><span class="enso-view-label">Ocean</span><span class="enso-view-desc">climate signal</span></button>
   </div>
       <div id="enso-status-home"></div>
       <section id="enso-hero" class="enso-sec" aria-label="Current ocean state"></section>
@@ -33736,6 +33750,10 @@ function renderCountryTab() {
 
     ${liveFeedWarningHTML(c, { context: 'country' })}
 
+    <section id="ctr-s-snapshot" class="ctr-now ctr-s">
+      ${_cnSec('Crops at home')}
+      <div id="ctr-now-snapshot">${_cnWait('crop regions')}</div>
+    </section>
     <section id="ctr-s-supply" class="ctr-now ctr-s"${_ctrState ? ' hidden' : ''}>
       ${_cnSec('Where its food comes from')}
       <div id="ctr-now-supply">${_cnWait('trade partners')}</div>
@@ -33743,10 +33761,6 @@ function renderCountryTab() {
     <section id="ctr-s-stress" class="ctr-now ctr-s"${_ctrState ? ' hidden' : ''}>
       ${_cnSec('What could interrupt it')}
       <div id="ctr-now-stress">${_cnWait('crop and supplier stresses')}</div>
-    </section>
-    <section id="ctr-s-snapshot" class="ctr-now ctr-s">
-      ${_cnSec('Crops at home')}
-      <div id="ctr-now-snapshot">${_cnWait('crop regions')}</div>
     </section>
     <section id="ctr-s-data" class="ctr-now ctr-s">
       ${_cnSec(_ctrState ? 'Against other states' : 'Against other countries')}
@@ -48252,7 +48266,7 @@ function fsReportMailHref() {
          Harvests opens on the ranked answer (which harvests, how much, when, how sure, crops now) and its track-record
          fold; the map follows them. */
       /* 2026-12-16 rebuild: Ocean's map follows CPC's odds, Harvests' map the bar chart, every other lens's its lead. */
-      var after = S.sub === 'ensoharvest' ? (document.getElementById('enso-hitlist') || document.getElementById('enso-hvbars')) : S.sub === 'elnino' ? document.getElementById('enso-strengths')
+      var after = S.sub === 'ensoharvest' ? (document.getElementById('enso-hitlist') || document.getElementById('enso-hvbars')) : S.sub === 'elnino' ? document.getElementById('enso-lead-elnino')
         /* 2026-12-24 court: on Shipping, Prices and People the answer comes before the map too. */
         : (document.getElementById({ ensowater: 'enso-lanes-open', ensomoney: 'enso-priceanalog', ensolive: 'enso-live' }[S.sub]) || document.getElementById('enso-lead-' + S.sub));
       if (after && after.parentElement === sv) { if (after.nextElementSibling !== grid) { after.after(grid); resizeEnsoMap(); } return; }
@@ -51016,7 +51030,7 @@ function fsReportMailHref() {
     var nOf = function (st) { return threads.filter(function (t) { return t.state === st; }).length; };
     var quiet = open.filter(function (t) { return t.event_confidence.n_independent < 2 && !t.material; }).length;
     return '<div class="enso-legend-t">Where each report stands</div>' +
-      (T ? sect('confirmed', 'Confirmed', 'Still open, from two or more independent publishers.', conf) +
+      (T ? sect('confirmed', 'Confirmed, still open', 'From two or more independent publishers.', conf) +
         sect('early', 'Early signal', 'One source, but material.', early) : '<p class="enso-rank-note">The event threads did not load.</p>') +
       sect('response', 'Response', 'Export measures, appeals, anticipatory action.', resp) +
       (T ? '<details class="enso-rank-more enso-rq-rule"><summary><span>How rows are sorted, and what is left out</span></summary>' + bulletList([
@@ -51674,7 +51688,7 @@ function fsReportMailHref() {
       gdacs:'Land colour: reported drought and flood severity', ipc:'Land colour: population in IPC phase 3+',
       sst:'Sea: °C against the 1971-2000 average'};
     el.textContent = (marks[S.mode] || 'Reference geography') + ' · ' + m.date + '.'; el.removeAttribute('title');
-    if (S.sub === 'ensorain' && S.mode === 'rain') el.textContent = 'Hatched: where published studies find El Niño shifts rain · solid diamonds: crop-belt rain, last 30 days, observed' + (S.satrain && S.satrain.generated_at ? ' (' + isoText(String(S.satrain.generated_at).slice(0, 10)) + ')' : '') + '.';
+    if (S.sub === 'ensorain' && S.mode === 'rain') el.textContent = 'Hatched: where published studies find El Niño shifts rain · dots: crop-belt rain, last 30 days, observed' + (S.satrain && S.satrain.generated_at ? ' (' + isoText(String(S.satrain.generated_at).slice(0, 10)) + ')' : '') + '.';
     if (S.sub === 'ensoharvest' && S.mode === 'harvest27') { var tc = storyCase() || (S.outlook && S.outlook.cases && S.outlook.cases.record); var od0 = S.dist && S.dist.target && S.dist.target.oni_draw; el.textContent = 'Hatched: our model at ' + stRecWords(tc) + (od0 && tc && Math.abs(od0.p50 - tc.oni) >= 0.05 ? ', slightly ' + (od0.p50 > tc.oni ? 'weaker' : 'stronger') + ' than the forecast winter used in the chart above' : '') + '; not a forecast · solid: observed now.'; if (tc && typeof tc.oni === 'number') el.title = 'Scenario: ONI ' + num(tc.oni, 1); }
     var sn = S.mode === 'sst' && sstScene(), scT = sn && sn.view === 'class' && sn.cls;
     /* One line each, so the map stays within 110px of its title; the base periods and caveats sit in the key. */
@@ -52221,6 +52235,9 @@ function fsReportMailHref() {
      the modelled maps, so a reader can set the modelled El Niño harm against what the crop areas show today. One fixed-size
      square per crop area, coloured by its published class (NOAA VHI on Harvests, CHIRPS SPI on Reported), drawn solid beside the
      hatched or filled model. Only areas in a published El Niño region; faded when the crop is out of season. Off by default. */
+  /* Rain runs brown (dry) to teal (wet), like the hatching and the Ocean map; the red and orange of the published SPI table
+     are the warning colours on this site. The classes are the file's own. */
+  var RAIN_INK = { extremely_dry: '#8c510a', severely_dry: '#bf812d', moderately_dry: '#dfc27d', near_normal: '#a8a69d', moderately_wet: '#9bd3ca', very_wet: '#4aa79c', extremely_wet: '#0f766c' };
   function syncSatMarks() {
     if (!S.map || typeof L === 'undefined' || !L.divIcon) return;
     (S.satPins || []).forEach(function (m) { try { S.map.removeLayer(m); } catch (e) {} }); S.satPins = [];
@@ -52243,7 +52260,7 @@ function fsReportMailHref() {
       var off = isOff(r), same = rain && r.cell ? also[r.cell.index] || [] : [], when = isoText(r.as_of || r.data_date || '');
       var fig = veg ? 'VHI ' + Math.round(r.vhi) + ', week to ' + when + ' · NOAA STAR vegetation health, 4 km cropland' : '30-day SPI ' + (r.d30 && typeof r.d30.spi === 'number' ? num(r.d30.spi, 1) : 'n/a') + ', to ' + when + ' · CHIRPS v3, satellite and gauge';
       var m = L.marker([r.lat, r.lon], { keyboard: false, ensoSource: 'sat', zIndexOffset: -1000 * ((rank[r.class] || 0) + 4 + (off ? 10 : 0)), icon: L.divIcon({ className: 'enso-sat-mark' + (veg ? '' : ' is-rain') + (off ? ' is-off' : '') + (r.class === 'near_normal' ? ' is-quiet' : ''), iconSize: [11, 11], iconAnchor: [5.5, 5.5],
-        html: '<i style="background:' + esc(r.colour) + '"></i>' }) });
+        html: '<i style="background:' + esc((rain && RAIN_INK[r.class]) || r.colour) + '"></i>' }) });
       m.bindTooltip('<b>' + esc(nameFor(r.iso)) + ' ' + esc(cropName(r.crop)) + '</b> · ' + esc(r.class_label || r.class) + '<br>' + esc(r.meaning || r.area || '') + (same.length ? '<br><small>Same rain cell: ' + esc(same.slice(0, 5).join(', ') + (same.length > 5 ? ' +' + (same.length - 5) : '')) + '</small>' : '') + '<br><small>Observed · ' + esc(fig) + '</small><br><small>Click: satellite report on the main map</small>', { direction: 'top', opacity: .96, offset: [0, -4] });
       /* 2026-12-15 (owner: "links to the satellite data"): a mark opens that area's satellite report, as the row chips do. */
       m.on('click', function () { if (!r.id || !satGo(r.id)) { if (typeof selectCountry === 'function') selectCountry(r.iso, { fly: false }); } });
@@ -54553,10 +54570,10 @@ function fsReportMailHref() {
   /* One key row for a satellite overlay: three class squares in the file's own colours, then what a square means. */
   function satKeyRow(kind) {
     var veg = kind === 'veg', D = veg ? S.satveg : S.satrain, cl = (D && D.classes && D.classes.classes) || [], pick = cl.map(function (x) { return x.class; });
-    var sq = pick.map(function (k) { var c = cl.filter(function (x) { return x.class === k; })[0]; return c ? '<i style="width:8px;height:8px;border:1px solid #f2efe6;box-sizing:border-box;' + (veg ? '' : 'transform:rotate(45deg);margin:0 2px;') + 'background:' + esc(c.colour) + '"></i>' : ''; }).join('');
+    var sq = pick.map(function (k) { var c = cl.filter(function (x) { return x.class === k; })[0]; return c ? '<i class="enso-satk" style="width:8px;height:8px;border:1px solid #f2efe6;border-radius:50% !important;box-sizing:border-box;background:' + esc((!veg && RAIN_INK[k]) || c.colour) + '"></i>' : ''; }).join('');
     var when = D && (D.data_date || D.as_of) ? ' as of ' + esc(isoText(D.data_date || D.as_of)) : '';
     return krow('<span style="display:flex;gap:2px;align-items:center">' + sq + '</span>', veg ? 'Satellite now · NOAA VHI, drought to favourable' : 'Rain now · CHIRPS SPI, dry to wet',
-      (veg ? 'Cropland greenness against 1982-2025, ' : 'Last 30 days of rain against 1991-2020, ') + (veg ? 'one square per crop area' : 'one diamond per 2.5° rain cell with crops') + ' in a published El Niño region' + when + '. Colour is the class, a fixed size. Marks overlap when zoomed out' + (veg ? ', the worst class on top' : '') + '; zoom in to part them. Faded: out of season. Hover for the reading.');
+      (veg ? 'Cropland greenness against 1982-2025, ' : 'Last 30 days of rain against 1991-2020, ') + (veg ? 'one dot per crop area' : 'one dot per 2.5° rain cell with crops') + ' in a published El Niño region' + when + '. Colour is the class, a fixed size. Marks overlap when zoomed out' + (veg ? ', the worst class on top' : '') + '; zoom in to part them. Faded: out of season. Hover for the reading.');
   }
   function harvestKey() {
     var st = storyNow(), ic = function (inner) { return '<svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16"><circle r="6.2" fill="#0b1017" stroke="#f2efe6" stroke-width="1.5"/>' + inner + '</svg>'; };
@@ -57107,7 +57124,7 @@ function fsReportMailHref() {
      affected, and one "Evidence and method" fold that holds everything else (index names, tiers, track record, scenario
      mechanics, sources and the feed review). Every figure is read from the feeds; a number whose feed is missing is left
      out rather than filled in. ===== */
-  var STORY_SUBS = ['ensoharvest', 'ensowater', 'ensomoney', 'ensolive', 'ensorain', 'elnino'];   // 2026-12-24 court: what it does first, why it does it last
+  var STORY_SUBS = ['elnino', 'ensorain', 'ensoharvest', 'ensowater', 'ensomoney', 'ensolive'];   // 2026-12-24 owner: the ocean first, then what follows from it
   var STORY_EV = {
     elnino: 'the readings in detail, how good the forecasts were, how it works, the next twelve months, agency notes, sources',
     ensoharvest: 'our model in full, its track record, the crop lookup, seasons, studies, sources',
@@ -57297,10 +57314,10 @@ function fsReportMailHref() {
     return out.sort(function (a, b) { return a.t - b.t; }).slice(0, 4);
   }
   /* The six steps. 2026-12-16 (owner: "the el nino rain tab doesnt open anything"): Rain is a lens of its own now. */
-  var STORY_CHAIN = [['ensoharvest', 'Harvests'], ['ensowater', 'Shipping'], ['ensomoney', 'Prices'], ['ensolive', 'People'], ['ensorain', 'Rain'], ['elnino', 'Ocean']];
+  var STORY_CHAIN = [['elnino', 'Ocean'], ['ensorain', 'Rain'], ['ensoharvest', 'Harvests'], ['ensowater', 'Shipping'], ['ensomoney', 'Prices'], ['ensolive', 'People']];
   function storyChain(F) {
     var nav = document.getElementById('enso-view-nav'); if (!nav) return;
-    nav.classList.add('enso-chain6'); nav.setAttribute('aria-label', 'El Niño: what it does to harvests, ships, prices and people, then the rain and the ocean behind it');
+    nav.classList.add('enso-chain6'); nav.setAttribute('aria-label', 'El Niño: the ocean, the rain it shifts, then harvests, ships, prices and people');
     STORY_CHAIN.forEach(function (c) {
       var b = document.getElementById('viewbtn-' + c[0]); if (!b) return; var st = F.chain[c[0]];
       b.innerHTML = '<span class="enso-view-label">' + c[1] + '</span>' + (st ? '<span class="ch-s">' + esc(st.s) + '</span><span class="ch-n">' + esc(st.n) + '</span>' : '<span class="ch-n">no reading</span>');
@@ -57358,7 +57375,7 @@ function fsReportMailHref() {
     };
     return '<figure class="enso-plate is-modelled enso-hvbars-plate" data-kind="modelled">' + plateHead('What El Niño could do to each harvest', 'Our model on NOAA’s forecast for this winter, beside the crop today', stamp(metaDate('dist')), 'modelled') +
       '<div class="plate-body"><div class="hve"><div class="hve-hd" aria-hidden="true"><span>Harvest</span><span class="hve-ax">What El Niño could do<i style="left:0">' + LO + '%</i><i style="left:' + X(0) + '%">0</i><i style="left:100%">+' + HI + '%</i></span><span>Crop now</span><span>When</span><span>Who feels it</span></div><ul>' + HR.map(row).join('') + '</ul></div>' +
-      '<p class="enso-plate-foot">Dashed line: 9 in 10 outcomes of our model of past harvests. Tick: a winter as strong as 2015-16, the strongest it learned from. A scenario, not a forecast, against a year without El Niño. Crop now: satellite and rain readings, observed.' + leftOut + ' <a href="/?tab=gap" class="enso-inline-link" data-goto-lens="gap">Size a loss and find other suppliers →</a> </p></div></figure>';
+      '<p class="enso-plate-foot">Bar: 9 in 10 outcomes of our model of past harvests. Tick: a winter as strong as 2015-16, the strongest it learned from. A scenario, not a forecast, against a year without El Niño. Crop now: satellite and rain readings, observed.' + leftOut + ' <a href="/?tab=gap" class="enso-inline-link" data-goto-lens="gap">Size a loss and find other suppliers →</a> </p></div></figure>';
   }
   function storyPut(ev, n, before) { if (n && n.parentElement !== ev) { if (before && before.parentElement === ev) ev.insertBefore(n, before); else ev.appendChild(n); } }
   function storyApply() {
@@ -57394,7 +57411,7 @@ function fsReportMailHref() {
         var first = sm ? sm.nextElementSibling : null;
         if (sub === 'elnino') {
           var hero = document.getElementById('enso-hero'); if (hero && hero.parentElement !== ev) { ev.insertBefore(hero, first); first = hero; }
-          var oni = pn.querySelector(':scope > .enso-oni-plate'); if (oni) ld.after(oni);  /* 2026-12-22: the run against past events opens the lens, above the odds */
+          var oni = pn.querySelector(':scope > .enso-oni-plate'); if (oni) (pn.querySelector(':scope > .enso-mapgrid') || ld).after(oni);  /* 2026-12-24 (owner: "think what should be first there"): the warm water itself, then the run against past events, then the odds */
           /* 2026-12-16: where El Niño shifts rain is the Rain lens's lead table now; Ocean ends on the map. */
           var reach = document.getElementById('enso-reach'); if (reach) reach.remove();
         }
@@ -57468,7 +57485,7 @@ function fsReportMailHref() {
          the map, CPC's odds and the run against past events stay open; the explainer, the twelve-month calendar, agency
          notes and the mechanism move into the lens's one evidence fold (EVID below). */
       /* 2026-12-16 rebuild: the lead (storyApply), CPC's odds as the lead chart, the map, where rain shifts; the rest folds. */
-      elnino: ['.enso-oni-plate', '#enso-strengths', '.enso-mapgrid', '#enso-indices', '#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'],
+      elnino: ['.enso-mapgrid', '.enso-oni-plate', '#enso-strengths', '#enso-indices', '#enso-pacific', '#enso-next12', '#enso-agencies', '#subview-ensomech'],
       /* r2 2026-12-15 (brief: "move up the forecast table the grain-importer analyst needs"): the forecast answer and its
          track record follow the map; the trace, the season so far and the absorb chart come after. */
       /* 2026-12-15: the answer and its track record lead; the map follows (placeMap does the same). */
@@ -59364,40 +59381,44 @@ function fsReportMailHref() {
 .fsn-lead{position:absolute;left:50%;top:32px;height:1.5px;background:#c9c6bd;opacity:.75;transform-origin:0 50%;pointer-events:none;}
 /* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
    a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
-.fsn-pin,.fsd-mk{--pc:#6b7280;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:7px;background:color-mix(in srgb,var(--pc) 72%,#000);color:#fff;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b0d10,0 2px 5px rgba(0,0,0,.55);}
-.fsn-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:inherit;border:solid #fff;border-width:0 1.5px 1.5px 0;border-radius:0 0 2px 0;}
+.fsn-pin,.fsd-mk{--pc:#c9ccd2;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:4px;background:#141a22;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 70%,#141a22);box-shadow:0 2px 6px rgba(0,0,0,.5);}
+.fsn-pin-wrap:hover .fsn-pin{background:#222b37;}.fsn-pin-wrap.is-open .fsn-pin{background:var(--pc);color:#141a22;}
+.fsn-back{background:none;border:0;padding:0;min-height:28px;color:var(--t2);font:500 12px/1.3 'Geist',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}.fsn-back:hover{color:var(--t1);}
+.fsn-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:inherit;border:solid color-mix(in srgb,var(--pc) 70%,#141a22);border-width:0 1px 1px 0;}
 .fsn-pin>svg{position:relative;z-index:1;}.fsn-pin.is-moved::after{display:none;}
-.fsn-pin.is-major{--pc:#e07a34;}.fsn-pin.is-conflict{--pc:#b06be0;}.fsn-pin.is-logistics{--pc:#22a699;}
+.fsn-pin.is-major{--pc:#f4f1ea;}.fsn-pin.is-conflict{--pc:#cfa3ee;}.fsn-pin.is-logistics{--pc:#6fd3c6;}
 .fsn-rec-h{display:flex;align-items:center;gap:6px;color:#c99ae6;margin-bottom:3px;}.fsn-rec.is-logistics .fsn-rec-h{color:#7fd0c4;}.fsn-rec-h b{font-weight:500;font-size:12px;color:var(--t2);}
 .fsn-row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:500 12px/1.3 'Geist',sans-serif;cursor:pointer;}
 .fsn-row:hover span{text-decoration:underline;}.fsn-row small{display:block;font-size:11px;font-weight:400;color:var(--t2);}.fsn-row b{font:500 11.5px 'Geist Mono',monospace;}.fsn-row svg{color:#c99ae6;}.fsn-row.is-logistics svg{color:#7fd0c4;}
 .fsn-recs>summary{font-size:12px;font-weight:500;color:var(--t1);}.fsn-recs>summary span{font:10px 'Geist Mono',monospace;color:var(--t-meta);}
-.fsn-count{position:absolute;z-index:2;top:-8px;right:-9px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#ebe9e2;color:#0b0b0d;font:600 9.5px/15px 'Geist Mono',monospace;font-style:normal;text-align:center;}
+.fsn-count{position:absolute;z-index:2;top:-7px;right:-8px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:3px;background:#141a22;border:1px solid #59616c;color:#f4f1ea;font:600 10px/13px 'Geist',sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;}
 .leaflet-marker-icon.fsn-pin-wrap:focus-visible{outline:2px solid #f2efe6 !important;outline-offset:2px;}
 .fsn-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);font:11px 'Geist',sans-serif;}
 .fsn-popup .leaflet-popup-content-wrapper,.fsn-popup .leaflet-popup-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);border-radius:3px;}
 .fsn-popup .leaflet-popup-content{margin:10px 12px;max-height:56vh;overflow:auto;}
-.fsn-pop-h{font:500 10px/1.3 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t-meta);margin-bottom:6px;}
-.fsn-card{font:12px/1.45 'Geist',sans-serif;color:var(--t2);padding:9px 0;border-top:1px solid var(--b1);}
+.fsn-pop-h{font:600 16px/1.3 'Geist',sans-serif;color:var(--t1);margin:0 20px 8px 0;}
+.fsn-card{font:13px/1.45 'Geist',sans-serif;color:var(--t2);padding:12px 0;border-top:1px solid var(--b1);}
 .fsn-card:first-of-type{border-top:0;padding-top:2px;}
-.fsn-badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;}
-.fsn-tier{font:600 9.5px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:2px;border:1px solid var(--b3);color:var(--t2);}
-.fsn-tier.is-major{background:#d27a3e;border-color:#d27a3e;color:#0b0b0d;}
-.fsn-tier.is-notable{color:var(--t1);border-color:#8b8980;}
-.fsn-type{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--t1);}
-.fsn-n{font:10px/1 'Geist Mono',monospace;color:var(--t2);}
-.fsn-conf{font:500 9.5px/1 'Geist Mono',monospace;padding:3px 5px;border-radius:2px;border:1px solid;}
-.fsn-conf.is-confirmed{color:#8fbf8f;border-color:rgba(107,163,107,.45);background:rgba(107,163,107,.1);}
-.fsn-conf.is-claim{color:#d9a066;border-color:rgba(196,122,60,.45);background:rgba(196,122,60,.08);}
-.fsn-hl{display:block;color:var(--t1);font-size:13px;font-weight:500;line-height:1.35;text-decoration:none;margin-bottom:3px;}
+.fsn-badges{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin-bottom:4px;}
+.fsn-tier{font:500 12px/1.3 'Geist',sans-serif;color:var(--t2);}
+.fsn-tier.is-major{font-weight:600;color:#f0a26d;}
+.fsn-tier.is-notable{color:var(--t1);}
+.fsn-type{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--t2);}
+.fsn-n,.fsn-conf{font:400 12px/1.3 'Geist',sans-serif;color:var(--t2);}
+.fsn-conf.is-confirmed{color:#8fbf8f;}
+.fsn-hl{display:block;color:var(--t1);font-size:14.5px;font-weight:600;line-height:1.35;text-decoration:none;margin-bottom:3px;}
 a.fsn-hl:hover{text-decoration:underline;}
-.fsn-m{font-size:10.5px;color:var(--t-meta);margin:3px 0;}
-.fsn-cor{margin:6px 0;font-size:11.5px;}
+.fsn-m{font-size:11.5px;color:var(--t-meta);margin:4px 0;}
+.fsn-cor{margin:6px 0;font-size:13px;}
+.fsn-sk{margin:10px 0 8px;}.fsn-sk h5{margin:0 0 2px;font:600 13px/1.35 'Geist',sans-serif;color:var(--t1);}.fsn-sk ul{list-style:none;margin:0;padding:0;}
+.fsn-sk li{padding:7px 0;border-top:1px solid var(--b1);}.fsn-sk li:first-child{border-top:0;}.fsn-sk p{margin:1px 0 0;font-size:12.5px;line-height:1.45;color:var(--t2);}
+.fe-sk1{display:flex;align-items:baseline;gap:8px;}.fe-sk1 b{font-weight:600;color:var(--t1);}.fe-sk1 .fe-lv{font-size:12px;}.fe-sk1 u{margin-left:auto;text-decoration:none;font-size:12.5px;color:var(--t1);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.fsn-dep li{display:grid;grid-template-columns:92px minmax(0,1fr) 36px;align-items:center;gap:0 8px;padding:5px 0;font-size:12.5px;color:var(--t1);}.fsn-dep i{height:6px;background:var(--b1);}.fsn-dep u{display:block;height:6px;background:#6fd3c6;}.fsn-dep b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}.fsn-dep small{grid-column:2/-1;font-size:11.5px;color:var(--t2);}
 .fsn-cor b{color:var(--t1);font-weight:500;}
-.fsn-more{margin-top:6px;font-size:11px;}
+.fsn-more{margin-top:6px;font-size:12px;}
 .fsn-more summary{cursor:pointer;color:var(--t2);}
 .fsn-reasons,.fsn-sec ul,.fsn-srcs{margin:5px 0 0;padding:0;list-style:none;}
-.fsn-reasons li{display:grid;grid-template-columns:34px 1fr;gap:4px;padding:2px 0;font-size:11px;}
+.fsn-reasons li{display:grid;grid-template-columns:34px 1fr;gap:4px;padding:2px 0;font-size:12px;}
 .fsn-reasons li b{font:500 10.5px 'Geist Mono',monospace;color:var(--t1);text-align:right;}
 .fsn-reasons li.fsn-total{border-top:1px solid var(--b1);margin-top:2px;padding-top:4px;color:var(--t1);}
 .fsn-sec{margin-top:6px;font-size:11px;}
@@ -59405,13 +59426,16 @@ a.fsn-hl:hover{text-decoration:underline;}
 .fsn-card a{color:var(--accent);}
 .fsn-card a.fsn-hl{color:var(--t1);}
 .fsn-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;}
-#fsn-panel{position:absolute;top:18px;right:18px;z-index:910;width:340px;max-height:calc(100% - 60px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:10px 12px;font-family:'Geist',sans-serif;}
+/* What a fold or a card reveals fades in, so the eye finds it; zero specificity, so any own animation wins. */
+@keyframes fs-reveal{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){:where(#tab-commodities,#tab-country,#tab-elnino,#sat-rail) :where(details[open]>:not(summary)),:where(#fsn-panel,#sat-report){animation:fs-reveal .16s ease-out}}
+#fsn-panel{position:absolute;top:18px;right:18px;z-index:910;width:340px;max-height:calc(100% - 180px);overflow:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:10px 14px;box-sizing:border-box;box-shadow:var(--shadow-md);font-family:'Geist',sans-serif;}
 #fsn-panel[hidden]{display:none;}
 .fsn-panel-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--t1);margin-bottom:8px;}
 .fsn-panel-h b{font-weight:500;}
 .fsn-x{background:none;border:0;color:var(--t2);font-size:18px;cursor:pointer;width:28px;height:28px;}
 .fsn-ctrl,.fsn-types{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
-.fsn-ctrl button,.fsn-types button{display:inline-flex;align-items:center;gap:4px;background:var(--bg1);border:1px solid var(--b2);color:var(--t2);font:500 11px/1 'Geist',sans-serif;padding:6px 8px;border-radius:3px;cursor:pointer;min-height:28px;}
+.fsn-ctrl button,.fsn-types button{display:inline-flex;align-items:center;gap:4px;background:var(--bg1);border:1px solid var(--b2);color:var(--t2);font:500 12px/1 'Geist',sans-serif;padding:6px 9px;border-radius:3px;cursor:pointer;min-height:30px;}
 .fsn-types button span{font:10px 'Geist Mono',monospace;color:var(--t-meta);}
 .fsn-ctrl button[aria-pressed="true"]{color:#0b0b0d;background:var(--accent);border-color:var(--accent);}
 .fsn-types button[aria-pressed="false"]{opacity:.45;}

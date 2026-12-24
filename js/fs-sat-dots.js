@@ -357,7 +357,7 @@
     var fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; });
     X.floods = X.err.gdacs ? [] : FSSat.floodMarkers({ data: X.d.gdacs }, X.pane);
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.d.crop) : null;  /* as-of date, shared with the answer line */
-    var line = legend(['alert', 'warning', 'watch'].filter(function (k) { return n[k]; }).map(function (k) { return '<div class="fsk-r"><span class="fsk-m">' + FSWarnMap.icon(k, 13) + '</span><span>' + ((window.FSCrop && FSCrop.word[k]) || k) + '</span><b>' + n[k] + '</b></div>'; }).concat([
+    var line = legend([FSWarnMap.levels(n, { key: true })].concat([
       '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag (dots when zoomed in)</span><b>' + ticks + '</b></div>', nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '']),
       'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, nearby regions share a pill with a count per level; Alerts are counted on their own. ' +
