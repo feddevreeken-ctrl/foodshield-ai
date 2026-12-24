@@ -123,7 +123,7 @@ class Sst(unittest.TestCase):
         def hang(url, **k):
             calls.append(url)
             raise _common._StepTimeout("step exceeded")
-        with mock.patch.object(sst, "http_get", hang), mock.patch.object(sst, "_ncei_last", lambda ds: "ncei"):
+        with mock.patch.object(sst, "http_get", hang), mock.patch.object(sst, "_ncei_last", lambda ds, deadline=None: "ncei"):
             with self.assertRaises(_common._StepTimeout):
                 sst._last_time("ds")
             self.assertEqual(sst._last_time("ds"), "ncei")     # the next step does not wait on CoastWatch again

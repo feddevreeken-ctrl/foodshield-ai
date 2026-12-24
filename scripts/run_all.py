@@ -19,7 +19,8 @@ import time
 import traceback
 from pathlib import Path
 
-from _common import DATA_DIR, DEFAULT_STEP_TIMEOUT, _has_existing_data, safe_run
+import _schedule
+from _common import DATA_DIR, DEFAULT_STEP_TIMEOUT, MISSED_ANSWERS, _has_existing_data, safe_run, stored
 
 # Import each refresh module
 import refresh_wfp_country
@@ -426,12 +427,61 @@ RUN_BUDGET_SECONDS = int(os.environ.get("FOODSHIELD_RUN_BUDGET", "5400"))  # 90 
 ALWAYS_RUN = {"Displayed FDRS"}
 
 
+# 2026-12-24 - a second try later in the same run. That day five publishers were silent for 20 minutes while the run
+# went on for another half hour. Label -> the steps that read its file and had already run by then. The pass comes just
+# before RETRY_BEFORE: after the last download, and before the builders that read these files for scores and warnings.
+# Left out on purpose: "Commodity news" also reads gdacs.json, for one of its importance rules, but asks many news hosts.
+RETRY_BEFORE = "El Niño curated numbers"
+RETRY = {
+    "USDA PSD": ("US crop production", "Trade atlas live numbers"), "USDA PSD more crops": ("US crop production",), "US crop condition": (), "US crop production": (),
+    "OISST SST anomaly": (), "OISST monthly SST": ("OISST weekly SST",), "JRC ASAP crop stress": ("Standing crises",),
+    "GDACS hazard events": ("Standing crises", "El Niño auto marks", "El Niño event threads"),
+}
+RETRY_SECONDS = 600             # for the whole pass
+RETRY_LEAVES_SECONDS = 900      # of the run budget for the steps after it (they took 11 minutes on 24 Dec 2026)
+
+
+def retry_missed(failed_labels, run_step, seconds_left):
+    """Run the failed RETRY steps once more, and after a success the steps that read them. Returns the labels that now
+    succeeded. run_step(label, timeout) -> bool; seconds_left() is what remains of the run budget."""
+    started, recovered, readers, tried = time.monotonic(), [], [], []
+    room = lambda: min(RETRY_SECONDS - (time.monotonic() - started), seconds_left() - RETRY_LEAVES_SECONDS)
+    for label in RETRY:
+        if label not in failed_labels:
+            continue
+        if room() < 30:
+            print(f"[SKIP] second try of {label}: no time left in this run")
+            continue
+        print(f"[RETRY] {label}")
+        tried.append(label)
+        if run_step(label, int(min(room(), DEFAULT_STEP_TIMEOUT))):
+            recovered.append(label)
+            readers += [r for r in RETRY[label] if r not in readers]
+    for label in (s[0] for s in STEPS if s[0] in readers and s[0] not in tried):
+        ok = run_step(label, DEFAULT_STEP_TIMEOUT)
+        if ok and label in failed_labels:
+            recovered.append(label)
+        elif not ok and label not in failed_labels:
+            failed_labels.append(label)
+    return recovered
+
+
 def main():
     failures = 0
     failed_labels = []
     skipped_labels = []
     run_started = time.monotonic()
+    by_label = {s[0]: s for s in STEPS}
+
+    def again(label, timeout):
+        return safe_run(label, by_label[label][1], output_name=by_label[label][2], timeout=timeout)
+
     for step in STEPS:
+        if step[0] == RETRY_BEFORE and failed_labels:
+            left = lambda: RUN_BUDGET_SECONDS - (time.monotonic() - run_started)
+            for label in retry_missed(failed_labels, again, left):
+                failed_labels.remove(label)
+            failures = len(failed_labels)
         elapsed = time.monotonic() - run_started
         if elapsed > RUN_BUDGET_SECONDS and step[0] not in ALWAYS_RUN:
             label_only = step[0]
@@ -469,6 +519,17 @@ def main():
         if not ok:
             failures += 1
             failed_labels.append(label)
+
+    # A source that gave no answer, about a file not behind its release calendar (_schedule.py), is reported but does not
+    # turn the run red. Any other failure does (_common._stamp_kept decides).
+    on_schedule = [s[0] for s in STEPS if s[0] in failed_labels and s[0] not in skipped_labels
+                   and s[2] in MISSED_ANSWERS and _schedule.readers_may_use(s[2], stored(s[2]))]
+    if on_schedule:
+        failures -= len(on_schedule)
+        failed_labels = [x for x in failed_labels if x not in on_schedule]
+        maybe = [s[0] for s in STEPS if s[0] in on_schedule and _schedule.may_be_out(s[2], stored(s[2]))]
+        print(f"\n=== No answer from the source, no release due yet: {[x for x in on_schedule if x not in maybe]}")
+        print(f"=== No answer from the source, and a new release may be out: {maybe}")
 
     # v20.32 — Post-flight audit. Every step is supposed to leave a NON-TRIVIAL
     # payload at data/<output> (safe_run preserves last-good data on failure, so

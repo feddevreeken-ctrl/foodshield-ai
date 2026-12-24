@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-24T18:10:29.278534+00:00",
+    "generated_at": "2026-12-24T21:39:56.630384+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
@@ -16,7 +16,7 @@
       "healthy_sources": 75,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-24T18:10:17.974740+00:00",
+      "loaded_at": "2026-12-24T21:39:55.516774+00:00",
       "headline_status": "attention"
     },
     "sources": {
@@ -177,6 +177,19 @@
         "notes": "Condition in percent of the crop; progress in percent of planted area. Each record carries its own week_ending; autumn winter wheat records belong to the next harvest. US is NASS's aggregate of the surveyed states, not all states. No weekly report from December to early April.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "release",
+          "affects": "US crop condition and progress by state",
+          "as_of": "2026-11-30",
+          "next_from": "2027-04-01",
+          "next_to": "2027-04-08",
+          "good_until": "2027-04-10T23:59:00+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:23:13.560341+00:00",
+          "reason": "last refresh failed since 2026-12-24: NASS Crop Progress: RuntimeError: GET https://esmis.nal.usda.gov/publication/crop-progress?page=2 failed after 1 attempts: HTTPSConnectionPool(host='esmis.nal.usda.gov', port=443): Read timed out. (re...",
+          "kind": null
+        },
         "stale": false,
         "last_ok_at": "2026-12-24T04:23:04.975300+00:00"
       },
@@ -193,6 +206,19 @@
         "notes": "Harvested area 1000 ha, yield MT per ha, production 1000 MT; the published value and unit are under original. Bushel weights in lb: corn, sorghum, rye 56; wheat, soybeans 60; barley 48; oats 32. Cotton bales 480 lb; cwt 100 lb; sugar crops in short tons; rice is rough rice. forecast true means the season is not finished. Small states NASS groups as Other States are not listed.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "release",
+          "affects": "US harvested area, yield and production by state",
+          "as_of": "2026-12-10",
+          "next_from": "2027-01-12",
+          "next_to": "2027-01-12",
+          "good_until": "2027-01-14T23:59:00+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:25:32.605290+00:00",
+          "reason": "last refresh failed since 2026-12-24: NASS Crop Production: RuntimeError: GET https://esmis.nal.usda.gov/publication/crop-production-annual-summary failed after 3 attempts: HTTPSConnectionPool(host='esmis.nal.usda.gov', port=443): Read ti...",
+          "kind": null
+        },
         "stale": false,
         "last_ok_at": "2026-12-24T04:23:05.160002+00:00"
       },
@@ -209,6 +235,19 @@
         "notes": "Oats, rye, rapeseed, sunflowerseed, peanut (in shell), cotton lint, sugar (raw value), green coffee, palm oil, soybean meal and oil, per country and marketing year, in 1000 MT. Cotton (1000 480-lb bales) and coffee (1000 60-kg bags) are converted and keep the published figures under original. quality_flag stale: more than two marketing years behind the newest.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "release",
+          "affects": "balances for oilseeds, vegetable oils, cotton, sugar, coffee, oats and rye",
+          "as_of": null,
+          "next_from": "2027-01-12",
+          "next_to": "2027-01-12",
+          "good_until": "2027-01-14T23:59:00+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:20:16.323390+00:00",
+          "reason": "last refresh failed since 2026-12-24: USDA PSD grains_pulses: RuntimeError: GET https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip failed after 3 attempts: HTTPSConnectionPool(host='apps.fas.usda.gov', port=443): Max ...",
+          "kind": null
+        },
         "stale": false,
         "last_ok_at": "2026-12-24T04:23:02.410856+00:00"
       },
@@ -420,6 +459,19 @@
         "notes": "Observed production / imports / exports / consumption / stocks per country per staple per marketing year. Latest marketing year per (country, commodity, attribute). Values in 1000 metric tonnes. Commodities: wheat, rice (milled), corn, soybeans, sorghum, barley, millet. 153 countries covered; imports captured for 153, exports for 153. Source refreshes monthly on WASDE release day; cron pulls every 6h but upstream data rarely changes between WASDE windows. Rows more than two marketing years behind the file's latest carry quality_flag 'stale' with a reason — mostly EU member states, which PSD folds into its EU aggregate and stops reporting individually.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "release",
+          "affects": "wheat, rice, corn and soybean balances, import dependence and stocks",
+          "as_of": null,
+          "next_from": "2027-01-12",
+          "next_to": "2027-01-12",
+          "good_until": "2027-01-14T23:59:00+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:17:36.266772+00:00",
+          "reason": "last refresh failed since 2026-12-24: refresh timed out after 300s",
+          "kind": null
+        },
         "stale": false,
         "last_ok_at": "2026-12-24T04:22:57.345881+00:00"
       },
@@ -468,6 +520,19 @@
         "notes": "Live hazard events from the keyless GDACS event API, one row per event. Included: DR (Drought), FL (Flood), TC (Tropical Cyclone) — the hazard classes that move food security directly, through lost production (drought), drowned crops and cut feeder roads (flood), and flattened pre-harvest crops and closed ports (tropical cyclone). Omitted: EQ (Earthquake), WF (Wildfire), VO (Volcano) — earthquake is available behind FOODSHIELD_GDACS_TYPES but is off by default because its food impact runs through logistics already covered by LPI and the trade layers, and it is frequent enough to swamp the map; wildfire measures burned forest hectares, a poor cropland proxy, and remains a genuine coverage gap left by the dead NASA FIRMS feed. Alert levels Orange and Red only — GDACS Green means no significant impact expected and outnumbers the rest ~15:1. Window: events whose end date falls within the last 90 days, or which have not ended. is_current is derived here from the event dates (end date not more than 7 days past, or still in the future), NOT from GDACS's own iscurrent flag, which means 'in the live homepage feed' and reads false for droughts that are running today; their flag is preserved as gdacs_iscurrent. severity_score (0-100) is a rendering weight derived from the GDACS alert band, the only cross-hazard-comparable figure in the feed; the raw severity_value carries incompatible units per type (km2 for drought, magnitude for quake, km/h for cyclone, hectares for fire, and nothing at all for flood) and must never be compared across types. population_affected is null on every row: GDACS publishes no consistent affected-population figure in this API — the Sendai records mix 'out of contact' and 'rescued' counts into the 'affected' tag and the RSS population field mixes deaths, displaced and shaking-intensity exposure — so no number is published rather than an invented one. Counts: DR=5, FL=2, TC=6. 4 current.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "live",
+          "affects": "drought, flood and cyclone alerts on the map and the Disturbances page",
+          "as_of": "2026-12-24",
+          "next_from": null,
+          "next_to": null,
+          "good_until": "2026-12-25T04:23:34.721081+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:43:33.338479+00:00",
+          "reason": "last refresh failed since 2026-12-24: refresh failed: RuntimeError: GET https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH failed after 3 attempts: HTTPSConnectionPool(host='www.gdacs.org', port=443): Max retries exceeded with ...",
+          "kind": null
+        },
         "latest_data_date": "2026-12-23",
         "data_age_days": 1,
         "data_granularity": "daily",
@@ -488,6 +553,20 @@
         "notes": "Current-season agricultural stress from the EC Joint Research Centre's ASAP monthly expert assessment. Latest assessment per country from the full 2016-present series; most recent date in this run 2026-11-11. hotspot_code: 0 no hotspot, 1 hotspot, 2 major hotspot. ASAP's raw hs_code 3 means NOT ASSESSED, not a severity above 2 — those countries (8 in this run) carry hotspot_code null and stress_score null. NULL IS NOT ZERO: no assessment is not an all-clear, and several unassessed countries have dozens of subnational crop warnings standing (units_crop_warning is populated regardless of code). stress_score 0-100 is banded by the JRC verdict (0-20 / 40-70 / 75-100 for codes 0/1/2) and spread within band by units_crop_warning normalised against that country's own historical maximum — so the expert verdict always dominates the ranking and the count only breaks ties. COVERAGE IS NOT GLOBAL: ASAP monitors 81 food-insecure countries only. A country absent from this payload is one ASAP does not watch (USA, Ukraine, Brazil, India, Australia among them) — absence must NOT be presented as an absence of stress. Unlike Aqueduct baseline and CCKP normals, this is a current-season signal and goes stale monthly; ASAP publishes around the 10th. FETCHED FROM HDX: the JRC site (agricultural-production-hotspots.ec.europa.eu) failed this run, so the series was read from JRC's own HDX dataset asap-hotspots-monthly (same columns, comma-delimited), which can lag the JRC site by days.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "release",
+          "affects": "crop-stress verdicts in the risk score of 81 countries",
+          "as_of": "2026-11-11",
+          "next_from": "2027-01-01",
+          "next_to": "2027-01-10",
+          "good_until": "2027-01-14T23:59:00+00:00",
+          "as_of_is": "assessment"
+        },
+        "missed": {
+          "since": "2026-12-24T13:40:29.948879+00:00",
+          "reason": "last refresh failed since 2026-12-24: refresh timed out after 300s",
+          "kind": null
+        },
         "latest_data_date": "2026-11-01",
         "data_age_days": 24,
         "data_granularity": "monthly",
@@ -652,6 +731,19 @@
         "notes": "Seven-day mean sea-surface temperature anomaly on a 2-degree grid, 84.9S-84.9N (the Web Mercator extent), for the El Nino map. Anomaly base is OISST's 1971-2000 climatology; do not read box means as the ONI.",
         "latest_period": null,
         "age_days": 0,
+        "schedule": {
+          "kind": "live",
+          "affects": "the sea temperature map on the El Niño page",
+          "as_of": "2026-12-22",
+          "next_from": "2026-12-23",
+          "next_to": "2026-12-24",
+          "good_until": "2026-12-26T23:59:00+00:00"
+        },
+        "missed": {
+          "since": "2026-12-24T13:31:50.027652+00:00",
+          "reason": "last refresh failed since 2026-12-24: refresh timed out after 300s",
+          "kind": null
+        },
         "latest_data_date": "2026-12-22",
         "data_age_days": 2,
         "data_granularity": "daily",
@@ -1382,14 +1474,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "live",
-        "generated_at": "2026-12-24T18:10:17.974740+00:00",
+        "generated_at": "2026-12-24T21:39:55.516774+00:00",
         "count": 56,
         "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
         "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-24T18:10:17.974740+00:00"
+        "last_ok_at": "2026-12-24T21:39:55.516774+00:00"
       },
       "market_briefs": {
         "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",

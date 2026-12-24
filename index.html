@@ -21840,7 +21840,8 @@ function _applyBrowserStaleRule() {
   Object.values(src).forEach(r => {
     if (!r || r.status !== 'ok' || !r.generated_at) return;
     const mode = String(r.mode || '').toLowerCase(), ageD = (Date.now() - Date.parse(r.generated_at)) / 864e5;
-    if (mode === 'manual' || mode === 'static_helper' || !isFinite(ageD) || ageD <= 5) return;
+    const plan = r.missed && r.schedule ? Date.parse(r.schedule.good_until) : NaN;   /* a missed check: its release calendar decides */
+    if (mode === 'manual' || mode === 'static_helper' || !isFinite(ageD) || (isFinite(plan) ? Date.now() <= plan : ageD <= 5)) return;
     r.status = 'degraded'; r.stale = true;
     r.reason = 'no successful refresh in ' + Math.floor(ageD) + ' days (checked in your browser)';
     if (sum) {
@@ -21863,46 +21864,70 @@ function sourceHealthCounts(summary) {
   return { ok, auto, curated, total, issues: Math.max(0, auto - ok), stale: Number(s.stale_sources) || 0,
     text: `${total} sources: ${auto} refreshed automatically (${ok} healthy), ${curated} curated by hand` };
 }
-/* The automatic feeds that are not healthy right now, read from the manifest rows (same rule as the counts:
-   every automatic row whose status is not 'ok'). Each carries its cause and its dates, so the pill, the footer
-   and the dialog can name them instead of only counting them. */
+/* The automatic feeds to report: every row that is not healthy, and healthy ones whose last check was missed while our
+   copy is still inside the publisher's release rhythm (r.missed, r.schedule from scripts/_schedule.py). */
 function sourceIssueRows() {
   const src = LIVE.manifest?.sources || {};
   return Object.entries(src)
-    .filter(([, r]) => r && r.status !== 'ok' && r.status !== 'manual')
-    .map(([key, r]) => ({ key, label: r.label || key, status: r.status, reason: r.reason || '',
-      last: r.generated_at || null, lastOk: r.last_ok_at || null }))
+    .filter(([, r]) => r && r.status !== 'manual' && (r.status !== 'ok' || r.missed))
+    .map(([key, r]) => {   /* a row that is unhealthy inside its schedule has another fault: that one is told, not the missed check */
+      const plan = r.missed && r.schedule && (r.status === 'ok' || Date.now() > Date.parse(r.schedule.good_until)) ? r.schedule : null;
+      return { key, label: r.label || key, status: r.status, reason: (plan && r.missed.reason) || r.reason || '',
+        last: r.generated_at || null, lastOk: r.last_ok_at || null, plan, fault: r.missed?.kind === 'fault' };
+    })
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 function sourceIssueDate(ts) {
   const d = ts ? new Date(ts) : null;
   return d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null;
 }
-/* Why a feed failed, from its stored reason: 'net' = no connection or no answer, 'cap' = our own time limit for one
-   feed ran out, null = anything else (refused, error page, unreadable or empty data), which keeps its own words. */
-function sourceIssueKind(r) {
-  const t = String(r.reason || '');
-  if (/Client Error|Server Error|SSL|certificate|error page|pars|empty|only \d/i.test(t)) return null;
-  if (/refresh timed out after/.test(t)) return 'cap';
-  return /Max retries|ConnectTimeout|ReadTimeout|ConnectionError|RemoteDisconnected/.test(t) ? 'net' : null;
+/* Why a feed failed, in plain words, from its stored reason (which stays in the hover text). kind 'net' = no answer,
+   'cap' = our own time limit ran out, null = the source answered with something we could not use. */
+function sourceIssueCause(r) {
+  const t = String(r.reason || '').split('; previous file:')[0];
+  if (/newer file was seen/.test(t)) return { kind: null, text: 'a newer file is out, but we could not read it yet' };
+  if (/only \d+ (bytes|chars)|empty|pars|unreadable|not a zip|BadZip|no usable rows/i.test(t)) return { kind: null, text: 'the source sent an incomplete file' };
+  if (/\b40[13]\b|Forbidden|Unauthorized/.test(t)) return { kind: null, text: 'the source refused our request' };
+  if (/\b404\b/.test(t)) return { kind: null, text: 'the file is no longer at its address' };
+  if (/\b429\b/.test(t)) return { kind: null, text: 'the source limits how often we may ask' };
+  if (/\b5\d\d (Server )?Error|HTTP 5\d\d|\b50[0234]\b/.test(t)) return { kind: null, text: 'the source had a fault of its own' };
+  if (/refresh timed out after|out of time/.test(t)) return { kind: 'cap', text: 'the refresh ran out of time' };
+  if (/Max retries|Timeout|timed out|ConnectionError|RemoteDisconnected|failed after \d+ attempts: HTTPS?Connection/i.test(t)) return { kind: 'net', text: 'the source did not answer' };
+  if (/^last refresh failed|\w(Error|Exception)\b/.test(t)) return { kind: null, text: 'the last refresh failed' };
+  return { kind: null, text: t.replace(/\.$/, '') || sourceStatusLabel(r.status).toLowerCase() };
 }
-/* Only missed: no answer or out of time on the last try, and a clean run within two days. The rest needs a look. */
+/* Only missed: no answer, and our copy is not behind its schedule. An answer we could not use always needs
+   a look. Without a schedule: no answer or out of time, and a clean run within
+   two days. The rest needs a look. */
 function sourceMissedOnly(r) {
+  if (r.fault) return false;
+  if (r.plan) return Date.now() <= Date.parse(r.plan.good_until);
   const t = r.lastOk ? Date.parse(r.lastOk) : NaN;
-  return r.status === 'degraded' && !!sourceIssueKind(r) && isFinite(t) && Date.now() - t < 48 * 3600e3;
+  return r.status === 'degraded' && !!sourceIssueCause(r).kind && isFinite(t) && Date.now() - t < 48 * 3600e3;
 }
+function sourceMayBeOut(r) { return !!r.plan?.next_from && r.plan.kind === 'release' && Date.now() >= Date.parse(r.plan.next_from); }
 function sourceIssueText(r) {
-  const ok = sourceIssueDate(r.lastOk), kind = sourceIssueKind(r);
-  const why = kind === 'net' ? 'the source did not answer' : kind === 'cap' ? 'the refresh ran out of time' : r.reason || sourceStatusLabel(r.status).toLowerCase();
-  const kept = /^last refresh failed/.test(r.reason || '');   /* the refresh left the last good file in place */
-  return `${why}. ${!ok ? 'No clean run on record' : kept ? `Showing our copy from ${ok}` : `Last clean run ${ok}`}.`;
+  const day = sourceIssueDate, ok = day(r.lastOk), why = sourceIssueCause(r).text, p = r.plan;
+  if (!p) {
+    const kept = /^last refresh failed/.test(r.reason || '');   /* the refresh left the last good file in place */
+    return `${why}. ${!ok ? 'No clean run on record' : kept ? `Showing our copy from ${ok}` : `Last clean run ${ok}`}.`;
+  }
+  const late = !sourceMissedOnly(r), checked = day(r.last), due = p.next_to && day(p.next_to);
+  const span = p.next_from && (p.next_from.slice(0, 7) === p.next_to.slice(0, 7) && p.next_from !== p.next_to
+    ? `${+p.next_from.slice(8)}-${due}` : p.next_from === p.next_to ? due : `${day(p.next_from)} to ${due}`);
+  const have = p.kind === 'live' ? `Our copy is from ${checked}${p.next_to ? `, with data to ${day(p.as_of)}` : ''}`
+    : `Our copy ${p.as_of ? p.as_of_is === 'assessment' ? `holds the assessment of ${day(p.as_of)}` : `holds the ${day(p.as_of)} release` : `was last checked on ${checked}`}`;
+  const state = p.kind === 'live' ? (late ? '; newer data should be out by now.' : ', which is within its normal rhythm.')
+    : late ? `; a newer release was due by ${due}.`
+    : sourceMayBeOut(r) ? `; the next one is due ${span} and may be out already.` : `; the next one is due ${span}.`;
+  return `${why}. ${have}${state}${late ? ` Affected: ${p.affects}.` : ''}`;
 }
 function sourceIssueLine(r) { return `${r.label}: ${sourceIssueText(r)}`; }
 /* [{ head, rows }]: what needs a look first, then the feeds that only missed the last refresh. */
 function sourceIssueGroups() {
   const all = sourceIssueRows(), miss = all.filter(sourceMissedOnly), bad = all.filter(r => !sourceMissedOnly(r));
-  return [{ head: `${bad.length} need${bad.length === 1 ? 's' : ''} attention`, rows: bad },
-    { head: `${miss.length} source${miss.length === 1 ? '' : 's'} missed the last refresh and will be tried again`, rows: miss }].filter(g => g.rows.length);
+  return [{ head: `${bad.length} need${bad.length === 1 ? 's' : ''} attention (next try after ${nextRefreshUTC()})`, rows: bad },
+    { head: `${miss.length} source${miss.length === 1 ? '' : 's'} missed the last refresh and will be tried again after ${nextRefreshUTC()}`, rows: miss }].filter(g => g.rows.length);
 }
 function sourceManifestEntry(key) {
   return LIVE.manifest?.sources?.[key] || null;
@@ -22028,7 +22053,7 @@ function showLiveStatusDialog() {
     .map(([key, row]) => `
       <div style="display:grid;grid-template-columns:minmax(0,1.5fr) 95px 75px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b1);">
         <div style="min-width:0;">
-          <div style="font-size:11.5px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${(row.reason || 'No notes').replace(/"/g, '&quot;')}">${row.label || key}</div>
+          <div style="font-size:11.5px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${((row.missed && row.missed.reason) || row.reason || 'No notes').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')}">${row.label || key}</div>
           <div style="font-size:9.5px;color:var(--t3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${row.cadence || 'snapshot'} · ${row.mode || 'data'}</div>
         </div>
         <div style="font-size:10.5px;font-weight:600;color:${sourceStatusColor(row.status)};white-space:nowrap;">${sourceStatusLabel(row.status)}</div>
@@ -22232,11 +22257,12 @@ function renderDataStatusTab() {
   // Sort: issues first, then by label
   const sorted = entries.slice().sort((a, b) => {
     const order = { failed: 0, degraded: 1, stale: 2, setup_required: 3, manual: 4, ok: 5 };
-    const ao = order[a[1]?.status] ?? 9;
-    const bo = order[b[1]?.status] ?? 9;
+    const ao = a[1]?.missed ? Math.min(3.5, order[a[1].status] ?? 9) : order[a[1]?.status] ?? 9;   /* a missed check comes before the healthy rows */
+    const bo = b[1]?.missed ? Math.min(3.5, order[b[1].status] ?? 9) : order[b[1]?.status] ?? 9;
     return ao - bo || (a[1]?.label || a[0]).localeCompare(b[1]?.label || b[0]);
   });
 
+  const issueOf = Object.fromEntries(sourceIssueRows().map(r => [r.key, r]));
   const rows = sorted.map(([key, row]) => {
     const typeMeta = dataStatusTypeMeta(row.mode);
     const statusColor = sourceStatusColor(row.status);
@@ -22244,12 +22270,15 @@ function renderDataStatusTab() {
     const age = row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a';
     const ageTitle = row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet';
     const feeds = dataStatusFeedsDescription(key, row); const dataAsOf = row.latest_data_date ? (row.data_granularity === 'monthly' ? row.latest_data_date.slice(0,7) : row.latest_data_date) : (row.latest_period || '');
-    const reason = row.reason && row.reason !== 'healthy' ? ` · ${row.reason}` : '';
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const issue = issueOf[key];   /* plain words here, the stored technical reason in the hover text */
+    const reason = issue ? '' : row.reason && row.reason !== 'healthy' ? ` · ${esc(row.reason)}` : '';
     return `
       <tr style="border-bottom:1px solid var(--b1);">
         <td style="padding:11px 14px;vertical-align:top;">
           <div style="font-size:12.5px;font-weight:600;color:var(--t1);line-height:1.35;">${row.label || key}</div>
           <div style="font-size:10.5px;color:var(--t3);margin-top:3px;font-family:'Geist Mono',monospace;">${row.cadence || 'snapshot'}${reason}</div>
+          ${issue ? `<div style="font-size:12px;color:var(--t2);line-height:1.45;margin-top:4px;max-width:46ch;" title="${esc(issue.reason)}">${esc(sourceIssueText(issue).replace(/^./, c => c.toUpperCase()))}</div>` : ''}
         </td>
         <td style="padding:11px 14px;vertical-align:top;white-space:nowrap;">
           <span style="display:inline-block;padding:2px 7px;font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${typeMeta.color};background:${typeMeta.color}22;border:1px solid ${typeMeta.color}55;border-radius:3px;">${typeMeta.label}</span>
@@ -22289,7 +22318,7 @@ function renderDataStatusTab() {
           <span style="font-size:11.5px;color:var(--t2);">automated healthy</span>
         </div>
         <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">
-          ${curated > 0 ? `<span>${curated} curated</span>${(degraded > 0 || setupReq > 0 || failed > 0) ? ' · ' : ''}` : ''}          ${degraded > 0 ? `<span style="color:#c9a957">${degraded} degraded</span>` : ''}${degraded > 0 && (setupReq > 0 || failed > 0) ? ' · ' : ''}${setupReq > 0 ? `<span style="color:#d27a3e">${setupReq} setup-required</span>` : ''}${setupReq > 0 && failed > 0 ? ' · ' : ''}${failed > 0 ? `<span style="color:#c44b3c">${failed} failed</span>` : ''}${staleN > 0 ? ` · <span style="color:#c9a957">${staleN} stale data</span>` : ''}${issues === 0 ? 'All feeds nominal' : ''}
+          ${curated > 0 ? `<span>${curated} curated</span>${(degraded > 0 || setupReq > 0 || failed > 0) ? ' · ' : ''}` : ''}          ${degraded > 0 ? `<span style="color:#c9a957">${degraded} degraded</span>` : ''}${degraded > 0 && (setupReq > 0 || failed > 0) ? ' · ' : ''}${setupReq > 0 ? `<span style="color:#d27a3e">${setupReq} setup-required</span>` : ''}${setupReq > 0 && failed > 0 ? ' · ' : ''}${failed > 0 ? `<span style="color:#c44b3c">${failed} failed</span>` : ''}${staleN > 0 ? ` · <span style="color:#c9a957">${staleN} stale data</span>` : ''}${issues === 0 ? (curated > 0 ? ' · ' : '') + (sourceIssueRows().length ? `${sourceIssueRows().length} missed the last refresh${(n => n ? `, ${n} may have a new release out` : '')(sourceIssueRows().filter(sourceMayBeOut).length)}` : 'All feeds nominal') : ''}
         </div>
       </div>
       <div>

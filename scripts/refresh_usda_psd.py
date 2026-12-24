@@ -64,8 +64,10 @@ import csv
 import io
 import time
 import zipfile
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 
-from _common import http_get, keep_last_good, write_json
+from _common import NoAnswer, confirm_unchanged, http_get, http_head, keep_last_good, newer_seen, stored, write_json
 
 # Two ZIPs — grains+pulses (wheat/rice/corn) + oilseeds (soybeans).
 # Same column schema in both so we can parse them with shared code.
@@ -406,14 +408,18 @@ def main():
         "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://apps.fas.usda.gov/psdonline/app/index.html",
     }
+    if _nothing_new("usda_psd.json", [url for _, url in URLS]):
+        return
+    deadline = time.monotonic() + 200
     for group_label, url in URLS:
         print(f"[INFO] USDA PSD bulk → {group_label} ({url})")
         try:
-            r = http_get(url, timeout=180, headers=USDA_HEADERS, retries=3)
+            r = http_get(url, timeout=60, headers=USDA_HEADERS, retries=3, deadline=deadline)
         except Exception as e:
             # One missing ZIP ships half the commodity groups as if complete: keep last good.
-            keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}")
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}", e)
         zip_bytes = _ZIPS[url] = r.content
+        _STAMPS[url] = r.headers.get("Last-Modified")
         if not zip_bytes or len(zip_bytes) < 1024:
             keep_last_good("usda_psd.json", f"USDA PSD {group_label} returned an empty body ({len(zip_bytes)} bytes)")
         print(f"  [INFO] {len(zip_bytes)//1024} KB ZIP")
@@ -530,6 +536,7 @@ def main():
             f"quality_flag 'stale' with a reason — mostly EU member states, which PSD "
             f"folds into its EU aggregate and stops reporting individually."
         ),
+        meta=_stamp_meta([url for _, url in URLS]),
     )
 
 
@@ -599,6 +606,8 @@ def _parse_one_csv(reader, by_country):
 # A separate file on purpose: builders and the page loop over every crop of usda_psd.json, so new keys there would
 # move existing totals and scores.
 _ZIPS = {}   # url -> bytes main() already fetched in this run
+_STAMPS = {}   # url -> Last-Modified of the file read or asked about in this run
+PARSER = 1   # raise it when the parsing or the record layout changes: the stored result is then built again
 MORE_URL = "https://apps.fas.usda.gov/psdonline/downloads/psd_{}_csv.zip"
 MORE = {"grains_pulses": {"0452000": "oats", "0451000": "rye"},
         "oilseeds": {"2226000": "rapeseed", "2224000": "sunflowerseed", "2221000": "peanut", "4243000": "palm_oil",
@@ -643,19 +652,60 @@ def more_record(years):
     return rec
 
 
+def _newer(meta, url, stamp):
+    """True when the file's date says it changed since our copy (an undated copy: since its last clean run)."""
+    if not stamp:
+        return False
+    had = (meta.get("last_modified") or {}).get(url.rsplit("/", 1)[-1])
+    try:
+        return stamp != had if had else parsedate_to_datetime(stamp) > datetime.fromisoformat(str(meta["generated_at"]))
+    except (KeyError, TypeError, ValueError):
+        return True
+
+
+def _nothing_new(name, urls):
+    """True when every file still carries the Last-Modified our stored copy was built from (then only confirmed). A host
+    that does not answer ends the step here, after one short wait instead of the downloads' long ones."""
+    env = stored(name)
+    try:
+        for url in urls:
+            _STAMPS[url] = http_head(url, headers={"User-Agent": "Mozilla/5.0 (compatible; data-refresh/1.0)"}).get("Last-Modified")
+            if env and _newer(env["_meta"], url, _STAMPS[url]):
+                newer_seen(name)
+    except NoAnswer as e:
+        keep_last_good(name, f"USDA PSD: {e}", e)
+    now = _stamp_meta(urls)
+    if not env or not now["last_modified"] or any(env["_meta"].get(k) != v for k, v in now.items()):
+        return False
+    confirm_unchanged(name, env)
+    return True
+
+
+def _stamp_meta(urls):
+    """The files' dates for _meta, or {} for them when one is unknown (the next run then downloads again)."""
+    stamps = {u.rsplit("/", 1)[-1]: _STAMPS.get(u) for u in urls}
+    return {"last_modified": stamps if all(stamps.values()) else {}, "parser": PARSER}
+
+
 def main_more():
     out_name, by = "usda_psd_more.json", {}
+    urls = [MORE_URL.format(g) for g in MORE]
+    if _nothing_new(out_name, urls):
+        return 0
     headers = {"Accept": "application/zip,*/*", "User-Agent": "Mozilla/5.0 (compatible; data-refresh/1.0)"}
     deadline = time.monotonic() + 160
     for group, keys in MORE.items():
         try:
             url = MORE_URL.format(group)
-            body = _ZIPS.get(url) or http_get(url, headers=headers, timeout=60, deadline=deadline).content
+            body = _ZIPS.get(url)
+            if not body:
+                r = http_get(url, headers=headers, timeout=60, deadline=deadline)
+                body, _STAMPS[url] = r.content, r.headers.get("Last-Modified")
             zf = zipfile.ZipFile(io.BytesIO(body))
             with zf.open(next(n for n in zf.namelist() if n.endswith(".csv"))) as f:
                 parse_more(csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline="")), keys, by)
         except Exception as e:
-            keep_last_good(out_name, f"USDA PSD {group}: {type(e).__name__}: {e}")
+            keep_last_good(out_name, f"USDA PSD {group}: {type(e).__name__}: {e}", e)
     got = {k for c in by.values() for k in c}
     lack = sorted({k for keys in MORE.values() for k in keys.values()} - got)
     if lack or len(by) < 100:
@@ -671,7 +721,7 @@ def main_more():
                       "palm oil, soybean meal and oil, per country and marketing year, in 1000 MT. Cotton (1000 480-lb "
                       "bales) and coffee (1000 60-kg bags) are converted and keep the published figures under original. "
                       "quality_flag stale: more than two marketing years behind the newest."),
-               status="ok", meta={"newest_year": latest, "url": "https://apps.fas.usda.gov/psdonline/"})
+               status="ok", meta={"newest_year": latest, "url": "https://apps.fas.usda.gov/psdonline/", **_stamp_meta(urls)})
     print(f"[OK] usda_psd_more: {len(data)} countries, newest marketing year {latest}")
     return 0
 

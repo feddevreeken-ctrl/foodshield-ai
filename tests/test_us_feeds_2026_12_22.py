@@ -115,13 +115,14 @@ assert raises(U.parse_more, [{**base, "Attribute_Description": "Production", "Ma
 
 # -- one failed request keeps the last good file, for every feed
 with tempfile.TemporaryDirectory() as tmp:
-    real_dir, real_get, real_http = _common.DATA_DIR, _nass.get, U.http_get
+    real_dir, real_get, real_http, real_head = _common.DATA_DIR, _nass.get, U.http_get, U.http_head
     _common.DATA_DIR = Path(tmp)
 
     def down(*a, **k):
         raise RuntimeError("503")
 
     _nass.get, U.http_get = down, down
+    U.http_head = lambda *a, **k: {}      # the host answers without a file date, then the download fails
     try:
         for name, fn in (("us_drought.json", D.main), ("us_crop_condition.json", C.main),
                          ("us_crop_production.json", P.main), ("usda_psd_more.json", U.main_more)):
@@ -130,6 +131,6 @@ with tempfile.TemporaryDirectory() as tmp:
             env = json.loads((Path(tmp) / name).read_text())
             assert env["data"] == {"kept": 1} and "503" in env["_meta"]["kept_last_good"]["reason"], name
     finally:
-        _common.DATA_DIR, _nass.get, U.http_get = real_dir, real_get, real_http
+        _common.DATA_DIR, _nass.get, U.http_get, U.http_head = real_dir, real_get, real_http, real_head
 
 print("OK: us feeds")

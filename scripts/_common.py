@@ -18,6 +18,8 @@ from urllib.parse import urlsplit
 
 import requests
 
+import _schedule
+
 # Repo root: scripts/_common.py -> ../
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -148,11 +150,14 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
                 if delay + 1 > left():
                     break
                 time.sleep(delay)
-    if isinstance(last_exc, (requests.ConnectionError, requests.Timeout)):
+    silent = isinstance(last_exc, (requests.ConnectionError, requests.Timeout))
+    code = getattr(getattr(last_exc, "response", None), "status_code", None)
+    if silent:
         if attempt > 0 and not answered:
             _HOSTS_DOWN.add(host)
         last_exc = _net_cause(last_exc)
-    raise RuntimeError(f"GET {url} failed after {attempt + 1} attempts: {last_exc}")
+    refused = isinstance(code, int) and (code in (403, 429) or code >= 500)
+    raise (NoAnswer if silent or refused else RuntimeError)(f"GET {url} failed after {attempt + 1} attempts: {last_exc}")
 
 
 def stamp_inputs(filename):
@@ -161,29 +166,57 @@ def stamp_inputs(filename):
     pipeline_dag.stamp_file(filename)
 
 
-def keep_last_good(filename, reason):
+def keep_last_good(filename, reason, *causes):
     """An upstream outage: leave data/<filename> as it is, record why in its _meta.kept_last_good (data and
     generated_at untouched; scripts/check_consistency.py and the page read the marker), and raise so safe_run keeps
-    the file. A later successful write_json replaces _meta and clears the marker."""
-    _stamp_kept(filename, reason)
-    raise RuntimeError(f"{reason}; keeping the last good {filename}")
+    the file. A later successful write_json replaces _meta and clears the marker.
+    causes: the exceptions behind it. Only when every one is a NoAnswer does the failure count as a missed answer."""
+    missed = bool(causes) and all(isinstance(e, NoAnswer) for e in causes)
+    _stamp_kept(filename, reason, missed)
+    raise (NoAnswer if missed else RuntimeError)(f"{reason}; keeping the last good {filename}")
 
 
-def _stamp_kept(filename, reason):
+_NEWER_SEEN: set = set()     # files whose publisher showed something newer than our copy in this run
+MISSED_ANSWERS: set = set()  # files whose last failure in this run was a missed answer, with the copy still good (run_all)
+
+
+def newer_seen(filename):
+    """The publisher has a newer file than our copy: until it is read, no failure of this feed is excused."""
+    _NEWER_SEEN.add(filename)
+
+
+def _stamp_kept(filename, reason, no_answer=False):
     """Write _meta.kept_last_good onto an existing data file, atomically (a step alarm mid-write must not truncate the
-    last good file). Never raises: an unreadable or non-dict file is left exactly as it is, and a [WARN] says so."""
+    last good file). For a feed with a release calendar (_schedule.py) the marker also carries kind: "no_answer" (the
+    source was silent or refused, or the step ran out of time) or "fault" (it answered and we could not use it, or a
+    newer file was seen). A fault stays one until a clean run, whatever fails after it. A "no_answer" on a copy that is
+    not behind its calendar is written as _meta.check_missed instead: readers go on using the file. Never
+    raises: an unreadable or non-dict file is left exactly as it is, and a [WARN] says so."""
     path = DATA_DIR / filename
+    MISSED_ANSWERS.discard(filename)
     try:
         env = json.loads(path.read_text())
         if not isinstance(env, dict):
             print(f"[WARN] _stamp_kept {filename}: not a JSON object, kept_last_good not stamped (reason: {str(reason)[:200]})")
             return
         meta = env.setdefault("_meta", {})
-        meta["kept_last_good"] = {"since": (meta.get("kept_last_good") or {}).get("since") or datetime.now(timezone.utc).isoformat(),
-                                  "reason": str(reason)[:300]}
+        before = meta.pop("kept_last_good", None) or meta.get("check_missed")
+        meta.pop("check_missed", None)
+        since = before.get("since") if isinstance(before, dict) else None
+        mark = {"since": since or datetime.now(timezone.utc).isoformat(), "reason": str(reason)[:300]}
+        if filename in _schedule.FEEDS:
+            if filename in _NEWER_SEEN:
+                no_answer, mark["reason"] = False, f"a newer file was seen but not read: {reason}"[:300]
+            elif no_answer and isinstance(before, dict) and before.get("kind") == "fault":
+                no_answer, mark["reason"] = False, before.get("reason") or mark["reason"]
+            mark["kind"] = "no_answer" if no_answer else "fault"
+        missed = no_answer and _schedule.readers_may_use(filename, env)
+        meta["check_missed" if missed else "kept_last_good"] = mark
         tmp = path.with_suffix(path.suffix + ".tmp")
         tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
         os.replace(tmp, path)
+        if missed:
+            MISSED_ANSWERS.add(filename)
     except (OSError, ValueError, AttributeError) as e:
         print(f"[WARN] _stamp_kept {filename}: kept_last_good not stamped ({type(e).__name__}: {str(e)[:160]}); "
               f"reason: {str(reason)[:200]}")
@@ -254,6 +287,51 @@ def kept_but_fresh(meta, max_age_days, *, now=None):
     return ((now or datetime.now(timezone.utc)) - gen).total_seconds() <= max_age_days * 86400
 
 
+class NoAnswer(RuntimeError):
+    """No answer about the file: no connection, silence past a time limit, or HTTP 403, 429 or 5xx. An answer we cannot
+    use (404, an odd layout, no rows) is never this: it may hide a newer release."""
+
+
+def http_head(url, *, headers=None, timeout=20):
+    """One cheap question before a big download: the response headers. An HTTP error or a page instead of a file gives
+    {} (unknown, so the caller downloads as usual); no answer raises NoAnswer and marks the host down for http_get."""
+    host = urlsplit(url).netloc
+    try:
+        r = requests.head(url, headers={"User-Agent": UA, **(headers or {})}, timeout=(CONNECT_TIMEOUT, timeout), allow_redirects=True)
+    except (requests.ConnectionError, requests.Timeout) as e:
+        _HOSTS_DOWN.add(host)
+        raise NoAnswer(f"HEAD {url} failed: {_net_cause(e)}") from e
+    _HOSTS_DOWN.discard(host)
+    if r.status_code != 200 or "text/html" in str(r.headers.get("Content-Type") or ""):
+        return {}
+    return r.headers
+
+
+def stored(filename):
+    """data/<filename> as an envelope when it holds data, else None."""
+    try:
+        env = json.loads((DATA_DIR / filename).read_text())
+        return env if env.get("data") and isinstance(env.get("_meta"), dict) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def confirm_unchanged(filename, env):
+    """The publisher confirmed that `env`, our stored copy, is still its newest: only generated_at moves."""
+    _NEWER_SEEN.discard(filename)
+    if not env.get("data"):
+        raise RuntimeError(f"{filename}: nothing stored to confirm")
+    meta = env["_meta"]
+    meta["generated_at"] = datetime.now(timezone.utc).isoformat()
+    meta.pop("kept_last_good", None)
+    meta.pop("check_missed", None)
+    path = DATA_DIR / filename
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
+    os.replace(tmp, path)
+    print(f"[OK] {filename}: the publisher has nothing newer, no download")
+
+
 def write_json(filename, payload, *, source=None, notes=None, status=None, meta=None, compact=False):
     """Write JSON to data/<filename> with a standard envelope.
 
@@ -273,6 +351,7 @@ def write_json(filename, payload, *, source=None, notes=None, status=None, meta=
         },
         "data": payload,
     }
+    _NEWER_SEEN.discard(filename)
     if status:
         out["_meta"]["status"] = status
     for k, v in (meta or {}).items():
@@ -403,7 +482,7 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
         elif output_name:
             print(f"[KEEP] {label}: preserved existing {output_name} "
                   f"(will show as stale, not empty)", file=sys.stderr)
-            _stamp_kept(output_name, f"refresh timed out after {int(timeout)}s")
+            _stamp_kept(output_name, f"refresh timed out after {int(timeout)}s", no_answer=True)
         return False
     except Exception as e:
         print(f"[FAIL] {label}: {e}", file=sys.stderr)
@@ -417,7 +496,7 @@ def safe_run(label, fn, output_name=None, timeout=DEFAULT_STEP_TIMEOUT):
             print(f"[KEEP] {label}: preserved existing {output_name} "
                   f"(will show as stale, not empty)", file=sys.stderr)
             if "keeping the last good" not in str(e):   # keep_last_good already stamped its own reason
-                _stamp_kept(output_name, f"refresh failed: {type(e).__name__}: {e}")
+                _stamp_kept(output_name, f"refresh failed: {type(e).__name__}: {e}", isinstance(e, NoAnswer))
         else:
             # Legacy fallback — keeps older callers working but logs a warning
             stub_name = label.lower().replace(" ", "_").replace("/", "_") + "_FAILED.json"
