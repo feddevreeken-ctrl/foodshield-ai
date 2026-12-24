@@ -1158,7 +1158,7 @@ def main() -> int:
             // One fact, one number: the Harvests step quotes the Harvests lead's first figure.
             const tabs = [...document.querySelectorAll('#enso-view-nav [role="tab"]')], figures = tabs.map(t => t.querySelector('.ch-n').textContent.trim());
             const folds = [...document.querySelectorAll('#tab-elnino .subview > details.enso-evfold')];
-            return { wfp: W.added_m + ' million', figures, harv: (document.querySelector('#enso-lead-ensoharvest .enso-kpi-v') || {}).textContent || '',
+            return { wfp: W.added_m + ' million', figures, harv: (document.querySelector('#enso-lead-ensoharvest [data-fig="loss"]') /* 2026-12-24: the lead answers in sentences, the figure sits in the first */ || {}).textContent || '',
                      gone: !f || !f.getClientRects().length, noRail: !document.getElementById('enso-onpage'),
                      folds: folds.length, closed: folds.every(d => !d.open), named: folds.every(d => (d.querySelector(':scope > summary .ev-t') || {}).textContent === 'Evidence and method'),
                      fsmore: document.querySelectorAll('.enso-evfold details.enso-fs-more').length, leads: document.querySelectorAll('#tab-elnino .enso-story-lead').length,

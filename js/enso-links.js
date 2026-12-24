@@ -76,7 +76,7 @@
     return s;
   }
 
-  function NOCHIP(el) { return !!(el && el.closest && el.closest('h1,h2,h3,h4,.enso-plate-h,#enso-status-home,.enso-trace,.leaflet-tooltip,.enso-story-h,.enso-kpi,#enso-view-nav')); }
+  function NOCHIP(el) { return !!(el && el.closest && el.closest('h1,h2,h3,h4,.enso-plate-h,#enso-status-home,.enso-trace,.leaflet-tooltip,.enso-story-h,.enso-kpi,.enso-story-lead,.rv-table,#enso-view-nav')); }
   function lineOf(node) { var p = node.parentElement; return (p && p.closest(LINE)) || p; }
   function countriesIn(line) {
     var out = [], t = line.textContent, m; S.rx.lastIndex = 0;

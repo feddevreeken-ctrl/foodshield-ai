@@ -3,8 +3,7 @@
    Same product and pattern as the Sea temp layer in js/fs-satellite.js (OVERLAYS.sst, ninoBox): GHRSST MUR L4 daily
    anomaly from NASA GIBS over the Sentinel-2 cloudless ground, canvas colours decoded from the GIBS colour map, blue-white-red over -5 to +5 °C.
    Added here: a day scrubber over the last 90 GIBS days with play, the same day in 2023 (the last El Niño; GIBS keeps
-   MUR anomalies only from 23 Jul 2019, so 1997 and 2015 cannot be drawn from it), and a small ONI plume (observed
-   solid, CPC forecast dashed). The Niño 3.4 number is CPC's weekly value from data/enso.json, never read from tile colours.
+   MUR anomalies only from 23 Jul 2019, so 1997 and 2015 cannot be drawn from it). The Niño 3.4 number is CPC's weekly value from data/enso.json, never read from tile colours.
    index.html calls FSEnsoSST.sync(map, on, opts); everything else lives here. */
 (function () {
   'use strict';
@@ -18,9 +17,6 @@
   function iso(d) { return d.toISOString().slice(0, 10); }
   function dtext(s) { if (!s) return ''; var d = new Date(s + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function sgn(v, d) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(d == null ? 1 : d); }
-  /* 2026-12-16: CPC's season letters in month words ("SON" is Sep-Nov) for the open view. */
-  function seasonWords(s) { var N = ['DJF','JFM','FMA','MAM','AMJ','MJJ','JJA','JAS','ASO','SON','OND','NDJ'], M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], i = N.indexOf(String(s || '').slice(0, 3)); return i < 0 ? s : M[(i + 11) % 12] + '-' + M[(i + 1) % 12]; }
   function tileUrl(date) { return GIBS + '/wmts/epsg3857/best/' + LAYER + '/default/' + date + '/' + TMS + '/{z}/{y}/{x}.png'; }
 
   // Probe an ocean tile before attaching a layer. Cache successful dates for this page session.
@@ -206,31 +202,6 @@
   }
 
   /* ---------- the bar under the map ---------- */
-  function plume() {
-    var tr = (st.opts.trajectory || []).slice(-9), ol = (st.opts.outlook || []).filter(function (o) { return o.oni_equiv && typeof o.oni_equiv.median === 'number'; }).slice(0, 6);
-    if (tr.length < 2) return '';
-    var n = tr.length + ol.length, W = 300, H = 112, l = 26, r = 8, t = 10, b = 20;
-    var vals = tr.map(function (p) { return p.anom; }).concat(ol.map(function (o) { return o.oni_equiv.hi; }), ol.map(function (o) { return o.oni_equiv.lo; }), [0]);
-    var y0 = Math.floor(Math.min.apply(null, vals)), y1 = Math.ceil(Math.max.apply(null, vals));
-    var x = function (i) { return l + i * (W - l - r) / (n - 1); }, y = function (v) { return t + (y1 - v) / (y1 - y0) * (H - t - b); };
-    var obs = tr.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.anom).toFixed(1); }).join('');
-    var k = tr.length - 1, fc = 'M' + x(k).toFixed(1) + ' ' + y(tr[k].anom).toFixed(1) + ol.map(function (o, j) { return 'L' + x(k + 1 + j).toFixed(1) + ' ' + y(o.oni_equiv.median).toFixed(1); }).join('');
-    var band = ol.length ? 'M' + x(k).toFixed(1) + ' ' + y(tr[k].anom).toFixed(1) + ol.map(function (o, j) { return 'L' + x(k + 1 + j).toFixed(1) + ' ' + y(o.oni_equiv.hi).toFixed(1); }).join('') +
-      ol.slice().reverse().map(function (o, j) { return 'L' + x(k + ol.length - j).toFixed(1) + ' ' + y(o.oni_equiv.lo).toFixed(1); }).join('') + 'Z' : '';
-    var grid = ''; for (var v = y0; v <= y1; v++) grid += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="var(--grid,#2a3138)" stroke-width="' + (v === 0 ? 1 : .5) + '"/><text x="' + (l - 4) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end">' + (v > 0 ? '+' : '') + v + '</text>';
-    var lab = function (i, s) { return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '">' + s + '</text>'; };
-    var last = ol.length ? ol[ol.length - 1] : null;
-    /* 2026-12-16 rebuild (owner: no index names in the open view): plain labels; ONI and RONI are named in the aria label and the plume plate. */
-    return '<figure class="fsmur-plume"><figcaption>Central Pacific, three-month average, °C: observed <b>solid</b> to ' + esc(seasonWords(tr[k].season) + ' ' + tr[k].year) + ' (' + sgn(tr[k].anom, 2) + '), NOAA forecast <b>dashed</b>' +
-      (last ? ' to ' + esc(seasonWords(last.season) + ' ' + String(last.label || '').replace(/^\D*/, '')) + ' (' + sgn(last.oni_equiv.median, 1) + ')' : '') + '</figcaption>' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="ONI observed through ' + esc(tr[k].season + ' ' + tr[k].year) + ' and CPC forecast, converted from RONI">' + grid +
-      (band ? '<path d="' + band + '" fill="#8fb1cf" fill-opacity=".16"/>' : '') +
-      '<path d="' + obs + '" fill="none" stroke="var(--warm,#e8913a)" stroke-width="2"/>' +
-      (ol.length ? '<path d="' + fc + '" fill="none" stroke="#8fb1cf" stroke-width="2" stroke-dasharray="5 4"/>' : '') +
-      '<circle cx="' + x(k).toFixed(1) + '" cy="' + y(tr[k].anom).toFixed(1) + '" r="3" fill="var(--warm,#e8913a)"/>' +
-      lab(0, seasonWords(tr[0].season)) + lab(k, seasonWords(tr[k].season)) + (last ? lab(n - 1, seasonWords(last.season)) : '') + '</svg>' +
-      '<p class="fsmur-note">Forecast issued ' + esc(/^\d{4}-\d{2}-\d{2}$/.test((ol[0] || {}).issued || '') ? dtext(ol[0].issued) : ((ol[0] || {}).issued || '')) + ', put on the same scale as the observed line; the band holds 9 in 10 outcomes. <a href="#enso-analog-anchor" class="fsmur-more">Full plume and past events</a></p></figure>';
-  }
   function renderBar() {
     if (!st.bar) return;
     st.bar.hidden = !st.on;
@@ -253,12 +224,11 @@
       '<li>GHRSST MUR L4 (NASA JPL): satellites and buoys merged onto a 1 km grid each day, so there are no cloud gaps; via NASA GIBS, one day behind. Land and sea ice have no colour.</li>' +
       '<li>Anomaly against 2003-2014. CPC’s Niño 3.4 uses 1991-2020 and the ONI centred 30-year bases, so the map’s colours and the index numbers differ.</li>' +
       '<li>GIBS keeps this product from 23 Jul 2019, so the 1997-98 and 2015-16 peaks cannot be drawn from it; the Past El Niños stop shows them from NOAA OISST.</li>' +
-      '<li>The box is Niño 3.4 (5°S-5°N, 170°W-120°W), the area NOAA uses to call El Niño.</li></ul></details></div>' + plume();
+      '<li>The box is Niño 3.4 (5°S-5°N, 170°W-120°W), the area NOAA uses to call El Niño.</li></ul></details></div>';
     var rg = st.bar.querySelector('.fsmur-range');
     if (rg) rg.addEventListener('input', function () { stop(); st.cmp = false; show(d[+rg.value]); });
     var pb = st.bar.querySelector('.fsmur-play'); if (pb) pb.addEventListener('click', play);
     var cb = st.bar.querySelector('.fsmur-cmp'); if (cb) cb.addEventListener('click', function () { stop(); st.cmp = !st.cmp; show(st.cmp ? sameDay2023() : d[d.length - 1]); });
-    var mr = st.bar.querySelector('.fsmur-more'); if (mr) mr.addEventListener('click', function (e) { var tg = document.querySelector('.enso-oni-plate'); if (tg) { e.preventDefault(); tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   }
   function ensureBar(host) {
     if (st.bar && document.body.contains(st.bar)) return;
@@ -267,7 +237,7 @@
     after.parentNode.insertBefore(st.bar, after.nextSibling);
     if (!document.getElementById('fsmur-css')) {
       var css = document.createElement('style'); css.id = 'fsmur-css';
-      css.textContent = '.fsmur-bar{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding:14px 24px 16px;border-top:1px solid var(--rule,#2a3138);font-size:13px;color:var(--t2,#b9b6ad)}' +
+      css.textContent = '.fsmur-bar{padding:14px 24px 16px;border-top:1px solid var(--rule,#2a3138);font-size:13px;color:var(--t2,#b9b6ad)}' +
         '.fsmur-bar[hidden]{display:none}.fsmur-head{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}.fsmur-stamp b,.fsmur-read b{color:var(--t1,#ebe9e2);font-weight:600}' +
         '.fsmur-read b{font-size:18px;font-variant-numeric:tabular-nums}.fsmur-read span{color:var(--t3,#8b8f94);font-size:12px;margin-left:4px}.fsmur-then{font-style:normal;color:var(--warm,#e8913a);margin-left:6px}' +
         '.fsmur-key{position:relative;margin:12px 0 18px;max-width:420px}.fsmur-ramp{display:block;height:8px;border-radius:2px}.fsmur-ticks{position:relative;display:block;height:14px}' +
@@ -278,10 +248,8 @@
         '.fsmur-play{min-width:36px}.fsmur-cmp.is-on{border-color:var(--warm,#e8913a);color:var(--warm,#e8913a)}.fsmur-play:focus-visible,.fsmur-cmp:focus-visible,.fsmur-range:focus-visible{outline:2px solid var(--warm,#e8913a);outline-offset:2px}' +
         '.fsmur-range{width:100%;accent-color:var(--warm,#e8913a)}.fsmur-ends{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--t3,#8b8f94)}.fsmur-ends i{font-style:normal}' +
         '.fsmur-cmp{grid-column:3;grid-row:1}.fsmur-fold{margin-top:10px;font-size:12px}.fsmur-fold summary{cursor:pointer;color:var(--t2,#b9b6ad)}.fsmur-fold ul{margin:6px 0 0;padding-left:16px;max-width:72ch}' +
-        '.fsmur-plume{margin:0}.fsmur-plume figcaption{font-size:12px;line-height:1.45;margin-bottom:4px}.fsmur-plume svg text{font-size:10px;fill:var(--t3,#8b8f94)}' +
-        '.fsmur-note{font-size:11px;color:var(--t3,#8b8f94);margin:2px 0 0;line-height:1.4}.fsmur-note a{color:var(--t2,#b9b6ad)}' +
         '.fsmur-loading{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:850;padding:4px 10px;background:rgba(11,16,23,.92);border:1px solid var(--rule,#3a424b);color:var(--t1,#ebe9e2);font-size:12px;pointer-events:none}@media (max-width:760px){.fsmur-loading{left:12px;top:auto;bottom:12px;transform:none}}' +
-        '@media (max-width:760px){.fsmur-bar{grid-template-columns:1fr;gap:16px;padding:12px 14px}}';
+        '@media (max-width:760px){.fsmur-bar{padding:12px 14px}}';
       document.head.appendChild(css);
     }
   }
@@ -289,7 +257,7 @@
   /* ---------- entry point ---------- */
   window.FSEnsoSST = {
     resolveDate: resolveDate, createLayer: createLayer, loadLegend: loadLegend,
-    /* map: the El Niño Leaflet map; on: Ocean lens, sea layer, Now view; opts: {host, weekly, trajectory, outlook, onChange}. */
+    /* map: the El Niño Leaflet map; on: Ocean lens, sea layer, Now view; opts: {host, weekly, onChange}. */
     sync: function (map, on, opts) {
       st.opts = opts || {};
       if (map !== st.map) { if (st.layer && st.map && st.map.hasLayer(st.layer)) st.map.removeLayer(st.layer); st.layer = null; st.map = map; }
