@@ -881,7 +881,10 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
         bits.append(f"{c['days']} night{'s' if c['days'] != 1 else ''} of {c['limit_c']} C or colder in the last {c['days_read']} days (lowest {c['extreme_c']:.0f} C)")
     if "flood" in fam:
         bits.append(f"flood water seen by satellite near the crop area, {day_text(sig['flood']['as_of'])}")
-    bits += [earlier_text(e, st in SENSITIVE | {"harvest"}) for e in sig.get("earlier") or []]
+    past = [earlier_text(e, st in SENSITIVE | {"harvest"}) for e in sig.get("earlier") or []]
+    lost = ", and the crop cannot make that up later"        # said once, after the last event it holds for
+    keep = max((i for i, s in enumerate(past) if s.endswith(lost)), default=None)
+    bits += [s.removesuffix(lost) if i != keep else s for i, s in enumerate(past)]
     en = sig.get("enso")
     agrees = fam and modelled and direction(st, sig, fam, crop) != "wet"   # both agree with dry readings only
     if en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5:

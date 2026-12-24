@@ -83,7 +83,7 @@
   /* The largest share of world exports among the crops of a country, from the crop file (FAOSTAT). */
   function stakeOf(iso) {
     var L = window.FSEffect && FSEffect.atStake ? FSEffect.atStake(iso, null, 9) : [], best = null;
-    L.forEach(function (x) { var w = ((x.effect || {}).exports || {}).world_pct; if (w >= 1 && (!best || w > best.pct)) best = { pct: w, crop: String(x.crop_label || x.crop).toLowerCase() }; });
+    L.forEach(function (x) { var w = ((x.effect || {}).exports || {}).world_pct; if (w >= 1 && (!best || w > best.pct)) best = { pct: w, crop: ({ sunflower: 'sunflower oil', rapeseed: 'rapeseed oil' })[x.crop] || String(x.crop_label || x.crop).toLowerCase() }; });
     return best;
   }
   function lane(id) {
