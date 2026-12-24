@@ -16,6 +16,7 @@ import refresh_asap as A  # noqa: E402
 import refresh_gdacs as G  # noqa: E402
 import refresh_sst_anomaly as O  # noqa: E402
 import refresh_us_crop_condition as P  # noqa: E402
+import refresh_us_crop_production as N  # noqa: E402
 import refresh_usda_psd as U  # noqa: E402
 import run_all as R  # noqa: E402
 
@@ -285,6 +286,33 @@ class Fallbacks(Files):
             with self.assertRaises(RuntimeError):
                 A.main()
         self.assertEqual(self.read("asap.json")["_meta"]["kept_last_good"]["kind"], "fault")
+
+    def test_a_mirror_copy_is_never_confirmed_by_a_jrc_date_from_before_it(self):
+        self.put("asap.json", {"SDN": {"assessment_date": "2026-11-11"}}, parser=A.PARSER, generated_at="2026-12-06T04:00:00+00:00",
+                 upstream={"via": "HDX", "last_modified": "2026-12-06"})
+        jrc = {"via": "JRC", "last_modified": "Sat, 05 Dec 2026 08:00:00 GMT"}
+        self.assertEqual(A._compare(jrc), (None, True))
+
+    def test_sst_does_not_call_the_copy_newest_after_seeing_a_newer_day(self):
+        day = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0) - timedelta(days=20)
+        nrt, final = O.DATASETS[0][0], O.DATASETS[1][0]
+        self.put("sst_anomaly.json", {"dataset": final, "time_end": day.date().isoformat(), "days_averaged": O.DAYS, "anom": [1]})
+        with mock.patch.object(O, "_last_time", side_effect=lambda ds, *_: day + timedelta(days=18 if ds == nrt else 0)), \
+                mock.patch.object(O, "_fetch", side_effect=C.NoAnswer("silent")):
+            before = self.read("sst_anomaly.json")
+            with self.assertRaises(RuntimeError) as end:
+                O.main()
+        self.assertNotIsInstance(end.exception, C.NoAnswer)
+        self.assertEqual(self.read("sst_anomaly.json"), before)      # not re-dated as confirmed
+        self.assertIn("sst_anomaly.json", C._NEWER_SEEN)
+
+    def test_a_new_annual_summary_is_remembered_when_the_next_page_is_silent(self):
+        self.put("us_crop_production.json", {"released": "2026-12-10"}, release_urls=["old.zip"], parser=N.PARSER)
+        pages = [mock.Mock(text="annual"), C.NoAnswer("silent")]
+        with mock.patch.object(_nass, "get", side_effect=pages), mock.patch.object(_nass, "zip_links", return_value={(2027, 1): "new.zip"}):
+            with self.assertRaises(RuntimeError):
+                N.main()
+        self.assertEqual(self.read("us_crop_production.json")["_meta"]["kept_last_good"]["kind"], "fault")
 
     def test_jrc_outage_page_is_no_answer(self):
         self.get.side_effect = [mock.Mock(status_code=200, content=b"<html>", url="https://x.example/temporary-unavailability-services_en")]

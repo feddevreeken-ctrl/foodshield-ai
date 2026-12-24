@@ -238,6 +238,8 @@ def _compare(upstream):
     try:
         if had.get("via") == upstream["via"] and had.get("last_modified"):
             newer = had["last_modified"] != stamp
+        elif had.get("via") == "HDX" and upstream["via"] == "JRC":
+            newer = True   # the mirror can lag JRC, so a JRC file dated before our mirror run may still hold more
         else:
             t = parsedate_to_datetime(stamp) if "," in stamp else datetime.fromisoformat(stamp)
             newer = (t if t.tzinfo else t.replace(tzinfo=timezone.utc)) > datetime.fromisoformat(str(meta["generated_at"]))

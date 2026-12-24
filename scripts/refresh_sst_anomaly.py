@@ -234,7 +234,7 @@ def _same_as_stored(ds: str, t1: datetime) -> dict | None:
 def build() -> dict | None:
     """The payload, or None when the stored file is already the week ending on the newest day (it is then confirmed)."""
     deadline = time.monotonic() + step_budget_s(270, time.time())
-    errors, silent = [], True
+    errors, silent, ahead = [], True, None
     for ds, label in DATASETS:
         try:
             t1 = _last_time(ds, deadline)
@@ -242,10 +242,13 @@ def build() -> dict | None:
             if age > 40:
                 raise RuntimeError(f"newest time {t1.date()} is {age} days old -- frozen feed")
             if env := _same_as_stored(ds, t1):
+                if ahead:
+                    raise RuntimeError(f"same week as our copy, but {ahead} lists a newer day we could not read")
                 confirm_unchanged("sst_anomaly.json", env)
                 return None
             if t1.date().isoformat() > str((((stored("sst_anomaly.json") or {}).get("data")) or {}).get("time_end") or "9999"):
                 newer_seen("sst_anomaly.json")
+                ahead = ds
             t0 = t1 - timedelta(days=DAYS - 1)
             rows = _fetch(ds, t0, t1, deadline, erddap_wait=60)   # leaves NCEI most of the step when CoastWatch stalls
             if len(rows) < 1000:

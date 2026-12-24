@@ -156,7 +156,9 @@ def main() -> int:
     try:
         page = lambda slug: _nass.get(PUB + slug, deadline).text
         annual = _nass.zip_links(page("crop-production-annual-summary"), "cropan")
+        _nass.note_new(OUT, [annual[max(annual)]])   # at once: the next page may not answer
         grains = _nass.zip_links(page("small-grains-annual-summary"), "smgr")
+        _nass.note_new(OUT, [grains[max(grains)]])
         monthly = _nass.zip_links(page("crop-production"), "crop")
         a, g = max(annual), max(grains)
         # the monthly reports of the annual summary's own year and later
