@@ -82,11 +82,12 @@
       '.fsk-s.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 1.5px,transparent 1.5px 4px);}' +
       '.fsk-m{flex:none;width:14px;display:flex;justify-content:center;}.fsk-m i{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--c);background:color-mix(in srgb,var(--c) 45%,transparent);}' +
       '.fsk-f{margin-top:4px;font:10.5px/1.45 Geist,sans-serif;color:var(--t-meta);}.fsk-f summary{cursor:pointer;color:var(--t2);}.fsk-f ul{margin:3px 0 0;padding-left:14px;}' +
-      /* 2026-12-22 (owner: "the squares showing how many etc can be better designed"): a ring split by
-         level around the count, one fixed size, so a badge says how many and how bad. */
-      '.fsd-cl{display:flex;align-items:center;justify-content:center;width:32px;height:32px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle closest-side,#0e1218 73%,transparent 76%),var(--ring);color:#fff;font:600 12.5px/1 "Geist Mono",monospace;cursor:pointer;box-shadow:0 0 0 1.5px #0b0d10,0 2px 6px rgba(0,0,0,.6);transition:transform .15s;}.fsd-clw:hover .fsd-cl{transform:scale(1.08);}' +
-      '@media (prefers-reduced-motion:reduce){.fsd-cl{transition:none;}}' +
-      '.fsd-clw{overflow:visible;}.fsd-clw:focus-visible .fsd-cl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
+      /* 2026-12-24 (owner: "improve the design of this"; court): a pill with the same level symbols as the legend and a count
+         beside each. Alerts only group with Alerts, so a red triangle never carries another level's number. */
+      '.fsd-clw{overflow:visible;}.fsd-cl{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:100%;box-sizing:border-box;border-radius:12px;background:#10151c;color:#fff;font:600 12px/1 Geist,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.26),0 2px 6px rgba(0,0,0,.6);transition:background .15s;}' +
+      '.fsd-cl span{display:inline-flex;align-items:center;gap:3px;}.fsd-cl::before{content:"";position:absolute;inset:-3px;}.fsd-clw:hover .fsd-cl{background:#222b37;}.fsd-cl.is-a{box-shadow:0 0 0 1.5px ' + LV.alert + ',0 2px 6px rgba(0,0,0,.6);}' +
+      '@media (max-width:600px){.fsd-cl::before{inset:-10px -3px;}}@media (prefers-reduced-motion:reduce){.fsd-cl{transition:none;}}' +
+      '.fsd-clw:focus-visible{outline:none;}.fsd-clw:focus-visible .fsd-cl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsk-t{flex:none;width:14px;display:flex;justify-content:center;}.fsk-t::before{content:"";width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.8;}' +
       '.fsk-n{flex:none;width:14px;height:11px;box-sizing:border-box;border:1px dotted var(--t-meta);}' +
       '.fsk-d{font:10.5px/1.4 Geist,sans-serif;color:var(--t-meta);margin-top:2px;}' +
@@ -359,7 +360,7 @@
     var line = legend(['alert', 'warning', 'watch'].filter(function (k) { return n[k]; }).map(function (k) { return '<div class="fsk-r"><span class="fsk-m">' + FSWarnMap.icon(k, 13) + '</span><span>' + ((window.FSCrop && FSCrop.word[k]) || k) + '</span><b>' + n[k] + '</b></div>'; }).concat([
       '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag (dots when zoomed in)</span><b>' + ticks + '</b></div>', nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '']),
-      'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, a number counts the regions merged there and its ring shows the split. ' +
+      'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '. Zoomed out, nearby regions share a pill with a count per level; Alerts are counted on their own. ' +
       (X.err.gdacs ? 'GDACS flood feed missing' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at)) +
       (X.err.fires ? '' : '; ' + pl(fire.length, 'fire box', 'fire boxes') + ' above last year on the Fires layer') + '. Levels: FoodShield rules on NOAA VHI, CHIRPS, ERA5.');
     return { pts: pts, count: count + X.floods.length, line: line };
@@ -400,10 +401,34 @@
     var m = map(); if (X.group && m) m.removeLayer(X.group); X.group = null;
     if (X.labels && m) m.removeLayer(X.labels); X.labels = null; }
   var FLAME = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M13 2c1 4-4 6-4 10 0 1 .5 2 1.2 2.6C10 12.500 12 11.500 12.500 9.500 15 11.500 17 13.500 17 16.500A5.500 5.500 0 0 1 6 16.500C6 10 12 8 13 2z"/></svg>';
-  /* The badge ring: one arc per level, as long as its share of the regions inside. */
-  function ringOf(nl, n) {
-    var at = 0;
-    return 'conic-gradient(' + ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { var a = at; at += 100 * nl[k] / n; return LV[k] + ' ' + a.toFixed(1) + '% ' + at.toFixed(1) + '%'; }).join(',') + ')';
+  /* A count pill: one symbol and one count per level present, worst first. pillW is its drawn width (12 px symbol, tabular digits). */
+  var LVS = ['alert', 'warning', 'watch'];
+  var inPill = function (nl) { return LVS.filter(function (k) { return nl[k]; }); };
+  function pillW(nl) { var ks = inPill(nl); return ks.reduce(function (w, k) { return w + 15 + 7.5 * String(nl[k]).length; }, 7 * (ks.length - 1) + 14); }
+  function pillHtml(nl) { return '<span class="fsd-cl' + (nl.alert ? ' is-a' : '') + '">' + inPill(nl).map(function (k) { return '<span>' + FSWarnMap.icon(k, 12) + nl[k] + '</span>'; }).join('') + '</span>'; }
+  /* Groups marks whose drawn shapes would touch: a lone mark is 20 px, a group is its pill. Alerts (al) never join other levels.
+     pts: [{ x, y, lv }]. Returns [{ x, y, w, h, nl, al, c: [pts] }]; no two groups of one kind overlap. */
+  function groupMarks(pts) {
+    var mk = function (c) {
+      var nl = { alert: 0, warning: 0, watch: 0 }, x = 0, y = 0;
+      c.forEach(function (p) { nl[p.lv]++; x += p.x; y += p.y; });
+      return { c: c, nl: nl, al: !!nl.alert, x: x / c.length, y: y / c.length, w: c.length > 1 ? pillW(nl) : 20, h: c.length > 1 ? 24 : 20 };
+    };
+    var out = [], todo = pts.map(function (p) { return mk([p]); });
+    while (todo.length) {
+      var g = todo.shift(), hit = -1;
+      for (var i = 0; i < out.length && hit < 0; i++) if (out[i].al === g.al && Math.abs(out[i].x - g.x) < (out[i].w + g.w) / 2 + 2 && Math.abs(out[i].y - g.y) < (out[i].h + g.h) / 2 + 2) hit = i;
+      if (hit < 0) out.push(g); else todo.unshift(mk(out.splice(hit, 1)[0].c.concat(g.c)));
+    }
+    /* A pill that would sit on an Alert steps aside; it stands for an area, so the step loses nothing. */
+    var als = out.filter(function (o) { return o.al; }), oth = out.filter(function (o) { return !o.al; });
+    var clear = function (o, x, y) { return !out.some(function (p) { return p !== o && Math.abs(p.x - x) < (p.w + o.w) / 2 + 1 && Math.abs(p.y - y) < (p.h + o.h) / 2 + 1; }); };
+    oth.forEach(function (o) {
+      if (o.c.length < 2 || !als.some(function (p) { return Math.abs(p.x - o.x) < (p.w + o.w) / 2 && Math.abs(p.y - o.y) < (p.h + o.h) / 2; })) return;
+      [12, 18, 24, 32, 40].some(function (r) { return [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(function (d) {
+        if (!clear(o, o.x + d[0] * r, o.y + d[1] * r)) return false; o.x += d[0] * r; o.y += d[1] * r; return true; }); });
+    });
+    return out;
   }
   function iconFor(p) {
     if (p.box) return L.divIcon({ className: 'fsdot', iconSize: [22, 22], html: p.lv ? FSWarnMap.icon(p.lv, 18) : p.fire ? '<span class="fsd-fl' + (p.much ? ' is-much' : '') + '" style="--c:' + p.col + '">' + FLAME + '</span>'
@@ -456,42 +481,33 @@
     /* Ticks first, then boxes lowest level first (last on top), then dots. Every casing is drawn before every stroke. */
     var order = pts.filter(function (p) { return p.tick; }).concat(pts.filter(function (p) { return p.box; }).sort(boxRank), pts.filter(function (p) { return !p.tick && !p.box; }));
     X.drawn = []; X.badges = []; X.marks = [];
-    /* Court: All signals below zoom 4 merges boxes that fall in one 48 px cell into a fixed-size count badge (the number, in a
-       ring split by level). A lone box still draws. A badge click zooms in to the boxes. */
+    /* All signals below zoom 4: marks that would touch merge into a count pill (groupMarks). A lone mark still draws. A pill click zooms in. */
     var clus = {};
     if (all && far) {
-      /* One copy per point (the world copy nearest the map centre), so a badge never counts a region twice; the other
-         copies still draw as boxes. clus is keyed by id and copy (2026-12-21 review). */
-      var cells = {}, mid = m.getCenter().lng;
-      pts.forEach(function (p) {
-        if (!p.box || p.box[3] < b.getSouth() || p.box[1] > b.getNorth()) return;
-        var k = Math.round((mid - p.lon) / 360), lo = p.lon + 360 * k;
-        if (k < -2 || k > 2 || lo < b.getWest() || lo > b.getEast()) return;
-        var q = m.latLngToContainerPoint([p.lat, lo]), key = Math.floor(q.x / 48) + ':' + Math.floor(q.y / 48);
-        (cells[key] = cells[key] || []).push({ p: p, lo: lo, k: k });
+      /* Every visible copy of the world groups its own marks. Copies are 360 degrees apart, so a pill never holds a region
+         twice. clus is keyed by id and copy (2026-12-21 review). */
+      var seen = [];
+      order.forEach(function (p) {
+        if (!p.box || LVS.indexOf(p.lv) < 0 || p.box[3] < b.getSouth() || p.box[1] > b.getNorth()) return;
+        for (var k = -2; k <= 2; k++) {
+          var lo = p.lon + 360 * k; if (lo < b.getWest() || lo > b.getEast()) continue;
+          var q = m.latLngToContainerPoint([p.lat, lo]); seen.push({ x: q.x, y: q.y, lv: p.lv, p: p, k: k });
+        }
       });
-      /* Cells whose mean points sit closer than a badge apart merge, so badges never overlap one another. */
-      var groups = [];
-      Object.keys(cells).forEach(function (key) {
-        var c = cells[key]; if (c.length < 2) return;
-        var pt = function (list) { var x = 0, y = 0; list.forEach(function (e) { var q = m.latLngToContainerPoint([e.p.lat, e.lo]); x += q.x; y += q.y; }); return { x: x / list.length, y: y / list.length }; };
-        var q = pt(c), hit = null;
-        groups.forEach(function (gr) { if (!hit && Math.abs(gr.q.x - q.x) < 38 && Math.abs(gr.q.y - q.y) < 38) hit = gr; });
-        if (hit) { hit.c = hit.c.concat(c); hit.q = pt(hit.c); } else groups.push({ c: c, q: q });
-      });
-      groups.forEach(function (gr) {
-        var c = gr.c;
-        var lat = 0, lon = 0, nl = { alert: 0, warning: 0, watch: 0 };
-        c.forEach(function (x) { clus[x.p.id + ':' + x.k] = 1; lat += x.p.lat; lon += x.lo; nl[x.p.lv] = (nl[x.p.lv] || 0) + 1; });
-        lat /= c.length; lon /= c.length;
+      groupMarks(seen).forEach(function (gr) {
+        var c = gr.c, nl = gr.nl; if (c.length < 2) return;
+        c.forEach(function (x) { clus[x.p.id + ':' + x.k] = 1; });
+        var at = m.containerPointToLatLng([gr.x, gr.y]), w = Math.round(gr.w);
         var names = c.slice().sort(function (a1, a2) { return typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a1.p.row, a2.p.row) : 0; }).slice(0, 3).map(function (x) { return ttl(x.p.row); });
-        var split = ['alert', 'warning', 'watch'].filter(function (k) { return nl[k]; }).map(function (k) { return nl[k] + ' ' + (((window.FSCrop && FSCrop.word) || {})[k] || k); }).join(', ');
-        var mk = L.marker([lat, lon], { pane: X.pane, keyboard: true, zIndexOffset: 800, icon: L.divIcon({ className: 'fsd-clw', iconSize: [32, 32], html: '<span class="fsd-cl" style="--ring:' + ringOf(nl, c.length) + '">' + c.length + '</span>' }) });
-        mk.bindTooltip('<div class="fsdot-t"><b>' + c.length + ' flagged growing regions</b><div>' + esc(split) + '</div><div>' + esc(names.join('; ')) + (c.length > 3 ? '; more' : '') + '</div><div class="fsdot-s">Click to zoom in</div></div>', { direction: 'top', offset: [0, -16], className: 'fssat-tip fsdot-tw' });
-        mk.on('click', function () { m.setView([lat, lon], Math.max(4, m.getZoom() + 2)); });
+        var split = inPill(nl).map(function (k) { return nl[k] + ' ' + (((window.FSCrop && FSCrop.word) || {})[k] || k); }).join(', ');
+        /* Above the news pins (655), whose thin lead lines would cross the numbers. */
+        if (!m.getPane('fsSatPills')) m.createPane('fsSatPills').style.zIndex = 656;
+        var mk = L.marker(at, { pane: 'fsSatPills', keyboard: true, zIndexOffset: gr.al ? 3000 : 800, icon: L.divIcon({ className: 'fsd-clw', iconSize: [w, 24], html: pillHtml(nl) }) });
+        mk.bindTooltip('<div class="fsdot-t"><b>' + c.length + ' flagged growing regions</b><div>' + esc(split) + '</div><div>' + esc(names.join('; ')) + (c.length > 3 ? '; more' : '') + '</div><div class="fsdot-s">Click to zoom in</div></div>', { direction: 'top', offset: [0, -12], className: 'fssat-tip fsdot-tw' });
+        mk.on('click', function () { m.setView(at, Math.max(4, m.getZoom() + 2)); });
         mk.on('add', function () { var el = this.getElement(); if (el) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', c.length + ' flagged growing regions: ' + split + '. Zoom in.'); } });
         g.addLayer(mk);
-        var q = m.latLngToContainerPoint([lat, lon]); X.marks.push([lat, lon]); X.badges.push({ l: q.x - 18, r: q.x + 18, t: q.y - 18, b: q.y + 18 });
+        X.marks.push([at.lat, at.lng, w]); X.badges.push({ l: gr.x - w / 2 - 2, r: gr.x + w / 2 + 2, t: gr.y - 14, b: gr.y + 14 });
       });
     }
     order.forEach(function (p) {
@@ -526,7 +542,7 @@
           if (p.lab) X.drawn.push({ p: p, lat: p.box[3], lon: (p.box[0] + p.box[2]) / 2 + sh });
           continue;
         }
-        var mk = L.marker([p.lat, lo], { pane: X.pane, icon: p.quiet ? L.divIcon({ className: 'fsdot', iconSize: [15, 15], html: '<span class="fsd-q' + (p.quiet === 'nd' ? ' is-nd' : '') + '"></span>' }) : p.tick && p.box ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' }) : iconFor(p), keyboard: !p.tick, zIndexOffset: p.tick || p.quiet ? -500 : p.flag ? 1000 + Math.min(900, order.indexOf(p)) : 0 });
+        var mk = L.marker([p.lat, lo], { pane: X.pane, icon: p.quiet ? L.divIcon({ className: 'fsdot', iconSize: [15, 15], html: '<span class="fsd-q' + (p.quiet === 'nd' ? ' is-nd' : '') + '"></span>' }) : p.tick && p.box ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' }) : iconFor(p), keyboard: !p.tick, zIndexOffset: p.tick || p.quiet ? -500 : p.lv === 'alert' ? 3000 : p.flag ? 1000 + Math.min(900, order.indexOf(p)) : 0 });
         mk.bindTooltip(p.tip, { direction: 'top', offset: [0, p.tick ? -4 : -8], className: 'fssat-tip fsdot-tw' });
         mk.on('click', function () { boxClick(p.id); });
         if (!p.tick && !p.quiet) X.marks.push([p.lat, lo]);
@@ -599,7 +615,7 @@
   function boot() { if (!map() || !window.FSSat || !window.L) return setTimeout(boot, 200); sync(); }
   ['fssat:mode', 'fssat:layer'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 0); }); });
   window.addEventListener('resize', function () { if (X.layer) { clearTimeout(X.rt); X.rt = setTimeout(labels, 150); } });
-  window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, filter: function (f) { X.flt = f; if (X.layer === 'none') draw(); }, get layer() { return X.layer; }, get marks() { return X.layer ? X.marks || [] : []; }, get count() { return X.info ? X.info.n : 0; },
+  window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, filter: function (f) { X.flt = f; if (X.layer === 'none') draw(); }, get layer() { return X.layer; }, groupMarks: groupMarks, get marks() { return X.layer ? X.marks || [] : []; }, get count() { return X.info ? X.info.n : 0; },
                        keyLine: function () { return X.info ? X.info.line : ''; },
                        /* The flagged growing regions of the drawn layer in the map's label order, for the right rail: one list, one count. */
                        ranked: function (key) { return X.layer === key && X.rank ? { list: X.rank, stat: X.stat } : null; } };

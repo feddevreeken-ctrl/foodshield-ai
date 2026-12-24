@@ -221,7 +221,7 @@
   function spread() {
     var m = mapObj(); if (!m || !S.layer) return;
     var px = function (ll) { return m.latLngToContainerPoint(ll); };
-    var taken = ((window.FSSatDots && FSSatDots.marks) || []).map(px).map(function (q) { return { x: q.x, y: q.y, w: 28, h: 26 }; });
+    var taken = ((window.FSSatDots && FSSatDots.marks) || []).map(function (ll) { var q = px([ll[0], ll[1]]); return { x: q.x, y: q.y, w: ll[2] ? ll[2] / 2 + 15 : 28, h: 26 }; });   /* ll[2]: the width of a count pill */
     var free = function (x, y) { return !taken.some(function (t) { return Math.abs(t.x - x) < t.w && Math.abs(t.y - y) < t.h; }); };
     Object.keys(S.pins).forEach(function (k) {
       var mk = S.pins[k], el = mk.getElement(), pin = el && el.querySelector('.fsn-pin'); if (!pin) return;
