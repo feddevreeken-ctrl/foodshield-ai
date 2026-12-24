@@ -117,7 +117,7 @@ BASE_REGIONS: list[tuple] = [
     ('arg-wheat-cba', 'ARG', 'wheat', 'southern Cordoba wheat', -33.5, -63.5, 'Córdoba'),
     ('arg-barley', 'ARG', 'barley', 'south-east Buenos Aires', -38.0, -59.0, 'Buenos Aires'),
     ('arg-sorghum', 'ARG', 'sorghum', 'northern Santa Fe', -29.5, -61.0, 'Santa Fe'),
-    ('pry-soy', 'PRY', 'soybeans', 'Alto Parana and Itapua', -25.8, -55.0, 'Alto Paraná'),
+    ('pry-soy', 'PRY', 'soybeans', 'Alto Parana', -25.8, -55.0, 'Alto Paraná'),
     ('pry-soy-can', 'PRY', 'soybeans', 'Canindeyu', -24.3, -55.2, 'Canindeyú'),
     ('ury-soy', 'URY', 'soybeans', 'Soriano and Rio Negro', -33.2, -57.8, 'Soriano'),
     ('ury-rice', 'URY', 'rice', 'Treinta y Tres', -33.2, -54.0, 'Treinta y Tres'),
