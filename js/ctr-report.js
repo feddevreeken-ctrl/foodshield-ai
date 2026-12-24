@@ -242,7 +242,7 @@
         return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + nm + '</a>' : nm) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>';
       }).join('') + '</ul></details>' : '');
     /* 2026-12-24: each flagged crop with what it can do to the harvest, when, and who buys it: the row every tab shares (js/fs-effect.js). */
-    var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }) : [];
+    var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0); }) : [];
     /* 2026-12-24 (owner: "doesnt have the map of the country regions"): the map stands first and open; it used to sit in a closed fold. */
     var mapBlock = map ? '<div class="ch-map is-lead">' + map + '</div>' : '';
     if (ef.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + mapBlock + '<h4 class="ch-sub">What it could do</h4>' + FSEffect.list(ef, { brief: true, max: isNarrow() ? 2 : 4, hideCountry: true, trade: function (x) { return sugar(c, M, x); } }) + FSEffect.key()
@@ -352,6 +352,7 @@
     });
     (M.eoSup || []).forEach(function (x) {
       var com = esc(shortCom(x.dep.label)), sh = supShare(c, x.dep.key, x.origin.iso), st = sh != null, ch = Math.round(x.row.change_pct_observed), big = st && sh >= 0.2, who = cty(x.origin.iso, x.origin.name);
+      if (ch >= 0) return;   // a larger harvest interrupts nothing
       items.push({ kind: 'enso', rank: big ? 4 : 6, impact: (sh || 0) * Math.abs(ch), type: 'El Niño, modelled',
         what: who + ' ' + com + ' ' + sgn(ch) + '% at ONI +2.5',
         why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier, share not stated',
@@ -391,7 +392,8 @@
       });
     });
     (M.dist || []).filter(function (d) { return !ownAlert(d); }).forEach(function (d, k) {
-      var u = safeUrl(d.url);
+      /* GDACS names one country and counts the rest; here the reader's own country comes first. */
+      var u = safeUrl(d.url); d = Object.assign({}, d, { title: String(d.title || '').replace(/^(.+?) in .+? \+(\d+) more( countries)?$/, function (m, w, n) { return w + ' in ' + c.name + ' and ' + n + ' other countries'; }) });
       items.push({ kind: 'shock', src: String(d.source || ''), rank: 5, impact: 1 - k / 100, type: 'Shock',
         what: u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + '</a>' : esc(d.title),
         why: esc(d.kind) + ', ' + esc(d.source), date: esc(_cnDate(d.date)), links: DISTURBANCES,
@@ -472,7 +474,7 @@
       g[1].slice(0, g[2]).forEach(function (x) { html += rowHtml(g[0], x); });
       if (g[0] === 'Supplier' && !g[1].length && !sup.length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
     });
-    var lead = sup.length ? '<p class="ctr-lead ch-ans">Countries with a flagged growing region supply ' + supWords(sup) + ' it imports.</p>' + FSEffect.list(sup.map(function (s) { return s.x; }), { brief: true, max: isNarrow() ? 1 : 3, src: !FSEffect.flagged(function (x) { return x.iso === c.iso; }).length,
+    var lead = sup.length ? '<p class="ctr-lead ch-ans">Main suppliers with a flagged growing region provide ' + supWords(sup) + ' it imports.</p>' + FSEffect.list(sup.map(function (s) { return s.x; }), { brief: true, max: isNarrow() ? 1 : 3, src: !FSEffect.flagged(function (x) { return x.iso === c.iso; }).length,
       note: function (x) { var s = sup.find(function (y) { return y.x === x; }); return s ? '<p class="fe-need"><b>' + Math.round(s.need) + '%</b> of ' + esc(c.name) + poss(c.name) + ' ' + esc(String(s.label).toLowerCase().replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' imports</p>' : ''; } }) : '';
     return lead + '<ul class="cw-list">' + html + '</ul>'
       + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
@@ -572,8 +574,8 @@
   function supFact(c, M) {
     var sup = FSEffect.suppliers(c.iso);
     if (sup.length) {
-      var k = sup[0], same = sup.filter(function (s) { return s.key === k.key; }), n = Math.round(same.reduce(function (t, s) { return t + s.need; }, 0)), nm = esc(String(k.label).toLowerCase()), one = same.length === 1;
-      return '<a href="#ctr-s-stress">' + lvIcon(same.map(function (s) { return s.x.level; }).sort(function (a, b) { return RANK[b] - RANK[a]; })[0]) + (n >= 99 ? 'All its imported ' : n + '% of its imported ') + nm + ' comes from ' + (one ? 'a country' : 'countries') + ' with a flagged region</a>';
+      var k = sup[0], same = sup.filter(function (s) { return s.key === k.key && s.x.level === k.x.level; }), n = Math.round(same.reduce(function (t, s) { return t + s.need; }, 0)), nm = esc(String(k.label).toLowerCase()), one = same.length === 1;
+      return '<a href="#ctr-s-stress">' + lvIcon(k.x.level) + (n >= 99 ? 'All its imported ' : n + '% of its imported ') + nm + ' comes from ' + (one ? 'a country' : 'countries') + ' with that crop at ' + esc(cap(lvlWord(k.x.level))) + '</a>';
     }
     /* Shares cannot be stated (partner reports only): name the flagged supplier without one. */
     var f = (M && M.flagged || []).map(function (x) { return { n: x.name, i: x.items.filter(function (i) { return i.flags.some(function (g) { return g.type === 'weather'; }); }) }; }).filter(function (x) { return x.i.length; })[0];

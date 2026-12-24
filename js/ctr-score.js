@@ -45,7 +45,7 @@
   function byWeight(c, sup, crop, val) {
     var r = null; try { r = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.row(c, crop, 'import') : null; } catch (e) { return ''; }
     var p = r && r.canState && (r.partners || []).filter(function (x) { return x.iso === sup || x.name === nameOf(sup); })[0];
-    return p && Math.abs(100 * p.share - val) >= 3 ? ' (' + Math.round(100 * p.share) + '% by weight' + (r.year ? ' in ' + r.year : '') + ', as in the bars above)' : '';
+    return p && Math.abs(100 * p.share - val) >= 3 ? ' (' + Math.round(100 * p.share) + '% by weight' + (r.year ? ' in ' + r.year : '') + ')' : '';
   }
   function inputs(c) {
     var iso = c.iso, P = function (f) { return prov(c, f); }, out = [], old = 'No current source: FoodShield\'s own earlier estimate.';

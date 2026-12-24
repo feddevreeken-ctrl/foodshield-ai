@@ -192,7 +192,7 @@
   /* The short row (Country page, opts.brief): crop, level and what it means for the harvest first, one line of evidence, the rest in a fold. */
   function outcome(x) {
     var e = x.effect, h = e.harvest, p = e.record, m, t = function (v) { v = Math.round(v); return v ? Math.abs(v) + '% ' + (v > 0 ? 'above' : 'below') + ' normal' : 'close to normal'; };
-    m = h && h.linked && h.fits === 'no' ? 'Rain this late mostly costs quality, so no loss is estimated.' : h && h.linked ? 'In past weak seasons the national harvest ended ' + t(h.mean_pct) + ' on average.'
+    m = h && h.linked && h.fits === 'no' ? 'Rain this late mostly costs quality, so no loss is estimated.' : h && h.linked ? (x.level === 'watch' && !(e.season && e.season.weak) ? 'If this becomes a weak season: in past ones the national harvest ended ' : 'In past weak seasons the national harvest ended ') + t(h.mean_pct) + ' on average.'
       : h ? (x.level === 'watch' ? 'Weak seasons here have not reliably meant a smaller harvest.' : 'The national loss is not clear: weak seasons here have not reliably meant a smaller harvest.') : p && p.mean_pct != null ? 'After a ' + esc(p.side) + ' ' + esc(String(p.stage_label || 'spell').replace(/^the /, '')) + ', harvests in ' + p.countries + ' countries ended ' + t(p.mean_pct) + ' on average.' : 'Too few official harvest figures to say how much.';
     return '<p class="fe-out">' + { alert: 'Crop damage is likely.', warning: 'The harvest could be smaller.', watch: above(x) ? 'No national loss is likely yet.' : 'No loss is likely yet.' }[x.level] + '</p><p class="fe-s">' + m + '</p>';
   }
@@ -201,7 +201,7 @@
     return '<li class="fe-row fe-br is-' + esc(x.level) + '"><div class="fe-c fe-who"><h4>' + icon(x.level, 15) + '<b>' + (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(x.crop, crop) : esc(crop)) + (o.hideCountry ? '' : ', ' + clink(x.iso)) + '</b> <span>' + esc(word(x.level)) + '</span></h4>' + (o.note ? o.note(x) : '') +
       (r ? '<p class="fe-s"><a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '; ' + e.flagged_share_pct + '% of the national crop area is flagged' : '') + above(x) + '</p>' : '') + '</div>' +
       '<div class="fe-c">' + outcome(x) + '</div><div class="fe-c"><p class="fe-s">' + esc(measured(x).replace(/\s*\((SPI|VHI)[^)]*\)/g, '')) + '</p><p class="fe-s">' + esc(now) + (t.harvest ? 'Harvest ' + esc(t.harvest) + '.' : 'Harvested all year.') + '</p></div>' +
-      '<details class="fe-fold"><summary>Why, past harvests, calendar and buyers<span class="fe-sr"> of ' + esc(crop) + '</span></summary><div class="fe-fb"><div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div><div class="fe-c" data-l="Past harvests">' + record(e, x.level) + '</div><div class="fe-c" data-l="Crop calendar">' + strip(x) + '<p class="fe-s">' + calKey() + '</p></div><div class="fe-c" data-l="Who buys it">' + ((o.trade && o.trade(x)) || trade(x)) + also(x.iso, x.crop) + '</div></div></details></li>';
+      '<details class="fe-fold"><summary>Why, past harvests, calendar and buyers<span class="fe-sr"> of ' + esc(crop) + '</span></summary><div class="fe-fb"><div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div><div class="fe-c" data-l="Past harvests">' + record(e, x.level) + (e.harvest && e.harvest.linked && e.harvest.fits !== 'no' ? '<p class="fe-s">Line = worst to best weak season, square = average.</p>' : '') + '</div><div class="fe-c" data-l="Crop calendar">' + strip(x) + '<p class="fe-s">' + calKey() + '</p></div><div class="fe-c" data-l="Who buys it">' + ((o.trade && o.trade(x)) || trade(x)) + also(x.iso, x.crop) + '</div></div></details></li>';
   }
   var asOf = function (d) { return (d._meta && d._meta.as_of) || {}; };
   /* one line when the file is old or an input was missing this run; empty when all is well */
@@ -211,7 +211,7 @@
     return '<p class="fe-src fe-old" role="note"><b>' + (miss.length ? 'Some inputs are missing in this run: ' + esc(miss.join(', ')) + '. A level can be too low.' : 'These levels are from ' + esc(day(String(m.generated_at || d.as_of_date).slice(0, 10))) + '; a newer run has not come in.') + '</b></p>';
   }
   function src(d, o) {
-    return (o.brief ? '' : '<p class="fe-src">' + calKey() + '</p>') + '<p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade: FAOSTAT. Ships: IMF PortWatch. Line = worst to best weak season, square = average.</p>';
+    return (o.brief ? '' : '<p class="fe-src">' + calKey() + '</p>') + '<p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade: FAOSTAT. Ships: IMF PortWatch.' + (o.brief ? '' : ' Line = worst to best weak season, square = average.') + '</p>';
   }
   function list(rows, o) {
     o = o || {}; var d = data(); if (!d) return '';
@@ -237,7 +237,7 @@
       (r.partners || []).forEach(function (p) { (F[r.key + '|' + p.iso] || []).slice(0, 1).forEach(function (x) { var own = (((data() || {}).country_crops || {})[iso] || []).filter(function (y) { return FSCrop.commodityKey(y.crop) === r.key; })[0], ot = own && own.effect && own.effect.output;
         if (p.share >= 0.05 && !(ot && p.t < 0.05 * ot.t)) out.push({ x: x, need: 100 * p.share, t: p.t, key: r.key, label: r.label }); }); });
     });
-    return out.sort(function (a, b) { return b.t - a.t; });
+    return out.sort(function (a, b) { return (RANK[b.x.level] || 0) - (RANK[a.x.level] || 0) || b.t - a.t; });   /* the most serious level first, then the largest import */
   }
   var st = document.createElement('style'); st.id = 'fs-effect-css';
   st.textContent = '.fe-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fe-c{position:relative}.fe{margin:14px 0 22px}.fe-l{list-style:none;margin:0;padding:0}.fe-hd,.fe-row{display:grid;grid-template-columns:minmax(150px,1.05fr) minmax(170px,1.25fr) minmax(170px,1.1fr) minmax(170px,1fr) minmax(180px,1.2fr);gap:0 26px}' +

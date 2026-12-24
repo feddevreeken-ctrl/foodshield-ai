@@ -18,7 +18,7 @@
   /* ---------- where its food comes from ---------- */
   function segment(r, p, M) {
     var sh = p.t / r.t, f = CtrFlows.flagFor(M, r, p), ut = p.kind === 'untraced', mir = p.kind === 'mirror', mod = p.kind === 'modelled';
-    var val = r.canState || ut ? pct(sh) : kt(p.t), cls = 'sp-s' + (f ? ' is-f' : '') + (/MT$/.test(val) ? val.length > 9 ? ' is-mt is-ml' : ' is-mt' : '') + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
+    var val = r.canState || ut ? pct(sh) : kt(p.t), cls = 'sp-s' + (f ? ' is-f' : '') + (/MT$/.test(val) ? val.length > 9 ? ' is-mt is-ml' : ' is-mt' : '') + (p.other ? ' is-o' : '') + (String(p.name).length > 11 ? ' is-ln' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
     var tip = p.name + ': ' + kt(p.t).replace(/&lt;/g, '<') + (r.canState ? ', ' + Math.round(sh * 100) + '%' : '') + (mir ? ' (reported by the partner)' : mod ? ' (modelled)' : ut ? ' (USDA total less the partner flows on record)' : '') + (f ? '. ' + f.text : '');
     /* Narrow segments keep the name in the tooltip and in the tonnes table below; a cut-off name helps nobody. */
     return '<li class="' + cls + '" style="flex-grow:' + Math.max(sh, 0.004).toFixed(4) + '" title="' + esc(tip) + '">'
@@ -26,7 +26,7 @@
   }
   function route(c, r) {
     var G = window.CtrFlowMap && CtrFlowMap.routes ? CtrFlowMap.routes(c).filter(function (x) { return x.commodity === r.key; }) : [];
-    if (!G.length) return '<span class="sp-r0">none on file</span>';
+    if (!G.length) return '<span class="sp-r0">no figure on file</span>';
     return '<span class="sp-rb" aria-hidden="true"><i style="width:' + Math.min(100, G[0].share).toFixed(1) + '%"></i></span>'
       + G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
   }
