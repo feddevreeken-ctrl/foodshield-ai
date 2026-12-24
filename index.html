@@ -13620,7 +13620,6 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-choke-ctx .enso-ctx-lab.is-left::before { content:''; position:absolute; left:-70px; top:27px; width:70px; height:1px; background:rgba(163,161,152,.55); transform-origin:0 0; transform:rotate(-11deg); }
 @media (max-width:700px) { #tab-elnino .enso-choke-ctx .enso-ctx-lab { display:none; } }  /* 2026-12-14: no room on a phone; the tap tooltip carries the figure */
 #tab-elnino .enso-choke-ctx .enso-ctx-lab b { font-weight:500; color:#ebe9e2; }
-#tab-elnino .enso-hz-sev { position:absolute; left:-5px; top:-5px; min-width:13px; height:13px; padding:0 2px; background:#111317; color:var(--enso-harm-ink, #e08a4e); border:1px solid currentColor; font:700 11px/11px 'Geist Mono',monospace; text-align:center; pointer-events:none; }
 #tab-elnino .enso-hv-grid .enso-hv-row.is-cash { display:none; }
 #tab-elnino .enso-hv-grid.is-cash-open .enso-hv-row.is-cash { display:grid; }
 #tab-elnino .enso-hv-cashsum { margin:4px 0 0; font:var(--enso-t-cap, 12px/1.45 'Geist',sans-serif); color:var(--t2); }
@@ -14384,8 +14383,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-tier-ramp .enso-tier-l { margin:0 6px; color:var(--t3); }
 #tab-elnino .enso-tier-ramp .enso-tier-l:first-child { margin-left:0; }
 /* People: confirmed-impact marks (two or more publishers) */
-#tab-elnino .enso-cf-tab i { font-style:normal; } @media (max-width:760px) { #tab-elnino .enso-cf-tab i { display:none; } }
-#tab-elnino .enso-cf-tab { display:inline-block; padding:1px 6px; font:600 11px/1.5 'Geist',sans-serif; color:#0b1017; background:#e0864a; border-radius:2px; white-space:nowrap; cursor:pointer; box-shadow:0 0 0 1px #0b1017; }
+#tab-elnino .enso-cf-tab { display:inline-block; padding:1px 6px; font:600 11px/1.5 'Geist',sans-serif; color:#0b1017; background:#f2efe6; border-radius:0; white-space:nowrap; cursor:pointer; box-shadow:0 0 0 1px #0b1017; }
 /* People: confirmed-impact titles on one line, full title on hover (2026-12-20, gate r15: five rows ran past 820 px) */
 @media (min-width:761px) { #tab-elnino #subview-ensolive .p4-timeline:not(.p4-decisions) .p4-name > b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
 /* Ocean: the monthly time bar folds under the key */
@@ -50461,7 +50459,7 @@ function fsReportMailHref() {
         '<div class="ctr-note">' + esc(L0[2]) + '</div></div>';
     } else land = '';
     var shapeKey = '<div class="enso-legend-block rptsem-shape-block"><div class="enso-legend-t">What each mark is</div>' +
-      row(rptsemSvg('hazard', 16, '#9a978d', 'attributed', ''), '<b>Disc</b>: hazard') +
+      row(rptsemSvg('hazard', 16, '#9a978d', 'not_assessed', ''), '<b>Pin</b>: hazard') + row(rptsemSvg('hazard', 16, '#d9772f', 'not_assessed', '', true), '<b>Filled pin</b>: its source rates it high or critical') +
       (ensoImpactMarksOn() ? row(rptsemSvg('impact', 16, '#9a978d', 'attributed', ''), '<b>Diamond</b>: observed crop, fishery or food-crisis impact') : '') +
       (S.showResponses ? row(rptsemResponseSvg(16, 'attributed'), '<b>Square</b>: export measure, appeal or anticipatory action') : '') +
       (S.sub === 'ensolive' && S.showConfirmed !== false ? row('<span class="enso-cf-tab" aria-hidden="true">1</span>', '<b>Corroborated</b>: an open event two or more independent publishers report, at its first-named country; its cause is not implied') : '') +
@@ -50475,13 +50473,13 @@ function fsReportMailHref() {
        "What each mark means" fold; the visible key keeps the rain pattern, the disc and its border, and the headline tabs. */
     var obs = shapeKey + attributionKey + '<div class="enso-legend-block enso-key-foldable"><div class="enso-legend-t">Hazard report colour · observed</div><div class="enso-key-chips">' +
       types.map(function (t) { var r = (typeof ML_TYPES !== 'undefined') ? ML_TYPES.find(function (x) { return x.t === t; }) : null; return '<span>' + discSwatch(ensoTypeColor(t)) + esc(r ? r.l : t) + '</span>'; }).join('') +
-      '</div><p class="enso-key-cap">Every mark is one size; the source’s severity shows as a corner mark, “!” high, “!!” critical.</p></div>';
+      '</div><p class="enso-key-cap">Every mark is one size. A filled pin is one its source rates high or critical.</p></div>';
     var vb = function (v, sw, txt) { var parts = txt.split(': ');
       return '<button type="button" class="enso-krow enso-verdict-row" data-verdict="' + v + '" aria-pressed="' + (S.reportVerdict === v) + '"><span class="enso-krow-sw">' + sw + '</span><span class="enso-krow-tx"><b>' + parts[0] + '</b>' + (parts[1] ? '<i>' + parts.slice(1).join(': ') + '</i>' : '') + '</span></button>'; };
     var fit = '<div class="enso-legend-block enso-key-foldable"><div class="enso-legend-t">Does it fit the usual pattern? <span class="enso-legend-hint">click to isolate</span></div>' +
-      /* The outer halo carries this filter; the mark border carries attribution. */
-      vb('fits', discSwatch('#8b8980', 'fits'), 'fits: a possible early sign, or unrelated') +
-      vb('against', discSwatch('#8b8980', 'against'), 'runs against it') +
+      /* A filter only; the mark border carries attribution. */
+      vb('fits', discSwatch('#8b8980'), 'fits: a possible early sign, or unrelated') +
+      vb('against', discSwatch('#8b8980'), 'runs against it') +
       vb('none', discSwatch('#8b8980'), 'not assessed: no rainfall expectation here') +
       '<p class="enso-key-cap">Fitting is not attribution: compared by country and direction only, season not tested.</p></div>';
     var ol = function (col, w) { return '<svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" style="flex:none"><rect x="1" y="1" width="16" height="10" fill="none" stroke="' + col + '" stroke-width="' + w + '"/></svg>'; };
@@ -53017,7 +53015,7 @@ function fsReportMailHref() {
         icon: L.divIcon({ className: 'enso-portmk', iconSize: [10, 10], iconAnchor: [5, 5], html: '<svg aria-hidden="true" width="10" height="10" viewBox="-5 -5 10 10"><rect x="-3.6" y="-3.6" width="7.2" height="7.2" fill="#ece9e0" stroke="#0b1017" stroke-width="1"/></svg>' }) });
       m.bindTooltip(tip, { direction: 'top', opacity: .96 });
       S.portPins.push(m);
-      var lab = L.marker(at, { interactive: false, keyboard: false, alt: '', icon: L.divIcon({ className: 'enso-flab', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="enso-flab-b is-port">' + esc(p.name) + ' <b>' + esc(yy(lab0(p))) + '</b>' + (typeof p.vs_mean_pct === 'number' ? '' : ' y/y') + '</div>' }) });
+      var lab = L.marker(at, { interactive: false, keyboard: false, alt: '', icon: L.divIcon({ className: 'enso-flab', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="enso-flab-b is-port">' + esc(p.name) + ' <b>' + (p.dry_bulk_calls === 0 ? 'no ships' : esc(yy(lab0(p)))) + '</b>' + (typeof p.vs_mean_pct === 'number' ? '' : ' y/y') + '</div>' }) });
       lab._flab = 6 + i / 100; lab._arc = null; S.portPins.push(lab);
     });
   }
@@ -53527,7 +53525,7 @@ function fsReportMailHref() {
     if (found.indexOf('pattern_consistent') >= 0) return 'pattern_consistent';
     return 'not_assessed';
   }
-  function rptsemSvg(kind, d, col, attribution, glyph) {
+  function rptsemSvg(kind, d, col, attribution, glyph, full) {
     var c = d / 2, r = d * .31, stroke = attribution === 'not_assessed' ? 'none' : '#f2efe6';
     /* 2026-12-14 redesign, line grammar: dashed means modelled only; "not attributed" is a dotted border. */
     var dash = attribution === 'pattern_consistent' ? ' stroke-dasharray="0.5 3.5" stroke-linecap="round"' : '';
@@ -53536,7 +53534,7 @@ function fsReportMailHref() {
       ? '<path d="M' + c + ' ' + (c - r) + 'L' + (c + r) + ' ' + c + 'L' + c + ' ' + (c + r) + 'L' + (c - r) + ' ' + c + 'Z"' + common + '/>'
       : kind === 'response'
         ? '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '"' + common + '/>'
-        : '<circle cx="' + c + '" cy="' + c + '" r="' + r + '"' + common + '/>';
+        : '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '" fill="' + (full ? col : '#111822') + '" stroke="' + (attribution === 'not_assessed' ? '#5a626c' : stroke) + '" stroke-width="' + (attribution === 'not_assessed' ? 1 : 1.5) + '"' + (attribution === 'pattern_consistent' ? ' stroke-dasharray="2 2"' : '') + '/>';   /* 2026-12-24: the same dark plate as the event pins on the main map; a filled plate = rated high or critical */
     return '<svg class="rptsem-mark enso-hz" width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '" aria-hidden="true">' + mark + (glyph || '') + '</svg>';
   }
   function rptsemResponseSvg(d, attribution) {
@@ -53670,27 +53668,25 @@ function fsReportMailHref() {
       ll = ll || evLatLng(g.events[0]);
       if (!ll) { c.unplaced += g.events.length; return; }
       var worst = g.events.reduce(function (a, e) { return (SEVR[e.severity] || 2) > (SEVR[a] || 2) ? e.severity : a; }, 'low');
-      /* 2026-12-14 (owner's no-size-circles rule): every disc is one size; severity is a corner mark ("!" high, "!!" critical), not area. */
-      var px = 22, n = g.events.length, col = ensoTypeColor(g.type), sevMk = SEVR[worst] >= 4 ? '!!' : SEVR[worst] >= 3 ? '!' : '';
+      /* 2026-12-14 (owner's no-size-circles rule): every mark is one size; severity fills the plate, not the area. */
+      var n = g.events.length, col = ensoTypeColor(g.type), high = SEVR[worst] >= 3;
       var tl = (typeof ML_TYPES !== 'undefined' && ML_TYPES.find(function (x) { return x.t === g.type; })) || {};
-      var D = px + 12, cc = D / 2, ic = 16;
+      var D = 32, cc = D / 2, ic = 14;
       var glyph = (typeof distIconSVG === 'function' ? distIconSVG(g.type) : '<svg></svg>').replace('<svg ', '<svg x="' + (cc - ic / 2) + '" y="' + (cc - ic / 2) + '" width="' + ic + '" height="' + ic + '" ');
-      var halo = g.verdict === 'fits' ? '<circle cx="' + cc + '" cy="' + cc + '" r="' + (px / 2 + 3.2) + '" fill="none" stroke="#f2efe6" stroke-width="2"/>' :
-        g.verdict === 'against' ? '<circle cx="' + cc + '" cy="' + cc + '" r="' + (px / 2 + 1.6) + '" fill="none" stroke="#8b8980" stroke-width="1"/>' : '';
       var attribution = rptsemAttribution(g.events), kind = rptsemKind(g.type);
-      var html = '<div class="enso-hz-wrap">' + rptsemSvg(kind, D, col, attribution, halo + '<g style="color:#111317">' + glyph + '</g>') +
-        (n > 1 ? '<span class="enso-hz-n">' + n + '</span>' : '') + (sevMk ? '<span class="enso-hz-sev" aria-hidden="true">' + sevMk + '</span>' : '') + '</div>';
+      var html = '<div class="enso-hz-wrap">' + rptsemSvg(kind, D, col, attribution, '<g style="color:' + (high || kind === 'impact' ? '#111317' : col) + '">' + glyph + '</g>', high) +
+        (n > 1 ? '<span class="enso-hz-n">' + n + '</span>' : '') + '</div>';
       var icon = L.divIcon({ className: 'enso-hz-marker enso-ring-' + g.verdict, html: html, iconSize: [D, D], iconAnchor: [cc, cc] });
       var m = L.marker(ll, { icon: icon, riseOnHover: true, keyboard: true, ensoSource: 'event', ensoKind: kind, ensoVerdict: g.verdict, ensoIso: g.iso,
-        alt: nameFor(g.iso) + ': ' + n + ' ' + (tl.l || g.type).toLowerCase() + ' report' + (n === 1 ? '' : 's') + ', ' + (attribution === 'attributed' ? 'a source names El Niño' : attribution === 'pattern_consistent' ? 'pattern-consistent, not attributed' : 'El Niño link not assessed') });
+        alt: nameFor(g.iso) + ': ' + n + ' ' + (tl.l || g.type).toLowerCase() + ' report' + (n === 1 ? '' : 's') + (high ? ', rated ' + worst : '') + ', ' + (attribution === 'attributed' ? 'a source names El Niño' : attribution === 'pattern_consistent' ? 'pattern-consistent, not attributed' : 'El Niño link not assessed') });
       var rows = g.events.slice(0, 5).map(function (e) {
         return '<div style="margin:3px 0;"><span style="color:' + col + '">●</span> ' + esc(e.title || '') + ' <span style="color:#8b8980">' + esc(String(e.source || '').split('(')[0].trim()) + ' · ' + esc(e.date || '') + '</span></div>';
       }).join('') + (g.events.length > 5 ? '<div style="color:#8b8980">+' + (g.events.length - 5) + ' more on the Disturbances tab</div>' : '');
-      m.bindTooltip('<b>' + esc(nameFor(g.iso)) + '</b>' + rows + '<div style="margin-top:5px;color:#c9c4b8;max-width:300px;white-space:normal;">' + verdictLine(g.verdict, g.events[0]) + '</div>',
+      m.bindTooltip('<b>' + esc(nameFor(g.iso)) + '</b>' + (high ? ' · rated ' + esc(worst) + ' by its source' : '') + rows + '<div style="margin-top:5px;color:#c9c4b8;max-width:300px;white-space:normal;">' + verdictLine(g.verdict, g.events[0]) + '</div>',
         { direction: 'top', opacity: .97, sticky: false });
       m.on('click', function () { if (typeof selectCountry === 'function') selectCountry(g.iso, { fly: false }); });
       S.alertPins.push(m);
-      if (kind === 'hazard' && (!S._anchor[g.iso] || px > S._anchor[g.iso].px)) S._anchor[g.iso] = { ll: ll, px: px };
+      if (kind === 'hazard' && !S._anchor[g.iso]) S._anchor[g.iso] = { ll: ll, px: 20 };
     });
     var hlIn = headlineItems().filter(function (h) { return h.isos.some(function (i) { return (S.isoIndex || {})[i]; }); });
     c.headlines = hlIn.length;
@@ -53806,7 +53802,7 @@ function fsReportMailHref() {
     Object.keys(by).forEach(function (iso) {
       var ll = centroidOf(iso) || (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]); if (!ll) return;
       var ts = by[iso];
-      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + ts.length + '<i> corroborated</i></span>', iconSize: null, iconAnchor: window.innerWidth > 760 && L.latLng(ll).lng > 100 ? [102, 22] : [-10, 22] /* east of Asia the tab opens to the left; a phone shows the count only */ });
+      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + ts.length + '</span>', iconSize: null, iconAnchor: [-9, 19] });   /* a count on the upper right corner of the country's mark */
       var m = L.marker(ll, { icon: icon, keyboard: true, zIndexOffset: 1000, ensoSource: 'threads', ensoIso: iso, alt: nameFor(iso) + ': ' + ts.length + ' corroborated event report' + (ts.length === 1 ? '' : 's') });
       m.bindTooltip('<b>' + esc(nameFor(iso)) + '</b>' + ts.slice(0, 4).map(function (t) { return '<div style="margin:3px 0;max-width:320px;white-space:normal;">' + esc(t.title) + ((t.iso3 || []).length > 1 ? ' (' + esc(t.iso3.map(nameFor).join(', ')) + ')' : '') + ' <span style="color:#8b8980">' + t.event_confidence.n_independent + ' publishers, last ' + esc(isoText(String(t.last_dated_report || '').slice(0, 10))) + '</span></div>'; }).join('') + '<div style="margin-top:5px;color:#8b8980">Confirmed: two or more independent publishers. Reported, not measured.</div>', { direction: 'top', opacity: .97 });
       m.on('click', function () { selectCountry(iso, { fly: false }); });

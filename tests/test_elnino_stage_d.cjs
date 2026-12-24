@@ -330,7 +330,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    /* 2026-12-15 (owner: "el nino tabs need major improving", round 2: Reported legend of 3 rows or fewer): the pattern filter and
       the colour key moved into the key's fold, so they are read from the whole legend; the rain rows stay in the visible key. */
    assert.equal(legend.textContent.includes('Does it fit the usual pattern?'),view==='ensolive');
-   if(view==='ensolive'){/* 2026-12-16 (coordinator: drop the rain pattern on People, the Rain lens owns it): hazard and confirmed rows, no rain key */for(const label of ['Disc: hazard','Corroborated:'])assert(key.includes(label),label+' | '+key.slice(0,600));assert(!key.includes('usually drier in El Niño years'),key.slice(0,600));
+   if(view==='ensolive'){/* 2026-12-16 (coordinator: drop the rain pattern on People, the Rain lens owns it): hazard and confirmed rows, no rain key */for(const label of ['Pin: hazard','Filled pin:','Corroborated:'])assert(key.includes(label),label+' | '+key.slice(0,600));assert(!key.includes('usually drier in El Niño years'),key.slice(0,600));
      for(const label of ['a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(legend.textContent.includes(label),label);}
    if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name.replace(/[\u2013\u2212]/g,'-')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */

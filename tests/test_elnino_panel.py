@@ -1054,7 +1054,7 @@ def main() -> int:
                   const n = sel => document.querySelectorAll(sel).length, wait = () => new Promise(r => setTimeout(r, 800));
                   const shape = () => (document.querySelector('#enso-legend .rptsem-shape-block') || {}).textContent || '';
                   const dflt = n('#enso-map .enso-hz-marker') > 0 && n('#enso-map .enso-cf-tab') > 0 && n('#enso-map .enso-hl-wrap') === 0
-                      && !shape().includes('Diamond') && shape().includes('Disc') && shape().includes('Corroborated') && !shape().includes('Confirmed')
+                      && !shape().includes('Diamond') && shape().includes('Pin') && shape().includes('Corroborated') && !shape().includes('Confirmed')
                       && /headlines? in the last 7 days/.test(document.getElementById('enso-maptag').textContent);
                   const hz0 = n('#enso-map .enso-hz-marker');
                   const hl = document.getElementById('enso-tog-headlines'); if (!hl) return false;
