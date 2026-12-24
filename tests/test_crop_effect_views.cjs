@@ -11,13 +11,16 @@ let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok - ' + name); };
 const row = f => ctx.FSEffect.all().find(f), html = x => ctx.FSEffect.list([x], {});
 test('one pulse crop never claims the exports of all pulses as its own', () => {
-  const x = row(r => r.crop === 'beans' && r.effect.exports);
+  const x = row(r => r.crop === 'beans' && r.effect.exports && r.effect.exports.t >= 10000);
   assert.equal(ctx.FSEffect.stake(x), 0);
   assert.match(html(x), /of world pulse exports[^<]*all pulses together/);
+  /* Under 10,000 MT a year: no buyer shares and no big share figure (Egypt's 1,400 MT of wheat). */
+  const few = row(r => r.effect.exports && r.effect.exports.t < 10000 && r.effect.exports.top.length), out = html(few);
+  assert(out.includes('It sells almost none abroad (') && !out.includes('fe-buy') && !/% of its imports/.test(out));
 });
 test('sunflower is sold as oil', () => assert.match(html(row(r => r.crop === 'sunflower' && r.effect.exports)), /of world sunflower oil exports/));
 test('an unknown share is not "under 1%"', () => {
-  const x = structuredClone(row(r => r.crop === 'wheat' && r.effect.exports)); x.effect.exports.world_pct = null;
+  const x = structuredClone(row(r => r.crop === 'wheat' && r.effect.exports && r.effect.exports.t >= 10000)); x.effect.exports.world_pct = null;
   assert.match(html(x), /Share not on file/); assert.doesNotMatch(html(x), /Under 1%/);
 });
 test('late rain gives no loss figure', () => {

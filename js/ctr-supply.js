@@ -1,6 +1,6 @@
 /* Country & Flows, 2026-12-22: the two pictures the page opens on. window.CtrSupply.
-   spread(c, M)  "Where its food comes from": one bar per staple import, cut by supplier share. A supplier is filled with a level colour
-                 only when its crop is flagged or it has an export measure in force; everything else is neutral. The route column shows the
+   spread(c, M)  "Where its food comes from": one bar per staple import, cut by supplier share. A supplier carries
+                 the level mark when its crop is flagged and its own mark for an export measure in force; bars stay neutral. The route column shows the
                  share that passes a chokepoint (modelled, so dashed). Shares follow js/ctr-flows.js: where they cannot be stated the
                  segments carry tonnes.
    peers(c)      "Against other countries": one row per measure, weakest first, against the typical country, the region and three neighbours.
@@ -18,28 +18,23 @@
   /* ---------- where its food comes from ---------- */
   function segment(r, p, M) {
     var sh = p.t / r.t, f = CtrFlows.flagFor(M, r, p), ut = p.kind === 'untraced', mir = p.kind === 'mirror', mod = p.kind === 'modelled';
-    var val = r.canState || ut ? pct(sh) : kt(p.t), cls = 'sp-s' + (f ? ' is-f' + (/^#d0402f$/i.test(f.colour) ? ' is-al' : '') : '') + (/MT$/.test(val) ? val.length > 9 ? ' is-mt is-ml' : ' is-mt' : '') + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
+    var val = r.canState || ut ? pct(sh) : kt(p.t), cls = 'sp-s' + (f ? ' is-f' : '') + (/MT$/.test(val) ? val.length > 9 ? ' is-mt is-ml' : ' is-mt' : '') + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
     var tip = p.name + ': ' + kt(p.t).replace(/&lt;/g, '<') + (r.canState ? ', ' + Math.round(sh * 100) + '%' : '') + (mir ? ' (reported by the partner)' : mod ? ' (modelled)' : ut ? ' (USDA total less the partner flows on record)' : '') + (f ? '. ' + f.text : '');
     /* Narrow segments keep the name in the tooltip and in the tonnes table below; a cut-off name helps nobody. */
-    return '<li class="' + cls + '" style="flex-grow:' + Math.max(sh, 0.004).toFixed(4) + (f ? ';--f:' + f.colour : '') + '" title="' + esc(tip) + '">'
-      + '<span class="sp-n">' + esc(p.other ? 'Others' : p.name) + '</span><span class="sp-v">' + val + '</span></li>';
+    return '<li class="' + cls + '" style="flex-grow:' + Math.max(sh, 0.004).toFixed(4) + '" title="' + esc(tip) + '">'
+      + '<span class="sp-n">' + (f ? f.mark : '') + esc(p.other ? 'Others' : p.name) + '</span><span class="sp-v">' + val + '</span></li>';
   }
   function route(c, r) {
-    var G = [];   // one entry per distinct share, largest first; chokepoints with the same share are one route
-    (window.CtrFlowMap && CtrFlowMap.chokes ? CtrFlowMap.chokes(c) : []).filter(function (x) { return x.canState && x.commodity === r.key; }).sort(function (a, b) { return b.share - a.share; }).forEach(function (x) {
-      var g = G.find(function (y) { return Math.round(y.share) === Math.round(x.share); });
-      if (!g) G.push({ share: x.share, names: [x.name], noalt: x.noalt });
-      else { g.names.push(x.name); g.noalt = g.noalt && x.noalt; }
-    });
+    var G = window.CtrFlowMap && CtrFlowMap.routes ? CtrFlowMap.routes(c).filter(function (x) { return x.commodity === r.key; }) : [];
     if (!G.length) return '<span class="sp-r0">none on file</span>';
     return '<span class="sp-rb" aria-hidden="true"><i style="width:' + Math.min(100, G[0].share).toFixed(1) + '%"></i></span>'
-      + G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + g.names.map(esc).join(' and ') + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
+      + G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
   }
   function row(c, r, M, withRoute) {
     var bs = CtrFlows.bands(r), notes = [];
     bs.forEach(function (p) {
       var f = CtrFlows.flagFor(M, r, p);
-      if (f) notes.push('<a href="#ctr-s-stress" style="--f:' + f.colour + '"><i></i>' + esc(p.name) + ': ' + esc(f.text.charAt(0).toLowerCase() + f.text.slice(1)) + '</a>');
+      if (f) notes.push('<a href="#ctr-s-stress">' + f.mark + esc(p.name) + ': ' + esc(f.lv ? f.text : f.text.charAt(0).toLowerCase() + f.text.slice(1)) + '</a>');
     });
     return '<div class="sp-row"><div class="sp-c"><b>' + esc(r.label) + '</b><span>' + kt(r.t) + ', ' + esc(r.year || 'year unavailable') + '</span></div>'
       + '<div class="sp-m"><ul class="sp-b" aria-label="' + esc(r.label + ' imports by supplier') + '">' + bs.map(function (p) { return segment(r, p, M); }).join('') + '</ul>' + (notes.length ? '<p class="sp-w">' + notes.join('') + '</p>' : '') + '</div>'
@@ -48,14 +43,18 @@
   function spread(c, M) {
     var T = window.FSTrade;
     if (!T || !T.ready(c.iso)) return typeof _cnWait === 'function' ? _cnWait('trade partners') : '';
-    var pk = CtrFlows.pick(c), L = pk.imports;
+    var pk = CtrFlows.pick(c), L = pk.imports.slice();
+    /* Every import that "What could interrupt it" names has a row here too (Egypt's sugar is not among its four largest). */
+    var add = []; if (window.FSEffect) FSEffect.suppliers(c.iso).forEach(function (s) { var r = pk.allIm.find(function (x) { return x.key === s.key; }); if (r && r.t >= 0.01 * L[0].t && L.indexOf(r) < 0 && add.indexOf(r) < 0) add.push(r); });
+    var big = L.length; L = L.concat(add.slice(0, 3));
     if (!L.length) return '<p class="ctr-note">No recorded import rows for ' + esc(c.name) + '.</p>';
     var all = [].concat.apply([], L.map(function (r) { return CtrFlows.bands(r); })), has = function (k) { return all.some(function (p) { return p.kind === k; }); };
+    var ms = L.some(function (r) { return CtrFlows.bands(r).some(function (p) { var f = CtrFlows.flagFor(M, r, p); return f && f.measure; }); });
     var meta = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows._meta) || {}, rd = dt(meta.live_refreshed_at || meta.generated);
     var rt = window.CtrFlowMap && CtrFlowMap.chokes ? CtrFlowMap.chokes(c).some(function (x) { return x.canState && L.some(function (r) { return r.key === x.commodity; }); }) : false;
-    return '<div class="sp' + (rt ? '' : ' no-r') + '"><div class="sp-row sp-hd" aria-hidden="true"><div>Largest imports</div><div>Share by supplier</div>' + (rt ? '<div>Share through a chokepoint</div>' : '') + '</div>' + L.map(function (r) { return row(c, r, M, rt); }).join('') + '</div>'
+    return '<div class="sp' + (rt ? '' : ' no-r') + '"><div class="sp-row sp-hd" aria-hidden="true"><div>Largest imports</div><div>Share by supplier</div>' + (rt ? '<div>Share through a chokepoint</div>' : '') + '</div>' + L.map(function (r, i) { return (i === big ? '<h4 class="sp-also">Smaller imports with a flagged supplier</h4>' : '') + row(c, r, M, rt); }).join('') + '</div>'
       + '<p class="sp-key">Suppliers: FAOSTAT, reported trade' + (has('mirror') ? '; dashed = reported by the partner' : '') + (has('modelled') ? '; dashed = modelled' : '') + (has('untraced') ? '; hatched = USDA total less the partner flows on record' : '')
-      + '. Colour = crop flag or export measure at that supplier' + (M && M.ewAsOf ? ', ' + esc(dt(M.ewAsOf)) : '') + (rt ? '. Chokepoint shares are modelled routes' + (rd ? ', ' + esc(rd) : '') : '') + '.</p>';
+      + '. The mark before a name = that crop is flagged there' + (ms ? '; the barred circle = an export measure in force' : '') + (M && M.ewAsOf ? ', ' + esc(dt(M.ewAsOf)) : '') + (rt ? '. Chokepoint shares are modelled routes' + (rd ? ', ' + esc(rd) : '') : '') + '.</p>';
   }
 
   /* ---------- against other countries ----------
@@ -99,7 +98,7 @@
     var r = CtrScore.rank(v, others, m.inv), hi = CtrScore.fraction(r.a), lo = CtrScore.fraction(r.b), all = others.concat(v);
     var R = reg.map(m.get).filter(fin), y = m.year(c);
     return { m: m, v: v, r: r, side: hi ? 1 : lo ? -1 : 0, say: r.more === 0 && r.less === r.n ? 'The weakest of ' + (r.n + 1) : r.less === 0 && r.more === r.n ? 'The strongest of ' + (r.n + 1) : hi ? 'Weaker than ' + hi : lo ? 'Stronger than ' + lo : 'About typical',
-      med: CtrScore.median(all), reg: R.length >= 5 ? CtrScore.median(R) : null, near: near.map(function (x) { var z = m.get(x); return fin(z) ? m.show(z) : 'no data'; }), when: m.when ? m.when(c) : y || 'year not given', old: y && THIS - y >= OLD };
+      med: CtrScore.median(all), reg: R.length >= 5 ? CtrScore.median(R) : null, near: near.map(function (x) { var z = m.get(x); return fin(z) ? '<b>' + m.show(z) + '</b><small>' + esc((m.when ? m.when(x) : m.year(x)) || 'year not given') + '</small>' : 'no data'; }), when: m.when ? m.when(c) : y || 'year not given', old: y && THIS - y >= OLD };
   }
   var low = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
   function peers(c) {
@@ -110,23 +109,23 @@
     var hasR = L.some(function (x) { return x.reg != null; }), W = L[0], S = L[L.length - 1], lead = '';
     var clause = function (x) { return x.m.say(x.v, x.side > 0, c) + ' ' + (/of \d+$/.test(x.say) ? 'any other country with data' : x.say.replace(/^\w+ than /, '') + ' countries') + '.'; };
     if (!us) lead = '<p class="ctr-lead pr-lead">' + (W.side > 0 ? 'Weakest point: ' + clause(W) : 'No weak point stands out: on none of these measures is it clearly weaker than most countries.') + (S.side < 0 ? ' Strongest point: ' + clause(S) : '') + '</p>';
-    var cols = 4 + (hasR ? 1 : 0) + near.length;
     var tr = function (x) {
       var p = x.r.pos, a = Math.min(50, p), w = Math.abs(p - 50);
       return '<tr class="pr-row"><th scope="row"><b>' + x.m.k + '</b><small>' + esc(x.m.why(x.v, x.r.pos > 50, c)) + '</small></th><td class="pr-v"><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + (x.old ? ', old figure' : '') + '</small></td>'
         + '<td class="pr-g"><span class="pr-b" aria-hidden="true"><i class="' + (x.side > 0 ? 'is-w' : '') + '" style="left:' + a.toFixed(1) + '%;width:' + Math.max(w, 0.6).toFixed(1) + '%"></i></span><small title="' + esc(x.r.more + ' of the other ' + x.r.n + ' ' + them + ' are more exposed') + '">' + x.say + '</small></td>'
-        + '<td class="pr-c"><span class="pr-l">Typical ' + (us ? 'state' : 'country') + ' </span>' + x.m.show(x.med) + '</td>' + (hasR ? '<td class="pr-c"><span class="pr-l">' + esc(rn) + ' </span>' + (x.reg == null ? 'no data' : x.m.show(x.reg)) + '</td>' : '')
-        + x.near.map(function (z) { return '<td class="pr-c pr-near">' + z + '</td>'; }).join('') + '</tr>';
+        + '<td class="pr-c"><span class="pr-l">Typical ' + (us ? 'state' : 'country') + ' </span>' + x.m.show(x.med) + '</td>' + '</tr>';
     };
     var link = function (x) { return typeof fsCountryLink === 'function' ? fsCountryLink(x.iso, x.name) : esc(x.name); };
     var ns = L.map(function (x) { return x.r.n + 1; }), n0 = Math.min.apply(null, ns), n1 = Math.max.apply(null, ns);
     var body = [['Weaker than most ' + them, 1], ['About typical', 0], ['Stronger than most ' + them, -1]].map(function (g) {
       var l = L.filter(function (x) { return x.side === g[1]; });
-      return l.length ? '<tbody><tr class="pr-gh"><th colspan="' + cols + '" scope="colgroup">' + g[0] + '</th></tr>' + l.map(tr).join('') + '</tbody>' : '';
+      return l.length ? '<tbody><tr class="pr-gh"><th colspan="4" scope="colgroup">' + g[0] + '</th></tr>' + l.map(tr).join('') + '</tbody>' : '';
     }).join('');
     var no = us ? [] : MEAS.filter(function (m) { return !m.us && !L.some(function (x) { return x.m === m; }); }).map(function (m) { return low(m.k); });
-    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>typical</span><span>weaker</span></th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th>' + (hasR ? '<th scope="col">' + esc(rn) + '</th>' : '') + near.map(function (x) { return '<th scope="col" class="pr-near">' + link(x) + '</th>'; }).join('') + '</tr></thead>' + body + '</table>'
+    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>typical</span><span>weaker</span></th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th>' + '</tr></thead>' + body + '</table>'
       + (no.length ? '<p class="sb-note">No current figure for ' + esc(CtrScore.words(no)) + '.</p>' : '')
+      + (hasR || near.length ? '<details class="ctr-more"><summary>' + esc([hasR ? rn : ''].concat(near.map(function (x) { return x.name; })).filter(Boolean).reduce(function (t, n, i, a) { return t + (i ? i === a.length - 1 ? ' and ' : ', ' : '') + n; }, '')) + ' on the same measures</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="pr-t pr-2"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th>' + (hasR ? '<th scope="col">' + esc(rn) + ', middle</th>' : '') + near.map(function (x) { return '<th scope="col">' + link(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + L.map(function (x) { return '<tr><th scope="row">' + x.m.k + '</th><td><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + '</small></td>' + (hasR ? '<td>' + (x.reg == null ? 'no data' : '<b>' + x.m.show(x.reg) + '</b><small>latest per country</small>') + '</td>' : '') + x.near.map(function (z) { return '<td>' + z + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></details>' : '')
       + '<details class="ctr-more"><summary>Who it is compared with, and sources</summary><div class="ctr-more-body"><ul class="sc-notes"><li>Compared with every ' + (us ? 'US state' : 'country of 1 million people or more') + ' that has the figure: ' + (n0 === n1 ? n0 : n0 + ' to ' + n1 + ', depending on the measure') + '. Typical = the middle one of them' + (hasR ? '; ' + esc(rn) + ' = the middle one of the region' : '') + '.</li>'
       + (near.length ? '<li>' + esc(CtrScore.words(near.map(function (x) { return x.name; }))) + ': the countries in ' + esc(rn) + ' closest to it in cereal use.</li>' : '')
       + '<li>The bar shows the place in the ranking, not the size of the gap. Weaker always means more exposed to a food shock.</li>' + L.map(function (x) { return '<li>' + x.m.k + ': ' + esc(x.m.src) + '.</li>'; }).join('') + '</ul></div></details>';

@@ -201,7 +201,7 @@ test('flow bands conserve totals with a hatched remainder and a flagged supplier
   assert.equal(parts.reduce((s,p) => s+p.t,0), r.t);
   assert.equal(parts.find(p => p.kind==='untraced').t, 200000);
   const out = ctx.CtrFlowMap.diagram(c, model);
-  assert(/Russia<\/span>.*?600 kt<span class="fb-s">60%/.test(out)); assert(out.includes('Export ban')); assert(out.includes('class="fb-mk" href="#ctr-s-stress"'));
+  assert(/Russia<\/span>.*?600 kt<span class="fb-s">60%/.test(out)); assert(out.includes('Export ban')); assert(out.includes('class="fb-f" href="#ctr-s-stress"'));
 });
 test('Egypt export bug (r10): a different-year USDA total never becomes the export total or a not-traced band', () => {
   trade = { imp: { wheat: { t: 13095852, year: 2024, partners: [{ iso: 'RUS', t: 9012000 }, { iso: 'UKR', t: 1754000 }] },
@@ -224,7 +224,7 @@ test('Egypt export bug (r10): a different-year USDA total never becomes the expo
   assert(out.includes('title="SOM: &lt;1 kt (the partner'));
 });
 // The corridor map is retired. Snapshot coverage tests its replacement and fixed-size fallback marks.
-test('snapshot uses crop levels, EW/fire bounds, and a fixed dot without bounds', () => {
+test('snapshot draws one fixed-size mark per region and names the flagged ones', () => {
   cropRegions = [
     { id: 'a', crop: 'wheat', area: 'North', lat: 20, lon: 30, level: 'warning', as_of: '2026-12-20' },
     { id: 'b', crop: 'rice', area: 'South', lat: 18, lon: 30, level: 'none', as_of: '2026-12-20' },
@@ -234,9 +234,8 @@ test('snapshot uses crop levels, EW/fire bounds, and a fixed dot without bounds'
   model.F.sf = { data: { regions: { b: { box: { w: 29, s: 17, e: 31, n: 19 } } } } };
   ctx.fsLand = () => [{ type: 'Feature', properties: { ISO_A3: c.iso }, geometry: { type: 'Polygon', coordinates: [[[20,10],[20,30],[40,30],[40,10],[20,10]]] } }];
   const out = ctx.CtrFlowMap.snapshot(c, model);
-  assert.equal((out.match(/class="cf-region-box"/g)||[]).length,2);
-  assert.equal((out.match(/class="cf-region-dot"/g)||[]).length,1);
-  assert(out.includes('r="3"')); assert(out.includes('3 growing regions, as of 2026-12-20'));
+  assert(!/cf-region-box|<polyline/.test(out)); assert.equal((out.match(/<circle [^>]*r="4"/g) || []).length, 5);   // 3 regions and 2 level headings; FSWarnMap is not loaded here
+  assert(out.includes('3 growing regions, 2026-12-20'));
   assert(out.includes('data-satgo="a"')); assert(out.includes('Wheat, North'));
   const svgOnly = out.slice(out.indexOf('<svg'), out.indexOf('</svg>'));
   assert(!/>Rice[^<]*<\/text>/.test(svgOnly)); assert(!/NaN|Infinity/.test(out));
@@ -244,8 +243,19 @@ test('snapshot uses crop levels, EW/fire bounds, and a fixed dot without bounds'
   ctx.CtrReport.fill(c); const home = nodes['ctr-now-snapshot'].innerHTML;
   assert(home.includes('2 of 3 tracked crops flagged: wheat at Warning, maize at Watch (2026-12-20).'));
   assert.equal((home.match(/<li class="ch-row">/g) || []).length, 2); assert(/1 tracked, no flag<\/summary>.*Rice, South/.test(home));
-  assert(out.includes('<polyline')); assert.equal((svgOnly.match(/<polyline/g) || []).length, 2);
+  assert.equal((svgOnly.match(/class="cf-lead"/g) || []).length, 2); assert.equal((svgOnly.match(/class="is-h"/g) || []).length, 2);
   ctx.fsLand = () => [];
+});
+test('map label lines never cross, for any spread of regions', () => {
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, X = 500;
+  const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  for (let t = 0; t < 300; t++) {
+    const L = Array.from({ length: 2 + t % 13 }, () => ({ xy: [rnd() * 400, rnd() * 280], r: { level: ['alert', 'warning', 'watch'][Math.floor(rnd() * 3)] } }));
+    const out = ctx.CtrFlowMap.leaders(L, X, 288, 17, true);
+    assert.equal(new Set(L.map(l => l.y)).size, L.length, 'two labels on one line');
+    L.forEach((a, i) => L.slice(i + 1).forEach(b => { const A = [X, a.y], B = [X, b.y]; assert(!(o(a.xy, A, b.xy) * o(a.xy, A, B) < 0 && o(b.xy, B, a.xy) * o(b.xy, B, A) < 0), 'lines cross'); }));
+    out.heads.forEach((h, i) => { const to = out.heads[i + 1] ? out.heads[i + 1].y : 1e9; L.filter(l => l.y > h.y && l.y < to).forEach(l => assert.equal(l.r.level, h.lv)); });
+  }
 });
 test('signed-log prices keep large rises distinct and show negative moves', () => {
   model.F.wp = { data: { TST: { food_inflation_pct: 200, month: '2026-11', n_series: 4, n_markets: 2, commodity_median_pct: { Wheat: 350, Rice: 150, Maize: -50, Beans: 0 } } } };
@@ -368,7 +378,7 @@ test('suppliers and routes: groups in order (supplier, measure, route, scenario,
   const r = rows();
   /* 22 Dec 2026: the route of a crop in the first picture is stated there, and not a second time in this list. */
   assert.deepEqual(r.map(x => x[0]), ['Supplier', 'Export measure', 'Scenario', 'News']);
-  assert(/<b>81%<\/b> via Turkish Straits, no alternative/.test(nodes['ctr-now-supply'].innerHTML));
+  assert(/<b>81%<\/b> via the Turkish Straits, no alternative/.test(nodes['ctr-now-supply'].innerHTML));
   const pick = ctx.CtrFlows.pick; ctx.CtrFlows.pick = x => ({ ...pick(x), imports: [] }); const q = rows(); ctx.CtrFlows.pick = pick;
   assert.deepEqual(q.map(x => x[0]), ['Supplier', 'Export measure', 'Route', 'Scenario', 'News']);
   assert.match(r[0][1], /Russia<\/a>: <a[^>]*>wheat<\/a> at Warning \(rain 32% below normal\); supplies 80%/);
@@ -427,12 +437,15 @@ test('header fact row: risk score modelled, crops at home, suppliers, GIEWS, foo
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
   assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
-  assert.equal((row.match(/class="cv-f"/g) || []).length, 5);   // 24 Dec 2026: plus crops at home and suppliers
+  assert.equal((row.match(/class="cv-f"/g) || []).length, 3); assert.equal((row.match(/class="cv-f is-2"/g) || []).length, 2);   // 24 Dec 2026: plus crops at home and suppliers
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));
   ctx.LIVE.fpma_prices = { TST: { staple_price_real_yoy_pct: -17.5, staple_price_yoy_pct: -12.2, latest_month: '2026-10' } };
   assert.equal(ctx.CtrReport.priceFact(c, model), '17.5% lower than a year ago, after inflation <span class="cv-when">2026-10</span>');
+  /* The figure the score and the comparison use leads; the real market price is named once beside it. */
+  const both = ctx.CtrReport.priceFact({ ...c, fi: 5.4, _provenance: { fi: { quality_flag: 'sourced', as_of: '2026-06' } } }, model);
+  assert(/^5\.4% higher than a year ago, not adjusted for inflation .*2026-06.*17\.5% lower after inflation.*2026-10/.test(both));
   ctx.LIVE.fpma_prices = {}; assert(ctx.CtrReport.priceFact(c, model).includes('No local price series'));
   delete ctx.LIVE.giews_crea; ctx.calibrationAnchors = () => ({});
 });
@@ -475,9 +488,9 @@ test('snapshot labels stack in one column, never overlap, and stay inside the vi
   ctx.fsLand = () => [{ type: 'Feature', properties: { ISO_A3: c.iso }, geometry: { type: 'Polygon', coordinates: [[[20,10],[20,30],[40,30],[40,10],[20,10]]] } }];
   const out = ctx.CtrFlowMap.snapshot(c, model); ctx.fsLand = () => [];
   const vb = /viewBox="(-?[\d.]+) 0 ([\d.]+) ([\d.]+)"/.exec(out).slice(1).map(Number);
-  const ys = [...out.matchAll(/<text x="([\d.]+)" y="([\d.]+)" fill="#eee">/g)].map(m => [+m[1], +m[2]]);
+  const ys = [...out.matchAll(/<text x="([\d.]+)" y="([\d.]+)">/g)].map(m => [+m[1], +m[2]]).sort((a, b) => a[1] - b[1]);
   assert.equal(ys.length, 4); assert(/ and barley, Place 3</.test(out) && out.includes('class="cf-loc"')); assert(new Set(ys.map(p => p[0])).size === 1);
-  for (let i = 1; i < ys.length; i++) assert(ys[i][1] - ys[i - 1][1] >= 28);
+  for (let i = 1; i < ys.length; i++) assert(ys[i][1] - ys[i - 1][1] >= 16.9);
   assert(ys.every(p => p[0] >= vb[0] && p[0] <= vb[0] + vb[1] && p[1] > 0 && p[1] < vb[2]));
 });
 test('own FoodShield alerts are not repeated as shocks; others stay', () => {
@@ -537,6 +550,6 @@ test('supply: two chokepoints with different shares are both shown, equal shares
   ctx.CtrFlowMap.chokes = () => [x('Panama Canal', 34), x('Strait of Malacca', 42), x('Lombok', 42.2)];
   const out = ctx.CtrSupply.spread(c, model);
   ctx.CtrFlowMap.chokes = real;
-  assert.match(out, /42%<\/b> via Lombok and Strait of Malacca/); assert.match(out, /34%<\/b> via Panama Canal/);
+  assert.match(out, /42%<\/b> via the Strait of Malacca and Lombok/); assert.match(out, /34%<\/b> via the Panama Canal/);
 });
 console.log(passed + ' country report checks passed');

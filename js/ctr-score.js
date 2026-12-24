@@ -7,7 +7,7 @@
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
   /* PLAIN = the name a reader sees; NAMES = the name in the formula, the header and the method page. */
-  var PLAIN = ['Cereals bought abroad', 'Reliance on a few suppliers', 'Food output at home', 'Food prices', 'Climate and crops', 'Conflict and transport', 'Import share of each staple', 'Money to pay for imports', 'Grain in store'];
+  var PLAIN = ['Cereals bought abroad', 'Reliance on a few suppliers', 'Weak growth in food output', 'Rising food prices', 'Climate and crop stress', 'Conflict and transport trouble', 'Staples bought abroad, crop by crop', 'Trouble paying for imports', 'Low grain stocks'];
   var low = function (t) { return t.charAt(0).toLowerCase() + t.slice(1); };
   var NAMES = ['Import dependence', 'Supplier concentration', 'Production trend', 'Food inflation', 'Climate', 'Conflict and logistics', 'Supply-chain exposure', 'Economic access', 'Grain buffer'];
   var fin = function (v) { return typeof v === 'number' && isFinite(v); };
@@ -41,6 +41,12 @@
   var words = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
   /* Each part in plain words with its real input. est = the share of the part that is FoodShield's earlier hand-set estimate, from the same
      rules as scripts/build_countries_dataset.py (parts 0-3) and js/fdrs.js (parts 4-5): 0.4 where a feed is blended in, 1 where there is none. */
+  /* The bars above count tonnes, this source counts money: where the two shares differ, both are named. */
+  function byWeight(c, sup, crop, val) {
+    var r = null; try { r = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.row(c, crop, 'import') : null; } catch (e) { return ''; }
+    var p = r && r.canState && (r.partners || []).filter(function (x) { return x.iso === sup || x.name === nameOf(sup); })[0];
+    return p && Math.abs(100 * p.share - val) >= 3 ? ' (' + Math.round(100 * p.share) + '% by weight' + (r.year ? ' in ' + r.year : '') + ', as in the bars above)' : '';
+  }
   function inputs(c) {
     var iso = c.iso, P = function (f) { return prov(c, f); }, out = [], old = 'No current source: FoodShield\'s own earlier estimate.';
     var add = function (t, src, est) { out.push({ t: t || old, src: t ? src : '', est: est }); };
@@ -48,7 +54,7 @@
     var is = importShare(c);
     add(is && fed('import_dep') ? Math.round(is.ratio * 100) + '% of its cereal supply comes from abroad: ' + mt(is.im) + ' of ' + mt(is.sup) + '.' : '', 'FAOSTAT ' + (is && is.year || ''), is && fed('import_dep') ? 0.4 : 1);
     var top = Array.isArray(c.supPct) && c.supPct[0] > 0 && Array.isArray(c.suppliers) ? c.suppliers[0] : '', basis = String(P('supPct')._supplier_basis || '').replace('corn', 'maize').replace(/_/g, ' ');
-    var sup = top ? nameOf(top) + ' sells it ' + Math.round(c.supPct[0]) + '% of its ' + (basis ? basis + ' imports' : 'main import') + ', by value.' : '';
+    var sup = top ? nameOf(top) + ' sells it ' + Math.round(c.supPct[0]) + '% of its ' + (basis ? basis + ' imports' : 'main import') + ' by value' + byWeight(c, c.suppliers[0], basis, c.supPct[0]) + '.' : '';
     add(sup ? sup + (fed('supplier_conc') ? '' : ' The points still come from FoodShield\'s earlier estimate.') : '', (function (n, y) { return n.indexOf(y) < 0 ? n + ' ' + y : n; })(short(P('supPct').source), String(P('supPct').as_of || '')), fed('supplier_conc') ? 0.4 : 1);
     var pt = P('prod_trend').sub_provenance || {}, tr = pt.trend_pct_per_year;
     add(fin(tr) && fed('prod_trend') ? 'It ' + (Math.abs(tr) < 0.05 ? 'produced about the same amount of food each year' : (tr > 0 ? 'grew ' : 'shrank ') + Math.abs(tr).toFixed(1) + '% a year') + ', ' + (pt.window || '') + '.' : '', 'FAOSTAT', fed('prod_trend') ? 0.4 : 1);
@@ -147,44 +153,50 @@
     if (!window.FoodShieldScore || !Array.isArray(c.c)) return '<p class="ctr-note">The score parts are not loaded.</p>';
     var P = parts(c), I = inputs(c), pe = peers(c), when = c.fdrs_displayed_at ? dt(c.fdrs_displayed_at) : '', k0 = P.blend ? 0.3 : 1, name = esc(c.name);
     var them = P.us ? 'states' : 'countries', typ = P.us ? 'typical state' : 'typical country';
-    var max = P.blend ? 70 : 23;   /* one scale for every bar: the most the heaviest part can add */
+    var max = P.blend ? 70 : Math.max(25, 5 * Math.ceil(Math.abs(P.now) / 5));   /* one points axis for every bar */
     var row = function (r) {
       var over = r.typ == null ? 0 : r.pts - r.typ;
       return '<li class="sb-r' + (r.cls || '') + '"><div class="sb-n"><b>' + esc(r.name) + '</b><p>' + esc(r.t) + (r.src ? ' <span>' + esc(r.src.replace(/\s+/g, ' ').trim()) + '</span>' : '') + '</p></div>'
-        + '<div class="sb-b" aria-hidden="true"><span style="width:' + (100 * r.max / max).toFixed(2) + '%"></span><i style="width:' + (100 * Math.abs(r.pts) / max).toFixed(2) + '%"></i>' + (r.typ == null ? '' : '<u style="left:' + (100 * r.typ / max).toFixed(2) + '%"></u>') + '</div>'
+        + '<div class="sb-b" aria-hidden="true"><span style="width:' + Math.min(100, 100 * r.max / max).toFixed(2) + '%"></span><i style="width:' + (100 * Math.abs(r.pts) / max).toFixed(2) + '%"></i>' + (r.est >= 0.05 ? '<em style="left:' + (100 * (r.pts - r.est) / max).toFixed(2) + '%;width:' + (100 * r.est / max).toFixed(2) + '%"></em>' : '') + (r.typ == null ? '' : '<u style="left:' + (100 * r.typ / max).toFixed(2) + '%"></u>') + '</div>'
         + '<div class="sb-p"><b>' + (r.sign ? sg(r.pts) : f1(r.pts)) + '</b> <span>of ' + Math.round(r.max) + '</span></div><div class="sb-t">' + (r.typ == null ? '' : '<span class="sb-tl">' + typ + ' </span>' + f1(r.typ)) + '</div></li>';
     };
     /* how much of a part is the earlier hand-set estimate */
     var H = Array.isArray(c.c_heritage) ? c.c_heritage : null, crop = fin(c.crop_condition) ? c.crop_condition : 0;
     var estPts = function (r) { var e = I[r.i].est; return e === 1 ? r.pts : e && H && fin(H[r.i]) ? 0.4 * H[r.i] * (r.i === 4 ? 1 - crop / 100 : 1) * r.w / P.d.observedWeight : 0; };
+    /* The measured import share can be ordinary while the part is not: then the hand-set value makes the difference, and the row says so. */
+    var why0 = '', is0 = importShare(c), r0 = P.rows.filter(function (r) { return r.i === 0; })[0];
+    if (pe && r0 && I[0].est === 0.4 && is0 && H && fin(H[0]) && r0.pts - pe.parts[0] >= 1) {
+      var oth = pool(c).filter(function (x) { return x.iso !== c.iso; }).map(importShare).filter(Boolean).map(function (s) { return s.ratio; }), rk = oth.length > 19 ? rank(is0.ratio, oth) : null;
+      if (rk && !fraction(rk.a)) why0 = ' That is about typical. The extra points come from FoodShield\'s earlier estimate, ' + H[0] + ' out of 100, which counts for 40%.';
+    }
     var L = [];
     if (P.blend) {
       var fa = live('feeding_america', c.iso), fp = P.base - 0.3 * P.raw, own = P.sum * 0.3;
       L.push({ name: 'People who are food insecure', t: (fin(c._usMmgFI) ? c._usMmgFI : fa && fa.food_insecurity_pct) + '% of its people. This sets 70% of a state\'s score.', src: 'Feeding America ' + (fa && fa.year || ''), pts: fp, max: 70, typ: pe && fin(pe.people) ? 0.7 * Math.max(0, Math.min(100, Math.round((pe.people - 5) / 15 * 75 + 10))) : null });
       L.push({ name: 'Imports, prices, climate and the other parts', t: 'FoodShield\'s own estimates for the state. They set 30% of the score and are listed in the fold below.', src: '', pts: own, max: 30, typ: null });
     } else {
-      P.rows.forEach(function (r) { L.push({ i: r.i, name: PLAIN[r.i], t: I[r.i].t + (I[r.i].est === 0.4 && I[r.i].src && estPts(r) >= r.pts / 2 ? ' Most of these points come from FoodShield\'s earlier estimate.' : ''), src: I[r.i].src, pts: r.pts, max: 100 * r.w / P.d.observedWeight, typ: pe ? pe.parts[r.i] : null }); });
+      P.rows.forEach(function (r) { L.push({ i: r.i, name: PLAIN[r.i], t: I[r.i].t + (r.i === 0 ? why0 : '') + (r.i === 0 && why0 ? '' : I[r.i].est === 0.4 && I[r.i].src && estPts(r) >= r.pts / 2 ? ' Most of these points come from FoodShield\'s earlier estimate.' : ''), src: I[r.i].src, pts: r.pts, est: estPts(r), max: 100 * r.w / P.d.observedWeight, typ: pe ? pe.parts[r.i] : null }); });
       if (P.amp >= 0.05) L.push({ i: 9, name: 'Both at once: large imports, little money', t: 'Extra points when a country must import a lot and struggles to pay.', src: '', pts: P.amp, max: 6, typ: pe ? pe.amp : null });
     }
     var diff = function (r) { return r.typ == null ? 0 : r.pts - r.typ; };
-    var G = P.blend || !pe ? [['', L]] : [['Pushes the score above a ' + typ, L.filter(function (r) { return diff(r) >= 0.5; })], ['Close to a ' + typ, L.filter(function (r) { return Math.abs(diff(r)) < 0.5; })], ['Holds the score down', L.filter(function (r) { return diff(r) <= -0.5; })]];
+    var G = P.blend || !pe ? [['', L]] : [['More points than a ' + typ, L.filter(function (r) { return diff(r) >= 0.5; })], ['About the same points', L.filter(function (r) { return Math.abs(diff(r)) < 0.5; })], ['Fewer points than a ' + typ, L.filter(function (r) { return diff(r) <= -0.5; })]];
     if (pe && !P.blend) { G[0][1].sort(function (a, b) { return diff(b) - diff(a); }); G[2][1].sort(function (a, b) { return diff(a) - diff(b); }); }
     /* the lead names the parts that differ most from a typical country, never a cause the row itself does not show */
     var pick = function (l) { return l.filter(function (r) { return Math.abs(diff(r)) >= 1; }).slice(0, 2).map(function (r) { return low(r.name) + ' (' + (diff(r) > 0 ? '+' : '-') + f1(Math.abs(diff(r))) + ')'; }); };
+    var est = P.rows.reduce(function (s, r) { return s + estPts(r); }, 0), estLine = !P.blend && est >= 1 ? ' About ' + Math.round(est) + ' of its points are FoodShield\'s own estimates (hatched), the rest come from published data.' : '';
     var up = P.blend || !pe ? [] : pick(G[0][1]), dn = P.blend || !pe ? [] : pick(G[2][1]);
     var lede = name + ' scores ' + P.shown + ' out of 100' + (pe ? ', ' + standing(c, pe).replace(/^(higher|lower) than/, 'a $1 risk than') : '') + '.'
-      + (up.length ? ' Pushed up most by ' + words(up) + (dn.length ? '' : ', in points against a ' + typ) + '.' : '') + (dn.length ? ' Held down most by ' + words(dn) + ', in points against a ' + typ + '.' : '');
-    var bench = pe ? '<p class="sb-key"><span>Risk score of a ' + typ + ': ' + pe.world + (pe.region != null ? '. ' + esc(pe.rname) + ': ' + pe.region : '') + '</span><span><i class="k-b"></i>points in this score</span><span><i class="k-m"></i>the most this part can add</span><span><i class="k-t"></i>a ' + typ + '</span></p>' : '';
-    var head = pe ? '<div class="sb-r sb-hd" aria-hidden="true"><span></span><span></span><span class="sb-p">Points</span><span class="sb-t">Typical</span></div>' : '';
+      + (up.length ? ' More points than a ' + typ + ' for ' + words(up) + '.' : '') + (dn.length ? ' ' + (up.length ? 'Fewer' : 'Fewer points than a ' + typ) + ' for ' + words(dn) + '.' : '') + estLine;
+    var bench = pe ? '<p class="sb-key"><span>Risk score of a ' + typ + ': ' + pe.world + (pe.region != null ? '. ' + esc(pe.rname) + ': ' + pe.region : '') + '</span><span><i class="k-b"></i>points from published data</span>' + (est >= 1 && !P.blend ? '<span><i class="k-e"></i>our own estimates</span>' : '') + '<span><i class="k-m"></i>the most this part can add</span><span><i class="k-t"></i>a ' + typ + '</span></p>' : '';
+    var head = pe ? '<div class="sb-r sb-hd" aria-hidden="true"><span></span><span class="sb-ax">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return k * (P.blend ? 20 : max > 30 ? 10 : 5); }).filter(function (v) { return v <= max; }).map(function (v) { return '<span style="left:' + (100 * v / max).toFixed(2) + '%">' + v + '</span>'; }).join('') + '</span><span class="sb-p">Points</span><span class="sb-t">Typical</span></div>' : '';
     var list = head + G.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="sb-h">' + g[0] + '</h4>' : '') + '<ul class="sb">' + g[1].map(row).join('') + '</ul>'; }).join('');
     /* the live part: a row only when it moved the score */
     var nd = P.now ? nowDrivers(c.iso, P.now > 0) : '';
-    var now = P.now ? '<h4 class="sb-h">Events now, modelled</h4><ul class="sb">' + row({ name: P.now > 0 ? 'Current events add' : 'Current events take off', t: (nd ? 'Mostly ' + nd + '. ' : '') + 'Read from live signals. This is not a forecast.', src: 'FoodShield' + (when ? ', ' + when : ''), pts: P.now, max: P.now > 0 ? 35 : 10, typ: null, sign: true, cls: ' is-now' }).replace('width:' + (100 * 35 / max).toFixed(2) + '%', 'width:100%') + '</ul>' : '';
+    var now = P.now ? '<h4 class="sb-h">Events now, modelled</h4><ul class="sb">' + row({ name: P.now > 0 ? 'Current events add' : 'Current events take off', t: (nd ? 'Mostly ' + nd + '. ' : '') + 'Read from live signals. This is not a forecast.', src: 'FoodShield' + (when ? ', ' + when : ''), pts: P.now, max: P.now > 0 ? 35 : 10, typ: null, sign: true, cls: ' is-now' }) + '</ul>' : '';
     var tail = P.now || !live('nowcast', c.iso) ? '' : '<p class="sb-note">The live signals for conflict, floods, the currency, food prices and hunger add nothing to the score now' + (when ? ' (' + esc(when) + ')' : '') + '.</p>';
     var tot = '<div class="sb-tot"><b>Risk score</b><span>' + esc(typeof riskLabel === 'function' ? riskLabel(P.shown) : '') + (when ? ', ' + esc(when) : '') + '</span><b class="sb-sum">' + P.shown + '</b></div>';
     var miss = P.missing.length && !P.blend ? '<p class="sb-note">No data for ' + esc(words(P.missing.map(function (m) { return PLAIN[NAMES.indexOf(m)].toLowerCase(); }))) + '. The other parts count for more to fill the gap, so this score is less certain.</p>' : '';
-    var est = P.rows.reduce(function (s, r) { return s + estPts(r); }, 0);
-    var estLine = !P.blend && est >= 1 ? '<p class="sb-note">How sure: about ' + Math.round(est) + ' of the ' + P.shown + ' points rest on FoodShield\'s own estimates, the rest on published data.</p>' : '';
+    var cap100 = P.blend ? '' : '<p class="sb-note">The parts can add to more than 100 when events are severe; the score then stays at 100.</p>';
 
     var trs = P.rows.map(function (r) {
       var e = I[r.i].est;
@@ -198,7 +210,7 @@
     var hm = H && I[0].est === 0.4 && fin(H[0]) ? importShare(c) : null, m0 = hm ? Math.round(Math.min(1, hm.ratio) * 100) : 0;
     if (!P.us) N.push('FoodShield estimate: a value FoodShield set by hand before a data source was connected (dated May 2026). Where a source now exists the part is 60% source, 40% that estimate.' + (hm ? ' Import dependence here: 0.6 × ' + m0 + ' + 0.4 × ' + H[0] + ' = ' + P.d.components[0] + '.' : ''));
     if (pe) N.push('Typical = the median of ' + pe.n + ' ' + them + (P.us ? '' : ' with 1 million people or more') + ', part by part, so the typical parts do not add up to the typical score.');
-    return '<p class="ctr-lead sb-lead">' + lede + '</p>' + bench + list + now + tot + tail + miss + estLine
+    return '<p class="ctr-lead sb-lead">' + lede + '</p>' + bench + list + now + tot + tail + miss + cap100
       + '<details class="ctr-more"><summary>The arithmetic: weights and formula</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="sc-t"><thead><tr><th scope="col">Part, as named in the method</th><th scope="col" class="n">Part score</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Points</th><th scope="col">FoodShield estimate</th></tr></thead><tbody>' + trs + '</tbody></table></div><ul class="sc-notes">' + N.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></details>';
   }
 

@@ -16,7 +16,6 @@
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
-  var LV = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var EX_GATE = 0.05, NAMED = 4;
   var isPR = function (p) { return p.kind === 'mirror'; };
   var isMod = function (p) { return p.kind === 'modelled'; };
@@ -70,12 +69,13 @@
   function flagFor(M, r, p) {
     if (r.dir === 'export' || !p.iso) return null;
     var f = (M.flagged || []).find(function (x) { return x.iso === p.iso; });
-    var item = f && f.items.find(function (x) { return x.dep.key === r.key; });
-    var g = item && (item.flags.find(function (x) { return x.type === 'measure'; }) || item.flags.find(function (x) { return x.type === 'weather'; }));
-    if (!g) return null;
-    var cap = function (s) { return String(s || '').replace(/^./, function (x) { return x.toUpperCase(); }); };
-    var lvl = g.type === 'measure' ? 'warning' : (g.level || 'watch');
-    return { measure: g.type === 'measure', text: g.type === 'measure' ? cap(g.measure || 'export measure') : cap(lvl) + (g.area ? ' in ' : ': ') + String(g.area || g.reason || 'weather').replace(/\s*\(.*$/, ''), colour: LV[lvl] || LV.warning };
+    var item = f && f.items.find(function (x) { return x.dep.key === r.key; }), of = function (t) { return item && item.flags.find(function (x) { return x.type === t; }); };
+    var m = of('measure'), w = of('weather'), cap = function (s) { return String(s || '').replace(/^./, function (x) { return x.toUpperCase(); }); };
+    /* The level of the whole crop there, as in "What could interrupt it"; the level of one region only where the crop as a whole has none. */
+    var n = window.FSEffect && FSEffect.flagged ? FSEffect.flagged(function (x) { return x.iso === p.iso && FSCrop.commodityKey(x.crop) === r.key; })[0] : null, lv = n ? n.level : w ? w.level || 'watch' : '';
+    if (!lv && !m) return null;
+    var t = [n ? cap(lv) + (n.effect.flagged_share_pct ? ', ' + n.effect.flagged_share_pct + '% of its crop area flagged' : '') : w ? cap(lv) + (w.area ? ' in ' : ': ') + String(w.area || w.reason || 'weather').replace(/\s*\(.*$/, '') : '', m ? m.measure || 'export measure' : ''].filter(Boolean).join('; ');
+    return { measure: !!m, lv: lv, text: cap(t), mark: (lv && window.FSWarnMap ? FSWarnMap.icon(lv, 13) : '') + (m && typeof distIconSVG === 'function' ? '<i class="fb-xm">' + distIconSVG('restriction', 13) + '</i>' : '') };
   }
   var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
   var pct = function (v) { return window.FSTrade ? FSTrade.pct(v) : Math.round(v * 100) + '%'; };
@@ -117,9 +117,9 @@
     var tip = name + ': ' + kt(p.t).replace(/&lt;/g, '<') + (share ? ', ' + share : '') + (ut ? ' (USDA total less the partner flows on record)' : isPR(p) ? ' (the partner\'s own report)' : '');
     return '<li class="' + cls + '" title="' + esc(tip) + '" data-tonnes="' + Math.round(p.t) + '" data-staple="' + esc(r.key) + '" data-direction="' + esc(r.dir) + '">'
       + '<span class="fb-n">' + esc(name) + tag + '</span>'
-      + '<span class="fb-b"><i style="width:' + w.toFixed(2) + '%"></i>' + (flag ? '<a class="fb-mk" href="#ctr-s-stress" style="left:' + Math.min(w, 100).toFixed(2) + '%;--mk:' + flag.colour + '" aria-label="' + esc(flag.text) + '"></a>' : '') + '</span>'
+      + '<span class="fb-b"><i style="width:' + w.toFixed(2) + '%"></i>' + '</span>'
       + '<span class="fb-v">' + kt(p.t) + (share ? '<span class="fb-s">' + share + '</span>' : '') + '</span>'
-      + (flag ? '<a class="fb-f" href="#ctr-s-stress" style="color:' + flag.colour + '">' + esc(flag.text) + '</a>' : '') + '</li>';
+      + (flag ? '<a class="fb-f" href="#ctr-s-stress">' + flag.mark + esc(flag.text) + '</a>' : '') + '</li>';
   }
   function block(c, r, max, M) {
     var bs = bands(r);

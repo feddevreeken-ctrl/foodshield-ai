@@ -30,6 +30,17 @@
     return out.sort(function (a, b) { return b.share - a.share; });
   }
 
+  /* Chokepoints on one route (Black Sea ports, then the Turkish Straits) carry the same share of the same commodity: one route, one name. */
+  function routes(c) {
+    var G = [];
+    CtrFlowMap.chokes(c).filter(function (x) { return x.canState; }).forEach(function (x) {
+      var g = G.find(function (y) { return y.commodity === x.commodity && Math.round(y.share) === Math.round(x.share); });
+      if (g) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; } else G.push({ commodity: x.commodity, share: x.share, staple: x.staple, names: [x.name], noalt: x.noalt });
+    });
+    G.forEach(function (g) { g.name = 'the ' + g.names.sort().reverse().join(' and '); });
+    return G;
+  }
+
   function regionRows(c) {
     var seen = {}, out = [];
     if (!window.FSCrop) return out;
@@ -37,13 +48,6 @@
       var r = FSCrop.region(id); if (r && !seen[id]) { seen[id] = true; out.push(r); }
     }); });
     return out;
-  }
-  function cropBox(r, M) {
-    var ew = (M.ewRows || []).find(function (x) { return x.id === r.id; });
-    var b = r.bbox || (r.geo && r.geo.bbox) || (ew && ew.geo && ew.geo.bbox);
-    var f = r.box || (((((M.F || {}).sf || {}).data || {}).regions || {})[r.id] || {}).box;
-    if (!b && f) b = [f.w, f.s, f.e, f.n];
-    return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && b[0] < b[2] && b[1] < b[3] ? b : null;
   }
   var geo = null, pending = null, cropData = null, active = null, failedAt = 0;
   /* One failed fetch must not kill the map until reload: the pending flag and the shared geometry promise are cleared,
@@ -83,18 +87,45 @@
     var d = rows.map(function (r) { return r.as_of; }).filter(Boolean).sort().pop();
     return d || (cropData && cropData.as_of_date) || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at) || '';
   }
-  /* The country map (r9, 21 Dec 2026): a fixed frame (680 x 420 on desktop, 360 x 280 on a phone) that the country is fitted into, so it never
-     overflows. Boxes are filled by level, unflagged boxes are grey outlines. Flagged boxes get a short label in one column to the right of the
-     country, inside the frame, with a leader line. The crop rows sit beside the map (js/ctr-report.js), so the labels stay short. */
-  /* The box around the crop regions as four corner points, or null when they already span most of the country. */
-  function zoomTo(rows, fit, M) {
+  /* The country map: a fixed frame the country is fitted into. 2026-12-24: every growing region is one fixed-size mark, the same as on the world
+     map (FSWarnMap.icon: triangle Alert, orange disc Warning, yellow dot Watch, small grey dot no flag); no boxes. Flagged regions are named in one
+     column to the right, joined by lines that never cross. */
+  /* A frame around the regions as four corner points, or null when they already span most of the country. */
+  function zoomTo(rows, fit) {
     var w = 180, s = 90, e = -180, n = -90, g = d3.geoBounds(fit);
-    rows.forEach(function (r) { var b = cropBox(r, M) || [r.lon - 1, r.lat - 1, r.lon + 1, r.lat + 1]; w = Math.min(w, b[0]); s = Math.min(s, b[1]); e = Math.max(e, b[2]); n = Math.max(n, b[3]); });
+    rows.forEach(function (r) { w = Math.min(w, r.lon - 1); s = Math.min(s, r.lat - 1); e = Math.max(e, r.lon + 1); n = Math.max(n, r.lat + 1); });
     if (!rows.length || g[0][0] > g[1][0]) return null;
     var up = Math.max(0.6, (5 - (n - s)) / 2), side = Math.max(0.6, (7 - (e - w)) / 2);   // never closer than 7 by 5 degrees: a region is 2 degrees wide
     w -= side; e += side; s -= up; n += up;
     var size = function (dx, dy) { return Math.max(dx * Math.cos((s + n) / 2 * Math.PI / 180) / 1.9, dy); };   // degrees that must fit the frame, which is 1.9 times as wide as high
     return size(g[1][0] - g[0][0], g[1][1] - g[0][1]) >= 1.5 * size(e - w, n - s) ? { type: 'MultiPoint', coordinates: [[w, s], [w, n], [e, n], [e, s]] } : null;
+  }
+  /* Do the lines from a and b to their labels cross? A label is at (x, y). */
+  function cross(a, b, x) {
+    var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }, A = [x, a.y], B = [x, b.y];
+    return o(a.xy, A, b.xy) * o(a.xy, A, B) < 0 && o(b.xy, B, a.xy) * o(b.xy, B, A) < 0;
+  }
+  /* Places the labels in one column at x, stepped by `step`, centred on their regions inside 0..H. Labels swap places until no two lines cross.
+     One heading per level where the levels can stand in blocks without a crossing; otherwise the order is free and each label carries its own mark.
+     Returns { labels, heads: [{ lv, y }] }; every label gets y, the height of its line's end. */
+  function leaders(L, x, H, step, heads) {
+    var put = function (seq) {
+      var h = seq.length * step, mid = L.reduce(function (t, l) { return t + l.xy[1]; }, 0) / (L.length || 1), y = Math.max(4, Math.min(H - 4 - h, mid - h / 2)) + step / 2;
+      seq.forEach(function (o, i) { o.y = y + i * step; }); return seq;
+    };
+    var untangle = function (G) {   // every swap shortens the lines, so this ends
+      for (var go = true, k = 0; go && k < 500; k++) { go = false; for (var i = 0; i < G.length; i++) for (var j = i + 1; j < G.length; j++) if (cross(G[i], G[j], x)) { var t = G[i].y; G[i].y = G[j].y; G[j].y = t; go = true; } }
+    };
+    var tangled = function () { return L.some(function (a, i) { return L.some(function (b, j) { return j > i && cross(a, b, x); }); }); };
+    var up = function (a, b) { return a.xy[1] - b.xy[1]; }, lv = ['alert', 'warning', 'watch'].filter(function (k) { return L.some(function (l) { return l.r.level === k; }); });
+    var orders = !heads ? [] : lv.length < 3 ? [lv, lv.slice().reverse()] : [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(function (o) { return o.map(function (i) { return lv[i]; }); });
+    for (var q = 0; q < orders.length; q++) {
+      var hs = [], seq = [], by = orders[q].map(function (k) { var g = L.filter(function (l) { return l.r.level === k; }).sort(up), hd = { lv: k }; hs.push(hd); seq.push(hd); seq = seq.concat(g); return g; });
+      put(seq); by.forEach(untangle);
+      if (!tangled()) return { labels: L, heads: hs };
+    }
+    put(L.slice().sort(up)); untangle(L);
+    return { labels: L, heads: [] };
   }
   /* The whole country, small, with the frame of the zoomed map on it. */
   function locator(land, view, H) {
@@ -122,18 +153,26 @@
       var tot = ar.reduce(function (a, b) { return a + b; }, 0), keep = ps.filter(function (p, i) { return ar[i] >= tot * 0.03; });
       if (keep.length && keep.length < ps.length) { fit = { type: 'MultiPolygon', coordinates: keep.map(function (p) { return p.coordinates; }) }; centre = d3.geoCentroid(fit); note = ' Main landmass shown.'; }
     }
-    /* Drawn at the width it is shown at, so a label keeps its 11 px on a small laptop. */
-    var W = narrow ? 330 : Math.max(720, Math.min(1100, Math.round(((document.querySelector && document.querySelector('#ctry-panel, #tab-country') || {}).clientWidth || 1148) - 48))), H = narrow ? 270 : Math.round(W * 0.36), LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 290, gapW = narrow ? 18 : 60;
-    var located = rows.filter(function (r) { return cropBox(r, M) || (Number.isFinite(r.lon) && Number.isFinite(r.lat)); });
-    var nFlag = located.filter(flagged).length, maxLab = Math.max(1, Math.floor((H - 8) / (blockH + 6)));
-    var right = nFlag ? W - labelW - gapW : W - 16;
-    /* 2026-12-24: crops in one corner (the Nile delta, Algeria's north) fill the frame instead of a wide empty country; a small outline of the
-       whole country shows where the frame is. Fitted to the flagged regions, or to all of them when none is flagged. */
-    var focus = zoomTo(located.filter(function (r) { return !nFlag || flagged(r); }), fit, M);
+    /* Drawn at the width it is shown at, so a label keeps its size on a small laptop. */
+    var W = narrow ? 330 : Math.max(720, Math.min(1300, Math.round(((document.querySelector && document.querySelector('#ctry-panel, #tab-country') || {}).clientWidth || 1148) - 48))), H = narrow ? 230 : Math.round(W * 0.225), step = narrow ? 32 : 17, gapW = narrow ? 14 : 44, chars = narrow ? 17 : 44;
+    if (!narrow && !rows.some(flagged)) W = Math.round(W / 2);   // nothing flagged: the map stands beside the crop list
+    var located = rows.filter(function (r) { return Number.isFinite(r.lon) && Number.isFinite(r.lat); }), nFlag = located.filter(flagged).length;
+    var focus = zoomTo(located.filter(function (r) { return !nFlag || flagged(r); }), fit);
     if (focus) { fit = focus; centre = d3.geoCentroid(focus); }
-    var projection = d3.geoMercator().rotate([-centre[0], 0]).fitExtent([[16, 16], [right, H - 16]], fit);
-    var path = d3.geoPath(projection), pb = path.bounds(fit);
-    var xl = nFlag ? Math.min(Math.ceil(pb[1][0]) + gapW, W - labelW) : W;
+    var worst = function (a, b) { return (LV[b.r.level] || 0) - (LV[a.r.level] || 0) || (b.r.share_of_national || 0) - (a.r.share_of_national || 0); };
+    /* One label per place and level: "Sugar beet and barley, Beheira". Places too close to tell apart share one. */
+    var at = {}, labels = located.filter(flagged).map(function (r) { return { r: r, nm: cap(clean(r.crop_label || r.crop)), area: shortPlace(r), also: 0 }; }).sort(worst).filter(function (l) {
+      var k = l.r.level + '|' + l.area.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), o = at[k]; if (!o) { at[k] = l; return true; }
+      if (o.nm.toLowerCase().split(/, | and /).indexOf(l.nm.toLowerCase()) < 0) { o.nm += ', ' + CtrFlowMap.lower(l.nm); o.also++; } return false;
+    });
+    /* Too many for the frame: the highest levels keep their name, the rest are in the list under the map. */
+    var maxLab = Math.floor((H - 8) / step) - (narrow ? 0 : 3), hidden = Math.max(0, labels.length - maxLab); labels = labels.slice(0, maxLab);
+    labels.forEach(function (l) { l.nm = l.nm.replace(/, ([^,]*)$/, ' and $1'); l.t = narrow ? [trunc(l.also ? cap(l.nm.split(/, | and /)[0]) + ' +' + l.also : l.nm, chars), trunc(l.area, chars)] : [trunc(l.nm + ', ' + l.area, chars)]; });
+    var labelW = labels.length ? (narrow ? 6.2 : 6.6) * Math.max.apply(null, labels.map(function (l) { return Math.max(l.t[0].length, (l.t[1] || '').length); })) + 24 : 0, side = labels.length ? gapW + labelW : 0;
+    /* The regions and their names are centred together: the map first gets the room that is left, then the pair moves to the middle. */
+    var projection = d3.geoMercator().rotate([-centre[0], 0]).fitExtent([[14, 14], [W - 14 - side, H - 14]], fit), path = d3.geoPath(projection), pb = path.bounds(fit);
+    var tr = projection.translate(), dx = (W - (pb[1][0] - pb[0][0]) - side) / 2 - pb[0][0]; projection.translate([tr[0] + dx, tr[1]]);
+    var xl = pb[1][0] + dx + gapW;
     projection.clipExtent([[-2, -2], [W + 2, H + 2]]);
     path = d3.geoPath(projection);
     var visual = '<svg class="cf-snapshot" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(c.name + ' growing regions by level') + '"><title>' + esc(c.name) + ' growing regions</title>';
@@ -145,76 +184,29 @@
       visual += '<path d="' + (path(f) || '') + '" fill="#171b1e" stroke="#697078" stroke-opacity=".25"/>';
     });
     visual += (focus ? '' : '</g>') + '<path d="' + (path(feature) || '') + '" fill="#30363a" stroke="#697078"/>' + (focus ? '</g>' : '');
-    var labels = [];
-    /* Boxes overlap: draw the lowest level first and the higher level, then the larger share of the national crop, on top. */
-    rows.slice().sort(function (a, b) { return (LV[a.level] || 0) - (LV[b.level] || 0) || (a.share_of_national || 0) - (b.share_of_national || 0); }).forEach(function (r) {
-      var b = cropBox(r, M), col = colours[r.level] || colours.none, fl = flagged(r), mark = '';
-      var xy = Number.isFinite(r.lon) && Number.isFinite(r.lat) ? projection([r.lon, r.lat]) : b ? projection([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]) : null;
-      if (b) {
-        var box = { type: 'Polygon', coordinates: [[[b[0], b[1]], [b[0], b[3]], [b[2], b[3]], [b[2], b[1]], [b[0], b[1]]]] };
-        mark = '<path class="cf-region-box" d="' + (path(box) || '') + '"';
-      } else if (xy) mark = '<circle class="cf-region-dot" cx="' + xy[0] + '" cy="' + xy[1] + '" r="3"';
-      if (!mark) return;
-      var area = place(r), nm = cap(clean(r.crop_label || r.crop));
-      visual += '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(nm + ', ' + area + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + mark + ' pointer-events="all" fill="' + (fl ? col : 'none') + '" fill-opacity="' + (fl ? focus ? '.16' : '.28' : '0') + '" stroke="' + col + '" stroke-opacity="' + (fl ? '.75' : '.4') + '" stroke-width="1"/></a>';
-      if (fl && xy && Number.isFinite(xy[0]) && Number.isFinite(xy[1])) labels.push({ r: r, xy: xy, col: col, nm: nm, area: shortPlace(r) });
+    var link = function (r, body) { return '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(cap(clean(r.crop_label || r.crop)) + ', ' + place(r) + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + body + '</a>'; };
+    var mark = function (lv, x, y, k) {
+      var px = ({ alert: 19, warning: 17, watch: 18 }[lv] || 13) * (k || (narrow ? 0.85 : 1));
+      return window.FSWarnMap ? FSWarnMap.icon(lv, px).replace('<svg ', '<svg x="' + (x - px / 2).toFixed(1) + '" y="' + (y - px / 2).toFixed(1) + '" ') : '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + (colours[lv] || colours.none) + '"/>';
+    };
+    labels.forEach(function (l) { l.xy = projection([l.r.lon, l.r.lat]); });
+    var col = leaders(labels, xl, H, step, !narrow);
+    labels.forEach(function (l) { visual += '<path class="cf-lead" d="M' + l.xy[0].toFixed(1) + ' ' + l.xy[1].toFixed(1) + 'L' + xl.toFixed(1) + ' ' + l.y.toFixed(1) + '"/>'; });
+    /* The lowest level first, so an Alert is never under another mark. */
+    located.slice().sort(function (a, b) { return (LV[a.level] || 0) - (LV[b.level] || 0) || (a.share_of_national || 0) - (b.share_of_national || 0); }).forEach(function (r) {
+      var xy = projection([r.lon, r.lat]); if (xy && xy[0] >= 0 && xy[0] <= W && xy[1] >= 0 && xy[1] <= H) visual += link(r, mark(r.level, xy[0], xy[1]));
     });
-    /* One place with several flagged crops is one label: "Sugar beet and barley, Beheira". */
-    var at = {};
-    labels = labels.sort(function (a, b) { return (LV[b.r.level] || 0) - (LV[a.r.level] || 0) || (b.r.share_of_national || 0) - (a.r.share_of_national || 0); }).filter(function (l) {
-      var k = l.area + '|' + Math.round(l.xy[0] / 14) + '|' + Math.round(l.xy[1] / 14), o = at[k];
-      if (!o) { at[k] = l; l.also = []; return true; }
-      o.also.push(l); return false;
-    });
+    col.heads.forEach(function (h) { visual += mark(h.lv, xl + 11, h.y, 0.85) + '<text class="is-h" x="' + (xl + 22).toFixed(1) + '" y="' + (h.y + 4).toFixed(1) + '">' + WORDS[h.lv] + '</text>'; });
     labels.forEach(function (l) {
-      var L = [l].concat(l.also), same = L.every(function (x) { return x.r.level === l.r.level; }), w = function (x) { return WORDS[x.r.level] || x.r.level; };
-      l.lv = same ? w(l) : narrow ? 'Highest: ' + w(l) : L.map(function (x, i) { return (i ? CtrFlowMap.lower(x.nm) : x.nm) + ' ' + w(x); }).join(', ');
-      l.nm = L.map(function (x, i) { return i ? CtrFlowMap.lower(x.nm) : x.nm; }).join(', ').replace(/, ([^,]*)$/, ' and $1');
-    });
-    /* Too many flagged regions for the frame: keep the highest levels, the rest are in the crop list beside the map. */
-    var hidden = 0;
-    if (labels.length > maxLab) {
-      labels.sort(function (a, b) { return (LV[b.r.level] || 0) - (LV[a.r.level] || 0) || (b.r.share_of_national || 0) - (a.r.share_of_national || 0); });
-      hidden = labels.length - maxLab; labels = labels.slice(0, maxLab);
-    }
-    /* Stack the labels in one column, in the order of their regions from the top, with a minimum gap between blocks. */
-    labels.sort(function (a, b) { return a.xy[1] - b.xy[1]; });
-    labels.forEach(function (l) { l.y = l.xy[1] - blockH / 2; });
-    labels.forEach(function (l, i) { if (i) l.y = Math.max(l.y, labels[i - 1].y + blockH + 6); });
-    if (labels.length) {
-      var over = labels[labels.length - 1].y + blockH - (H - 4);
-      if (over > 0) labels[labels.length - 1].y -= over;
-      for (var i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - blockH - 6);
-      labels.forEach(function (l) { l.y = Math.max(4, l.y); });
-    }
-    labels.forEach(function (l) {
-      var cy = l.y + LH / 2 + 1, lines = narrow ? [l.also.length ? trunc(cap(clean(l.r.crop_label || l.r.crop)), 14) + ' +' + l.also.length : trunc(l.nm, 18), trunc(l.area, 18)] : [trunc(l.nm + ', ' + l.area, 44)];
-      visual += '<a href="' + esc(CtrReport.regionHref(l.r.id)) + '" data-satgo="' + esc(l.r.id) + '"><polyline points="' + l.xy[0] + ',' + l.xy[1] + ' ' + (xl - 6) + ',' + cy + '" fill="none" stroke="' + l.col + '" stroke-opacity=".8" stroke-width="1" vector-effect="non-scaling-stroke"/>'
-        + '<circle cx="' + l.xy[0] + '" cy="' + l.xy[1] + '" r="' + (narrow ? 3 : 5) + '" fill="' + l.col + '" stroke="#0b0b0d" stroke-width="1.5"/>';
-      lines.forEach(function (s, k) { visual += '<text x="' + xl + '" y="' + (l.y + 11 + k * LH) + '" fill="#eee">' + esc(s) + '</text>'; });
-      visual += '<text x="' + xl + '" y="' + (l.y + 11 + lines.length * LH) + '" fill="#b5b2a9">' + esc(l.lv) + '</text></a>';
+      var own = !col.heads.length, tx = xl + (own ? 20 : 4);
+      visual += link(l.r, (own ? mark(l.r.level, xl + 10, l.y, 0.75) : '') + l.t.map(function (t, k) { return '<text x="' + tx.toFixed(1) + '" y="' + (l.y + 4 + k * 13).toFixed(1) + '"' + (k ? ' class="is-p"' : '') + '>' + esc(t) + '</text>'; }).join(''));
     });
     if (focus && !narrow) visual += locator(feature, focus, H);
     visual += '</svg>';
-    var cap1 = 'Coloured box = flagged growing region, as the satellite reads it; grey outline = tracked, no flag' + (focus ? '; zoomed in on the ' + (nFlag ? 'flagged' : 'tracked') + ' regions' : '') + '. ' + rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', as of ' + dt(date) + '.' + note + (hidden ? ' ' + hidden + ' more flagged in the list.' : '');
-    return '<figure class="cf-figure cf-mapfig">' + visual + '<figcaption>' + esc(cap1) + '</figcaption></figure>';
+    var key = ['alert', 'warning', 'watch', 'none'].filter(function (k) { return located.some(function (r) { return r.level === k; }); }).map(function (k) { return '<span>' + (window.FSWarnMap ? FSWarnMap.icon(k, 13) : '') + (k === 'none' ? 'Tracked, no flag' : WORDS[k]) + '</span>'; }).join('');
+    return '<figure class="cf-figure cf-mapfig">' + visual + '<figcaption>' + key + '<span>' + esc(rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', ' + dt(date) + '.' + (focus ? ' Zoomed in on the ' + (nFlag ? 'flagged' : 'tracked') + ' regions.' : note) + (hidden ? ' ' + hidden + ' more flagged places are marked without a name.' : '')) + '</span></figcaption></figure>';
   }
   function market(iso) { return cropData && cropData.market ? cropData.market[iso] || null : null; }
   /* The trade flow block (diagram, bands, flowSource, tradedKeys, allTable) lives in js/ctr-flows.js, which attaches to this object. */
-  /* A press inside several overlapping boxes opens the one whose centre is nearest: before the click, the anchor under the pointer is pointed at that region. */
-  document.addEventListener('pointerdown', function (ev) {
-    var box = ev.target && ev.target.closest ? ev.target.closest('svg.cf-snapshot path.cf-region-box') : null, a = box && box.parentNode;
-    var svg = box && box.ownerSVGElement, ctm = svg && svg.getScreenCTM(); if (!ctm || !a || !a.getAttribute) return;
-    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; pt = pt.matrixTransform(ctm.inverse());
-    var best = null, bd = Infinity;
-    Array.prototype.forEach.call(svg.querySelectorAll('path.cf-region-box'), function (p) {
-      var bb = p.getBBox(); if (pt.x < bb.x || pt.x > bb.x + bb.width || pt.y < bb.y || pt.y > bb.y + bb.height) return;
-      var d = Math.pow(pt.x - (bb.x + bb.width / 2), 2) + Math.pow(pt.y - (bb.y + bb.height / 2), 2);
-      if (d < bd) { bd = d; best = p.parentNode; }
-    });
-    var own = function (n) { return n.__sg || (n.__sg = [n.getAttribute('data-satgo'), n.getAttribute('href')]); };   /* the anchor's own region, kept before any rewrite */
-    own(a); if (!best) return;
-    a.setAttribute('data-satgo', own(best)[0]); a.setAttribute('href', own(best)[1]);
-  }, true);
-  window.CtrFlowMap = { priceNote: priceNote, snapshot: snapshot, market: market, shortPlace: shortPlace, place: place, colours: colours, words: WORDS, regionRows: regionRows, cropBox: cropBox, chokes: chokes, staples: STAPLES, clean: clean, cap: cap, lower: function (s) { return s.charAt(0).toLowerCase() + s.slice(1); } };
+  window.CtrFlowMap = { priceNote: priceNote, snapshot: snapshot, market: market, shortPlace: shortPlace, place: place, colours: colours, words: WORDS, regionRows: regionRows, leaders: leaders, chokes: chokes, routes: routes, staples: STAPLES, clean: clean, cap: cap, lower: function (s) { return s.charAt(0).toLowerCase() + s.slice(1); } };
 })();
