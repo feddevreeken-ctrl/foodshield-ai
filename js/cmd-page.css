@@ -115,10 +115,9 @@
 .cp-chart .gr { stroke: var(--b1); stroke-width: 1; }
 .cp-chart .ax { fill: var(--t3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .cp-chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.cp-chart .ln.prior { stroke: #8a887e; stroke-width: 1.25; }
-.cp-chart .band { fill: rgba(222,219,208,.09); }
+.cp-chart .band { fill: rgba(222,219,208,.13); }
 .cp-chart .dot { fill: var(--ink); }
-.cp-chart .en { fill: rgba(222,219,208,.05); }
+.cp-chart .en { fill: none; stroke: #a8a598; stroke-width: 1.25; }
 .cp-chart .en-t { fill: #a8a598; font-size: 12px; }
 .cp-chart .ms-t { fill: var(--t2); font-size: 12px; }
 .cp-chart .tag { fill: var(--t1); font-size: 12.5px; font-variant-numeric: tabular-nums; }
@@ -129,9 +128,8 @@
 .cp-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cp-legend i { display: inline-block; width: 16px; height: 8px; }
 .cp-legend .k-ln { height: 2px; background: var(--ink); }
-.cp-legend .k-prior { height: 1.5px; background: #8a887e; }
 .cp-legend .k-band { background: rgba(222,219,208,.22); }
-.cp-legend .k-en { background: rgba(222,219,208,.14); }
+.cp-legend .k-en { height: 5px; border: solid #a8a598; border-width: 0 1.25px 1.25px; }
 .cp-legend .k-ms { background: repeating-linear-gradient(45deg, #a8a598 0 2px, rgba(168,165,152,.15) 2px 5px); }
 .cp-tip[hidden] { display: none; }
 .cp-tip { position: absolute; top: 0; z-index: 2; pointer-events: none; background: var(--bg2); border: 1px solid var(--b2); border-radius: 3px; padding: 7px 10px; font-size: 12.5px; line-height: 1.5; display: grid; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
@@ -265,11 +263,12 @@
 .cp-tbl .cp-also td { white-space: normal; }
 
 /* 2026-12-24: supply at risk (overview lead) and the effect block of the commodity page */
-.cp-ar { margin: 18px 0 34px; }
+.cp-ar { margin: 0 0 34px; } .cp-arh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0 0 6px; } .cp-arh p { margin: 0; color: var(--t2); font-size: 13.5px; }
 .cp-ar h3, .cp-h3 { font-size: 19px; line-height: 1.25; font-weight: 600; color: var(--t1); margin: 0 0 4px; }
 .cp-h3 { margin: 26px 0 10px; }
 
-.cp-art td, .cp-art tbody th { vertical-align: top; padding-top: 12px; padding-bottom: 12px; }
+.cp-art td, .cp-art tbody th { vertical-align: top; padding-top: 10px; padding-bottom: 10px; } .cp-art thead th { padding-top: 5px; padding-bottom: 5px; vertical-align: bottom; }
+.cp-ar .fe-key { margin: 0 0 6px; }
 .cp-art small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--t2); max-width: 46ch; }
 .cp-art .cp-lvl { display: block; margin-top: 2px; font-size: 12.5px; color: var(--t2); }
 .cp-risk { width: 21%; }
@@ -292,12 +291,13 @@
 }
 
 /* 2026-12-24 court: every commodity page opens on its map, beside the answer. */
-.cp-hero { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 7fr); gap: 0 48px; align-items: start; margin: 0 0 30px; }
+.cp-hero { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 500px); gap: 0 56px; align-items: center; margin: 0 0 18px; }
 .cp-hero.is-bare, .cp-hero:not(:has(.cp-map)) { grid-template-columns: minmax(0, 1fr); }
 .cp-hero .cp-head { display: block; margin: 0; }
-.cp-hero .cp-head h2 { font-size: 32px; margin: 0 0 16px; }
-.cp-hero .cp-lede-bul { display: block; margin: 14px 0 0; }
-.cp-hero .cp-lede-bul li { margin: 0 0 10px; }
+.cp-hero .cp-head h2 { font-size: 30px; margin: 0 0 10px; }
+.cp-hero .cp-lede-bul { display: block; margin: 10px 0 0; }
+.cp-hero .cp-lede-bul li { margin: 0 0 6px; line-height: 1.45; }
+.cp-hero .cp-answer { font-size: 18px; line-height: 1.4; }
 
 .cp-hero .cp-map { margin: 0; max-width: none; }
 .cp-hero .cp-map .cp-vl { margin: 0 0 10px; }
@@ -355,7 +355,7 @@
 .cx .cp-mini { font-size: 14px; } .cx .cp-mini thead th, .cx-places thead th { color: var(--t2); font-size: 12.5px; }
 .cx-where { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 0 48px; align-items: start; margin: 0 0 26px; }
 .cx-where .cp-map { margin: 0; max-width: none; }
-.cx-sh { display: flex !important; } .cx-sh u { display: block; height: 100%; }
+.cx .cx-sh { display: flex; background: #5d5b54; } .is-u, .cx .cx-sh.is-u { background: repeating-linear-gradient(45deg, #77746a 0 1.5px, #1b1b1e 1.5px 5px) !important; } .cx-b .is-u { margin-left: auto; } .cx-sh u { display: block; height: 100%; }
 .cx .cp-shb { height: 8px; }
 .cx-places { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; table-layout: fixed; margin-top: 10px; }
 .cx-places th, .cx-places td { text-align: left; font-weight: 400; padding: 8px 16px 8px 0; vertical-align: top; border-bottom: 1px solid var(--b1); }
@@ -424,3 +424,27 @@
   .cp .fe-key { display: grid; gap: 4px !important; } .cp .fe-key div { display: block; } .cp .fe-key dt, .cp .fe-key dd { display: inline; } .cp .fe-key dt { margin-right: 6px; } .cp .fe-key .ewm-ic { margin-right: 6px; vertical-align: -2px; }
   .cx .cp-shb { width: calc(100% - 62px); margin-right: 4px; }
 }
+
+/* 2026-12-24, second round: what the share means, part-of-the-world map, rows behind a button, countries folded on a phone */
+.cx-stake { margin: 8px 0 0; color: var(--t2); font-size: 14px; }
+.cx-lv + .cx-lv { margin-left: 18px; font-size: 14px; color: var(--t2); }
+.cx-parts { display: inline-flex; max-width: 100%; } .cx-parts button { white-space: nowrap; } .cx-parts .cp-num { color: var(--t3); margin-left: 3px; }
+.cp-mapsvg .loc .lb { fill: var(--bg1); fill-opacity: .92; stroke: var(--b2); } .cp-mapsvg .loc path { fill: #45453f; } .cp-mapsvg .loc .lv { fill: none; stroke: var(--t1); stroke-width: 1.25; }
+.cx-more { background: none; border: 1px solid var(--b2); border-radius: 4px; color: var(--t1); font: inherit; font-size: 13.5px; min-height: 36px; padding: 6px 14px; margin: 12px 0 0; cursor: pointer; }
+.cx-more:hover { border-color: var(--t3); background: rgba(255,255,255,.04); } .cx-more:active { background: rgba(255,255,255,.08); }
+.cp .cp-ph { display: none; }
+@media (max-width: 640px) {
+  .cp .cp-mini .cp-ph { display: block; font-size: 12.5px; }
+  .cx-more, .cx-parts button { min-height: 44px; } .cx-parts button { padding: 5px 7px; font-size: 12px; } .cx-lv + .cx-lv { margin-left: 0; }
+  .cx-cd { border-bottom: 1px solid var(--b1); } .cx-cd > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; cursor: pointer; list-style: none; } .cx-cd > summary::-webkit-details-marker { display: none; }
+  .cx-cd > summary > span:first-child { flex: 1; min-width: 0; } .cx-cd > summary b { font-size: 16px; font-weight: 600; } .cx-cd > summary small { display: block; color: var(--t2); font-size: 12.5px; line-height: 1.4; }
+  .cx-cd > summary::after { content: ''; width: 7px; height: 7px; border: solid var(--t2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 4px 4px 0; flex: none; transition: transform .12s; } .cx-cd[open] > summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+  .cx-cd p { margin: 0 0 4px; color: var(--t2); font-size: 13.5px; line-height: 1.5; } .cx-cd .cx-places { margin: 0; } .cx-cd .cx-places tr:last-child { border-bottom: 0; }
+  .cx-parts .cp-num { display: none; }
+  /* the commodity's own page has the seller and the El Niño record; the phone list keeps price and level */
+  .cp-tbl:not(.cp-art) tbody tr[data-cpopen] td:nth-child(7), .cp-tbl:not(.cp-art) tbody tr[data-cpopen] td:nth-child(8), .cp-tbl thead th:has([data-cpsort="top"]), .cp-tbl thead th:has([data-cpsort="enso"]) { display: none; }
+  .cx-lanes, .cx-lanes tbody, .cx-lanes caption { display: block; } .cx-lanes thead { display: none; }
+  .cx-lanes tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--b1); } .cx .cx-lanes td { border: 0; padding: 0; } .cx-lanes td:first-child, .cx-lanes td:last-child { grid-column: 1 / -1; } .cx-lanes .cp-hm { display: none; }
+  .cx-lanes td:not(:first-child)::before { content: attr(data-l); display: block; color: var(--t2); font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .cx-cd > summary::after { transition: none; } }
