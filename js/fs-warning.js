@@ -34,14 +34,14 @@
     if (drv) return drv;
     return rs.sort(function (a, b) { return ORD[a.level] - ORD[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0); })[0] || null;
   };
-  /* "Lunda Norte (main MIRCA2000 province)" -> "Lunda Norte" */
-  var plain = function (s) { return String(s || '').replace(/\s*\([^()]*MIRCA2000[^()]*\)/g, '').trim(); };
+  /* "Lunda Norte (main maize province)" -> "Lunda Norte" */
+  var plain = function (s) { return String(s || '').replace(/\s*\((?:main|second|further)\b[^()]*\)/g, '').trim(); };
   /* One clause: the first part of the reason that says what was read. The "one signal" note becomes a tag and the
      harvest month has its own column, so both are dropped here. */
   function clause(reason) {
     var t = String(reason || '').replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, '');
     var parts = t.split(/;\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^rests on one signal/i.test(x) && !/ harvest [A-Z][a-z]{2}/.test(x) && !/^\d+ of \d+ regions flagged/.test(x); });
-    var c = (parts[0] || '').replace(/[.\s]+$/, '');
+    var c = parts.slice(0, /rests on one signal/i.test(t) ? 1 : 2).filter(function (x) { return !/^El Niño|not scored/.test(x); }).join('; ').replace(/[.\s]+$/, '');
     return c ? cap(c) + '.' : '';
   }
   var cname = function (iso, reg) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && c.name) || (reg && reg.country) || iso; };
@@ -108,12 +108,12 @@
       var asOf = (f && f.asOf) || fmtDate(d.as_of_date || ''), dr = drivers(flagged);
       var atHarvest = flagged.filter(function (r) { var g = regionOfRow(r); return g && g.stage === 'harvest'; }).length;
       var nLv = { alert: 0, warning: 0, watch: 0 }; flagged.forEach(function (r) { nLv[r.level]++; });
-      var lead = f ? '<b>' + flagged.length + ' of ' + d.regions.length + ' growing regions show stress that can cut the harvest</b>, as of ' + esc(f.asOf) + '. They cover ' + f.n + ' crop' + (f.n === 1 ? '' : 's') + ' in ' + f.countries + ' countr' + (f.countries === 1 ? 'y' : 'ies') + '. ' +
+      var lead = f ? '<b>' + flagged.length + ' of ' + d.regions.length + ' growing regions are flagged</b>, as of ' + esc(f.asOf) + '. Together: ' + f.n + ' national crops in ' + f.countries + ' countr' + (f.countries === 1 ? 'y' : 'ies') + '. ' +
           (dr.length ? 'Main cause' + (dr.length > 1 ? 's' : '') + ': ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + (atHarvest ? atHarvest + (atHarvest === 1 ? ' is' : ' are') + ' being harvested now.' : '')
         : 'No crop is flagged in any covered country, as of ' + esc(asOf) + '.';
-      var MEAN = { alert: 'Several readings agree on severe stress', warning: 'Clear stress while the crop can still lose yield', watch: 'Early or mild stress, look again next week' };
+      var MEAN = d.meaning || {};
       var tiles = f ? '<div class="ew-cl-tiles" role="group" aria-label="Filter by level">' + LV.map(function (lv) {
-        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + nLv[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + MEAN[lv] + '</small></span></button>'; }).join('') + '</div>' : '';
+        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + nLv[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + esc(MEAN[lv] || '') + '</small></span></button>'; }).join('') + '</div>' : '';
       var opts = function (vals, cur, t) { var u = {}; vals.forEach(function (v) { if (v) u[v] = (u[v] || 0) + 1; }); return '<option value="">' + t + '</option>' + Object.keys(u).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(cap(k)) + ' (' + u[k] + ')</option>'; }).join(''); };
       var tools = f ? '<div class="ew-cl-tools"><select data-ewf="crop" aria-label="Crop">' + opts(flagged.map(cropOf), F.crop, 'All crops') + '</select><select data-ewf="zone" aria-label="Part of the world">' + opts(flagged.map(function (r) { return zoneOf(r.iso); }), F.zone, 'Whole world') + '</select>' : '';
       var sel = flagged.filter(function (r) { return (!F.lv || r.level === F.lv) && (!F.crop || cropOf(r) === F.crop) && (!F.zone || zoneOf(r.iso) === F.zone); });
@@ -125,7 +125,10 @@
       var byCty = {}; quiet.forEach(function (r) { var n = cname(r.iso); (byCty[n] = byCty[n] || []).push(r.crop_label || String(r.crop).replace(/_/g, ' ')); });
       var quietHtml = quiet.length ? '<details class="ew-fold ew-cl-quiet"><summary>' + quiet.length + ' checked, no flag' + (nod.length ? ' (' + nod.length + ' more without data)' : '') + '</summary><p>' +
         Object.keys(byCty).sort().map(function (n) { return '<b>' + esc(n) + '</b> ' + esc(byCty[n].join(', ')); }).join(' · ') + '</p></details>' : '';
-      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + tiles + tools + groups + quietHtml +
+      /* 2026-12-24: first what it can do to world supply (one row per crop and country), then every flagged place. */
+      var big = window.FSEffect && !F.lv && !F.crop && !F.zone ? FSEffect.flagged(function (x) { return FSEffect.stake(x) >= 1; }) : [];
+      var effects = big.length ? '<h3 class="ew-cl-h3">What it could do to world supply</h3><p class="ew-cl-lead">The flagged crops with the largest share of world exports, largest first. The level describes the crop, not the size of the market.</p>' + FSEffect.list(big, { max: 6 }) + '<h3 class="ew-cl-h3">Every flagged place</h3>' : '';
+      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + tiles + effects + tools + groups + quietHtml +
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
         '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +

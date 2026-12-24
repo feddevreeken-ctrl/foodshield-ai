@@ -13,7 +13,7 @@ NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
 def reg(rid, crop, level, share, stage="growing", pct=None, scope="province", as_of="2026-12-16", iso="BRA"):
     vhi = {"pct": pct, "as_of": as_of, "basis_scope": scope} if pct is not None else {}
     return {"id": rid, "iso": iso, "country": "Brazil", "crop": crop, "crop_label": crop, "place": rid, "level": level,
-            "share_of_national": share, "share_basis": "harvested area, MIRCA2000 (about 2000)", "stage": stage,
+            "share_of_national": share, "share_basis": "harvested area, CROPGRIDS v1.08 (about 2020)", "stage": stage,
             "signals": {"vhi": vhi}}
 
 

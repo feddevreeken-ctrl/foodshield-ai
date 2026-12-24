@@ -586,6 +586,13 @@ SOURCES = [
         "mode": "forecast",
     },
     {
+        "key": "crop_temps",
+        "file": "ref/crop_temp_days.json",
+        "label": "Daily maximum and minimum temperature at crop regions (NOAA CPC)",
+        "cadence": "6h fetch / daily upstream",
+        "mode": "live",
+    },
+    {
         "key": "sat_rain",
         "file": "sat_rain.json",
         "label": "Satellite rain at crop regions (CHIRPS v3)",
@@ -661,6 +668,7 @@ DATA_STALE_OVERRIDE = {
     "portwatch_history": (10, "daily rows released weekly on Tuesdays"),
 }
 DATA_DATE = {
+    "crop_temps": ("_newest", "daily"),
     "worldbank_pink_sheet": ("as_of_month", "monthly"),
     "fao_ffpi": ("month", "monthly"),
     "eurostat_food": ("month", "monthly"),
@@ -1035,6 +1043,8 @@ def main():
         # demoted to "empty payload" the moment it is finally registered.
         if payload is None and envelope is not None and "commodities" in envelope:
             payload = envelope
+        if spec["key"] == "crop_temps" and envelope:      # one line per day, no "data" wrapper
+            payload = {**(envelope.get("days") or {}), "_newest": meta.get("newest")}
         count = payload_count(spec["key"], payload)
         period = infer_period(spec["key"], payload)
         status, reason = infer_status(spec, envelope, count, period)

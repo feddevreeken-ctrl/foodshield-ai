@@ -19,7 +19,7 @@
   var sgn = function (v, dp) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(dp || 0); };
   var ok = function () { return !!(window.FSCrop && FSCrop.region && !(FSCrop.error && FSCrop.error())); };
   /* Season stages, an ordinal one-hue ramp checked with the dataviz validator (--ordinal, dark surface #1a1a21). */
-  var STAGE = { p: ['planting', '#4f5a3a'], g: ['growing', '#7d8a45'], f: ['grain fill', '#b3a64a'], h: ['harvest', '#e2c35c'], o: ['off season', 'transparent'] };
+  var STAGE = { p: ['planting', '#4c4c50'], g: ['growing', '#6b6a66'], f: ['grain fill', '#97948b'], h: ['harvest', '#dedbd0'], o: ['off season', 'transparent'] };
 
   var CSS = '.fsc-v{margin:8px 0 2px;font-size:13px;line-height:1.5;color:var(--t1);}.fsc-v b{font-weight:600;}' +
     '.fsc-lv{display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;}.fsc-lv i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;}' +

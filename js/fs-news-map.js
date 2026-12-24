@@ -15,6 +15,7 @@
   var TIER_RANK = { Major: 0, Notable: 1, Background: 2 };
   var TYPES = {
     export_restriction: { label: 'Export restriction', svg: '<circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8l7.6-7.6"/>' },
+    labour_action: { label: 'Strike or walkout', svg: '<path d="M8 14V7"/><path d="M3 2h10v5H3z"/>' },
     conflict_logistics: { label: 'Conflict, port or logistics', svg: '<path d="M2 10h12l-2 3H4z"/><path d="M8 3v7M8 3l3 4H8"/>' },
     crop_weather: { label: 'Crop damage or weather', svg: '<path d="M4.5 9.5a2.8 2.8 0 0 1 .3-5.6 3.6 3.6 0 0 1 6.9 1.1 2.3 2.3 0 0 1-.2 4.5z"/><path d="M6 11.5l-.8 2M9 11.5l-.8 2"/>' },
     disease_pest: { label: 'Disease or pest', svg: '<ellipse cx="8" cy="9" rx="3" ry="4"/><path d="M8 5V3M5 7L2.5 5.5M11 7l2.5-1.5M5 10H2.5M11 10h2.5"/>' },
@@ -26,7 +27,7 @@
   };
   var WINDOWS = { '24h': 24, '7d': 168, '30d': 720 };
   var GROUPS = { conflict: 'Conflict', logistics: 'Shipping and logistics', export_curbs: 'Export curbs', weather_pests: 'Weather and pests', markets: 'Prices and markets' };
-  var GROUP_OF = { conflict_logistics: 'logistics', export_restriction: 'export_curbs', crop_weather: 'weather_pests', disease_pest: 'weather_pests' };
+  var GROUP_OF = { conflict_logistics: 'logistics', labour_action: 'logistics', export_restriction: 'export_curbs', crop_weather: 'weather_pests', disease_pest: 'weather_pests' };
   var groupOf = function (s) { return GROUPS[s.group] ? s.group : GROUP_OF[s.event_type] || 'markets'; };
   var DEATHS_MIN = 1000, DROP_MIN = -25, BULK_MIN = 3;   /* the two written rules for a record pin */
   var S = { on: null, win: '7d', off: {}, layer: null, crops: null, panelOpen: false };

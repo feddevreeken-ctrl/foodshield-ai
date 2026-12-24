@@ -15,7 +15,7 @@
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
   var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
   var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
-  var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'oil palm', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
+  var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'palm oil', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
   /* A crop name as a link to its Commodities page: the one shared mapping (FSCrop.cropLink), plain text when the crop has no page. */
   var cropA = function (c, label) { return window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(c, label) : (typeof fsCropLink === 'function' ? fsCropLink(c, label) : esc(label)); };
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };

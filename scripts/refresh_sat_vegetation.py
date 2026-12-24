@@ -376,7 +376,8 @@ def main() -> None:
                 tried[k] = today.isoformat()
     keep_progress()
     attempted = len(due) - len(budget_out)
-    if len(got) < 0.5 * attempted or (due and not got):
+    # an outage, not a handful: most runs only retry the few series that keep failing, and the rest are fresh in the cache
+    if attempted >= 20 and len(got) < 0.5 * attempted:
         keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {attempted} series fetched ({failed[:3]})")
     if budget_out:
         notes.append(f"{len(budget_out)} series not started this run (fetch budget of {FETCH_BUDGET_S} s spent); "

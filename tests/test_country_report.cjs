@@ -457,6 +457,7 @@ test('US state score: the food insecurity share is drawn and named, and the bar 
 test('place names lose source jargon everywhere: map labels, titles, rows', () => {
   assert.equal(ctx.CtrFlowMap.clean('Niassa (main MIRCA2000 groundnuts province)'), 'Niassa');
   assert.equal(ctx.CtrFlowMap.clean('Sofala (second MIRCA2000 sorghum province)'), 'Sofala');
+  assert.equal(ctx.CtrFlowMap.clean('Omsk (further peas province)'), 'Omsk');
   assert.equal(ctx.CtrFlowMap.clean('Corn Belt (central Iowa)'), 'Corn Belt (central Iowa)');
   cropRegions = [wr('r1', { crop: 'sorghum', crop_label: 'sorghum', area: 'Sofala (second MIRCA2000 sorghum province)', lat: 20, lon: 30 })];
   ctx.fsLand = () => [{ type: 'Feature', properties: { ISO_A3: c.iso }, geometry: { type: 'Polygon', coordinates: [[[20,10],[20,30],[40,30],[40,10],[20,10]]] } }];

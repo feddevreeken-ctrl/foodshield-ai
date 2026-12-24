@@ -46,9 +46,9 @@
   /* Countries at the worst level, the biggest exporters first. */
   function worst(r) {
     var sp = r.sup, xs = {}; ((r.mx && r.mx.top_exporters) || []).forEach(function (e) { xs[e.iso] = e.share_pct; });
-    return sp.rows.filter(function (x) { return x.level === sp.worst; }).sort(function (a, b) { return (xs[b.iso] || 0) - (xs[a.iso] || 0); });
+    return sp.rows.filter(function (x) { return x.level === sp.worst; }).sort(function (a, b) { return (xs[b.iso] || 0) - (xs[a.iso] || 0); }).filter(function (x, i, l) { return l.findIndex(function (y) { return y.iso === x.iso; }) === i; });
   }
-  function regionsOf(r) { var c = r.sup && r.sup.crop; return c ? ((S.cs && S.cs.regions) || []).filter(function (x) { return x.crop === c; }) : []; }
+  function regionsOf(r) { var c = r.sup && r.sup.crops; return c ? ((S.cs && S.cs.regions) || []).filter(function (x) { return c.indexOf(x.crop) >= 0; }) : []; }
 
   /* ---------- Where it grows: production by country ----------
      Grains and soybeans: USDA PSD production (LIVE.psd), the latest marketing year, stale rows dropped; the EU27 is one PSD
@@ -124,7 +124,7 @@
     else out = esc(name) + (r.stopped ? ' has no current world price (series ended ' + esc(mon(r.stopped.month)) + ')' : ' has no world price benchmark');
     if (sp && sp.rows.length) { var w = worst(r); var wl = w.slice(0, 3).map(function (x) { return clink(x.iso); }); why.push(esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + (w.length > 3 ? wl.join(', ') + ' and ' + (w.length - 3) + ' more' : list(wl))); }
     if (rs.on.length) why.push(list(rs.on.map(function (x) { return clink(x.iso); })) + ' export ' + (rs.on.length > 1 ? 'measures' : esc(String(rs.on[0].measure).replace(/^export\s+/, ''))) + ' in force');
-    if (r.enso && r.enso.word && r.enso.regs.length && r.enso.word !== 'Low') why.push(esc(r.enso.word.toLowerCase()) + ' El Niño exposure');
+    if (r.enso && r.enso.word && r.enso.regs.length && r.enso.word !== 'Low') why.push('El Niño years: ' + clink(r.enso.at) + ' harvest ' + pct(r.enso.min, 0) + ' on average (modelled or published)');
     /* Answer first: one short lede (price), then 2-4 bullets, so the header never runs past 35 words in one sentence. */
     out += '.';
     var cap = function (h) { return h.replace(/^([a-z])/, function (c) { return c.toUpperCase(); }); };
@@ -192,7 +192,7 @@
     var LV = K.LV_ORD, fl = regs.filter(function (g) { return LV[g.level] != null; }).sort(function (a, b) { return LV[a.level] - LV[b.level] || (xs[b.iso] || 0) - (xs[a.iso] || 0) || (b.share_of_national || 0) - (a.share_of_national || 0); });
     var calm = regs.filter(function (g) { return g.level === 'none'; }).sort(function (a, b) { return (b.share_of_national || 0) - (a.share_of_national || 0); });
     var nd = regs.filter(function (g) { return g.level === 'no_data'; }).length;
-    var n = sp.rows.length;
+    var n = K.isos(sp.rows).length;
     var v = n ? n + ' countr' + (n > 1 ? 'ies' : 'y') + ' flagged across ' + sp.areas + ' monitored growing areas; worst ' + esc(FSCrop.word[sp.worst]).toLowerCase() + ' in ' + list(worst(r).slice(0, 3).map(function (x) { return clink(x.iso); })) + '.'
       : sp.areas + ' ' + esc(name) + ' growing areas checked, none flagged.';
     var tr = function (g) {
@@ -206,6 +206,25 @@
     if (calm.length) html += '<p class="cp-quiet">' + calm.length + ' other area' + (calm.length > 1 ? 's' : '') + ' checked, no flag' + (nd ? '; ' + nd + ' without a reading' : '') + '. Largest: ' + calm.slice(0, 5).map(function (g) { return K.regLink(g) + ' (' + esc(K.cname(g.iso)) + ')'; }).join(', ') + '.</p>';
     if (fl.length && window.FSSatCrops && FSSatCrops.stage) html += '<p class="cp-key cp-hm" aria-hidden="true">' + ['p', 'g', 'f', 'h'].map(function (k) { var s = FSSatCrops.stage[k]; return s ? '<span><i style="background:' + s[1] + '"></i>' + esc(s[0]) + '</span>' : ''; }).join('') + '<span><i class="k-now"></i>today</span></p>';
     return Object.assign(o, { verdict: v, html: html, prov: 'Crop monitor as of ' + esc(day(K.csAsOf())) + ': satellite vegetation health (NOAA STAR) and rain (CHIRPS), observed; open an area for its full reading.' });
+  }
+
+  /* ---------- What the warnings could do (2026-12-24): the shared effect row, then who else could supply ---------- */
+  function atStake(r) {
+    var o = { id: 'cp-s-effect', label: 'What it could do' }, sp = r.sup; if (!sp || !window.FSEffect) return null;
+    var rows = FSEffect.flagged(function (x) { return sp.crops.indexOf(x.crop) >= 0; }), name = K.lower(r.m);
+    if (!rows.length) return Object.assign(o, { verdict: 'No ' + esc(name) + ' crop is flagged, as of ' + esc(day(K.csAsOf())) + '.' });
+    var sh = Math.round(rows.reduce(function (a, x) { return a + FSEffect.stake(x); }, 0)), bad = {}; rows.forEach(function (x) { bad[x.iso] = 1; });
+    var alt = ((r.mx && r.mx.top_exporters) || []).filter(function (e) { return !bad[e.iso]; }).slice(0, 4).map(function (e) {
+      var x = FSCrop.country(e.iso).filter(function (y) { return sp.crops.indexOf(y.crop) >= 0; })[0];
+      return '<li>' + clink(e.iso) + ' <span class="cp-num">' + Math.round(e.share_pct) + '%</span> of world exports, ' + (x ? (x.level === 'no_data' ? 'no reading' : 'no flag') + (x.next_harvest ? ', harvest ' + esc(x.next_harvest) : '') : 'not monitored') + '</li>';
+    });
+    return Object.assign(o, { verdict: (sh >= 1 ? 'Fields behind about ' + sh + '% of world exports are flagged' : r.m.dataKey === 'pulses' ? 'Trade is on file for all pulses together, so no share per crop' : 'The flagged countries export little') + ', in ' + K.isos(rows).length + ' countr' + (K.isos(rows).length > 1 ? 'ies' : 'y') + '.',
+      html: FSEffect.key() + FSEffect.list(rows, { max: 4, hideCrop: sp.crops.length < 2, first: 'Country and place' }) + (alt.length ? '<h4>Exporters without a flag</h4><ul class="cp-bul">' + alt.join('') + '</ul>' : '') });
+  }
+
+  function hurts(r) {
+    var h = r.sup && window.FSEffect ? r.sup.crops.map(function (c) { var t = FSEffect.stress(c); return t && r.sup.crops.length > 1 ? '<h4>' + esc(K.cap ? K.cap(c.replace(/_/g, ' ')) : c.replace(/_/g, ' ').replace(/^./, function (z) { return z.toUpperCase(); })) + '</h4>' + t : t; }).join('') : ''; if (!h) return null;
+    return { id: 'cp-s-hurts', label: 'What hurts it', verdict: 'Which weather costs ' + esc(K.lower(r.m)) + ' its harvest, and at which stage.', html: h };
   }
 
   /* ---------- Trade ---------- */
@@ -249,9 +268,11 @@
   function render(root, dk) {
     var m = K.meta(dk); if (!m) return;
     var r = K.row(m), rs = CmdRisk.restrictions(r), regs = regionsOf(r);
-    var secs = [price(r, rs), supply(r, regs), trade(r), CmdRisk.risks(r), CmdRisk.watch(r, regs), CmdRisk.news(r)];
+    var secs = [price(r, rs), supply(r, regs), hurts(r), trade(r), CmdRisk.risks(r), CmdRisk.watch(r, regs), CmdRisk.news(r)].filter(Boolean);
+    var ef = atStake(r), nx = nav(m, ef ? [ef].concat(secs) : secs, r.p);
     var back = '<a class="cp-back" href="' + esc('/commodities') + '" data-cpback>All commodities</a>';
-    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div>' + header(r, rs) + nav(m, secs, r.p)
+    root.innerHTML = '<article class="cp cp-page" aria-labelledby="cp-title"><div class="cp-bar">' + back + '</div>' + header(r, rs) + nx
+      + (ef ? '<section class="cp-eff" id="' + ef.id + '" aria-labelledby="' + ef.id + '-h"><h3 id="' + ef.id + '-h">' + esc(ef.label) + '</h3><p class="cp-vl">' + ef.verdict + '</p>' + (ef.html || '') + '</section>' : '')
       + '<div class="cp-body">' + secs.map(function (s, i) { return sec(s, i === 0 ? 'cp-lead' : ''); }).join('') + '</div>'
       + CmdRisk.method(r) + '</article>';
     var fig = root.querySelector('[data-cpchart]'); if (fig && secs[0]._chart) { fig._m = secs[0]._chart; CmdChart.draw(fig); }

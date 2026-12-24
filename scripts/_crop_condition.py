@@ -12,7 +12,7 @@ showed 10. Formula, per country:
             1991-2020), only at growing and grain fill (the stages where crop_signals scores vegetation), only for a
             province reading (a national cropland average is not the region's own) and only when the reading is at
             most SAT_RECORD_MAX_DAYS old; otherwise no satellite term for that region (never a 0)
-  row weight  the region's share_of_national, its share of national HARVESTED AREA of that crop (MIRCA2000 grid,
+  row weight  the region's share_of_national, its share of national HARVESTED AREA of that crop (statistics office or CROPGRIDS,
             about 2000), not of output, and never called a production share. If any region of that crop in that
             country has no share, every region of that crop gets equal weight and the country is flagged "partial"
   per crop  EW_k = sum(w * ew_row) / sum(w); SAT_k the same over regions with a satellite term
@@ -52,12 +52,12 @@ METHOD_TEMPLATE = ("Crop-signal regions for this country: level points none 0, w
 
 
 def _basis_label(bases):
-    """Plain wording for the share basis, e.g. 'harvested area, MIRCA2000 (about 2000)'."""
+    """Plain wording for the share basis, e.g. 'harvested area in the admin-1 unit, about 2020'."""
     bases = sorted({str(b).strip() for b in bases if b})
     if not bases:
         return "crop area (basis not stated)"
-    if all("harvested area" in b.lower() and "mirca2000" in b.lower() for b in bases):
-        return "harvested area, MIRCA2000 (about 2000)"
+    if len(bases) > 2:   # one basis per statistics office: say what they share
+        return "harvested or sown area by province, latest published year"
     return "; ".join(bases)
 
 

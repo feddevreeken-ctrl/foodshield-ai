@@ -284,8 +284,9 @@ def shift_for(cal_entry: dict) -> int | None:
 EXTRA_AREA = {133: "MLI", 39: "TCD", 276: "SDN"}
 
 
-def load_faostat() -> dict:
-    """iso3 -> crop -> year -> {yield, prod, area, official}. Year = harvest year."""
+def load_faostat(items: dict | None = None) -> dict:
+    """iso3 -> crop -> year -> {yield, prod, area, official}. Year = harvest year. items: FAOSTAT item name -> crop."""
+    items = items or ITEMS
     blob = _cache("faostat_qcl.zip", FAOSTAT_URL)
     zf = zipfile.ZipFile(io.BytesIO(blob))
     name = next(n for n in zf.namelist() if "Normalized" in n and n.endswith(".csv"))
@@ -293,7 +294,7 @@ def load_faostat() -> dict:
     field = {"Yield": "yield", "Production": "prod", "Area harvested": "area"}
     with zf.open(name) as fh:
         for row in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8-sig", errors="replace")):
-            crop = ITEMS.get(row["Item"])
+            crop = items.get(row["Item"])
             if not crop:
                 continue
             key = field.get(row["Element"])

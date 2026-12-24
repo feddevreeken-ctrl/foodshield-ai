@@ -37,6 +37,11 @@ YEAR_ROUND = {
     "cassava": ("Cassava is harvested 8-24 months after planting and can stay in the ground until needed, so there is "
                 "no single harvest window (FAO, Save and Grow: Cassava, 2013). Year-round rule.",
                 "https://www.fao.org/3/i3278e/i3278e.pdf"),
+    "bananas": ("Bananas fruit through the year from successive suckers, so there is no single harvest window (FAO, The World "
+                "Banana Economy 1985-2002, 2003). Year-round rule.",
+                "https://www.fao.org/4/y5102e/y5102e04.htm"),
+    "plantains": ("Plantains fruit through the year from successive suckers, as bananas do (FAO, The World Banana Economy 1985-2002, 2003). "
+                  "Year-round rule.", "https://www.fao.org/4/y5102e/y5102e04.htm"),
 }
 
 BASE_REGIONS: list[tuple] = [
@@ -300,8 +305,8 @@ BASE_REGIONS: list[tuple] = [
 ]
 
 
-# Regions placed by method, not by hand (scripts/locate_crop_regions.py): the densest MIRCA2000 2-degree box of the crop
-# in the country, for every calendar pair the hand list above lacks. Same tuple shape; pairs it could not place carry
+# Regions placed by method, not by hand (scripts/locate_crop_regions.py): the admin-1 units with the most area of the crop
+# (statistics office or CROPGRIDS), for every calendar pair until 60% of the country's area is watched. Same tuple shape; pairs it could not place carry
 # their reason in UNPLACED, which build_crop_signals.py ships so the page can say why a pair is not monitored.
 _POINTS = Path(__file__).resolve().parent.parent / "data" / "ref" / "crop_region_points.json"
 try:
@@ -310,20 +315,15 @@ except FileNotFoundError:
     print(f"[WARN] _crop_regions: {_POINTS} missing; method-placed regions left out (run scripts/locate_crop_regions.py)")
     _P = {"rows": [], "unplaced": []}
 _have = {t[0] for t in BASE_REGIONS}
-# Placed on karst and mountain land by that even spread; the crop stands in the Sava and Danube plains (the second region of each).
-NOT_THE_CROP = {"hrv-corn-m", "hrv-wheat-m", "bih-corn-m", "bih-wheat-m",
-                # 2026-12-22: spread the same way (Konya cotton, Peten and north Uganda coffee) or far off today (Kerala coffee)
-                "tur-cotton-m", "gtm-coffee-m", "uga-coffee-m", "ind-coffee-m"}
-_ROWS = [r for r in _P["rows"] if r["id"] not in _have and r["id"] not in NOT_THE_CROP]
+_ROWS = [r for r in _P["rows"] if r["id"] not in _have]
 PLACED: list[tuple] = [(r["id"], r["iso"], r["crop"], r["area"], r["lat"], r["lon"], r.get("noaa_admin1"))
                        for r in _ROWS]
-# 2026-12-22: MIRCA2000 has no area per region for some countries and spreads each national total over all cropland. Every crop
-# then has the same share in the same unit (Croatian maize and wheat both 14.6% in Zadar), so the unit is the one with the most
-# farmland, not the crop's main area. Those places are kept as approximate, without a share.
+# Where the crop map has no detail inside a country it spreads each national total alike over the farmland, so every crop
+# has the same share in the same unit. Those places are kept as approximate, without a share.
 def _even_countries(rows: list[dict]) -> set[str]:
     by: dict = {}
     for r in rows:
-        by.setdefault(r["iso"], {}).setdefault(r.get("admin1_ne"), {})[r["mirca_class"]] = r["share"]
+        by.setdefault(r["iso"], {}).setdefault(r.get("admin1_ne"), {})[r["crop"]] = r["share"]
     out = set()
     for iso, units in by.items():
         many = [list(c.values()) for c in units.values() if len(c) > 1]
@@ -358,6 +358,18 @@ def _ref(name: str) -> dict:
 
 # Per-region crop calendars (state planting and harvest months) that replace the country calendar.
 REGION_CALS: dict = _ref("us_state_crop_calendars.json").get("rows") or {}
+
+
+def _part_calendars() -> dict:
+    """{region id: calendar} from data/ref/region_crop_calendars.json, whose rows name admin-1 units and not region ids, so
+    a region that moves to another unit takes that unit's season."""
+    by = {(r["iso"], r["crop"], u): r for r in _ref("region_crop_calendars.json").get("rows") or [] for u in r["units"]}
+    where = {k: (v.get("iso"), v.get("crop"), v.get("unit")) for k, v in (_ref("ew_area_share.json").get("rows") or {}).items()}
+    where.update({r["id"]: (r["iso"], r["crop"], r.get("admin1_ne")) for r in _ROWS})
+    return {rid: by[k] for rid, k in where.items() if k in by}
+
+
+REGION_CALS.update(_part_calendars())
 
 
 def us_shares() -> dict:

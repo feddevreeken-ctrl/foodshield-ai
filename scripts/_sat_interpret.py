@@ -88,7 +88,7 @@ RULES = {
 
 STAGE_WORD = {"soybeans": {"grain fill": "pod fill", "flowering": "flowering"},
               "cotton": {"grain fill": "boll fill"}, "groundnuts": {"grain fill": "pod fill"}}
-CROP_WORD = {"corn": "maize", "soybeans": "soy", "palm_oil": "oil palm", "sugarcane": "sugarcane"}
+CROP_WORD = {"corn": "maize", "soybeans": "soy", "palm_oil": "palm oil", "sugarcane": "sugarcane"}
 
 
 def vhi_class(v):

@@ -46,6 +46,7 @@ import refresh_us_drought        # US Drought Monitor by state and crops in drou
 import refresh_us_crop_condition # USDA NASS Crop Progress by state and crop (keyless)
 import refresh_us_crop_production  # USDA NASS area, yield and production by state and crop (keyless)
 import refresh_edo_drought     # Copernicus EDO Combined Drought Indicator at the European crop regions (keyless)
+import refresh_crop_temps      # NOAA CPC daily max/min temperature at every crop region (keyless, about 1 day old)
 import refresh_winter_temps    # NASA POWER 1991-2020 monthly temperature at autumn-sown regions (only new points)
 import refresh_faostat
 import refresh_faostat_fbs
@@ -157,6 +158,7 @@ STEPS = [
     ("Flood water hotspots",   build_flood_hotspots.main,       "flood_hotspots.json"),
     ("Field weather outlook",  refresh_crop_stress.main,        "crop_stress.json"),
     ("Winter temperatures",    refresh_winter_temps.main,       "ref/winter_temps.json"),  # before every step that reads crop stages
+    ("Daily temperatures",     refresh_crop_temps.main,         "ref/crop_temp_days.json"),  # hot and frost days, read by Crop signals
     ("Early-warning weather",  refresh_ew_weather.main,         "ew_weather.json"),
     # Satellite crop signals at the same rows (scripts/_sat_regions.py), read by build_early_warning.py.
     ("Satellite vegetation",   refresh_sat_vegetation.main,     "sat_vegetation.json"),  # NOAA STAR VHI/VCI/TCI

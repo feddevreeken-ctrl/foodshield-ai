@@ -95,7 +95,7 @@ TIER_MAJOR = 55.0
 TIER_NOTABLE = 30.0
 
 RULES_DOC = [
-    {"rule": "event_type", "text": "Event type: export restriction 30, conflict/port/logistics 22, crop damage/weather 20, disease/pest 18, policy/tariff 15, harvest estimate revision 12, price spike 12, demand/import tender 8, other 0"},
+    {"rule": "event_type", "text": "Event type: export restriction 30, conflict/port/logistics 22, strike or walkout 20, crop damage/weather 20, disease/pest 18, policy/tariff 15, harvest estimate revision 12, price spike 12, demand/import tender 8, other 0"},
     {"rule": "corridor_kt", "text": "Largest trade corridor touched (trade atlas, kt; staples and inputs only): 5,000+ = 25, 1,000+ = 18, 250+ = 12, 50+ = 6"},
     {"rule": "exporter_share", "text": "Named country's share of world exports of a staple or input (USDA PSD): 20%+ = 20, 10%+ = 14, 5%+ = 8, 2%+ = 4"},
     {"rule": "chokepoint", "text": "Named chokepoint, by importing countries whose food imports route through it (chokepoint_flows): 30+ = 18, 10+ = 12, 1+ = 6"},
@@ -115,11 +115,20 @@ _REVISE = r"(cuts?|raises?|lowers?|trims?|revises?|slashes?|ups|boosts?|downgrad
 # A drone is only conflict when it hits something; farm drones are not war.
 _HIT = r"(hits?|struck|strikes?|attack\w*|damag\w+|destroy\w*)"
 _DRONE = r"\bdrones?\b.{0,40}\b" + _HIT + r"\b|\b" + _HIT + r"\b.{0,40}\bdrones?\b"
+# 2026-12-24 (owner: "labour walkouts"): a work stoppage needs a worker, a union or a walkout word; "strike" alone is an
+# attack, a lightning strike or a strike price.
+_WORK = (r"(workers?|labou?r(ers)?|unions?|dock(er|work(er)?)s?|longshore\w*|stevedores?|port|truck(er)?s?|lorry drivers?|drivers?|rail(way|road)?|"
+         r"farm(er)?s?|farmworkers?|plantation|mill(er)?s?|pilots?|customs|inspectors?|crews?|staff|employees?|general|national|nationwide|grain)")
+_STOP = r"(strikes?|striking|walk ?outs?|walk off|lock ?outs?|stoppages?|picket\w*)"
 EVENT_TYPES = [
     ("export_restriction", "Export restriction", 30, [
         r"export (ban|bans|banned|restriction|restrictions|curb|curbs|quota|quotas|tax|taxes|levy|duty|duties|permit|permits|licen[cs]e)",
         r"(bans?|banned|halts?|halted|suspends?|suspended|restricts?|curbs?|limits?|caps?) \w*\s*exports?",
         r"minimum export price", r"exports? (halted|suspended|banned|curbed)",
+    ]),
+    ("labour_action", "Strike or walkout", 20, [
+        r"\b" + _WORK + r"('s?)?\s+(\w+\s+)?" + _STOP + r"\b(?! (price|zone|on|hits?|kills?))", r"\b" + _WORK + r"\b.{0,25}\b(go|goes|going|went|vote|votes|voted|threaten\w*|plan\w*|call\w*|end|ends|ended|begin|began|start\w*|launch\w*|extend\w*|suspend\w*)\b.{0,20}\b" + _STOP + r"\b",
+        r"\bon strike\b", r"\bindustrial action\b", r"\bwork stoppages?\b", r"\bwalk ?outs?\b", r"\bstrike (action|ballot|notice|vote|threat)\b",
     ]),
     ("disease_pest", "Disease or pest", 18, [
         r"outbreak", r"bird flu", r"avian (flu|influenza)", r"\bh5n1\b", r"swine fever", r"\basf\b",
@@ -137,7 +146,6 @@ EVENT_TYPES = [
         r"\bair ?strikes?\b", r"\bprojectiles?\b", r"\bhouthis?\b", r"\bmilitia\w*", r"\bsiege\b", r"\binvasion\b",
         r"freight rates?", r"container rates?", r"\bmissiles?\b", _DRONE, r"\battacks?\b",
         r"red sea", r"black sea", r"\bhormuz\b", r"\bsuez\b", r"\bbosporus\b", r"bab el",
-        r"port strike", r"dock(er)?s? strike",
     ]),
     ("crop_weather", "Crop damage or weather", 20, [
         r"drought", r"\bfloods?\b", r"flooding", r"\bfrost\b", r"heat ?wave", r"\bcyclone", r"\btyphoon",
@@ -186,11 +194,17 @@ _ENACTED = re.compile(r"(?<!export )(?<!import )\b(bans|banned|imposes|imposed|h
 _NOT_WAR = re.compile(r"\b(trade|price|tariff|bidding|turf)[- ]wars?\b|\b(heart|shark|asthma|panic)[- ]attacks?\b")
 
 
+_LABOUR_WORD = re.compile(r"\b(" + _STOP[1:-1] + r"|industrial action)\b")
+_ARMED = re.compile(r"\b(drones?|air ?strikes?|missiles?|shelling|rockets?|bomb\w*|troops|houthis?|military|kill(s|ed)?|strikes? (hits?|kills?|on))\b")
+
+
 def classify_event(title):
     full = (title or "").lower()
     peace = _NOT_WAR.sub(" ", full)
     for key, label, weight, pats in _EVENT_RE:
         low = peace if key == "conflict_logistics" else full
+        if key == "labour_action" and _ARMED.search(low):
+            continue
         if any(p.search(low) for p in pats):
             if key == "export_restriction" and _REQUEST.search(low) and not _ENACTED.search(low):
                 return "policy_tariff", "Policy or tariff", 15
@@ -212,6 +226,9 @@ def food_route_terms(title):
     if re.search(r"\bfamine\b", low):
         return ["famine"]
     food = _FOOD.search(low)
+    if classify_event(title)[0] == "labour_action":   # a stoppage at a port, on the railway or on the road holds up grain too
+        food = food or re.search(r"\b(ports?|dock\w*|rail\w*|truckers?|farm\w*|mills?|oilseeds?|cocoa|coffee|sugar|palm)\b", low)
+        return [_LABOUR_WORD.search(low).group(0), food.group(0)] if food and _LABOUR_WORD.search(low) else []
     hit = _CONFLICT.search(low) or _BLOCKED.search(low)
     return [hit.group(0), food.group(0)] if food and hit else []
 
@@ -230,6 +247,8 @@ def news_group(event_type, title):
         return "conflict" if _CONFLICT.search(_NOT_WAR.sub(" ", (title or "").lower())) else "logistics"
     if event_type == "export_restriction":
         return "export_curbs"
+    if event_type == "labour_action":
+        return "logistics"
     if event_type in ("crop_weather", "disease_pest"):
         return "weather_pests"
     return "markets"
@@ -571,7 +590,7 @@ def score_story(members, ctx, now):
         ckp = _step(best_ck[0], CHOKE_STEPS)
         reasons.append({"rule": "chokepoint", "points": ckp, "value": best_ck[0],
                         "text": f"Names the {best_ck[1]}: {best_ck[0]} importing countries route food through it (chokepoint_flows)"})
-    if ev_key == "conflict_logistics" and (STAPLES & set(commodities) or _FOOD.search(low)
+    if ev_key in ("conflict_logistics", "labour_action") and (STAPLES & set(commodities) or _FOOD.search(low)
                                            or (best_ck and best_ck[0] >= FOOD_ROUTE_MIN_IMPORTERS)):
         reasons.append({"rule": "food_route", "points": FOOD_ROUTE_POINTS, "value": True,
                         "text": "Conflict or logistics disruption on a food, feed, fertiliser or grain route"})

@@ -308,3 +308,30 @@
 }
 .cp-tbl tbody td { white-space: nowrap; }
 .cp-tbl .cp-also td { white-space: normal; }
+
+/* 2026-12-24: supply at risk (overview lead) and the effect block of the commodity page */
+.cp-ar { margin: 18px 0 34px; }
+.cp-ar h3, .cp-eff h3, .cp-h3 { font-size: 19px; line-height: 1.25; font-weight: 600; color: var(--t1); margin: 0 0 4px; }
+.cp-h3 { margin: 26px 0 10px; }
+.cp-eff { margin: 20px 0 30px; }
+.cp-art td, .cp-art tbody th { vertical-align: top; padding-top: 12px; padding-bottom: 12px; }
+.cp-art small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--t2); max-width: 46ch; }
+.cp-art .cp-lvl { display: block; margin-top: 2px; font-size: 12.5px; color: var(--t2); }
+.cp-risk { width: 21%; }
+.cp-risk b { font-size: 22px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-rb { display: flex; height: 8px; margin-top: 7px; background: var(--bg2); }
+.cp-rb i { display: block; height: 100%; }
+.cp-rb i + i { border-left: 2px solid var(--bg1); }
+.cp-art { table-layout: fixed; }
+.cp-art td, .cp-art thead th { white-space: normal; }
+.cp-art thead th:nth-child(1) { width: 11%; } .cp-art thead th:nth-child(2) { width: 21%; } .cp-art thead th:nth-child(3) { width: 31%; }
+.cp-ar .cp-src { max-width: 110ch; }
+.cp-tbl.cp-art tbody td, .cp-art small { white-space: normal; }
+.cp-art .cp-lvl { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) {
+  #tab-commodities .cp-art tbody tr[data-cpopen] { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  #tab-commodities .cp-art tbody tr[data-cpopen] > * { flex: 1 1 calc(50% - 8px); min-width: 0; }
+  #tab-commodities .cp-art tbody tr[data-cpopen] > td:nth-of-type(2) { flex-basis: 100%; }
+  .cp-tbl.cp-art tbody tr[data-cpopen] td[data-l]::before { font-size: 12.5px; }
+  .cp-ar .fe-key { gap: 6px; }
+}

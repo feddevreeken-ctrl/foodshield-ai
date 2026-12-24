@@ -113,7 +113,7 @@ def test_notable_boundaries_and_tags():
     assert "below normal" not in _reason("growing", sig(vhi={**VHI_OK_UP, "trend_4w": 0}, rain=r(70)))
     assert "31% below normal" in _reason("growing", sig(vhi={**VHI_OK_UP, "trend_4w": 0}, rain=r(69)))
     wet = _reason("planting", sig(vhi={**VHI_OK_UP, "trend_4w": 0}, rain=r(151, "since Oct 2026", 0.4)))
-    assert "151% of normal since Oct 2026, not scored when wet outside harvest" in wet and "usual range" not in wet
+    assert "151% of normal since Oct 2026, not scored when wet for this crop now" in wet and "usual range" not in wet
     assert "points in 4 weeks" not in _reason("growing", sig(vhi={**VHI_OK_UP, "trend_4w": 9.9}, rain=RAIN_OK))
     assert "not scored at planting" in _reason("planting", sig(vhi={**VHI_OK_UP, "trend_4w": -12}, rain=RAIN_OK))
     usual = _reason("growing", sig(vhi={**VHI_OK_UP, "value": 35, "weeks_stressed": 6, "pct": 55}, rain=RAIN_OK))
@@ -319,11 +319,12 @@ def test_ew_alert_feed_reads_the_crop_signal_reason():
 def test_place_names_are_plain_and_source_kept():
     assert B.plain_area("Zambezia (main MIRCA2000 rice province)") == "Zambezia"
     assert B.plain_area("Farah (second MIRCA2000 corn province)") == "Farah"
+    assert B.plain_area("Omsk (further peas province)") == "Omsk" and B.plain_area("Kano (main cowpeas province)") == "Kano"
     assert B.plain_area("Corn Belt (central Iowa)") == "Corn Belt (central Iowa)"   # other parentheses stay
     assert B.place(B.plain_area("Herat (main MIRCA2000 wheat province)"), "wheat") == "Herat"
     out = json.loads((Path(__file__).resolve().parents[1] / "data" / "crop_signals.json").read_text())["data"]["regions"]
     assert out and all("MIRCA" not in r["area"] and "MIRCA" not in r["place"] and "area_source" in r for r in out)
-    assert any("MIRCA2000" in r["area_source"] for r in out)
+    assert not any("province)" in r["area"] for r in out)
 
 
 # 2026-12-21 review P4: the reason names the rain sub-rule that set the level, with its value.
@@ -338,7 +339,7 @@ def test_reason_names_spi_when_spi_set_the_level():
 
 def test_reason_names_season_when_season_set_the_level():
     s = sig(rain={"basis": "observed", "spi_30d": -0.2, "pct_of_normal": 35, "window": "since Oct 2026", "as_of": "2026-12-10"})
-    assert B.rain_rule("growing", s["rain"]) == (2, "season", 35)
+    assert B.rain_rule("growing", s["rain"]) == (1, "season", 35)      # 2026-12-24: one point while the last 30 days are near normal
     t = _reason("growing", s)
     assert t.startswith("Rain 65% below normal since Oct 2026 (30-day SPI -0.2)"), t
 

@@ -219,6 +219,10 @@
         var nm = esc(r.crop) + (r.place ? ', ' + esc(r.place) : '');
         return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + nm + '</a>' : nm) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>';
       }).join('') + '</ul></details>' : '');
+    /* 2026-12-24: each flagged crop with what it can do to the harvest, when, and who buys it: the row every tab shares (js/fs-effect.js). */
+    var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }) : [];
+    if (ef.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + FSEffect.key() + FSEffect.list(ef, { max: isNarrow() ? 2 : 4, hideCountry: true })
+      + '<details class="ctr-more"><summary>Map of its growing regions, and the crops without a flag</summary><div class="ch-grid">' + (map ? '<div class="ch-map">' + map + '</div>' : '') + '<div class="ch-side"><ul class="ch-q">' + quiet.map(function (r) { return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + esc(r.crop) + (r.place ? ', ' + esc(r.place) : '') + '</a>' : esc(r.crop)) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>'; }).join('') + '</ul></div></div></details>' + usBlock;
     return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p><div class="ch-grid">' + (map ? '<div class="ch-map">' + map + '</div>' : '') + (side ? '<div class="ch-side">' + side + '</div>' : '') + '</div>' + usBlock;
   }
 
@@ -353,7 +357,7 @@
         var com = shortCom(i.dep.label), sh = supShare(c, i.dep.key, f.iso), who = cty(f.iso, f.name), lvl = cap(lvlWord(g.level)), strong = sh != null && RANK[g.level] >= 2;
         var ewr = (M.ewRows || []).filter(function (r) { return r.id === g.id; })[0], reason = firstClause(ewr && ewr.why && ewr.why[0]) || 'weather flag' + (g.area ? ' in ' + clean(g.area) : '');
         var share = sh != null ? 'supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + esc(com) + ' imports.' : 'a reported supplier of ' + nmP + ' ' + esc(com) + '.';
-        items.push({ kind: 'weather', rank: strong ? 3 : 5.5, impact: sh || 0, type: 'Supplier weather',
+        items.push({ kind: 'weather', pair: i.dep.key + '|' + f.iso, rank: strong ? 3 : 5.5, impact: sh || 0, type: 'Supplier weather',
           what: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl), why: '(' + esc(lowerFirst(reason)) + '); ' + share,
           date: 'as of ' + esc(_cnDate(M.ewAsOf)), links: ewLink(g.id, 'ctr-link'),
           lede: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl) + ' (' + esc(lowerFirst(reason)) + '); ' + share });
@@ -428,13 +432,16 @@
     var of = function (k) { return items.filter(function (x) { return x.kind === k; }); };
     var shocks = of('shock'), fc = shocks.filter(isForecast), news = shocks.filter(function (x) { return !isForecast(x); });
     var nw = isNarrow() ? 1 : 2, groups = [['Supplier', of('weather'), nw + 1], ['Export measure', of('measure'), nw + 1], ['Route', routeItems(c, window.CtrSupply && window.CtrFlows && window.FSTrade && FSTrade.ready(c.iso) ? CtrFlows.pick(c).imports.map(function (r) { return r.key; }) : []), nw], ['Scenario', of('enso'), nw], ['Forecast', fc, nw], ['News', news, nw]];
-    var html = '', more = 0;
+    var html = '', more = 0, sup = window.FSEffect ? FSEffect.suppliers(c.iso) : [];
+    var said = {}; sup.forEach(function (s) { said[s.key + '|' + s.x.iso] = 1; });
+    groups[0][1] = groups[0][1].filter(function (x) { return !said[x.pair]; });   // the effect rows above say the same with more detail
     groups.forEach(function (g) {
       more += Math.max(0, g[1].length - g[2]);
       g[1].slice(0, g[2]).forEach(function (x) { html += rowHtml(g[0], x); });
-      if (g[0] === 'Supplier' && !g[1].length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
+      if (g[0] === 'Supplier' && !g[1].length && !sup.length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
     });
-    return '<ul class="cw-list">' + html + '</ul>'
+    var lead = sup.length ? '<p class="ctr-lead">' + sup.slice(0, 3).map(function (s) { return Math.round(s.need) + '% of its ' + esc(String(s.label).toLowerCase()) + ' imports come from ' + esc((typeof byISO === 'function' && byISO(s.x.iso) || {}).name || s.x.iso) + ', where the crop is at ' + cap(lvlWord(s.x.level)); }).join('; ') + '.</p>' + FSEffect.list(sup.map(function (s) { return s.x; }), { max: isNarrow() ? 1 : 3 }) : '';
+    return lead + '<ul class="cw-list">' + html + '</ul>'
       + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
       + newsBlock(c, M);
   }
@@ -560,7 +567,7 @@
     if (!root || !document.createTreeWalker) return;
     var walk = document.createTreeWalker(root, 4), node;
     while ((node = walk.nextNode())) {
-      if (!/^(SCRIPT|STYLE)$/.test(node.parentNode.nodeName)) node.nodeValue = node.nodeValue.replace(/[\u2013\u2014]/g, '-').replace(/\s*\([^)]*MIRCA\d*[^)]*\)/g, '');
+      if (!/^(SCRIPT|STYLE)$/.test(node.parentNode.nodeName)) node.nodeValue = node.nodeValue.replace(/[\u2013\u2014]/g, '-').replace(/\s*\((?:[^)]*MIRCA\d*[^)]*|(?:main|second|further)\b[^)]*province)\)/g, '');
     }
   }
   function withoutProv(html) {

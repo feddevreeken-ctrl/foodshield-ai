@@ -64,6 +64,19 @@ class Importance(unittest.TestCase):
             self.assertEqual(imp.classify_event(t)[0], "export_restriction", t)
         self.assertEqual(imp.classify_event("Farmers seek export bans on maize")[0], "policy_tariff")
 
+    def test_a_strike_by_workers_is_not_an_air_strike(self):
+        for t in ("Argentine oilseed workers strike halts crushing", "Dockworkers go on strike at Santos port", "Port strike delays grain cargoes",
+                  "Truckers begin nationwide strike in Brazil", "Union calls 48-hour walkout at soy mills", "Rail workers vote to strike in Canada",
+                  "Cocoa farmers threaten strike over prices"):
+            self.assertEqual(imp.classify_event(t)[0], "labour_action", t)
+            self.assertEqual(imp.news_group("labour_action", t), "logistics")
+        for t in ("Dockworkers go on strike at Santos port", "Argentine oilseed workers strike halts crushing"):
+            self.assertGreaterEqual(news.classify(t)[1], news.MIN_RELEVANCE, t)
+        self.assertEqual(imp.food_route_terms("Teachers union votes to strike"), [])
+        for t in ("Drone strike damages grain terminal", "Air strikes hit Odesa port", "Russian missile strike hits grain ship", "Strike price of wheat options rises",
+                  "Israeli strike kills farm workers", "Drought strikes farmers in Zambia", "Frost strikes Brazil coffee"):
+            self.assertNotEqual(imp.classify_event(t)[0], "labour_action", t)
+
     def test_figures_of_speech_are_not_war(self):
         for t in ("Heart attack risk linked to white rice", "Bidding war erupts for farmland", "Shark attack near fish farm",
                   "Tariff war hits US soybean farmers", "Trade-war fears weigh on corn"):

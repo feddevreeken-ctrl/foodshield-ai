@@ -346,6 +346,8 @@ def main() -> None:
                 rec["season"] = block(sum(vals), window_normal(norm, i, w), nd, w,
                                       season_start=s["start"].isoformat(), calendar_source=cal.get("source"),
                                       built_from="CHC single-pentad totals as posted (CHIRPS preliminary)")
+        if s and s["in_season"] and s["start"] <= end:
+            rec["stages"] = stage_history(pc, norm, i, k, s, (y, p))
         rec["d30_anom_pct"] = (rec.get("d30") or {}).get("anom_pct")
         rec["d30_pct"] = (rec.get("d30") or {}).get("pct")
         rec["d90_anom_pct"] = (rec.get("d90") or {}).get("anom_pct")
@@ -397,7 +399,8 @@ def main() -> None:
                       "{from, to, days, pentads, mm, normal_mm, anom_pct (null under 0.5 mm a day normal)}, d30 also "
                       "spi and pct (percentile of 1991-2020); flat copies d30_anom_pct, d30_pct, d90_anom_pct, "
                       "season_anom_pct, season_pct (always null: no fit for season lengths); to/as_of = newest "
-                      "pentad end",
+                      "pentad end; stages = this season's stages so far (stage_history), each with mm, normal_mm and the "
+                      "wettest and driest 30 days in it",
         },
         "notes": [
             "CHIRPS v3.0: satellite infrared rain estimates blended with station reports, Climate Hazards Center, "
@@ -432,6 +435,43 @@ def _spi_earlier(pc: dict, norm: dict, k: int, y: int, p: int, m: dict):
         return None
     nd = sum((F.pentad_dates(*x)[1] - F.pentad_dates(*x)[0]).days + 1 for x in w[:6])
     return round(SPI.spi_chirps(sum(vals), nd, fits[k], m["zero_mm"], m["n_years"]), 2)
+
+
+def stage_history(pc: dict, norm: dict, i: int, k: int, season: dict, newest: tuple[int, int]) -> list[dict]:
+    """What the rain did in every stage of this season so far: total against normal, and the wettest and driest 30 days
+    that ended in the stage (SPI of six pentads against the cell's own 1991-2020 fit of those same pentads). This is how
+    a drowned planting stays visible after the rain has stopped. A stage with an unread pentad says how many are missing."""
+    out = []
+    for st in season["stages"]:
+        a, b = pentad_of(st["from"]), min(pentad_of(st["to"]), newest)
+        if a > newest:
+            break
+        w = _pentads(a, b)
+        get = lambda q: (pc["pentads"].get(f"{q[0]}_{q[1]}") or {}).get(str(k))  # noqa: E731
+        vals = [get(q) for q in w]
+        rec = {"stage": st["stage"], "from": st["from"].isoformat(), "to": F.pentad_dates(*b)[1].isoformat(), "ended": st["to"] <= F.pentad_dates(*newest)[1]}
+        out.append(rec)
+        rec["normal_mm"] = round(window_normal(norm, i, w))
+        if any(v is None for v in vals):
+            rec["missing_pentads"] = sum(v is None for v in vals)      # no total, but the 30-day windows that were read still count
+        else:
+            rec["mm"] = round(sum(vals))
+        spis = []
+        for q in w:
+            six = F._back(*q, 6)
+            v6 = [get(x) for x in six]
+            if six[0] < a and len(w) >= 6 or any(v is None for v in v6):
+                continue        # only 30 days that lie in the stage; a stage shorter than that takes the 30 days up to its end
+            fits, m = SPI.chirps_fits((F.LAT0, F.LON0, F.STEP, F.NLAT, F.NLON), "p6", q[1] - 1)
+            if k in fits:
+                nd = sum((F.pentad_dates(*x)[1] - F.pentad_dates(*x)[0]).days + 1 for x in six)
+                spis.append((round(SPI.spi_chirps(sum(v6), nd, fits[k], m["zero_mm"], m["n_years"]), 2), round(sum(v6)),
+                             round(window_normal(norm, i, six)), F.pentad_dates(*q)[1].isoformat()))
+        for key, pick in (("wettest", max), ("driest", min)):
+            if spis:
+                z, mm, nm, d = pick(spis)
+                rec[key] = {"spi": z, "mm": mm, "normal_mm": nm, "to": d}
+    return out
 
 
 def _pentads(a: tuple[int, int], b: tuple[int, int]) -> list[tuple[int, int]]:

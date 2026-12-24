@@ -7,9 +7,9 @@
   var STAPLES = ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
   var colours = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a', none: '#8a887e' };
   var WORDS = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag' };
-  /* Source jargon in place names ("Zambezia (main MIRCA2000 rice province)") is dropped everywhere in the report. */
+  /* Source jargon in place names ("Zambezia (main rice province)") is dropped everywhere in the report. */
   function clean(s) {
-    return String(s == null ? '' : s).replace(/\s*\([^)]*(?:MIRCA\d*|crop signals)[^)]*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
+    return String(s == null ? '' : s).replace(/\s*\([^)]*(?:MIRCA\d*|crop signals|(?:main|second|further)\b[^)]*province)[^)]*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
   }
   var dt = function (s) { return !s ? 'date unavailable' : (typeof _cnDate === 'function' ? _cnDate(s) : String(s)); };
   function cap(s) { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); }

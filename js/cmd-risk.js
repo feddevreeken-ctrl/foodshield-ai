@@ -35,7 +35,7 @@
     var bits = [], html = '';
     bits.push(rs.on.length ? rs.on.length + ' export measure' + (rs.on.length > 1 ? 's' : '') + ' in force (' + rs.on.map(function (x) { return esc(x.country || K.cname(x.iso)); }).join(', ') + ')' : 'no export measure in force');
     if (rt.length) bits.push(rt.length + ' chokepoint' + (rt.length > 1 ? 's' : '') + ' on its sea routes' + (rt.some(function (x) { return x.c.no_alternative; }) ? ', ' + rt.filter(function (x) { return x.c.no_alternative; }).length + ' with no alternative' : ''));
-    if (en && en.word && en.regs.length) bits.push('El Niño exposure ' + esc(en.word.toLowerCase()));
+    if (en && en.word && en.regs.length) bits.push('largest average fall in past El Niño years ' + pct(en.min, 0) + ' (' + esc(K.cname(en.at)) + ')');
     /* Export measures */
     html += '<h4>Export measures in force</h4>';
     if (rs.on.length) html += '<table class="cp-mini"><thead><tr><th scope="col">Country</th><th scope="col">Measure</th><th scope="col">Since</th><th scope="col">Until</th><th scope="col" class="cp-hm">Source</th></tr></thead><tbody>'
@@ -55,7 +55,7 @@
     if (rtN.length) html += '<p class="cp-quiet">' + (rtS.length ? 'Also on its routes' : 'On its routes') + ', no importer shares on file: ' + rtN.map(function (x) { return cpA(x) + (x.c.no_alternative ? ' (no alternative)' : ''); }).join(', ') + '.</p>';
     if (!rt.length) html += '<p class="cp-quiet">No chokepoint in the route file names ' + esc(name) + '.</p>';
     /* El Niño exposure: one bar per country; dashed outline = modelled, hatch = published. */
-    html += '<h4>El Niño exposure' + (en && en.word && en.regs.length ? ': ' + esc(en.word.toLowerCase()) : '') + '</h4>';
+    html += '<h4>Harvests in past El Niño years</h4>';
     if (!h) html += '<p class="cp-quiet">The El Niño harvest model does not cover ' + esc(name) + ' (' + go + ').</p>';
     else if (r.supWait) html += K.failed('cs');
     else if (!en || !en.regs.length) html += '<p class="cp-quiet">No monitored ' + esc(name) + ' area carries an El Niño harvest effect; see the ' + go + '.</p>';
@@ -132,7 +132,7 @@
     var mx = r.mx, li = [], cs = K.csAsOf();
     li.push('Price: World Bank Pink Sheet (CMO), monthly averages in nominal US dollars, observed' + (r.p ? ', latest ' + esc(mon(r.p.month)) : '') + '. No futures feed: no keyless daily futures source returns data.' + (r.lost.length ? ' Not in the latest workbook: ' + esc(r.lost.join(', ').replace(/_/g, ' ')) + '.' : ''));
     li.push('El Niño periods on the chart: months at or above the El Niño threshold (ONI +0.5, NOAA CPC). Monthly seasons are on file for the last 14 only; earlier events show their Dec-Feb peak season alone.');
-    if (r.sup) li.push('Supply: crop monitor (crop_signals.json), ' + r.sup.areas + ' growing areas for ' + esc(r.sup.crop) + ', as of ' + esc(day(cs)) + '. Levels come from satellite vegetation health and rain (observed); forecasts, El Niño and price signals add weight but never set a level alone.');
+    if (r.sup) li.push('Supply: crop monitor (crop_signals.json), ' + r.sup.areas + ' growing areas for ' + esc(r.sup.crops.join(', ').replace(/_/g, ' ')) + ', as of ' + esc(day(cs)) + '. Levels come from satellite vegetation health and rain (observed); forecasts, El Niño and price signals add weight but never set a level alone.');
     if (mx) li.push('Trade: FAOSTAT ' + (mx.matrix === 'fertilizer' ? 'fertilizer ' : '') + 'detailed trade matrix, ' + mx.year + ', ' + esc(mx.basis) + '. ' + Math.round(100 - mx.mirror_share_pct) + '% of tonnes are importer-reported, the rest from exporters\' declarations.' + ((mx.exporters_not_reporting || []).length ? ' ' + mx.exporters_not_reporting.map(K.cname).join(', ') + ' filed no export data, so ' + (mx.exporters_not_reporting.length > 1 ? 'their shares are' : 'its share is') + ' seen only through importers and understated.' : '')
       + ' "Reported only": the matrix covers under half of the importer\'s USDA PSD import estimate, so its supplier shares are partial.');
     if (r.enso && r.enso.regs.length) li.push('El Niño exposure: per-area average harvest change in past El Niño years, from the El Niño harvest model (fitted = modelled, literature = published). Word from the largest fall: High below -20%, Medium -5 to -20%, Low above -5%.');

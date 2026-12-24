@@ -746,7 +746,7 @@ def build(today: date | None = None) -> dict:
     sats = {n: _opt(f"{n}.json", SAT_MAX_AGE_DAYS) for n in ("sat_vegetation", "sat_rain", "sat_fires")}
     copies = _vhp_copies((sats.get("sat_vegetation") or (None, {}))[0])
     skill, _ = _load("ref/early_warning_skill.json")
-    # each row's share of its country's harvested area of the crop (MIRCA2000, scripts/build_ew_area_share.py)
+    # each row's share of its country's harvested area of the crop (scripts/locate_crop_regions.py)
     shares, _ = _load("ref/ew_area_share.json")
     shares = shares if isinstance(shares, dict) else {}
     us = _CR.us_shares()
@@ -759,13 +759,13 @@ def build(today: date | None = None) -> dict:
         row = {k: r.get(k) for k in ("id", "iso", "crop", "area", "lat", "lon", "calendar", "season")}
         row["crop_label"] = CROP_LABEL.get(r["crop"], r["crop"])
         # weight for the crop-condition score (scripts/_crop_condition.py): fraction 0-1 of the country's crop. The only
-        # cited per-area source in the repo is a harvested-AREA share (MIRCA2000, about 2000), labelled as such; a row
+        # cited per-area source in the repo is a harvested-AREA share (statistics office or CROPGRIDS), labelled as such; a row
         # without one gets null and says why.
         sh = (us.get(r["id"]) or (shares.get("rows") or {}).get(r["id"]) or {}).get("share")
         row["production_share"] = sh if isinstance(sh, (int, float)) else None
-        row["production_share_source"] = ((us.get(r["id"]) or shares).get("source") if row["production_share"] is not None else
-                                          "none: no cited share for this row (data/ref/ew_area_share.json lacks it; run scripts/build_ew_area_share.py)")
-        row["production_share_basis"] = (us.get(r["id"]) or {}).get("basis", "harvested area, MIRCA2000 (about 2000), inside the 2-degree box") if row["production_share"] is not None else None
+        row["production_share_source"] = ((us.get(r["id"]) or {}).get("source") or ((shares.get("rows") or {}).get(r["id"]) or {}).get("share_source") or shares.get("source") if row["production_share"] is not None else
+                                          "none: no cited share for this row (data/ref/ew_area_share.json lacks it; run scripts/locate_crop_regions.py)")
+        row["production_share_basis"] = ((us.get(r["id"]) or {}).get("basis") or ((shares.get("rows") or {}).get(r["id"]) or {}).get("share_basis") or shares.get("basis")) if row["production_share"] is not None else None
         row["country"], row["region"] = name_of(r["iso"]), REGION.get(r["iso"], "Other")
         # for the map: the point and a 2-degree box around it (an approximate marker area, not the region outline)
         row["geo"] = {"lat": r["lat"], "lon": r["lon"], "bbox": [r["lon"] - 1, r["lat"] - 1, r["lon"] + 1, r["lat"] + 1],

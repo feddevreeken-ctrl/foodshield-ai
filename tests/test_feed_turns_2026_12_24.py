@@ -91,17 +91,27 @@ def test_vegetation_with_nothing_due_still_writes_every_series():
     assert asked == [] and len(wrote["countries"]) == 3, (asked, list(wrote))
 
 
-def test_vegetation_keeps_the_last_good_file_when_all_due_series_fail():
-    s = {f"{k}:0": _series(i, 40) for i, k in enumerate(("AAA", "BBB", "CCC"))}
+ISO24 = [f"A{chr(65 + i)}{chr(65 + i)}" for i in range(24)]
 
-    def down(iso):
-        raise OSError("down")
+
+def _down(iso):
+    raise OSError("down")
+
+
+def test_vegetation_keeps_the_last_good_file_in_an_outage():
+    s = {f"{k}:0": _series(i, 40) for i, k in enumerate(ISO24)}
     try:
-        _veg(s, down)
+        _veg(s, _down, ISO24)
     except RuntimeError as e:
-        assert "0 of 3" in str(e), e
+        assert "0 of 24" in str(e), e
     else:
         raise AssertionError("a full outage must keep the last good file")
+
+
+def test_a_few_series_that_keep_failing_do_not_freeze_the_fresh_ones():
+    s = {f"{k}:0": _series(i, 40 if i < 3 else 1) for i, k in enumerate(ISO24)}
+    asked, _, wrote = _veg(s, _down, ISO24)
+    assert len(asked) == 3 and len(wrote["countries"]) == 24, (asked, len(wrote["countries"]))
 
 
 if __name__ == "__main__":

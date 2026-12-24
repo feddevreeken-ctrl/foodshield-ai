@@ -107,13 +107,13 @@ for _iso, _crop in (("VNM", "coffee"), ("BRA", "coffee"), ("COL", "coffee"), ("E
                     ("GHA", "cocoa"), ("IND", "sugarcane"), ("THA", "sugarcane"), ("BRA", "sugarcane")):
     EXTRA_CAL[(_iso, _crop)] = {"perennial": True, "note": _YEAR_ROUND[_crop]}
 
-# Northern-hemisphere autumn-sown cereals and rapeseed in crop_calendars.json (sown Aug-Dec, cut the next summer, 34N or
+# Northern-hemisphere autumn-sown cereals, rapeseed and pulses in crop_calendars.json (sown Aug-Dec, cut the next summer, 34N or
 # further north): a month between sowing and harvest is dormant where its 1991-2020 mean temperature is below 5 C, the
 # ETCCDI growing-season threshold (data/ref/winter_temps.json, refresh_winter_temps.py). In mild winters (Andalusia,
 # southern Italy) the crop grows on and is scored. Points without a temperature yet use Dec-Feb.
 WINTER_DORMANT = [12, 1, 2]
 DORMANT_BELOW_C = 5.0
-WINTER_CROPS = ("wheat", "barley", "rapeseed")
+WINTER_CROPS = ("wheat", "barley", "rapeseed", "rye", "oats", "peas", "chickpeas", "lentils")
 WINTER_TEMPS_PATH = DATA_DIR / "ref" / "winter_temps.json"
 _WINTER_TEMPS = None
 

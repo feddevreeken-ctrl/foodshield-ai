@@ -34,7 +34,7 @@
     '#global-rail.fs-sat-rail>.signal-card,#global-rail.fs-sat-rail>.rail-card,#global-rail.fs-sat-rail>#rail-insights{display:none !important;}' +
     '.fsrl-card{background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:12px 12px 10px;}' +
     '.fsrl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;}' +
-    '.fsrl-h2,.fsrl-card h2{margin:0;font:400 18px/1.2 "Instrument Serif",serif;color:var(--t1);text-wrap:balance;}' +
+    '.fsrl-h2,.fsrl-card h2{margin:0;font:600 16px/1.3 Geist,sans-serif;color:var(--t1);text-wrap:balance;}' +
     '.fsrl-sub{font:11px/1.4 Geist,sans-serif;color:var(--t-meta);}' +
     '.fsrl-lede{margin:7px 0 0;font-size:12.5px;line-height:1.45;color:var(--t1);}' +
     '.fsrl-list{list-style:none;margin:6px 0 0;padding:0;counter-reset:fsrl;}' +
@@ -174,6 +174,12 @@
   var pctWords = function (p) { p = Math.round(p); return p <= 0 ? 'lowest for this week since 1991' : p < 50 ? 'lower than in ' + (100 - p) + '% of years for this week' : 'higher than in ' + p + '% of years for this week'; };
   var human = function (t) { return String(t || '').replace(ISO, function (m, y, mo, d) { return (+d) + ' ' + MON[+mo - 1] + ' ' + y; }); };
   var plain = function (h) { return String(h || '').replace(/<em>[^<]*<\/em>\s*/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'); };
+  /* What it could do: past weak seasons of this country's crop, and its part of world exports (same row as every tab). */
+  function effectLine(c) {
+    var x = FSCrop.country(c.iso).filter(function (y) { return y.crop === (c.crop === 'corn' ? 'maize' : c.crop); })[0], e = x && x.effect; if (!e) return '';
+    var h = e.harvest, m = h && h.linked && h.fits !== 'no' ? Math.round(h.mean_pct) : null, p = e.exports && e.exports.world_pct >= 1 ? Math.round(e.exports.world_pct) : 0;
+    return [m != null ? 'Weak seasons here cost the national harvest <b>' + m + '%</b> on average' : '', p ? (m != null ? 'it ships ' : 'The country ships ') + '<b>' + p + '%</b> of world exports' : ''].filter(Boolean).join('; ') + (m != null || p ? '.' : '');
+  }
   /* The first clause of the crop-signal reason, without its long bracketed method text. */
   function clause(t) {
     var c = String(t || '').split(/;\s+/)[0].trim();
@@ -203,14 +209,14 @@
     var names = rs.map(function (x) { return cropName(x.crop); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var timing = [r.stage_now && r.stage_now !== 'year-round' ? r.stage_now : '', harvest(r)].filter(Boolean).join(', ');
     var place = String((c && c.place) || r.area).replace(/\s*\([^()]*\)\s*$/, ''), one = flagged && c.score && c.score.one_signal;
-    var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '';
+    var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '', why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? effectLine(c) : '';
     var more = vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (flagged && c.reason ? '<li>' + esc(human(c.reason)) + '</li>' : '') +
       (one ? '<li>The level rests on one kind of signal, so treat it with care.</li>' : '') + (c && c.approximate_place ? '<li>Approximate place: the crop map has no area per region for this country.</li>' : '') + [].concat(impl || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var mark = !chip && flagged && window.FSWarnMap ? FSWarnMap.icon(c.level, 14) : '<i class="fsrl-sq" style="--c:' + esc(chip ? chip[0] : '#888') + '"></i>';
     return '<li class="fsrl-it"' + (rs.length > 1 ? ' data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"' : '') + '><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(place) + '</button>' +
       (!chip && flagged ? '<span class="fsrl-lw" style="--c:' + esc(FSCrop.colour[c.level]) + '">' + esc(W[c.level] || c.level) + '</span>' : '') + '</div><div class="fsrl-row">' +
       '<div class="fsrl-m">' + ctry + ' · ' + esc(names.join(', ')) + (timing ? ' · ' + esc(timing) : '') + '</div>' +
-      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? '<div class="fsrl-l">' + esc(say) + '.</div>' : '') + (chip && !/^(ndvi|rain|sst|fires)$/.test(FSSat.overlay || '') || !chip ? gauges(c) : '') +
+      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? (why ? '<div class="fsrl-l" style="color:var(--t1)">' + esc(why) + '</div>' : '') + '<div class="fsrl-l">' + esc(say) + '.</div>' + (fx ? '<div class="fsrl-l"><span>' + fx + '</span></div>' : '') : '') + (chip && !/^(ndvi|rain|sst|fires)$/.test(FSSat.overlay || '') || !chip ? gauges(c) : '') +
       (chip && flagged ? '<div class="fsrl-l">' + FSCrop.chip(c) + '</div>' : '') +
       '<details class="fsrl-why"><summary>Why it matters</summary>' + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
   }

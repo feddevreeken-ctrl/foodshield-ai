@@ -90,16 +90,20 @@
   var TO_COMMODITY = { maize: 'maize', corn: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', soybean: 'soybeans', soy: 'soybeans',
     palm_oil: 'palmoil', palmoil: 'palmoil', sugarcane: 'sugar', sugar_cane: 'sugar', sugar: 'sugar', cocoa: 'cocoa', coffee: 'coffee',
     groundnuts: 'groundnuts', groundnut: 'groundnuts', peanuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea',
-    cassava: 'roots', roots: 'roots' };
+    cassava: 'roots', roots: 'roots', yams: 'roots', sweet_potatoes: 'roots', beans: 'pulses', peas: 'pulses', chickpeas: 'pulses',
+    lentils: 'pulses', cowpeas: 'pulses', bananas: 'bananas', plantains: 'bananas', sugar_beet: 'sugar', potatoes: 'potatoes', sunflower: 'sunoil', rapeseed: 'rapeoil' };
   /* commodity key -> crop-monitor crop (the reverse, for the Commodities page) */
   var FROM_COMMODITY = { maize: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', cocoa: 'cocoa',
-    coffee: 'coffee', groundnuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea', roots: 'cassava', cassava: 'cassava' };
+    coffee: 'coffee', groundnuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea', roots: 'cassava', cassava: 'cassava', potatoes: 'potatoes', sunoil: 'sunflower', rapeoil: 'rapeseed' };
   var cropNorm = function (c) { var k = String(c || '').trim().toLowerCase().replace(/[\s-]+/g, '_'); return k === 'corn' ? 'maize' : k; };
   function commodityKey(crop) {
     var k = TO_COMMODITY[cropNorm(crop)]; if (!k) return null;
     if (typeof COMMODITY_META !== 'undefined' && Array.isArray(COMMODITY_META) && !COMMODITY_META.some(function (m) { return m.dataKey === k; })) return null;
     return k;
   }
+  /* pages that hold several monitored crops */
+  var MORE = { pulses: ['beans', 'chickpeas', 'lentils', 'peas', 'cowpeas'], bananas: ['bananas', 'plantains'], sugar: ['sugarcane', 'sugar_beet'], roots: ['cassava', 'yams', 'sweet_potatoes'] };
+  function cropsOf(commodity) { var k = String(commodity || '').toLowerCase(), one = FROM_COMMODITY[k]; return MORE[k] || (one ? [one] : []); }
   function cropOf(commodity) { return FROM_COMMODITY[String(commodity || '').toLowerCase()] || null; }
   var commodityLabel = function (k) {
     var m = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.filter(function (x) { return x.dataKey === k; })[0];
@@ -160,7 +164,7 @@
       '<div class="fscrop-links" style="margin-top:5px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 12px">' + linksHtml(row.iso, row.crop, row.id ? { region: row.id } : {}) + '</div></div>';
   }
   window.FSCrop = { load: load, country: country, crop: crop, region: region, chip: chip, line: line, card: card, meta: meta, stale: stale,
-                    links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },
+                    links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, cropsOf: cropsOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },
                     levels: ['alert', 'warning', 'watch', 'none', 'no_data'], colour: COLOUR, word: WORD,
-                    error: function () { return S.err; } };
+                    error: function () { return S.err; }, data: function () { return S.data; } };
 })();
