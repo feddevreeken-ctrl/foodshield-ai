@@ -24101,8 +24101,8 @@ function _psdImportDependence(c, scalarField) {
     return {
       dep: Math.max(0, Math.min(1, imp / con)),
       basis: 'sourced',
-      detail: `USDA PSD ${row.year || ''}: ${Math.round(imp).toLocaleString()} kt imported `
-            + `of ${Math.round(con).toLocaleString()} kt consumed`,
+      detail: `USDA PSD ${row.year || ''}: ${(Math.round(imp) * 1000).toLocaleString('en-GB')} MT imported `
+            + `of ${(Math.round(con) * 1000).toLocaleString('en-GB')} MT consumed`,
     };
   }
   // Fall back ONLY where the legacy field genuinely holds import dependency.
@@ -24131,7 +24131,7 @@ function _stapleSpikeKick(c, label, scalarField, s){
   const k = { w: 'wheat', r: 'rice', m: 'maize' }[scalarField];
   const st = k ? scnStaple(c.iso, k) : null;
   if (!st) { _stapleSpikeKick._lastBasis = { dep: null, basis: 'unavailable', detail: 'no use figure for this country and staple' }; return null; }
-  _stapleSpikeKick._lastBasis = { dep: st.net, basis: 'sourced', detail: `FAOSTAT ${st.year || 2024}: ${Math.round(st.imp / 1000).toLocaleString()} kt imported, ${Math.round(st.exp / 1000).toLocaleString()} kt exported, of ${Math.round(st.use / 1000).toLocaleString()} kt used${st.basis === 'eu_share' ? ' (EU-27 use shared by population)' : ''}` };
+  _stapleSpikeKick._lastBasis = { dep: st.net, basis: 'sourced', detail: `FAOSTAT ${st.year || 2024}: ${(Math.round(st.imp / 1000) * 1000).toLocaleString('en-GB')} MT imported, ${(Math.round(st.exp / 1000) * 1000).toLocaleString('en-GB')} MT exported, of ${(Math.round(st.use / 1000) * 1000).toLocaleString('en-GB')} MT used${st.basis === 'eu_share' ? ' (EU-27 use shared by population)' : ''}` };
   return st.net * SCENARIO_POINT_SCALE * s * scnAfford(c);
 }
 const SCENARIO_POINT_SCALE = 24;
@@ -27001,7 +27001,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       const hub = G.selectedISO || null, partner = flow.iso || null;
       if (hub && partner) {
         const hit = L.polyline(segs, { color, weight: 12, opacity: 0, pane: 'flows', interactive: true }).addTo(G.map);
-        const amt = flow.volumeKt ? (flow.volumeKt >= 1000 ? (flow.volumeKt / 1000).toFixed(1) + ' Mt' : Math.round(flow.volumeKt) + ' kt') : (flow.weight ? Math.round(flow.weight) + '% of the trade shown' : '');
+        const amt = flow.volumeKt ? (flow.volumeKt >= 1000 ? (flow.volumeKt / 1000).toFixed(1) + ' million MT' : (Math.round(flow.volumeKt) * 1000).toLocaleString('en-GB') + ' MT') : (flow.weight ? Math.round(flow.weight) + '% of the trade shown' : '');
         hit.on('click', (e) => flowCard(e.latlng, { from: flow.type === 'import' ? partner : hub, to: flow.type === 'import' ? hub : partner, color,
           label: flow.commodity || 'Trade', amount: amt, share: flow.weight && flow.volumeKt ? Math.round(flow.weight) + '% of ' + (flow.type === 'import' ? 'these imports' : 'these exports') : '',
           basis: flow.basisText ? ({ reported: 'Reported', mirror: 'Mirror', curated: 'Curated', modelled: 'Modelled' }[flow.basisKind] || 'Basis') + ': ' + flow.basisText : flow.isCommodityView ? 'Supplier mix: FAOSTAT trade matrix where it covers the country, curated atlas otherwise' : 'Country trade profile' }));
@@ -27278,7 +27278,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         className: 'scn-severed-corridor',
         interactive: true,
       }).addTo(G.map);
-      line.bindTooltip(`${esc(nm(spec.flow.from))}→${esc(nm(spec.flow.to))} · ${Math.round(spec.kt).toLocaleString()} kt · cited flow interrupted`, {
+      line.bindTooltip(`${esc(nm(spec.flow.from))}→${esc(nm(spec.flow.to))} · ${(Math.round(spec.kt) * 1000).toLocaleString('en-GB')} MT · cited flow interrupted`, {
         sticky: true, direction: 'top', className: 'map-tip',
       });
       G.scnPaintArcs.push(line);
@@ -27429,7 +27429,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         dashArray: obs ? null : '4 5',
         pane: 'flows', className: 'flow-base', interactive: true,
       }).addTo(G.map);
-      const ktTxt = kt >= 1000 ? (kt/1000).toFixed(1) + ' Mt' : Math.round(kt) + ' kt';
+      const ktTxt = kt >= 1000 ? (kt/1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
       const _nm = (x) => (typeof _nameFromISO === 'function' && _nameFromISO(x)) || x;
       line.bindTooltip(`${_nm(f.from)} → ${_nm(f.to)} · ${ktTxt} · ${obs ? 'observed' : 'modelled'}${commodityLabel ? ' · ' + commodityLabel : ''}`,
         { sticky: true, direction: 'top', className: 'map-tip' });
@@ -27491,7 +27491,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
     const o = opts || {};
     const colorOf = o.colorOf || (() => '#9aa3ad');
     const nm = (x) => (typeof _nameFromISO === 'function' && _nameFromISO(x)) || x;
-    const fmtT = (t) => t >= 1e6 ? (t / 1e6).toFixed(t >= 1e7 ? 0 : 1) + ' Mt' : t >= 1e3 ? Math.round(t / 1e3) + ' kt' : Math.round(t) + ' t';
+    const fmtT = (t) => t >= 1e6 ? (t / 1e6).toFixed(t >= 1e7 ? 0 : 1) + ' million MT' : t >= 1e3 ? (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT' : Math.round(t) + ' MT';
     const maxT = Math.max(1, ...flowList.map(f => f.t || 0));
     const lines = [];
     let drawn = 0;
@@ -28711,7 +28711,7 @@ function _tfaBuildSummary(c, isObserved) {
       const routeKey = (typeof _routeKeyFor === 'function') ? _routeKeyFor(_tfaCommodity) : null;
       const row = routeKey && LIVE && LIVE.comtrade ? (LIVE.comtrade[c.iso] || {})[routeKey] : null;
       const hasKt = row && Array.isArray(row.top_suppliers) && row.top_suppliers.some(s => s.kt_value || s.kt);
-      parts.push(hasKt ? 'USD + kt' : 'USD only');
+      parts.push(hasKt ? 'USD and MT' : 'USD only');
     } else {
       // v35 — mirror the pill: if the routes shown come from cited atlas
       // corridors, say so (with the observed count) instead of the stale
@@ -28912,7 +28912,7 @@ function _curatedBalanceNote(c, commodity, dir) {
     const b = com.balances && com.balances[c.iso];
     const parts = [];
     if (b) {
-      const f = n => (n==null?'n/a':(Math.abs(n)>=1000?(n/1000).toFixed(1)+' Mt':n.toLocaleString()+' kt'));
+      const f = n => (n==null?'n/a':(Math.abs(n)>=1000?(n/1000).toFixed(1)+' million MT':(n * 1000).toLocaleString('en-GB') + ' MT'));
       const net = (typeof b.net==='number') ? b.net : (Array.isArray(b.net)?b.net[b.net.length-1]:null);
       const netTxt = (net==null)?'n/a':((net>0?'+':'')+f(net));
       parts.push('Production <b>'+f(b.prod)+'</b> · Consumption <b>'+f(b.cons)+'</b> · Net <b>'+netTxt+'</b>');
@@ -28948,7 +28948,7 @@ function curatedPartners(c, commodity, dir) {
       name: (typeof _nameFromISO === 'function' ? _nameFromISO(p.iso) : p.iso) || p.iso,
       iso: p.iso, kt: p.t / 1000, pct: p.share_pct, obs: true, curated: false,
       src: 'faostat_tm', kind: p.basis === 'mirror' ? 'mirror' : 'observed', year: tmRow.year,
-      note: `FAOSTAT Detailed Trade Matrix ${tmRow.year}: ${Math.round(p.t / 1000).toLocaleString()} kt, ${p.share_pct}% of ${c.name}'s ${dir === 'export' ? 'exports' : 'imports'} (${p.basis === 'mirror' ? "exporter's declaration" : "importer's declaration"}).`,
+      note: `FAOSTAT Detailed Trade Matrix ${tmRow.year}: ${(Math.round(p.t / 1000) * 1000).toLocaleString('en-GB')} MT, ${p.share_pct}% of ${c.name}'s ${dir === 'export' ? 'exports' : 'imports'} (${p.basis === 'mirror' ? "exporter's declaration" : "importer's declaration"}).`,
     }));
     rows._totalKt = tmRow.t / 1000; rows._source = 'faostat'; rows._year = tmRow.year; rows._n = tmRow.n;
     /* The importer filed nothing and a major exporter files nothing either (Russia since 2022): the
@@ -29094,7 +29094,7 @@ function stapleSuppliersHTML(c) {
     });
     return '<div class="sp-sup-note">Loading reported trade…</div><!--sp-sup-end-->';
   }
-  const fmt = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' Mt' : Math.round(t / 1e3) + ' kt';
+  const fmt = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' million MT' : (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT';
   if (!ss.rows.length) return '<div class="sp-sup-note">No reported imports of wheat, maize, rice or soybeans in the FAOSTAT trade matrix.</div><!--sp-sup-end-->';
   const cov = ss.coverage;
   return `<div class="sp-sup-note">Wheat, maize, rice and soybeans, ${ss.year}: ${fmt(ss.total)} reported imports. Share of that total by supplier.</div>`
@@ -29776,7 +29776,7 @@ function _tfaShowSidePanel(title, suppliers, dir, note) {
       const pb = s.obs
         ? '<span class="provenance-badge tfa-row-prov" style="color:#6ba36b;background:#6ba36b14;" title="'+((s.note||'').replace(/"/g,'&quot;'))+'">observed · '+(s.src||'cited')+_yr+'</span>'
         : '<span class="provenance-badge tfa-row-prov" style="color:#c47a3c;background:#c47a3c14;" title="'+((s.note||'').replace(/"/g,'&quot;'))+'">modeled · '+(s.src||'cited')+_yr+'</span>';
-      const meta = (typeof s.kt==='number') ? '<b>'+s.kt.toLocaleString()+'</b> kt' : '';
+      const meta = (typeof s.kt==='number') ? '<b>'+_newsFmtKt(s.kt).replace(/ (million )?MT$/, '</b> $1MT') : '';
       const cos = (s.companies||[]).map(co=>'<span class="tfa-company-pill">'+co.name+'</span>').join('');
       return '<div class="tfa-row" data-flow-idx="'+i+'"'
         +' onmouseenter="if(window.Globe&&Globe.hoverFlow)Globe.hoverFlow('+i+',true)"'
@@ -29796,7 +29796,7 @@ function _tfaShowSidePanel(title, suppliers, dir, note) {
       ? `<span class="provenance-badge tfa-row-prov" style="color:#c9a957;background:#c9a95714;" title="Observed aggregate total from UN Comtrade, ${s.vol.year || 2024}; supplier breakdown is approximated.">aggregate ${s.vol.year || 2024}</span>`
       : `<span class="provenance-badge tfa-row-prov" style="color:#c47a3c;background:#c47a3c14;" title="Volume estimated from country net-trade balance × supplier share. Not observed bilateral trade.">modeled</span>`;
 
-    const kt = s.vol && s.vol.kt ? `<b>${s.vol.kt.toLocaleString()}</b> kt` : '';
+    const kt = s.vol && s.vol.kt ? '<b>' + _newsFmtKt(s.vol.kt).replace(/ (million )?MT$/, '</b> $1MT') : '';
     /* 2026-12-14 audit: usdM carries raw USD (see _estimateVolume); printing it with an "M" suffix over-stated values a million-fold. */
     const usd = s.vol && s.vol.usdM ? `≈ <b>${_fmtMoneyUSD(s.vol.usdM)}</b> / yr` : '';
     const metaParts = [kt, usd].filter(Boolean).join(' &nbsp;·&nbsp; ');
@@ -30982,7 +30982,7 @@ function _newsFmtKt(kt) {
   if (!kt) return '';
   // Megatonnes past 1,000 kt: "8,526 kt" is four tokens of noise where
   // "8.5 Mt" is one glanceable magnitude.
-  return kt >= 1000 ? `${(kt / 1000).toFixed(1)} Mt` : `${kt.toLocaleString()} kt`;
+  return kt >= 1000 ? `${(kt / 1000).toFixed(1)} million MT` : `${(kt * 1000).toLocaleString('en-GB')} MT`;
 }
 
 function _newsCommodityLabel(key) {
@@ -31163,8 +31163,8 @@ function _newsTileSvg(key, c1, c2, it) {
   const kt = Number(it && it.exposure_kt);
   let figure = '', label = '';
   if (isFinite(kt) && kt > 0) {
-    figure = kt >= 1000 ? (kt / 1000).toFixed(1) + ' Mt'
-                        : Math.round(kt) + ' kt';
+    figure = kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT'
+                        : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
     label = 'corridor exposure';
   }
   const body = figure
@@ -32592,7 +32592,7 @@ function fsAskVerify(text, ctx, q){
     const raw = m[0], start = m.index, end = start + raw.length;
     const before = text[start - 1] || '', after = text.slice(end, end + 3);
     if (/[A-Za-z_]/.test(before)) continue;                                   // c0, Q3, MY2024
-    if (/^[A-Za-z]/.test(after) && !/^(kt|Mt|pp|bn|t\b|m\b|x\b)/.test(after)) continue;
+    if (/^[A-Za-z]/.test(after) && !/^(MT|million MT|kt|Mt|pp|bn|t\b|m\b|x\b)/.test(after)) continue;
     const lineStart = text.lastIndexOf('\n', start - 1) + 1;
     if (/^\s*$/.test(text.slice(lineStart, start)) && /^[.)]\s/.test(text.slice(end, end + 2))) continue;   // list ordinal
     const abs = raw.replace(/^[−-]/, '');
@@ -32919,8 +32919,8 @@ function fsTrendMini(iso){
 // ── small formatters, shared by the report's tables ──
 function _ctrKt(kt) {
   if (!(kt > 0)) return 'n/a';
-  if (kt < 1) return '<1 kt';   // a real flow under 1 kt (Sierra Leone rice exports, 4 t) is not "0 kt"
-  return kt >= 1000 ? (kt / 1000).toFixed(1) + ' Mt' : Math.round(kt) + ' kt';
+  if (kt < 1) return '<1,000 MT';   // a real flow under 1,000 MT (Sierra Leone rice exports, 4 MT) is not "0 MT"
+  return kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
 }
 function _ctrPct(x) { return Math.round((Number(x) || 0) * 100) + '%'; }
 function _ctrMeter(pct, col) {
@@ -33251,7 +33251,7 @@ function ctrSupplyDiagram(c) {
     y = 20; staples.forEach(n => { n.y = y; n.h = Math.max(2, n.tot * scale); y += n.h + gap; n.in = n.y; });
     const tgt = { y: 20 + (H - 40 - total * scale) / 2, h: total * scale }; let tin = tgt.y;
     const path = (x0, y0, h0, x1, y1) => { const m = (x0 + x1) / 2; return `M${x0},${y0} C${m},${y0} ${m},${y1} ${x1},${y1} L${x1},${y1 + h0} C${m},${y1 + h0} ${m},${y0 + h0} ${x0},${y0 + h0} Z`; };
-    const fmt = kt => kt >= 1000 ? (kt / 1000).toFixed(1) + ' Mt' : Math.round(kt) + ' kt';
+    const fmt = kt => kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
     let links = '';
     staples.forEach(st => st.links.forEach(l => {
       const src = left.find(n => n.iso === (keep.has(l.iso) ? l.iso : '_other')); if (!src) return;
@@ -33698,7 +33698,7 @@ function renderCountryTab() {
   const _topPsdT = topDep && typeof psdImportsT === 'function' ? psdImportsT(c.iso, topDep.key) : null;
   const _topPartial = !!(topDep && topDep.partial);
   const topDepLabel = topDepShare != null ? 'Largest import dependency' : railSupplierLabel;
-  const topDepValue = _topPartial && _topPsdT ? `${(_topPsdT / 1e6).toFixed(1)} Mt`
+  const topDepValue = _topPartial && _topPsdT ? `${(_topPsdT / 1e6).toFixed(1)} million MT`
     : topDepShare != null ? `${topDepShare}%` : (topSup && topSup.pct != null ? `${Math.round(topSup.pct)}%` : 'n/a');
   const topDepMeta = _topPartial && _topPsdT
     ? `${topDep.label} imports (USDA estimate) · ${topDep.topSupplier || 'n/a'} largest known supplier; ${topDep.source === 'atlas' ? 'curated flows' : 'reported trade'} cover ${Math.round((topDep.coverage || 0) * 100)}%`
@@ -33874,7 +33874,7 @@ function renderCountryTab() {
     </div>
 
     ${/* 2026-09-26: the 2018-2030 production/consumption and import/export charts plotted hand-typed,
-          unitless series with invented 2030 points (Egypt imports "10,500" against 24.6 Mt reported).
+          unitless series with invented 2030 points (Egypt imports "10,500" against 24.6 million MT reported).
           Removed until a sourced series exists. */''}
     <div style="margin-top:14px;">
       <button type="button" class="ctr-link" onclick="ctrOpenWorldAtlas()">
@@ -36518,12 +36518,12 @@ function _scnBpCountry(iso) {
 
 function _scnBpFmtKt(v) {
   if (v == null) return 'n/a';
-  return v >= 1000 ? (v / 1000).toFixed(1) + '<span class="unit">Mt</span>' : Math.round(v).toLocaleString() + '<span class="unit">kt</span>';
+  return v >= 1000 ? (v / 1000).toFixed(1) + '<span class="unit">million MT</span>' : (Math.round(v) * 1000).toLocaleString('en-GB') + '<span class="unit">MT</span>';
 }
 
 function _scnBpFmtKtPlain(v) {
   if (v == null) return 'n/a';
-  return v >= 1000 ? (v / 1000).toFixed(1) + ' Mt' : Math.round(v).toLocaleString() + ' kt';
+  return v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
 }
 
 function _scnBpDefaultIsos(sorted, commodity) {
@@ -36804,12 +36804,12 @@ function _scnCmpSeedDefaults(sorted, commodity, preserveEmpty) {
 
 function _scnCmpFmtKt(v) {
   if (v == null) return 'n/a';
-  return v >= 1000 ? (v / 1000).toFixed(1) + '<span class="unit">Mt</span>' : Math.round(v).toLocaleString() + '<span class="unit">kt</span>';
+  return v >= 1000 ? (v / 1000).toFixed(1) + '<span class="unit">million MT</span>' : (Math.round(v) * 1000).toLocaleString('en-GB') + '<span class="unit">MT</span>';
 }
 
 function _scnCmpFmtKtPlain(v) {
   if (v == null) return 'n/a';
-  return v >= 1000 ? (v / 1000).toFixed(1) + ' Mt' : Math.round(v).toLocaleString() + ' kt';
+  return v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
 }
 
 function _scnCmpCertificateHTML(c, commodity) {
@@ -39317,7 +39317,7 @@ function flyToRegion(btn, region) {
 // chokepoints layer; data curated from Chatham House 'Chokepoints and
 // Vulnerabilities in Global Food Trade' + IMF PortWatch — every stat carries
 // its source in the popup; nothing here feeds the FDRS score). ──────────────
-const CHOKEPOINTS = [{"id":"turkish_straits","name":"Turkish Straits (Bosphorus & Dardanelles)","lat":41.12,"lng":29.06,"kind":"strait","no_alternative":true,"food_role":"Gateway for Black Sea grain: ~20% of global wheat exports (Russia, Ukraine, Romania) transit here (Chatham House, 2017 analysis). One of only two food chokepoints with no maritime alternative.","recent":"Black Sea grain flows remain exposed to the Russia-Ukraine war; the 2022-23 Black Sea Grain Initiative and its collapse showed how closure risk transmits to MENA wheat importers.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"suez","name":"Suez Canal","lat":30.45,"lng":32.35,"kind":"canal","no_alternative":false,"food_role":"~8-9% of global seaborne trade; key southbound leg for Black Sea and European wheat to East Africa, the Gulf and Asia (Chatham House; UNCTAD 2024).","recent":"2023-24 Red Sea crisis pushed much of Suez traffic around the Cape of Good Hope, adding ~10-14 days to Europe-Asia food shipments (IMF, Mar 2024).","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF: Red Sea Attacks Disrupt Global Trade (2024)","url":"https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade"}]},{"id":"bab_el_mandeb","name":"Bab el-Mandeb Strait","lat":12.58,"lng":43.33,"kind":"strait","no_alternative":false,"food_role":"Red Sea southern gate: the wheat lifeline for Yemen, Sudan, Eritrea and Djibouti, some of the world's most food-insecure import-dependent states, and the Suez-route leg for Gulf food imports (Chatham House).","recent":"Houthi attacks cut weekly transits ~48% in 2024 (bulk carriers down most), per IMF PortWatch, direct cost inflation on Horn-of-Africa food imports.","sources":[{"label":"IMF PortWatch, chokepoint monitor","url":"https://portwatch.imf.org/"},{"label":"IMF: Red Sea Attacks Disrupt Global Trade (2024)","url":"https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade"}]},{"id":"hormuz","name":"Strait of Hormuz","lat":26.57,"lng":56.25,"kind":"strait","no_alternative":true,"food_role":"Sole maritime entry for Gulf food importers (Kuwait, Qatar, Bahrain, much of UAE/Saudi traffic): ~24 Mt of grain transit annually; no alternative route (Chatham House). The Arabian Peninsula imports nearly all of its food.","recent":"April 2026 Hormuz tensions (energy crisis reporting, Chatham House) underline the closure scenario the Scenario tab stress-tests for GCC states.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"malacca","name":"Strait of Malacca","lat":2.0,"lng":101.5,"kind":"strait","no_alternative":false,"food_role":"Largest grain chokepoint by volume: ~108 Mt of grain annually; over a quarter of world soybean exports and ~42% of China's soy imports transit here (Chatham House).","recent":"Structural congestion risk; alternative routes (Sunda/Lombok) add days and cost for Panamax grain carriers.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"panama","name":"Panama Canal","lat":9.08,"lng":-79.68,"kind":"canal","no_alternative":false,"food_role":"US Gulf grain's shortcut to Asia: just under three-quarters of Japan's maize and wheat imports and ~34% of China's soy imports transit here (Chatham House).","recent":"2023-24 drought cut transit volume ~32% year-on-year (IMF PortWatch), a climate-driven closure rehearsal for Pacific grain buyers.","sources":[{"label":"Chatham House, Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"gibraltar","name":"Strait of Gibraltar","lat":35.95,"lng":-5.6,"kind":"strait","no_alternative":false,"food_role":"Mediterranean gate for Atlantic grain into North Africa (Morocco, Algeria, Tunisia wheat imports) and the western leg of the Black Sea-to-MENA wheat route (Chatham House: one of the 8 maritime food chokepoints).","recent":"Low closure risk; matters as the redundancy route when Suez/Red Sea is disrupted.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"black_sea_ports","name":"Black Sea ports (Odesa cluster)","lat":46.48,"lng":30.73,"kind":"coastal","no_alternative":true,"food_role":"Coastal chokepoint: Russia + Ukraine wheat (~19% of world exports, Chatham House) moves 60-65% by rail to these ports before any strait is reached: port closure chokes supply upstream of the Turkish Straits.","recent":"Repeated strikes and the 2023 Grain Initiative collapse demonstrated single-point failure; Ukrainian exports re-routed via Danube/overland at higher cost.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"dover","name":"Strait of Dover","lat":51.0,"lng":1.4,"kind":"strait","no_alternative":false,"food_role":"Europe's densest shipping lane; UK food-import resilience depends on it alongside the short-strait ferry/tunnel corridor (Chatham House: one of the 8 maritime food chokepoints).","recent":"Operational risk is congestion/weather rather than conflict.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]}];
+const CHOKEPOINTS = [{"id":"turkish_straits","name":"Turkish Straits (Bosphorus & Dardanelles)","lat":41.12,"lng":29.06,"kind":"strait","no_alternative":true,"food_role":"Gateway for Black Sea grain: ~20% of global wheat exports (Russia, Ukraine, Romania) transit here (Chatham House, 2017 analysis). One of only two food chokepoints with no maritime alternative.","recent":"Black Sea grain flows remain exposed to the Russia-Ukraine war; the 2022-23 Black Sea Grain Initiative and its collapse showed how closure risk transmits to MENA wheat importers.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"suez","name":"Suez Canal","lat":30.45,"lng":32.35,"kind":"canal","no_alternative":false,"food_role":"~8-9% of global seaborne trade; key southbound leg for Black Sea and European wheat to East Africa, the Gulf and Asia (Chatham House; UNCTAD 2024).","recent":"2023-24 Red Sea crisis pushed much of Suez traffic around the Cape of Good Hope, adding ~10-14 days to Europe-Asia food shipments (IMF, Mar 2024).","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF: Red Sea Attacks Disrupt Global Trade (2024)","url":"https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade"}]},{"id":"bab_el_mandeb","name":"Bab el-Mandeb Strait","lat":12.58,"lng":43.33,"kind":"strait","no_alternative":false,"food_role":"Red Sea southern gate: the wheat lifeline for Yemen, Sudan, Eritrea and Djibouti, some of the world's most food-insecure import-dependent states, and the Suez-route leg for Gulf food imports (Chatham House).","recent":"Houthi attacks cut weekly transits ~48% in 2024 (bulk carriers down most), per IMF PortWatch, direct cost inflation on Horn-of-Africa food imports.","sources":[{"label":"IMF PortWatch, chokepoint monitor","url":"https://portwatch.imf.org/"},{"label":"IMF: Red Sea Attacks Disrupt Global Trade (2024)","url":"https://www.imf.org/en/blogs/articles/2024/03/07/red-sea-attacks-disrupt-global-trade"}]},{"id":"hormuz","name":"Strait of Hormuz","lat":26.57,"lng":56.25,"kind":"strait","no_alternative":true,"food_role":"Sole maritime entry for Gulf food importers (Kuwait, Qatar, Bahrain, much of UAE/Saudi traffic): ~24 million MT of grain transit annually; no alternative route (Chatham House). The Arabian Peninsula imports nearly all of its food.","recent":"April 2026 Hormuz tensions (energy crisis reporting, Chatham House) underline the closure scenario the Scenario tab stress-tests for GCC states.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"malacca","name":"Strait of Malacca","lat":2.0,"lng":101.5,"kind":"strait","no_alternative":false,"food_role":"Largest grain chokepoint by volume: ~108 million MT of grain annually; over a quarter of world soybean exports and ~42% of China's soy imports transit here (Chatham House).","recent":"Structural congestion risk; alternative routes (Sunda/Lombok) add days and cost for Panamax grain carriers.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"panama","name":"Panama Canal","lat":9.08,"lng":-79.68,"kind":"canal","no_alternative":false,"food_role":"US Gulf grain's shortcut to Asia: just under three-quarters of Japan's maize and wheat imports and ~34% of China's soy imports transit here (Chatham House).","recent":"2023-24 drought cut transit volume ~32% year-on-year (IMF PortWatch), a climate-driven closure rehearsal for Pacific grain buyers.","sources":[{"label":"Chatham House, Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"},{"label":"IMF PortWatch","url":"https://portwatch.imf.org/"}]},{"id":"gibraltar","name":"Strait of Gibraltar","lat":35.95,"lng":-5.6,"kind":"strait","no_alternative":false,"food_role":"Mediterranean gate for Atlantic grain into North Africa (Morocco, Algeria, Tunisia wheat imports) and the western leg of the Black Sea-to-MENA wheat route (Chatham House: one of the 8 maritime food chokepoints).","recent":"Low closure risk; matters as the redundancy route when Suez/Red Sea is disrupted.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"black_sea_ports","name":"Black Sea ports (Odesa cluster)","lat":46.48,"lng":30.73,"kind":"coastal","no_alternative":true,"food_role":"Coastal chokepoint: Russia + Ukraine wheat (~19% of world exports, Chatham House) moves 60-65% by rail to these ports before any strait is reached: port closure chokes supply upstream of the Turkish Straits.","recent":"Repeated strikes and the 2023 Grain Initiative collapse demonstrated single-point failure; Ukrainian exports re-routed via Danube/overland at higher cost.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]},{"id":"dover","name":"Strait of Dover","lat":51.0,"lng":1.4,"kind":"strait","no_alternative":false,"food_role":"Europe's densest shipping lane; UK food-import resilience depends on it alongside the short-strait ferry/tunnel corridor (Chatham House: one of the 8 maritime food chokepoints).","recent":"Operational risk is congestion/weather rather than conflict.","sources":[{"label":"Chatham House: Chokepoints in Global Food Trade","url":"https://www.chathamhouse.org/2017/06/chokepoints-global-food-trade-five-things-you-should-know"}]}];
 
 // ── v34 — per-commodity atlas flow overlay on the Global Map ──────────────
 // "Show me every beef corridor": draws all cited flows for one commodity from
@@ -39394,7 +39394,7 @@ async function toggleCommodityFlowOverlay(dataKey) {
     if (legend) {
       // v34.2 — commodity details sidebar: stats + top corridors + jump to profile.
       const nm = (x) => (typeof _nameFromISO === 'function' && _nameFromISO(x)) || x;
-      const fmtKt = (v) => v >= 1000 ? (v/1000).toFixed(1)+' Mt' : Math.round(v)+' kt';
+      const fmtKt = (v) => v >= 1000 ? (v/1000).toFixed(1)+' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
       const totKt = flows.reduce((s,f)=> s + (parseFloat(f.value)||0), 0);
       const obsAll = com.flows.filter(f=>f.kind==='observed').length;
       const exps = (com.rankings && com.rankings.exporters) || [];
@@ -39433,7 +39433,7 @@ function renderMatrixFlowOverlay(dataKey, mx) {
   const legend = document.getElementById('map-flow-legend');
   const rail = document.getElementById('global-rail');
   const nm = (x) => (typeof _nameFromISO === 'function' && _nameFromISO(x)) || x;
-  const fmtT = (t) => t >= 1e6 ? (t / 1e6).toFixed(t >= 1e7 ? 0 : 1) + ' Mt' : t >= 1e3 ? Math.round(t / 1e3) + ' kt' : Math.round(t) + ' t';
+  const fmtT = (t) => t >= 1e6 ? (t / 1e6).toFixed(t >= 1e7 ? 0 : 1) + ' million MT' : t >= 1e3 ? (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT' : Math.round(t) + ' MT';
   const subject = _flowSubject(dataKey);
   // Draw the largest corridors until they carry 75% of world trade, between 25 and 90 arcs:
   // enough to show the structure of the market without covering the map.
@@ -39601,7 +39601,7 @@ function renderMapLayers(){
     '<summary class="mlp-head">Map layers <span>Conflict · Trade</span></summary><div class="mlp-body">'+
     '<div class="mlp-dist-row">'+row('mlToggleDist',st.distOn,'◉','Conflict and shocks','<span class="mlp-count">'+distTotal+'</span>')+
     '<button type="button" class="mlp-chev'+(st.expanded ? ' open' : '')+'" onclick="mlToggleExpand(event)" aria-label="Show disturbance types" aria-expanded="'+st.expanded+'">▸</button></div>'+
-    (st.expanded ? '<div class="mlp-sub">'+subs+'</div>' : '')+
+    (st.expanded ? '<div class="mlp-sub">'+subs+'</div>' : '')+(st.distOn && window.FSDistMap && FSDistMap.outlineKey ? FSDistMap.outlineKey() : '')+
     /* 2026-12-20 (owner): Sea temperature left Risk score; it lives in Satellite > Sea temp and on El Niño > Ocean. */
     row('mlToggleFlows',st.flowsOn,'━','Trade flows')+
     '<select class="mlp-select" id="map-commodity-flows" aria-label="Trade commodity" onfocus="populateCommodityFlowSelect()" onchange="toggleCommodityFlowOverlay(this.value)" style="'+(st.flowsOn ? '' : 'display:none')+'"><option value="">Choose a commodity…</option></select></div></details>';
@@ -40394,8 +40394,8 @@ function openCommodityDrilldown(commodity, importerIso, opts){
           <div class="commodity-quant-label">Annual volume</div>
           <div class="commodity-quant-val">${
             totalKT == null
-              ? '<span style="color:var(--t3);font-size:14px;font-weight:400;" title="UN Comtrade public preview endpoint does not return netWgt for these flows, so tonnage is unavailable for observed bilateral trade. USD values are observed; tonnage is not.">n/a<span class="commodity-quant-unit">kt unavailable</span></span>'
-              : `${totalKT.toLocaleString()}<span class="commodity-quant-unit">kt / yr</span>`
+              ? '<span style="color:var(--t3);font-size:14px;font-weight:400;" title="UN Comtrade public preview endpoint does not return netWgt for these flows, so tonnage is unavailable for observed bilateral trade. USD values are observed; tonnage is not.">n/a<span class="commodity-quant-unit">MT unavailable</span></span>'
+              : `${(totalKT * 1000).toLocaleString('en-GB')}<span class="commodity-quant-unit">MT a year</span>`
           }</div>
         </div>
         <div class="commodity-quant">
@@ -40430,8 +40430,8 @@ function openCommodityDrilldown(commodity, importerIso, opts){
                    endpoint returns no netWgt), and the old unguarded
                    s.vol.kt.toLocaleString() threw on exactly those rows: which
                    killed the whole modal before it was ever appended. */
-                ? `${s.vol.kt.toLocaleString()}<span style="font-size:9.5px;color:var(--t3);margin-left:2px;">kt</span>`
-                : `<span style="color:var(--t3);font-size:11px;" title="UN Comtrade's public preview endpoint returns no netWgt for this flow, so tonnage is genuinely unavailable: not zero.">kt n/a</span>`}
+                ? `${(s.vol.kt * 1000).toLocaleString('en-GB')}<span style="font-size:11px;color:var(--t2);margin-left:3px;">MT</span>`
+                : `<span style="color:var(--t3);font-size:11px;" title="UN Comtrade's public preview endpoint returns no netWgt for this flow, so tonnage is genuinely unavailable: not zero.">MT n/a</span>`}
               ${/* usdM carries raw USD despite its name (see _estimateVolume), so
                     the old hand-rolled M suffix printed things like 412000000M.
                     Use the same formatter as the totals row above it. */''}
@@ -42849,7 +42849,7 @@ function chokepointAnalysis(ev) {
     ? `Primary food cargo: ${commodities.join(', ')}. ${t.share_note || ''}`.trim()
     : (t.share_note || '');
   const corridor = heaviest
-    ? ` Among the importers that depend on it, the heaviest cited trade corridor is ${heaviest.from} → ${heaviest.to} ${heaviest.commodity} at ~${Math.round(heaviest.value).toLocaleString()} kt (${heaviest.observed ? 'observed' : 'modeled'}): the kind of flow exposed if transit is disrupted.`
+    ? ` Among the importers that depend on it, the heaviest cited trade corridor is ${heaviest.from} → ${heaviest.to} ${heaviest.commodity} at ~${(Math.round(heaviest.value) * 1000).toLocaleString('en-GB')} MT (${heaviest.observed ? 'observed' : 'modeled'}): the kind of flow exposed if transit is disrupted.`
     : '';
   const whoLine = deps.length
     ? ` Most exposed importers: ${fragileStr}.`
@@ -44679,11 +44679,11 @@ function renderCompareTab() {
                 r('Net food trade', `${ac('FAO')} TCL`, v => v == null ? 'n/a' : (v >= 0 ? '+' : '') + (v/1000).toFixed(1) + 'B USD',
                   c => c.net,
                   v => v == null ? 'var(--t3)' : v > 5000 ? '#6ba36b' : v > 0 ? '#9cc299' : v > -2000 ? '#c9a957' : v > -10000 ? '#d27a3e' : '#c44b3c'),
-                r('Wheat production', 'USDA PSD', v => v == null ? 'n/a' : v.toLocaleString() + ' kt',
+                r('Wheat production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
                   c => LIVE.psd?.[c.iso]?.wheat?.production_kt ?? null),
-                r('Rice production', 'USDA PSD', v => v == null ? 'n/a' : v.toLocaleString() + ' kt',
+                r('Rice production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
                   c => LIVE.psd?.[c.iso]?.rice?.production_kt ?? null),
-                r('Corn production', 'USDA PSD', v => v == null ? 'n/a' : v.toLocaleString() + ' kt',
+                r('Corn production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
                   c => LIVE.psd?.[c.iso]?.corn?.production_kt ?? null),
 
                 sec(`Economy (WB ${ac('WDI')} · 2024)`),
@@ -44808,62 +44808,62 @@ function renderCompareTab() {
 // v15 FEATURE: COMMODITY DRILL-DOWN TAB
 // ════════════════════════════════════════════════════════════════════════════
 const COMMODITY_META = [
-  { key:"Beef", dataKey:"beef", icon:"P", cat:"PROTEIN", vol:"8.7 Mt", flows:49, obsPct:96, topExp:"BRA", price:"8.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World beef & veal totals, 1000 MT CWE, from the USDA FAS corrected release (10 Apr 2025); 2024 global exports 12,990 kt." },
-  { key:"Wheat", dataKey:"wheat", icon:"G", cat:"GRAIN", vol:"172.8 Mt", flows:382, obsPct:97, topExp:"RUS", price:"172.8 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World wheat totals, 1,000 MT (grain basis), USDA FAS PSD. MY2024/25 production a record ~793.8 Mt; world exports ~209 Mt; consumption ~803.7" },
-  { key:"Rice", dataKey:"rice", icon:"G", cat:"GRAIN", vol:"51.4 Mt", flows:315, obsPct:74, topExp:"IND", price:"51.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World milled-rice totals, kt, USDA FAS PSD (production & consumption on a milled basis; trade calendar-year). Global trade peaked ~55.9 Mt i" },
-  { key:"Corn", dataKey:"maize", icon:"G", cat:"GRAIN", vol:"188.2 Mt", flows:272, obsPct:98, topExp:"USA", price:"188.2 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World maize production/consumption/exports in kt by marketing year, USDA PSD/Grain. Global output and trade hit record highs in 2024/25 (con" },
-  { key:"Soybeans", dataKey:"soybeans", icon:"O", cat:"OILSEED", vol:"173.7 Mt", flows:139, obsPct:98, topExp:"BRA", price:"173.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World soybean (HS 1201) totals, kt, USDA FAS PSD Oilseeds. MY2024/25 marketing-year basis: world production ~420 Mt (record, driven by Brazi" },
-  { key:"Palm Oil", dataKey:"palmoil", icon:"O", cat:"OILSEED", vol:"41.3 Mt", flows:181, obsPct:100, topExp:"IDN", price:"41.3 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World palm oil totals, kt, USDA FAS PSD. Production past ~79 Mt by 2024 (Indonesia ~47-48 Mt + Malaysia ~19 Mt = ~85%). Exports plateaued ne" },
-  { key:"Sugar", dataKey:"sugar", icon:"S", cat:"SWEETENER", vol:"57.4 Mt", flows:262, obsPct:77, topExp:"BRA", price:"57.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sugar, kt raw value, USDA FAS Sugar: World Markets & Trade. Production rebuilt after the 2023/24 dip on strong Brazil cane; consumpti" },
-  { key:"Coffee", dataKey:"coffee", icon:"S", cat:"SOFT", vol:"3.9 Mt", flows:43, obsPct:98, topExp:"BRA", price:"3.9 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World coffee totals, kt green-bean-equivalent (1M 60-kg bags = 60 kt), USDA and ICO. Years label the start of the split coffee year (2024 = " },
-  { key:"Cocoa", dataKey:"cocoa", icon:"S", cat:"SOFT", vol:"2.1 Mt", flows:38, obsPct:100, topExp:"CIV", price:"2.1 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global cocoa beans, kt, ICCO Quarterly Bulletin of Cocoa Statistics. Production and grindings (consumption proxy) by cocoa year (Oct-Sep): 2" },
-  { key:"Vegetable Oil", dataKey:"vegoils", icon:"O", cat:"OILSEED", vol:"20.0 Mt", flows:40, obsPct:95, topExp:"UKR", price:"20.0 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sunflower oil + rapeseed/canola oil combined, kt (USDA Oilseeds). Output rose through 2023/24 on record Black-Sea sunflower crops and" },
-  { key:"Fertilizer", dataKey:"fertilizer", icon:"I", cat:"INPUT", vol:"82.4 Mt", flows:31, obsPct:100, topExp:"RUS", price:"82.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global fertilizer measured in kt of nutrients (N + P2O5 + K2O), IFA medium-term outlook basis. 2022 dip reflects the energy/price shock and " },
-  { key:"Poultry", dataKey:"poultry", icon:"P", cat:"PROTEIN", vol:"7.8 Mt", flows:52, obsPct:100, topExp:"BRA", price:"7.8 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World broiler/chicken meat, kt, USDA PSD. Chicken is the world's most-produced and fastest-growing meat; output passed ~105 Mt and chicken t" },
-  { key:"Pork", dataKey:"pork", icon:"P", cat:"PROTEIN", vol:"6.3 Mt", flows:41, obsPct:98, topExp:"EU", price:"6.3 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World pork totals, kt carcass-weight equivalent, USDA PSD. Production recovered strongly 2020-2023 as China's herd rebuilt from African Swin" },
-  { key:"Dairy", dataKey:"dairy", icon:"P", cat:"PROTEIN", vol:"2.7 Mt", flows:37, obsPct:97, topExp:"NZL", price:"2.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global milk powder (WMP+SMP/NFDM, HS 0402 plus dairy powders), kt. Production/consumption are combined WMP+SMP; exports are world milk-powde" },
-  { key:"Fish", dataKey:"fish", icon:"P", cat:"PROTEIN", vol:"3.4 Mt", flows:39, obsPct:100, topExp:"CHN", price:"3.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production = total world fisheries + aquaculture output (~190 Mt live weight in 2024, aquaculture now >50%), FAO FishStat/SOFIA basis; consu" },
-  { key:"Bananas", dataKey:"bananas", icon:"F", cat:"FRUIT", vol:"12.8 Mt", flows:46, obsPct:100, topExp:"ECU", price:"12.8 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global bananas, kt. Production/consumption from FAOSTAT (HS 0803 incl. plantains). Export volumes from FAO/USDA; world banana trade ~20 Mt a" },
-  { key:"Pulses", dataKey:"pulses", icon:"G", cat:"GRAIN", vol:"11.4 Mt", flows:45, obsPct:98, topExp:"CAN", price:"11.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global pulses (FAOSTAT HS 0713 family / FAO pulse aggregate), kt. World production ~98 Mt in 2024 with India ~27 Mt; Canada the export leade" },
-  { key:"Shrimp", dataKey:"shrimp", icon:"P", cat:"PROTEIN", vol:"2.1 Mt", flows:26, obsPct:96, topExp:"ECU", price:"2.1 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global crustaceans incl. shrimp/prawns (HS 0306), kt product/live-weight. Farmed vannamei drove most growth; Ecuador's surge lifted world su" },
-  { key:"Barley", dataKey:"barley", icon:"G", cat:"GRAIN", vol:"29.6 Mt", flows:43, obsPct:93, topExp:"AUS", price:"29.6 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global barley, kt, USDA FAS PSD marketing-year series. Production dipped in MY2022/23 and MY2023/24 on EU and Australian weather variability" },
-  { key:"Sorghum", dataKey:"sorghum", icon:"G", cat:"GRAIN", vol:"9.4 Mt", flows:15, obsPct:100, topExp:"USA", price:"9.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sorghum, kt (USDA FAS PSD, marketing-year basis). World output ~59-66 Mt; trade dominated by US→China. The 2024 trade total (~13 Mt) " },
-  { key:"Citrus", dataKey:"citrus", icon:"F", cat:"FRUIT", vol:"2.9 Mt", flows:30, obsPct:83, topExp:"ESP", price:"2.9 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global citrus, oranges-focused (HS 080510), kt. Production/consumption are total fresh oranges (FAOSTAT); exports are world fresh-orange exp" },
-  { key:"Tree Nuts", dataKey:"nuts", icon:"S", cat:"SOFT", vol:"3.0 Mt", flows:36, obsPct:100, topExp:"USA", price:"3.0 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World tree-nut/edible-nut totals, kt, blending INC Statistical Yearbook (world tree-nut production ~5.97 Mt 2024/25 kernel basis) with FAOST" },
-  { key:"Tea", dataKey:"tea", icon:"S", cat:"SOFT", vol:"982 kt", flows:35, obsPct:97, topExp:"KEN", price:"982 kt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global tea (HS 0902), kt, made-tea basis. Production led by China (~48%) and India (~20%); FAO Intergovernmental Group on Tea. Output grows " },
-  { key:"Sheep & Goat", dataKey:"sheepgoat", icon:"P", cat:"PROTEIN", vol:"923 kt", flows:27, obsPct:100, topExp:"AUS", price:"923 kt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World sheep+goat meat (FAOSTAT/OECD-FAO). Production ~17 Mt in 2024, led by China, India, then Australia/NZ/Africa. Only ~12% of output is i" },
-  { key:"Potatoes", dataKey:"potatoes", icon:"V", cat:"VEG", vol:"8.6 Mt", flows:38, obsPct:100, topExp:"FRA", price:"8.6 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World potato totals, kt (FAOSTAT). Global output ~376-383 Mt; China + India ~40% of production. World FRESH-potato exports (HS0701) are only" },
-  { key:"Tomatoes & Onions", dataKey:"vegetables", icon:"V", cat:"VEG", vol:"12.7 Mt", flows:134, obsPct:100, topExp:"MEX", price:"12.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh tomato (~190 Mt) + onion/shallot (~110 Mt) world production, ~300 Mt total in 2024, growing ~1-1.5%/yr. Cross-border fresh tr" },
-  { key:"Eggs", dataKey:"eggs", icon:"P", cat:"PROTEIN", vol:"1.7 Mt", flows:28, obsPct:100, topExp:"NLD", price:"1.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World hen-egg (in shell) totals, kt (FAOSTAT/USDA). Global output ~86-90 Mt and rising steadily; China alone is ~35-40%, with India, Indones" },
-  { key:"Offal", dataKey:"offal", icon:"P", cat:"PROTEIN", vol:"2.8 Mt", flows:49, obsPct:100, topExp:"USA", price:"2.8 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World edible offal (HS0206) is a by-product of cattle/pig/sheep/goat/poultry slaughter, so 'production' is modeled to track global meat slau" },
-  { key:"Apples", dataKey:"apples", icon:"F", cat:"FRUIT", vol:"4.8 Mt", flows:105, obsPct:100, topExp:"CHN", price:"4.8 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production (FAOSTAT, fresh apples, kt): rises from ~86.4 Mt (2020) to ~97.8 Mt (2024), China ~half. Consumption approximated as production m" },
-  { key:"Grapes & Fruit", dataKey:"grapes", icon:"F", cat:"FRUIT", vol:"7.9 Mt", flows:123, obsPct:100, topExp:"CHL", price:"7.9 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh table grapes (0806) + pears (0808) + stone fruit (0809: peaches/nectarines, plums, apricots, cherries) world totals, kt, blen" },
-  { key:"Spices", dataKey:"spices", icon:"S", cat:"SOFT", vol:"1.5 Mt", flows:36, obsPct:100, topExp:"IND", price:"1.5 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global spices (combined HS0904-0908+0910 basket: pepper, chilli/capsicum, vanilla, cinnamon, cloves, nutmeg/mace/cardamom, ginger and other)" },
-  { key:"Frozen Potato", dataKey:"frozenpotato", icon:"V", cat:"VEG", vol:"8.6 Mt", flows:112, obsPct:100, topExp:"BEL", price:"8.6 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World frozen-fry and processed-potato (HS2004.10+HS1105) product, kt, 2020-2024. Estimates compiled from USDA FAS frozen-fry trade data and " },
-  { key:"Live Animals", dataKey:"liveanimals", icon:"P", cat:"PROTEIN", vol:"2.7 Mt", flows:41, obsPct:100, topExp:"FRA", price:"2.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World live-animal trade (cattle HS0102 + swine HS0103 + sheep/goat HS0104), LIVEWEIGHT TONNES exported (FAOSTAT 2024). 'Production'/'consump" },
-  { key:"Oilseeds", dataKey:"oilseeds", icon:"O", cat:"OILSEED", vol:"28.1 Mt", flows:136, obsPct:100, topExp:"CAN", price:"28.1 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World rapeseed/canola + sunflower SEED totals, kt, USDA FAS Oilseeds PSD (rapeseed ~88 Mt + sunflower seed ~55 Mt = ~143 Mt output 2024/25)." },
-  { key:"Flour & Pasta", dataKey:"procgrains", icon:"G", cat:"GRAIN", vol:"15.4 Mt", flows:225, obsPct:100, topExp:"TUR", price:"15.4 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global processed-grains basket (wheat & meslin flour HS1101 + uncooked pasta HS1902 + malt HS1107), 2020-2024. Production/consumption are fl" },
-  { key:"Cassava & Roots", dataKey:"roots", icon:"V", cat:"VEG", vol:"7.9 Mt", flows:24, obsPct:100, topExp:"THA", price:"7.9 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World roots & tubers totals, kt (FAOSTAT 2024), covering cassava (~330-341 Mt), sweet potato (~90 Mt) and yam (~75 Mt); excludes potato (a s" },
-  { key:"Oilseed Meal", dataKey:"feedcake", icon:"I", cat:"INPUT", vol:"85.5 Mt", flows:365, obsPct:100, topExp:"ARG", price:"85.5 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World oilseed-meal totals, kt, blending USDA Oilseeds PSD (soybean meal ~260 Mt, rapeseed/canola meal ~45 Mt, sunflower meal ~25 Mt, plus gr" },
-  { key:"Wine", dataKey:"wine", icon:"S", cat:"SOFT", vol:"7.7 Mt", flows:109, obsPct:100, topExp:"ITA", price:"7.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global wine (HS2204), kt (1 kt approx 10,000 hl). From OIV State of the World Vine and Wine Sector reports. 2024 was a historic low: product" },
-  { key:"Groundnuts", dataKey:"groundnuts", icon:"O", cat:"OILSEED", vol:"2.3 Mt", flows:33, obsPct:100, topExp:"ARG", price:"2.3 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World groundnut (peanut, in-shell-equivalent) totals, kt, from USDA FAS PSD: world production ~51.4 Mt in MY2024/25. By country: China ~37%," },
-  { key:"Tomato Paste", dataKey:"procveg", icon:"V", cat:"VEG", vol:"3.1 Mt", flows:63, obsPct:100, topExp:"CHN", price:"3.1 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global processed-vegetable basket (tomato paste/preserved tomatoes HS2002 + other preserved vegetables HS200490), product-weight kt, 2020-20" },
-  { key:"Beer & Spirits", dataKey:"beverages", icon:"S", cat:"SOFT", vol:"15.7 Mt", flows:198, obsPct:100, topExp:"MEX", price:"15.7 Mt", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global alcoholic beverages excl. wine (beer HS2203 + spirits/liqueurs HS2208), kt on an approximate million-litres basis. Beer dominates by " },
-  { key:"Olive Oil", dataKey:"oliveoil", icon:"O", cat:"OILSEED", vol:"841 kt", flows:17, obsPct:88, topExp:"ESP", price:"841 kt", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"World olive oil ~3.0-3.3 Mt after drought-hit Spanish harvests; Spain supplies ~40% of world exports, Italy re-exports bottled. Top cited corridors from Comtrade 2024." },
-  { key:"Sesame", dataKey:"sesame", icon:"O", cat:"OILSEED", vol:"908 kt", flows:10, obsPct:100, topExp:"NER", price:"908 kt", chg:'', chgDir:0, note:"China/Japan customs 2024", desc:"Key Sahel & Horn-of-Africa cash crop; China takes ~half of world imports. Corridors importer-reported by China and Japan customs (Comtrade 2024)." },
-  { key:"Salmon", dataKey:"salmon", icon:"S", cat:"SEAFOOD", vol:"1.3 Mt", flows:16, obsPct:100, topExp:"NOR", price:"1.3 Mt", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Farmed Atlantic + Pacific salmon (HS 0302/0303/0304 salmon lines + smoked). Norway exported 1,207 kt and Chile 635 kt in 2024 (Comtrade World rows; cross-checked vs Norwegian Seafood Council ~1.26 Mt). All corridors exporter-reported, flag-0." },
-  { key:"Cod", dataKey:"cod", icon:"S", cat:"SEAFOOD", vol:"341 kt", flows:18, obsPct:100, topExp:"NOR", price:"341 kt", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Atlantic/Pacific cod incl. fillets and dried/salted (bacalhau/klippfisk). Largest corridor is Russia→China 94 kt (China-reported; Russia stopped reporting after 2021). Norway splits cross-checked against Norwegian Seafood Council product-form data." },
-  { key:"Tuna", dataKey:"tuna", icon:"S", cat:"SEAFOOD", vol:"799 kt", flows:18, obsPct:100, topExp:"THA", price:"799 kt", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Frozen whole (skipjack/yellowfin/bigeye/bluefin) + canned (HS 160414). Thailand is the top canned exporter (580 kt, fed by Korean frozen skipjack); Ecuador is the #1 EU supplier. Estimation-flagged rows excluded per honesty rules." },
+  { key:"Beef", dataKey:"beef", icon:"P", cat:"PROTEIN", vol:"8.7 million MT", flows:49, obsPct:96, topExp:"BRA", price:"8.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World beef & veal totals, 1000 MT CWE, from the USDA FAS corrected release (10 Apr 2025); 2024 global exports 12,990,000 MT." },
+  { key:"Wheat", dataKey:"wheat", icon:"G", cat:"GRAIN", vol:"172.8 million MT", flows:382, obsPct:97, topExp:"RUS", price:"172.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World wheat totals, 1,000 MT (grain basis), USDA FAS PSD. MY2024/25 production a record ~793.8 million MT; world exports ~209 million MT; consumption ~803.7" },
+  { key:"Rice", dataKey:"rice", icon:"G", cat:"GRAIN", vol:"51.4 million MT", flows:315, obsPct:74, topExp:"IND", price:"51.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World milled-rice totals, kt, USDA FAS PSD (production & consumption on a milled basis; trade calendar-year). Global trade peaked ~55.9 million MT i" },
+  { key:"Corn", dataKey:"maize", icon:"G", cat:"GRAIN", vol:"188.2 million MT", flows:272, obsPct:98, topExp:"USA", price:"188.2 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World maize production/consumption/exports in kt by marketing year, USDA PSD/Grain. Global output and trade hit record highs in 2024/25 (con" },
+  { key:"Soybeans", dataKey:"soybeans", icon:"O", cat:"OILSEED", vol:"173.7 million MT", flows:139, obsPct:98, topExp:"BRA", price:"173.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World soybean (HS 1201) totals, kt, USDA FAS PSD Oilseeds. MY2024/25 marketing-year basis: world production ~420 million MT (record, driven by Brazi" },
+  { key:"Palm Oil", dataKey:"palmoil", icon:"O", cat:"OILSEED", vol:"41.3 million MT", flows:181, obsPct:100, topExp:"IDN", price:"41.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World palm oil totals, kt, USDA FAS PSD. Production past ~79 million MT by 2024 (Indonesia ~47-48 million MT + Malaysia ~19 million MT = ~85%). Exports plateaued ne" },
+  { key:"Sugar", dataKey:"sugar", icon:"S", cat:"SWEETENER", vol:"57.4 million MT", flows:262, obsPct:77, topExp:"BRA", price:"57.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sugar, kt raw value, USDA FAS Sugar: World Markets & Trade. Production rebuilt after the 2023/24 dip on strong Brazil cane; consumpti" },
+  { key:"Coffee", dataKey:"coffee", icon:"S", cat:"SOFT", vol:"3.9 million MT", flows:43, obsPct:98, topExp:"BRA", price:"3.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World coffee totals, kt green-bean-equivalent (1M 60-kg bags = 60,000 MT), USDA and ICO. Years label the start of the split coffee year (2024 = " },
+  { key:"Cocoa", dataKey:"cocoa", icon:"S", cat:"SOFT", vol:"2.1 million MT", flows:38, obsPct:100, topExp:"CIV", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global cocoa beans, kt, ICCO Quarterly Bulletin of Cocoa Statistics. Production and grindings (consumption proxy) by cocoa year (Oct-Sep): 2" },
+  { key:"Vegetable Oil", dataKey:"vegoils", icon:"O", cat:"OILSEED", vol:"20.0 million MT", flows:40, obsPct:95, topExp:"UKR", price:"20.0 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sunflower oil + rapeseed/canola oil combined, kt (USDA Oilseeds). Output rose through 2023/24 on record Black-Sea sunflower crops and" },
+  { key:"Fertilizer", dataKey:"fertilizer", icon:"I", cat:"INPUT", vol:"82.4 million MT", flows:31, obsPct:100, topExp:"RUS", price:"82.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global fertilizer measured in kt of nutrients (N + P2O5 + K2O), IFA medium-term outlook basis. 2022 dip reflects the energy/price shock and " },
+  { key:"Poultry", dataKey:"poultry", icon:"P", cat:"PROTEIN", vol:"7.8 million MT", flows:52, obsPct:100, topExp:"BRA", price:"7.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World broiler/chicken meat, kt, USDA PSD. Chicken is the world's most-produced and fastest-growing meat; output passed ~105 million MT and chicken t" },
+  { key:"Pork", dataKey:"pork", icon:"P", cat:"PROTEIN", vol:"6.3 million MT", flows:41, obsPct:98, topExp:"EU", price:"6.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World pork totals, kt carcass-weight equivalent, USDA PSD. Production recovered strongly 2020-2023 as China's herd rebuilt from African Swin" },
+  { key:"Dairy", dataKey:"dairy", icon:"P", cat:"PROTEIN", vol:"2.7 million MT", flows:37, obsPct:97, topExp:"NZL", price:"2.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global milk powder (WMP+SMP/NFDM, HS 0402 plus dairy powders), kt. Production/consumption are combined WMP+SMP; exports are world milk-powde" },
+  { key:"Fish", dataKey:"fish", icon:"P", cat:"PROTEIN", vol:"3.4 million MT", flows:39, obsPct:100, topExp:"CHN", price:"3.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production = total world fisheries + aquaculture output (~190 million MT live weight in 2024, aquaculture now >50%), FAO FishStat/SOFIA basis; consu" },
+  { key:"Bananas", dataKey:"bananas", icon:"F", cat:"FRUIT", vol:"12.8 million MT", flows:46, obsPct:100, topExp:"ECU", price:"12.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global bananas, kt. Production/consumption from FAOSTAT (HS 0803 incl. plantains). Export volumes from FAO/USDA; world banana trade ~20 million MT a" },
+  { key:"Pulses", dataKey:"pulses", icon:"G", cat:"GRAIN", vol:"11.4 million MT", flows:45, obsPct:98, topExp:"CAN", price:"11.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global pulses (FAOSTAT HS 0713 family / FAO pulse aggregate), kt. World production ~98 million MT in 2024 with India ~27 million MT; Canada the export leade" },
+  { key:"Shrimp", dataKey:"shrimp", icon:"P", cat:"PROTEIN", vol:"2.1 million MT", flows:26, obsPct:96, topExp:"ECU", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global crustaceans incl. shrimp/prawns (HS 0306), kt product/live-weight. Farmed vannamei drove most growth; Ecuador's surge lifted world su" },
+  { key:"Barley", dataKey:"barley", icon:"G", cat:"GRAIN", vol:"29.6 million MT", flows:43, obsPct:93, topExp:"AUS", price:"29.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global barley, kt, USDA FAS PSD marketing-year series. Production dipped in MY2022/23 and MY2023/24 on EU and Australian weather variability" },
+  { key:"Sorghum", dataKey:"sorghum", icon:"G", cat:"GRAIN", vol:"9.4 million MT", flows:15, obsPct:100, topExp:"USA", price:"9.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sorghum, kt (USDA FAS PSD, marketing-year basis). World output ~59-66 million MT; trade dominated by US→China. The 2024 trade total (~13 million MT) " },
+  { key:"Citrus", dataKey:"citrus", icon:"F", cat:"FRUIT", vol:"2.9 million MT", flows:30, obsPct:83, topExp:"ESP", price:"2.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global citrus, oranges-focused (HS 080510), kt. Production/consumption are total fresh oranges (FAOSTAT); exports are world fresh-orange exp" },
+  { key:"Tree Nuts", dataKey:"nuts", icon:"S", cat:"SOFT", vol:"3.0 million MT", flows:36, obsPct:100, topExp:"USA", price:"3.0 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World tree-nut/edible-nut totals, kt, blending INC Statistical Yearbook (world tree-nut production ~5.97 million MT 2024/25 kernel basis) with FAOST" },
+  { key:"Tea", dataKey:"tea", icon:"S", cat:"SOFT", vol:"982,000 MT", flows:35, obsPct:97, topExp:"KEN", price:"982,000 MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global tea (HS 0902), kt, made-tea basis. Production led by China (~48%) and India (~20%); FAO Intergovernmental Group on Tea. Output grows " },
+  { key:"Sheep & Goat", dataKey:"sheepgoat", icon:"P", cat:"PROTEIN", vol:"923,000 MT", flows:27, obsPct:100, topExp:"AUS", price:"923,000 MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World sheep+goat meat (FAOSTAT/OECD-FAO). Production ~17 million MT in 2024, led by China, India, then Australia/NZ/Africa. Only ~12% of output is i" },
+  { key:"Potatoes", dataKey:"potatoes", icon:"V", cat:"VEG", vol:"8.6 million MT", flows:38, obsPct:100, topExp:"FRA", price:"8.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World potato totals, kt (FAOSTAT). Global output ~376-383 million MT; China + India ~40% of production. World FRESH-potato exports (HS0701) are only" },
+  { key:"Tomatoes & Onions", dataKey:"vegetables", icon:"V", cat:"VEG", vol:"12.7 million MT", flows:134, obsPct:100, topExp:"MEX", price:"12.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh tomato (~190 million MT) + onion/shallot (~110 million MT) world production, ~300 million MT total in 2024, growing ~1-1.5%/yr. Cross-border fresh tr" },
+  { key:"Eggs", dataKey:"eggs", icon:"P", cat:"PROTEIN", vol:"1.7 million MT", flows:28, obsPct:100, topExp:"NLD", price:"1.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World hen-egg (in shell) totals, kt (FAOSTAT/USDA). Global output ~86-90 million MT and rising steadily; China alone is ~35-40%, with India, Indones" },
+  { key:"Offal", dataKey:"offal", icon:"P", cat:"PROTEIN", vol:"2.8 million MT", flows:49, obsPct:100, topExp:"USA", price:"2.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World edible offal (HS0206) is a by-product of cattle/pig/sheep/goat/poultry slaughter, so 'production' is modeled to track global meat slau" },
+  { key:"Apples", dataKey:"apples", icon:"F", cat:"FRUIT", vol:"4.8 million MT", flows:105, obsPct:100, topExp:"CHN", price:"4.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production (FAOSTAT, fresh apples, kt): rises from ~86.4 million MT (2020) to ~97.8 million MT (2024), China ~half. Consumption approximated as production m" },
+  { key:"Grapes & Fruit", dataKey:"grapes", icon:"F", cat:"FRUIT", vol:"7.9 million MT", flows:123, obsPct:100, topExp:"CHL", price:"7.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh table grapes (0806) + pears (0808) + stone fruit (0809: peaches/nectarines, plums, apricots, cherries) world totals, kt, blen" },
+  { key:"Spices", dataKey:"spices", icon:"S", cat:"SOFT", vol:"1.5 million MT", flows:36, obsPct:100, topExp:"IND", price:"1.5 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global spices (combined HS0904-0908+0910 basket: pepper, chilli/capsicum, vanilla, cinnamon, cloves, nutmeg/mace/cardamom, ginger and other)" },
+  { key:"Frozen Potato", dataKey:"frozenpotato", icon:"V", cat:"VEG", vol:"8.6 million MT", flows:112, obsPct:100, topExp:"BEL", price:"8.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World frozen-fry and processed-potato (HS2004.10+HS1105) product, kt, 2020-2024. Estimates compiled from USDA FAS frozen-fry trade data and " },
+  { key:"Live Animals", dataKey:"liveanimals", icon:"P", cat:"PROTEIN", vol:"2.7 million MT", flows:41, obsPct:100, topExp:"FRA", price:"2.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World live-animal trade (cattle HS0102 + swine HS0103 + sheep/goat HS0104), LIVEWEIGHT TONNES exported (FAOSTAT 2024). 'Production'/'consump" },
+  { key:"Oilseeds", dataKey:"oilseeds", icon:"O", cat:"OILSEED", vol:"28.1 million MT", flows:136, obsPct:100, topExp:"CAN", price:"28.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World rapeseed/canola + sunflower SEED totals, kt, USDA FAS Oilseeds PSD (rapeseed ~88 million MT + sunflower seed ~55 million MT = ~143 million MT output 2024/25)." },
+  { key:"Flour & Pasta", dataKey:"procgrains", icon:"G", cat:"GRAIN", vol:"15.4 million MT", flows:225, obsPct:100, topExp:"TUR", price:"15.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global processed-grains basket (wheat & meslin flour HS1101 + uncooked pasta HS1902 + malt HS1107), 2020-2024. Production/consumption are fl" },
+  { key:"Cassava & Roots", dataKey:"roots", icon:"V", cat:"VEG", vol:"7.9 million MT", flows:24, obsPct:100, topExp:"THA", price:"7.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World roots & tubers totals, kt (FAOSTAT 2024), covering cassava (~330-341 million MT), sweet potato (~90 million MT) and yam (~75 million MT); excludes potato (a s" },
+  { key:"Oilseed Meal", dataKey:"feedcake", icon:"I", cat:"INPUT", vol:"85.5 million MT", flows:365, obsPct:100, topExp:"ARG", price:"85.5 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World oilseed-meal totals, kt, blending USDA Oilseeds PSD (soybean meal ~260 million MT, rapeseed/canola meal ~45 million MT, sunflower meal ~25 million MT, plus gr" },
+  { key:"Wine", dataKey:"wine", icon:"S", cat:"SOFT", vol:"7.7 million MT", flows:109, obsPct:100, topExp:"ITA", price:"7.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global wine (HS2204), kt (1,000 MT approx 10,000 hl). From OIV State of the World Vine and Wine Sector reports. 2024 was a historic low: product" },
+  { key:"Groundnuts", dataKey:"groundnuts", icon:"O", cat:"OILSEED", vol:"2.3 million MT", flows:33, obsPct:100, topExp:"ARG", price:"2.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World groundnut (peanut, in-shell-equivalent) totals, kt, from USDA FAS PSD: world production ~51.4 million MT in MY2024/25. By country: China ~37%," },
+  { key:"Tomato Paste", dataKey:"procveg", icon:"V", cat:"VEG", vol:"3.1 million MT", flows:63, obsPct:100, topExp:"CHN", price:"3.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global processed-vegetable basket (tomato paste/preserved tomatoes HS2002 + other preserved vegetables HS200490), product-weight kt, 2020-20" },
+  { key:"Beer & Spirits", dataKey:"beverages", icon:"S", cat:"SOFT", vol:"15.7 million MT", flows:198, obsPct:100, topExp:"MEX", price:"15.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global alcoholic beverages excl. wine (beer HS2203 + spirits/liqueurs HS2208), kt on an approximate million-litres basis. Beer dominates by " },
+  { key:"Olive Oil", dataKey:"oliveoil", icon:"O", cat:"OILSEED", vol:"841,000 MT", flows:17, obsPct:88, topExp:"ESP", price:"841,000 MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"World olive oil ~3.0-3.3 million MT after drought-hit Spanish harvests; Spain supplies ~40% of world exports, Italy re-exports bottled. Top cited corridors from Comtrade 2024." },
+  { key:"Sesame", dataKey:"sesame", icon:"O", cat:"OILSEED", vol:"908,000 MT", flows:10, obsPct:100, topExp:"NER", price:"908,000 MT", chg:'', chgDir:0, note:"China/Japan customs 2024", desc:"Key Sahel & Horn-of-Africa cash crop; China takes ~half of world imports. Corridors importer-reported by China and Japan customs (Comtrade 2024)." },
+  { key:"Salmon", dataKey:"salmon", icon:"S", cat:"SEAFOOD", vol:"1.3 million MT", flows:16, obsPct:100, topExp:"NOR", price:"1.3 million MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Farmed Atlantic + Pacific salmon (HS 0302/0303/0304 salmon lines + smoked). Norway exported 1,207,000 MT and Chile 635,000 MT in 2024 (Comtrade World rows; cross-checked vs Norwegian Seafood Council ~1.26 million MT). All corridors exporter-reported, flag-0." },
+  { key:"Cod", dataKey:"cod", icon:"S", cat:"SEAFOOD", vol:"341,000 MT", flows:18, obsPct:100, topExp:"NOR", price:"341,000 MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Atlantic/Pacific cod incl. fillets and dried/salted (bacalhau/klippfisk). Largest corridor is Russia→China 94,000 MT (China-reported; Russia stopped reporting after 2021). Norway splits cross-checked against Norwegian Seafood Council product-form data." },
+  { key:"Tuna", dataKey:"tuna", icon:"S", cat:"SEAFOOD", vol:"799,000 MT", flows:18, obsPct:100, topExp:"THA", price:"799,000 MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Frozen whole (skipjack/yellowfin/bigeye/bluefin) + canned (HS 160414). Thailand is the top canned exporter (580,000 MT, fed by Korean frozen skipjack); Ecuador is the #1 EU supplier. Estimation-flagged rows excluded per honesty rules." },
   /* 2026-12-15: added with FAOSTAT trade-matrix flows (scripts/build_trade_matrix.py) and World Bank prices (or FAO local prices for cassava and millet). */
-  { key:"Soybean Oil", dataKey:"soyoil", icon:"O", cat:"OILSEED", vol:"12.5 Mt", flows:1760, obsPct:80, topExp:"ARG", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (soya bean oil): Argentina 43% and Brazil 10% of world exports." },
-  { key:"Sunflower Oil", dataKey:"sunoil", icon:"O", cat:"OILSEED", vol:"18.0 Mt", flows:2692, obsPct:90, topExp:"UKR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (sunflower-seed oil, crude): Ukraine 32% and Russia 25% of world exports." },
-  { key:"Rapeseed Oil", dataKey:"rapeoil", icon:"O", cat:"OILSEED", vol:"10.4 Mt", flows:1847, obsPct:98, topExp:"CAN", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (rapeseed or canola oil): Canada 34% and Germany 12% of world exports." },
-  { key:"Coconut Oil", dataKey:"coconutoil", icon:"O", cat:"OILSEED", vol:"2.7 Mt", flows:2233, obsPct:95, topExp:"PHL", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (coconut (copra) oil): Philippines 49% and Indonesia 27% of world exports." },
-  { key:"Cassava", dataKey:"cassava", icon:"V", cat:"VEG", vol:"11.9 Mt", flows:794, obsPct:62, topExp:"KHM", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (fresh and dried cassava, product weight): Cambodia 55% and Laos 20% of world exports." },
-  { key:"Millet", dataKey:"millet", icon:"G", cat:"GRAIN", vol:"480 kt", flows:1200, obsPct:74, topExp:"UKR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (grain): Ukraine 22% and India 14% of world exports." },
-  { key:"Urea", dataKey:"urea", icon:"I", cat:"INPUT", vol:"56.5 Mt", flows:2616, obsPct:100, topExp:"RUS", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (urea, product weight): Russia 16% and Oman 14% of world exports." },
-  { key:"DAP", dataKey:"dap", icon:"I", cat:"INPUT", vol:"17.4 Mt", flows:949, obsPct:100, topExp:"MAR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (diammonium phosphate, product weight): Morocco 29% and China 24% of world exports." },
-  { key:"Potash", dataKey:"potash", icon:"I", cat:"INPUT", vol:"63.9 Mt", flows:1640, obsPct:100, topExp:"CAN", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (potassium chloride (muriate of potash), product weight): Canada 43% and Russia 24% of world exports." },
+  { key:"Soybean Oil", dataKey:"soyoil", icon:"O", cat:"OILSEED", vol:"12.5 million MT", flows:1760, obsPct:80, topExp:"ARG", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (soya bean oil): Argentina 43% and Brazil 10% of world exports." },
+  { key:"Sunflower Oil", dataKey:"sunoil", icon:"O", cat:"OILSEED", vol:"18.0 million MT", flows:2692, obsPct:90, topExp:"UKR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (sunflower-seed oil, crude): Ukraine 32% and Russia 25% of world exports." },
+  { key:"Rapeseed Oil", dataKey:"rapeoil", icon:"O", cat:"OILSEED", vol:"10.4 million MT", flows:1847, obsPct:98, topExp:"CAN", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (rapeseed or canola oil): Canada 34% and Germany 12% of world exports." },
+  { key:"Coconut Oil", dataKey:"coconutoil", icon:"O", cat:"OILSEED", vol:"2.7 million MT", flows:2233, obsPct:95, topExp:"PHL", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (coconut (copra) oil): Philippines 49% and Indonesia 27% of world exports." },
+  { key:"Cassava", dataKey:"cassava", icon:"V", cat:"VEG", vol:"11.9 million MT", flows:794, obsPct:62, topExp:"KHM", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (fresh and dried cassava, product weight): Cambodia 55% and Laos 20% of world exports." },
+  { key:"Millet", dataKey:"millet", icon:"G", cat:"GRAIN", vol:"480,000 MT", flows:1200, obsPct:74, topExp:"UKR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT detailed trade matrix, 2024 (grain): Ukraine 22% and India 14% of world exports." },
+  { key:"Urea", dataKey:"urea", icon:"I", cat:"INPUT", vol:"56.5 million MT", flows:2616, obsPct:100, topExp:"RUS", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (urea, product weight): Russia 16% and Oman 14% of world exports." },
+  { key:"DAP", dataKey:"dap", icon:"I", cat:"INPUT", vol:"17.4 million MT", flows:949, obsPct:100, topExp:"MAR", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (diammonium phosphate, product weight): Morocco 29% and China 24% of world exports." },
+  { key:"Potash", dataKey:"potash", icon:"I", cat:"INPUT", vol:"63.9 million MT", flows:1640, obsPct:100, topExp:"CAN", price:"", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"FAOSTAT fertilizer detailed trade matrix, 2024 (potassium chloride (muriate of potash), product weight): Canada 43% and Russia 24% of world exports." },
 ];
 
 
@@ -44913,9 +44913,9 @@ const _MB_DIR = { upward: ['▲', 'Upward'], downward: ['▼', 'Downward'], watc
 const _MB_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function _mbTx(s) { return _escFeed(String(s == null ? '' : s).replace(/[–—−]/g, '-')); }
 function _mbMon(ym) { const m = /^(\d{4})-(\d{2})/.exec(ym || ''); return m ? _MB_MON[+m[2] - 1] + ' ' + m[1] : (ym || 'n/a'); }
-function _mbKt(kt) { if (kt == null) return 'n/a'; return Math.abs(kt) >= 1000 ? (kt / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' Mt' : Math.round(kt).toLocaleString('en-GB') + ' kt'; }
+function _mbKt(kt) { if (kt == null) return 'n/a'; return Math.abs(kt) >= 1000 ? (kt / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; }
 function _mbPct(v, signed) { if (v == null) return 'n/a'; return (v < 0 ? '-' : signed && v > 0 ? '+' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + '%'; }
-function _mbUsd(p, v) { const kg = String(p.unit).includes('kg'); return v == null ? 'n/a' : '$' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: kg ? 2 : 0, maximumFractionDigits: kg ? 2 : 1 }) + (kg ? '/kg' : '/t'); }
+function _mbUsd(p, v) { const kg = String(p.unit).includes('kg'); return v == null ? 'n/a' : '$' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: kg ? 2 : 0, maximumFractionDigits: kg ? 2 : 1 }) + (kg ? '/kg' : '/MT'); }
 function _mbUsdM(v) { return v == null ? 'n/a' : (v < 0 ? '-' : '+') + '$' + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 0 }) + ' m'; }
 function _mbSpark(p) {
   const H = p.history || [], W = window.innerWidth < 600 ? 360 : 640, Ht = W < 600 ? 170 : 160, L = 6, R = 54, T = 10, B = 20;
@@ -45191,7 +45191,7 @@ function commodityConcentration(cmKey) {
   };
   const _ps = _dk ? _psdExporterShares(_dk) : null;
   if (_ps) return build(_ps.exporters.map(e => ({ iso: e.iso, share: e.share })),
-    `HHI over all ${_ps.exporters.length} exporters in USDA PSD, marketing year ${_ps.year}/${String(_ps.year + 1).slice(2)} (a USDA projection; EU-27 as one exporter), ${Math.round(_ps.total).toLocaleString()} kt projected to ship.`);
+    `HHI over all ${_ps.exporters.length} exporters in USDA PSD, marketing year ${_ps.year}/${String(_ps.year + 1).slice(2)} (a USDA projection; EU-27 as one exporter), ${(Math.round(_ps.total) * 1000).toLocaleString('en-GB')} MT projected to ship.`);
   const mx = _dk ? _tmCommodity(_dk) : null;
   if (mx && mx.top_exporters && mx.top_exporters.length) return build(mx.top_exporters.map(e => ({ iso: e.iso, share: e.share_pct })),
     `HHI over the top ${mx.top_exporters.length} exporters in FAOSTAT's ${mx.year} trade matrix (a lower bound: smaller exporters are left out).`);
@@ -45300,7 +45300,7 @@ function _recomputeCommodityMeta(){
       const sameBasis = !/different bases/i.test((com.global && com.global.note) || '');
       const gEx = sameBasis && com.global && Array.isArray(com.global.exports) ? Number(com.global.exports[com.global.exports.length-1]) : NaN;
       const gYr = com.global && Array.isArray(com.global.years) ? com.global.years[com.global.years.length-1] : null;
-      const fmtKt = kt => kt >= 1000 ? (kt/1000).toFixed(1) + ' Mt' : Math.round(kt) + ' kt';
+      const fmtKt = kt => kt >= 1000 ? (kt/1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
       const _mx = _tmCommodity(cm.dataKey);
       if (_mx) {
         _commodityLiveMeta[cm.key] = {
@@ -45647,11 +45647,11 @@ function _cnFactsBlock(facts, skipPrice) {
        [facts.ffpi_component, facts.ffpi_month].filter(Boolean).join(' · ') || null);
   /* These are USDA's current-marketing-year projections, not measured outturns; say which year. */
   const _my = facts.psd_marketing_year_max != null ? 'USDA MY' + facts.psd_marketing_year_max + '/' + String(Number(facts.psd_marketing_year_max) + 1).slice(2) + ' projection' : 'USDA PSD projection';
-  push('Production', _cnNum(facts.global_production_kt) ? _cnNum(facts.global_production_kt) + ' kt' : null,
+  push('Production', _cnNum(facts.global_production_kt) ? _newsFmtKt(facts.global_production_kt) : null,
        [_my, facts.psd_countries_counted != null ? facts.psd_countries_counted + ' countries' : null].filter(Boolean).join(' · '));
-  push('Ending stocks', _cnNum(facts.global_stocks_kt) ? _cnNum(facts.global_stocks_kt) + ' kt' : null,
+  push('Ending stocks', _cnNum(facts.global_stocks_kt) ? _newsFmtKt(facts.global_stocks_kt) : null,
        facts.global_stocks_pct_of_production != null ? facts.global_stocks_pct_of_production + '% of production' : null);
-  push('Imports', _cnNum(facts.global_imports_kt) ? _cnNum(facts.global_imports_kt) + ' kt' : null, null);
+  push('Imports', _cnNum(facts.global_imports_kt) ? _newsFmtKt(facts.global_imports_kt) : null, null);
   if (!chips.length) return '';
   const caveats = [];
   if (facts.psd_countries_excluded_stale_vintage) {
@@ -45863,7 +45863,7 @@ function commodityMarketHTML(key) {
   const mx = meta ? _tmCommodity(meta.dataKey) : null;
   if (!mx) return '';
   const nm = iso => (typeof _displayISO === 'function' && _displayISO(iso)) || iso;
-  const fmtT = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' Mt' : t >= 1e3 ? Math.round(t / 1e3).toLocaleString() + ' kt' : Math.round(t) + ' t';
+  const fmtT = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' million MT' : t >= 1e3 ? (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT' : Math.round(t) + ' MT';
   const silent = new Set(mx.exporters_not_reporting || []);
   const conc = commodityConcentration(key);
   const bar = (pct, col) => `<div class="cmd-mk-bar"><i style="width:${Math.max(2, Math.min(100, pct))}%;background:${col}"></i></div>`;
@@ -45982,7 +45982,7 @@ function showCommodityDetail(key) {
           const mx = _tmCommodity(meta.dataKey), conc = (typeof commodityConcentration === 'function') ? commodityConcentration(key) : null;
           const nm = iso => iso === 'EU27' ? 'EU-27' : (_nameFromISO(iso) || iso);
           const top = mx && mx.top_exporters && mx.top_exporters[0];
-          const fmtT = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' Mt' : Math.round(t / 1e3).toLocaleString() + ' kt';
+          const fmtT = t => t >= 1e6 ? (t / 1e6).toFixed(1) + ' million MT' : (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT';
           const word = meta.dataKey === 'maize' ? /maize|corn/i : new RegExp(meta.key.split(' ')[0], 'i');
           const inForce = (Array.isArray(LIVE.restrictions) ? LIVE.restrictions : []).filter(m => m && m.status !== 'historical'
             && !(m.ends_date && Date.parse(m.ends_date + 'T23:59:59Z') < Date.now()) && word.test(m.commodity || ''));
@@ -46020,7 +46020,7 @@ function showCommodityDetail(key) {
           <div style="margin-bottom:20px;padding:14px 16px;background:var(--bg1);border:1px solid var(--b2);border-radius:3px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
               <div style="font-size:11px;font-weight:700;color:#8aa6c4;text-transform:uppercase;letter-spacing:.08em;">Cited trade corridors</div>
-              <span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:#8aa6c4;background:#8aa6c418;padding:1px 4px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase;">atlas · ${com.unit||'kt'}</span>
+              <span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:#8aa6c4;background:#8aa6c418;padding:1px 4px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase;">atlas · ${!com.unit || com.unit === 'kt' ? 'thousand MT' : com.unit}</span>
               <span style="font-size:11px;color:var(--t3);margin-left:auto;">${fl.length} corridors · ${nObs} observed</span>
             </div>
             ${fl.slice(0,10).map(f=>{
@@ -48210,7 +48210,7 @@ function fsReportMailHref() {
   function fmtKt(v) {
     if (typeof v !== 'number' || !isFinite(v)) return 'n/a';
     var a = Math.abs(v), sign = v > 0 ? '+' : v < 0 ? '-' : '';
-    return a >= 1000 ? sign + (a / 1000).toFixed(1) + ' Mt' : sign + Math.round(a) + ' kt';
+    return a >= 1000 ? sign + (a / 1000).toFixed(1) + ' million MT' : sign + (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT';
   }
   function fmtUsd(v) {
     if (typeof v !== 'number' || !isFinite(v)) return '';
@@ -48299,7 +48299,7 @@ function fsReportMailHref() {
     P.forEach(function (q) { sr += q.sign_right; ev += q.events; if (q.forward && q.forward.events) { fs += q.forward.sign_right; fe += q.forward.events; } });
     return 'Tested on past El Niños held out one at a time, the harvest moved the way the model pointed in ' + sr + ' of ' + ev + ' cases' + (fe ? ' (' + fs + ' of ' + fe + ' when fitted only on earlier harvests)' : '') + '. ' +
       /* 2026-10-05 copy audit: the band quotes the same replay as the Harvests plate (one test, one set of numbers). */
-      (function () { var K = replayCounts(), o = S.replay && S.replay.summary && S.replay.summary.portfolio; return K.n && o ? 'Replayed over ' + K.n + ' past winters with only what was known each September, the total pointed the right way in ' + K.right + ', and its tonnes error (' + (o.mae_kt / 1000).toFixed(1) + ' Mt) was ' + (o.mae_kt > o.mae_yardstick_kt ? 'larger' : 'smaller') + ' than assuming no El Niño effect (' + (o.mae_yardstick_kt / 1000).toFixed(1) + ' Mt). ' : 'The total itself has not been scored. '; })() + 'No past winter exceeded ONI +2.5.';
+      (function () { var K = replayCounts(), o = S.replay && S.replay.summary && S.replay.summary.portfolio; return K.n && o ? 'Replayed over ' + K.n + ' past winters with only what was known each September, the total pointed the right way in ' + K.right + ', and its tonnes error (' + (o.mae_kt / 1000).toFixed(1) + ' million MT) was ' + (o.mae_kt > o.mae_yardstick_kt ? 'larger' : 'smaller') + ' than assuming no El Niño effect (' + (o.mae_yardstick_kt / 1000).toFixed(1) + ' million MT). ' : 'The total itself has not been scored. '; })() + 'No past winter exceeded ONI +2.5.';
   }
   /* 2026-09-30: model quality tier per row, read from data/enso_outlook.json (model_quality, headline), computed in
      build_enso_outlook.py from the forward portfolio hindcast. The page only displays it. */
@@ -48342,7 +48342,7 @@ function fsReportMailHref() {
   /* The tier rule and the scores behind it, for the method fold. Every number is read from the two data files. */
   function modelQualityNote(O) {
     var P = S.pfhind, o = P && P.overall, t = P && P.model_tests; if (!O || !O.model_quality_rule || !o) return '';
-    var mt = function (kt) { return (Math.abs(kt) / 1000).toFixed(1) + ' Mt'; };
+    var mt = function (kt) { return (Math.abs(kt) / 1000).toFixed(1) + ' million MT'; };
     var v0 = t && (t.variants || [])[0], v3 = t && (t.variants || []).filter(function (v) { return v.id === 'A3'; })[0], pl = t && t.pair_level;
     return '<p><b>Model quality tags.</b> ' + esc(O.model_quality_rule) + '</p>' +
       '<p><b>Portfolio scores.</b> Over ' + o.events + ' past El Niño winters the seven pairs added up pointed the right way in ' + o.sign_right + '; the tonnes error was ' + mt(o.mae_kt) + ' against ' + mt(o.mae_yardstick_kt) + ' for assuming no El Niño effect, the total ran ' + mt(o.bias_kt) + (o.bias_kt < 0 ? ' too low' : ' too high') + ' on average, and ' + o.false_alarms + ' predicted falls were rises. ' +
@@ -48443,7 +48443,7 @@ function fsReportMailHref() {
       nowOk.length ? 'Already in the field, ' + obsAt + ': ' + nowOk.map(function (f) { return esc(who(f)) + ' ' + num(f.change_pct_observed, 0) + '%'; }).join(' · ') + '. No tonnes added: USDA’s in-season estimates already include this season.' : '',
       nowWeak.length ? 'Left out of the prose: ' + nowWeak.map(function (f) { var h = hindcastOf(f.iso, f.crop); return esc(who(f)) + ' (direction right in ' + h.sign_right + ' of ' + h.events + ' past El Niños)'; }).join(', ') + '.' : '',
       O.neutral_note ? esc(O.neutral_note) : '',
-      /* 2026-12-14 audit: Brazil's rice baseline (8.7 Mt) read against USDA's 7.4 Mt looked like paddy against milled; both are milled. */
+      /* 2026-12-14 audit: Brazil's rice baseline (8.7 million MT) read against USDA's 7.4 million MT looked like paddy against milled; both are milled. */
       (function () { var rr = chartRows.filter(function (f) { return f.crop === 'rice' && typeof f.neutral_kt === 'number'; }), pad = rr.filter(function (f) { return /FAOSTAT units/.test(f.neutral_area_basis || ''); }), mil = rr.filter(function (f) { return pad.indexOf(f) < 0; });
         return (mil.length ? 'Rice baselines for ' + mil.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' are in milled tonnes, as USDA reports rice: FAOSTAT’s paddy yield and area are scaled by the median USDA/FAOSTAT ratio over the last five harvests.' : '') +
           (pad.length ? (mil.length ? ' ' : '') + 'For ' + pad.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' the rice baseline stays in FAOSTAT paddy tonnes (no checked USDA mapping), so it is not comparable with USDA’s milled figure.' : ''); })(),
@@ -48464,7 +48464,7 @@ function fsReportMailHref() {
     if (hi - lo < 2 * stepKt) { lo -= stepKt; hi += stepKt; }
     var P = function (v) { return ((v - lo) / (hi - lo) * 100); }, pc = function (v) { return P(v).toFixed(2) + '%'; };
     var tickVals = []; for (var tv = lo; tv <= hi; tv += stepKt) tickVals.push(tv);
-    var mt = function (v) { return (v > 0 ? '+' : v < 0 ? '-' : '') + (Math.abs(v) / 1000) + ' Mt'; };
+    var mt = function (v) { return (v > 0 ? '+' : v < 0 ? '-' : '') + (Math.abs(v) / 1000) + ' million MT'; };
     /* Three numbers side by side per harvest: neutral baseline, USDA now, FoodShield scenario with its 90% model range. */
     var cellN = function (f) { return '<b>' + lvl(f.neutral_kt) + '</b>' + (typeof f.neutral_kt_alt === 'number' && typeof f.neutral_kt === 'number' ? '<span>' + f.neutral_harvest + ' crop</span>' : ''); };
     var cellU = function (f) {
@@ -48595,7 +48595,7 @@ function fsReportMailHref() {
     var R = S.replay, C = R && R.comparison_full_record_selection, Sm = R && R.summary;
     if (!R || !R.events || !Sm || !Sm.portfolio || !C || !C.on_common_winters) return '';
     var K = replayCounts(), P = Sm.portfolio, F = C.on_common_winters.same_harness_pairs_chosen_on_full_record;
-    var mt = function (kt) { var a = Math.abs(kt); return (kt < 0 ? '-' : kt > 0 ? '+' : '') + (a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a) + ' kt'); };
+    var mt = function (kt) { var a = Math.abs(kt); return (kt < 0 ? '-' : kt > 0 ? '+' : '') + (a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'); };
     var mtA = function (kt) { return mt(Math.abs(kt)).replace(/^\+/, ''); };
     var worse = P.mae_kt > P.mae_yardstick_kt;
     var lede = bulletList([
@@ -48618,7 +48618,7 @@ function fsReportMailHref() {
       var step = m > 6000 ? 4000 : m > 3000 ? 2000 : 1000, lim = Math.ceil(m / step) * step, ph = ensoPhone(), L0 = 246, R0 = ph ? 560 : 870, RH = 42, T0 = 26, H = T0 + E.length * RH + 30, W = ph ? 600 : 900;
       var X = function (kt) { return L0 + (kt + lim) / (2 * lim) * (R0 - L0); }, g = '', t;
       for (t = -lim; t <= lim; t += step) g += '<line x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + (T0 - 8) + '" y2="' + (H - 26) + '" stroke="' + (t === 0 ? '#8b8980' : '#232a33') + '"' + (t === 0 ? ' stroke-width="1.5"' : '') + '/>' +
-        '<text x="' + X(t).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" class="enso-hw-t">' + (t > 0 ? '+' : t < 0 ? '-' : '') + Math.abs(t / 1000) + (t === 0 ? ' Mt, no effect' : '') + '</text>';
+        '<text x="' + X(t).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" class="enso-hw-t">' + (t > 0 ? '+' : t < 0 ? '-' : '') + Math.abs(t / 1000) + (t === 0 ? ' million MT, no effect' : '') + '</text>';
       g += '<text x="' + X(0).toFixed(1) + '" y="11" text-anchor="middle" class="enso-hw-t enso-rp-zero-top">no effect</text>';
       g += '<text x="0" y="11" class="enso-hw-t enso-rp-colh">As of</text><text x="116" y="11" class="enso-hw-t enso-rp-colh">Outcome</text>';
       E.forEach(function (e, i) {
@@ -48735,7 +48735,7 @@ function fsReportMailHref() {
     var figOf = function (st) {
       var d = function (v) { return Math.abs(v % 1) > 0 ? 1 : 0; }, lo = st.effect_low_pct, hi = st.effect_high_pct, t = String(st.effect_text || '');
       if (typeof lo === 'number' && typeof hi === 'number') return (lo === hi ? num(lo, d(lo)) : num(hi, d(hi)) + ' to ' + num(lo, d(lo))) + '%' + (/per\s*\+?1\s*°C/.test(t) ? ' per °C' : '');
-      var m = t.match(/(?:from\s)?[\d.,]+(?:\s(?:to|–)\s[\d.,]+)?\s?(?:Mt|kt|t)\b(?:\s(?:per 1 °C|maize))?/);
+      var m = t.match(/(?:from\s)?[\d.,]+(?:\s(?:to|–)\s[\d.,]+)?\s?(?:million MT|MT|Mt|kt|t)\b(?:\s(?:per 1 °C|maize))?/);
       if (!m) return '';
       if (/^from\s/.test(m[0])) return m[0].replace(/^from\s/, '').replace(/\s(?:to|–)\s/, ' → ');
       return (/\blost\b|\bloss/.test(t) && !/^[−-]/.test(m[0]) ? '-' : '') + m[0];
@@ -50899,11 +50899,11 @@ function fsReportMailHref() {
     return 'Modelled scenario, not a forecast: potential import need ' + recAt(rec) + ' and the fitted yields repeat · fill = tonnes, ochre outline = part lost from its own harvest.';
   }
   function paysLegend() {
-    var lab = ['under 100 kt', '100-250 kt', '250 kt-1 Mt', '1 Mt and more'];
+    var lab = ['under 100,000 MT', '100,000-250,000 MT', '250,000 to 1 million MT', '1 million MT and more'];
     var sw = '<svg class="enso-key-steps" aria-hidden="true" width="' + (PAY_COLS.length * 30 + 8) + '" height="26" viewBox="0 0 ' + (PAY_COLS.length * 30 + 8) + ' 26">' +
       PAY_COLS.map(function (c, i) { return '<rect x="' + (4 + i * 30) + '" y="2" width="29" height="10" fill="' + c + '"/>'; }).join('') +
       ['100', '250', '1k'].map(function (b, i) { return '<text x="' + (4 + (i + 1) * 30 - .5) + '" y="24" text-anchor="middle" font-size="11" fill="#a3a198" font-family="Geist Mono, monospace">' + b + '</text>'; }).join('') + '</svg>';
-    return '<div class="enso-legend-block"><div class="enso-legend-t">Potential import need, kt · FoodShield model · modelled</div>' + sw +
+    return '<div class="enso-legend-block"><div class="enso-legend-t">Potential import need, MT · FoodShield model · modelled</div>' + sw +
       krow('<svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12"><rect x="1" y="1" width="16" height="10" fill="#6388ab" stroke="#c9773a" stroke-width="2"/></svg>', 'Part lost from its own harvest', 'the rest: a supplier’s harvest short') +
       '<div class="enso-key-foldable"><p>Steps: ' + esc(lab.join(', ')) + '. Each chip gives the total, then the part lost from its own harvest (ochre square) and the part a supplier no longer sends (blue).</p></div>' +
       '<div class="enso-key-foldable"><p>Same rows as the buyer ledger below: the FoodShield harvest model at ONI ' + num(((S.outlook || {}).cases || { record: {} }).record.oni, 1) + '; a supplier’s lost exports fall on its buyers by UN Comtrade share, capped at each buyer’s usual imports (USDA).</p></div></div>';
@@ -51809,7 +51809,7 @@ function fsReportMailHref() {
       var title = block.querySelector('.enso-legend-t').textContent;
       note.textContent = /Domestic food inflation/.test(title) ? 'Fixed anchors at -10%, 0% and +30%; values beyond the ends take the end colours.' : /Sea-surface/.test(title) ? ({ class: sstSeason().label + ' average of past El Niños; same colours as the 2026 maps but against 1991-2020, so compare shapes, not exact degrees.', winter: sstSeason().label + ' of one El Niño; same colours as the 2026 maps but against 1991-2020, so compare shapes, not exact degrees.', outlook: 'Forecast mean for ' + ((olSeason() || {}).label || 'the season') + '; same colours, but each model’s own normal, so it reads a little warm.', month: 'Monthly mean; ±5 °C, the same baseline as the 7-, 14- and 30-day maps.' }[sstScene().view] || '') :  /* now: the window is in the key's title and the ramp ends say ±5 (2026-09-30) */
         /teleconnection/.test(title) ? 'Published regional membership.' : /Shipping/.test(title) ? '' :
-        /Grain imports/.test(title) ? 'Circle area: tonnes imported, 100 kt and up.' :
+        /Grain imports/.test(title) ? 'Circle area: MT imported, 100,000 MT and up.' :
         /shock|crop/.test(title) ? 'Ochre falls; teal rises; three rough size steps.' + (modelOni() < 0 ? ' Under La Niña the ONI is negative, so a positive slope is a fall.' : '') :
         /coverage/i.test(title) ? 'Share with a detected signal.' : '';
       /* 2026-09-27 (Fedde: "this takes up way too much space"): the key shows each mark and its name on one
@@ -52938,7 +52938,7 @@ function fsReportMailHref() {
       now.push('Gatún ' + G.gatun.latest.value.toFixed(2) + ' ft, ' + Math.abs(G.gatun.vs_median_ft).toFixed(2) + ' ft '  /* 2026-12-14: one Now format on the lens, 2 decimals */ + (G.gatun.vs_median_ft < 0 ? 'below' : 'above') + ' median (' + shortDay(G.gatun.latest.date) + ')');
     else if (gauge && gauge.g && gauge.g.latest) now.push(String(gauge.short || gauge.text.split(',')[0]).replace(/(^|\s)-(\d)/g, '$1-$2') + ' (' + shortDay(gauge.g.latest.date) + ')');
     out += '<span class="enso-lc-r"><em>Now</em> ' + (now.length ? esc(now.join(' · ')) : 'no current reading in the feeds') + '</span>' + outlookRow;
-    if (ln.id === 'panama' && F && F.latest) out += '<span class="enso-lc-r is-more"><em>Freight</em> ' + esc('Gulf minus Pacific NW to Japan $' + F.latest.value.toFixed(2) + '/t (' + isoText(String(F.latest.date).slice(0, 7)) + ')' + (typeof F.yoy_pct === 'number' ? ', ' + num(F.yoy_pct, 0) + '% y/y' : '') + '. Buyers can reroute; the cost shows up here.') + '</span>';
+    if (ln.id === 'panama' && F && F.latest) out += '<span class="enso-lc-r is-more"><em>Freight</em> ' + esc('Gulf minus Pacific NW to Japan $' + F.latest.value.toFixed(2) + '/MT (' + isoText(String(F.latest.date).slice(0, 7)) + ')' + (typeof F.yoy_pct === 'number' ? ', ' + num(F.yoy_pct, 0) + '% y/y' : '') + '. Buyers can reroute; the cost shows up here.') + '</span>';
     return out;
   }
   function drawLanes() {
@@ -53019,7 +53019,7 @@ function fsReportMailHref() {
     (S.portPins || []).forEach(function (l) { try { if (S.map) S.map.removeLayer(l); } catch (e) {} }); S.portPins = [];
     var P = ((S.ports && S.ports.ports) || []).filter(function (p) { return typeof p.lat === 'number' && typeof p.lon === 'number'; }), need = portScenarioText();
     if (!P.length) return;
-    var kt = function (t) { return t >= 1e6 ? (t / 1e6).toFixed(2) + ' Mt' : Math.round(t / 1e3) + ' kt'; }, yy = function (v) { return typeof v === 'number' ? (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0) + '%' : 'n/a'; };
+    var kt = function (t) { return t >= 1e6 ? (t / 1e6).toFixed(2) + ' million MT' : (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT'; }, yy = function (v) { return typeof v === 'number' ? (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0) + '%' : 'n/a'; };
     /* 2026-10-05 review: the label is the change against the 2019-2025 average for these weeks (one 28-day window a year
        earlier flips the sign at Djibouti, Port Sudan, Berbera and Nacala); the tooltip keeps the year-on-year change. */
     var lab0 = function (p) { return typeof p.vs_mean_pct === 'number' ? p.vs_mean_pct : p.yoy_pct; };
@@ -54037,7 +54037,7 @@ function fsReportMailHref() {
       '<div class="enso-legend-row">' + sw(0.1, 5) + ' <span>under a quarter imported, for the grain it depends on most</span></div>' +
       '<div class="enso-legend-row">' + sw(0.3, 5) + ' <span>a quarter to a half</span></div>' +
       '<div class="enso-legend-row">' + sw(0.6, 5) + ' <span>half or more</span></div>' +
-      '<div class="ctr-note">Circle area: tonnes of wheat, maize and rice imported (100 kt and up); colour: the import share of the grain the country depends on most (100 kt of use and up).</div></div>';
+      '<div class="ctr-note">Circle area: MT of wheat, maize and rice imported (100,000 MT and up); colour: the import share of the grain the country depends on most (100,000 MT of use and up).</div></div>';
   }
 
   /* ── Harvests map: the 2027 harvests and the trade around them ─────────────
@@ -54150,7 +54150,7 @@ function fsReportMailHref() {
   function unitTail(r) { var u = String((r && r.production_unit) || 't'); return u === 't' ? '' : ' ' + u.replace(/^t /, ''); }
   function fmtKtU(v, r) { return fmtKt(v) + unitTail(r); }
   /* One unit per list (design review 2026-12-14): map callouts and the ranking print Mt with one decimal. */
-  function fmtMt(v) { if (typeof v !== 'number' || !isFinite(v)) return 'n/a'; var a = Math.abs(v) / 1000; return (v > 0 ? '+' : v < 0 ? '-' : '') + (a < 0.05 && a > 0 ? '<0.1' : a.toFixed(1)) + ' Mt'; }
+  function fmtMt(v) { if (typeof v !== 'number' || !isFinite(v)) return 'n/a'; var a = Math.abs(v) / 1000; return (v > 0 ? '+' : v < 0 ? '-' : '') + (a < 0.05 && a > 0 ? '<0.1' : a.toFixed(1)) + ' million MT'; }
   function storyCase() { var O = S.outlook || {}; return (O.cases && (O.cases[O.who_pays_case] || O.cases.record)) || null; }
   /* The harvests the 2027 plate names: fitted, not yet in the field, 150 kt or more at its winter; largest first. */
   function harvestStories() {
@@ -54778,14 +54778,14 @@ function fsReportMailHref() {
   /* Freight and volumes: what grain shipping costs and how much is moving, USDA AgTransport. */
   function freightParts() {
     var F = S.freight && S.freight.series; if (!F) return { cell: '', fold: '', spread: null };
-    var fmt = function (sr, v) { return /\$/.test(sr.unit) ? '$' + v.toFixed(2) + '/t' : /short/.test(sr.unit) ? Math.round(v / 1000) + 'k short t' : (v >= 1e6 ? (v / 1e6).toFixed(2) + ' Mt' : Math.round(v / 1000) + ' kt'); };
+    var fmt = function (sr, v) { return /\$/.test(sr.unit) ? '$' + v.toFixed(2) + '/MT' : /short/.test(sr.unit) ? Math.round(v / 1000) + 'k short t' : (v >= 1e6 ? (v / 1e6).toFixed(2) + ' million MT' : (Math.round(v / 1000) * 1000).toLocaleString('en-GB') + ' MT'); };
     var spark = function (pts) {
       pts = (pts || []).slice(-104); if (pts.length < 6) return '';
       var vs = pts.map(function (q) { return q.value; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), w = 140, h = 28;
       var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + (i / (pts.length - 1) * w).toFixed(1) + ',' + (h - 1 - (q.value - lo) / ((hi - lo) || 1) * (h - 2)).toFixed(1); }).join(' ');
       return '<svg class="enso-freight-spark" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#ebe9e2" stroke-width="1.2"/></svg>';
     };
-    var rows = [['ocean_gulf_pnw_spread', 'Gulf minus Pacific NW freight to Japan', (function () { var g = F.ocean_gulf_japan, n = F.ocean_pnw_japan; return g && n && g.latest && n.latest ? 'Gulf $' + g.latest.value.toFixed(2) + '/t' + (g.year_ago ? ' (a year earlier $' + g.year_ago.value.toFixed(2) + ')' : '') + ' · Pacific NW $' + n.latest.value.toFixed(2) + '/t' + (n.year_ago ? ' ($' + n.year_ago.value.toFixed(2) + ')' : '') : 'extra cost of shipping from the Gulf (the Panama route)'; })()], ['ocean_gulf_japan', 'Ocean freight, US Gulf → Japan', ''], ['ocean_pnw_japan', 'Ocean freight, Pacific NW → Japan', ''],
+    var rows = [['ocean_gulf_pnw_spread', 'Gulf minus Pacific NW freight to Japan', (function () { var g = F.ocean_gulf_japan, n = F.ocean_pnw_japan; return g && n && g.latest && n.latest ? 'Gulf $' + g.latest.value.toFixed(2) + '/MT' + (g.year_ago ? ' (a year earlier $' + g.year_ago.value.toFixed(2) + ')' : '') + ' · Pacific NW $' + n.latest.value.toFixed(2) + '/MT' + (n.year_ago ? ' ($' + n.year_ago.value.toFixed(2) + ')' : '') : 'extra cost of shipping from the Gulf (the Panama route)'; })()], ['ocean_gulf_japan', 'Ocean freight, US Gulf → Japan', ''], ['ocean_pnw_japan', 'Ocean freight, Pacific NW → Japan', ''],
       ['inspections_ms_gulf', 'Grain inspected for export, Mississippi Gulf', 'week'], ['inspections_pnw', 'Grain inspected for export, Pacific NW', 'week'], ['barge_grain_total', 'Grain moved by barge, three key locks', 'week']]
       .filter(function (r) { return F[r[0]] && F[r[0]].latest; });
     /* One freight row: the Gulf premium, with both legs; volumes go in a fold. */
@@ -55354,7 +55354,7 @@ function fsReportMailHref() {
         st && st.latest ? '<b>River:</b> St. Louis ' + r1(st.latest.value) + ' ft' + (st.forecast_min ? ', forecast ' + st.forecast_min.ft.toFixed(1) + ' ft by ' + esc(stamp(new Date(st.forecast_min.t))) : '') + '.' : '',
         bg && bg.latest ? '<b>Barge:</b> ' + Math.round(bg.latest.value) + '% of the benchmark tariff' + (bh != null && bg.latest.value >= bh ? ', a 12-month high' : '') + '.' : '',
         gl && gl.latest ? '<b>Gulf:</b> ' + Math.round(gl.latest.value) + ' grain ships loaded in seven days' + (sw && typeof sw.median === 'number' ? ' (median ' + Math.round(sw.median) + ')' : '') + '.' : '',
-        sp && sp.latest ? '<b>Ocean:</b> Gulf to Japan costs $' + sp.latest.value.toFixed(0) + '/t more than the Pacific Northwest' + (sp.year_ago ? ' ($' + sp.year_ago.value.toFixed(0) + ' a year ago)' : '') + '.' : '']);
+        sp && sp.latest ? '<b>Ocean:</b> Gulf to Japan costs $' + sp.latest.value.toFixed(0) + '/MT more than the Pacific Northwest' + (sp.year_ago ? ' ($' + sp.year_ago.value.toFixed(0) + ' a year ago)' : '') + '.' : '']);
     })();
     if (cells.length) {
       /* 2026-09-29 audit (Fedde: "What am I looking at? Is this needed?"): the US chain is context for Panama, not an
@@ -55401,7 +55401,7 @@ function fsReportMailHref() {
        the same window in earlier years, and the monthly line carries the trend. */
     var P = (S.ports && S.ports.ports) || [];
     if (P.length) {
-      var kt = function (t) { return t >= 1e6 ? (t / 1e6).toFixed(2) + ' Mt' : Math.round(t / 1e3) + ' kt'; };
+      var kt = function (t) { return t >= 1e6 ? (t / 1e6).toFixed(2) + ' million MT' : (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT'; };
       var sgn = function (v) { return v == null ? '<span class="enso-ol-na">n/a</span>' : num(v, 0) + '%'; };
       var spark = function (m) {
         var pts = (m || []).slice(0, -1).slice(-24); if (pts.length < 3) return '';
@@ -55963,7 +55963,7 @@ function fsReportMailHref() {
       { k: 'Soybeans', p: price('soybeans'), m: marksFor('soybeans', /soy/i) }
     ].filter(function (x) { return x.p || x.m.length; });
     if (!items.length) { el.innerHTML = ''; return; }
-    var pm = function (p) { return '$' + Math.round(p.usd_per_t).toLocaleString('en-US') + '/t' + (p.yoy != null ? ' · ' + (p.coarse ? '≈' : '') + num(p.yoy, 0) + '% y/y' : ''); };
+    var pm = function (p) { return '$' + Math.round(p.usd_per_t).toLocaleString('en-US') + '/MT' + (p.yoy != null ? ' · ' + (p.coarse ? '≈' : '') + num(p.yoy, 0) + '% y/y' : ''); };
     var body = items.map(function (x) {
       var dated = x.m.filter(function (q) { return q.at != null; }).sort(function (a, b) { return a.at - b.at; }), nx = dated[0], open = x.m.filter(function (q) { return q.at == null; });
       var places = x.m.map(function (q) { return q.place; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
@@ -57181,7 +57181,7 @@ function fsReportMailHref() {
   }
   /* The model's track record and its limit, in one line under the headline. */
   function harvestTrust() {
-    var o = S.replay && S.replay.summary && S.replay.summary.portfolio, T = S.dist && S.dist.target, mt = function (v) { return (v / 1000).toFixed(1) + ' Mt'; }, out = [];
+    var o = S.replay && S.replay.summary && S.replay.summary.portfolio, T = S.dist && S.dist.target, mt = function (v) { return (v / 1000).toFixed(1) + ' million MT'; }, out = [];
     if (o && o.winters && typeof o.mae_kt === 'number' && typeof o.mae_yardstick_kt === 'number') out.push('Treat the size with care: replayed on ' + o.winters + ' past winters, the model missed the total by ' + mt(o.mae_kt) + ' on average, against ' + mt(o.mae_yardstick_kt) + ' for assuming no effect.');
     if (T && typeof T.prob_oni_above_record === 'number') { var p = Math.round(T.prob_oni_above_record * 100); if (p >= 5) out.push((p >= 50 ? 'This El Niño is likely stronger' : 'This El Niño could be stronger') + ' than any winter it learned from (' + p + '% of simulated winters pass ONI ' + num(T.record_oni, 1) + ').'); }
     return out.join(' ');
@@ -57640,7 +57640,7 @@ function fsReportMailHref() {
       if (/\d/.test(n.nodeValue) && !n.parentElement.closest('svg,canvas,select,option,script,style,.enso-num,.enso-sr,.enso-news-t,.enso-rail-links a,.enso-bul-t,.pac-plate')) nodes.push(n);
     }
     nodes.forEach(function (node) {
-      var pieces = node.nodeValue.split(/([+−-]?\d+(?:[.,]\d+)*(?:\s?(?:°[CNSWE]|%|kt|hPa|mm|Mt|ft|pp))?)/g);
+      var pieces = node.nodeValue.split(/([+−-]?\d+(?:[.,]\d+)*(?:\s?(?:°[CNSWE]|%|million MT|MT|kt|hPa|mm|Mt|ft|pp))?)/g);
       if (pieces.length < 2) return;
       var frag = document.createDocumentFragment();
       pieces.forEach(function (t, i) {
@@ -57915,7 +57915,7 @@ function fsReportMailHref() {
     var t = d.where === 'weak' ? 'exploratory' : d.tier, txt = d.where === 'weak' ? 'weak evidence' : d.where === 'in_season' ? t + ', in season' : t;
     return '<span class="enso-mq is-' + esc(t) + '">' + esc(txt) + '</span>';
   }
-  function hvAmt(t) { var a = Math.abs(t); return a >= 1e6 ? (t / 1e6).toFixed(a >= 1e7 ? 0 : 1) + ' Mt' : Math.round(t / 1000) + ' kt'; }
+  function hvAmt(t) { var a = Math.abs(t); return a >= 1e6 ? (t / 1e6).toFixed(a >= 1e7 ? 0 : 1) + ' million MT' : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; }
   function hvChart(d) {
     var H = (d.production_history || []).filter(function (p) { return typeof p[1] === 'number'; });
     if (H.length < 3) return '<p class="enso-hvd-none">No FAOSTAT production record to draw.</p>';
@@ -58240,7 +58240,7 @@ function fsReportMailHref() {
     ]) + '</details>';
     var price = {}, basis = { 'Maize': 'US No. 2 yellow maize, US Gulf, free on board', 'Rice, Thai 5%': 'Thai 5% white rice, Bangkok, free on board' };
     (O.who_pays || []).forEach(function (w) { if (w.price && w.price.series) price[w.price.series] = w.price; });
-    var priceTxt = Object.keys(price).map(function (k) { return (basis[k] || k) + ': $' + Math.round(price[k].usd_per_t) + '/t, ' + isoText(price[k].month); }).join('; ');
+    var priceTxt = Object.keys(price).map(function (k) { return (basis[k] || k) + ': $' + Math.round(price[k].usd_per_t) + '/MT, ' + isoText(price[k].month); }).join('; ');
     var sens = (R.sensitivity || []).map(function (s) { var u = 0, o = 0; Object.keys(R.aggregate || {}).forEach(function (c) { u += R.aggregate[c][s.key].usual.residual_kt; o += R.aggregate[c][s.key].open.residual_kt; }); return '<tr><th scope="row">' + Math.round(s.stock_share * 100) + '% stocks · ' + Math.round(s.slack_share * 100) + '% slack</th><td>' + kt(u) + '</td><td>' + (o < 1 ? 'none' : kt(o)) + '</td></tr>'; }).join('');
     var assumptions = '<details class="enso-evidence-note"><summary>Replacement sensitivity and assumptions</summary><table class="enso-outlook-table"><thead><tr><th>Headroom</th><th>Left short, usual</th><th>Left short, with global headroom</th></tr></thead><tbody>' + sens + '</tbody></table>' + bulletList([
       'Each named buyer’s lost supply is capped at its usual imports. Usual suppliers can ship at most ' + R.params.usual_ramp_x + '× their normal volume to that buyer.',
@@ -58301,7 +58301,7 @@ function fsReportMailHref() {
       if (from.length) P.push(meas.length ? 'Export measure in force: ' + meas.map(function (r) { return esc(r.country) + ' ' + esc(String(r.commodity).toLowerCase()) + ' ' + esc(r.measure); }).join('; ') + '.'
         : 'No export measure on ' + esc(cn) + ' by ' + from.map(function (i) { return esc(nm(i)); }).join(', ').replace(/, ([^,]*)$/, ' or $1') + ' on the trade-measures list.');
       var fr = R.freight_signal;
-      if (fr && fr.latest && typeof fr.vs_baseline_pct === 'number') P.push('Grain freight, ' + esc(fr.series.replace(/^Ocean freight, /, '').replace(/ \(grain\)$/, '')) + ': $' + Math.round(fr.latest.value) + '/t in ' + esc(isoText(fr.latest.date).replace(/^\d+ /, '')) + ', ' + (fr.vs_baseline_pct > 0 ? '+' : '-') + Math.round(Math.abs(fr.vs_baseline_pct)) + '% against the ' + esc(fr.baseline_label) + ' (USDA, a proxy route).');
+      if (fr && fr.latest && typeof fr.vs_baseline_pct === 'number') P.push('Grain freight, ' + esc(fr.series.replace(/^Ocean freight, /, '').replace(/ \(grain\)$/, '')) + ': $' + Math.round(fr.latest.value) + '/MT in ' + esc(isoText(fr.latest.date).replace(/^\d+ /, '')) + ', ' + (fr.vs_baseline_pct > 0 ? '+' : '-') + Math.round(Math.abs(fr.vs_baseline_pct)) + '% against the ' + esc(fr.baseline_label) + ' (USDA, a proxy route).');
       P.push('Not in the loaded feeds: contracts and tenders, inland road and rail capacity, and grain type' + (q.crop === 'corn' ? ' (white or yellow maize)' : '') + '.');
       /* Over the 35-word rule as paragraphs: one summary line, the checks in a fold. */
       return '<p>No contract or tender data; ' + (gw.length ? 'gateway ports, ' : '') + 'export rules and freight are checked.</p><details class="enso-evidence-note"><summary>Delivery checks</summary>' +
@@ -58727,11 +58727,11 @@ function fsReportMailHref() {
     /* 2026-10-05 (owner: "improve the way this text is written"): one fact per line, the scenario named first. */
     var cl = [], nmP = esc(nameFor(p.iso)), byCust = rp && rp.buyers.some(function (b) { return b.kind === 'buyer'; });
     if (typeof f.change_pct_record === 'number') cl.push((typeof scenarioOni === 'number' ? (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(recAt({ oni: scenarioOni })) + ', the' : 'The') + ' model ' + (f.change_pct_record < 0 ? 'cuts ' : 'raises ') + nmP + '’s ' + esc(cw) + ' harvest by ' + Math.round(Math.abs(f.change_pct_record)) + '%.');
-    /* 2026-10-05 copy audit: name both parts, so 6.4 Mt here and 4.8 Mt on the absorb chart read as one sum. */
+    /* 2026-10-05 copy audit: name both parts, so 6.4 million MT here and 4.8 million MT on the absorb chart read as one sum. */
     var needOwn = rp ? rp.buyers.filter(function (b) { return b.kind === 'own'; }).reduce(function (a, b) { return a + (b.need_kt || 0); }, 0) : 0;
     if (tr) cl.push('That is ' + kt(tr.need) + ' of potential import need' + (byCust ? ' for ' + nmP + ' and its customers' + (needOwn >= 1 && tr.need - needOwn >= 1 ? ' (' + kt(needOwn) + ' for ' + nmP + ', ' + kt(tr.need - needOwn) + ' for its customers)' : '') : '') + (tr.short >= 1 ? ', ' + kt(tr.short) + ' of it beyond what usual suppliers can send' : '') + '.');
     /* 2026-12-14 audit: who_pays allocates lost exports to the five largest buyers; the rest ("other buyers") is not routed
-       in the replacement file, so without this line the trade figure reads 0.6 Mt short of the harvest loss. */
+       in the replacement file, so without this line the trade figure reads 0.6 million MT short of the harvest loss. */
     if (tr && rp && rp.unrouted_other_buyers_kt >= 1) cl.push('Another ' + kt(rp.unrouted_other_buyers_kt) + ' of lost exports to smaller buyers is not traced here.');
     if (typeof acc === 'number' && typeof LN.acc.line === 'number') cl.push(esc(who) + '’s economic buffers are ' + (acc >= LN.acc.line ? 'weak' : 'on the stronger side') + (ip && typeof ip.phase3plus_count === 'number' ? '; ' + ipcM(ip.phase3plus_count) + ' people are already in IPC Phase 3 or worse' : '') + '.');
     else if (ip && typeof ip.phase3plus_count === 'number') cl.push(ipcM(ip.phase3plus_count) + ' people in ' + esc(who) + ' are already in IPC Phase 3 or worse.');
@@ -59381,7 +59381,7 @@ function fsReportMailHref() {
 .fsn-lead{position:absolute;left:50%;top:32px;height:1.5px;background:#c9c6bd;opacity:.75;transform-origin:0 50%;pointer-events:none;}
 /* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
    a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
-.fsn-pin,.fsd-mk{--pc:#c9ccd2;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:4px;background:#141a22;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 70%,#141a22);box-shadow:0 2px 6px rgba(0,0,0,.5);}
+.fsn-pin{--pc:#c9ccd2;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:4px;background:#141a22;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 70%,#141a22);box-shadow:0 2px 6px rgba(0,0,0,.5);}
 .fsn-pin-wrap:hover .fsn-pin{background:#222b37;}.fsn-pin-wrap.is-open .fsn-pin{background:var(--pc);color:#141a22;}
 .fsn-back{background:none;border:0;padding:0;min-height:28px;color:var(--t2);font:500 12px/1.3 'Geist',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}.fsn-back:hover{color:var(--t1);}
 .fsn-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:inherit;border:solid color-mix(in srgb,var(--pc) 70%,#141a22);border-width:0 1px 1px 0;}
@@ -59452,68 +59452,20 @@ a.fsn-hl:hover{text-decoration:underline;}
 <script src="js/fs-news-map.js"></script>
 <!-- 2026-12-14 — Live disturbances layer on the Explore map (js/fs-dist-map.js). -->
 <style id="fs-dist-map-styles">
-.fsd-wrap{background:none;border:0;}
-.fsd-mk{--pc:var(--dc);transition:transform .12s;}
-.fsd-mk.is-ctx{background:#0e1218;color:var(--dc);border-color:var(--dc);border-style:dashed;}
-.fsd-wrap:hover .fsd-mk,.fsd-wrap:focus-visible .fsd-mk{transform:scale(1.12);opacity:1 !important;}
-.fsd-wrap:focus-visible{outline:none;}
-.fsd-wrap:focus-visible .fsd-mk{box-shadow:0 0 0 2px var(--accent);}
-.fsd-n{position:absolute;top:-7px;right:-9px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--t1);color:var(--bg0);font:600 9.5px/15px 'Geist Mono',monospace;text-align:center;}
-.fsd-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);padding:7px 9px;width:240px;box-sizing:border-box;white-space:normal;font:12px/1.4 'Geist',sans-serif;}
-.fsd-tip::before{display:none;}
-.fsd-tip b{display:block;font-weight:500;margin:3px 0 2px;}
-.fsd-tip small{display:block;font:10.5px/1.4 'Geist Mono',monospace;color:var(--t2);}
-.fsd-tip small.fsd-tip-k{color:var(--t-meta);margin-top:3px;}
-.fsd-tip-h{display:flex;align-items:center;gap:5px;color:var(--dc);font:500 10px/1.2 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;}
-.fsd-popup .leaflet-popup-content-wrapper,.fsd-popup .leaflet-popup-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);}
-.fsd-popup .leaflet-popup-content{margin:10px 12px;}
-.fsd-popup a.leaflet-popup-close-button{color:var(--t2);}
-.fsd-pop{font:12px/1.45 'Geist',sans-serif;max-height:340px;overflow:auto;}
-.fsd-pop-h{font:500 10px/1.3 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin:0 18px 6px 0;display:flex;flex-wrap:wrap;gap:4px 8px;}
-.fsd-pop-h span{text-transform:none;letter-spacing:0;color:var(--t-meta);}
-.fsd-row{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--b1);}
-.fsd-row:first-of-type{border-top:0;}
-.fsd-ri{flex:none;color:var(--dc);padding-top:1px;}
-.fsd-rt{min-width:0;}
-.fsd-rt b{display:block;font-weight:500;color:var(--t1);}
-.fsd-rt small{display:block;font:10.5px/1.45 'Geist Mono',monospace;color:var(--t2);margin-top:2px;}
-.fsd-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
-.fsd-a{background:none;border:1px solid var(--b2);color:var(--accent);font:500 11px 'Geist',sans-serif;padding:3px 7px;border-radius:3px;cursor:pointer;text-decoration:none;}
-.fsd-a:hover{border-color:var(--accent-dim);background:var(--accent-bg);}
-.fsd-more{border-top:1px solid var(--b1);padding-top:7px;font-size:11px;color:var(--t2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-#map-canvas #map-dist-legend{top:18px;left:auto;right:18px;z-index:880;max-width:none;width:252px;max-height:calc(100% - 80px);overflow:auto;box-sizing:border-box;padding:0;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;font-family:'Geist',sans-serif;}
-#map-canvas #map-dist-legend:not(.open){display:none;}
-.fsd-leg>summary{cursor:pointer;padding:9px 11px;font:500 10px/1.3 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t1);list-style-position:inside;}
-.fsd-leg>summary span{display:block;margin-top:2px;padding-left:14px;text-transform:none;letter-spacing:0;color:var(--t-meta);}
-.fsd-leg[open]>summary{border-bottom:1px solid var(--b1);}
-.fsd-chips{display:flex;flex-wrap:wrap;gap:3px;padding:8px 10px 2px;}
-.fsd-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg1);border:1px solid var(--b2);color:var(--t2);font:500 10.5px/1 'Geist',sans-serif;padding:3px 6px;border-radius:3px;cursor:pointer;min-height:24px;}
-.fsd-chip svg{color:var(--dc);flex:none;}
-.fsd-chip b{font:500 10px 'Geist Mono',monospace;color:var(--t-meta);}
-.fsd-chip[aria-pressed="true"]{color:var(--t1);border-color:color-mix(in srgb,var(--dc) 55%,var(--b2));}
-.fsd-chip[aria-pressed="false"]{opacity:.55;text-decoration:line-through;text-decoration-color:var(--t-meta);}
-.fsd-chip:hover{border-color:var(--b3);}
-.fsd-chip:focus-visible,.fsd-a:focus-visible,.fsd-leg>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
-.fsd-key{list-style:none;margin:0;padding:7px 10px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--t2);}
-.fsd-key li{display:flex;align-items:center;gap:5px;}
-.fsd-key i{flex:none;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--t2);}
-.fsd-key i.fsd-k-ctx{border-style:dashed;}
-.fsd-key i.fsd-k-out{width:16px;height:9px;border:2px solid var(--oc);border-radius:1px;background:transparent;}  /* 2026-12-20: ACLED conflict outline */
-.fsd-ckey{padding-top:6px;}
-.fsd-key i.fsd-k-n{width:auto;min-width:14px;height:14px;border:0;background:var(--t1);color:var(--bg0);font:600 9px/14px 'Geist Mono',monospace;font-style:normal;text-align:center;border-radius:7px;}
-.fsd-age{display:flex;gap:3px;padding:6px 10px 0;font:10px 'Geist Mono',monospace;color:var(--t1);}
-.fsd-age::before{content:'Age';color:var(--t-meta);margin-right:4px;}
-.fsd-age span{flex:1;text-align:center;background:var(--bg4);border-radius:2px;padding:2px 0;}
-.fsd-src{margin:0;padding:6px 10px 8px;font-size:10px;line-height:1.45;color:var(--t-meta);}
-@media (max-width:600px){
-  /* Phone: beside the risk legend, above the credits line and the Map layers bar. */
-  #map-canvas #map-dist-legend{top:auto;bottom:70px;right:10px;width:auto;left:228px;max-height:60%;}
-  .fsd-leg>summary{padding:8px 9px;}
-  .fsd-leg>summary span{padding-left:0;}
-  #map-canvas.fs-mode-risk #map-legend{bottom:70px;}
-  #map-canvas.fs-mode-risk .leaflet-bottom.leaflet-right{bottom:50px;}
-}
-@media (prefers-reduced-motion:reduce){.fsd-mk{transition:none;}}
+.fsd-dot{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--pc);border:2px solid #141a22;}
+.fsd-wrap:hover .fsd-dot,.fsd-wrap.is-open .fsd-dot{outline:2px solid #f2efe6;}
+#map-canvas #map-dist-legend{top:18px;left:auto;right:18px;z-index:905;max-width:none;width:auto;padding:0;background:none;border:0;border-radius:0;font-family:'Geist',sans-serif;}
+#map-canvas #map-dist-legend.is-panel{width:340px;max-height:calc(100% - 110px);overflow:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:10px 14px;box-sizing:border-box;box-shadow:var(--shadow-md);}
+.fsd-tab{min-height:32px;padding:0 12px;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:500 12.5px 'Geist',sans-serif;cursor:pointer;}.fsd-tab:hover{background:var(--bg3);}
+#map-dist-legend :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.fsd-lede{margin:0 0 4px;font-size:13px;line-height:1.45;color:var(--t2);}
+.fsd-sec{margin-top:14px;}.fsd-sec h4{margin:0 0 4px;font:600 14px/1.3 'Geist',sans-serif;color:var(--t1);}.fsd-sec p{margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--t2);}.fsd-sec ul,.fsd-rep{list-style:none;margin:0;padding:0;}
+#map-dist-legend .fsn-row{grid-template-columns:16px minmax(0,1fr) auto;min-height:40px;font-size:13px;}#map-dist-legend .fsn-row svg,.fsd-rep svg{color:var(--pc);}
+#map-dist-legend .fsn-row small{font-size:12px;line-height:1.35;}#map-dist-legend .fsn-row b{font:600 13px/1.2 'Geist',sans-serif;font-variant-numeric:tabular-nums;text-align:right;}#map-dist-legend .fsn-row b small{font-size:11.5px;}
+.fsd-rep li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;}.fsd-rep li>svg{margin-top:2px;}.fsd-rep span{font-size:12.5px;line-height:1.4;color:var(--t1);}.fsd-rep small{display:flex;gap:12px;font-size:12px;line-height:1.45;color:var(--t2);}
+.fsd-a{background:none;border:0;padding:0;color:var(--accent);font:500 12px/1.45 'Geist',sans-serif;cursor:pointer;}.fsd-a:hover{text-decoration:underline;}
+.fsd-okey{display:grid;gap:3px;padding:8px 10px;border-top:1px solid var(--b1);font-size:11.5px;line-height:1.35;color:var(--t2);}.fsd-okey span{display:flex;align-items:center;gap:7px;}.fsd-okey i{width:15px;height:9px;box-sizing:border-box;border:2px solid var(--oc);}
+@media (max-width:600px){#map-canvas.fs-mode-risk #map-legend{bottom:70px;}#map-canvas.fs-mode-risk .leaflet-bottom.leaflet-right{bottom:50px;}#map-canvas #map-dist-legend{top:auto;bottom:70px;right:10px;}#map-canvas #map-dist-legend.is-panel{bottom:8px;left:10px;right:10px;width:auto;max-height:66%;z-index:960;}}
 </style>
 <script src="js/fs-dist-map.js"></script>
 <script src="js/ctr-flowmap.js"></script>

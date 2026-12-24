@@ -93,7 +93,7 @@ def sgn(v: float, nd: int = 1) -> str:
 
 
 def kt(v: float) -> str:
-    return ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(round(v)):,} kt"
+    return ("+" if v > 0 else "−" if v < 0 else "") + (f"{abs(v) / 1000:.1f} million MT" if abs(v) >= 1000 else f"{abs(round(v)) * 1000:,} MT")
 
 
 def iso_names() -> dict:

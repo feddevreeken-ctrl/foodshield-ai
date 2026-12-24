@@ -149,7 +149,7 @@
   /* ── Copy ── */
   var dash = function (t) { return String(t || '').replace(/\s*[\u2014\u2013\u2212]\s*/g, ' - '); };
   var pct = function (v) { return (v > 0 && v < 0.005 ? '<1' : Math.round(v * 100)) + '%'; };
-  var kt = function (t) { return fx('_ctrKt') ? _ctrKt(t / 1000) : (t >= 1e6 ? (t / 1e6).toFixed(1) + ' Mt' : Math.round(t / 1e3) + ' kt'); };
+  var kt = function (t) { return fx('_ctrKt') ? _ctrKt(t / 1000) : (t >= 1e6 ? (t / 1e6).toFixed(1) + ' million MT' : (Math.round(t / 1e3) * 1000).toLocaleString('en-GB') + ' MT'); };
   var ctyA = function (iso, nm) { return fx('fsCountryLink') && iso !== 'EU' ? fsCountryLink(iso, nm) : esc(nm); };
   var cropA = function (k, l) { return fx('fsCropLink') ? fsCropLink(k, l) : esc(l); };
   /* "covers 63% of wheat imports (USDA PSD)" or "coverage unknown". */

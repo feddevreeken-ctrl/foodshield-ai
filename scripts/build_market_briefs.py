@@ -89,6 +89,11 @@ def _pct(a, b):
     return round((a / b - 1) * 100, 1) if a is not None and b not in (None, 0) else None
 
 
+def _mt(kt):
+    """Signed volume in MT from thousand tonnes: "-8.2 million MT", "-850,000 MT"."""
+    return f"{kt / 1000:+,.1f} million MT" if abs(kt) >= 1000 else f"{round(kt) * 1000:+,} MT"
+
+
 def _my(m):
     m = int(m)
     return f"{m}/{str(m + 1)[2:]}"
@@ -223,7 +228,7 @@ def exporter_block(crop_key, meta, psd, tm, ew_rows, restr, enso_rows, names, un
                             "as_of": r.get("_as_of")})
     for r in enso_rows:
         if meta["enso"] and r.get("crop") == meta["enso"] and r.get("iso") and r.get("status") == "shown" and (r.get("change_kt_observed") or 0) < 0:
-            flag(r["iso"], {"type": "el_nino", "text": f"El Niño model: {r['change_kt_observed']:+,.0f} kt ({r.get('change_pct_observed')}%), harvest {r.get('harvest')}",
+            flag(r["iso"], {"type": "el_nino", "text": f"El Niño model: {_mt(r['change_kt_observed'])} ({r.get('change_pct_observed')}%), harvest {r.get('harvest')}",
                             "change_kt": r["change_kt_observed"], "tier": (r.get("model_quality") or {}).get("tier"),
                             "basis": "modelled (FoodShield El Niño harvest model)", "source": "FoodShield El Niño harvest model",
                             "as_of": r.get("_as_of")})
@@ -234,7 +239,7 @@ def exporter_block(crop_key, meta, psd, tm, ew_rows, restr, enso_rows, names, un
             e = by_iso.get(r["iso"]) or {}
             gains.append({"iso": r["iso"], "name": e.get("name", names.get(r["iso"], r["iso"])), "share_pct": e.get("share_pct"),
                           "change_kt": r["change_kt_observed"], "tier": (r.get("model_quality") or {}).get("tier"),
-                          "text": f"El Niño model: {r['change_kt_observed']:+,.0f} kt ({r.get('change_pct_observed')}%), harvest {r.get('harvest')}",
+                          "text": f"El Niño model: {_mt(r['change_kt_observed'])} ({r.get('change_pct_observed')}%), harvest {r.get('harvest')}",
                           "basis": "modelled (FoodShield El Niño harvest model)", "source": "FoodShield El Niño harvest model",
                           "as_of": r.get("_as_of")})
     risk = []

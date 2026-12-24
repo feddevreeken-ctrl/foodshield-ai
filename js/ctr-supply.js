@@ -10,7 +10,7 @@
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
   var fin = function (v) { return typeof v === 'number' && isFinite(v); };
-  var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : Math.round(t / 1000) + ' kt'; };
+  var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
   var pct = function (v) { return v < 0.01 ? '&lt;1%' : Math.round(v * 100) + '%'; };
   var dt = function (s) { return !s ? '' : typeof _cnDate === 'function' ? _cnDate(s) : String(s); };
 

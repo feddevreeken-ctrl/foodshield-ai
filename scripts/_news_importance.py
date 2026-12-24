@@ -521,7 +521,7 @@ class AgencyContext:
 
 # ── Scoring ─────────────────────────────────────────────────────────────────
 def _fmt_kt(kt):
-    return f"{kt / 1000:.1f} Mt" if kt >= 1000 else f"{int(round(kt)):,} kt"
+    return f"{kt / 1000:.1f} million MT" if kt >= 1000 else f"{int(round(kt)) * 1000:,} MT"
 
 
 def score_story(members, ctx, now):

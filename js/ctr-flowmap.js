@@ -107,7 +107,8 @@
       var tot = ar.reduce(function (a, b) { return a + b; }, 0), keep = ps.filter(function (p, i) { return ar[i] >= tot * 0.03; });
       if (keep.length && keep.length < ps.length) { fit = { type: 'MultiPolygon', coordinates: keep.map(function (p) { return p.coordinates; }) }; centre = d3.geoCentroid(fit); note = ' Main landmass shown.'; }
     }
-    var W = narrow ? 330 : 1100, H = narrow ? 270 : 470, LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 290, gapW = narrow ? 18 : 60;
+    /* Drawn at the width it is shown at, so a label keeps its 11 px on a small laptop. */
+    var W = narrow ? 330 : Math.max(720, Math.min(1100, Math.round(((document.querySelector && document.querySelector('#ctry-panel, #tab-country') || {}).clientWidth || 1148) - 48))), H = narrow ? 270 : Math.round(W * 0.427), LH = 14, nLines = narrow ? 3 : 2, blockH = nLines * LH + 2, labelW = narrow ? 112 : 290, gapW = narrow ? 18 : 60;
     var located = rows.filter(function (r) { return cropBox(r, M) || (Number.isFinite(r.lon) && Number.isFinite(r.lat)); });
     var nFlag = located.filter(flagged).length, maxLab = Math.max(1, Math.floor((H - 8) / (blockH + 6)));
     var right = nFlag ? W - labelW - gapW : W - 16;

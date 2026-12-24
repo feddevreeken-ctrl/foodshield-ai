@@ -87,7 +87,7 @@
   /* ── 4. Imports and exports (2026-12-20): js/fs-trade.js rows, coverage first. Every USDA PSD staple keeps its row;
      a partner share is printed only where known partners cover half the trade or more. ── */
   var MORE = 'Reference cards, key metrics, background and actions';
-  var kt = function (t) { return fn('_ctrKt') ? _ctrKt(t / 1000) : Math.round(t / 1000) + ' kt'; };
+  var kt = function (t) { return fn('_ctrKt') ? _ctrKt(t / 1000) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
   var money = function (v) { var a = Math.abs(v); return '$' + (a >= 1000 ? (a / 1000).toFixed(1) + 'B' : Math.round(a) + 'M'); };
   function depList(c) {
     if (!fn('commodityTradeDependency')) return [];

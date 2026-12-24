@@ -3,8 +3,8 @@
 
    One vintage per row. A row's total is the FAOSTAT Detailed Trade Matrix total for the year its partners come from.
    r10 fix: FSTrade.row() raised the total to the USDA PSD figure whatever its year. PSD is a market year (2026 here, the
-   partners are 2024) and counts wheat products (flour, pasta) as wheat, so Egypt showed 1.7 Mt of wheat exports
-   (FAOSTAT: 1.4 kt; the flour sits in its own row, 1.2 Mt) and the whole gap was drawn as "not traced".
+   partners are 2024) and counts wheat products (flour, pasta) as wheat, so Egypt showed 1.7 million MT of wheat exports
+   (FAOSTAT: 1.4 kt; the flour sits in its own row, 1.2 million MT) and the whole gap was drawn as "not traced".
    Since 21 Dec 2026 that rule lives in FSTrade.row() itself (r.useBench), so every caller gets it: the PSD total is used
    only for imports in the SAME year as the partner data, or where FAOSTAT has no row at all; exports never take it.
    Otherwise it is shown as a separate line, never mixed into the bands.
@@ -77,11 +77,11 @@
     var lvl = g.type === 'measure' ? 'warning' : (g.level || 'watch');
     return { measure: g.type === 'measure', text: g.type === 'measure' ? cap(g.measure || 'export measure') : cap(lvl) + (g.area ? ' in ' : ': ') + String(g.area || g.reason || 'weather').replace(/\s*\(.*$/, ''), colour: LV[lvl] || LV.warning };
   }
-  var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : Math.round(t / 1000) + ' kt'; };
+  var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
   var pct = function (v) { return window.FSTrade ? FSTrade.pct(v) : Math.round(v * 100) + '%'; };
   var dirWord = function (r) { return r.dir === 'export' ? 'exports' : 'imports'; };
 
-  /* "Egypt imports 13.1 Mt of wheat; 69% comes from Russia." The top row by volume on each side. */
+  /* "Egypt imports 13.1 million MT of wheat; 69% comes from Russia." The top row by volume on each side. */
   function answer(c, pk) {
     var out = [], im = pk.imports[0], ex = pk.exports[0];
     if (im) {

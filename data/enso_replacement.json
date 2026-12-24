@@ -7,8 +7,8 @@
   "notes": "Scenario arithmetic, not a forecast. Potential import need met by other exporters, or left uncovered. On the cron after the outlook: stdlib only, about a second. Panama state read from enso_lanes live_2026.latest_advisory (A-44-2026) and its dated steps: 34 slots in force on 2026-12-24, next step None from None. Buyers that sit in a published El Niño drought region for the crop (Botswana, Mozambique, Namibia, Eswatini for maize) are asked only to replace lost imports, not their own harvest shortfall, so their residuals are a floor (residual_is_floor).",
   "assumptions": [
    "Demand: each named buyer's lost-export tonnes from who_pays (already capped at the buyer's usual imports), plus the short supplier's own shortfall beyond its exports (its own import need). Tonnes come from the who_pays row fields, so the rule follows whatever production baseline the outlook uses. 'Other buyers' (past the five named) are not routed and are listed as unrouted.",
-   "Candidate exporters, scope 'usual': the buyer's own usual suppliers of the crop in the FAOSTAT trade matrix (top eight partners, at least 1% of the buyer's imports and 10 kt). Each can ship at most 3x its normal volume to that buyer. Weights: normal tonnes.",
-   "Candidate exporters, scope 'open': the usual suppliers without the 3x limit, then any other exporter with a current USDA balance and normal exports of at least 1,000 kt, in proportion to its headroom. This is a ceiling: new buyer-seller relationships are not observed trade and ignore freight, contracts and quality (white versus yellow maize).",
+   "Candidate exporters, scope 'usual': the buyer's own usual suppliers of the crop in the FAOSTAT trade matrix (top eight partners, at least 1% of the buyer's imports and 10,000 MT). Each can ship at most 3x its normal volume to that buyer. Weights: normal tonnes.",
+   "Candidate exporters, scope 'open': the usual suppliers without the 3x limit, then any other exporter with a current USDA balance and normal exports of at least 1.0 million MT, in proportion to its headroom. This is a ceiling: new buyer-seller relationships are not observed trade and ignore freight, contracts and quality (white versus yellow maize).",
    "Exporter headroom = stock share x ending stocks + slack share x normal exports (USDA PSD). Three cases: 25% of stocks and no slack, 50% and 10%, 100% and 20%, never more than a doubling of normal exports (a cap: stocks alone are not exportable, China holds most of the world's rice stock). The shares are sensitivity assumptions, not estimates.",
    "Excluded: the short supplier, any exporter whose own harvest of the crop falls in the fitted outlook, sits in a published El Niño drought region for that crop, has a published study finding a fall, or has an export ban in force (trade_restrictions). Excluded, not haircut. Exporters whose own crop gains (for example US wheat) get no extra headroom.",
    "Rationing: a buyer's need is split across eligible exporters in proportion to weight; an exporter asked for more than its headroom is cut back pro rata across the buyers asking it. Repeated until nothing moves. All buyers of a crop compete for the same headroom.",
@@ -656,17 +656,17 @@
        {
         "iso": "UKR",
         "share_pct": 3.3,
-        "why": "it shipped 7.5 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 7,500 MT in 2024, under the 10,000 MT a usual supplier must clear"
        },
        {
         "iso": "CHE",
         "share_pct": 3.3,
-        "why": "it shipped 7.3 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 7,300 MT in 2024, under the 10,000 MT a usual supplier must clear"
        },
        {
         "iso": "IND",
         "share_pct": 1.6,
-        "why": "it shipped 3.6 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 3,600 MT in 2024, under the 10,000 MT a usual supplier must clear"
        }
       ],
       "stocks_kt": 197.0,
@@ -1390,17 +1390,17 @@
        {
         "iso": "BRA",
         "share_pct": 17.2,
-        "why": "it shipped 3.6 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 3,600 MT in 2024, under the 10,000 MT a usual supplier must clear"
        },
        {
         "iso": "CHL",
         "share_pct": 12.5,
-        "why": "it shipped 2.6 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 2,600 MT in 2024, under the 10,000 MT a usual supplier must clear"
        },
        {
         "iso": "USA",
         "share_pct": 9.5,
-        "why": "it shipped 2.0 kt in 2024, under the 10 kt a usual supplier must clear"
+        "why": "it shipped 2,000 MT in 2024, under the 10,000 MT a usual supplier must clear"
        }
       ],
       "stocks_kt": 2331.0,

@@ -271,7 +271,7 @@ def main() -> int:
                     continue
                 out = lambda why: d["usual_out"].append({"iso": p["iso"], "share_pct": round(p["share_pct"], 1), "why": why})
                 if p["t"] < PARAMS["min_usual_t"]:
-                    out(f"it shipped {p['t'] / 1000:.1f} kt in {d['tm_year']}, under the {PARAMS['min_usual_t'] // 1000} kt a usual supplier must clear")
+                    out(f"it shipped {p['t']:,.0f} MT in {d['tm_year']}, under the {PARAMS['min_usual_t']:,} MT a usual supplier must clear")
                     continue
                 if p["iso"] in suppliers:
                     out("it is itself short in this scenario")

@@ -84,7 +84,7 @@
     var wy = g.years[g.years.length - 1];
     return { rows: out, year: over && yrs.length ? yrTxt.slice(2, -1) : String(wy), src: SRC(g.src) + ' and national sources', over: over, partial: true, mod: out.some(function (x) { return x.mod; }),
       note: 'Production map: country rows from ' + list(srcs.slice(0, 5)) + yrTxt + (over
-        ? '. They add up to more than the ' + SRC(g.src) + ' world total for ' + wy + ' (' + Math.round(sum).toLocaleString('en-GB') + ' kt against ' + Math.round(wt).toLocaleString('en-GB') + ' kt: different years and definitions), so each share is of their sum'
+        ? '. They add up to more than the ' + SRC(g.src) + ' world total for ' + wy + ' (' + (Math.round(sum) * 1000).toLocaleString('en-GB') + ' MT against ' + (Math.round(wt) * 1000).toLocaleString('en-GB') + ' MT: different years and definitions), so each share is of their sum'
         : '; shares of the ' + SRC(g.src) + ' world total, ' + wy) + '. Countries missing from these rows are blank, not zero; rows the file marks modelled are drawn lighter and dashed.' };
   }
   var prodNote = function (r) { var P = production(r.m); return P && P.note ? ' ' + P.note : P && P.pending ? ' Production map: USDA PSD country rows (USDA estimates); the EU27 is one PSD row, so its member states are hatched.' : ''; };

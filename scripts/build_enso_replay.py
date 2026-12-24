@@ -244,8 +244,8 @@ def main() -> int:
                       "selected_pairs": len(items), "total_kt": round(c["pred_t"] / 1e3), "top3": said_pairs,
                       "line": (f"September {W - 1}: DJF ONI input {v['input']:+.1f} ({'IRI plume' if v['source']['kind'] == 'iri_plume_september' else 'proxy from June-August ONI'}); "
                                f"{len(items)} pairs selected on earlier harvests; largest predicted changes: "
-                               + "; ".join(f"{p['iso']} {p['crop']} {p['pct']:+.0f}% ({p['kt']:+,} kt)" for p in said_pairs)
-                               + f"; total {round(c['pred_t'] / 1e3):+,} kt.").replace("−", "-")}
+                               + "; ".join(f"{p['iso']} {p['crop']} {p['pct']:+.0f}% ({p['kt'] * 1000:+,} MT)" for p in said_pairs)
+                               + f"; total {round(c['pred_t'] / 1e3) * 1000:+,} MT.").replace("−", "-")}
         by_crop, by_region = defaultdict(list), defaultdict(list)
         for r in items:
             by_crop[CROP_LABEL.get(r["crop"], r["crop"])].append(r)

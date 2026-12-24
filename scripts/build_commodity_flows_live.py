@@ -85,7 +85,7 @@ def refresh_flows(com, tm, tm_meta) -> dict:
                 f.setdefault("curated", {k: f[k] for k in ("value", "kind", "src", "note") if k in f})
                 t, basis = hit
                 f["value"], f["kind"], f["src"] = _kt(t), "observed", "faostatTM"
-                f["note"] = (f"FAOSTAT Detailed Trade Matrix {year}: {_name(b)} imported {_kt(t):,} kt of {mx.get('label', key).lower()} "
+                f["note"] = (f"FAOSTAT Detailed Trade Matrix {year}: {_name(b)} imported {round(_kt(t) * 1000):,} MT of {mx.get('label', key).lower()} "
                              f"from {_name(a)} ({'importer-reported' if basis == 'reported' else 'exporter-reported, the importer did not report'}; "
                              f"{mx.get('basis')}). Matrix built {stamp}.")
                 stats["replaced"] += 1
@@ -155,7 +155,7 @@ def refresh_psd(com, psd, psd_meta) -> dict:
             bal.update(v)
             bal["net"] = bal["net_series"] = [v["exp"] - v["imp"]]
             bal.update(year=mylabel, src="usdaPSD", flag="sourced",
-                       note=f"USDA PSD MY{mylabel}, collected {stamp}: prod {v['prod']:,} / cons {v['cons']:,} / exp {v['exp']:,} / imp {v['imp']:,} kt.")
+                       note=f"USDA PSD MY{mylabel}, collected {stamp}: prod {v['prod']:,} / cons {v['cons']:,} / exp {v['exp']:,} / imp {v['imp']:,} thousand MT.")
             stats["balances"] += 1
         rk = c.setdefault("rankings", {})
         rk.setdefault("curated", {k: rk[k] for k in ("exporters", "importers", "exportSrc", "importSrc", "note") if k in rk})

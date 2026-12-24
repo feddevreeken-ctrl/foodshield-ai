@@ -55,10 +55,10 @@ def crop_drivers(b):
         if gap is None:
             pass
         elif gap < 0:
-            out.append(_drv("deficit", f"Use {bal['consumption'] / 1000:,.1f} Mt against production {bal['production'] / 1000:,.1f} Mt in {bal['marketing_year']}",
+            out.append(_drv("deficit", f"Use {bal['consumption'] / 1000:,.1f} million MT against production {bal['production'] / 1000:,.1f} million MT in {bal['marketing_year']}",
                             round(gap, 1), bal["source"], bal["as_of"], "USDA estimate"))
         elif gap >= 2:
-            out.append(_drv("surplus", f"Production {bal['production'] / 1000:,.1f} Mt against use {bal['consumption'] / 1000:,.1f} Mt in {bal['marketing_year']}",
+            out.append(_drv("surplus", f"Production {bal['production'] / 1000:,.1f} million MT against use {bal['consumption'] / 1000:,.1f} million MT in {bal['marketing_year']}",
                             round(gap, 1), bal["source"], bal["as_of"], "USDA estimate"))
     by_type = {}
     for r in risk["rows"]:
@@ -72,7 +72,7 @@ def crop_drivers(b):
         seen.add(r["iso"])
         lv = sorted({ff["level"] for rr, ff in ew if rr["iso"] == r["iso"]})
         hit = [ff["area"] for rr, ff in ew if rr["iso"] == r["iso"]]
-        out.append(_drv("exporter_warning", f"{r['name']} ({r['share_pct']}% of world exports): {' and '.join(lv)} in "
+        out.append(_drv("exporter_warning", f"{r['name']} ({r['share_pct']}% of world exports, USDA forecast): {' and '.join(lv)} in "
                         + ", ".join(hit) + f"; {len(hit)} of {f.get('rated_areas', len(hit))} rated areas, one point per area, not area-weighted",
                         r["share_pct"], f["source"], f["as_of"], "rules over observed and forecast weather"))
     for r, f in by_type.get("restriction", []):

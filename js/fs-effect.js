@@ -114,7 +114,7 @@
     if (w && w.world_pct >= 1) { var b = (w.top || []).filter(function (y) { return y.share_pct >= 3; }).slice(0, 2);
       add('Buyers', '<b>' + Math.round(w.world_pct) + '%</b> of world ' + esc(pname(x)) + ' exports.' + (b.length ? '<small>' + b.map(function (y) { return clink(y.iso, y.name) + ' takes ' + Math.round(y.share_pct) + '%' + (y.need_pct >= 1 ? ' (' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports)' : ''); }).join('; ') + '.</small>' : '')); }
     else if (w) add('Buyers', 'Under 1% of world ' + esc(pname(x)) + ' exports, so a loss is felt mostly at home.');
-    if (pr && pr.change_12m_pct != null && o.price !== false) add('Price', esc(pr.series) + ': <b>' + yearOn(pr.change_12m_pct) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.<small>' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : pr.value + ' ' + (pr.unit || '')) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank. A world price, set before this flag.</small>');
+    if (pr && pr.change_12m_pct != null && o.price !== false) add('Price', esc(pr.series) + ': <b>' + yearOn(pr.change_12m_pct) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.<small>' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : pr.value + ' ' + (pr.unit || '')) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank. A world price' + (o.flagged ? ', set before this flag' : '') + '.</small>');
     return L.length ? '<ul class="fe-st4">' + L.join('') + '</ul>' : '';
   }
   /* What is at stake in one country: flagged crops first, then what it sells most of to the world. For news and conflict cards. */
@@ -128,7 +128,7 @@
   function stakeHtml(iso, crops, n) {
     return atStake(iso, crops, n).map(function (x) {
       var w = x.effect.exports || {}, t = x.effect.timing || {}, b = (w.top || []).filter(function (y) { return y.need_pct >= 5 && y.share_pct >= 3; }).sort(function (p, q) { return q.need_pct - p.need_pct; }).slice(0, 2);
-      return '<li><div class="fe-sk1"><b>' + esc(cap(SOLD_AS[x.crop] || x.crop_label || x.crop)) + '</b>' + (RANK[x.level] ? '<span class="fe-lv">' + icon(x.level, 12) + esc(word(x.level)) + '</span>' : '') + '<u>' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '% of world exports, ' + mt(w.t) : 'mostly eaten at home') + '</u></div>' +
+      return '<li><div class="fe-sk1"><b>' + esc(cap(SOLD_AS[x.crop] || x.crop_label || x.crop)) + '</b>' + (RANK[x.level] ? '<span class="fe-lv">' + icon(x.level, 12) + esc(word(x.level)) + '</span>' : '') + '<u>' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '% of world exports, ' + mt(w.t) : w.world_pct != null ? 'under 1% of world exports' : 'trade not on file') + '</u></div>' +
         '<p>' + (t.stage === 'off season' ? 'Between harvests; next harvest ' + esc(t.harvest || 'not on file') + '. ' : t.stage ? esc(cap(t.stage)) + ' now' + (t.harvest && t.stage !== 'harvest' && t.stage !== 'year-round' ? ', harvest ' + esc(t.harvest) : '') + '. ' : '') + (b.length ? b.map(function (y) { return clink(y.iso, y.name) + ' gets ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports here'; }).join('; ') + '.' : '') + '</p></li>';
     }).join('');
   }

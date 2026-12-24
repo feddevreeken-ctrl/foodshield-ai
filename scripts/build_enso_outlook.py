@@ -429,7 +429,7 @@ def main() -> int:
                         base_note = (f"{lab(my)} crop {abs(round((prod / prev - 1) * 100))}% "
                                      f"{'below' if prod < prev else 'above'} {lab(my_prev)}; "
                                      f"on the {lab(my_prev)} crop the change would be "
-                                     f"{'+' if slope > 0 else '−'}{abs(round(prev * (math.exp(slope / 100 * rec_oni) - 1) / 1000, 1))} Mt at ONI {rec_oni:+.1f}")
+                                     f"{'+' if slope > 0 else '−'}{abs(round(prev * (math.exp(slope / 100 * rec_oni) - 1) / 1000, 1))} million MT at ONI {rec_oni:+.1f}")
                 else:
                     prod, prod_basis = c.get("mean_production_kt"), "FAOSTAT 2015–2024 mean"
                     base_note = "a ten-year mean, not this year’s crop; a fast-growing crop is understated"

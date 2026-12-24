@@ -27,7 +27,7 @@
     var sp = prov(c, 'import_dep').sub_provenance || {};
     return sp.imports_kt > 0 && sp.domestic_supply_kt > 0 ? { ratio: sp.imports_kt / sp.domestic_supply_kt, im: sp.imports_kt, sup: sp.domestic_supply_kt, year: prov(c, 'import_dep').as_of } : null;
   }
-  var mt = function (kt) { return kt >= 1000 ? (kt / 1000).toFixed(1) + ' Mt' : Math.round(kt) + ' kt'; };
+  var mt = function (kt) { return kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; };
 
   /* Each component: what was measured, where from, and whether its sub-score blends in an earlier curated value. */
   function inputs(c) {

@@ -40,7 +40,7 @@
     if (keys.some(function (k) { return CLASSES.indexOf(k) >= 0; })) keys = keys.filter(function (k) { return k !== 'wheat'; });   /* the classes add up to it */
     keys.sort(function (a, b) { return (prod[b].latest.area_1000_ha || 0) - (prod[a].latest.area_1000_ha || 0); });
     if (!keys.length) return '';
-    var vol = function (kt) { return !ok(kt) ? 'n/a' : kt >= 1000 ? (kt / 1000).toFixed(1) + ' Mt' : Math.round(kt) + 'k MT'; };
+    var vol = function (kt) { return !ok(kt) ? 'n/a' : kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : Math.round(kt) + 'k MT'; };
     var rows = keys.map(function (k) {
       var x = prod[k].latest, y = prod[k].previous, c = ((cond || {})[k] || (cond || {})[DKEY[k]] || {}).condition, d = dc && (dc[k] || dc[DKEY[k]]);
       /* a winter wheat rating from August on is the newly sown crop, harvested the year after */
