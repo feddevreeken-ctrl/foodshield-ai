@@ -42,15 +42,15 @@
     return '<div class="fe-big">' + (m > 0 ? '+' : '') + m + '%<small>average harvest after a ' + esc(p.side) + ' ' + esc(p.stage_label || '') + '</small></div><p class="fe-s">' + p.cases + ' seasons in ' + p.countries + ' countries' +
       (p.loss5_pct != null ? '; ' + p.loss5_pct + '% of them lost 5% or more' + (p.loss5_other_pct != null ? ', against ' + p.loss5_other_pct + '% of other seasons' : '') : '') + '.</p>';
   }
-  function record(e) {
-    var h = e.harvest;
-    if (!h) return e.record && e.record.mean_pct != null ? pooled(e.record) : '<p class="fe-none">Not tested: too few official harvest figures.</p>';
+  function record(e, lv) {
+    var h = e.harvest, not = function (t) { return lv === 'watch' ? '<p class="fe-s">Not this season\'s estimate: ' + t + '</p>' : ''; };
+    if (!h) return e.record && e.record.mean_pct != null ? pooled(e.record) + not('what followed such weather in the past.') : '<p class="fe-none">Not tested: too few official harvest figures.</p>';
     if (!h.linked) return '<p class="fe-none">No proven link between weak seasons and the national harvest, so no loss is estimated.</p>';
     if (h.fits === 'no') return '<p class="fe-none">Rain this late mostly costs quality. The harvest record here measures weak plants, not late rain, so no loss is estimated.</p>';
     var m = Math.round(h.mean_pct), now = e.season;
     return '<div class="fe-big">' + (m > 0 ? '+' : '') + m + '%<small>' + (h.fits === 'if_weak' ? 'if the plants stay weak: the average of past weak seasons' : 'average harvest in past weak seasons') + '</small></div>' +
       '<div class="fe-rng" role="img" aria-label="' + esc('Harvest against trend in the ' + h.low_n + ' weakest seasons: from ' + Math.round(h.min_pct) + '% to ' + Math.round(h.max_pct) + '%, average ' + m + '%') + '"><i class="z" style="left:' + X(0) + '%"></i><i class="l" style="left:' + X(h.min_pct) + '%;width:' + (X(h.max_pct) - X(h.min_pct)) + '%"></i><i class="d" style="left:' + X(h.mean_pct) + '%"></i></div>' +
-      '<p class="fe-s">' + h.below + ' of ' + h.low_n + ' ended below trend. ' + (!now ? 'Too early to rank this season.' : now.weak ? '<b>This season is as weak so far.</b>' : 'Nationally this season is not that weak so far.') + '</p>';
+      '<p class="fe-s">' + h.below + ' of ' + h.low_n + ' ended below trend. ' + (!now ? 'Too early to rank this season.' : now.weak ? '<b>This season is as weak so far.</b>' : 'Nationally this season is not that weak so far.') + '</p>' + not('what happened when plants stayed weak.');
   }
   /* Twelve calendar months: what the crop is doing, today, and the harvest window. */
   function strip(x) {
@@ -157,9 +157,9 @@
     var r = window.FSCrop && FSCrop.region(x.driver), e = x.effect, crop = x.crop_label || x.crop;
     var head = (o.hideCrop ? '' : (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(x.crop, cap(crop)) : esc(cap(crop)))) + (o.hideCountry ? '' : (o.hideCrop ? '' : ', ') + clink(x.iso));
     var pl = r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '<br>' + e.flagged_share_pct + '% of the national crop area is flagged' : '') + above(x) : '';
-    return '<li class="fe-row is-' + esc(x.level) + '"><div class="fe-c fe-who"><span class="fe-lv">' + icon(x.level) + esc(word(x.level)) + '</span><h4>' + head + '</h4><p class="fe-s">' + pl + '</p></div>' +
+    return '<li class="fe-row is-' + esc(x.level) + '"><div class="fe-c fe-who"><span class="fe-lv">' + icon(x.level) + esc(word(x.level)) + '</span><h4>' + head + '</h4>' + (o.note ? o.note(x) : '') + '<p class="fe-s">' + pl + '</p></div>' +
       '<div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div>' +
-      '<div class="fe-c" data-l="What it can do to the harvest"><span class="fe-sr">What it can do to the harvest: </span>' + record(e) + '</div><div class="fe-c" data-l="When"><span class="fe-sr">When: </span>' + strip(x) + '</div><div class="fe-c" data-l="Who buys it"><span class="fe-sr">Who buys it: </span>' + trade(x) + also(x.iso, x.crop) + '</div></li>';
+      '<div class="fe-c" data-l="What it can do to the harvest"><span class="fe-sr">What it can do to the harvest: </span>' + record(e, x.level) + '</div><div class="fe-c" data-l="When"><span class="fe-sr">When: </span>' + strip(x) + '</div><div class="fe-c" data-l="Who buys it"><span class="fe-sr">Who buys it: </span>' + ((o.trade && o.trade(x)) || trade(x)) + also(x.iso, x.crop) + '</div></li>';
   }
   var asOf = function (d) { return (d._meta && d._meta.as_of) || {}; };
   /* one line when the file is old or an input was missing this run; empty when all is well */
@@ -213,5 +213,5 @@
     '@media(max-width:1120px){.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:560px){.fe-row{grid-template-columns:minmax(0,1fr)}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey };
+  window.FSEffect = { pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey };
 })();

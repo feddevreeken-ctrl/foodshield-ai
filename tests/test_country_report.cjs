@@ -282,7 +282,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'snapshot', 'supply', 'stress', 'flows', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure; the comparison stands next to the score
+  const ids = ['verdict', 'snapshot', 'supply', 'flows', 'stress', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure with its trade folds; the comparison stands next to the score
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));
@@ -422,12 +422,12 @@ test('score formula (r10): parts and amplifier round to the structural score; no
   const neg = ctx.CtrScore.section({ ...cs, fdrs_displayed: 42, _fdrsAdj: -3 });
   assert(/Current events take off.*<b>-3<\/b>.*class="sb-sum">42</.test(neg));
 });
-test('header fact row: risk score modelled, GIEWS, food prices', () => {
+test('header fact row: risk score modelled, crops at home, suppliers, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
   assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
-  assert.equal((row.match(/class="cv-f"/g) || []).length, 3);
+  assert.equal((row.match(/class="cv-f"/g) || []).length, 5);   // 24 Dec 2026: plus crops at home and suppliers
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));
@@ -471,12 +471,12 @@ test('place names lose source jargon everywhere: map labels, titles, rows', () =
   assert.equal(ctx.CtrReport.watchItems(c, model)[0].what.includes('MIRCA'), false);
 });
 test('snapshot labels stack in one column, never overlap, and stay inside the view box', () => {
-  cropRegions = [0, 1, 2, 3].map(i => wr('g' + i, { crop: ['maize', 'sorghum', 'rice', 'wheat'][i], lat: 20 + i * 0.01, lon: 30 + i * 0.01 }));
+  cropRegions = [0, 1, 2, 3].map(i => wr('g' + i, { crop: ['maize', 'sorghum', 'rice', 'wheat'][i], area: 'Place ' + i, lat: 20 + i * 0.01, lon: 30 + i * 0.01 })).concat(wr('g4', { crop: 'barley', crop_label: 'barley', area: 'Place 3', lat: 20.03, lon: 30.03 }));   // two crops in one place share a label
   ctx.fsLand = () => [{ type: 'Feature', properties: { ISO_A3: c.iso }, geometry: { type: 'Polygon', coordinates: [[[20,10],[20,30],[40,30],[40,10],[20,10]]] } }];
   const out = ctx.CtrFlowMap.snapshot(c, model); ctx.fsLand = () => [];
   const vb = /viewBox="(-?[\d.]+) 0 ([\d.]+) ([\d.]+)"/.exec(out).slice(1).map(Number);
   const ys = [...out.matchAll(/<text x="([\d.]+)" y="([\d.]+)" fill="#eee">/g)].map(m => [+m[1], +m[2]]);
-  assert.equal(ys.length, 4); assert(new Set(ys.map(p => p[0])).size === 1);
+  assert.equal(ys.length, 4); assert(/ and barley, Place 3</.test(out) && out.includes('class="cf-loc"')); assert(new Set(ys.map(p => p[0])).size === 1);
   for (let i = 1; i < ys.length; i++) assert(ys[i][1] - ys[i - 1][1] >= 28);
   assert(ys.every(p => p[0] >= vb[0] && p[0] <= vb[0] + vb[1] && p[1] > 0 && p[1] < vb[2]));
 });

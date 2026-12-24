@@ -49,7 +49,7 @@
     add(is && fed('import_dep') ? Math.round(is.ratio * 100) + '% of its cereal supply comes from abroad: ' + mt(is.im) + ' of ' + mt(is.sup) + '.' : '', 'FAOSTAT ' + (is && is.year || ''), is && fed('import_dep') ? 0.4 : 1);
     var top = Array.isArray(c.supPct) && c.supPct[0] > 0 && Array.isArray(c.suppliers) ? c.suppliers[0] : '', basis = String(P('supPct')._supplier_basis || '').replace('corn', 'maize').replace(/_/g, ' ');
     var sup = top ? nameOf(top) + ' sells it ' + Math.round(c.supPct[0]) + '% of its ' + (basis ? basis + ' imports' : 'main import') + ', by value.' : '';
-    add(sup ? sup + (fed('supplier_conc') ? '' : ' The points still come from FoodShield\'s earlier estimate.') : '', short(P('supPct').source) + ' ' + (P('supPct').as_of || ''), fed('supplier_conc') ? 0.4 : 1);
+    add(sup ? sup + (fed('supplier_conc') ? '' : ' The points still come from FoodShield\'s earlier estimate.') : '', (function (n, y) { return n.indexOf(y) < 0 ? n + ' ' + y : n; })(short(P('supPct').source), String(P('supPct').as_of || '')), fed('supplier_conc') ? 0.4 : 1);
     var pt = P('prod_trend').sub_provenance || {}, tr = pt.trend_pct_per_year;
     add(fin(tr) && fed('prod_trend') ? 'It ' + (Math.abs(tr) < 0.05 ? 'produced about the same amount of food each year' : (tr > 0 ? 'grew ' : 'shrank ') + Math.abs(tr).toFixed(1) + '% a year') + ', ' + (pt.window || '') + '.' : '', 'FAOSTAT', fed('prod_trend') ? 0.4 : 1);
     var fi = fin(c.fi) && fed('fi');
@@ -137,6 +137,12 @@
     return words(Object.keys(cm).filter(function (k) { return fin(cm[k]) && (up ? cm[k] >= 0.5 : cm[k] <= -0.5) && NOW[k]; }).sort(function (a, b) { return Math.abs(cm[b]) - Math.abs(cm[a]); }).slice(0, 3).map(function (k) { return NOW[k]; }));
   }
 
+  /* "higher than 3 in 4 countries": the same words in the header and in the section. */
+  function standing(c, pe) {
+    pe = pe || peers(c); if (!pe) return '';
+    var hi = fraction(pe.rank.a), lo = fraction(pe.rank.b), them = isUS(c) ? 'states' : 'countries';
+    return hi ? 'higher than ' + hi + ' ' + them : lo ? 'lower than ' + lo + ' ' + them : 'close to a typical ' + (isUS(c) ? 'state' : 'country');
+  }
   function section(c) {
     if (!window.FoodShieldScore || !Array.isArray(c.c)) return '<p class="ctr-note">The score parts are not loaded.</p>';
     var P = parts(c), I = inputs(c), pe = peers(c), when = c.fdrs_displayed_at ? dt(c.fdrs_displayed_at) : '', k0 = P.blend ? 0.3 : 1, name = esc(c.name);
@@ -166,11 +172,11 @@
     /* the lead names the parts that differ most from a typical country, never a cause the row itself does not show */
     var pick = function (l) { return l.filter(function (r) { return Math.abs(diff(r)) >= 1; }).slice(0, 2).map(function (r) { return low(r.name) + ' (' + (diff(r) > 0 ? '+' : '-') + f1(Math.abs(diff(r))) + ')'; }); };
     var up = P.blend || !pe ? [] : pick(G[0][1]), dn = P.blend || !pe ? [] : pick(G[2][1]);
-    var rk = pe ? pe.rank : null, hi = rk && fraction(rk.a), lo = rk && fraction(rk.b);
-    var lede = name + ' scores ' + P.shown + ' out of 100' + (rk ? hi ? ', a higher risk than ' + hi + ' ' + them : lo ? ', a lower risk than ' + lo + ' ' + them : ', close to a ' + typ : '') + '.'
+    var lede = name + ' scores ' + P.shown + ' out of 100' + (pe ? ', ' + standing(c, pe).replace(/^(higher|lower) than/, 'a $1 risk than') : '') + '.'
       + (up.length ? ' Pushed up most by ' + words(up) + (dn.length ? '' : ', in points against a ' + typ) + '.' : '') + (dn.length ? ' Held down most by ' + words(dn) + ', in points against a ' + typ + '.' : '');
     var bench = pe ? '<p class="sb-key"><span>Risk score of a ' + typ + ': ' + pe.world + (pe.region != null ? '. ' + esc(pe.rname) + ': ' + pe.region : '') + '</span><span><i class="k-b"></i>points in this score</span><span><i class="k-m"></i>the most this part can add</span><span><i class="k-t"></i>a ' + typ + '</span></p>' : '';
-    var list = G.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="sb-h">' + g[0] + '</h4>' : '') + '<ul class="sb">' + g[1].map(row).join('') + '</ul>'; }).join('');
+    var head = pe ? '<div class="sb-r sb-hd" aria-hidden="true"><span></span><span></span><span class="sb-p">Points</span><span class="sb-t">Typical</span></div>' : '';
+    var list = head + G.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="sb-h">' + g[0] + '</h4>' : '') + '<ul class="sb">' + g[1].map(row).join('') + '</ul>'; }).join('');
     /* the live part: a row only when it moved the score */
     var nd = P.now ? nowDrivers(c.iso, P.now > 0) : '';
     var now = P.now ? '<h4 class="sb-h">Events now, modelled</h4><ul class="sb">' + row({ name: P.now > 0 ? 'Current events add' : 'Current events take off', t: (nd ? 'Mostly ' + nd + '. ' : '') + 'Read from live signals. This is not a forecast.', src: 'FoodShield' + (when ? ', ' + when : ''), pts: P.now, max: P.now > 0 ? 35 : 10, typ: null, sign: true, cls: ' is-now' }).replace('width:' + (100 * 35 / max).toFixed(2) + '%', 'width:100%') + '</ul>' : '';
@@ -193,12 +199,12 @@
     if (!P.us) N.push('FoodShield estimate: a value FoodShield set by hand before a data source was connected (dated May 2026). Where a source now exists the part is 60% source, 40% that estimate.' + (hm ? ' Import dependence here: 0.6 × ' + m0 + ' + 0.4 × ' + H[0] + ' = ' + P.d.components[0] + '.' : ''));
     if (pe) N.push('Typical = the median of ' + pe.n + ' ' + them + (P.us ? '' : ' with 1 million people or more') + ', part by part, so the typical parts do not add up to the typical score.');
     return '<p class="ctr-lead sb-lead">' + lede + '</p>' + bench + list + now + tot + tail + miss + estLine
-      + '<details class="ctr-more"><summary>Check the arithmetic: weights, formula and estimates</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="sc-t"><thead><tr><th scope="col">Part, as named in the method</th><th scope="col" class="n">Part score</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Points</th><th scope="col">FoodShield estimate</th></tr></thead><tbody>' + trs + '</tbody></table></div><ul class="sc-notes">' + N.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></details>';
+      + '<details class="ctr-more"><summary>The arithmetic: weights and formula</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="sc-t"><thead><tr><th scope="col">Part, as named in the method</th><th scope="col" class="n">Part score</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Points</th><th scope="col">FoodShield estimate</th></tr></thead><tbody>' + trs + '</tbody></table></div><ul class="sc-notes">' + N.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></details>';
   }
 
   /* "Largest parts: import dependence 15.6, supplier concentration 8.0 points", under the score in the header. */
   function drivers(c) {
     try { var P = parts(c); return P.rows.slice(0, 2).map(function (r) { return r.name.toLowerCase() + ' ' + f1(r.pts); }).join(', '); } catch (e) { return ''; }
   }
-  window.CtrScore = { section: section, importShare: importShare, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks, pool: pool, regionName: regionName, rank: rank, fraction: fraction, weeks: weeks, median: median, words: words };
+  window.CtrScore = { section: section, standing: standing, importShare: importShare, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks, pool: pool, regionName: regionName, rank: rank, fraction: fraction, weeks: weeks, median: median, words: words };
 })();
