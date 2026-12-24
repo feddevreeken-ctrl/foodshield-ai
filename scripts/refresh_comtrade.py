@@ -280,11 +280,12 @@ def main():
 
     out = defaultdict(lambda: defaultdict(lambda: {"total_kt": 0, "total_value_usd": 0, "by_supplier": defaultdict(lambda: {"kt": 0, "value_usd": 0})}))
     # 2025 is partly released: each importer-commodity call asks for 2025 first
-    # and falls back to 2024 for any commodity whose 2025 answer is missing or
-    # truncated. A pair's rows always come from one year, never a mix.
+    # and falls back one year at a time (2024, then 2023) for any commodity whose
+    # answer is missing or truncated. A pair's rows always come from one year, never a mix.
     # Derived from today (2026 -> 2025/2024) so the pair does not freeze on a past year.
     year = date.today().year - 1
     fallback_year = year - 1
+    oldest_year = year - 2   # slow reporters (JOR, LBN, YEM) would drop out every 1 January without a third year
     skipped = 0
     succeeded = 0
     dropped_rows = 0   # v45: breakout rows filtered by _clean_rows()
@@ -370,9 +371,9 @@ def main():
             continue
         if r.status_code != 200:
             # 4xx other than 429 is a real answer ("no such series"): not retryable.
-            if period != fallback_year:
+            if period > oldest_year:
                 fell_back += 1
-                queue.append((reporter_code, importer_iso, cmds, 0, fallback_year))
+                queue.append((reporter_code, importer_iso, cmds, 0, period - 1))
                 continue
             print(f"    {importer_iso}/{cmd_name}: HTTP {r.status_code}")
             skipped += 1
@@ -383,17 +384,17 @@ def main():
             _retry(f"unparseable body: {e}")
             continue
         raw_rows = payload.get("data", []) or []
-        if period != fallback_year:
-            # A capped response may be cut mid-commodity: drop it and use 2024.
+        if period > oldest_year:
+            # A capped response may be cut mid-commodity: drop it and use the year before.
             if len(raw_rows) >= row_cap:
                 fell_back += 1
-                queue.append((reporter_code, importer_iso, cmds, 0, fallback_year))
+                queue.append((reporter_code, importer_iso, cmds, 0, period - 1))
                 continue
             have = {str(x.get("cmdCode")) for x in raw_rows}
             missing = tuple((c, n) for c, n in cmds if c not in have)
             if missing:
                 fell_back += 1
-                queue.append((reporter_code, importer_iso, missing, 0, fallback_year))
+                queue.append((reporter_code, importer_iso, missing, 0, period - 1))
                 cmd_names = {c: n for c, n in cmd_names.items() if c in have}
                 if not cmd_names:
                     continue
@@ -433,7 +434,7 @@ def main():
             s["value_usd"] += value_usd
 
     print(f"  Fetched {succeeded}/{total_calls} commodity-importer combos; "
-          f"re-queued {requeued}; {fell_back} fell back to {fallback_year}; skipped {skipped}; "
+          f"re-queued {requeued}; {fell_back} year fallbacks; skipped {skipped}; "
           f"dropped {dropped_rows} breakout rows (mot/partner2 duplicates)")
     if exhausted:
         print(f"  Calls exhausted after {MAX_RETRIES_PER_CALL} attempts "
@@ -539,9 +540,9 @@ def main():
         "comtrade_staples.json",
         final,
         source=(f"UN Comtrade Plus (comtradeapi.un.org, "
-                f"{'authenticated data/v1/get' if use_auth else 'public preview'}) — HS6, {year} where reported, else {fallback_year}"),
+                f"{'authenticated data/v1/get' if use_auth else 'public preview'}) — HS6, {year} where reported, else {fallback_year}, else {oldest_year}"),
         notes=(f"Each importer-commodity carries its own 'year': {year} when that year's answer "
-               f"was complete, otherwise {fallback_year} (pairs this run: "
+               f"was complete, otherwise {fallback_year} or {oldest_year} (pairs this run: "
                f"{', '.join(f'{k}: {v}' for k, v in sorted(by_year.items(), key=lambda kv: str(kv[0])))}). "
                f"Top 5 suppliers per importer-commodity. ~25 priority importers (free-tier quota). "
                f"Endpoint: {'authenticated data/v1/get (COMTRADE_API_KEY), one call per importer' if use_auth else 'public preview (no key accepted), one call per importer-commodity'}. "

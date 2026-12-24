@@ -22,11 +22,13 @@ export const config = {
 
 const SITE = seo.site;
 const TAB_SLUG = { country: 'countryflows', score: 'rankings', forecast: 'outlook' };
-const ENSO_SLUG = { ensoharvest: 'harvests', ensowater: 'shipping', ensomoney: 'prices', ensolive: 'reported', ensomech: 'mechanism' };
+const ENSO_SLUG = { ensorain: 'rain', ensoharvest: 'harvests', ensowater: 'shipping', ensomoney: 'prices', ensolive: 'reported', ensomech: 'mechanism' };
 const SLUG_TAB = Object.fromEntries(Object.entries(TAB_SLUG).map(([k, v]) => [v, k]));
 const SLUG_ENSO = Object.fromEntries(Object.entries(ENSO_SLUG).map(([k, v]) => [v, k]));
 const ENSO_TABS = new Set(['elnino', ...Object.keys(ENSO_SLUG)]);
 const TAB_HOST_ALIAS = { trade: 'country' };
+// The names index.html also accepts (its TAB_ALIAS); tests/test_middleware.cjs keeps the two equal.
+export const TAB_ALIAS = { map: 'global', satellite: 'global', earlywarning: 'warning', 'early-warning': 'warning', ew: 'warning', alerts: 'warning', sources: 'livedata', rankings: 'score', ranking: 'score' };
 
 function slugify(s) {
   return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -85,6 +87,7 @@ function tabEntry(tab) {
 
 export function headFor(url) {
   const s = readState(url);
+  s.tab = TAB_ALIAS[s.tab] || s.tab;
   if (s.tab && !seo.tabs[s.tab]) s.tab = null;           // unknown path: the home page
   const t = tabEntry(s.tab || 'global');
   let title = t.title, description = t.description;
@@ -144,7 +147,7 @@ export function knownPath(url) {
   if (!seg) return true;
   let a;
   try { a = decodeURIComponent(seg).toLowerCase(); } catch (e) { return false; }
-  return !!seo.tabs[SLUG_TAB[a] || a];
+  return !!seo.tabs[SLUG_TAB[a] || TAB_ALIAS[a] || a];
 }
 
 export default async function middleware(request) {

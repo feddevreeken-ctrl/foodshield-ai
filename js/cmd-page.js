@@ -245,11 +245,11 @@
     if (L.length < 6) return '';
     var g = host(), full = Math.min(1280, (g && g.clientWidth) || 1200), small = full < 720, W = small ? full : Math.round(full * 0.70), Ht = small ? 380 : 390;
     var m = { l: small ? 34 : 44, r: 24, t: 26, b: 40 }, v = L.map(function (r) { return r.p.chg12; });
-    var lo = Math.floor((Math.min.apply(null, v) - 3) / 10) * 10, hi = Math.ceil((Math.max.apply(null, v) + 3) / 10) * 10;
+    var lo = Math.floor((Math.min.apply(null, v.concat(0)) - 3) / 10) * 10, hi = Math.ceil((Math.max.apply(null, v.concat(0)) + 3) / 10) * 10, step = small ? 20 : 10;   // 0 is always on the scale and always a tick
     var X = function (x) { return m.l + (x - lo) / (hi - lo) * (W - m.l - m.r); }, Y = function (y) { return m.t + (100 - y) / 100 * (Ht - m.t - m.b); };
     var o = '', x;
     [0, 50, 100].forEach(function (y) { o += '<line class="gr' + (y === 50 ? ' mid' : '') + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(y) + '" y2="' + Y(y) + '"/><text class="ax" x="' + (m.l - 8) + '" y="' + (Y(y) + 4) + '" text-anchor="end">' + (y === 0 ? 'low' : y === 100 ? 'high' : 'mid') + '</text>'; });
-    for (x = lo; x <= hi; x += small ? 20 : 10) o += '<line class="' + (x === 0 ? 'zero' : 'tk') + '" x1="' + X(x) + '" x2="' + X(x) + '" y1="' + (x === 0 ? m.t : Y(0)) + '" y2="' + (Y(0) + 5) + '"/><text class="ax" x="' + X(x) + '" y="' + (Y(0) + 19) + '" text-anchor="middle">' + (x > 0 ? '+' : '') + x + '%</text>';
+    for (x = Math.ceil(lo / step) * step; x <= hi; x += step) o += '<line class="' + (x === 0 ? 'zero' : 'tk') + '" x1="' + X(x) + '" x2="' + X(x) + '" y1="' + (x === 0 ? m.t : Y(0)) + '" y2="' + (Y(0) + 5) + '"/><text class="ax" x="' + X(x) + '" y="' + (Y(0) + 19) + '" text-anchor="middle">' + (x > 0 ? '+' : '') + x + '%</text>';
     o += '<text class="q" x="' + (X(0) + 10) + '" y="' + (m.t - 10) + '">Dearer than a year ago</text><text class="q" x="' + (X(0) - 10) + '" y="' + (m.t - 10) + '" text-anchor="end">Cheaper</text>';
     /* Labels: right, left, above, below; the first free spot wins. A label with no free spot is left to the tooltip and the table. */
     var used = L.map(function (r) { return [X(r.p.chg12) - 6, Y(r.p.place) - 6, X(r.p.chg12) + 6, Y(r.p.place) + 6]; });
@@ -313,11 +313,17 @@
     var g = host(); if (!g) return;
     g.classList.add('cp-host'); hideLegacy(true);
     if (!g.dataset.cpwired) { g.dataset.cpwired = '1'; wire(g); }
+    S.w = g.clientWidth;
     if (S.key) detail(g, S.key); else overview(g);
   }
+  /* Watches the block, not the window: a hidden tab has width 0, and a rotation on another tab must redraw on return. */
   var rz;
-  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { var g = host(); if (g && (S.key ? g.querySelector('[data-cpchart]') : g.querySelector('.cp-pm') && document.activeElement !== document.getElementById('cp-q') && g.clientWidth !== S.w)) { S.w = g.clientWidth; render(); } }, 200); });
+  function resized() {
+    var g = host(); if (!g || !g.clientWidth || g.clientWidth === S.w || document.activeElement === document.getElementById('cp-q')) return;
+    if (g.querySelector(S.key ? '[data-cpchart]' : '.cp-pm')) render();
+  }
   function wire(g) {
+    if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(rz); rz = setTimeout(resized, 200); }).observe(g);
     g.addEventListener('click', function (ev) {
       var t = ev.target;
       var ct = t.closest('[data-cpcat]'); if (ct) { S.cat = ct.getAttribute('data-cpcat'); S.q = ''; return render(); }

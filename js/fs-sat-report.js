@@ -22,7 +22,7 @@
 
   /* Styles: js/fs-sat-crops.js (FSSatCrops.reportCss), injected there before this file runs. */
   var D = { p: null, p2: null, meta: {}, cal: {}, calMeta: {}, mkt: {}, enso: {}, fail: {}, kept: {}, veg: {}, rain: {}, fires: {}, ew: {}, eww: {}, cc: {}, news: [], gdacs: [], rows: [], idx: [] };
-  var R = { layer: null, open: null, last: 0, timer: 0, hover: null };
+  var R = { layer: null, open: null, last: 0, timer: 0, hover: null, seq: 0 };
 
   /* A feed that failed, or that its collector kept from an earlier run (_meta.kept_last_good), is recorded and shown as
      "feed unavailable" / "kept from <date>: <reason>", never as an empty "No ..." statement. */
@@ -287,11 +287,12 @@
     if (m) m.flyTo([p.lat, p.lon], 6, { duration: 0.6 });
   }
   function open(q) {
+    var tok = ++R.seq, live = function () { return tok === R.seq; };   /* a newer report, or Close, wins over one still loading */
     return load().then(load2).then(function () { return window.FSCrop ? FSCrop.load().catch(function (e) { console.warn('[FoodShield] crop-signal feed failed to load', e); }) : null; }).then(function () {
       return q && !/^(iso|crop|place):/.test(q) && window.FSRegionView ? FSRegionView.load().catch(function () {}) : null;
     }).then(function () {
-      if (!q) return;
-      if (/^iso:/.test(q)) return (typeof loadCountryTrade === 'function' ? loadCountryTrade(q.slice(4)).catch(function () {}) : Promise.resolve()).then(function () { countryReport(q); }); else if (/^crop:/.test(q)) cropReport(q); else regionReport(resolve(q));
+      if (!q || !live()) return;
+      if (/^iso:/.test(q)) return (typeof loadCountryTrade === 'function' ? loadCountryTrade(q.slice(4)).catch(function () {}) : Promise.resolve()).then(function () { if (live()) countryReport(q); }); else if (/^crop:/.test(q)) cropReport(q); else regionReport(resolve(q));
     });
   }
 
@@ -304,6 +305,7 @@
   }
   function show(title, sub, q, body, center, zoom, cls) {
     var el = panel(); if (!el) return;
+    R.seq++;
     el.className = cls || '';
     R.open = q.replace(/^r:/, '');
     el.innerHTML = '<div class="fsr-head"><div><h3>' + esc(title) + '</h3><div class="fsr-sub">' + esc(sub) + '</div></div>' +
@@ -316,7 +318,7 @@
     else if (window.FSSat && FSSat.unfocus) FSSat.unfocus();   /* a country or crop report has no point: back to the crop-belt fit */
     highlight();
   }
-  function close() { var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); if (window.FSSat && FSSat.unfocus) FSSat.unfocus(); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
+  function close() { R.seq++; var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); if (window.FSSat && FSSat.unfocus) FSSat.unfocus(); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
   function setUrl(q) {
     try {
       var u = new URL(location.href), reg = q && !/^(iso|crop):/.test(q);

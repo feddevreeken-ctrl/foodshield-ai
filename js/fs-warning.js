@@ -243,8 +243,9 @@
     else { var b = document.getElementById('scenario-body'); if (b) b.insertBefore(n, b.firstChild); }
   }
   if (typeof applyScenarioPreset === 'function') {
-    var orig = applyScenarioPreset;
+    var orig = applyScenarioPreset, seq = 0;
     window.applyScenarioPreset = function (id) {
+      var tok = ++seq;   /* a newer choice wins over warnings that are still loading */
       if (id !== 'ew-today') {
         var n = document.getElementById('scn-ew-note'); if (n) n.remove();
         /* Presets keep params they do not name: do not leave drought pointed at the warning-country set. */
@@ -257,6 +258,7 @@
       /* 2026-12-21: one public level. Each row's level is the crop-signal level of the same id (data/crop_signals.json). */
       var csErr = null;
       Promise.all([loadEw(), window.FSCrop ? FSCrop.load().catch(function (e) { csErr = e; console.warn('[FoodShield] crop-signal feed failed to load', e); return null; }) : null]).then(function (x) {
+        if (tok !== seq) return;
         var d = x[0];
         if (!d) { note('<b>No early-warning table yet.</b> data/early_warning.json did not load (' + esc(EW.err || 'unknown') + '), so nothing was seeded.'); return; }
         /* Never seed from the raw early-warning level: without the crop-signal file there is no public level. */

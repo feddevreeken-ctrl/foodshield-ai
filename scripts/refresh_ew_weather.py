@@ -249,7 +249,10 @@ def season_for(cal: dict, today: date) -> dict | None:
     override. Returns {start, end, in_season, stages: [{stage, from, to}]}"""
     if not cal or cal.get("perennial"):
         return None
-    months = _months_between(cal["plant"][0], cal["harvest"][-1])
+    first, last = cal["plant"][0], cal["harvest"][-1]
+    if first == last:                      # sowing starts in the month the old crop's harvest ends: a year-long season
+        last = (first - 2) % 12 + 1
+    months = _months_between(first, last)
     for y0 in (today.year - 1, today.year, today.year + 1):
         start = _month_start(y0, months[0])
         stages, y, prev = [], y0, months[0]

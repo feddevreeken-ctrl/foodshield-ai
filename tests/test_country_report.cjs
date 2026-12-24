@@ -526,4 +526,15 @@ test('F8: an exporter with no imports on record is named, not "Its"', () => {
   const out = ctx.CtrFlowMap.diagram(c, model);
   assert(/Test country's largest export is citrus/.test(out) && !/Its largest export/.test(out), out.slice(0, 200));
 });
+test('supply: two chokepoints with different shares are both shown, equal shares are joined', () => {
+  const real = ctx.CtrFlowMap.chokes, x = (name, share) => ({ canState: true, commodity: 'wheat', name, share, noalt: false });
+  ctx.CtrFlowMap.chokes = () => [x('Panama Canal', 34), x('Strait of Malacca', 42), x('Lombok', 42.2)];
+  const out = ctx.CtrSupply.spread(c, model);
+  ctx.CtrFlowMap.chokes = real;
+  assert.match(out, /42%<\/b> via Lombok and Strait of Malacca/); assert.match(out, /34%<\/b> via Panama Canal/);
+});
+test('score axis: 0, 50 and 100 keep their places when the score sits near 50 (CSS positions them by order)', () => {
+  const src = fs.readFileSync('js/ctr-score.js', 'utf8');
+  assert.match(src, /left:50%' \+ \(Math\.abs\(P\.shown - 48\) < 6 \? ';visibility:hidden' : ''\)/);
+});
 console.log(passed + ' country report checks passed');

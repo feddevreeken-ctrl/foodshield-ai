@@ -20,7 +20,8 @@ Output: data/hapi_idps.json
                     "assessment_type": str, "source_hdx_id": str}}}
 """
 import base64
-from _common import env, http_get, write_json
+import json
+from _common import DATA_DIR, env, http_get, keep_last_good, write_json
 
 BASE = "https://hapi.humdata.org/api/v2/affected-people/idps"
 # Self-serve identifier; HDX documents this base64("appname:email") form as sufficient.
@@ -56,6 +57,13 @@ def main():
                 "source_hdx_id": row.get("resource_hdx_id"),
             }
     out = {iso: {k: v for k, v in d.items() if k != "_s"} for iso, d in latest.items()}
+
+    try:
+        prev = len(json.loads((DATA_DIR / "hapi_idps.json").read_text()).get("data") or {})
+    except (OSError, ValueError, AttributeError):
+        prev = 0
+    if not out or len(out) < 0.7 * prev:
+        keep_last_good("hapi_idps.json", f"HAPI returned {len(out)} countries, {prev} on file")
 
     write_json(
         "hapi_idps.json", out,

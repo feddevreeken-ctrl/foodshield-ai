@@ -61,7 +61,8 @@
         if (!helper) return Promise.resolve([]);
         return Promise.all([baseDates(key, o), helper.resolveDate()]).then(function (r) {
           var date = r[1];
-          S.dates[key] = date ? r[0].filter(function (day) { return day < date; }).concat(date) : [];
+          if (!date) { delete S.dates[key]; r = []; r.failed = S.dateErr[key] = 'no map tiles'; return r; }
+          S.dates[key] = r[0].filter(function (day) { return day < date; }).concat(date);
           return S.dates[key];
         });
       };
@@ -169,7 +170,7 @@
       '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn,#sat-key .fssat-north,#sat-key .fssat-ramp,#sat-key .fssat-ax{display:none;}#sat-key .fssat-imgh{margin-top:6px;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
     document.head.appendChild(st);
   })();
-  var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, opacity: 0.85, score: 0, labels: true,
+  var S = { mode: 'risk', base: 's2', overlay: null, date: {}, dates: {}, dateErr: {}, opacity: 0.85, score: 0, labels: true,
             layers: {}, legends: {}, userMoved: false, open: null, imgUnder: false };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var iso = function (d) { return d.toISOString().slice(0, 10); };
@@ -193,11 +194,12 @@
   }
   function loadDates(key, o) {
     if (S.dates[key]) return Promise.resolve(S.dates[key]);
+    delete S.dateErr[key];
     return fetch(domainUrl(o)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (x) {
       var m = /<Domain>([^<]*)<\/Domain>/.exec(x), list = expand(m && m[1]).slice(-120);
       if (!list.length) throw new Error('no dates');
       S.dates[key] = list; return list;
-    }).catch(function (e) { var f = []; f.failed = String(e.message || e); return f; });  /* 2026-12-15: a failed lookup is not cached; the next switch retries */
+    }).catch(function (e) { var f = []; f.failed = S.dateErr[key] = String(e.message || e); return f; });  /* 2026-12-15: a failed lookup is not cached; the next switch retries */
   }
   /* Daily swath layers (true colour, LST, fires, floods) fill in as the satellites pass, so a file dated today (UTC) is
      partial: the default is the newest complete day. Composites that end yesterday keep their newest date. */
@@ -830,7 +832,7 @@
   function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
   function dateHtml(key) {
     var list = S.dates[key] || [], d = S.date[key];
-    if (!list.length) return list.failed ? '<p class="fssat-note">Dates unavailable: GIBS did not answer (' + esc(list.failed) + '). Try again later.</p>' : '<p class="fssat-note">Reading available dates…</p>';
+    if (!list.length) return S.dateErr[key] ? '<p class="fssat-note">Dates unavailable: GIBS did not answer (' + esc(S.dateErr[key]) + '). Try again later.</p>' : '<p class="fssat-note">Reading available dates…</p>';
     var i = Math.max(0, list.indexOf(d)), last = list.length - 1, newest = defaultDate(key, list), today = iso(new Date());
     var tag = d === newest ? (list[last] >= today && i === last - 1 ? 'newest complete day' : 'newest') : (i === last && list[last] >= today ? 'today, still filling in' : '');
     var behind = newest && d < newest ? daysBetween(d, newest) : 0;

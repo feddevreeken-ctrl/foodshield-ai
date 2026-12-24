@@ -107,7 +107,7 @@
     var tick = function (v, t, cls) { return v == null ? '' : '<span class="sc-tick ' + cls + '" style="left:' + v + '%">' + (t ? '<b>' + esc(t) + '</b>' : '') + '</span>'; };
     return '<figure class="sc-bar" aria-label="' + esc(c.name + ' risk score ' + P.shown + ' of 100, built from ' + P.rows.length + ' weighted parts') + '"><div class="sc-labs">' + labs + '</div>'
       + '<div class="sc-track">' + segs + '<span class="sc-end" style="left:' + P.shown + '%"></span></div>'
-      + '<div class="sc-axis"><span style="left:0">0</span>' + (Math.abs(P.shown - 48) < 6 ? '' : '<span style="left:50%">50</span>') + '<span style="left:100%">100</span>' + tick(P.shown, 'Score ' + P.shown, 'is-score')
+      + '<div class="sc-axis"><span style="left:0">0</span>' + '<span style="left:50%' + (Math.abs(P.shown - 48) < 6 ? ';visibility:hidden' : '') + '">50</span>' + '<span style="left:100%">100</span>' + tick(P.shown, 'Score ' + P.shown, 'is-score')
       + (pe ? tick(pe.world, '', 'is-peer') + (pe.region != null ? tick(pe.region, '', 'is-peer') : '') : '') + '</div></figure>';
   }
   function section(c) {

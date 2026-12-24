@@ -10068,7 +10068,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
 #tab-country .ctr-main .sp-w a:hover { color: var(--t1); text-decoration: underline; } #tab-country .sp-w i { width: 9px; height: 9px; background: var(--f); flex: none; }
 #tab-country .sp-r { padding-top: 4px; } #tab-country .sp-rb { display: block; height: 10px; margin-bottom: 6px; background: linear-gradient(var(--b2), var(--b2)) 0 100% / 100% 1px no-repeat; }
 #tab-country .sp-rb i { display: block; height: 10px; border: 1.5px dashed var(--t1); box-sizing: border-box; }
-#tab-country .ctr-main :is(.sp-rt, .sp-rt b, .sp-r0) { font-size: 13px !important; line-height: 1.4; } #tab-country .sp-rt { color: var(--t2); } #tab-country .sp-rt b { color: var(--t1); font-weight: 600; } #tab-country .sp-r0 { color: var(--t3); }
+#tab-country .ctr-main :is(.sp-rt, .sp-rt b, .sp-r0) { font-size: 13px !important; line-height: 1.4; } #tab-country .sp-rt { display: block; color: var(--t2); } #tab-country .sp-rt b { color: var(--t1); font-weight: 600; } #tab-country .sp-r0 { color: var(--t3); }
 #tab-country .ctr-main .sp-key { font-size: 13px !important; line-height: 1.55; color: var(--t3); margin: 12px 0 0; max-width: 120ch; }
 #tab-country .pr { margin: 0; } #tab-country .pr-row, #tab-country .pr-ax { display: grid; grid-template-columns: 172px 150px minmax(0, 1fr) 176px; gap: 0 20px; align-items: center; }
 #tab-country .pr-row { padding: 9px 0; border-top: 1px solid var(--b1); } #tab-country .pr-row dd { margin: 0; }
@@ -27975,7 +27975,7 @@ function updateURL(patch) {
     if (!('ew' in patch)) u.searchParams.delete('ew');
     if (host !== 'scenario' && !('scenario' in patch)) u.searchParams.delete('scenario');
     /* The map's view (Satellite / Early warning, layer, date) belongs to the map only. */
-    if ((host || 'global') !== 'global') ['mode', 'layer', 'date', 'base'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });
+    if ((host || 'global') !== 'global') ['mode', 'layer', 'date', 'base', 'region', 'sat_q'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });
   }
   for (const [k, v] of Object.entries(patch)) {
     if (k === 'tab' || k === 'country' || k === 'commodity') continue;
@@ -28097,6 +28097,7 @@ const SITE_URL = 'https://www.foodshield.nl';
 const TAB_SEO = {
   global: ["FoodShield: food intelligence platform for global food risk", "How exposed each country's food supply is to trade, climate and conflict shocks, for 193 countries and 50 US states, every figure sourced and dated."],
   elnino: ["El Niño 2026 and the food supply · FoodShield", "The 2026-27 El Niño traced from the Pacific to harvests, shipping lanes and food prices, from NOAA, BoM and FAO data, observed and modelled kept apart."],
+  ensorain: ["El Niño and rain: where it shifts, and now · FoodShield", "Where published studies find El Niño shifts rain, beside the rain CHIRPS measured over the main crop belts in the last 30 days."],
   ensoharvest: ["El Niño and harvests: crops at risk · FoodShield", "Which harvests past El Niños hit hardest, fitted on FAOSTAT yields since 1961, with the tonnes at stake and the countries that would need to import more."],
   ensowater: ["El Niño and shipping: Panama, rivers, ports · FoodShield", "Panama Canal water levels, chokepoint transits from IMF PortWatch, river gauges and grain port loadings, set against the 2023-24 El Niño."],
   ensomoney: ["El Niño and food prices · FoodShield", "Staple food prices in countries El Niño has hit before, from FAO GIEWS and the World Bank, beside the price paths of past El Niños."],
@@ -57882,7 +57883,7 @@ function fsReportMailHref() {
     el.querySelectorAll('.enso-hvd-page [data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
     bindSatLinks(el); bindHvChain(el);
   }
-  window.ensoHarvestOpen = function (key, tries) { if (typeof showTab === 'function' && S.sub !== 'ensoharvest') showTab('ensoharvest'); if (!(S.outlook && S.outlook.drill) && (tries || 0) < 20) { setTimeout(function () { window.ensoHarvestOpen(key, (tries || 0) + 1); }, 250); return; }   /* the outlook is still loading (a link from another tab): parse the key once it has */
+  window.ensoHarvestOpen = function (key, tries, been) { if (been && S.sub !== 'ensoharvest') return; /* the reader left Harvests while it loaded */ if (typeof showTab === 'function' && S.sub !== 'ensoharvest') showTab('ensoharvest'); if (!(S.outlook && S.outlook.drill) && (tries || 0) < 20) { var on = S.sub === 'ensoharvest'; setTimeout(function () { window.ensoHarvestOpen(key, (tries || 0) + 1, on); }, 250); return; }   /* the outlook is still loading (a link from another tab): parse the key once it has */
     var q = hvParse(key); hvSet(q.iso, q.crop); var el = document.getElementById('enso-hvdrill'), evh = document.getElementById('enso-evfold-ensoharvest'); if (el && evh && evh.contains(el)) evh.open = true; if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); };
 
   /* 2026-12-15 (owner: "add more crops to it that can be effected. also link everything"): every crop and country El Niño

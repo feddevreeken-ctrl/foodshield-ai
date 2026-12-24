@@ -24,13 +24,15 @@
       + '<span class="sp-n">' + esc(p.other ? 'Others' : p.name) + '</span><span class="sp-v">' + val + '</span></li>';
   }
   function route(c, r) {
-    var g = null;
-    (window.CtrFlowMap && CtrFlowMap.chokes ? CtrFlowMap.chokes(c) : []).filter(function (x) { return x.canState && x.commodity === r.key; }).forEach(function (x) {
-      if (!g) g = { share: x.share, names: [x.name], noalt: x.noalt };
-      else if (Math.round(x.share) === Math.round(g.share)) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; }
+    var G = [];   // one entry per distinct share, largest first; chokepoints with the same share are one route
+    (window.CtrFlowMap && CtrFlowMap.chokes ? CtrFlowMap.chokes(c) : []).filter(function (x) { return x.canState && x.commodity === r.key; }).sort(function (a, b) { return b.share - a.share; }).forEach(function (x) {
+      var g = G.find(function (y) { return Math.round(y.share) === Math.round(x.share); });
+      if (!g) G.push({ share: x.share, names: [x.name], noalt: x.noalt });
+      else { g.names.push(x.name); g.noalt = g.noalt && x.noalt; }
     });
-    if (!g) return '<span class="sp-r0">none on file</span>';
-    return '<span class="sp-rb" aria-hidden="true"><i style="width:' + Math.min(100, g.share).toFixed(1) + '%"></i></span><span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + g.names.map(esc).join(' and ') + (g.noalt ? ', no alternative' : '') + '</span>';
+    if (!G.length) return '<span class="sp-r0">none on file</span>';
+    return '<span class="sp-rb" aria-hidden="true"><i style="width:' + Math.min(100, G[0].share).toFixed(1) + '%"></i></span>'
+      + G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + g.names.map(esc).join(' and ') + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
   }
   function row(c, r, M, withRoute) {
     var bs = CtrFlows.bands(r), notes = [];

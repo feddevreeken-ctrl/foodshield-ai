@@ -32,7 +32,7 @@
     function probe(day, back) {
       if (!probes[day]) probes[day] = new Promise(function (resolve) {
         var img = new Image(), timer;
-        function finish(ok) { clearTimeout(timer); img.onload = img.onerror = null; resolve(ok); }
+        function finish(ok) { clearTimeout(timer); img.onload = img.onerror = null; if (!ok) delete probes[day]; resolve(ok); }
         img.onload = function () { finish(true); };
         img.onerror = function () { finish(false); };
         timer = setTimeout(function () { finish(false); }, 8000);

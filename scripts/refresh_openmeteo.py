@@ -28,6 +28,7 @@ Output: data/openmeteo.json
 """
 import json
 import time
+from datetime import datetime, timezone
 
 from _common import http_get, write_json, COUNTRY_COORDS, DATA_DIR
 
@@ -63,7 +64,7 @@ def _fetch_batch(chunk):
         "latitude": ",".join(str(lat) for _, (lat, _lon) in chunk),
         "longitude": ",".join(str(lon) for _, (_lat, lon) in chunk),
         "daily": "precipitation_sum,temperature_2m_mean,soil_moisture_0_to_10cm_mean",
-        "past_days": 30,
+        "past_days": 31,
         "forecast_days": 1,
         "timezone": "UTC",
     }, timeout=60, retries=3)
@@ -71,8 +72,15 @@ def _fetch_batch(chunk):
     return j if isinstance(j, list) else [j]
 
 
+def _past_days(daily, key, today):
+    """Values of the days before today (UTC, ISO date): today's row is still partly or wholly a forecast."""
+    return [v for t, v in zip(daily.get("time") or [], daily.get(key) or [])
+            if t < today and isinstance(v, (int, float))]
+
+
 def main():
     out = {}
+    today = datetime.now(timezone.utc).date().isoformat()
     countries = list(COUNTRY_COORDS.items())
     batches = [countries[i:i + BATCH_SIZE] for i in range(0, len(countries), BATCH_SIZE)]
     print(f"[INFO] querying Open-Meteo for {len(countries)} countries "
@@ -106,9 +114,8 @@ def main():
         for (iso3, _coords), res in zip(chunk, results):
             try:
                 d = (res or {}).get("daily") or {}
-                precip = [v for v in (d.get("precipitation_sum") or []) if isinstance(v, (int, float))]
-                temp   = [v for v in (d.get("temperature_2m_mean") or []) if isinstance(v, (int, float))]
-                soil   = [v for v in (d.get("soil_moisture_0_to_10cm_mean") or []) if isinstance(v, (int, float))]
+                precip, temp, soil = (_past_days(d, k, today) for k in (
+                    "precipitation_sum", "temperature_2m_mean", "soil_moisture_0_to_10cm_mean"))
                 if not precip or not temp:
                     continue
 
@@ -165,7 +172,7 @@ def main():
         out,
         source="Open-Meteo (api.open-meteo.com/v1/forecast)",
         notes=(
-            "Past-14-day weather summary per country capital. "
+            "Weather of the last 7 full days per country capital, today excluded. "
             "precip_anomaly_pct compares 7d vs 30d normalised total. "
             "Flags: drought=anomaly<-50% + dry soil; wet=anomaly>+100%; heat=temp_anom>+3°C. "
             f"Covered {len(out)}/{len(COUNTRY_COORDS)} countries "
