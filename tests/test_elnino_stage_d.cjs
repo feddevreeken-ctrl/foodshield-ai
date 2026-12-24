@@ -211,9 +211,9 @@ test('Shipping keeps one callout per chokepoint pairing Outlook with Now, with n
  S.lanePins.forEach(pin=>{
   const html=pin.options.icon.html;
   assert.equal(html.split('enso-choke-label').length-1,1);
-  /* 2026-09-30 court: a header, an Outlook line and a Now line; Panama adds the freight spread. */
-  assert(html.includes('enso-lc-h')&&html.includes('Outlook'));if(!pin.options.icon.className.includes('no-transit'))assert(html.includes('Now'));  /* a lane with neither a PortWatch count nor a gauge loaded has no Now line */
-  if(html.includes('Freight'))assert(html.includes('data-lane="panama"'));  /* only Panama carries the freight spread (the harness loads no freight feed, so it may be absent) */
+  /* 2026-12-24: the callout is a header and one line with the change; Outlook, Now and Panama's freight spread are in the tooltip. */
+  assert(html.includes('enso-lc-h')&&html.split('enso-lc-r').length===2&&!html.includes('Outlook'));assert(pin.tooltip.includes('Outlook'));if(!pin.options.icon.className.includes('no-transit'))assert(pin.tooltip.includes('Now'));  /* a lane with neither a PortWatch count nor a gauge loaded has no Now line */
+  if(pin.tooltip.includes('Freight'))assert(html.includes('data-lane="panama"'));  /* only Panama carries the freight spread (the harness loads no freight feed, so it may be absent) */
  });
  const pac=S.corridorLines.find(l=>l.options.ensoCorridorId==='us_gulf_panama_east_asia')||S.corridorLines[0];assert.equal(pac.coords.length,1);assert(pac.coords.every(arc=>arc.length>1));
 });
@@ -330,7 +330,7 @@ test('hatch SVG strokes match visible ochre and green samples',()=>{
    /* 2026-12-15 (owner: "el nino tabs need major improving", round 2: Reported legend of 3 rows or fewer): the pattern filter and
       the colour key moved into the key's fold, so they are read from the whole legend; the rain rows stay in the visible key. */
    assert.equal(legend.textContent.includes('Does it fit the usual pattern?'),view==='ensolive');
-   if(view==='ensolive'){/* 2026-12-16 (coordinator: drop the rain pattern on People, the Rain lens owns it): hazard and confirmed rows, no rain key */for(const label of ['Disc: hazard','Confirmed:'])assert(key.includes(label),label+' | '+key.slice(0,600));assert(!key.includes('usually drier in El Niño years'),key.slice(0,600));
+   if(view==='ensolive'){/* 2026-12-16 (coordinator: drop the rain pattern on People, the Rain lens owns it): hazard and confirmed rows, no rain key */for(const label of ['Disc: hazard','Corroborated:'])assert(key.includes(label),label+' | '+key.slice(0,600));assert(!key.includes('usually drier in El Niño years'),key.slice(0,600));
      for(const label of ['a possible early sign','runs against it','no rainfall expectation','Fitting is not attribution'])assert(legend.textContent.includes(label),label);}
    if(view==='ensowater')for(const l of S.lanes.lanes)assert(legend.querySelector('details').textContent.includes(l.name.replace(/[\u2013\u2212]/g,'-')));  /* 2026-12-14: page copy maps en dash and minus to '-' */
    /* 2026-09-26: prices are circles (area = size of the change, solid RTFP, hollow CPI) over El Niño countries only. */

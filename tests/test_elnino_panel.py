@@ -1024,7 +1024,7 @@ def main() -> int:
                 # verdict or replay wording is left on the map.
                 check("Prices map leads with observed staple prices since March; the tag names the comparison, no replay wording",
                       'Staple price since March' in legend and tag.startswith('Observed, after inflation, Mar')
-                      and 'The largest moves also show 2023-24 at the same stage' in tag and not re.search(r'replay|model tested|not shown', tag + legend, re.I), tag)
+                      and 'The table compares each with 2023-24 at the same stage' in tag and not re.search(r'replay|model tested|not shown', tag + legend, re.I), tag)
                 page.click('[data-pview="change"]'); page.wait_for_timeout(300)
                 legend = page.locator('#enso-legend').text_content()
                 tag = page.locator('#enso-maptag').text_content()
@@ -1054,7 +1054,7 @@ def main() -> int:
                   const n = sel => document.querySelectorAll(sel).length, wait = () => new Promise(r => setTimeout(r, 800));
                   const shape = () => (document.querySelector('#enso-legend .rptsem-shape-block') || {}).textContent || '';
                   const dflt = n('#enso-map .enso-hz-marker') > 0 && n('#enso-map .enso-cf-tab') > 0 && n('#enso-map .enso-hl-wrap') === 0
-                      && !shape().includes('Diamond') && shape().includes('Disc') && shape().includes('Confirmed')
+                      && !shape().includes('Diamond') && shape().includes('Disc') && shape().includes('Corroborated') && !shape().includes('Confirmed')
                       && /headlines? in the last 7 days/.test(document.getElementById('enso-maptag').textContent);
                   const hz0 = n('#enso-map .enso-hz-marker');
                   const hl = document.getElementById('enso-tog-headlines'); if (!hl) return false;
@@ -1117,7 +1117,9 @@ def main() -> int:
         # 2026-12-24 (owner: redo the tabs, show the effect): Harvests opens a row per modelled harvest with crop level, date and buyers,
         # palm oil included; measured 3378 at 1440x1000.
         # 2026-12-24 court 2: the importer table moved from Shipping to Harvests (it follows from the harvest): 4211 and about 3500.
-        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 4500, 'ensowater': 3800, 'ensomoney': 2500, 'ensolive': 2850}
+        # 2026-12-24 (owner: "think about what the viewer wants to see first"): People opens with the ranked need table and WFP's regions, Shipping with the
+        # freight chart; the Prices normal-year test moved to its evidence fold (2357 -> 1825), so Prices comes down to 2000. Measured at 1440x1000: Shipping 3778, Prices 1825, People 3273; ceilings about 5% above.
+        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 4500, 'ensowater': 3950, 'ensomoney': 2000, 'ensolive': 3420}
         check("no lens grows past its height ceiling", all(heights.get(k, 0) <= v for k, v in CEIL.items()), str(heights))
         # 2026-09-30 (crop belt): the "Is the expected pattern showing up?" plate weights the 30-day SPI by harvested crop area
         # (data/ref/crop_area_2p5.json.gz, MIRCA2000). Weights sum to 1 per region and crop, and every status is recomputed here from the file.
@@ -1446,6 +1448,7 @@ def main() -> int:
             const pan = L.find(l => l.id === 'panama'), lines = [...document.querySelectorAll('#enso-map path.enso-corridor')];
             const elNino = C.filter(c => L.some(l => l.id === c.lane && l.phase === 'el_nino'));
             const label = id => document.querySelector('.enso-choke-label[data-lane="' + id + '"]'), text = id => (label(id) || {}).textContent || '';
+            const tip = id => { const pin = label(id) && label(id).closest('.enso-choke'); if (!pin) return ''; pin.focus(); const t = [...document.querySelectorAll('#enso-map .leaflet-tooltip')].map(e => e.textContent).join(' '); pin.blur(); return t; };
             const day = v => { const d = new Date(v); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
             const cite = pan.food_role.split(/(?<=\\.)\\s/)[0], today = new Date().toISOString().slice(0, 10);
             const state = id => ((label(id) || {}).querySelector('.enso-lc-s') || {}).textContent || '';
@@ -1456,29 +1459,34 @@ def main() -> int:
                     constant: lines.every(p => p.getAttribute('stroke-width') === '3' && !p.getAttribute('stroke-dasharray')),
                     weakMuted: lines.every(p => { const c = C.find(x => x.id === p.dataset.corridor), ln = L.find(l => l.id === c.lane); return p.getAttribute('stroke') === (ln.attribution === 'weak' ? '#b39d8a' : '#e0673c'); }),
                     stub: [...document.querySelectorAll('.enso-stub-lab')].some(e => e.textContent === 'to Asia and the Pacific coast of South America'),
-                    panama: text('panama').includes('Outlook') && text('panama').includes(cite) && text('panama').includes('Volume via Panama this season not measured')
-                        && text('panama').includes('Buyers can reroute; the cost shows up here') && text('panama').includes('$' + F.latest.value.toFixed(2)) && text('panama').includes('Gulf minus Pacific NW'),
+                    // 2026-12-24 (owner: map labels "still crowded"): the callout is two lines (name and state, then the change in ships); the outlook, the dated readings
+                    // and the freight gap open on hover or focus and are read there, with the same numbers as before.
+                    twoLines: elNino.every(c => { const l = label(c.lane); return !!l && l.children.length === 2 && l.children[0].matches('.enso-lc-h') && l.children[1].matches('.enso-lc-r')
+                        && !/Outlook|Freight|Gatún/.test(text(c.lane)) && (/^(dry-bulk )?ships [+-]?\d+\.\d%$/.test(l.children[1].textContent) || l.children[1].textContent === 'no current reading' || /^Manaus /.test(l.children[1].textContent)); }),
+                    noContextLines: ![...document.querySelectorAll('#enso-map .enso-ctx-lab')].some(e => /no El Niño link/.test(e.textContent)) && !document.querySelector('#enso-map .enso-staff, #enso-map .enso-portcap') && document.getElementById('enso-legend').textContent.includes('Grey: no El Niño link'),
+                    panama: tip('panama').includes('Outlook') && tip('panama').includes(cite) && tip('panama').includes('Volume via Panama this season not measured')
+                        && tip('panama').includes('Buyers can reroute; the cost shows up here') && tip('panama').includes('$' + F.latest.value.toFixed(2)) && tip('panama').includes('Gulf minus Pacific NW'),
                     /* owner verdict 2026-12-14: one Now format on the Shipping lens, two decimals */
-                    gauges: text('panama').includes('Gatún ' + G.gatun.latest.value.toFixed(2) + ' ft') && text('panama').includes('(' + day(G.gatun.latest.date) + ')')
+                    gauges: tip('panama').includes('Gatún ' + G.gatun.latest.value.toFixed(2) + ' ft') && tip('panama').includes('(' + day(G.gatun.latest.date) + ')')
                         && (G.manaus ? text('amazon').includes('Manaus ' + G.manaus.latest.value.toFixed(2) + ' m') && text('amazon').includes('(' + day(G.manaus.latest.date) + ')') : !/Manaus \\d/.test(text('amazon'))),  /* 2026-10-01: when the ANA service is down the feed lists manaus under unavailable; the page must then print no Manaus reading */
-                    pairs: elNino.every(c => text(c.lane).includes('Outlook') && text(c.lane).includes('Now')),
+                    pairs: elNino.every(c => tip(c.lane).includes('Outlook') && tip(c.lane).includes('Now')),
                     stateOk: ((pan.live_2026 || {}).steps || []).some(x => (x.booking_from || x.effective) <= today) ? state('panama') === 'restricted now' : state('panama').length > 3,
                     ports: document.querySelectorAll('#enso-map .enso-portmk').length, wantPorts: P.length,
                     portLabels: P.every(p => [...document.querySelectorAll('#enso-map .enso-flab-b.is-port')].some(e => e.textContent.includes(p.name) && /[+−-]?\d+%/.test(e.textContent))),
-                    portNote: document.querySelector('#enso-map .enso-portcap').textContent.includes('AIS-estimated dry-bulk imports against the 2019-2025 average') && document.querySelector('#enso-map .enso-portcap').textContent.includes('not grain availability or restrictions'),
+                    portNote: document.getElementById('enso-legend').textContent.includes('AIS-estimated dry-bulk imports against the 2019-2025 average') && document.getElementById('enso-legend').textContent.includes('not grain availability or restrictions'),
                     title: document.querySelector('#enso-mapwrap .enso-plate-t').textContent};
         }""")
         check("Shipping draws three thin constant-width dashed El Niño-side corridors (weak link muted), no tonnage bands, no harvest story, no view toggle",
               ship_map["bands"] == 0 and ship_map["story"] == 0 and ship_map["toggle"] == 0 and ship_map["lines"] == ship_map["want"] == 3 and ship_map["elNinoOnly"]
               and ship_map["constant"] and ship_map["weakMuted"] and ship_map["stub"] and 'El Niño' in ship_map["title"], str(ship_map))
-        check("Panama callout: the file's route shares and citation, volume via Panama not measured, the Gulf-Pacific NW freight spread, Gatún and Manaus with dates",
-              ship_map["panama"] and ship_map["gauges"] and ship_map["pairs"] and ship_map["stateOk"], str({k: ship_map[k] for k in ('panama', 'gauges', 'pairs', 'stateOk')}))
+        check("Lane callouts are two lines; Panama's tooltip carries the file's route shares and citation, volume via Panama not measured, the Gulf-Pacific NW freight spread, Gatún and Manaus with dates",
+              ship_map["twoLines"] and ship_map["noContextLines"] and ship_map["panama"] and ship_map["gauges"] and ship_map["pairs"] and ship_map["stateOk"], str({k: ship_map[k] for k in ('twoLines', 'noContextLines', 'panama', 'gauges', 'pairs', 'stateOk')}))
         check("Shipping shows the 10 African gateway ports as small marks with the change against 2019-2025 and the AIS-estimate label",
               ship_map["ports"] == ship_map["wantPorts"] == 10 and ship_map["portLabels"] and ship_map["portNote"], str({k: ship_map[k] for k in ('ports', 'wantPorts', 'portLabels', 'portNote')}))
         ports_key = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const kt = O.who_pays.filter(w => w.crop === 'corn').reduce((n, w) => n + (w.extra_import_kt || 0), 0);
-            return {key: document.getElementById('enso-legend').textContent, want: 'scenario: about ' + (kt / 1000).toFixed(1) + ' Mt additional maize imports', onMap: document.getElementById('enso-map').textContent.includes('additional maize imports')};
+            return {key: document.getElementById('enso-legend').textContent, want: 'scenario: about ' + (kt / 1000).toFixed(1) + ' million MT additional maize imports', onMap: document.getElementById('enso-map').textContent.includes('additional maize imports')};
         }""")
         lanina = page.evaluate("""async () => {
             const t = document.getElementById('enso-tog-lanina'), off = document.querySelectorAll('#enso-map path.enso-corridor').length;
@@ -1530,7 +1538,8 @@ def main() -> int:
         # today, the 2027 median and 80% edges and the record low run from the water across both panels.
         check("Gatún: the lake section and the fit share one feet scale, guides run across both", page.evaluate("""async () => {
             const g = (await (await fetch('data/enso_gauges.json')).json()).data.gauges.gatun, D = g.outlook.distribution;
-            const svg = document.querySelector('.enso-gatunfit-plate svg.enso-gatun-fit'); if (!svg) return false;
+            // 2026-12-24 (simplify): two drawings on the same feet, the lake with this season (open) and the fit (method fold); each keeps its own guides.
+            const svg = document.querySelector('.enso-gatunfit-plate svg.enso-gatun-fit'), fit = document.querySelector('.enso-gatunfit-plate details.enso-gfit-more svg.enso-gatun-fit'); if (!svg || !fit || svg === fit) return false;
             const img = svg.querySelector('image.enso-gx-art'), href = img ? img.getAttribute('href') : '';
             if (!/gatun-section(-768)?\.webp$/.test(href) || !(await fetch(href)).ok) return false;
             const gs = [...svg.querySelectorAll('.enso-gx-guide')].map(l => ({ ft: +l.dataset.ft, y: +l.getAttribute('y1'), x1: +l.getAttribute('x1'), x2: +l.getAttribute('x2') }));
@@ -1538,9 +1547,11 @@ def main() -> int:
             if (!want.every(v => gs.some(q => Math.abs(q.ft - v) < 1e-9))) return false;
             const a = gs[0], b = gs.find(q => Math.abs(q.ft - a.ft) > 0.5), k = (b.y - a.y) / (b.ft - a.ft), yOf = v => a.y + k * (v - a.ft);
             const artW = +svg.querySelector('#enso-gx-clip rect').getAttribute('width');
-            const dots = [...svg.querySelectorAll('circle[data-v]')], maxCx = Math.max(...dots.map(c => +c.getAttribute('cx')));
+            const dots = [...fit.querySelectorAll('circle[data-v]')], maxCx = Math.max(...dots.map(c => +c.getAttribute('cx')));
+            const fg = [...fit.querySelectorAll('.enso-gx-guide')].map(l => ({ ft: +l.dataset.ft, y: +l.getAttribute('y1'), x2: +l.getAttribute('x2') })), season = svg.querySelector('.enso-gx-2026');
             const water = svg.querySelector('.enso-gx-water').getAttribute('d').match(/^M[\d.]+,([\d.]+)/);
-            return k < 0 && gs.every(q => Math.abs(q.y - yOf(q.ft)) < 0.2 && q.x1 < artW && q.x2 > maxCx)
+            return k < 0 && gs.every(q => Math.abs(q.y - yOf(q.ft)) < 0.2 && q.x1 < artW && q.x2 >= season.getBBox().x + season.getBBox().width)
+                && want.every(v => fg.some(q => Math.abs(q.ft - v) < 1e-9)) && fg.every(q => Math.abs(q.y - yOf(q.ft)) < 0.2 && q.x2 > maxCx) && !svg.querySelector('circle[data-v]')
                 && dots.length === g.outlook.points.length && dots.every(c => Math.abs(+c.getAttribute('cy') - yOf(+c.dataset.v)) < 0.2)
                 && !!water && Math.abs(+water[1] - yOf(g.latest.value)) < 0.2;
         }"""))
@@ -1933,7 +1944,7 @@ def main() -> int:
             const rows = [...pl.querySelectorAll('tbody tr')];
             const live = R.filter(r => r.status !== 'historical' && (r.ends_date || (r.next_step && r.next_step.date)));
             return JSON.stringify(heads) === JSON.stringify(['World price', 'Now, against a year earlier', 'Next dated trigger', 'Exposed places'])
-                && rows.length >= 5 && rows.filter(r => /\\$[\\d,]+\\/t/.test(r.cells[1].textContent)).length >= 5
+                && rows.length >= 5 && rows.filter(r => /\\$[\\d,]+\\/MT/.test(r.cells[1].textContent)).length >= 5
                 && pl.querySelectorAll('.enso-pw-d').length >= 3
                 && live.every(r => pl.textContent.includes(r.country))
                 && /ECB lag:.*16 months after onset.*Economic Bulletin 6\\/2023/.test(pl.textContent)
@@ -1988,7 +1999,7 @@ def main() -> int:
             // the thread totals moved into the plate's method fold. Early signals keep the old rows.
             const confRows = [...plate.querySelectorAll('.p4-row[data-thread]')];
             const rows = [...early.querySelectorAll('.plate-body .enso-th-row')], top = T.threads.filter(t => t.event_confidence.n_independent >= 2 || t.material);   // confirmed by independent publishers, plus material early signals
-            const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Not assessed' };
+            const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
             const st = T.stats;
             return rows.length >= 1 && rows.every(r => {
                 const t = top.find(x => x.id === r.dataset.thread); if (!t) return false; const c = t.event_confidence;
@@ -2232,7 +2243,7 @@ def main() -> int:
                     // Response holds every country the Responses chip marks for the appeal and anticipatory action.
                     const T = (await (await fetch('data/enso_event_threads.json')).json()).data;
                     const sit = (await (await fetch('data/enso_situation.json')).json()).data;
-                    const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Not assessed' };
+                    const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
                     const open = T.threads.filter(t => t.state !== 'resolved' && t.state !== 'stale' && t.iso3.length);
                     const want = { confirmed: open.filter(t => t.event_confidence.n_independent >= 2), early: open.filter(t => t.event_confidence.n_independent < 2 && t.material) };
                     const sec = k => document.querySelector('#enso-map-ranking [data-rq="' + k + '"]');
@@ -2341,12 +2352,12 @@ def main() -> int:
             });
             return found && [...document.querySelectorAll('.enso-stub-lab')].some(e => e.textContent === 'to Asia and the Pacific coast of South America');
         }"""))
-        check("Stage H chokepoint callouts carry a ground halo, no border, and pair Outlook with Now", page.evaluate("""() => {
+        check("Stage H chokepoint callouts carry a ground halo, no border, two lines, and their tooltip pairs Outlook with Now", page.evaluate("""() => {
             const labels = [...document.querySelectorAll('.enso-choke-label')];
             return labels.length === LINKED && document.querySelectorAll('.enso-anno').length === 0 && labels.every(label => {
                 const style = getComputedStyle(label);
-                return style.borderTopWidth === '0px' && style.textShadow !== 'none' && label.querySelector('.enso-lc-h b') && label.textContent.includes('Outlook')
-                    && label.textContent.includes('Now');
+                return style.borderTopWidth === '0px' && style.textShadow !== 'none' && label.querySelector('.enso-lc-h b') && label.children.length === 2
+                    && (() => { const pin = label.closest('.enso-choke'); pin.focus(); const t = [...document.querySelectorAll('#enso-map .leaflet-tooltip')].map(e => e.textContent).join(' '); pin.blur(); return t.includes('Outlook') && t.includes('Now'); })();
             });
         }""".replace("LINKEDC", str(linked_corridors)).replace("LINKED", str(linked_lanes))))
 
@@ -2402,10 +2413,10 @@ def main() -> int:
                 // 2026-09-29: the mark is a fixed-size diamond filled by the transit-change class, not a ring scaled by the change.
                 const want = pct <= -25 ? '#b8452a' : pct <= -10 ? '#d9824a' : pct < -3 ? '#e2b27c' : pct <= 3 ? '#77797d' : pct < 10 ? '#a9c3da' : '#5f8fbf';
                 const rgb = 'rgb(' + [1, 3, 5].map(i => parseInt(want.slice(i, i + 2), 16)).join(', ') + ')';
-                const signed = (pct > 0 ? '+' : pct < 0 ? '-' : '') + Math.abs(pct).toFixed(1) + '% y/y';
+                const signed = (pct > 0 ? '+' : pct < 0 ? '-' : '') + Math.abs(pct).toFixed(1) + '%';
                 return ring && Number(ring.dataset.yoy) === pct
                     && getComputedStyle(ring).backgroundColor === rgb && !pin.querySelector('.enso-transit-ring')
-                    && label.textContent.includes(signed)
+                    && label.querySelector('.enso-lc-r').textContent === (dry ? 'dry-bulk ships ' : 'ships ') + signed
                     && !pin.classList.contains('no-transit')
                     && key.includes(pw.window_days + '-day mean to ' + date(pw.latest_date))
                     && pin.getAttribute('aria-label').includes(pw.transits_per_day.total.toFixed(1) + ' transits/day');
@@ -2544,7 +2555,7 @@ def main() -> int:
                 ('ensomoney', ['Staple prices', 'Grain imports', 'Since MarchWho paysYear on year', '2023-242015-16']),
                 ('elnino', []),  # 2026-09-29 round 2 (owner: "remove Sea-surface"): one layer, no chip
                 ('ensoharvest', ['2027 harvests', 'Crop warnings now', 'Satellite now']),  # 2026-12-15 (owner: "overlay important satellite data"): NOAA VHI chip; source in its legend row
-                ('ensolive', ['Hazards', 'Confirmed impacts'])):  # 2026-12-16 (coordinator: "8 layer chips ... default view: hazards plus confirmed only"; the rest in All layers)
+                ('ensolive', ['Hazards', 'Corroborated event reports'])):  # 2026-12-16 (coordinator: "8 layer chips ... default view: hazards plus confirmed only"; the rest in All layers)
                 # was 2026-12-15:  # 2026-12-15: CHIRPS SPI chip, short label so the row fits one line at 1280
                 page.evaluate('tab => showTab(tab)', tab)
                 page.wait_for_timeout(150)
@@ -2620,9 +2631,10 @@ def main() -> int:
                 BWA: 'Botswana', MDG: 'Madagascar', GTM: 'Guatemala', ETH: 'Ethiopia', IDN: 'Indonesia', PHL: 'Philippines', IND: 'India', BRA: 'Brazil'};
             const lead = {};
             P.rows.forEach(r => { const v = r.aftermath.now && r.aftermath.now.pct; if (typeof v === 'number' && (!lead[r.iso3] || Math.abs(v) > Math.abs(lead[r.iso3].v))) lead[r.iso3] = {v, r}; });
-            const big = Object.entries(lead).filter(([i, q]) => Math.abs(q.v) >= 10).sort((a, b) => Math.abs(b[1].v) - Math.abs(a[1].v)).slice(0, 5).map(x => x[0]);
             const chips = [...document.querySelectorAll('#enso-map .enso-pchip')];
-            const bad = [];
+            const nTo = {}; P.rows.forEach(r => { const m = r.aftermath.now && r.aftermath.now.to; if (m) nTo[m] = (nTo[m] || 0) + 1; });
+            const common = Object.keys(nTo).sort((a, b) => nTo[b] - nTo[a] || (a < b ? 1 : -1))[0];
+            const rail = document.getElementById('enso-map-ranking').textContent, bad = rail.includes(ev) ? [] : ['the table does not name ' + ev];
             // one-line label per country: name, then the change since March on a coloured block; nothing forward
             if (chips.length !== Object.keys(lead).length) bad.push(chips.length + ' labels for ' + Object.keys(lead).length + ' countries in the file');
             const excl = (P.excluded || []).map(x => x.iso3);
@@ -2632,17 +2644,18 @@ def main() -> int:
                 if (!chip) { if (chips.length === Object.keys(lead).length) bad.push(iso + ' has no label'); continue; }
                 const main = chip.querySelector('.enso-pchip-v'), t = chip.textContent.replace(/\s+/g, ' ');
                 if (!main || main.textContent !== pct(q.v)) bad.push(iso + ' main number');
-                const a = q.r.aftermath[ev], second = chip.querySelector('.enso-pchip-p');
-                if (big.includes(iso)) {
-                    if (!second || !second.textContent.includes('last El Niño, same stage: ' + ev + ' ' + (a ? pct(a.pct) : 'no series'))) bad.push(iso + ' second line');
-                } else if (second) bad.push(iso + ' has a second line under 10%');
+                // 2026-12-24 (owner: map labels "still crowded"): one line only; the crop stands only where the country's staples moved in
+                // opposite directions, the month only where the market is behind the month most markets reach,
+                // and the last El Niño at the same stage is read in the table and the tooltip.
+                if (chip.querySelector('.enso-pchip-p') || chip.getBoundingClientRect().height > 26) bad.push(iso + ' label is not one line');
+                const to = q.r.aftermath.now.to, late = to < common, split = P.rows.some(x => x.iso3 === iso && x.aftermath.now && x.aftermath.now.pct * q.v < 0), mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+to.slice(5, 7) - 1];
+                if (t.replace(NAME[iso], '').replace(pct(q.v), '').trim() !== [split ? q.r.commodity.split(' ')[0].toLowerCase() : '', late ? 'to ' + mon : ''].filter(Boolean).join(' ')) bad.push(iso + ' label says more than name, change and an older month: ' + t);
                 if (/normal|with El Niño|replay|peak|by [A-Z][a-z]{2} \d{4}/.test(t)) bad.push(iso + ' carries a forward or replay number: ' + t);
             }
-            if (chips.filter(c => c.querySelector('.enso-pchip-p')).length !== big.length && chips.length === Object.keys(lead).length) bad.push('expanded labels: want ' + big.length);
             return bad.length ? bad.join('; ') : true;
         }"""
         _r = page.evaluate(_chip_js, '2023-24')
-        check("Prices labels: one line per country, moves of 10% or more (five at most) add the last El Niño at the same stage" + ('' if _r is True else f' ({_r})'), _r is True and page.evaluate("""() => {
+        check("Prices labels: one line per country, name and change, the month only on an older market" + ('' if _r is True else f' ({_r})'), _r is True and page.evaluate("""() => {
             const tag = document.getElementById('enso-maptag').textContent;
             return !document.querySelector('[data-pstage]') && tag.startsWith('Observed, after inflation, Mar')
                 && !/forecast:|replay/i.test(tag) && document.querySelectorAll('[data-pev]').length === 2
@@ -2650,7 +2663,7 @@ def main() -> int:
         }"""))
         page.click('[data-pev="2015-16"]'); page.wait_for_timeout(1200)
         _r = page.evaluate(_chip_js, '2015-16')
-        check("Prices 2015-16 switch: the expanded labels re-read the same stage of 2015-16" + ('' if _r is True else f' ({_r})'), _r is True)
+        check("Prices 2015-16 switch: the table re-reads the same stage of 2015-16, the labels stay one line" + ('' if _r is True else f' ({_r})'), _r is True)
         page.click('[data-pev="2023-24"]'); page.wait_for_timeout(900)
         page.click('[data-pview="pays"]'); page.wait_for_timeout(900)
         check("Prices 'Who pays' view: buyers filled by tonnes from the outlook file, a chip each, no circles, modelled frame", page.evaluate("""async () => {
@@ -2683,11 +2696,11 @@ def main() -> int:
             // lanes, then Gatún, then the absorb table; the absorb plate is still the first answer after the two water views.
             const shipFirst = [...document.querySelectorAll('#subview-ensowater > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-lead-/.test(i)).slice(0, 3).join('|');
             const sub = document.querySelector('.enso-whopays-plate .enso-plate-sub').textContent;
-            const titles = [...document.querySelectorAll('#enso-priceanalog > figure .enso-plate-t, #enso-whopays > figure .enso-plate-t, #enso-pricewatch > details.pr2-past figure .enso-plate-t')].map(x => x.textContent);
+            const titles = [...document.querySelectorAll('#enso-priceanalog > figure .enso-plate-t, #enso-whopays > figure .enso-plate-t, #enso-pricewatch > figure .enso-plate-t, #enso-pricewatch > details.pr2-past figure .enso-plate-t')].map(x => x.textContent);
             return order.slice(0, 2).join('|') === 'enso-priceanalog|enso-evfold-ensomoney' && shipFirst === 'enso-lanes-open|enso-gatun-open|enso-evfold-ensowater' && [...document.querySelectorAll('#subview-ensoharvest > *')].map(e => e.id).filter(i => /hvbars|whopays|hitlist/.test(i)).join('|') === 'enso-hvbars|enso-whopays|enso-hitlist'  // 2026-12-24 court 2: who runs short follows the harvests  // 2026-12-24: the lake that sets the draft follows the lanes  // 2026-12-22 (coordinator round 2): the importer table moves up
                 && document.querySelector('#enso-evfold-ensomoney > #enso-pricewatch')
                 // 2026-12-16: Shipping comes before Prices in the page, so the absorb title now reads first in document order.
-                && titles.join('|') === 'Who runs short if the harvest fails|Is the shock in prices yet?|Maize prices in southern Africa through the last two El Niños, and now'
+                && titles.join('|') === 'Who runs short if the harvest fails|Maize prices now against the last two El Niños|Is the shock in prices yet?|Maize prices in southern Africa through the last two El Niños, and now'
                 && sub.includes('FAOSTAT trade matrix') && sub.includes('FoodShield access scores') && !document.querySelector('#enso-replace .enso-plate')
                 && document.querySelector('#enso-pricewatch > details.pr2-past').open
                 && [...document.querySelectorAll('#enso-priceanalog > details, #enso-pricewatch > details:not(.pr2-past), #enso-money > details, #enso-people > details')].every(d => !d.open);
@@ -2794,7 +2807,8 @@ def main() -> int:
             const L = (await (await fetch('data/enso_price_forecast_log.json')).json()).data;
             const pct = v => Math.round(v) === 0 ? '0%' : (v > 0 ? '+' : '-') + Math.abs(v).toFixed(0) + '%';
             const rail = document.getElementById('enso-map-ranking'), rows = [...rail.querySelectorAll('tbody tr')];
-            const heads = [...rail.querySelectorAll('thead th')].map(t => t.textContent);
+            // 2026-12-24: the eight largest moves stand open and the rest sit in a fold with the same head, so each table's head is held to the same five names.
+            const headsOf = [...rail.querySelectorAll('thead')].map(h => [...h.querySelectorAll('th')].map(t => t.textContent)), heads = headsOf.every(h => h.join('|') === headsOf[0].join('|')) ? headsOf[0] : [];
             const want = P.rows.filter(r => r.aftermath.now && typeof r.aftermath.now.pct === 'number').sort((a, b) => b.aftermath.now.pct - a.aftermath.now.pct);
             let ok = heads.length === 5 && heads[1] === 'Now' && heads[2].startsWith('2023-24') && heads[3] === '12-month range' && heads[4] === 'Next watch' && rows.length === want.length;
             let bands = 0;
@@ -2852,7 +2866,9 @@ def main() -> int:
             const kpi = (document.querySelector('#enso-lead-ensomoney .enso-kpi-v') || {}).textContent || '';
             // 2026-12-24: the headline is the finding; the largest rise stands in the line under it, so it still cannot contradict its map.
             const sub = (document.querySelector('#enso-lead-ensomoney') || {}).textContent || '';
-            const viaHead = h2 === 'No El Niño price surge in southern Africa yet' && kpi === up + ' of ' + sa.length && (top.aftermath.now.pct < 10
+            // 2026-12-24: the headline also says when the last strong event's surge peaked, from the file's own median peak month.
+            const Q = A.summary['2015-16'], pm = new Date(Date.UTC(+Q.peak_month.slice(0, 4), +Q.peak_month.slice(5, 7) - 1 + Q.median_peak_k, 1));
+            const viaHead = h2 === 'No El Niño price surge in southern Africa yet. In 2015-16 it came later and peaked around ' + pm.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) && kpi === up + ' of ' + sa.length && (top.aftermath.now.pct < 10
                 || (sub.includes('largest rise among the ' + now.length + ' staples tracked') && sub.includes('+' + Math.round(top.aftermath.now.pct) + '% since March') && sub.includes('not attributed to El Niño'))) && /^Biggest rises elsewhere:/.test(li[0] || '');
             // 2026-12-16 (gate r11: the rebuilt outlook has 5 of 7 southern African staples down, not mixed): the generic heading states the
             // no-surge finding, so the first bullet opens with the data's status sentence and does not repeat it.
