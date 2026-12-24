@@ -13,18 +13,18 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var safeUrl = function (u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
   var TIER_RANK = { Major: 0, Notable: 1, Background: 2 };
-  /* Icons: Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors; parts from Feather, MIT License, Copyright (c) Cole Bemis. */
+  /* `icon` names a shape in DIST_ICON_PATHS (index.html), the one icon set of the map and the event list. */
   var TYPES = {
-    export_restriction: { label: 'Export restriction', svg: '<path d="M4.929 4.929 19.07 19.071"/><circle cx="12" cy="12" r="10"/>' },
-    labour_action: { label: 'Strike or walkout', svg: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>' },
-    conflict_logistics: { label: 'Conflict, port or logistics', svg: '<path d="M12 10.189V14"/><path d="M12 2v3"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>' },
-    crop_weather: { label: 'Crop damage or weather', svg: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>' },
-    disease_pest: { label: 'Disease or pest', svg: '<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>' },
-    policy_tariff: { label: 'Policy or tariff', svg: '<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/>' },
-    demand_tender: { label: 'Demand or import tender', svg: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>' },
-    price_spike: { label: 'Price move', svg: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>' },
-    harvest_revision: { label: 'Harvest estimate revision', svg: '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/>' },
-    other: { label: 'Other', svg: '<circle cx="12" cy="12" r="4"/>' }
+    export_restriction: { label: 'Export restriction', icon: 'restriction' },
+    labour_action: { label: 'Strike or walkout', icon: 'strike' },
+    conflict_logistics: { label: 'Conflict, port or logistics', icon: 'chokepoint' },
+    crop_weather: { label: 'Crop damage or weather', icon: 'weather' },
+    disease_pest: { label: 'Disease or pest', icon: 'pest' },
+    policy_tariff: { label: 'Policy or tariff', icon: 'report' },
+    demand_tender: { label: 'Demand or import tender', icon: 'tender' },
+    price_spike: { label: 'Price move', icon: 'price_spike' },
+    harvest_revision: { label: 'Harvest estimate revision', icon: 'harvest' },
+    other: { label: 'Other', icon: 'claim' }
   };
   var WINDOWS = { '24h': 24, '7d': 168, '30d': 720 };
   var GROUPS = { conflict: 'Conflict', logistics: 'Shipping and logistics', export_curbs: 'Export curbs', weather_pests: 'Weather and pests', markets: 'Prices and markets' };
@@ -55,7 +55,8 @@
   function commodityLabel(k) { try { if (typeof _newsCommodityLabel === 'function') return _newsCommodityLabel(k); } catch (e) {} return String(k || '').replace(/_/g, ' '); }
   function fmtKt(kt) { try { if (typeof _newsFmtKt === 'function') return _newsFmtKt(kt); } catch (e) {} return kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; }
   function dayMon(iso) { var t = Date.parse(iso || ''); return isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : 'date unknown'; }
-  function icon(type) { var t = TYPES[type] || TYPES.other; return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t.svg + '</svg>'; }
+  function shape(k) { return typeof distIconSVG === 'function' ? distIconSVG(k, 15) : ''; }
+  function icon(type) { return shape((TYPES[type] || TYPES.other).icon); }
 
   /* Sort helper for any list of feed items: tier, then score, then recency. Items with no story go last. */
   function sortItems(items) {
@@ -170,8 +171,7 @@
     }).filter(Boolean).sort(function (a, b) { return a.v.yoy.dry_bulk_pct - b.v.yoy.dry_bulk_pct; });
   }
   function records() { return conflicts().concat(straits()).filter(function (r) { return !S.off[r.kind]; }); }
-  var REC_ICON = { conflict: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>', logistics: '<path d="M12 10.189V14"/><path d="M12 2v3"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>' };
-  function recIcon(k) { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + REC_ICON[k] + '</svg>'; }
+  function recIcon(k) { return shape(k === 'conflict' ? 'conflict' : 'chokepoint'); }
   function recHtml(r) {
     var v = r.v, c = r.crops, head, body, src;
     if (r.kind === 'conflict') {
@@ -201,12 +201,19 @@
   }
   function ll(iso) { try { if (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]) return COUNTRY_LL[iso]; } catch (e) {} return null; }
 
-  var PIN_UP = 19;   /* px from the place up to the centre of its pin; the pin's point touches the place */
+  var PIN = 18;   /* a flat plate centred on its place: most pins stand for a whole country, so none points at a spot */
+  /* The kinds of event on the map now, icon and word, for the legend: one word per icon. */
+  var KEY = { export_restriction: 'Export curb', labour_action: 'Strike', conflict_logistics: 'Shipping', crop_weather: 'Weather', disease_pest: 'Pest', policy_tariff: 'Policy', demand_tender: 'Import tender', price_spike: 'Price', harvest_revision: 'Harvest estimate' };
+  function key() {
+    var k = S.kinds || {}, n = Object.keys(k); if (!isOn() || !n.length) return '';
+    return '<b>Events</b>' + n.map(function (l) { return '<span>' + k[l] + esc(l) + '</span>'; }).join('');
+  }
   function draw() {
     var m = mapObj(); if (!m || typeof L === 'undefined') return;
     if (!m.getPane('fsNews')) { var p = m.createPane('fsNews'); p.style.zIndex = 655; }
     if (S.layer) { m.removeLayer(S.layer); S.layer = null; }
-    S.pins = {}; S.cards = {};
+    S.pins = {}; S.cards = {}; S.kinds = {};
+    [].forEach.call(document.querySelectorAll('[data-fsn-key]'), function (el) { el.innerHTML = ''; });
     renderChip();
     if (!isOn() || isMobile()) return;
     var at = {}, put = function (p) { return at[p.key] || (at[p.key] = { ll: p.ll, name: p.name, recs: [], list: [] }); };
@@ -218,9 +225,10 @@
     Object.keys(at).forEach(function (key) {
       var pl = at[key], list = pl.list.sort(function (a, b) { return tierRank(a.tier) - tierRank(b.tier) || b.score - a.score; });
       var rec = pl.recs[0], top = list[0], n = pl.recs.length + list.length, what = rec ? recTitle(rec) : top.tier + ', ' + (TYPES[top.event_type] || TYPES.other).label;
+      S.kinds[rec ? (rec.kind === 'conflict' ? 'Conflict' : 'Shipping') : KEY[top.event_type] || 'Other news'] = rec ? recIcon(rec.kind) : icon(top.event_type);
       var mk = L.marker(pl.ll, {
         pane: 'fsNews', keyboard: true, riseOnHover: true,
-        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + esc(rec ? rec.kind : top.tier.toLowerCase()) + '">' + (rec ? recIcon(rec.kind) : icon(top.event_type)) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: [26, 26], iconAnchor: [13, PIN_UP + 13], popupAnchor: [0, -PIN_UP - 12] }),
+        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + esc(rec ? rec.kind : top.tier.toLowerCase()) + '">' + (rec ? recIcon(rec.kind) : icon(top.event_type)) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: [PIN, PIN], iconAnchor: [PIN / 2, PIN / 2], popupAnchor: [0, -PIN / 2] }),
         alt: pl.name + ': ' + what + (list.length ? ', ' + list.length + ' news ' + (list.length === 1 ? 'story' : 'stories') : '')
       });
       /* 2026-12-24: the card docks at the side of the map, like the region report; a popup was cut off under the toolbar near the top. */
@@ -231,7 +239,7 @@
       };
       mk.on('click', function () { showPlace(key, true); });
       mk.on('keypress', function (e) { if (e.originalEvent && e.originalEvent.key === 'Enter') showPlace(key, true); });   /* Leaflet opens popups by keyboard, not click handlers */
-      mk.bindTooltip('<b>' + esc(pl.name) + '</b><br>' + esc(what) + hint(key, rec, top), { direction: 'top', offset: [0, -PIN_UP - 12], className: 'fsn-tip' });
+      mk.bindTooltip('<b>' + esc(pl.name) + '</b><br>' + esc(what) + hint(key, rec, top), { direction: 'top', offset: [0, -PIN / 2 - 2], className: 'fsn-tip' });
       mk.on('tooltipopen', function () { if (S.place === key) mk.closeTooltip(); });   /* its card says it all */
       mk.fsKey = key; S.layer.addLayer(mk); S.pins[key] = mk;
     });
@@ -242,23 +250,27 @@
   function spread() {
     var m = mapObj(); if (!m || !S.layer) return;
     var px = function (ll) { return m.latLngToContainerPoint(ll); };
-    var taken = ((window.FSSatDots && FSSatDots.marks) || []).map(function (ll) { var q = px([ll[0], ll[1]]); return { x: q.x, y: q.y, w: ll[2] ? ll[2] / 2 + 15 : 28, h: 26 }; });   /* ll[2]: the width of a count pill */
-    var free = function (x, y) { return !taken.some(function (t) { return Math.abs(t.x - x) < t.w && Math.abs(t.y - y) < t.h; }); };
+    var marks = ((window.FSSatDots && FSSatDots.marks) || []).map(function (k) { var q = px([k.lat, k.lon]); return { x: q.x + k.dx, y: q.y + k.dy, w: k.lv === 'alert' ? 20 : 14, lv: k.lv }; });
+    var taken = marks.filter(function (k) { return k.lv === 'alert'; }), soft = marks.filter(function (k) { return k.lv !== 'alert'; });
+    var hits = function (l, x, y) { return l.some(function (t) { return Math.abs(t.x - x) < t.w && Math.abs(t.y - y) < t.w; }); };
+    /* Never on an Alert or another pin; off a Warning too when a short step is enough. */
+    var find = function (q, rs, list) {
+      var at = null;
+      rs.some(function (r) { return (r ? [0, 45, 315, 90, 270, 135, 225, 180] : [0]).some(function (a) {
+        var x = Math.round(r * Math.cos(a * Math.PI / 180)), y = Math.round(r * Math.sin(a * Math.PI / 180));
+        if (hits(list, q.x + x, q.y + y)) return false; at = [x, y]; return true; }); });
+      return at;
+    };
     Object.keys(S.pins).forEach(function (k) {
       var mk = S.pins[k], el = mk.getElement(), pin = el && el.querySelector('.fsn-pin'); if (!pin) return;
-      var q = px(mk.getLatLng()).subtract([0, PIN_UP]), dx = 0, dy = 0;
-      if (!free(q.x, q.y)) [30, 44, 58].some(function (r) {
-        return [0, 45, 315, 90, 270, 135, 225, 180].some(function (a) {
-          var x = Math.round(r * Math.cos(a * Math.PI / 180)), y = Math.round(r * Math.sin(a * Math.PI / 180));
-          if (!free(q.x + x, q.y + y)) return false; dx = x; dy = y; return true;
-        });
-      });
-      taken.push({ x: q.x + dx, y: q.y + dy, w: 25, h: 25 });
-      pin.classList.toggle('is-moved', !!(dx || dy));
+      var q = px(mk.getLatLng()), at = find(q, [0, 15, 22, 30], taken.concat(soft)) || find(q, [0, 22, 30, 44, 58], taken) || [0, 0], dx = at[0], dy = at[1];
+      taken.push({ x: q.x + dx, y: q.y + dy, w: 21 });
       pin.style.transform = dx || dy ? 'translate(' + dx + 'px,' + dy + 'px)' : '';
-      var ln = el.querySelector('.fsn-lead'); if (ln) ln.remove();
-      if (dx || dy) { ln = document.createElement('i'); ln.className = 'fsn-lead'; ln.style.width = Math.hypot(dx, dy - PIN_UP) + 'px'; ln.style.transform = 'rotate(' + Math.atan2(dy - PIN_UP, dx) + 'rad)'; el.insertBefore(ln, pin); }
+      var ln = el.querySelector('.fsn-lead'), len = Math.hypot(dx, dy); if (ln) ln.remove();
+      if (len > 24) { ln = document.createElement('i'); ln.className = 'fsn-lead'; ln.style.width = len + 'px'; ln.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)'; el.insertBefore(ln, pin); }
     });
+    [].forEach.call(document.querySelectorAll('[data-fsn-key]'), function (el) { el.innerHTML = key(); });
+    if (window.FSSatDots && FSSatDots.relabel) FSSatDots.relabel();   /* the crop labels step around the pins */
   }
   /* The news of one place, for the card of the Conflict and shocks layer. */
   function headlines(key) {
@@ -385,6 +397,6 @@
     if (m && document.getElementById('map-overlay-chips') && (src !== lastSrc || rec !== lastRec || !document.getElementById('fsn-chip'))) { lastSrc = src; lastRec = rec; refresh(); }
     if (++tries < 600) setTimeout(boot, tries < 60 ? 500 : 5000);
   }
-  window.FSNews = { stories: stories, storyFor: storyFor, sortItems: sortItems, tierRank: tierRank, tierBadge: tierBadge, cardHtml: cardHtml, types: TYPES, refresh: refresh, stakes: stakes, passers: passers, headlines: headlines };
+  window.FSNews = { key: key, stories: stories, storyFor: storyFor, sortItems: sortItems, tierRank: tierRank, tierBadge: tierBadge, cardHtml: cardHtml, types: TYPES, refresh: refresh, stakes: stakes, passers: passers, headlines: headlines };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

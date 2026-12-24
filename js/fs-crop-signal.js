@@ -45,7 +45,7 @@
   }
   function plain(o, crop) {
     ['reason', 'cause'].forEach(function (k) { if (typeof o[k] === 'string') o[k] = plainText(o[k], crop); });
-    [o.driver, o.effect && o.effect.record].forEach(function (x) { if (x && x.stage_label) x.stage_label = plainText(x.stage_label, crop); });
+    [o.driver, o.effect && o.effect.record].forEach(function (x) { ['stage_label', 'say'].forEach(function (k) { if (x && x[k]) x[k] = plainText(x[k], crop); }); });
     var t = o.effect && o.effect.timing; if (t && t.stage) t.stage = plainText(t.stage, crop);
   }
   function load() {

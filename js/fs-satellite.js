@@ -167,6 +167,7 @@
       '.fssat-means{margin-top:8px;padding:9px 10px;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;font-size:11.5px;line-height:1.5;color:var(--t2);}' +
       '.fssat-means[hidden]{display:none;}.fssat-mn-l{margin:0;color:var(--t1);font-size:12px;}.fssat-means ul{margin:6px 0 0;padding-left:15px;}.fssat-means li{margin-top:4px;}.fssat-means li b{color:var(--t1);font-weight:500;}' +
       '.fssat-means .fssat-more{margin-top:8px;}' +
+      '.fssat-grd>summary{cursor:pointer;min-height:28px;line-height:28px;color:var(--t1);font-size:12.5px;}.fssat-grd[open]>summary{margin-bottom:6px;}.fssat-grd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
       '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn,#sat-key .fssat-north,#sat-key .fssat-ramp,#sat-key .fssat-ax{display:none;}#sat-key .fssat-imgh{margin-top:6px;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
     document.head.appendChild(st);
   })();
@@ -871,7 +872,8 @@
     layout();
   }
   /* Keep the panel, the key and Leaflet's bottom-right controls (zoom, credits) apart at every size. */
-  function layout() {
+  function layout() { place(); if (window.FSSatDots && FSSatDots.relabel) FSSatDots.relabel(); }   /* the crop labels keep clear of the panel */
+  function place() {
     var cv = canvas(), m = map(); if (!cv || !m) return;
     var key = document.getElementById('sat-key'), panel = document.getElementById('sat-panel');
     var br = cv.querySelector('.leaflet-bottom.leaflet-right'), attr = cv.querySelector('.leaflet-control-attribution');
@@ -934,6 +936,7 @@
     rects.forEach(function (x) { d += 'M' + f(o.x + x.l) + ' ' + f(o.y + x.t) + 'H' + f(o.x + x.r) + 'V' + f(o.y + x.b) + 'H' + f(o.x + x.l) + 'Z'; });
     pane.style.clipPath = "path(evenodd, '" + d + "')";
   }
+  document.addEventListener('toggle', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-fsground')) { S.ground = ev.target.open; layout(); } }, true);
   window.addEventListener('resize', function () { clearTimeout(layout._t); layout._t = setTimeout(layout, 120); });
   function renderPanel() {
     var cv = canvas(); if (!cv) return;
@@ -964,10 +967,10 @@
         var lgd = S.legends[S.overlay] || {}, ug = UNIT_GLOSS[lgd.units] || (S.overlay === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
         if (ug || lgd.log) about.push('Units: ' + esc((lgd.units ? lgd.units + ', ' : '') + ug + (lgd.log ? (ug ? '; ' : '') + 'the colour steps widen with the value' : '')) + '.');
       }
-      body += '</div><div class="fssat-sec"><div class="fssat-h">Ground</div>' + baseMenu +
+      body += '</div><div class="fssat-sec"><details class="fssat-grd" data-fsground' + (S.ground ? ' open' : '') + '><summary>Ground: ' + esc(b.short) + '</summary>' + baseMenu +
         (S.base === 'daily' && S.overlay ? dateHtml('daily') : '') +
         '<label class="fssat-chk"><input type="checkbox" data-fsimg' + (S.imgUnder ? ' checked' : '') + '> Full-colour imagery</label>' +
-        (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '');
+        (S.base !== 'osm' ? '<label class="fssat-chk"><input type="checkbox" data-fslabels' + (S.labels ? ' checked' : '') + '> Place names and borders</label>' : '') + '</details>';
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     }
     {

@@ -85,6 +85,19 @@ def buyers(iso, crop, cache):
     return {"year": e.get("year"), "t": e["t"], "covers": covers, "top": top[:5]}
 
 
+def sellers(iso, crop):
+    """What the country buys of the same product, latest FAOSTAT trade-matrix year: total and its main sellers."""
+    if crop not in TRADE:
+        return None
+    try:
+        m = (json.loads((DATA_DIR / "tm" / f"{iso}.json").read_text())["data"].get("imp") or {}).get(TRADE[crop][0])
+    except (OSError, ValueError, KeyError):
+        return None
+    if not m or not m.get("t"):
+        return None
+    return {"year": m.get("year"), "t": m["t"], "top": [{"iso": p["iso"], "t": p["t"], "share_pct": p.get("share_pct")} for p in (m.get("partners") or [])[:3]]}
+
+
 def main() -> int:
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     veg = json.loads((DATA_DIR / "sat_vegetation.json").read_text())["data"]
@@ -117,6 +130,7 @@ def main() -> int:
             row["output"] = {"t": round(sum(ys[y]["prod"] for y in last) / len(last)), "years": [last[0], last[-1]],
                              "world_pct": round(100 * float(np.mean([ys[y]["prod"] / sum(world[crop][y].values()) for y in last])), 2)}
         row["buyers"] = buyers(iso, crop, tm_cache)
+        row["sellers"] = sellers(iso, crop)
         # the region with the most area sets the calendar; every region of that calendar feeds the index
         def share(rid):
             return (us.get(rid) or shares.get(rid) or {}).get("share") or 0.01

@@ -141,9 +141,9 @@
     on.forEach(function (p) {
       var q = m.latLngToLayerPoint(p.ll), dot = taken.some(function (t) { return Math.abs(t.x - q.x) < NEAR_PX && Math.abs(t.y - q.y) < NEAR_PX; });
       if (!dot) taken.push(q);
-      var html = dot ? '<span class="fsd-dot" style="--pc:' + PIN[p.type] + '"></span>' : '<span class="fsn-pin" style="--pc:' + (PIN[p.type] || '#c9ccd2') + '">' + icon(p.type, 15) + '</span>';
+      var html = dot ? '<span class="fsd-dot" style="--pc:' + PIN[p.type] + '"></span>' : '<span class="fsn-pin">' + icon(p.type, 12) + '</span>';
       var mk = L.marker(p.ll, { pane: 'disturbances', keyboard: true, riseOnHover: true, zIndexOffset: dot ? 0 : Math.round(p.rank * 100), alt: p.name + ': ' + shortTitle(p, p.top) + (p.list.length > 1 ? ', ' + p.list.length + ' reports' : ''),
-        icon: L.divIcon({ className: 'fsn-pin-wrap fsd-wrap' + (p.key === S.place ? ' is-open' : ''), html: html, iconSize: dot ? [16, 16] : [26, 26], iconAnchor: dot ? [8, 8] : [13, 32] }) });
+        icon: L.divIcon({ className: 'fsn-pin-wrap fsd-wrap' + (p.key === S.place ? ' is-open' : ''), html: html, iconSize: dot ? [16, 16] : [18, 18], iconAnchor: dot ? [8, 8] : [9, 9] }) });
       mk.bindTooltip('<b>' + esc(p.name) + '</b><br>' + esc(p.cp ? laneText(p) : shortTitle(p, p.top)) + (p.stake ? '<br>' + esc(stakeText(p)) : ''), { direction: 'top', offset: [0, dot ? -8 : -32], className: 'fsn-tip', pane: 'fsdTips' });
       mk.on('click', function () { showPlace(p.key); });
       mk.on('keypress', function (e) { if (e.originalEvent && e.originalEvent.key === 'Enter') showPlace(p.key); });

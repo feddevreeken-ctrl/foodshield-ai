@@ -362,6 +362,25 @@ def test_moderate_vhi_without_percentile_is_not_scored():
     assert B.score("growing", s)[0].get("veg") == 2
 
 
+def test_plant_stress_counts_only_since_sowing():
+    from datetime import date
+    v = {"basis": "observed", "as_of": "2026-12-16", "weeks_stressed": 28}
+    B.cap_weeks(v, {"start": date(2026, 10, 15)})
+    assert v["weeks_stressed"] == 9 and v["weeks_run"] == 28      # 15 Oct to 16 Dec: 62 days, the ninth week is running
+    short = {"basis": "observed", "as_of": "2026-12-16", "weeks_stressed": 4}
+    B.cap_weeks(short, {"start": date(2026, 10, 15)})
+    assert short["weeks_stressed"] == 4 and "weeks_run" not in short
+    before = {"basis": "observed", "as_of": "2026-12-16", "weeks_stressed": 12}
+    B.cap_weeks(before, {"start": date(2027, 4, 1)})
+    assert before["weeks_stressed"] == 12                          # not sown yet: context keeps its length
+
+
+def test_how_often_is_the_share_of_years_this_dry_or_drier():
+    assert B.how_often(-1.0, "dry").endswith("1 year in 6") and B.how_often(-1.5, "dry").endswith("1 year in 15")
+    assert B.how_often(1.3, "wet") == ", as wet as this about 1 year in 10" and B.how_often(-0.99, "dry") == ""
+    assert B.how_often(-2.9, "dry") == ", as dry as this less than once in 40 years"
+
+
 if __name__ == "__main__":   # plain `python3 tests/test_crop_signals.py` runs every test (no pytest needed)
     fails = 0
     for _n, _f in sorted(globals().items()):

@@ -156,11 +156,10 @@
     return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
       why + (wt && wt.text && !flag ? '<p class="frv-w">' + esc(cap(wt.text)) + '.</p>' : '');
   }
-  /* The rest of the reason, one line each: every cause behind the level, not only the first. "it counts until harvest" belongs to
-     the cause before it. */
+  /* The rest of the reason, one line each: every cause behind the level, not only the first. */
   function causes(parts) {
     var out = [];
-    parts.forEach(function (t) { t = t.trim(); if (!t) return; if (/^it counts until harvest$/.test(t)) { if (out.length) out[out.length - 1] += ' (counts until harvest)'; return; } out.push(t); });
+    parts.forEach(function (t) { t = t.trim(); if (t) out.push(t); });
     return out.length ? '<ul class="frv-why">' + out.map(function (t) { return '<li>' + esc(cap(t.replace(/\b30 C\b/, '30 °C').replace(/(\d) C or more/, '$1 °C or more'))) + '.</li>'; }).join('') + '</ul>' : '';
   }
   /* 2026-12-22 (owner: "improve these side boxes"): every reading of the region as one row - what, how far from normal, the
@@ -238,8 +237,8 @@
     return top +
       (function () {
         var x = (FSCrop.country(cr.iso) || []).filter(function (y) { return y.crop === cr.crop; })[0], t = (cr.driver || {}).tested, own = t && t.mean_pct != null ? Object.assign({ stage_label: (cr.driver || {}).stage_label }, t) : null;
-        var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own }) : '';
-        return m ? sec('What it could mean', (flag && cr.share_of_national != null ? '<p class="frv-share"><b>' + Math.round(cr.share_of_national) + '%</b> of ' + esc(cr.iso === 'USA' ? 'US' : (cr.country || cr.iso) + '\'s') + ' ' + esc(crLabel(cr)) + ' area is here.</p>' : '') + m) : '';
+        var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own, region: cr }) : '';
+        return m ? sec('What it could mean', m) : '';
       })() +
       sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta"><b style="color:var(--t1);font-weight:500">Now ' + esc(cr.stage || 'n/a') + (cr.next_harvest ? (cr.stage === 'harvest' ? ', ' : ', harvest ') + esc(cr.next_harvest) : '') + '.</b></p><p class="frv-meta frv-ck">' +
         (window.FSEffect && FSEffect.calKey ? FSEffect.calKey() : '') + '</p></div>') +

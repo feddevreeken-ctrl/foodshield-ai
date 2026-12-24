@@ -172,6 +172,9 @@ def effect(crop, ref, now, flagged_share, export_share, driver, price, rts, name
         e["exports"] = {"t": buy["t"], "year": buy["year"], "world_pct": export_share, "top": [
             {"iso": b["iso"], "name": names.get(b["iso"]) or b["iso"], "t": b["t"], "share_pct": b["share_pct"], "need_pct": b.get("need_pct")} for b in buy["top"][:4]]}
         e["stake"] = round((export_share or 0) * min(flagged_share or 0, 100) / 100, 2)   # % of world exports from flagged areas: sort key only
+    sell = ref.get("sellers") or {}
+    if sell.get("t"):
+        e["imports"] = {"t": sell["t"], "year": sell["year"], "top": [{**p, "name": names.get(p["iso"]) or p["iso"]} for p in sell["top"]]}
     # sentences
     if ln.get("linked") and e["harvest"]["fits"] == "no":
         h = "Rain this late mostly costs quality. The harvest record here measures weak plants, not late rain, so no loss is estimated."

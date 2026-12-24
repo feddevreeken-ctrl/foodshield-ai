@@ -207,7 +207,7 @@
     var r = rs[0], c = (window.FSCrop && FSCrop.region(r.id)) || r._c || null, flagged = c && ORD[c.level] != null;
     var ctry = typeof fsCountryLink === 'function' ? fsCountryLink(r.iso, cname(r)) : esc(cname(r)), W = (window.FSCrop && FSCrop.word) || {};
     var names = rs.map(function (x) { return cropName(x.crop); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var timing = [r.stage_now && r.stage_now !== 'year-round' ? r.stage_now : '', harvest(r)].filter(Boolean).join(', ');
+    var timing = [r.stage_now && r.stage_now !== 'year-round' ? (c && c.stage && r.stage_now !== 'out of season' ? c.stage : r.stage_now) : '', harvest(r)].filter(Boolean).join(', ');
     var place = String((c && c.place) || r.area).replace(/\s*\([^()]*\)\s*$/, ''), one = flagged && c.score && c.score.one_signal;
     var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '', why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? effectLine(c) : '';
     var more = vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (flagged && c.reason ? '<li>' + esc(human(c.reason)) + '</li>' : '') +
@@ -216,7 +216,7 @@
     return '<li class="fsrl-it"' + (rs.length > 1 ? ' data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"' : '') + '><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(place) + '</button>' +
       (!chip && flagged ? '<span class="fsrl-lw" style="--c:' + esc(FSCrop.colour[c.level]) + '">' + esc(W[c.level] || c.level) + '</span>' : '') + '</div><div class="fsrl-row">' +
       '<div class="fsrl-m">' + ctry + ' · ' + esc(names.join(', ')) + (timing ? ' · ' + esc(timing) : '') + '</div>' +
-      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? (why ? '<div class="fsrl-l" style="color:var(--t1)">' + esc(why) + '</div>' : '') + '<div class="fsrl-l">' + esc(say) + '.</div>' + (fx ? '<div class="fsrl-l"><span>' + fx + '</span></div>' : '') : '') + (chip && !/^(ndvi|rain|sst|fires)$/.test(FSSat.overlay || '') || !chip ? gauges(c) : '') +
+      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? (why ? '<div class="fsrl-l" style="color:var(--t1)">' + esc(why) + '</div>' : '') + '<div class="fsrl-l">' + esc(say) + '.</div>' + (fx ? '<div class="fsrl-l"><span>' + fx + '</span></div>' : '') : '') + (chip && !/^(ndvi|rain|sst|fires)$/.test(FSSat.overlay || '') || !chip ? (!chip && flagged && c.driver && c.driver.when === 'earlier' ? '<div class="fsrl-m">Readings today. The level comes from ' + esc(c.driver.stage_label || 'earlier in the season') + '.</div>' : '') + gauges(c) : '') +
       (chip && flagged ? '<div class="fsrl-l">' + FSCrop.chip(c) + '</div>' : '') +
       '<details class="fsrl-why"><summary>Why it matters</summary>' + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
   }
@@ -398,7 +398,7 @@
       '<div class="fsrl-f"><select data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
     var items = byPlace(shown).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
     return { title: 'Where harvests are in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
-      lede: hit.length ? '<b>' + hit.length + '</b> of ' + all.length + ' growing regions are flagged' + (fh ? ', in ' + fh.countries + ' countries' : '') + '. Worst first.' : 'No growing region is flagged (' + all.length + ' tracked).',
+      lede: hit.length ? 'Worst first. Pick a level, a crop or a part of the world to narrow the list.' : 'No growing region is flagged (' + all.length + ' tracked).',
       body: tools + (F.lv || F.crop || F.zone ? '<p class="fsrl-more">' + shown.length + ' of ' + hit.length + ' flagged regions match, here and on the map. <button type="button" class="fsrl-clr" data-fsrl-clear>Clear</button></p>' : '') + list(items) +
         '<p class="fsrl-more"><a href="/?tab=warning" data-tabgo="warning" style="color:var(--accent)">Every crop and the written rules</a></p>',
       src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5, with modelled forecasts as support. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };
@@ -471,7 +471,7 @@
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops, or far above last year, point to wildfire.'],
       flood: ['Bright blue is flood water the satellite saw in the last three days; grey-blue is land that floods most years. A blue box is a growing region with flood water near it. River dots run brown (low flow) through grey to blue (high flow).',
               'A river rising into a harvest region is the case to watch: flooded fields cannot be harvested and roads to market close.'] };
-    var t = tx[key] || ['Each mark is a growing region flagged by the crop-signal rules: a ring is Watch, a filled dot is Warning, a triangle is Alert. Regions with no flag are small dots when you zoom in. Zoomed out, nearby regions share a pill with a count per level, and Alerts are counted on their own; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
+    var t = tx[key] || ['Each mark is a growing region flagged by the crop-signal rules: a ring is Watch, a filled dot is Warning, a triangle is Alert. Regions with no flag are small dots when you zoom in. Zoomed out, a mark also stands for flagged regions right beside it and shows the highest level; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = 'Watch: ' + t[1];

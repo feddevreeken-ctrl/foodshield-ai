@@ -1604,6 +1604,9 @@ body {
 #fs-now .fsn-grp::-webkit-scrollbar { display: none; }
 #fs-now .fsn-gl { flex: none; font-size: 11px; color: var(--t-meta); margin-right: 2px; }
 @media (min-width: 721px) { #fs-now .fsn-gl { width: 62px; } #fs-now .fsn-grp { gap: 4px; } }
+/* A laptop shows whole chips: the country goes first, then the text shortens with an ellipsis instead of being cut mid-word. */
+@media (min-width: 721px) { #fs-now .fsn-grp { overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; } #fs-now .fsn-grp .fsn-c { flex: 0 1 auto; min-width: 0; } #fs-now .fsn-grp .fsn-c > span:not(.fsn-ico):not(.fsn-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; } }
+@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp .fsn-cty { display: none; } }
 #fs-now .fsn-c { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--b2); border-radius: 3px;
   background: var(--bg2); color: var(--t1); font: 400 11.5px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
 #fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }
@@ -2643,9 +2646,8 @@ body {
   line-height: 1;
 }
 .map-stat-pill .msp-label {
-  font-size: 9px; color: var(--t3);
-  text-transform: uppercase; letter-spacing: 0.14em;
-  font-weight: 500;
+  font-size: 11.5px; color: var(--t2);
+  font-weight: 400;
 }
 
 
@@ -4000,10 +4002,8 @@ a.bb-link:hover, a.bb-link:focus-visible { color:var(--t1); text-decoration:unde
   padding: 14px;
 }
 .rail-card-title {
-  font-size: 9px; font-weight: 600;
-  color: var(--t-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 15px; font-weight: 600;
+  color: var(--t1);
   margin-bottom: 12px;
   display: flex; align-items: center; gap: 6px;
 }
@@ -6548,17 +6548,14 @@ button.scn-bar-row:focus-visible { outline: 2px solid var(--accent); outline-off
 
 /* Today's signal card (top of right rail) */
 .signal-card {
-  background: linear-gradient(180deg, rgba(138,166,196,0.07) 0%, var(--bg2) 60%);
+  background: var(--bg2);
   border: 1px solid var(--b1);
-  border-left: 2px solid var(--accent);
   border-radius: 3px;
   padding: 14px;
 }
 .signal-eyebrow {
-  font-size: 9px; font-weight: 600;
-  color: var(--t-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px; font-weight: 500;
+  color: var(--t2);
   display: flex; align-items: center; gap: 6px;
   margin-bottom: 8px;
 }
@@ -10263,7 +10260,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
   font-family:'Geist',sans-serif;}
 /* v68.5 — layer controls pause while scenario paint owns the choropleth. */
 #map-layers.ml-paint-dim{pointer-events:none;opacity:.35;}
-.mlp-head{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--t-meta);margin-bottom:9px;}
+.mlp-head{font:500 13px/1.3 'Geist',sans-serif;color:var(--t1);margin-bottom:9px;}
 .mlp-row{display:flex;align-items:center;gap:9px;padding:5px 2px;cursor:pointer;user-select:none;border-radius:3px;transition:background .12s;}
 .mlp-row:hover{background:rgba(255,255,255,0.03);}
 .mlp-check{width:15px;height:15px;flex:none;border:1.5px solid var(--b2);border-radius:3px;display:inline-flex;
@@ -10385,7 +10382,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
 
 <style id="stage-g-map-plates">
 #map-layers{width:248px;border-radius:3px;padding:8px 10px;max-height:calc(100% - 250px);overflow:auto;}
-.mlp-head{margin:0;min-height:24px;cursor:pointer;letter-spacing:.1em;}
+.mlp-head{margin:0;min-height:24px;cursor:pointer;}
 .mlp-head span{display:none;}
 .mlp-row,.mlp-subrow,.mlp-chev{background:none;border:0;color:var(--t1);font:inherit;text-align:left;}
 .mlp-row{width:100%;min-height:34px;margin:0;padding:4px 0;gap:8px;}
@@ -39500,23 +39497,27 @@ const ML_TYPES = [
 ];
 window._mlState = window._mlState || { distOn:false, sstOn:false, flowsOn:false, expanded:false, hidden:new Set() };
 
-/* One icon set for the map markers, the event list and the detail modal: 24-unit line
-   drawings in currentColor, so a type reads the same wherever it appears. */
+/* One icon set for the map pins, the news list, the event list and the detail modal: solid shapes on a 24-unit grid in
+   currentColor, so a type reads the same at 14 px wherever it appears (24 Dec 2026, owner: "icons are still unprofessional"). */
 const DIST_ICON_PATHS = {
-  famine:      '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8.5 7.5c0-1.4 1-1.8 1-3.2M12 7.5c0-1.4 1-1.8 1-3.2M15.5 7.5c0-1.4 1-1.8 1-3.2"/>',
-  drought:     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>',
-  flood:       '<path d="M2 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 15.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
-  cyclone:     '<circle cx="12" cy="12" r="2.2"/><path d="M12 4a8 8 0 0 1 8 8M12 20a8 8 0 0 1-8-8M17 5.5a8 8 0 0 0-11 1.5M7 18.5a8 8 0 0 0 11-1.5"/>',
-  conflict:    '<path d="M12 3c.8 3.6 5 5 5 10a5 5 0 0 1-10 0c0-2.8 1.8-3.9 2-6 1 1 1.6 2 3 2.2C12 7 12.3 5 12 3z"/>',
-  price_spike: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-  disease:     '<path d="M12 4.5v15M4.5 12h15"/><circle cx="12" cy="12" r="9"/>',
-  earthquake:  '<path d="M2 12h4l2.2-6 3.8 12 3-9 2 3H22"/>',
-  chokepoint:  '<circle cx="12" cy="5" r="2"/><path d="M12 7v13.5M5 13a7 7 0 0 0 14 0M8 10.5h8"/>',
-  weather:     '<path d="M12 3.5s6 6.8 6 10.8a6 6 0 0 1-12 0c0-4 6-10.8 6-10.8z"/>',
-  restriction: '<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
-  claim:       '<path d="M7.5 17C5.5 17 4 15.6 4 13.6S5.6 9 8.5 7M17.5 17c-2 0-3.5-1.4-3.5-3.4S15.6 9 18.5 7"/>',
-  report:      '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-  other:       '<circle cx="12" cy="12" r="3.2"/>',
+  famine: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2.500 11h19a9.500 9.500 0 0 1-5.500 8.600V21H8v-1.400A9.500 9.500 0 0 1 2.500 11z"/><path d="M9 7.500v-4M15 7.500v-4" stroke-width="2.2"/>',
+  drought: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 7.200a4.800 4.800 0 1 0 0 9.600 4.800 4.800 0 0 0 0-9.600z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" stroke-width="2.4"/>',
+  flood: '<path d="M2 8c2.500 0 2.500-2.200 5-2.200S9.500 8 12 8s2.500-2.200 5-2.200S19.500 8 22 8M2 13.500c2.500 0 2.500-2.200 5-2.200s2.500 2.200 5 2.200 2.500-2.200 5-2.200 2.500 2.200 5 2.200M2 19c2.500 0 2.500-2.200 5-2.200S9.500 19 12 19s2.500-2.200 5-2.200 2.500 2.200 5 2.200" stroke-width="2.6"/>',
+  cyclone: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zm0 3.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/><path d="M6.800 11.500C6.800 6.500 10.500 3 17 2.800M17.200 12.500c0 5-3.700 8.500-10.200 8.700" stroke-width="2.4"/>',
+  conflict: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2.500 2.500h4L18 14l1.800-1.800 1.700 1.700-2.700 2.700 2.700 2.700-2.200 2.200-2.700-2.700-2.700 2.700-1.700-1.700L14 18 2.500 6.500zM21.500 2.500h-4l-4 4 4 4 4-4zM6 14l-1.800-1.800-1.700 1.700 2.700 2.700-2.700 2.700 2.200 2.200 2.700-2.700 2.700 2.700 1.700-1.700L10 18l1-1-4-4z"/>',
+  price_spike: '<path d="M3 17l6-6 4 4 7.500-7.500M14.500 6.500H21V13" stroke-width="2.8"/>',
+  disease: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  earthquake: '<path d="M2 12h4l2.500-7 4 14 3-9 1.500 2H22" stroke-width="2.6"/>',
+  chokepoint: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1.500 13.500h21l-3.200 7H5zM6 7h9v5H6zM8.500 2.500h3.500v3.500H8.500z"/>',
+  weather: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M7 15.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 7.200a4.200 4.200 0 0 1-.7 8.300z"/><path d="M8 18.500l-1 2.500M12.500 18.500l-1 2.500M17 18.500L16 21" stroke-width="2.2"/>',
+  restriction: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM6 10.200h12v3.600H6z"/>',
+  claim: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 4h15v13.500a2.500 2.500 0 0 0 2.500 2.500H5.500A2.500 2.500 0 0 1 3 17.500zM6 7.500v3h9v-3zM6 13v1.800h9V13zM6 16.300V18h6v-1.700zM19.500 8H22v9.500a1.250 1.250 0 0 1-2.500 0z"/>',
+  report: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 2h9l5 5v15H5zM8 11v2h8v-2zM8 15.500v2h8v-2z"/>',
+  strike: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 9v6h3.500l9 4.500v-15L6.500 9zM6.500 16.500h3.300l1.200 4.500H8z"/><path d="M19 9.500a4 4 0 0 1 0 5" stroke-width="2.4"/>',
+  pest: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 7.500c3 0 5 2.300 5 6s-2 7.500-5 7.500-5-3.800-5-7.500 2-6 5-6zM9 6a3 3 0 0 1 6 0z"/><path d="M6.500 11L3 9M6.500 15H2.500M7.500 18.500L4.500 21M17.500 11L21 9M17.500 15h4M16.500 18.500l3 2.500" stroke-width="2"/>',
+  tender: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 15.500l-5.500-6H10V3h4v6.500h3.500zM3 15h3v3h12v-3h3v6H3z"/>',
+  harvest: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2c1.800 1.500 1.800 3.700 0 5.200-1.800-1.500-1.800-3.700 0-5.200zM11 12.200C8 12 6.500 10.300 6.500 7.300c3 .2 4.500 1.900 4.500 4.900zM13 12.200c3-.2 4.500-1.900 4.500-4.900-3 .2-4.500 1.900-4.500 4.900zM11 17.700c-3-.2-4.500-1.900-4.500-4.900 3 .2 4.500 1.900 4.500 4.900zM13 17.700c3-.2 4.500-1.900 4.500-4.900-3 .2-4.500 1.900-4.500 4.900zM11 17h2v5h-2z"/>',
+  other: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>',
 };
 function distIconSVG(type, size) {
   const d = DIST_ICON_PATHS[type] || DIST_ICON_PATHS.other;
@@ -59260,6 +59261,7 @@ function fsReportMailHref() {
 #map-canvas .leaflet-control-zoom{border:1px solid var(--b2) !important;border-radius:3px;box-shadow:none !important;}
 #map-canvas .leaflet-control-zoom a{background:var(--bg2);color:var(--t1);border-color:var(--b2);}
 #map-canvas .leaflet-control-zoom a:hover{background:var(--bg3);}
+#map-canvas .leaflet-bar:not(.leaflet-control-zoom){border:1px solid var(--b2);border-radius:3px;box-shadow:none;}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button){background:var(--bg2);color:var(--t1);}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button):hover{background:var(--bg3);}
 .fssat-flash{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color 1.5s;}
 .dist-alerts-pointer{font-size:12px;color:var(--t2);margin:0 0 14px;}
 .dist-alerts-pointer a{color:var(--accent);}
@@ -59378,18 +59380,17 @@ function fsReportMailHref() {
 .fsn-chip-sub[hidden]{display:none;}
 .fsn-chip:focus-visible,#fsn-panel :focus-visible,.fsn-pop :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .fsn-pin-wrap{background:none;border:0;}
-.fsn-lead{position:absolute;left:50%;top:32px;height:1.5px;background:#c9c6bd;opacity:.75;transform-origin:0 50%;pointer-events:none;}
+.fsn-lead{position:absolute;left:50%;top:50%;height:1px;background:#c9c6bd;box-shadow:0 0 0 1px rgba(8,11,15,.6);transform-origin:0 50%;pointer-events:none;}
 /* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
    a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
-.fsn-pin{--pc:#c9ccd2;position:relative;display:flex;align-items:center;justify-content:center;width:26px;height:26px;box-sizing:border-box;border-radius:4px;background:#141a22;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 70%,#141a22);box-shadow:0 2px 6px rgba(0,0,0,.5);}
-.fsn-pin-wrap:hover .fsn-pin{background:#222b37;}.fsn-pin-wrap.is-open .fsn-pin{background:var(--pc);color:#141a22;}
+.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border-radius:3px;background:#1b222b;color:#d9d6cc;box-shadow:0 0 0 1px #6f7781;}.fsn-pin::before{content:"";position:absolute;inset:-4px;}.fsn-lead::before{content:"";position:absolute;left:-2px;top:-1px;width:3px;height:3px;border-radius:50%;background:#efece3;}
+/* One quiet plate for every event, so the crop marks stay the loudest thing on the map; the shape inside says what it is. */
+.fsn-pin-wrap:hover .fsn-pin,.fsn-pin-wrap.is-open .fsn-pin{background:#f1eee6;color:#161b22;box-shadow:0 0 0 1px #0b0d10,0 1px 4px rgba(0,0,0,.45);}.fsn-pin-wrap.is-open .fsn-pin{box-shadow:0 0 0 1px #0b0d10,0 0 0 3px var(--accent);}
 .fsn-back{background:none;border:0;padding:0;min-height:28px;color:var(--t2);font:500 12px/1.3 'Geist',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}.fsn-back:hover{color:var(--t1);}
-.fsn-pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:inherit;border:solid color-mix(in srgb,var(--pc) 70%,#141a22);border-width:0 1px 1px 0;}
-.fsn-pin>svg{position:relative;z-index:1;}.fsn-pin.is-moved::after{display:none;}
-.fsn-pin.is-major{--pc:#f4f1ea;}.fsn-pin.is-conflict{--pc:#cfa3ee;}.fsn-pin.is-logistics{--pc:#6fd3c6;}
-.fsn-rec-h{display:flex;align-items:center;gap:6px;color:#c99ae6;margin-bottom:3px;}.fsn-rec.is-logistics .fsn-rec-h{color:#7fd0c4;}.fsn-rec-h b{font-weight:500;font-size:12px;color:var(--t2);}
+.fsn-pin>svg{position:relative;z-index:1;width:12px;height:12px;}.fsn-key{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--t2);}.fsn-key:empty{display:none;}.fsn-key b{flex-basis:100%;font-weight:500;color:var(--t1);}.fsn-key span{display:inline-flex;align-items:center;gap:5px;}.fsn-key svg{width:12px;height:12px;color:var(--t1);}
+.fsn-rec-h{display:flex;align-items:center;gap:6px;color:var(--t1);margin-bottom:3px;}.fsn-rec-h b{font-weight:500;font-size:12px;color:var(--t2);}
 .fsn-row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:500 12px/1.3 'Geist',sans-serif;cursor:pointer;}
-.fsn-row:hover span{text-decoration:underline;}.fsn-row small{display:block;font-size:11px;font-weight:400;color:var(--t2);}.fsn-row b{font:500 11.5px 'Geist Mono',monospace;}.fsn-row svg{color:#c99ae6;}.fsn-row.is-logistics svg{color:#7fd0c4;}
+.fsn-row:hover span{text-decoration:underline;}.fsn-row small{display:block;font-size:11px;font-weight:400;color:var(--t2);}.fsn-row b{font:500 11.5px 'Geist Mono',monospace;}.fsn-row svg{color:var(--t1);}
 .fsn-recs>summary{font-size:12px;font-weight:500;color:var(--t1);}.fsn-recs>summary span{font:10px 'Geist Mono',monospace;color:var(--t-meta);}
 .fsn-count{position:absolute;z-index:2;top:-7px;right:-8px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:3px;background:#141a22;border:1px solid #59616c;color:#f4f1ea;font:600 10px/13px 'Geist',sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;}
 .leaflet-marker-icon.fsn-pin-wrap:focus-visible{outline:2px solid #f2efe6 !important;outline-offset:2px;}

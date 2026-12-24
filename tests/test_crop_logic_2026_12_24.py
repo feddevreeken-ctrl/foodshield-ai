@@ -102,7 +102,7 @@ def test_a_dry_forecast_never_lifts_a_frost():
 
 def test_winter_rest_does_not_claim_that_earlier_rain_counts():
     e = {"side": "dry", "stage_label": "planting", "state": "stays", "mm": 5, "normal_mm": 90, "to": "2026-11-01"}
-    assert "counts until harvest" in B.earlier_text(e) and "not scored" in B.earlier_text(e, False) and "counts" not in B.earlier_text(e, False)
+    assert "cannot make that up later" in B.earlier_text(e) and "not scored" in B.earlier_text(e, False) and "make that up" not in B.earlier_text(e, False)
 
 
 def test_new_temperature_cells_are_filled_over_several_runs(tmp=None):

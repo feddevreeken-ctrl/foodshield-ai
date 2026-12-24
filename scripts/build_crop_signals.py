@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import re
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
@@ -225,6 +226,19 @@ def _vhp_weeks(cache, key):
         else:
             break
     return n
+
+
+def cap_weeks(v, season):
+    """Weeks of stress inside this season only: greenness from before sowing is not this crop. `weeks_run` keeps the whole run."""
+    if not season or v.get("basis") != "observed" or not v.get("weeks_stressed") or not v.get("as_of") or season["start"].isoformat() > v["as_of"][:10]:
+        return      # off season the run is context for the next sowing and keeps its length
+    n = max(0, (date.fromisoformat(v["as_of"][:10]) - season["start"]).days // 7 + 1)
+    if v["weeks_stressed"] > n:
+        v["weeks_run"], v["weeks_stressed"] = v["weeks_stressed"], n
+
+
+def _mm(x):
+    return round(x) if x >= 1 else "under 1"
 
 
 def _vhi_normal(cache, key, week):
@@ -803,17 +817,26 @@ def _mon(iso):
     return f"{MONTHS[int(iso[5:7]) - 1]} {iso[:4]}"
 
 
+# The SPI is a standard normal score (WMO-No. 1090, 2012), so the share of years this dry or drier is the normal tail.
+def how_often(spi, word):
+    """", as dry as this about 1 year in 15"; past 40 years the rain record is too short for a number."""
+    if abs(spi) < 1:
+        return ""
+    n = 2 / math.erfc(abs(spi) / math.sqrt(2))
+    return f", as {word} as this less than once in 40 years" if n >= 40 else f", as {word} as this about 1 year in {round(n) if n < 10 else 5 * round(n / 5)}"
+
+
 def earlier_text(e, scored=True):
     """One earlier event of this season in plain words, with whether it still counts."""
     if e["side"] == "season":
         return f"season greenness ended lower than in {100 - e['pct']}% of seasons since 1982"
-    tail = {"stays": "it counts until harvest", "still weak": "the plants are still below normal", "recovered": "the plants have recovered, so it no longer counts",
-            "too early to see": "too early to see whether the plants came through", "not known": "no vegetation reading, so it is not counted"}[e["state"]] \
-        if scored else "not scored at this stage"
+    tail = {"stays": ", and the crop cannot make that up later", "still weak": ", and the plants are still below normal", "recovered": ", but the plants have recovered, so it no longer counts",
+            "too early to see": ", and the coming weeks will show how many plants came through", "not known": ", not counted because there is no vegetation reading"}[e["state"]] \
+        if scored else ", not scored at this stage"
     if e["side"] in ("hot", "cold"):
         return (f"{e['days']} {'days of ' if e['side'] == 'hot' else 'nights of '}{e['limit_c']} C or {'more' if e['side'] == 'hot' else 'colder'}"
-                f" during {e['stage_label']} ({e['usual_days']:.0f} is usual); {tail}")
-    return f"{'very wet' if e['side'] == 'wet' else 'very dry'} {e['stage_label']}: {e['mm']} mm in 30 days to {_mon(e['to'])} against {e['normal_mm']} normal; {tail}"
+                f" during {e['stage_label']} ({e['usual_days']:.0f} is usual){tail}")
+    return f"{'very wet' if e['side'] == 'wet' else 'very dry'} {e['stage_label']}: {e['mm']} mm of rain in the 30 days to {day_text(e['to'])} against a normal {e['normal_mm']} mm{tail}"
 
 
 def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
@@ -824,7 +847,8 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
     if "veg" in fam and st in ("growing", "grain fill"):
         wk = v.get("weeks_stressed") or 0
         who = "National vegetation average" if v.get("basis_scope") == "national" else "Vegetation"
-        bits.append(f"{who} stressed (VHI under 40) for {wk} weeks during {st}" if wk >= 2 else f"{who}: {v.get('label')} (VHI {v['value']}) during {st}")
+        since = ", since sowing began" if v.get("weeks_run") else ""
+        bits.append(f"{who} stressed (VHI under 40) for {wk} weeks{since}" if wk >= 2 else f"{who}: {v.get('label')} (VHI {v['value']}) during {st}")
     rp, rule, val = rain_rule(st, r, crop, sig.get("sens"))
     if "rain" in fam and rp and _is_wet(rule) == (direction(st, sig, fam, crop) == "wet"):
         spi = _num(r.get("spi_30d"))
@@ -842,7 +866,9 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
         elif rule == "wet_season":
             bits.append(f"too wet: rain {round(val)}% of normal {r['window']} ({round(r['mm'])} vs {round(r['normal_mm'])} mm normal)")
         else:
-            bits.append(f"30-day rain {r.get('label') or 'dry'} (SPI {spi:+.1f})" if spi is not None else f"30-day rain {r.get('label') or 'dry'}")
+            bits.append(f"{'only ' if r['mm_30d'] >= 1 else ''}{_mm(r['mm_30d'])} mm of rain in the last 30 days against a normal {_mm(r['normal_mm_30d'])} mm{how_often(spi, 'dry')}"
+                        if spi is not None and None not in (_num(r.get("mm_30d")), _num(r.get("normal_mm_30d"))) else
+                        f"30-day rain {r.get('label') or 'dry'} (SPI {spi:+.1f})" if spi is not None else f"30-day rain {r.get('label') or 'dry'}")
     if "soil" in fam:
         bits.append(f"root-zone soil {sig['soil'].get('direction')} ({sig['soil'].get('value_text')})")
     if "heat" in fam and (sig.get("hot_days") or {}).get("points"):
@@ -967,6 +993,9 @@ GENERIC = {"dry": "The crop is getting less water than it needs at this stage.",
            "flood": "Standing water can kill plants within days."}
 
 
+PAST = {"dry": "The crop got too little rain during {}.", "wet": "The ground was too wet during {}."}
+
+
 def driver_of(sig, fam, dirn, full):
     """The stress behind the level, with what the yield record and the literature say about it: the live reading first,
     else the earlier event that still counts."""
@@ -974,7 +1003,7 @@ def driver_of(sig, fam, dirn, full):
     past = next((e for e in sig.get("earlier") or [] if e["points"] and e["side"] in ("dry", "wet") and e["side"] == dirn), None)
     rp, rrule, _v = rain_rule("growing", sig["rain"], None, sig.get("sens")) if sig["rain"].get("basis") == "observed" else (0, None, None)
     if past and live in ("dry", "wet") and not (rp and _is_wet(rrule) == (dirn == "wet")):
-        return {"side": past["side"], "stage_label": past["stage_label"], "tested": past["tested"], "say": past["say"] or GENERIC[past["side"]], "when": "earlier"}
+        return {"side": past["side"], "stage_label": past["stage_label"], "tested": past["tested"], "say": past["say"] or PAST[past["side"]].format(past["stage_label"]), "when": "earlier"}
     heat = next((e for e in sig.get("earlier") or [] if e["points"] and e["side"] == live and "limit_c" in e), None)
     if heat and not (sig.get("hot_days" if live == "hot" else "cold_nights") or {}).get("points"):   # it hit at flowering and still counts
         say = heat.get("say")
@@ -1103,6 +1132,7 @@ def main() -> int:
                "heat": sig_from_ew(ewr, "obs_heat", "season heat days (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
                "forecast": sig_forecast(ewr), "enso": sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, harvest),
                "price": sig_price(iso, crop, fpma)}   # context only: data.market carries the price tag
+        cap_weeks(sig["vhi"], season)
         if iso in EDO_ISO:
             sig["edo"] = sig_edo(rid, edo, today, edop)
         state = CR.US_AREA[rid][1] if rid in CR.US_AREA else None
