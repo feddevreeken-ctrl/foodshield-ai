@@ -65,7 +65,7 @@
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
       '.fsd-nl.is-n{transform:translate(-50%,-100%);margin-top:-3px;}.fsd-nl.is-s{transform:translate(-50%,0);margin-top:3px;}.fsd-nl small{font:400 10px Geist,sans-serif;opacity:.8;}' +
       /* Box labels: an opaque dark pill, so it reads on desert and on forest; a click shows the region in the right rail. */
-      '.fsd-lw{overflow:visible;}.fsd-lb{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px 2px 5px;border-radius:2px;background:#0e1218;border:1px solid rgba(255,255,255,.14);' +
+      '.fsd-lw{overflow:visible;}.fsd-ll{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}.fsd-ll path{stroke:rgba(255,255,255,.75);stroke-width:1;fill:none;}.fsd-lb{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px 2px 5px;border-radius:2px;background:#0e1218;border:1px solid rgba(255,255,255,.14);' +
       'color:#f2f2f2;font:500 11px/15px Geist,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.5);}' +
       '.fsd-lb i{flex:none;width:7px;height:7px;border-radius:1px;background:var(--c);}.fsd-lb b{font:500 10.5px "Geist Mono",monospace;color:#fff;}' +
       '.fsd-lb:hover,.fsd-lb:focus-visible{border-color:var(--accent,#7ab8ff);outline:none;}' +
@@ -406,17 +406,17 @@
   /* 24 Dec 2026 (owner, on the count pills: "dont think these dots are grouped together and the best yet"; map court the same day):
      nothing is grouped and nothing is left out. Every flagged region is one mark at its true place and the size follows the level
      only, so a stressed belt reads as a belt. Two Alerts that would cover each other stand side by side, one mark apart at most a few times. */
-  var MARK = { alert: 18, warning: 9, watch: 5 }, GAP = 12, BESIDE = 9;
+  var MARK = { alert: 18, warning: 7, watch: 4 }, GAP = 12, BESIDE = 9;
   /* pts: [{ x, y }], the most serious first. Returns [dx, dy] per point, so that no two are closer than GAP px. */
-  function fan(pts) {
-    var put = [];
+  function fan(pts, gap) {
+    var put = [], GAP_ = gap || GAP;
     return pts.map(function (p) {
       var o = [0, 0];
       [0, 1, 2, 3].some(function (r) {
         return (r ? [[1, 0], [-1, 0], [0, -1], [0, 1], [0.8, -0.8], [-0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]] : [[0, 0]]).some(function (d) {
-          var x = p.x + d[0] * r * GAP, y = p.y + d[1] * r * GAP;
-          if (put.some(function (q) { return Math.hypot(q.x - x, q.y - y) < GAP - 0.01; })) return false;
-          o = [Math.round(d[0] * r * GAP), Math.round(d[1] * r * GAP)]; return true;
+          var x = p.x + d[0] * r * GAP_, y = p.y + d[1] * r * GAP_;
+          if (put.some(function (q) { return Math.hypot(q.x - x, q.y - y) < GAP_ - 0.01; })) return false;
+          o = [Math.round(d[0] * r * GAP_), Math.round(d[1] * r * GAP_)]; return true;
         });
       });
       put.push({ x: p.x + o[0], y: p.y + o[1] }); return o;
@@ -428,7 +428,7 @@
   }
   function iconFor(p, o) {
     if (p.box && p.lv && map().getZoom() < 4) return L.divIcon({ className: 'fsdot', iconSize: [18, 18], iconAnchor: [9 - (o ? o[0] : 0), 9 - (o ? o[1] : 0)], html: p.lv === 'alert' ? FSWarnMap.icon('alert', MARK.alert) : '<span class="fsd-w is-' + p.lv + '" style="width:' + MARK[p.lv] + 'px;height:' + MARK[p.lv] + 'px;--c:' + p.col + '"></span>' });
-    if (p.box) return L.divIcon({ className: 'fsdot', iconSize: [22, 22], html: p.lv ? FSWarnMap.icon(p.lv, 18) : p.fire ? '<span class="fsd-fl' + (p.much ? ' is-much' : '') + '" style="--c:' + p.col + '">' + FLAME + '</span>'
+    if (p.box) return L.divIcon({ className: 'fsdot', iconSize: [22, 22], iconAnchor: [11 - (o ? o[0] : 0), 11 - (o ? o[1] : 0)], html: p.lv ? FSWarnMap.icon(p.lv, 18) : p.fire ? '<span class="fsd-fl' + (p.much ? ' is-much' : '') + '" style="--c:' + p.col + '">' + FLAME + '</span>'
       : '<span class="fsd-sq' + (p.outline ? ' is-o' : p.hatch ? ' is-h' : '') + '" style="--c:' + p.col + '"></span>' });
     return p.icon || (p.icon = p.tick ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' })
       : L.divIcon({ className: 'fsdot', iconSize: [20, 20], html: '<span class="fsd' + (p.modelled ? ' is-m' : '') + (p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '"></span>' }));
@@ -480,7 +480,7 @@
     X.drawn = []; X.marks = [];
     /* All signals below zoom 4: keys are id and copy of the world (2026-12-21 review). */
     var off = {}, more = {};
-    if (all && far) {
+    if (all) {
       var seen = [];
       order.forEach(function (p, i) {
         if (!p.box || LVS.indexOf(p.lv) < 0) return;
@@ -489,9 +489,10 @@
           var q = m.latLngToContainerPoint([p.lat, lo]); seen.push({ x: q.x, y: q.y, lv: p.lv, rank: -i, p: p, key: p.id + ':' + k });
         }
       });
-      var al = seen.filter(function (s) { return s.lv === 'alert'; }).sort(function (a, c) { return a.rank - c.rank; });
-      fan(al).forEach(function (o, i) { off[al[i].key] = o; });
-      seen.forEach(function (s) { var l = beside(s, seen); if (l.length) more[s.key] = l.map(function (x) { return x.p.row; }); });
+      /* Zoomed out only Alerts step aside for each other; closer in, two crops flagged at one place stand side by side, the more serious one at the place itself. */
+      var al = seen.filter(function (s) { return !far || s.lv === 'alert'; }).sort(function (a, c) { return LVS.indexOf(a.lv) - LVS.indexOf(c.lv) || a.rank - c.rank; });
+      fan(al, far ? GAP : 16).forEach(function (o, i) { off[al[i].key] = o; });
+      if (far) seen.forEach(function (s) { var l = beside(s, seen); if (l.length) more[s.key] = l.map(function (x) { return x.p.row; }); });
     }
     order.forEach(function (p) {
       if (p.near && far) return;
@@ -552,7 +553,8 @@
     var size = m.getSize(), world = X.layer === 'none' && m.getZoom() < 4, cap = world ? 7 : m.getZoom() < 4 ? 3 : 5, placed = [], g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
     /* A label keeps clear of the news pins and of every Alert, whichever side it stands on. */
     [].forEach.call(m.getContainer().querySelectorAll('.fsn-pin'), function (el) { var r = el.getBoundingClientRect(); if (r.width) placed.push({ l: r.left - mc.left - 3, t: r.top - mc.top - 3, r: r.right - mc.left + 3, b: r.bottom - mc.top + 6 }); });
-    X.marks.forEach(function (k) { if (k.lv !== 'alert') return; var q = m.latLngToContainerPoint([k.lat, k.lon]).add([k.dx, k.dy]); placed.push({ l: q.x - 9, t: q.y - 8, r: q.x + 9, b: q.y + 8 }); });
+    var soft = [];   /* Warnings: a label covers one only when no other place is left */
+    X.marks.forEach(function (k) { var q = m.latLngToContainerPoint([k.lat, k.lon]).add([k.dx, k.dy]); (k.lv === 'alert' ? placed : soft).push(k.lv === 'alert' ? { l: q.x - 9, t: q.y - 8, r: q.x + 9, b: q.y + 8 } : { l: q.x - 4, t: q.y - 4, r: q.x + 4, b: q.y + 4 }); });
     ['map-mode', 'sat-panel', 'sat-key', 'sat-report'].forEach(function (id) {
       var el = document.getElementById(id); if (!el || el.hidden) return; var r = el.getBoundingClientRect(); if (!r.width) return;
       placed.push({ l: r.left - mc.left - 4, t: r.top - mc.top - 4, r: r.right - mc.left + 4, b: r.bottom - mc.top + 4 });
@@ -565,17 +567,28 @@
       if (n >= cap) return;
       var q = m.latLngToContainerPoint([d.lat, d.lon]).add([d.dx || 0, (d.dy || 0) - (d.up || 0)]), name = world ? plc(d.p.row) + ', ' + cropName(d.p.row.crop) : d.p.label, txt = name + (world ? '' : ': ' + d.p.val), w = txt.length * (world ? 5.6 : 6.1) + (world ? 12 : 22), h = 19;
       /* Eight places round the mark: above, right, left, below, then the corners. [centre x, bottom y] from the mark. */
-      var up = d.up || 0, cy = up + h / 2, at = null, bx = null;
-      [[0, 0], [w / 2 + up + 2, cy], [-w / 2 - up - 2, cy], [0, 2 * up + h + 2], [w / 2, 0], [-w / 2, 0], [w / 2, 2 * up + h + 2], [-w / 2, 2 * up + h + 2]].some(function (o) {
+      var up = d.up || 0, cy = up + h / 2, at = null, bx = null, line = '';
+      var near = [[0, 0], [w / 2 + up + 2, cy], [-w / 2 - up - 2, cy], [0, 2 * up + h + 2], [w / 2, 0], [-w / 2, 0], [w / 2, 2 * up + h + 2], [-w / 2, 2 * up + h + 2]], hits = function (c, set) { return set.some(function (s) { return c.l < s.r && c.r > s.l && c.t < s.b && c.b > s.t; }); };
+      var tryAt = function (spots, sets) { return spots.some(function (o) {
         var x = q.x + o[0], y = q.y + o[1], c = { l: x - w / 2, r: x + w / 2, t: y - h, b: y };
         if (c.l < 2 || c.r > size.x - 2 || c.t < 2 || c.b > size.y - 2) return false;
-        if (placed.some(function (s) { return c.l < s.r && c.r > s.l && c.t < s.b && c.b > s.t; })) return false;
+        if (sets.some(function (s) { return hits(c, s); })) return false;
         at = o; bx = c; return true;
-      });
-      if (!at) return;
+      }); };
+      /* Beside the mark and clear of everything; else, at world view, a little further off with a thin line back; else over a Warning. */
+      if (!tryAt(near, [placed, soft])) {
+        var ring = []; if (world) [26, 44, 62, 84].forEach(function (R) { [[0, -1], [0, 1], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]].forEach(function (v) { ring.push([v[0] * (R + (v[0] ? w / 2 : 0)), up + h / 2 + v[1] * R]); }); });
+        if (tryAt(ring, [placed, soft])) {
+          /* From the label's nearest edge to the mark, in the label's own frame (0, 0 = middle of its lower edge). */
+          var mx = -at[0], my = up - at[1], ex = Math.max(-w / 2, Math.min(w / 2, mx)), ey = Math.max(-h, Math.min(0, my));
+          line = '<svg class="fsd-ll" width="1" height="1" aria-hidden="true"><path d="M' + [ex, ey].map(Math.round).join(' ') + 'L' + [mx, my].map(Math.round).join(' ') + '"/></svg>';
+          /* Later labels keep off this line: small boxes along it. */
+          for (var s = 0; s <= 1; s += 0.1) { var lx = q.x + at[0] + ex + (mx - ex) * s, ly = q.y + at[1] + ey + (my - ey) * s; placed.push({ l: lx - 3, r: lx + 3, t: ly - 3, b: ly + 3 }); }
+        } else if (!tryAt(near, [placed])) return;
+      }
       placed.push(bx); n++;
       var p = d.p, mk = L.marker([d.lat, d.lon], { pane: 'fsSatLabelPins', keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: 'fsd-lw', iconSize: [0, 0], iconAnchor: [-at[0] - (d.dx || 0), up - at[1] - (d.dy || 0)],
-        html: '<span class="fsd-lb" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : p.lv && window.FSWarnMap ? FSWarnMap.icon(p.lv, 11) : '<i></i>') + esc(name) + (world ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
+        html: line + '<span class="fsd-lb" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : p.lv && window.FSWarnMap ? FSWarnMap.icon(p.lv, 11) : '<i></i>') + esc(name) + (world ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
       mk.on('click', function () { toRail(p.id); });
       mk.on('add', function () { var el = this.getElement(), s = el && el.querySelector('.fsd-lb'); if (s) s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toRail(p.id); } }); });
       g.addLayer(mk);

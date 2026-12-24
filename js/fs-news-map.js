@@ -296,11 +296,12 @@
       var f = document.createElement('button'); f.type = 'button'; f.id = 'fsn-filter'; f.className = 'fsn-chip fsn-chip-sub';
       f.setAttribute('aria-expanded', 'false'); f.setAttribute('aria-controls', 'fsn-panel'); slot.appendChild(f);
     }
-    b.setAttribute('aria-pressed', String(isOn()));
+    /* A phone has no room for the pins: there the one button opens the list. */
+    if (isMobile()) { b.removeAttribute('aria-pressed'); b.setAttribute('aria-expanded', String(!!S.panelOpen)); } else { b.removeAttribute('aria-expanded'); b.setAttribute('aria-pressed', String(isOn())); }
     b.title = 'Conflict in farming countries, straits with far fewer bulk ships, and the news that matters for food supply. Headlines are publisher claims unless an agency record matches.';
-    b.innerHTML = '<span class="fsn-chk" aria-hidden="true"></span>News and conflict' + (n ? '<span class="fsn-chip-n">' + n + '</span>' : '');
+    b.innerHTML = (isMobile() ? '' : '<span class="fsn-chk" aria-hidden="true"></span>') + 'News and conflict' + (n ? '<span class="fsn-chip-n">' + n + '</span>' : '');
     var f2 = slot.querySelector('#fsn-filter');
-    f2.hidden = !isOn(); f2.textContent = isMobile() ? 'List' : 'Filter · list';
+    f2.hidden = !isOn() || isMobile(); f2.textContent = 'Filter · list';
     f2.setAttribute('aria-expanded', String(S.panelOpen));
   }
   function panelHtml() {
@@ -364,10 +365,11 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('#fsn-chip,#fsn-filter,[data-fsn-win],[data-fsn-type],[data-fsn-rec],[data-fsn-all],[data-fsn-close],[data-fsn-list],[data-fsn-country]');
     if (!t) return;
+    if (t.id === 'fsn-chip' && isMobile()) { S.on = true; S.place = null; S.panelOpen = !S.panelOpen; if (S.panelOpen) document.dispatchEvent(new CustomEvent('fs:card', { detail: 'news' })); refresh(); return; }
     if (t.id === 'fsn-chip') { S.on = !isOn(); try { localStorage.setItem('fs_news_overlay', S.on ? '1' : '0'); } catch (e) {} if (!S.on) { S.panelOpen = false; S.place = null; } refresh(); return; }
     if (t.id === 'fsn-filter') { S.panelOpen = !S.panelOpen; S.place = null; if (S.panelOpen) document.dispatchEvent(new CustomEvent('fs:card', { detail: 'news' })); refresh(); return; }
     if (t.hasAttribute('data-fsn-list')) { S.place = null; S.panelOpen = true; refresh(); var x = document.querySelector('#fsn-panel [data-fsn-close]'); if (x) x.focus({ preventScroll: true }); return; }
-    if (t.hasAttribute('data-fsn-close')) { var was = S.place && S.pins[S.place]; S.panelOpen = false; S.place = null; refresh(); var c = (was && was.getElement && S.pins[was.fsKey] && S.pins[was.fsKey].getElement()) || document.getElementById('fsn-filter'); if (c) c.focus(); return; }
+    if (t.hasAttribute('data-fsn-close')) { var was = S.place && S.pins[S.place]; S.panelOpen = false; S.place = null; refresh(); var c = (was && was.getElement && S.pins[was.fsKey] && S.pins[was.fsKey].getElement()) || document.getElementById(isMobile() ? 'fsn-chip' : 'fsn-filter'); if (c) c.focus(); return; }
     if (t.hasAttribute('data-fsn-rec')) {
       var key = t.getAttribute('data-fsn-rec'), mk = S.pins && S.pins[key], mo = mapObj();
       if (!mk || !mo) {   /* phone, or marked by another layer: the card opens under its row */

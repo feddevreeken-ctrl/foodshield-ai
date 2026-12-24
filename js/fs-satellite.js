@@ -735,7 +735,8 @@
     var m = map(), cv = canvas(); if (!m || !cv) return;
     var c = cv.getBoundingClientRect(), phone = window.matchMedia('(max-width:600px)').matches, panel = document.getElementById('sat-panel');
     var pw = !phone && panel && !panel.hidden ? panel.getBoundingClientRect().right - c.left + 14 : 8;
-    var tl = L.point(Math.max(8, pw), 60), br = L.point(14, phone ? 90 : 40), mo = new Date().getUTCMonth() + 1,
+    var top = 60; if (phone) ['map-overlay-chips', 'map-mode', 'sat-q'].forEach(function (id) { var e = document.getElementById(id), q = e && e.getBoundingClientRect(); if (q && q.width) top = Math.max(top, q.bottom - c.top + 8); });   /* on a phone the map starts under its controls */
+    var tl = L.point(Math.max(8, pw), top), br = L.point(14, phone ? 90 : 40), mo = new Date().getUTCMonth() + 1,
         n = S.base === 'daily' && (mo >= 11 || mo <= 2) ? 52 : 62;  /* NASA daily is dark north of ~55°N in winter */
     var nw = L.latLng(n, -105), se = L.latLng(-45, 150), size = m.getSize(), room = size.subtract(tl).subtract(br);
     /* 2026-12-21: a hidden map (0x0, behind another tab on a phone) gave a NaN zoom and Leaflet threw "Attempted to load an
