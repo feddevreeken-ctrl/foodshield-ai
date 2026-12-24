@@ -141,7 +141,7 @@
     var all = pk.imports.concat(pk.exports), anyUt = all.some(function (r) { return bands(r).some(function (p) { return p.kind === 'untraced'; }); });
     var anyPR = all.some(function (r) { return r.partners.some(isPR); });
     var key = '<p class="fb-key"><span><i class="k-rep"></i>Reported</span>' + (anyPR ? '<span><i class="k-pr"></i>Partner-reported</span>' : '')
-      + (anyUt ? '<span><i class="k-ut"></i>Not traced: the USDA total less the partner flows on record</span>' : '') + '<span>Bar length = tonnes, on one scale per side</span></p>';
+      + (anyUt ? '<span><i class="k-ut"></i>Not traced: the USDA total less the partner flows on record</span>' : '') + '<span>Bar length = volume in MT, on one scale per side</span></p>';
     return '<p class="ctr-lead fb-ans">' + answer(c, pk) + '</p>'
       + '<div class="fb-grid' + (pk.exports.length ? '' : ' is-one') + '">' + side(c, pk.imports, M, 'Imports, largest first') + side(c, pk.exports, M, 'Exports, largest first') + '</div>' + key;
   }
@@ -150,7 +150,7 @@
     var T = window.FSTrade; if (!T || !T.ready(c.iso)) return '';
     var pk = pick(c), all = pk.imports.concat(pk.exports), yrs = [], mod = [];
     all.forEach(function (r) { if (r.year && yrs.indexOf(r.year) < 0) yrs.push(r.year); r.partners.forEach(function (p) { if (isMod(p) && mod.indexOf(p.note || p.src) < 0) mod.push(p.note || p.src); }); });
-    return 'FAOSTAT Detailed Trade Matrix ' + (yrs.sort().join(', ') || '(year unavailable)') + ', tonnes. USDA PSD totals are used only in the same year as the partner data; '
+    return 'FAOSTAT Detailed Trade Matrix ' + (yrs.sort().join(', ') || '(year unavailable)') + ', MT. USDA PSD totals are used only in the same year as the partner data; '
       + 'a different market year is shown beside the row, not mixed in. Partner-reported = the partner\'s own report of the flow.' + (mod.length ? ' Modelled partners from ' + mod.join('; ') + '.' : '');
   }
   function tradedKeys(c) {
@@ -165,7 +165,7 @@
       + rows.map(function (r) {
         var p = r.partners[0], q = p ? (isPR(p) ? ' (partner-reported)' : isMod(p) ? ' (modelled)' : '') : '';
         return '<tr><td>' + esc(r.label) + '</td><td>' + (r.dir === 'export' ? 'Export' : 'Import') + '</td><td>' + kt(r.t) + '</td><td>' + (p ? esc(p.name) + ' ' + (r.canState ? pct(p.t / r.t) : kt(p.t)) + esc(q) : 'not recorded') + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="ctr-note">FAOSTAT ' + esc(years.sort().join(', ') || '(year unavailable)') + ', tonnes. A share is shown only where the flow is mostly the country\'s own report; otherwise the partner shows tonnes.</p>';
+      }).join('') + '</tbody></table></div><p class="ctr-note">FAOSTAT ' + esc(years.sort().join(', ') || '(year unavailable)') + ', MT. A share is shown only where the flow is mostly the country\'s own report; otherwise the partner shows MT.</p>';
   }
   var api = { flagFor: flagFor, flowRow: flowRow, rows: rowsOf, pick: pick, bands: bands, answer: answer, diagram: diagram, flowSource: flowSource, tradedKeys: tradedKeys, allTable: allTable };
   window.CtrFlows = api;

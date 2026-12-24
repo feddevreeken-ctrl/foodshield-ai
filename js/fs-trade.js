@@ -179,7 +179,7 @@
   function srcLine(R) {
     var yr = R.map(function (r) { return r.year; }).filter(Boolean)[0];
     var cur = R.some(function (r) { return r.curated; });
-    return 'FAOSTAT Detailed Trade Matrix' + (yr ? ' ' + yr : '') + ', tonnes' + (R.some(function (r) { return r.useBench; }) ? '; totals checked against same-year USDA PSD' : '')
+    return 'FAOSTAT Detailed Trade Matrix' + (yr ? ' ' + yr : '') + ', MT' + (R.some(function (r) { return r.useBench; }) ? '; totals checked against same-year USDA PSD' : '')
       + (cur ? '; curated atlas where FAOSTAT cannot see the exporter' : '') + '. Shares are stated only where known partners cover ' + Math.round(COV_MIN * 100) + '% or more.';
   }
   /* Imports (or exports) table: top rows by tonnes, every USDA PSD staple kept. */

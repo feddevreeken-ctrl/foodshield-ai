@@ -126,7 +126,7 @@
     if (m.converted) {
       s = head + ' takes about ' + b(mt(m.gap)) + ' off its ' + esc(product) + ' exports, ' + b(pc(m.pct)) + ' of them.';
     } else if (m.loss == null) {
-      if (m.gap == null) return head + ': no production figure is on file, so no tonnes are given. Choose "Exports and home use share it" to see the export cut.';
+      if (m.gap == null) return head + ': no production figure is on file, so no volume is given. Choose "Exports and home use share it" to see the export cut.';
       s = head + ' takes about ' + b(mt(m.gap)) + ' off its exports. No production figure is on file, so the total loss is not given.';
     } else if (m.usedUp) {
       s = head + ' is about ' + b(mt(m.loss)) + ' less. That is more than its exports of ' + b(mt(m.exports)) + ': exports would be used up and home supply falls by the other ' + b(mt(m.home)) + '.';

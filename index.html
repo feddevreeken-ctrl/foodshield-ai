@@ -15787,7 +15787,7 @@ const COUNTRIES = [
  exports:["Crude oil","Coffee","Fish","Qat","Honey"],
  exportDests:["China","UAE","Saudi Arabia","Oman","India"],
  suppliers:["Australia","Russia","India","Ukraine","Argentina"],supPct:[30,28,18,14,10],
- narrative:"Yemen imports 90%+ of its wheat through Hodeidah port: a persistent conflict flashpoint. After 11+ years of war, the riyal hit record lows in mid-2025 (>30% YoY depreciation). Per FAO GIEWS (September 2025), 18.1M people (52% of population) face IPC Phase 3+, including 5.5M in Emergency (Phase 4). The 2025 cereal harvest was ~400K tonnes: about 15% below the 5-year average. Houthi Red Sea attacks since late 2023 continue to disrupt shipping insurance and import logistics.",
+ narrative:"Yemen imports 90%+ of its wheat through Hodeidah port: a persistent conflict flashpoint. After 11+ years of war, the riyal hit record lows in mid-2025 (>30% YoY depreciation). Per FAO GIEWS (September 2025), 18.1M people (52% of population) face IPC Phase 3+, including 5.5M in Emergency (Phase 4). The 2025 cereal harvest was about 400,000 MT: about 15% below the 5-year average. Houthi Red Sea attacks since late 2023 continue to disrupt shipping insurance and import logistics.",
  risk:"Port chokepoint (Hodeidah) + ongoing conflict + near-total import reliance",
  resp:"Protect Hodeidah port access · Scale emergency food aid · Red Sea shipping insurance mechanisms · Post-conflict reconstruction",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
@@ -16234,7 +16234,7 @@ const COUNTRIES = [
  exports:["Gold (re-export)","Jewelry","Chemicals","Machinery","Vegetables"],
  exportDests:["UAE","Saudi Arabia","France","Syria","Jordan"],
  suppliers:["Ukraine","Russia","Australia","India","Turkey"],supPct:[40,22,18,12,8],
- narrative:"Lebanon's food system collapsed alongside its economy. The 2020 Beirut port explosion destroyed the country's main grain silos (120,000 MT capacity) and 85% of grain reserves. The currency lost 98% of its value since 2019; food inflation has now cooled to ~15% by Dec 2025 (from 255% in 2023 and 37% in 2024) following dollarization of the CPI basket and exchange-rate stabilization, but absolute price levels remain crushing. Per IPC, 874K people are in Phase 3+ Nov 2025-Mar 2026. The 2025 cereal harvest fell to a record-low 90,000 tonnes (~50% below the 5-year average) due to drought and conflict damage.",
+ narrative:"Lebanon's food system collapsed alongside its economy. The 2020 Beirut port explosion destroyed the country's main grain silos (120,000 MT capacity) and 85% of grain reserves. The currency lost 98% of its value since 2019; food inflation has now cooled to ~15% by Dec 2025 (from 255% in 2023 and 37% in 2024) following dollarization of the CPI basket and exchange-rate stabilization, but absolute price levels remain crushing. Per IPC, 874K people are in Phase 3+ Nov 2025-Mar 2026. The 2025 cereal harvest fell to a record-low 90,000 MT (~50% below the 5-year average) due to drought and conflict damage.",
  risk:"Record-low 2025 cereal harvest + 874K in IPC Phase 3+ + structural FX/poverty crisis despite inflation cooling",
  resp:"Emergency grain storage reconstruction · IMF program · Wheat silo replacement · Regional supplier diversification · Agricultural sector revitalization",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
@@ -22170,7 +22170,7 @@ const DATASTATUS_FEEDS = {
   enso_bulletins: 'NOAA CPC, BoM, IRI and WMO bulletins · El Niño tab',
   enso_news:     'El Niño stories (ReliefWeb, publisher RSS, GDELT) · El Niño tab context',
   enso_model:    'Crop-yield response to ONI, FAOSTAT 1961-2024 · El Niño harvest estimates (rebuilt by hand)',
-  enso_exposure: 'El Niño production exposure in tonnes (fit × USDA PSD) · El Niño tab and scenario preset (rebuilt by hand)',
+  enso_exposure: 'El Niño production exposure in MT (fit × USDA PSD) · El Niño tab and scenario preset (rebuilt by hand)',
   crop_calendars: 'USDA IPAD crop calendars · El Niño timing (curated; upstream retired)',
   enso_regions:  'Published ENSO teleconnection regions · El Niño map (curated)',
   enso_corridors: 'Grain corridor routes · El Niño map (curated)',
@@ -24863,7 +24863,7 @@ const SCENARIOS = [
     impact: function(c, s=0.25){ const k = this.kick(c, s); return k == null ? null : Math.round(k); }},
   {id:'ban',     label:'Major supplier export ban',cat:'Geopolitics',baseSev:1.00, sevUnit:'×', channel:1,
     desc:'Top-1 supplier withdraws from the market (e.g. Russia, Ukraine, India for rice).',
-    formula:'Δ = share of staple use (wheat, rice, maize, soybeans) supplied by the banning origin(s), FAOSTAT 2024 tonnes ÷ USDA use × 24 × shock × ability-to-pay weight',
+    formula:'Δ = share of staple use (wheat, rice, maize, soybeans) supplied by the banning origin(s), FAOSTAT 2024 MT ÷ USDA use × 24 × shock × ability-to-pay weight',
     _basis:'sourced_flows',
     _param:{ label:'Origin that bans', options:()=>_scnMajorSupplierOptions(), defaultValue:'top' },
     // v31 — SOURCED-FLOW supplier-ban kick. Was `c.c[1]×0.18` (heritage supplier-
@@ -25017,7 +25017,7 @@ const SCENARIOS = [
     },
     impact: function(c, s=0.25){ const k = this.kick(c, s); return k == null ? null : Math.round(k); }},
   {id:'exportrestrict', label:'Export restrictions widen', cat:'Geopolitics', baseSev:0.50, sevUnit:'%', channel:1,
-    desc:'Export restrictions in force today (data/trade_restrictions.json) widen. Exposure = tonnes you import from the restricting origins over your imports of those commodities. Pick one measure, including past ones, from the list.',
+    desc:'Export restrictions in force today (data/trade_restrictions.json) widen. Exposure = MT you import from the restricting origins over your imports of those commodities. Pick one measure, including past ones, from the list.',
     formula:'Δ = Σ (import share from restricting origin, cited flows) × 20 × (shock / 0.50)',
     _basis:'sourced_indicator',
     _param:{ label:'Measure', options:()=>_scnRestrictionParamOptions(), defaultValue:'all' },
@@ -27109,7 +27109,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
     if (typeof flow.weight === 'number' && flow.weight > 0) {
       metric = '· ' + Math.round(flow.weight) + '%';
     } else if (typeof flow.volumeKt === 'number' && flow.volumeKt > 0) {
-      metric = '· ' + flow.volumeKt.toLocaleString() + ' kt';
+      metric = '· ' + (flow.volumeKt * 1000).toLocaleString('en-GB') + ' MT';
     } else {
       metric = '· #' + rank;
     }
@@ -28181,7 +28181,7 @@ const TAB_SEO = {
   global: ["FoodShield: food intelligence platform for global food risk", "How exposed each country's food supply is to trade, climate and conflict shocks, for 193 countries and 50 US states, every figure sourced and dated."],
   elnino: ["El Niño 2026 and the food supply · FoodShield", "The 2026-27 El Niño traced from the Pacific to harvests, shipping lanes and food prices, from NOAA, BoM and FAO data, observed and modelled kept apart."],
   ensorain: ["El Niño and rain: where it shifts, and now · FoodShield", "Where published studies find El Niño shifts rain, beside the rain CHIRPS measured over the main crop belts in the last 30 days."],
-  ensoharvest: ["El Niño and harvests: crops at risk · FoodShield", "Which harvests past El Niños hit hardest, fitted on FAOSTAT yields since 1961, with the tonnes at stake and the countries that would need to import more."],
+  ensoharvest: ["El Niño and harvests: crops at risk · FoodShield", "Which harvests past El Niños hit hardest, fitted on FAOSTAT yields since 1961, with the volume at stake and the countries that would need to import more."],
   ensowater: ["El Niño and shipping: Panama, rivers, ports · FoodShield", "Panama Canal water levels, chokepoint transits from IMF PortWatch, river gauges and grain port loadings, set against the 2023-24 El Niño."],
   ensomoney: ["El Niño and food prices · FoodShield", "Staple food prices in countries El Niño has hit before, from FAO GIEWS and the World Bank, beside the price paths of past El Niños."],
   ensolive: ["El Niño impacts reported now · FoodShield", "Floods, droughts and export decisions reported during the 2026-27 El Niño, from GDACS, ReliefWeb and agency bulletins, mapped by country."],
@@ -28190,12 +28190,12 @@ const TAB_SEO = {
   commodities: ["Staple crops: who depends on whom · FoodShield", "Producers, importers and supplier concentration for staple crops, from FAOSTAT bilateral trade and USDA supply data."],
   disturbances: ["Live food-supply disturbances · FoodShield", "Hazards, conflict and export restrictions that touch food supply, from GDACS, ReliefWeb and HDX, scheduled every six hours."],
   warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions where satellite readings point to a poor harvest; a forecast only raises a level one step. Each level has a written rule, source and date."],
-  gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the tonnes at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
+  gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
   scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
   score: ["Rankings: every country by food disruption risk · FoodShield", "All 193 countries ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
   compare: ["Compare countries' food-supply risk · FoodShield", "Pin up to four countries to see their risk scores, score components and sourced indicators side by side."],
-  news: ["Commodity Wire: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade corridors they touch. Headlines are publisher claims; corridor tonnes are sourced."],
+  news: ["Commodity Wire: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade corridors they touch. Headlines are publisher claims; corridor volume are sourced."],
   companies: ["Where food and fertilizer companies source · FoodShield", "Sourcing countries of major grain traders and fertilizer producers, taken from each company's own annual reports and filings, with citations."],
   livedata: ["Food price benchmarks: FAO and World Bank · FoodShield", "The market benchmarks behind the score: the FAO Food Price Index and World Bank Pink Sheet commodity prices, each with its release date."],
   datastatus: ["Data status: every source and its last refresh · FoodShield", "Every public data pipeline behind FoodShield: what it provides, when it last refreshed and whether it is healthy now, read from the source manifest."],
@@ -28691,7 +28691,7 @@ function tfaUpdateHeadline() {
     const mod = _ftR.partners.length && _ftR.partners.every(p => p.kind === 'modelled');
     pillEl.setAttribute('data-prov', mod || !_ftR.canState ? 'modeled' : 'observed');
     pillEl.querySelector('.tfa-prov-text').textContent = mod ? 'Modelled' : _ftR.canState ? 'Reported' : 'Partial';
-    pillEl.setAttribute('title', mod ? 'Every route drawn is modelled (dashed).' : _ftR.canState ? 'Known partners cover enough of the trade to state shares.' : 'Known partners cover too little of the trade to state shares: tonnes only.');
+    pillEl.setAttribute('title', mod ? 'Every route drawn is modelled (dashed).' : _ftR.canState ? 'Known partners cover enough of the trade to state shares.' : 'Known partners cover too little of the trade to state shares: MT only.');
     sumEl.innerHTML = FSTrade.summary(_ftR);
   }
 }
@@ -29113,7 +29113,7 @@ function stapleSuppliersHTML(c) {
         <div class="supplier-pct">${r.share}% <span style="color:var(--t3);font-size:9px;">· ${fmt(r.t)}</span></div></div>`).join('')
     + (cov == null && ss.mirrorShare > 0.5 ? `<div class="sp-sup-warn">This country does not report its own imports: the figures come only from suppliers' declarations and may be far from complete.</div>` : '')
     + (cov != null && cov < 0.6 ? `<div class="sp-sup-warn">Reported trade covers only ${Math.round(cov * 100)}% of the imports USDA estimates for these crops: this country or its suppliers did not report, so the largest supplier may be missing (Russia has published no trade data since 2022).</div>` : '')
-    + `<div class="sp-sup-src">FAOSTAT Detailed Trade Matrix · importer-reported tonnes${ss.mirrorShare > 0.3 ? ', much of it from exporters\' declarations' : ''}</div><!--sp-sup-end-->`;
+    + `<div class="sp-sup-src">FAOSTAT Detailed Trade Matrix · importer-reported MT${ss.mirrorShare > 0.3 ? ', much of it from exporters\' declarations' : ''}</div><!--sp-sup-end-->`;
 }
 function commoditySuppliers(c, commodity) {
   if (!c) return [];
@@ -33274,7 +33274,7 @@ function ctrSupplyDiagram(c) {
       + staples.map(n => `<rect x="${colX[1]}" y="${n.y}" width="${nodeW}" height="${n.h}" fill="#d9d5cb"/><text x="${colX[1] + nodeW + 8}" y="${n.y + n.h / 2 + 4}">${lab[n.k]}${n.partial ? '*' : ''} <tspan class="v">${fmt(n.tot)}</tspan></text>`).join('')
       + `<rect x="${colX[2]}" y="${tgt.y}" width="${nodeW}" height="${tgt.h}" fill="#f2efe6"/><text x="${colX[2] + nodeW + 8}" y="${tgt.y + tgt.h / 2 + 4}">${_escFeed(c.name)} <tspan class="v">${fmt(total)}</tspan></text>`;
     return `<div class="ctr-h">Where the staples come from</div>
-      <div class="ctr-note">Wheat, maize, rice and soybean imports by supplier, 2024. Width = tonnes; colour = exporter, as on the map.${staples.some(x => x.partial) ? ' * FAOSTAT covers under 60% of USDA\'s import estimate here: shares partial.' : ''}</div>
+      <div class="ctr-note">Wheat, maize, rice and soybean imports by supplier, 2024. Width = volume in MT; colour = exporter, as on the map.${staples.some(x => x.partial) ? ' * FAOSTAT covers under 60% of USDA\'s import estimate here: shares partial.' : ''}</div>
       <figure class="ctr-sankey"><svg viewBox="0 0 ${W + 110} ${H}" role="img" aria-label="Staple imports of ${_escFeed(c.name)} by supplier">${links}${nodes}</svg>
       <figcaption>FAOSTAT Detailed Trade Matrix 2024; curated atlas where FAOSTAT cannot see an exporter.</figcaption></figure>`;
   } catch (e) { return ''; }
@@ -33780,7 +33780,7 @@ function renderCountryTab() {
       <span class="num" style="color:${netCol}" title="${provenanceTooltip(c, 'net')}">${_ctrMoney(c.net)} USD</span>
       ${provenanceBadge(fieldProvenance(c, 'net')?.quality_flag || 'legacy_curated')},
       <b>${isExporter ? 'a net food exporter' : 'a net food importer'}</b>.
-      The tables below are in tonnes, not dollars.
+      The tables below are in MT, not dollars.
     </p>
 
     ${/* v52 — the second live-confidence banner is gone. liveFeedWarningHTML
@@ -33803,14 +33803,14 @@ function renderCountryTab() {
       if (!ch) return '';
       /* Same facts as the Top supplier column of Imports by commodity just below; folded so the
          page reads diagram → table instead of diagram → bars → table. */
-      return `<details class="ctr-more"><summary>Top import corridors <span class="ctr-more-count">largest supplier of each food import, by tonnes</span></summary>
+      return `<details class="ctr-more"><summary>Top import corridors <span class="ctr-more-count">largest supplier of each food import, by volume</span></summary>
         ${ch}</details>`;
     })()}
 
     <div class="ctr-2">
       <div>
         <div class="ctr-h" style="margin-top:14px">Imports by commodity</div>
-        <div class="ctr-note">Food import tonnes (FAOSTAT 2024; curated atlas where FAOSTAT has no data) and each commodity's share of the total. Fertilizer is listed apart. Select a row for the full supplier mix.</div>
+        <div class="ctr-note">Food imports in MT (FAOSTAT 2024; curated atlas where FAOSTAT has no data) and each commodity's share of the total. Fertilizer is listed apart. Select a row for the full supplier mix.</div>
         ${(function(){
           // REAL shares: each commodity's imported tonnage ÷ the country's total
           // tracked import tonnage across all commodities. No hard-coded curve.
@@ -33842,7 +33842,7 @@ function renderCountryTab() {
 
       <div>
         <div class="ctr-h" style="margin-top:14px">Exports by commodity</div>
-        <div class="ctr-note">Export tonnes (FAOSTAT 2024; atlas where FAOSTAT has no data) and each commodity's share of the total.</div>
+        <div class="ctr-note">Exports in MT (FAOSTAT 2024; atlas where FAOSTAT has no data) and each commodity's share of the total.</div>
         ${(function(){
           const labels = (typeof curatedCommoditiesFor==='function') ? curatedCommoditiesFor(c,'export') : [];
           const rows = labels.map(label => {
@@ -34050,9 +34050,9 @@ function renderCountryTab() {
           const tm = typeof countryTrade === 'function' ? countryTrade(c.iso) : null;
           const yr = tm && Object.values(tm.imp || tm.exp || {})[0] ? Object.values(tm.imp || tm.exp)[0].year : null;
           return `<div class="ctr-note" style="line-height:1.6">
-            <b>Imports, exports, suppliers and destinations</b>: FAOSTAT Detailed Trade Matrix${yr ? ', ' + yr : ''}, in tonnes, product weight. Each corridor is the importer's declared quantity; where the importer did not report, the exporter's declaration is used. EU members appear individually.
+            <b>Imports, exports, suppliers and destinations</b>: FAOSTAT Detailed Trade Matrix${yr ? ', ' + yr : ''}, in MT, product weight. Each corridor is the importer's declared quantity; where the importer did not report, the exporter's declaration is used. EU members appear individually.
             ${tm ? '' : '<br><b>No FAOSTAT trade record for this country</b>: the tables fall back to the curated atlas.'}
-            <br><b>Coverage check</b>: for wheat, maize, rice, soybeans, barley, sorghum and millet the partners on record are compared with USDA's import estimate; where they cover under 50%, or only exporters reported and USDA has no figure, no partner share is stated, only tonnes, and the page says how much is covered. Russia has published no trade statistics since 2022, so its sales show only where buyers report them.
+            <br><b>Coverage check</b>: for wheat, maize, rice, soybeans, barley, sorghum and millet the partners on record are compared with USDA's import estimate; where they cover under 50%, or only exporters reported and USDA has no figure, no partner share is stated, only MT, and the page says how much is covered. Russia has published no trade statistics since 2022, so its sales show only where buyers report them.
             <br><b>Fish, seafood, fertilizer and live animals</b>: FAOSTAT's matrix does not cover them; they come from the curated atlas (sources and years on each row in the supplier view).
           </div>`;
         })()}
@@ -35256,7 +35256,7 @@ function renderScenarioTab() {
         <p style="margin:0 0 12px;font-size:var(--fs-prose);color:var(--t2);line-height:1.6;">Each shock is tagged by how its magnitude was derived: <span style="color:#6ba36b;font-weight:600;">● cited trade flows</span> · <span style="color:#6b8db8;font-weight:600;">◐ sourced indicator</span> · <span style="color:#c9a957;font-weight:600;">○ modeled component</span>. Every tier is directional: all 12 magnitude constants in data/scenario_spec.json are flagged <span style="font-family:'Geist Mono',monospace;">calibrated: false</span>, the cited-flow ones included, and 8 of the 17 shocks below have no entry in that file at all. A basis tag records where a number came from, not that its size was ever checked against an observed outcome.</p>
         <div class="scn-method-formulas">
           <div><b>Wheat / rice / maize price spike</b> &nbsp;Δ = import_dependency × concentration_premium × 24 × shock × provenance_factor → c[0]<br><span style="color:var(--t3);font-size:9.5px;">import_dependency = sourced % of supply imported; concentration_premium (1.0-1.4) from the real cited supplier mix: single-source importers more exposed. Net exporters discounted by the trade-direction factor.</span></div>
-          <div><b>Supplier ban</b> &nbsp;Δ = top-supplier share (Comtrade 2024; a named origin: its share of cited staple tonnes) × 18 × shock × min(1, staple import dependence ÷ 50%) → c[1]; unsourced shares ×0.8 <span style="color:var(--t3);font-size:9.5px;">(heritage fallback where no cited flow exists: supplier_concentration × 0.18)</span></div>
+          <div><b>Supplier ban</b> &nbsp;Δ = top-supplier share (Comtrade 2024; a named origin: its share of cited staple volume) × 18 × shock × min(1, staple import dependence ÷ 50%) → c[1]; unsourced shares ×0.8 <span style="color:var(--t3);font-size:9.5px;">(heritage fallback where no cited flow exists: supplier_concentration × 0.18)</span></div>
           <div><b>Rerouting pressure</b> &nbsp;Δ = import_share_from_remaining_exporter × (blocked_volume redistributed by exporter spare share / exporter export volume) × 6 × severity → c[1] <span style="color:var(--t3);font-size:9.5px;">(modeled second pass; maxed with the direct trade-block kick, never summed)</span></div>
           <div><b>FX / debt crisis</b> &nbsp;Δ = economic_access × 0.16 × provenance-damp × (shock/0.30) → c[7]</div>
           <div><b>Fertilizer surge</b> &nbsp;Δ = (8 + fert_import_conc × 0.08) × (shock/0.30) → c[2]</div>
@@ -35267,7 +35267,7 @@ function renderScenarioTab() {
           <div><b>Water-stress drawdown</b> &nbsp;Δ = (Aqueduct water-stress score, drought score where missing, / 5) × 14 × (shock/0.20) → c[4] <span style="color:var(--t3);font-size:9.5px;">(about 175 countries scored; others show NO DATA)</span></div>
           <div><b>Port &amp; customs friction</b> &nbsp;Δ = ((5 - LPI overall)/4) × 13 × (shock/0.30) → c[5]</div>
           <div><b>Imported-inflation squeeze</b> &nbsp;Δ = (min(CPI, 40)/40) × 13 × (shock/0.25) → c[3]</div>
-          <div><b>Export restrictions widen</b> &nbsp;Δ = tonnes from restricting origins ÷ tonnes of those commodities (cited flows) × 20 × (shock/0.50) → c[1] <span style="color:var(--t3);font-size:9.5px;">(“all” = measures in force today)</span></div>
+          <div><b>Export restrictions widen</b> &nbsp;Δ = MT from restricting origins ÷ MT of those commodities (cited flows) × 20 × (shock/0.50) → c[1] <span style="color:var(--t3);font-size:9.5px;">(“all” = measures in force today)</span></div>
         </div>
         <!-- v67 — the replay smoke test, published win or lose. Filled from
              data/backtest_scenarios.json once LIVE loads. -->
@@ -39431,7 +39431,7 @@ async function toggleCommodityFlowOverlay(dataKey) {
         <div style="font-size:8.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Top corridors ${flows.length > cap ? `(drawing top ${cap} of ${flows.length})` : `(${drawn} drawn)`}</div>
         ${top8}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
-          <span style="font-size:9.5px;color:var(--t3);">colour = exporter · solid observed, dashed modelled · width = tonnes · ▲ direction · click an arc for its card</span>
+          <span style="font-size:9.5px;color:var(--t3);">colour = exporter · solid observed, dashed modelled · width = volume in MT · ▲ direction · click an arc for its card</span>
           <button onclick="fsGoCrop('${dataKey}')" style="background:var(--bg2);border:1px solid var(--b2);color:var(--t2);font-size:9.5px;padding:4px 8px;cursor:pointer;white-space:nowrap;">Profile →</button>
         </div>`;
     }
@@ -39478,7 +39478,7 @@ function renderMatrixFlowOverlay(dataKey, mx) {
       const silent = (mx.exporters_not_reporting || []).filter(i => big.has(i));
       return silent.length ? `<div class="fl-warn">${silent.map(nm).join(', ')} filed no ${mx.year} export statistics. ${silent.length > 1 ? 'Their' : 'Its'} corridors appear only where buyers reported them, so ${silent.length > 1 ? 'their shares are' : 'its share is'} understated.</div>` : '';
     })()}
-    <div class="fl-key">Colour = exporter. Filled disc = exporter, ring = importer, both sized by tonnes. Line width = corridor tonnes. Dashed = exporter-reported because the importer did not report (${mx.mirror_share_pct}% of tonnes). Hover a disc or ring to isolate its trade; click an arc for its card.</div>
+    <div class="fl-key">Colour = exporter. Filled disc = exporter, ring = importer, both sized by volume. Line width = corridor volume. Dashed = exporter-reported because the importer did not report (${mx.mirror_share_pct}% of the volume). Hover a disc or ring to isolate its trade; click an arc for its card.</div>
     <div class="fl-src">FAOSTAT Detailed Trade Matrix, ${mx.basis}. Importer-reported quantities, ${mx.corridors_total.toLocaleString()} corridors in total.</div>`;
 }
 // ── MAP LAYERS panel (v40) ──────────────────────────────────────────────────
@@ -40998,14 +40998,14 @@ function renderMethodologyTab() {
     <div class="card" id="method-trade-formulas" style="grid-column:1/-1">
       <div class="card-title" id="mth-provenance"><span class="card-marker" style="background:#c44b3c"></span> Trade data</div>
       <p style="${P}">
-        Partner shares come from FAOSTAT's <b style="color:var(--t1)">Detailed Trade Matrix, 2024</b> (${_tmN || 36} commodities, tonnes, product weight):
+        Partner shares come from FAOSTAT's <b style="color:var(--t1)">Detailed Trade Matrix, 2024</b> (${_tmN || 36} commodities, MT, product weight):
         the importer's reported quantity, and the exporter's report where the importer filed none. Two checks keep the shares honest. Exporters that file
         nothing (Russia since 2022, Vietnam for rice, and others) are invisible to it, so their share is added from the curated atlas and flagged. And
         where the matrix covers under 60% of USDA's import estimate, the shares are marked partial and no dependency score is given.
       </p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:12px;">
         ${[
-          ['Partner share', 'shareᵢ = tᵢ ÷ Σ t', 'A partner’s tonnes over the country’s total for that commodity.'],
+          ['Partner share', 'shareᵢ = tᵢ ÷ Σ t', 'A partner’s volume over the country’s total for that commodity.'],
           ['Supplier concentration', 'HHI = Σ (100 × shareᵢ)²', '0-10,000. Under 1,500 unconcentrated, 1,500-2,500 moderate, over 2,500 high (US DOJ bands).'],
           ['Dependency risk, 0-100', '100 × food weight × (0.6 × HHI ÷ 10,000 + 0.4 × top share)', 'Food weight: staples 1.0 down to about 0.1 for wine or spices. No score for one known corridor or partial coverage.'],
           ['Export concentration', 'HHI over exporters', 'Grains: all USDA PSD exporters, marketing-year projection, EU-27 as one. Others: FAOSTAT’s top exporters, a lower bound.'],
@@ -41031,7 +41031,7 @@ function renderMethodologyTab() {
       <div class="card-title" id="mth-companies"><span class="card-marker"></span> Company scores</div>
       <p style="${P}margin:0;">
         A company's score is its <b style="color:var(--t1)">buyer-side dependence</b>: how fragile the countries are that depend on the origins it trades from.
-        For each active, disclosed origin and commodity, the importers buying from that origin (FAOSTAT 2024) are averaged by tonnes, each weighted by its
+        For each active, disclosed origin and commodity, the importers buying from that origin (FAOSTAT 2024) are averaged by volume, each weighted by its
         dependence on the origin and its FDRS; the origins are then averaged by their share of world exports. Claims the company has exited are shown but not
         scored, and commodities outside the trade matrix (fertilizer, fish) are left out and named. Firms without researched filings are listed with modelled
         footprints and no score.
@@ -44824,21 +44824,21 @@ const COMMODITY_META = [
   { key:"Beef", dataKey:"beef", icon:"P", cat:"PROTEIN", vol:"8.7 million MT", flows:49, obsPct:96, topExp:"BRA", price:"8.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World beef & veal totals, 1000 MT CWE, from the USDA FAS corrected release (10 Apr 2025); 2024 global exports 12,990,000 MT." },
   { key:"Wheat", dataKey:"wheat", icon:"G", cat:"GRAIN", vol:"172.8 million MT", flows:382, obsPct:97, topExp:"RUS", price:"172.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World wheat totals, 1,000 MT (grain basis), USDA FAS PSD. MY2024/25 production a record ~793.8 million MT; world exports ~209 million MT; consumption ~803.7" },
   { key:"Rice", dataKey:"rice", icon:"G", cat:"GRAIN", vol:"51.4 million MT", flows:315, obsPct:74, topExp:"IND", price:"51.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World milled-rice totals, kt, USDA FAS PSD (production & consumption on a milled basis; trade calendar-year). Global trade peaked ~55.9 million MT i" },
-  { key:"Corn", dataKey:"maize", icon:"G", cat:"GRAIN", vol:"188.2 million MT", flows:272, obsPct:98, topExp:"USA", price:"188.2 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World maize production/consumption/exports in kt by marketing year, USDA PSD/Grain. Global output and trade hit record highs in 2024/25 (con" },
+  { key:"Corn", dataKey:"maize", icon:"G", cat:"GRAIN", vol:"188.2 million MT", flows:272, obsPct:98, topExp:"USA", price:"188.2 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World maize production/consumption/exports in thousand MT by marketing year, USDA PSD/Grain. Global output and trade hit record highs in 2024/25 (con" },
   { key:"Soybeans", dataKey:"soybeans", icon:"O", cat:"OILSEED", vol:"173.7 million MT", flows:139, obsPct:98, topExp:"BRA", price:"173.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World soybean (HS 1201) totals, kt, USDA FAS PSD Oilseeds. MY2024/25 marketing-year basis: world production ~420 million MT (record, driven by Brazi" },
   { key:"Palm Oil", dataKey:"palmoil", icon:"O", cat:"OILSEED", vol:"41.3 million MT", flows:181, obsPct:100, topExp:"IDN", price:"41.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World palm oil totals, kt, USDA FAS PSD. Production past ~79 million MT by 2024 (Indonesia ~47-48 million MT + Malaysia ~19 million MT = ~85%). Exports plateaued ne" },
-  { key:"Sugar", dataKey:"sugar", icon:"S", cat:"SWEETENER", vol:"57.4 million MT", flows:262, obsPct:77, topExp:"BRA", price:"57.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sugar, kt raw value, USDA FAS Sugar: World Markets & Trade. Production rebuilt after the 2023/24 dip on strong Brazil cane; consumpti" },
-  { key:"Coffee", dataKey:"coffee", icon:"S", cat:"SOFT", vol:"3.9 million MT", flows:43, obsPct:98, topExp:"BRA", price:"3.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World coffee totals, kt green-bean-equivalent (1M 60-kg bags = 60,000 MT), USDA and ICO. Years label the start of the split coffee year (2024 = " },
+  { key:"Sugar", dataKey:"sugar", icon:"S", cat:"SWEETENER", vol:"57.4 million MT", flows:262, obsPct:77, topExp:"BRA", price:"57.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sugar, thousand MT raw value, USDA FAS Sugar: World Markets & Trade. Production rebuilt after the 2023/24 dip on strong Brazil cane; consumpti" },
+  { key:"Coffee", dataKey:"coffee", icon:"S", cat:"SOFT", vol:"3.9 million MT", flows:43, obsPct:98, topExp:"BRA", price:"3.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World coffee totals, thousand MT green-bean-equivalent (1M 60-kg bags = 60,000 MT), USDA and ICO. Years label the start of the split coffee year (2024 = " },
   { key:"Cocoa", dataKey:"cocoa", icon:"S", cat:"SOFT", vol:"2.1 million MT", flows:38, obsPct:100, topExp:"CIV", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global cocoa beans, kt, ICCO Quarterly Bulletin of Cocoa Statistics. Production and grindings (consumption proxy) by cocoa year (Oct-Sep): 2" },
   { key:"Vegetable Oil", dataKey:"vegoils", icon:"O", cat:"OILSEED", vol:"20.0 million MT", flows:40, obsPct:95, topExp:"UKR", price:"20.0 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sunflower oil + rapeseed/canola oil combined, kt (USDA Oilseeds). Output rose through 2023/24 on record Black-Sea sunflower crops and" },
-  { key:"Fertilizer", dataKey:"fertilizer", icon:"I", cat:"INPUT", vol:"82.4 million MT", flows:31, obsPct:100, topExp:"RUS", price:"82.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global fertilizer measured in kt of nutrients (N + P2O5 + K2O), IFA medium-term outlook basis. 2022 dip reflects the energy/price shock and " },
+  { key:"Fertilizer", dataKey:"fertilizer", icon:"I", cat:"INPUT", vol:"82.4 million MT", flows:31, obsPct:100, topExp:"RUS", price:"82.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global fertilizer measured in thousand MT of nutrients (N + P2O5 + K2O), IFA medium-term outlook basis. 2022 dip reflects the energy/price shock and " },
   { key:"Poultry", dataKey:"poultry", icon:"P", cat:"PROTEIN", vol:"7.8 million MT", flows:52, obsPct:100, topExp:"BRA", price:"7.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World broiler/chicken meat, kt, USDA PSD. Chicken is the world's most-produced and fastest-growing meat; output passed ~105 million MT and chicken t" },
-  { key:"Pork", dataKey:"pork", icon:"P", cat:"PROTEIN", vol:"6.3 million MT", flows:41, obsPct:98, topExp:"EU", price:"6.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World pork totals, kt carcass-weight equivalent, USDA PSD. Production recovered strongly 2020-2023 as China's herd rebuilt from African Swin" },
+  { key:"Pork", dataKey:"pork", icon:"P", cat:"PROTEIN", vol:"6.3 million MT", flows:41, obsPct:98, topExp:"EU", price:"6.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World pork totals, thousand MT carcass-weight equivalent, USDA PSD. Production recovered strongly 2020-2023 as China's herd rebuilt from African Swin" },
   { key:"Dairy", dataKey:"dairy", icon:"P", cat:"PROTEIN", vol:"2.7 million MT", flows:37, obsPct:97, topExp:"NZL", price:"2.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global milk powder (WMP+SMP/NFDM, HS 0402 plus dairy powders), kt. Production/consumption are combined WMP+SMP; exports are world milk-powde" },
   { key:"Fish", dataKey:"fish", icon:"P", cat:"PROTEIN", vol:"3.4 million MT", flows:39, obsPct:100, topExp:"CHN", price:"3.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production = total world fisheries + aquaculture output (~190 million MT live weight in 2024, aquaculture now >50%), FAO FishStat/SOFIA basis; consu" },
   { key:"Bananas", dataKey:"bananas", icon:"F", cat:"FRUIT", vol:"12.8 million MT", flows:46, obsPct:100, topExp:"ECU", price:"12.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global bananas, kt. Production/consumption from FAOSTAT (HS 0803 incl. plantains). Export volumes from FAO/USDA; world banana trade ~20 million MT a" },
   { key:"Pulses", dataKey:"pulses", icon:"G", cat:"GRAIN", vol:"11.4 million MT", flows:45, obsPct:98, topExp:"CAN", price:"11.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global pulses (FAOSTAT HS 0713 family / FAO pulse aggregate), kt. World production ~98 million MT in 2024 with India ~27 million MT; Canada the export leade" },
-  { key:"Shrimp", dataKey:"shrimp", icon:"P", cat:"PROTEIN", vol:"2.1 million MT", flows:26, obsPct:96, topExp:"ECU", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global crustaceans incl. shrimp/prawns (HS 0306), kt product/live-weight. Farmed vannamei drove most growth; Ecuador's surge lifted world su" },
+  { key:"Shrimp", dataKey:"shrimp", icon:"P", cat:"PROTEIN", vol:"2.1 million MT", flows:26, obsPct:96, topExp:"ECU", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global crustaceans incl. shrimp/prawns (HS 0306), thousand MT product/live-weight. Farmed vannamei drove most growth; Ecuador's surge lifted world su" },
   { key:"Barley", dataKey:"barley", icon:"G", cat:"GRAIN", vol:"29.6 million MT", flows:43, obsPct:93, topExp:"AUS", price:"29.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global barley, kt, USDA FAS PSD marketing-year series. Production dipped in MY2022/23 and MY2023/24 on EU and Australian weather variability" },
   { key:"Sorghum", dataKey:"sorghum", icon:"G", cat:"GRAIN", vol:"9.4 million MT", flows:15, obsPct:100, topExp:"USA", price:"9.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sorghum, kt (USDA FAS PSD, marketing-year basis). World output ~59-66 million MT; trade dominated by US→China. The 2024 trade total (~13 million MT) " },
   { key:"Citrus", dataKey:"citrus", icon:"F", cat:"FRUIT", vol:"2.9 million MT", flows:30, obsPct:83, topExp:"ESP", price:"2.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global citrus, oranges-focused (HS 080510), kt. Production/consumption are total fresh oranges (FAOSTAT); exports are world fresh-orange exp" },
@@ -44861,7 +44861,7 @@ const COMMODITY_META = [
   { key:"Wine", dataKey:"wine", icon:"S", cat:"SOFT", vol:"7.7 million MT", flows:109, obsPct:100, topExp:"ITA", price:"7.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global wine (HS2204), kt (1,000 MT approx 10,000 hl). From OIV State of the World Vine and Wine Sector reports. 2024 was a historic low: product" },
   { key:"Groundnuts", dataKey:"groundnuts", icon:"O", cat:"OILSEED", vol:"2.3 million MT", flows:33, obsPct:100, topExp:"ARG", price:"2.3 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World groundnut (peanut, in-shell-equivalent) totals, kt, from USDA FAS PSD: world production ~51.4 million MT in MY2024/25. By country: China ~37%," },
   { key:"Tomato Paste", dataKey:"procveg", icon:"V", cat:"VEG", vol:"3.1 million MT", flows:63, obsPct:100, topExp:"CHN", price:"3.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global processed-vegetable basket (tomato paste/preserved tomatoes HS2002 + other preserved vegetables HS200490), product-weight kt, 2020-20" },
-  { key:"Beer & Spirits", dataKey:"beverages", icon:"S", cat:"SOFT", vol:"15.7 million MT", flows:198, obsPct:100, topExp:"MEX", price:"15.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global alcoholic beverages excl. wine (beer HS2203 + spirits/liqueurs HS2208), kt on an approximate million-litres basis. Beer dominates by " },
+  { key:"Beer & Spirits", dataKey:"beverages", icon:"S", cat:"SOFT", vol:"15.7 million MT", flows:198, obsPct:100, topExp:"MEX", price:"15.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global alcoholic beverages excl. wine (beer HS2203 + spirits/liqueurs HS2208), thousand MT on an approximate million-litres basis. Beer dominates by " },
   { key:"Olive Oil", dataKey:"oliveoil", icon:"O", cat:"OILSEED", vol:"841,000 MT", flows:17, obsPct:88, topExp:"ESP", price:"841,000 MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"World olive oil ~3.0-3.3 million MT after drought-hit Spanish harvests; Spain supplies ~40% of world exports, Italy re-exports bottled. Top cited corridors from Comtrade 2024." },
   { key:"Sesame", dataKey:"sesame", icon:"O", cat:"OILSEED", vol:"908,000 MT", flows:10, obsPct:100, topExp:"NER", price:"908,000 MT", chg:'', chgDir:0, note:"China/Japan customs 2024", desc:"Key Sahel & Horn-of-Africa cash crop; China takes ~half of world imports. Corridors importer-reported by China and Japan customs (Comtrade 2024)." },
   { key:"Salmon", dataKey:"salmon", icon:"S", cat:"SEAFOOD", vol:"1.3 million MT", flows:16, obsPct:100, topExp:"NOR", price:"1.3 million MT", chg:'', chgDir:0, note:"UN Comtrade 2024", desc:"Farmed Atlantic + Pacific salmon (HS 0302/0303/0304 salmon lines + smoked). Norway exported 1,207,000 MT and Chile 635,000 MT in 2024 (Comtrade World rows; cross-checked vs Norwegian Seafood Council ~1.26 million MT). All corridors exporter-reported, flag-0." },
@@ -45893,7 +45893,7 @@ function commodityMarketHTML(key) {
       <div><div class="cmd-mk-h">Importers · share of world · FDRS</div>${imp}</div>
     </div>
     <div class="cmd-mk-h" style="margin-top:14px">Largest corridors</div>${corr}
-    <div class="cmd-mk-src">${conc ? _escFeed(conc.basis) + ' ' : ''}Volumes: FAOSTAT Detailed Trade Matrix ${mx.year}, ${_escFeed(mx.basis)}; importer-declared, exporter-declared where the importer did not report (${mx.mirror_share_pct}% of tonnes).</div>
+    <div class="cmd-mk-src">${conc ? _escFeed(conc.basis) + ' ' : ''}Volumes: FAOSTAT Detailed Trade Matrix ${mx.year}, ${_escFeed(mx.basis)}; importer-declared, exporter-declared where the importer did not report (${mx.mirror_share_pct}% of the volume).</div>
   </div>`;
 }
 function ctrOpenCountry(iso) {
@@ -46010,7 +46010,7 @@ function showCommodityDetail(key) {
         <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px;">
           ${live ? trustChip(live.note || 'World Bank Pink Sheet', '#8aa6c4', 'Price source / update') : ''}
           ${(function(){ const mx = _tmCommodity(meta.dataKey); return mx
-            ? trustChip('Trade · FAOSTAT ' + mx.year + ' · ' + (100 - mx.mirror_share_pct).toFixed(0) + '% importer-reported', '#6ba36b', 'Share of world tonnes declared by the importing country')
+            ? trustChip('Trade · FAOSTAT ' + mx.year + ' · ' + (100 - mx.mirror_share_pct).toFixed(0) + '% importer-reported', '#6ba36b', 'Share of world volume declared by the importing country')
             : trustChip('Trade flows · ' + (_flowMix || 'curated atlas'), '#c9a957', 'Corridor sources, by number of corridors'); })()}
         </div>
         ${_sparkBlock}
@@ -48299,7 +48299,7 @@ function fsReportMailHref() {
     P.forEach(function (q) { sr += q.sign_right; ev += q.events; if (q.forward && q.forward.events) { fs += q.forward.sign_right; fe += q.forward.events; } });
     return 'Tested on past El Niños held out one at a time, the harvest moved the way the model pointed in ' + sr + ' of ' + ev + ' cases' + (fe ? ' (' + fs + ' of ' + fe + ' when fitted only on earlier harvests)' : '') + '. ' +
       /* 2026-10-05 copy audit: the band quotes the same replay as the Harvests plate (one test, one set of numbers). */
-      (function () { var K = replayCounts(), o = S.replay && S.replay.summary && S.replay.summary.portfolio; return K.n && o ? 'Replayed over ' + K.n + ' past winters with only what was known each September, the total pointed the right way in ' + K.right + ', and its tonnes error (' + (o.mae_kt / 1000).toFixed(1) + ' million MT) was ' + (o.mae_kt > o.mae_yardstick_kt ? 'larger' : 'smaller') + ' than assuming no El Niño effect (' + (o.mae_yardstick_kt / 1000).toFixed(1) + ' million MT). ' : 'The total itself has not been scored. '; })() + 'No past winter exceeded ONI +2.5.';
+      (function () { var K = replayCounts(), o = S.replay && S.replay.summary && S.replay.summary.portfolio; return K.n && o ? 'Replayed over ' + K.n + ' past winters with only what was known each September, the total pointed the right way in ' + K.right + ', and its error in MT (' + (o.mae_kt / 1000).toFixed(1) + ' million MT) was ' + (o.mae_kt > o.mae_yardstick_kt ? 'larger' : 'smaller') + ' than assuming no El Niño effect (' + (o.mae_yardstick_kt / 1000).toFixed(1) + ' million MT). ' : 'The total itself has not been scored. '; })() + 'No past winter exceeded ONI +2.5.';
   }
   /* 2026-09-30: model quality tier per row, read from data/enso_outlook.json (model_quality, headline), computed in
      build_enso_outlook.py from the forward portfolio hindcast. The page only displays it. */
@@ -48345,7 +48345,7 @@ function fsReportMailHref() {
     var mt = function (kt) { return (Math.abs(kt) / 1000).toFixed(1) + ' million MT'; };
     var v0 = t && (t.variants || [])[0], v3 = t && (t.variants || []).filter(function (v) { return v.id === 'A3'; })[0], pl = t && t.pair_level;
     return '<p><b>Model quality tags.</b> ' + esc(O.model_quality_rule) + '</p>' +
-      '<p><b>Portfolio scores.</b> Over ' + o.events + ' past El Niño winters the seven pairs added up pointed the right way in ' + o.sign_right + '; the tonnes error was ' + mt(o.mae_kt) + ' against ' + mt(o.mae_yardstick_kt) + ' for assuming no El Niño effect, the total ran ' + mt(o.bias_kt) + (o.bias_kt < 0 ? ' too low' : ' too high') + ' on average, and ' + o.false_alarms + ' predicted falls were rises. ' +
+      '<p><b>Portfolio scores.</b> Over ' + o.events + ' past El Niño winters the seven pairs added up pointed the right way in ' + o.sign_right + '; the error in MT was ' + mt(o.mae_kt) + ' against ' + mt(o.mae_yardstick_kt) + ' for assuming no El Niño effect, the total ran ' + mt(o.bias_kt) + (o.bias_kt < 0 ? ' too low' : ' too high') + ' on average, and ' + o.false_alarms + ' predicted falls were rises. ' +
       (v3 && v3.winters ? 'With the choice of pairs re-run inside each winter on earlier data only, the direction was right in ' + v3.sign_right + ' of ' + v3.winters + ' winters and the error was ' + mt(v3.mae_kt) + ' against ' + mt(v3.mae_yardstick_kt) + '. ' : '') +
       (pl ? 'Pair by pair, the seven pairs were right in ' + pl.outlook_pairs.sign_right + ' of ' + pl.outlook_pairs.pair_winters + ' winters, the pairs a fresh test picks on earlier data in ' + pl.rule_selected_on_earlier_data.sign_right + ' of ' + pl.rule_selected_on_earlier_data.pair_winters + ', and all pairs in ' + pl.all_pair_winters.sign_right + ' of ' + pl.all_pair_winters.pair_winters + '. ' : '') +
       (t ? t.variants_tried + ' variants were tried (shrinking each slope, pooling slopes by region, gates on earlier winters); none met the rule for adoption, so the fit is unchanged. ' : '') +
@@ -48438,15 +48438,15 @@ function fsReportMailHref() {
     var nowOk = now.filter(function (f) { var h = hindcastOf(f.iso, f.crop); return !h || h.sign_right * 2 > h.events; });
     var nowWeak = now.filter(function (f) { return nowOk.indexOf(f) < 0; });
     var howTo = bulletList([
-      'Bar: tonnes at the chosen winter; tick: at the other one; line: 90% model range of the estimated effect.',
+      'Bar: MT at the chosen winter; tick: at the other one; line: 90% model range of the estimated effect.',
       '“Past El Niños”: winters left out of the fit where it called the direction right. “Size rough”: the El Niño term sized the change no better than the fit without it.',
-      nowOk.length ? 'Already in the field, ' + obsAt + ': ' + nowOk.map(function (f) { return esc(who(f)) + ' ' + num(f.change_pct_observed, 0) + '%'; }).join(' · ') + '. No tonnes added: USDA’s in-season estimates already include this season.' : '',
+      nowOk.length ? 'Already in the field, ' + obsAt + ': ' + nowOk.map(function (f) { return esc(who(f)) + ' ' + num(f.change_pct_observed, 0) + '%'; }).join(' · ') + '. No volume added: USDA’s in-season estimates already include this season.' : '',
       nowWeak.length ? 'Left out of the prose: ' + nowWeak.map(function (f) { var h = hindcastOf(f.iso, f.crop); return esc(who(f)) + ' (direction right in ' + h.sign_right + ' of ' + h.events + ' past El Niños)'; }).join(', ') + '.' : '',
       O.neutral_note ? esc(O.neutral_note) : '',
       /* 2026-12-14 audit: Brazil's rice baseline (8.7 million MT) read against USDA's 7.4 million MT looked like paddy against milled; both are milled. */
       (function () { var rr = chartRows.filter(function (f) { return f.crop === 'rice' && typeof f.neutral_kt === 'number'; }), pad = rr.filter(function (f) { return /FAOSTAT units/.test(f.neutral_area_basis || ''); }), mil = rr.filter(function (f) { return pad.indexOf(f) < 0; });
-        return (mil.length ? 'Rice baselines for ' + mil.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' are in milled tonnes, as USDA reports rice: FAOSTAT’s paddy yield and area are scaled by the median USDA/FAOSTAT ratio over the last five harvests.' : '') +
-          (pad.length ? (mil.length ? ' ' : '') + 'For ' + pad.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' the rice baseline stays in FAOSTAT paddy tonnes (no checked USDA mapping), so it is not comparable with USDA’s milled figure.' : ''); })(),
+        return (mil.length ? 'Rice baselines for ' + mil.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' are in MT of milled rice, as USDA reports rice: FAOSTAT’s paddy yield and area are scaled by the median USDA/FAOSTAT ratio over the last five harvests.' : '') +
+          (pad.length ? (mil.length ? ' ' : '') + 'For ' + pad.map(function (f) { return esc(nameFor(f.iso)); }).join(', ') + ' the rice baseline stays in FAOSTAT paddy MT (no checked USDA mapping), so it is not comparable with USDA’s milled figure.' : ''); })(),
       chartRows.filter(function (f) { return typeof f.neutral_kt_on_usda_area === 'number' && Math.abs(f.neutral_kt_on_usda_area / f.neutral_kt - 1) > 0.15; }).map(function (f) {
         return esc(who(f)) + ': the baseline uses FAOSTAT’s ' + esc(String(f.neutral_area_basis || '').replace(/ area.*/, '').replace('FAOSTAT ', '')) + ' area (' + num(f.neutral_area_ha / 1e6, 2) + ' Mha); on USDA’s ' + f.usda_harvest + ' area (' + num(f.usda_area_kha / 1000, 2) + ' Mha) it would be ' + lvl(f.neutral_kt_on_usda_area) + ' instead of ' + lvl(f.neutral_kt) + '.'; }).join(' '),
       tot.unpriced.length ? esc(tot.unpriced.join(', ')) + ' not valued: no World Bank price series.' : '',
@@ -48527,7 +48527,7 @@ function fsReportMailHref() {
         '<th scope="row"><button type="button" data-map-country="' + esc(f.iso) + '">' + esc(nameFor(f.iso)) + '</button> <span>' + esc(crop(f.crop)) + '</span> ' + mqTag(f) + '</th>' +
         '<td class="enso-ol-v" data-label="Yield at ONI ' + num(rec.oni, 1) + '"><b>' + num(f.change_pct_record, 0) + '%</b> <i>' + band(f.change_pct_record_90) + '</i>' + hindcastLine(f) + '</td>' +
         '<td class="enso-ol-v" data-label="Neutral baseline">' + cellN(f) + '</td><td class="enso-ol-v" data-label="USDA now">' + cellU(f) + '</td>' +
-        '<td colspan="2" class="enso-ol-na">already in USDA’s in-season estimate; no tonnes added</td>' +
+        '<td colspan="2" class="enso-ol-na">already in USDA’s in-season estimate; no volume added</td>' +
         '<td class="enso-ol-v enso-ol-rec" data-label="' + obsCol + '">' + num(f.change_pct_observed, 0) + '%</td></tr>';
     };
     var head = '<thead><tr><th scope="col">Harvest</th><th scope="col">Country · crop</th>' +
@@ -48558,7 +48558,7 @@ function fsReportMailHref() {
       (gaps.length ? '<p class="enso-outlook-gap"><b>Where the fit is silent or partial.</b> ' + gaps.join('; ') + '.</p>' : '') +
       (iod && typeof iod.value === 'number' ? '<p class="enso-outlook-gap"><b>Also in play: the Indian Ocean Dipole</b> is on its ' + esc(iod.state) + ' side (' + num(iod.value, 2) + ' °C, ' + esc(iod.agency) + ', ' + esc(iod.window) + '; it counts as an event only after about eight weeks). A positive IOD alongside El Niño usually means a wetter East African short-rains season and a drier Australian winter crop.</p>' : '') +
       '<p><b>Sources.</b> Neutral baseline: FAOSTAT yields 1961-2024 (trend) × harvested area, on USDA’s basis where the marketing-year mapping is checked. USDA PSD 2026/27 is shown beside it, not multiplied. Prices: World Bank ' + esc(priceMon) + '.</p>' +
-      '<p><b>Two kinds of blank.</b> “Not modelled” means FoodShield has no verified crop calendar for that country and crop, so it says nothing about it. “No detected relationship” means the pair was fitted and no El Niño slope survived the tests. Neither means El Niño has no effect there.</p><p>Each pair was fitted on detrended log-yield against winter ONI with Newey-West errors; a row is shown only when its El Niño slope survives Benjamini-Hochberg control on its own (q &lt; 0.10 across all ' + (O.q_nino_family || 146) + ' fitted pairs). The change at an ONI value is exp(b·ONI) - 1; the 90% band comes from the standard error. Tonnes = yield change × the neutral baseline in the table (trend yield × area, no El Niño term, so USDA’s own allowance is not counted twice); dollars = tonnes × today’s World Bank price, not a price forecast. ' + hindcastSummary() + '</p>' + modelQualityNote(O) +
+      '<p><b>Two kinds of blank.</b> “Not modelled” means FoodShield has no verified crop calendar for that country and crop, so it says nothing about it. “No detected relationship” means the pair was fitted and no El Niño slope survived the tests. Neither means El Niño has no effect there.</p><p>Each pair was fitted on detrended log-yield against winter ONI with Newey-West errors; a row is shown only when its El Niño slope survives Benjamini-Hochberg control on its own (q &lt; 0.10 across all ' + (O.q_nino_family || 146) + ' fitted pairs). The change at an ONI value is exp(b·ONI) - 1; the 90% band comes from the standard error. Tonnes = yield change × the neutral baseline in the table (trend yield × area, no El Niño term, so USDA’s own allowance is not counted twice); dollars = MT × today’s World Bank price, not a price forecast. ' + hindcastSummary() + '</p>' + modelQualityNote(O) +
       (excluded ? '<ul class="enso-ol-excluded">' + excluded + '</ul>' : '') + '</details>' +
       '</figure>';
     el.querySelectorAll('[data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
@@ -50397,7 +50397,7 @@ function fsReportMailHref() {
     /* 2026-09-30 court: outlook (dashed, published) and now (solid, observed) each have their own block; no tonnage is drawn. */
     var dline = function (col) { return '<svg aria-hidden="true" width="26" height="10" viewBox="0 0 26 10"><line x1="1" x2="25" y1="5" y2="5" stroke="' + col + '" stroke-width="3"/><line x1="1" x2="25" y1="5" y2="5" stroke="#0b1017" stroke-width="1"/></svg>'; };
     var routes = '<div class="enso-legend-block"><div class="enso-legend-t">Outlook · published routes, thin double line</div>' +
-      krow(dline('#e0673c'), 'El Niño-side route', 'a published link, moderate or strong; “restricted now” where slot or draft cuts are in force, “at risk” otherwise. Constant width: nothing is scaled, and no tonnage is drawn because no file gives tonnes by route.') +
+      krow(dline('#e0673c'), 'El Niño-side route', 'a published link, moderate or strong; “restricted now” where slot or draft cuts are in force, “at risk” otherwise. Constant width: nothing is scaled, and no tonnage is drawn because no file gives volumes by route.') +
       krow(dline('#b39d8a'), 'Weak link', 'same line, muted ink: the published link is weak (Malacca: indirect, through haze, not quantified).') +
       (S.showLaNina ? krow(dline('#5b9bd0'), 'La Niña side', 'the opposite phase: these rivers run low in La Niña') : '') + '<div class="enso-legend-note">Corridors are schematic, not AIS vessel tracks.</div></div>', tiers = '';
     var transit = '<div class="enso-legend-block"><div class="enso-legend-t">Transits at chokepoints (observed)</div>' +
@@ -50894,7 +50894,7 @@ function fsReportMailHref() {
   }
   function paysTag() {
     var O = S.outlook || {}, rec = O.cases && O.cases.record;
-    return 'Modelled scenario, not a forecast: potential import need ' + recAt(rec) + ' and the fitted yields repeat · fill = tonnes, ochre outline = part lost from its own harvest.';
+    return 'Modelled scenario, not a forecast: potential import need ' + recAt(rec) + ' and the fitted yields repeat · fill = MT, ochre outline = part lost from its own harvest.';
   }
   function paysLegend() {
     var lab = ['under 100,000 MT', '100,000-250,000 MT', '250,000 to 1 million MT', '1 million MT and more'];
@@ -54295,7 +54295,7 @@ function fsReportMailHref() {
       var at = anchorOf(iso); if (!at) return;
       mk(at, '<svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16"><circle r="6.2" fill="#0b1017" stroke="#f2efe6" stroke-width="1.5"/><path d="M-3.2 .2L-1 2.6L3.4 -2.6" fill="none" stroke="#f2efe6" stroke-width="1.6"/></svg>',
         '<b>Harvest under way: ' + esc(nameFor(iso)) + ' ' + esc(by[iso].map(function (r) { return cropName(r.crop); }).join(', ')) + '</b><br>' + esc(by[iso].map(function (r) { return r.harvest; }).join('; ')) +
-        '<br><span class="enso-tip-src">Crop calendar. Fitted change at ONI ' + num(storyCase() ? storyCase().oni : 2.5, 1) + ': ' + esc(by[iso].map(function (r) { return num(r.change_pct_record, 0) + '%'; }).join(', ')) + ' (percent only; no tonnes added to a harvest already in the field)</span>', [-6, 22]);
+        '<br><span class="enso-tip-src">Crop calendar. Fitted change at ONI ' + num(storyCase() ? storyCase().oni : 2.5, 1) + ': ' + esc(by[iso].map(function (r) { return num(r.change_pct_record, 0) + '%'; }).join(', ')) + ' (percent only; no volume added to a harvest already in the field)</span>', [-6, 22]);
     });
     return out;
   }
@@ -54570,9 +54570,9 @@ function fsReportMailHref() {
     return '<div class="enso-legend-block"><div class="enso-legend-t">Outlook · modelled, hatched</div>' +
       krow(hv27Swatch('fall'), 'Harvest falls', 'Fitted change in the 2027 harvest, crop named on the callout. One winter for every mark, the strongest in the fit (named above the map). A scenario, not a forecast.') +
       krow(hv27Swatch('rise'), 'Harvest rises', 'Same winter, same fit.') +
-      krow(hv27Swatch('fall', true), 'Published effect, direction only', 'Countries in published El Niño regions where the fit has no signal: thin hatching, no tonnes.') +
+      krow(hv27Swatch('fall', true), 'Published effect, direction only', 'Countries in published El Niño regions where the fit has no signal: thin hatching, no volume.') +
       krow('<svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" style="flex:none"><rect width="18" height="12" fill="none" stroke="#8b8980" stroke-width="1"/></svg>', 'No mark: not the same as unaffected', (function (c) { return 'The fit covers ' + (c.pairs_fitted || 'some') + ' country-crop pairs. ' + (c.pairs_without_calendar ? c.pairs_without_calendar + ' more have no verified crop calendar and are not modelled at all. ' : '') + 'Where a fitted pair shows no El Niño slope, the record finds no detectable signal, which is not zero effect.'; })((S.meta.model || {}).counts || {})) +
-      krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', 'Click a callout: dashed arrows to the buyers that lose supply, with tonnes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.') +
+      krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', 'Click a callout: dashed arrows to the buyers that lose supply, with volumes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.') +
       (st && st.kt < 0 ? krow(line(TURN_INK, '', 1.3), 'Measured usual trade · solid', 'An existing supplier relationship from the FAOSTAT trade matrix, not a modelled flow and with no spare capacity implied. At most ' + REPLACE_CAP + ' per buyer; suppliers whose own harvest falls in the fit, or that ban exports, are left out.') : '') + '</div>' +
       '<div class="enso-legend-block"><div class="enso-legend-t">Now · observed, solid</div>' +
       (bans.length ? krow(ic('<path d="M-3.6 3.6L3.6 -3.6" stroke="#f2efe6" stroke-width="1.5"/>'), 'Export measure in force', esc(bans.join(', ')) + '; hover for the source.') : '') +
@@ -58012,7 +58012,7 @@ function fsReportMailHref() {
     return '<div class="enso-hvd-page" data-hv="' + esc(d.iso + '-' + d.crop) + '"><div class="enso-hvd-h"><h4>' + esc(who) + '</h4>' + hvTierTag(d) + '</div>' +
       '<p class="enso-hvd-lede">' + lede + '</p>' +
       hvChain(d.iso, d.crop, d.where === 'weak' ? (sl ? sl.replace(/ yield per 1°C of ONI.*$/, ' per 1°C of ONI') + ', weak evidence' : 'weak evidence') : num(d.change_pct_record, 0) + '% at ONI ' + num(((S.outlook.cases || {}).record || {}).oni, 1) + ', ' + (d.harvest || ''), { buyers: d.buyers, year: (/\d{4}/.exec(d.buyers_basis || '') || [''])[0] }) +
-      '<div class="enso-hvd-cols"><figure class="enso-hvd-fig is-observed" data-kind="observed"><figcaption>Production, ' + esc(unit === 't' ? 'tonnes' : unit) + ' · FAOSTAT, observed' + (last ? ', as of ' + last[0] : '') + ' · shaded: strong El Niño harvests</figcaption>' + hvChart(d) + '</figure>' +
+      '<div class="enso-hvd-cols"><figure class="enso-hvd-fig is-observed" data-kind="observed"><figcaption>Production, ' + esc(unit === 't' ? 'MT' : unit) + ' · FAOSTAT, observed' + (last ? ', as of ' + last[0] : '') + ' · shaded: strong El Niño harvests</figcaption>' + hvChart(d) + '</figure>' +
       bulletList([
         '<b>Fit:</b> ' + esc(sl) + '; ' + esc(qTxt) + '.' + (d.where === 'weak' && d.reason && !/^El Niño slope q /.test(d.reason) ? ' ' + esc(d.reason) + '.' : ''),
         (d.terciles && d.terciles[1] ? '<b>Strong El Niño winters:</b> lowest-third harvest in ' + d.terciles[0] + ' of ' + d.terciles[1] + ' (normal one in three).' : ''),
@@ -58244,7 +58244,7 @@ function fsReportMailHref() {
       : 'Each bar is one harvest’s range of outcomes under NOAA’s odds.';
     var lead = '<div class="enso-ol-lead"><p class="enso-ol-lede"><span class="enso-basis">median of NOAA odds</span> ' + leadTxt + '</p>' + bulletList([trust]) + '</div>';
     var method = '<details class="enso-evidence-note"><summary>Ranges, baseline and coverage</summary>' + bulletList([
-      'Bars show the middle half and the middle 90% of simulated outcomes; tonnes apply each percentage to a normal year’s harvest (the trend, without El Niño). USDA sits beside it, not under it.' + (capped ? ' The thin capped tick shows the result if the response stops at ONI ' + num(T.record_oni, 1) + '.' : ''),
+      'Bars show the middle half and the middle 90% of simulated outcomes; MT apply each percentage to a normal year’s harvest (the trend, without El Niño). USDA sits beside it, not under it.' + (capped ? ' The thin capped tick shows the result if the response stops at ONI ' + num(T.record_oni, 1) + '.' : ''),
       'The net total adds the grain rows draw by draw, so its range is not the sum of the rows’ ranges. Cash and tree crops keep their own units and are never added.',
       'The draws combine NOAA CPC’s December-February RONI outlook, the RONI-to-ONI bridge, crop-slope uncertainty and year-to-year yield noise.',
       'The neutral baseline is trend yield × harvested area with no El Niño term. USDA remains a separate current estimate.',
