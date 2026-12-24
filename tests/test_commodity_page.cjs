@@ -1,0 +1,49 @@
+// The Commodities tab on the real data files: levels, El Niño labels, export shares, buyers. Run: node tests/test_commodity_page.cjs
+const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
+const J = f => JSON.parse(fs.readFileSync('data/' + f + '.json', 'utf8'));
+const file = J('crop_signals'), cs = Object.assign(file.data, { _meta: file._meta }), tm = J('trade_matrix');
+const html = fs.readFileSync('index.html', 'utf8');
+const META = vm.runInNewContext(/const COMMODITY_META = (\[[\s\S]*?\n\]);/.exec(html)[1]);
+const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, textContent: '' });
+const ctx = vm.createContext({ console, Date, COMMODITY_META: META, LIVE: { trade_matrix: tm.data || tm, pink_sheet: J('worldbank_pink_sheet').data }, matchMedia: () => ({}),
+  _fetchDataOptional: n => Promise.resolve(J(n)), document: { getElementById: () => null, createElement: el, head: el(), addEventListener() {}, documentElement: { style: { setProperty() {} } } } });
+ctx.window = ctx; ctx.loadTradeMatrix = () => Promise.resolve();
+const names = {}; cs.regions.forEach(r => { names[r.iso] = r.country; });
+ctx.CC_NAME = names;
+for (const f of ['fs-crop-signal', 'fs-effect', 'cmd-page', 'cmd-chart', 'cmd-risk', 'cmd-detail']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
+ctx.FSCrop.load = () => Promise.resolve(cs);
+let passed = 0; const test = (n, fn) => { fn(); passed++; console.log('ok - ' + n); };
+const ORD = { alert: 0, warning: 1, watch: 2 };
+(async () => {
+  Object.assign(ctx.FSCrop, { data: () => cs, region: id => cs.regions.find(r => r.id === id), country: i => cs.country_crops[i] || [], crop: k => { const regs = cs.regions.filter(r => r.crop === k); if (!regs.length) return null; const n = {}; regs.forEach(r => { n[r.level] = (n[r.level] || 0) + 1; }); return { key: k, level_counts: n }; } });
+  await ctx.CmdPage.ensure();
+  const K = ctx.CmdKit, D = ctx.CmdDetail, rows = K.all().map(m => K.row(m)), by = k => rows.find(r => r.m.dataKey === k);
+  test('a country stands at its worst region, and keeps the national level beside it', () => {
+    rows.filter(r => r.sup).forEach(r => r.sup.rows.forEach(x => {
+      const worst = Math.min(ORD[x.national], ...x.regions.map(id => ORD[cs.regions.find(g => g.id === id).level] ?? 9));
+      assert.equal(ORD[x.level], worst, x.iso + ' ' + x.crop);
+    }));
+  });
+  test('an El Niño figure for all cereals is never shown as the crop\'s own', () => rows.filter(r => r.enso).forEach(r => assert(r.enso.regs.every(g => g.signals.enso.match !== 'cereals'), r.m.dataKey)));
+  test('an El Niño figure says what it is and from which year', () => {
+    const w = (text, basis = 'published') => K.ensoWhen({ text, basis });
+    assert.equal(w('', 'modelled'), 'modelled average');
+    assert.equal(w('Maize harvest halved in 2023-24.'), 'published, 2023-24');
+    assert.match(w('USDA forecast for 2026/27 is lower.'), /^forecast, 2026\/27$/);
+    assert.match(w('Output fell 7% on average in El Niño years 1950-99.'), /^published average/);
+    assert.match(w('-13.7% per +1 °C of Niño 3.4.'), /per \+1/);
+  });
+  test('the levels in the header add up, and no country has more in flagged fields than it exports', () => rows.filter(r => r.mx).forEach(r => {
+    const X = D.exporters(r), A = D.atRisk(r, X);
+    assert.equal(A.show.alert + A.show.warning + A.show.watch, A.total, r.m.dataKey);
+    assert(A.sum <= 100.5, r.m.dataKey + ' ' + A.sum);
+    X.forEach(o => assert(o.flagged <= o.share + 0.6, r.m.dataKey + ' ' + o.iso + ' ' + o.flagged + ' of ' + o.share));
+  }));
+  test('a buyer never gets more than all of its imports from flagged countries', () => rows.filter(r => r.mx).forEach(r => D.buyers(r).forEach(b => assert(b.share <= 101, r.m.dataKey + ' ' + b.iso + ' ' + b.share))));
+  test('previous and next walk the whole list once', () => {
+    const seen = new Set(); let k = rows.find(r => !K.neighbours(r.m.dataKey).prev).m.dataKey;
+    while (k && !seen.has(k)) { seen.add(k); const n = K.neighbours(k).next; k = n && n.dataKey; }
+    assert.equal(seen.size, rows.length);
+  });
+  console.log(passed + ' passed');
+})().catch(e => { console.error(e); process.exit(1); });

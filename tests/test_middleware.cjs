@@ -16,5 +16,11 @@ const pageConst = n => new Function('return ' + new RegExp('^const ' + n + ' = (
     assert.equal(h.url, 'https://www.foodshield.nl/elnino/' + slug, tab);
     assert(html.includes('  ' + tab + ': [' + JSON.stringify(h.title)), tab);
   }
+  /* A commodity's own page: the title the browser sets is the one the middleware serves. */
+  const soy = m.headFor(at('/commodities/soybeans'));
+  assert.equal(soy.url, 'https://www.foodshield.nl/commodities/soybeans');
+  assert.equal(m.headFor(at('/?tab=commodities&commodity=soybeans')).url, soy.url);
+  assert(html.includes('title = `${com}' + soy.title.replace('Soybeans', '') + '`'), 'title');
+  assert(html.includes('desc = `${com}' + soy.description.replace('Soybeans', '') + '`'), 'description');
   console.log('middleware checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

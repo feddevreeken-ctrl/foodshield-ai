@@ -28073,7 +28073,9 @@ function updateURL(patch) {
        region or filter replace the entry. Never push during the first load or while a
        popstate is being applied. */
     const tabChanged = 'tab' in patch && (patch.tab || 'global') !== (cur.tab || 'global');
-    if (tabChanged && URL_STATE._booted && !URL_STATE._applying) history.pushState(null, '', newURL);
+    /* A commodity has its own page, so opening or leaving one is a page change too. */
+    const pageChanged = tabChanged || (st.tab === 'commodities' && 'commodity' in patch && (patch.commodity || null) !== (cur.commodity || null));
+    if (pageChanged && URL_STATE._booted && !URL_STATE._applying) history.pushState(null, '', newURL);
     else history.replaceState(null, '', newURL);
   }
   if (typeof updatePageTitle === 'function') updatePageTitle();
@@ -28117,8 +28119,8 @@ function applyURLState() {
         }, 150);
       }
     }
-    // 3a. Commodities tab: ?tab=commodities&commodity=wheat opens that commodity's detail.
-    if (s.tab === 'commodities' && s.commodity && !s.country && typeof COMMODITY_META !== 'undefined') {
+    // 3a. Commodities tab: ?tab=commodities&commodity=wheat opens that commodity's page. js/cmd-page.js reads the address itself.
+    if (!window.CmdPage && s.tab === 'commodities' && s.commodity && !s.country && typeof COMMODITY_META !== 'undefined') {
       const q = s.commodity.replace(/[\s_-]+/g, '');
       const cm = COMMODITY_META.find(m => m.dataKey === q || m.key.toLowerCase().replace(/[\s_-]+/g, '') === q);
       if (cm && typeof showCommodityDetail === 'function') setTimeout(() => showCommodityDetail(cm.key), 400);
@@ -28227,13 +28229,14 @@ function updatePageTitle() {
     }
   }
   if (s.commodity) {
-    const com = s.commodity.charAt(0).toUpperCase() + s.commodity.slice(1);
-    title = s.country ? `${s.commodity ? com + ' · ' : ''}${title}` : `${com} dependency · FoodShield`;
-    // v90 — was a hardcoded 34 against a manifest now at 42. This one is
-    // crawler- and social-preview-facing, so it is worth deriving too.
-    const _nSrc = Number(LIVE?.manifest?.summary?.total_sources) || 0;
-    desc = _nSrc ? `${com} sourcing exposure across ${_nSrc} public-data pipelines · FoodShield`
-                 : `${com} sourcing exposure from public-data pipelines · FoodShield`;
+    const _cm = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.find(m => [m.dataKey, m.key.toLowerCase().replace(/[\s_-]+/g, '')].includes(s.commodity.toLowerCase().replace(/[\s_-]+/g, '')));
+    const com = _cm ? _cm.key : '';
+    /* Same words as the commodity head middleware.js serves (seo.json "commodity"); tests/test_middleware.cjs keeps them equal. */
+    if (s.country && com) title = `${com} · ${title}`;
+    else if (com) {
+      title = `${com}: price, stocks, top exporters and risk flags · FoodShield`;
+      desc = `${com}: monthly world price, USDA stocks-to-use, exporter concentration, export restrictions and flagged growing areas, with source and date.`;
+    }
   }
   document.title = title;
   let md = document.querySelector('meta[name="description"]');
@@ -39424,7 +39427,7 @@ async function toggleCommodityFlowOverlay(dataKey) {
         ${top8}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
           <span style="font-size:9.5px;color:var(--t3);">colour = exporter · solid observed, dashed modelled · width = tonnes · ▲ direction · click an arc for its card</span>
-          <button onclick="showTab('commodities',document.querySelector('.nav-btn'));setTimeout(()=>{if(typeof showCommodityDetail==='function'){const mm=(typeof COMMODITY_META!=='undefined')?COMMODITY_META.find(m=>m.dataKey==='${dataKey}'):null;if(mm)showCommodityDetail(mm.key);}},250);" style="background:var(--bg2);border:1px solid var(--b2);color:var(--t2);font-size:9.5px;padding:4px 8px;cursor:pointer;white-space:nowrap;">Profile →</button>
+          <button onclick="fsGoCrop('${dataKey}')" style="background:var(--bg2);border:1px solid var(--b2);color:var(--t2);font-size:9.5px;padding:4px 8px;cursor:pointer;white-space:nowrap;">Profile →</button>
         </div>`;
     }
   } catch(e) { console.warn('[atlas overlay]', e); }
@@ -41527,6 +41530,7 @@ function fsGoCountry(iso) {
 function fsGoCrop(key) {
   const m = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.find(x => x.dataKey === key);
   if (!m) return;
+  if (window.CmdPage) return CmdPage.open(key);
   showTab('commodities');
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   setTimeout(() => { if (typeof showCommodityDetail === 'function') showCommodityDetail(m.key); }, 400);
@@ -44248,7 +44252,7 @@ function renderSourcedCompanyDetail(el, company, src) {
           ${companyClarityLine(company)}
           <div class="cmpd-commodity-chips">
             ${(src.commodities || []).slice(0,9).map(c=>{ const m = (typeof COMMODITY_META !== 'undefined') ? COMMODITY_META.find(x => x.dataKey === (typeof _curatedKey === 'function' ? _curatedKey(c) : null)) : null;
-              return m ? `<button type="button" class="cmpd-chip" style="cursor:pointer" onclick="showTab('commodities');setTimeout(()=>showCommodityDetail('${m.key.replace(/'/g, "\\'")}'),250)">${c}</button>` : `<span class="cmpd-chip">${c}</span>`; }).join('')}${(src.commodities||[]).length>9?`<span class="cmpd-chip cmpd-chip--more">+${(src.commodities||[]).length-9}</span>`:''}
+              return m ? `<button type="button" class="cmpd-chip" style="cursor:pointer" onclick="fsGoCrop('${m.dataKey}')">${c}</button>` : `<span class="cmpd-chip">${c}</span>`; }).join('')}${(src.commodities||[]).length>9?`<span class="cmpd-chip cmpd-chip--more">+${(src.commodities||[]).length-9}</span>`:''}
           </div>
         </div>
         <div class="cmpd-score" style="border-color:${expCol}55;">
@@ -44898,7 +44902,7 @@ const COMMODITY_INTERPRETATION = {
 };
 
 function initCommoditiesTab() {
-  if (!_commoditiesInited) {
+  if (!_commoditiesInited || window.CmdPage) {   /* the commodity page follows the address, so it is read on every visit */
     _commoditiesInited = true;
     renderCommodityGrid();
   }
