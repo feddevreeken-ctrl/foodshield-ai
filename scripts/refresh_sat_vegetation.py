@@ -37,7 +37,7 @@ import sys
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,6 +58,7 @@ PAGE = BASE + "vh_adminMean.php?type=Province_Weekly_MeanPlot"
 # run that took four runs). New series are submitted after the cached ones, so the fetch deadline only ever defers
 # new series, never this week's update of a series already cached.
 MAX_NEW_PROVINCE_SERIES = 60
+RECHECK_HOURS = 20   # NOAA posts one new week a week: a series read less than this ago is not asked for again
 FETCH_BUDGET_S = 400   # from the start of main(); run_all.STEP_TIMEOUTS["Satellite vegetation"] is 600 s, so a request
                        # started just before the deadline (new full records: one attempt, 90 s) still ends in time
 CACHE = DATA_DIR / "ref" / "sat_vhp_history.json.gz"
@@ -325,13 +326,24 @@ def main() -> None:
         iso, pid, _ = want[k]
         return k, fetch_series(iso, pid, cache["series"].get(k), today.year)
 
+    def last(k, *fields):
+        return max((str((cache["series"].get(k) or {}).get(f) or "") for f in fields), default="")
+
+    # 2026-12-24: only series not checked today, longest waiting first. All of them every run, in a fixed order, meant
+    # that on a slow day the same regions missed out each time.
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(hours=RECHECK_HOURS)).isoformat()
+    due = sorted((k for k in want if k not in cache["series"] or last(k, "checked") < cutoff),
+                 key=lambda k: (k not in cache["series"], last(k, "checked", "failed_at")))
+    print(f"[INFO] sat_vegetation: {len(due)} of {len(want)} series due")
+
     got, failed, budget_out = {}, [], set()
 
     def keep_progress():
         """Merge what was fetched into the cache and write it: a later keep_last_good or step alarm must not throw
         away series already downloaded (new ones are full 1982-now records)."""
         for k, s in got.items():
-            cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2]}
+            cache["series"][k] = {"rows": s[0], "mask": s[1], "name": want[k][2], "checked": now.isoformat()}
             tried.pop(k, None)
         save_cache(cache)
     # not a with-block: its exit runs shutdown(wait=True), so a safe_run SIGALRM (BaseException) raised here would
@@ -339,7 +351,7 @@ def main() -> None:
     ex = ThreadPoolExecutor(4)
     try:
         # cached series first (a few KB each), then the full-record downloads of new ones
-        futs = {k: ex.submit(job, k) for k in sorted(want, key=lambda k: k not in cache["series"])}
+        futs = {k: ex.submit(job, k) for k in due}
         for k, f in futs.items():
             try:
                 got[k] = f.result()[1]   # (rows, mask)
@@ -357,11 +369,14 @@ def main() -> None:
     ex.shutdown(wait=True)
     for f in failed:
         k = f.split(": ")[0]
-        if k not in cache["series"] and k not in budget_out:
-            tried[k] = today.isoformat()
+        if k not in budget_out:
+            if k in cache["series"]:
+                cache["series"][k]["failed_at"] = now.isoformat()
+            else:
+                tried[k] = today.isoformat()
     keep_progress()
-    attempted = len(want) - len(budget_out)
-    if len(got) < 0.5 * attempted or not got:
+    attempted = len(due) - len(budget_out)
+    if len(got) < 0.5 * attempted or (due and not got):
         keep_last_good(OUT, f"NOAA STAR VH: only {len(got)} of {attempted} series fetched ({failed[:3]})")
     if budget_out:
         notes.append(f"{len(budget_out)} series not started this run (fetch budget of {FETCH_BUDGET_S} s spent); "

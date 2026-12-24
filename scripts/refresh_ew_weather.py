@@ -467,7 +467,7 @@ def load_era5(points, max_new: int | None, deadline: float | None = None) -> dic
                 raise TimeoutError(f"time budget spent during the ERA5 history backfill for {key}; next run")
             r = http_get(ARCHIVE_URL, params={"latitude": la, "longitude": lo, "start_date": f"{y0}-01-01",
                                               "end_date": f"{min(y0 + 9, CLIM_YEARS[1])}-12-31", "models": "era5",
-                                              "daily": ",".join(ERA5_VARS)}, timeout=120, backoff=30)
+                                              "daily": ",".join(ERA5_VARS)}, timeout=60, retries=1)
             part = r.json().get("daily") or {}
             if any(len(part.get(v) or []) != len(part.get("time") or []) for v in ERA5_VARS):
                 raise RuntimeError(f"ERA5 chunk {y0} for {key} has misaligned arrays")
@@ -604,12 +604,34 @@ def observed_block(season, perennial: bool, recent: dict, c: dict) -> dict:
     return out
 
 
-# 2026-12-15: one monotonic deadline for the whole step, well inside run_all's 600 s cap. The ERA5 history backfill
-# (~200 s a point) starts only with BACKFILL_NEED_S to spare; the batched recent requests stop at the deadline and
-# their rows carry observed status error, so a slow Open-Meteo day writes a partial-but-valid file (the floors below
-# still apply) instead of being killed.
+# One monotonic deadline for the live readings, well inside run_all's 600 s cap: past it their rows keep the last
+# reading (CARRY_DAYS) or say error, so a slow Open-Meteo day writes a valid file (the floors below still apply).
+# 2026-12-24: the history backfill (~200 s a point) runs after the file is written. It used to run first, and on slow
+# days it left no time for the readings themselves (23 Dec: 7 of 56 points read).
 STEP_DEADLINE_S = 420
-BACKFILL_NEED_S = 330
+BACKFILL_NEED_S = 240
+BACKFILL_DEADLINE_S = 530   # a chunk starts with 90 s left and takes at most 60 s, so the step ends before 600 s
+CARRY_DAYS = 14             # ERA5 itself runs about 6 days behind
+
+
+def previous_observed() -> dict:
+    """Region id -> (observed block, season start) of the file on disk."""
+    try:
+        rows = json.loads((DATA_DIR / OUT).read_text())["data"]["rows"]
+        return {r["id"]: (r.get("observed") or {}, (r.get("season") or {}).get("start")) for r in rows}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"[WARN] ew_weather: no earlier readings to fall back on ({type(e).__name__})")
+        return {}
+
+
+def carry(prev, season: dict | None, today: date, why: str) -> dict | None:
+    """The last good reading of a point whose request failed, while it is recent and of the same season; else None."""
+    block, start = prev or ({}, None)
+    if block.get("status") != "ok" or start != (season or {}).get("start"):
+        return None
+    if (today - date.fromisoformat(block["latest_day"])).days > CARRY_DAYS:
+        return None
+    return dict(block, carried=True, carried_reason=why)
 FORECAST_FLOOR = 0.8     # share of rows whose forecast block was computed (ok or out of season) needed to publish
 
 
@@ -624,14 +646,8 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     except Exception as e:  # noqa: BLE001
         keep_last_good(OUT, f"EC46 or POWER request failed: {type(e).__name__}: {str(e)[:160]}")
     days = [date.fromisoformat(x) for x in times]
-    try:
-        era5 = load_era5(EW_POINTS, max_new_era5, deadline)
-    except Exception as e:  # noqa: BLE001 - observed readings wait for the next run; the forecast stands
-        print(f"[WARN] ERA5 history download stopped: {type(e).__name__}: {str(e)[:160]}")
-        era5 = {}
-        if ERA5_PATH.exists():
-            with gzip.open(ERA5_PATH, "rt", encoding="utf-8") as fh:
-                era5 = json.load(fh)
+    era5 = load_era5(EW_POINTS, 0)   # history on file only; new history is downloaded after the file is written
+    before = previous_observed()
     def _start(pt) -> date:
         cal = calendar_for(cals, pt[1], pt[2], pt[4], pt[5], pt[0])
         season = season_for(cal, today) if cal else None
@@ -645,7 +661,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     wants = [(pt[4], pt[5], _start(pt)) for pt in EW_POINTS
              if f"{pt[4]},{pt[5]}" in clim and f"{pt[4]},{pt[5]}" in era5]
     recent_cache = era5_recent_batch(wants, today, deadline) if wants else {}
-    rows, errors = [], 0
+    rows, errors, carried = [], 0, 0
     for pt, f in zip(EW_POINTS, fc):
         pid, iso, crop, area, lat, lon = pt
         cal = calendar_for(cals, iso, crop, lat, lon, pid)
@@ -683,8 +699,13 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
                     raise rec
                 row["observed"] = observed_block(season, perennial, rec, e5)
             except Exception as e:  # noqa: BLE001 - the forecast still stands; the gap is recorded on the row
-                errors += 1
-                row["observed"] = {"status": "error", "error": f"{type(e).__name__}: {str(e)[:120]}"}
+                err = f"{type(e).__name__}: {str(e)[:120]}"
+                row["observed"] = carry(before.get(pid), row.get("season"), today, err)
+                if row["observed"]:
+                    carried += 1
+                else:
+                    errors += 1
+                    row["observed"] = {"status": "error", "error": err}
         row["status"] = "ok"
         rows.append(row)
     ok = [r for r in rows if r.get("status") == "ok"]
@@ -696,7 +717,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     ob_ok = sum(1 for r in rows if (r.get("observed") or {}).get("status") == "ok")
     if fc_ok < FORECAST_FLOOR * len(EW_POINTS):
         keep_last_good(OUT, f"forecast computed for only {fc_ok} of {len(EW_POINTS)} points (floor {FORECAST_FLOOR:.0%})")
-    coverage = {"forecast_ok": fc_ok, "observed_ok": ob_ok, "total": len(rows),
+    coverage = {"forecast_ok": fc_ok, "observed_ok": ob_ok, "observed_carried": carried, "total": len(rows),
                 "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); "
                         "observed_ok counts rows with ERA5 season rain or soil readings (status ok)"}
     write_json(OUT, {"issued": times[0], "horizon_to": times[-1], "rows": rows, "coverage": coverage}, status="ok",
@@ -707,7 +728,13 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
                notes=("Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 "
                       "reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by "
                       "Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley."))
-    print(f"[OK] ew_weather: {len(ok)} of {len(rows)} points with history; forecast {times[0]} to {times[-1]}")
+    print(f"[OK] ew_weather: {len(ok)} of {len(rows)} points with history; forecast {times[0]} to {times[-1]}; "
+          f"ERA5 readings {ob_ok} ({carried} carried)")
+    # the readings are on disk: whatever time is left goes to history for one more point, used from the next run on
+    try:
+        load_era5(EW_POINTS, max_new_era5, None if max_new is None else t0 + BACKFILL_DEADLINE_S)
+    except Exception as e:  # noqa: BLE001 - the point is tried again next run
+        print(f"[WARN] ERA5 history download stopped: {type(e).__name__}: {str(e)[:160]}")
     return 0
 
 
