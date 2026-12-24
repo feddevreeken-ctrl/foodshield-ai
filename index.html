@@ -49363,9 +49363,9 @@ function fsReportMailHref() {
     var el = document.getElementById('enso-strengths'); if (!el) return;
     var T = S.strengths;
     if (!T || !T.seasons || !T.seasons.length) { el.innerHTML = ''; return; }
-    /* Classes that reach 5% in some season; the rest are named in the caption. */
+    /* Classes that reach 3% in some season (strong La Niña counts in the headline odds); the rest are named in the caption. */
     var all = T.classes.slice().reverse().filter(function (c) { return T.seasons.some(function (s) { return s.classes[c] > 0; }); });
-    var rows = all.filter(function (c) { return T.seasons.some(function (s) { return (s.classes[c] || 0) >= 5; }); });
+    var rows = all.filter(function (c) { return T.seasons.some(function (s) { return (s.classes[c] || 0) >= 3; }); });
     var small = all.filter(function (c) { return rows.indexOf(c) < 0; }).map(function (c) { return c + ' ≤' + Math.max.apply(null, T.seasons.map(function (s) { return s.classes[c] || 0; })) + '% in every season'; });
     var peak = function (s) { var best = null; T.classes.forEach(function (c) { if (!best || s.classes[c] > s.classes[best]) best = c; }); return best; };
     var firstNeutral = T.seasons.filter(function (s) { return peak(s) === 'neutral'; })[0];
@@ -50470,7 +50470,7 @@ function fsReportMailHref() {
       '<div class="ctr-note rptsem-assignment">Assignment follows the loaded feeds: enso_event_threads and disturbance types supply hazards and crop, fishery or food-crisis impacts' + (S.showResponses ? '; trade_restrictions supplies export measures; enso_situation supplies appeals and anticipatory action' : '') + '. No title wording is used to invent a type.</div></div>';
     var attributionKey = '<div class="enso-legend-block rptsem-attribution-block"><div class="enso-legend-t">El Niño attribution</div>' +
       row(rptsemSvg('hazard', 16, '#9a978d', 'attributed', ''), '<b>Solid border</b>: a checked source names El Niño') +
-      row(rptsemSvg('hazard', 16, '#9a978d', 'pattern_consistent', ''), '<b>Dotted border</b>: Pattern-consistent, not attributed') +
+      row(rptsemSvg('hazard', 16, '#9a978d', 'pattern_consistent', ''), '<b>Dashed border</b>: Pattern-consistent, not attributed') +
       '<div class="ctr-note">Hazard and impact borders read enso_recent_events or the thread attribution field. A hazard or impact mark without either outline has not been assessed and makes no attribution claim.' + (S.showResponses ? ' Response squares use a light fill only for the FAO and WFP appeal attributed by its source; export restrictions and WFP anticipatory action remain open and not assessed.' : '') + '</div></div>';
     var types = ['drought', 'flood', 'cyclone', 'weather', 'earthquake'];
     /* r2 2026-12-15 (leftover: Reported legend of 3 rows or fewer): the colour key and the pattern filter move into the
@@ -51252,7 +51252,7 @@ function fsReportMailHref() {
       if (sub === 'ensolive') {
         var W = S.situation && S.situation.wfp_projection;
         var nr = needRows().filter(function (r) { return !r.ended; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).map(function (r) { return r.name; });
-        if (nr.length === 3 && W && W.added_m) return 'Among El Niño countries, need is highest in ' + nr[0] + ', ' + nr[1] + ' and ' + nr[2] + '. At least ' + W.added_m + ' million more people could face acute hunger by the ' + String(W.horizon || '').replace(/^the /, '');
+        if (nr.length === 3 && W && W.added_m) return 'Among El Niño countries, most people in crisis are in ' + nr[0] + ', ' + nr[1] + ' and ' + nr[2] + '. At least ' + W.added_m + ' million more people could face acute hunger by the ' + String(W.horizon || '').replace(/^the /, '');
         if (W && W.added_m) return 'The World Food Programme projects that El Niño could push at least ' + W.added_m + ' million more people into acute hunger by the ' + String(W.horizon || '').replace(/^the /, '');
       }
     } catch (e) {}
@@ -53538,7 +53538,7 @@ function fsReportMailHref() {
       ? '<path d="M' + c + ' ' + (c - r) + 'L' + (c + r) + ' ' + c + 'L' + c + ' ' + (c + r) + 'L' + (c - r) + ' ' + c + 'Z"' + common + '/>'
       : kind === 'response'
         ? '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '"' + common + '/>'
-        : '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '" fill="' + (full ? col : '#111822') + '" stroke="' + (attribution === 'not_assessed' ? '#5a626c' : stroke) + '" stroke-width="' + (attribution === 'not_assessed' ? 1 : 1.5) + '"' + (attribution === 'pattern_consistent' ? ' stroke-dasharray="2 2"' : '') + '/>';   /* 2026-12-24: the same dark plate as the event pins on the main map; a filled plate = rated high or critical */
+        : '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '" fill="' + (full ? col : '#111822') + '" stroke="' + (attribution === 'not_assessed' ? '#5a626c' : stroke) + '" stroke-width="' + (attribution === 'not_assessed' ? 1 : 1.5) + '"' + (attribution === 'pattern_consistent' ? ' stroke-dasharray="4 2.5"' : '') + '/>';   /* 2026-12-24: the same dark plate as the event pins on the main map; a filled plate = rated high or critical */
     return '<svg class="rptsem-mark enso-hz" width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '" aria-hidden="true">' + mark + (glyph || '') + '</svg>';
   }
   function rptsemResponseSvg(d, attribution) {
@@ -57179,13 +57179,13 @@ function fsReportMailHref() {
   /* The belt's crops today, from the site's one level feed: {alert: [names], ...}, one country = its crops, more = its countries. */
   function beltLevels(x) {
     var isos = x.r.iso3 || [], out = {};
-    isos.forEach(function (i) { beltCrops(x).forEach(function (c) { var r = lvRow(i, c), n = isos.length > 1 ? nameFor(i) : cropName(r ? r.crop : c); if (r && FSCrop.levels.indexOf(r.level) < 3) { var a = out[r.level] = out[r.level] || []; if (a.indexOf(n) < 0) a.push(n); } }); });
+    isos.forEach(function (i) { beltCrops(x).forEach(function (c) { var r = lvRow(i, c), n = isos.length > 1 ? nameFor(i) : cropName(r ? r.crop : c); if (!r) return; var lv = [r.level].concat((r.regions || []).map(function (id) { return (FSCrop.region(id) || {}).level; }).filter(Boolean)).sort(function (p, q) { return FSCrop.levels.indexOf(p) - FSCrop.levels.indexOf(q); })[0]; if (FSCrop.levels.indexOf(lv) < 3) { var a = out[lv] = out[lv] || []; if (a.indexOf(n) < 0) a.push(n); } }); });
     return out;
   }
   function beltLevelText(x) {
     if (!lvReady()) return '';
     var L = beltLevels(x), t = FSCrop.levels.slice(0, 3).filter(function (k) { return L[k]; }).map(function (k) { return FSCrop.word[k] + ((x.r.iso3 || []).length > 1 ? ' in ' : ' for ') + stAnd(L[k]); });
-    return t.length ? ' Crop level now: ' + t.join('; ') + '.' : ' No crop there is flagged yet.';
+    return t.length ? ' Highest crop level now: ' + t.join('; ') + '.' : ' No crop there is flagged yet.';
   }
   /* First to last harvest month of the belt's main crop over its countries. */
   function beltHarvest(x) {
@@ -57294,7 +57294,7 @@ function fsReportMailHref() {
         if (pn && pa) hf.push({ k: 'obs', d: String(pr.series.market || '') + ' ' + (pr.series.price_type || '') + ', after inflation, to ' + MON3[+pn.to.slice(5) - 1] + ' ' + pn.to.slice(0, 4), t: esc(stPoss(who) + ' ' + cw) + ' price is <b>' + stPct(pn.pct) + '</b> since ' + MON3[+pn.from.slice(5) - 1] + '. In 2015 it was ' + stPct(pa.pct) + ' at this stage' + (pk5 && pk5.peak_pct > 0 ? ', then rose another ' + Math.round(pk5.peak_pct) + '% to its peak in ' + MON3[+pk5.peak_month.slice(5) - 1] : '') + '. ' + lensLink('ensomoney', 'See prices') });
         F.lead.ensoharvest = { h: stPoss(who) + ' ' + stHy(big.p.harvest) + ' ' + cw + ' could be ' + mt(big.medKt) + ' smaller if this El Niño acts like 2015-16',
           sub: pay && pay.exports_kt && pay.extra_import_kt ? 'It would go from exporting ' + mt(pay.exports_kt) + ' to needing up to ' + mt(pay.extra_import_kt) + ' from abroad.' + (b1 ? ' ' + nameFor(b1.iso) + ' buys ' + Math.round(b1.share_pct) + '% of those exports' + (b1own ? ' and faces a smaller crop of its own' : '') + '.' : '') : '', facts: hf, watch: watchFor('ensoharvest') };
-        F.chain.ensoharvest = { s: who + ' ' + cw + ' at risk', n: stMonths(big.p.harvest) + ', ' + less, k: 'mod' };
+        F.chain.ensoharvest = { s: who + ' ' + cw + ' at risk', n: less + ' if like 2015-16', k: 'mod' };
       }
     } catch (e) {}
     try {
@@ -58239,7 +58239,7 @@ function fsReportMailHref() {
        in-season or exploratory pairs); it is shown only when its pair list matches the rows on screen. */
     var big = rows.filter(function (x) { return !isCashRoot(x.p) && typeof x.medKt === 'number'; }).sort(function (a, b) { return a.medKt - b.medKt; })[0];
     var grainKeys = rows.filter(function (x) { return !isCashRoot(x.p); }).map(function (x) { return x.p.key; }).sort().join(','), TT = D.total;
-    var totTxt = TT && TT.change_kt && (TT.pairs || []).slice().sort().join(',') === grainKeys ? ' Net across the ' + TT.pairs.length + ' grain rows: <b>' + fmtKt(TT.change_kt.p50) + '</b> (90% range ' + fmtKt(TT.change_kt.p05) + ' to ' + fmtKt(TT.change_kt.p95) + '), ' + Math.round(TT.change_kt.prob_fall * 100) + '% chance of a fall.' : '';
+    var totTxt = TT && TT.change_kt && (TT.pairs || []).slice().sort().join(',') === grainKeys ? ' Net across the ' + TT.pairs.length + ' grain rows: <b>' + fmtKt(TT.change_kt.p50) + '</b> (90% range ' + fmtKt(TT.change_kt.p05).replace(/ million MT$/, / million MT$/.test(fmtKt(TT.change_kt.p95)) ? '' : '$&') + ' to ' + fmtKt(TT.change_kt.p95) + '), ' + Math.round(TT.change_kt.prob_fall * 100) + '% chance of a fall.' : '';
     var leadTxt = big && big.medKt < 0 ? '<b>' + esc(nameFor(big.p.iso) + ' ' + crop(big.p.crop)) + ': ' + pct(big.p.change_pct.p50) + ', ' + lvl(big.medKt) + '</b>, the largest grain loss.' + totTxt
       : 'Each bar is one harvest’s range of outcomes under NOAA’s odds.';
     var lead = '<div class="enso-ol-lead"><p class="enso-ol-lede"><span class="enso-basis">median of NOAA odds</span> ' + leadTxt + '</p>' + bulletList([trust]) + '</div>';
@@ -59447,7 +59447,7 @@ function fsReportMailHref() {
 .fsn-lead{position:absolute;left:50%;top:50%;height:1px;background:#c9c6bd;box-shadow:0 0 0 1px rgba(8,11,15,.6);transform-origin:0 50%;pointer-events:none;}
 /* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
    a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
-.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border-radius:3px;background:#1b222b;color:#d9d6cc;box-shadow:0 0 0 1px #6f7781;}.fsn-pin::before{content:"";position:absolute;inset:-4px;}.fsn-lead::before{content:"";position:absolute;left:-2px;top:-1px;width:3px;height:3px;border-radius:50%;background:#efece3;}
+.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px;box-sizing:border-box;border-radius:3px;background:rgba(20,25,32,.86);color:#b9b8b0;box-shadow:0 0 0 1px #4b535d;}.fsn-pin::before{content:"";position:absolute;inset:-4px;}.fsn-lead::before{content:"";position:absolute;left:-2px;top:-1px;width:3px;height:3px;border-radius:50%;background:#efece3;}
 /* One quiet plate for every event, so the crop marks stay the loudest thing on the map; the shape inside says what it is. */
 .fsn-pin-wrap:hover .fsn-pin,.fsn-pin-wrap.is-open .fsn-pin{background:#f1eee6;color:#161b22;box-shadow:0 0 0 1px #0b0d10,0 1px 4px rgba(0,0,0,.45);}.fsn-pin-wrap.is-open .fsn-pin{box-shadow:0 0 0 1px #0b0d10,0 0 0 3px var(--accent);}
 .fsn-back{background:none;border:0;padding:0;min-height:28px;color:var(--t2);font:500 12px/1.3 'Geist',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}.fsn-back:hover{color:var(--t1);}

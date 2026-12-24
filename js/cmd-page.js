@@ -199,7 +199,7 @@
     if (r.supWait) return '<span class="cp-mute">' + (r.supWait === 'failed' ? 'Did not load' : 'Loading') + '</span>';
     var sp = r.sup; if (!sp) return NONE;
     if (!sp.rows.length) return '<span class="cp-mute">Clear</span>';
-    return lv(sp.worst) + ' <a class="cp-cnt" href="' + esc(typeof fsCropHref === 'function' ? fsCropHref(r.m.dataKey) : '#') + '" data-cpgo="' + esc(r.m.dataKey) + '">' + isos(sp.rows).length + ' countr' + (isos(sp.rows).length > 1 ? 'ies' : 'y') + '</a>';
+    return lv(sp.worst) + ' <a class="cp-cnt" href="' + esc(typeof fsCropHref === 'function' ? fsCropHref(r.m.dataKey) : '#') + '" data-cpgo="' + esc(r.m.dataKey) + '">' + isos(sp.rows).length + ' countr' + (isos(sp.rows).length > 1 ? 'ies' : 'y') + ' flagged</a>';
   }
   var SORTS = { name: function (r) { return title(r.m); }, chg1: function (r) { return r.p ? r.p.chg1 : null; }, chg12: function (r) { return r.p ? r.p.chg12 : null; },
     sup: function (r) { return r.sup ? r.sup.rank : null; }, top: function (r) { return r.top ? r.top.share_pct : null; }, enso: function (r) { return r.enso && r.enso.min != null ? -r.enso.min : null; } };
@@ -311,7 +311,7 @@
     if (!L.length) return '';
     var tr = function (x) {
       var t = x.top, h = t.effect.harvest, tm = t.effect.timing || {}, p = x.r.p;
-      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + (x.main !== x.r.sup.worst ? 'Mostly ' : '') + esc(FSCrop.word[x.main]) + '</span></th>'
+      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + (x.main !== x.r.sup.worst ? 'Mostly ' : '') + esc(FSCrop.word[x.main]) + (x.main !== x.r.sup.worst ? ', highest ' + esc(FSCrop.word[x.r.sup.worst]) : '') + '</span></th>'
         + '<td class="cp-risk" data-l="World exports from flagged fields"><b>' + (x.sum < 1 ? 'under 1' : Math.round(x.sum)) + '%</b><span class="cp-rb" aria-hidden="true">' + ['alert', 'warning', 'watch'].map(function (l) { return x.by[l] ? '<i style="width:' + x.by[l].toFixed(1) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + '</span></td>'
         + '<td data-l="Where and why">' + whereLine(x) + '<small>' + esc(FSEffect.cause(t)) + '</small></td>'
         + '<td data-l="Harvest after past weak seasons there">' + (h && h.linked && h.fits === 'no' ? '<span class="cp-mute">Late rain: quality risk</span>' : h && h.linked ? '<b class="cp-num">' + Math.round(h.mean_pct) + '%</b><small>' + seasonNote(t.effect) + '</small>' : '<span class="cp-mute">' + (h ? 'No proven link' : 'Not tested') + '</span>') + '</td>'

@@ -201,7 +201,7 @@
   }
   function ll(iso) { try { if (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]) return COUNTRY_LL[iso]; } catch (e) {} return null; }
 
-  var PIN = 18;   /* a flat plate centred on its place: most pins stand for a whole country, so none points at a spot */
+  var PIN = 16;   /* a flat plate centred on its place: most pins stand for a whole country, so none points at a spot */
   /* The kinds of event on the map now, icon and word, for the legend: one word per icon. */
   var KEY = { export_restriction: 'Export curb', labour_action: 'Strike', conflict_logistics: 'Shipping', crop_weather: 'Weather', disease_pest: 'Pest', policy_tariff: 'Policy', demand_tender: 'Import tender', price_spike: 'Price', harvest_revision: 'Harvest estimate' };
   function key() {

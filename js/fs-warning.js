@@ -333,7 +333,8 @@
     '.ewm-n{flex:1;min-width:0;font-weight:500;font-size:12.5px;line-height:1.3;}' +
     '.ewm-why{margin:5px 0 0 21px;font-size:12px;line-height:1.45;color:var(--t1);}' +
     '.ewm-n a{color:var(--t1);text-decoration:none;}.ewm-n a:hover{text-decoration:underline;}' +
-    '.ewm-more{font-size:10.5px;color:var(--t-meta);margin:6px 0 0;}' +
+    '.ewm-l{font-size:12px;color:var(--t2);}.ewm-d{margin:3px 0 0 21px;font-size:12px;line-height:1.45;color:var(--t2);}.ewm-d summary{cursor:pointer;padding:3px 0;}.ewm-d ul{margin:2px 0 0;padding:0 0 0 14px;}' +
+    '.ewm-more{font-size:12px;color:var(--t-meta);margin:6px 0 0;}' +
     '#ew-crops .ewm-it:first-of-type{border-top:0;}#ew-crops .ewm-go{margin-top:8px;}' +
     '#global-rail:not(.fs-risk-rail)>#ew-crops{display:none;}' +
     '#ew-crops :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}';
@@ -349,6 +350,11 @@
     Object.keys(W.d.country_crops || {}).forEach(function (iso) { (W.d.country_crops[iso] || []).forEach(function (r) { if (FLAG[r.level]) out.push(Object.assign({ iso: iso }, r)); }); });
     return out.sort(function (a, b) { return ORD[a.level] - ORD[b.level] || (b.share_covered || 0) - (a.share_covered || 0); });
   }
+  /* The first cause in sight, the other readings in a fold. */
+  function why(r) {
+    var p = String(r.reason || '').replace(/\.$/, '').split(/;\s*/), a = p.shift();
+    return '<p class="ewm-why">' + esc(cap(a)) + '.</p>' + (p.length ? '<details class="ewm-d"><summary>All readings</summary><ul>' + p.map(function (t) { return '<li>' + esc(cap(t)) + '.</li>'; }).join('') + '</ul></details>' : '');
+  }
   /* ---------- risk rail card ---------- */
   function riskCard() {
     var rail = document.getElementById('global-rail'); if (!rail) return;
@@ -359,7 +365,7 @@
     var f = rows(), top = f.slice(0, 3);
     el.hidden = false;
     el.innerHTML = '<div class="rail-card-title">Crops in trouble now</div>' +
-      (top.length ? '<ol class="ewm-list">' + top.map(function (r) { return '<li class="ewm-it"><div class="ewm-t">' + icon(r.level) + '<span class="ewm-n">' + esc(cap(r.crop_label || r.crop)) + ', ' + esc(cname(r.iso)) + '</span>' + FSCrop.chip(r) + '</div><p class="ewm-why">' + esc(r.reason || '') + '</p></li>'; }).join('') + '</ol>'
+      (top.length ? '<ol class="ewm-list">' + top.map(function (r) { return '<li class="ewm-it"><div class="ewm-t">' + icon(r.level) + '<span class="ewm-n">' + esc(cap(r.crop_label || r.crop)) + ', ' + esc(cname(r.iso)) + '</span>' + '<span class="ewm-l">' + esc(cap(r.level)) + '</span></div>' + why(r) + '</li>'; }).join('') + '</ol>'
         : '<p class="ewm-why" style="margin-left:0">No crop is flagged in any covered country, as of ' + esc(day(W.d.as_of_date)) + '.</p>') +
       (f.length > top.length ? '<p class="ewm-more">' + (f.length - top.length) + ' more flagged.</p>' : '') +
       '<button type="button" class="fssat-link ewm-go" data-fsmode-go="warning">See them on the crop map</button>';

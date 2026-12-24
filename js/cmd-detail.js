@@ -270,9 +270,9 @@
       root.querySelector('.cx-where').innerHTML = '<p class="cp-quiet">' + (lost ? 'Production by country did not load in this session.' : 'Production by country is not on file for ' + esc(name) + '.') + '</p>'; return;
     }
     if (P) {
-      var T = P.rows.slice(0, 8), mx = T[0].share;
+      var T = P.rows.slice(0, 8);
       side.innerHTML = '<table class="cp-mini"><caption>Largest producers, ' + esc(P.year) + '</caption><thead><tr><th scope="col">Country</th><th scope="col" class="n">Million MT</th><th scope="col">' + (P.over ? 'Share of those listed' : 'Share of world') + '</th></tr></thead><tbody>'
-        + T.map(function (x) { return '<tr><td>' + (x.iso === 'EU27' ? 'EU-27' : clink(x.iso)) + (x.mod ? ' <span class="cp-mute">modelled</span>' : '') + '</td><td class="n">' + (x.kt / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: x.kt < 1000 ? 2 : 1 }) + '</td><td class="cp-share"><span class="cp-shb"><i style="width:' + Math.max(2, 100 * x.share / mx).toFixed(0) + '%"></i></span><span class="cp-shn">' + share(x.share) + '</span></td></tr>'; }).join('')
+        + T.map(function (x) { return '<tr><td>' + (x.iso === 'EU27' ? 'EU-27' : clink(x.iso)) + (x.mod ? ' <span class="cp-mute">modelled</span>' : '') + '</td><td class="n">' + (x.kt / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: x.kt < 1000 ? 2 : 1 }) + '</td><td class="cp-share"><span class="cp-shb"><i style="width:' + Math.max(2, Math.min(100, x.share)).toFixed(0) + '%"></i></span><span class="cp-shn">' + share(x.share) + '</span></td></tr>'; }).join('')
         + '</tbody></table>' + provNote(esc(P.src) + (P.psd ? '; ' + esc(P.year) + ' is a projection.' : '.'));
     } else side.innerHTML = '<p class="cp-quiet">' + (lost ? 'Production by country did not load in this session.' : 'Production by country is not on file for ' + esc(name) + '.') + '</p>';
     fig.querySelector('figcaption').innerHTML = CmdChart.growsKey(P, regs.length > 0);
@@ -315,7 +315,7 @@
     var li = (A.total >= 5 ? [driver({ direction: 'upward', basis: 'observed', evidence: 'Fields behind ' + A.total + '% of world exports are flagged' })] : []).concat(dr.filter(function (d) { return d.basis !== 'modelled'; }).map(driver), dr.filter(function (d) { return d.basis === 'modelled'; }).map(driver));
     var Hh = p.H, at = function (h, k) { return '<tr><th scope="row">' + k + '</th><td>' + esc(mon(h.month)) + '</td><td class="n">' + K.money(p, h.value) + '</td></tr>'; }, ago = Hh.find(function (h) { return h.month === (+p.month.slice(0, 4) - 1) + p.month.slice(4); });
     var up = Hh.slice().sort(function (a, b) { return b.value - a.value; }), cmp = '<table class="cp-mini cx-cmp"><caption>Compared with</caption><tbody>' + (Hh.length > 1 ? at(Hh[Hh.length - 2], 'A month earlier') : '') + (ago ? at(ago, 'A year earlier') : '') + at(up[0], 'Highest since ' + Hh[0].month.slice(0, 4)) + at(up[up.length - 1], 'Lowest since ' + Hh[0].month.slice(0, 4)) + '</tbody></table>';
-    o.html = '<div class="cx-price">' + chart + '<div>' + cmp + (li.length ? '<h4>What pushes the price</h4><ul class="cx-drv">' + li.join('') + '</ul>' : '<p class="cp-quiet">No driver on file for ' + esc(K.lower(r.m)) + '.</p>')
+    o.html = '<div class="cx-price">' + chart + '<div>' + cmp + (li.length ? '<h4>What could push the price</h4><ul class="cx-drv">' + li.join('') + '</ul>' : '<p class="cp-quiet">No driver on file for ' + esc(K.lower(r.m)) + '.</p>')
       + (r.live.length > 1 ? '<p class="cp-quiet">Also: ' + r.live.slice(1).map(function (s) { return esc(s.label) + ' ' + K.money(s, s.value) + ', ' + pct(s.chg12) + ' on the year'; }).join('; ') + '.</p>' : '') + '</div></div>' + local(r);
     o.prov = 'World Bank Pink Sheet monthly averages, nominal US dollars, observed.' + (p.perKg ? ' The bank quotes this price per kg; it is shown per MT here, like every other commodity.' : '') + (li.length ? ' Drivers follow written rules; they are not a price forecast.' : '');
     o._chart = c;

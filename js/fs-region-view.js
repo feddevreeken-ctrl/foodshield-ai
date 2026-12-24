@@ -153,7 +153,7 @@
       if (cr.dormant || cr.stage === 'off season') more = '';
     }
     var why = flag ? causes(parts) : '';
-    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
+    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', set by weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
       why + (wt && wt.text && !flag ? '<p class="frv-w">' + esc(cap(wt.text)) + '.</p>' : '');
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */

@@ -319,7 +319,7 @@
     var g = r.signals || {}, f = (r.score || {}).families || [], dv = r.driver;
     if (dv && dv.when === 'earlier' && dv.stage_label) return ({ dry: 'very dry ', wet: 'very wet ', hot: 'hot ', cold: 'frost in ' }[dv.side] || '') + dv.stage_label;   /* today's reading did not set the level */
     var rn = g.rain || {}, vh = g.vhi || {};
-    if (f.indexOf('rain') >= 0) return ok(rn.pct_of_normal) && ((r.score || {}).direction === 'wet' ? rn.pct_of_normal >= 120 : rn.pct_of_normal <= 80) ? Math.round(rn.pct_of_normal) + '% of normal rain' : rn.label;   /* the season total can point the other way than the 30-day index that fired: then name the class */
+    if (f.indexOf('rain') >= 0) return ok(rn.pct_of_normal) && ((r.score || {}).direction === 'wet' ? rn.pct_of_normal >= 120 : rn.pct_of_normal <= 80) ? Math.round(rn.pct_of_normal) + '% of normal rain this season' : rn.label;   /* the season total can point the other way than the 30-day index that fired: then name the class */
     if (f.indexOf('veg') >= 0 && ok(vh.value)) return 'VHI ' + Math.round(vh.value);
     if (f.indexOf('soil') >= 0) return (g.soil && g.soil.direction === 'wet' ? 'wet' : 'dry') + ' root zone';
     if (f.indexOf('heat') >= 0) return 'run of hot days';
@@ -406,7 +406,7 @@
   /* 24 Dec 2026 (owner, on the count pills: "dont think these dots are grouped together and the best yet"; map court the same day):
      nothing is grouped and nothing is left out. Every flagged region is one mark at its true place and the size follows the level
      only, so a stressed belt reads as a belt. Two Alerts that would cover each other stand side by side, one mark apart at most a few times. */
-  var MARK = { alert: 18, warning: 7, watch: 4 }, GAP = 12, BESIDE = 9;
+  var MARK = { alert: 18, warning: 8, watch: 5 }, GAP = 12, BESIDE = 9;
   /* pts: [{ x, y }], the most serious first. Returns [dx, dy] per point, so that no two are closer than GAP px. */
   function fan(pts, gap) {
     var put = [], GAP_ = gap || GAP;

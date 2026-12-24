@@ -98,7 +98,7 @@
     var S1 = D[has[0]] || {}, stg = { planting: 'planting', early: 'early growth', middle: 'flowering', filling: 'grain fill', harvest: 'harvest', q4: '10 to 12 months before harvest', q3: '7 to 9 months before harvest', q2: '4 to 6 months before harvest', q1: '1 to 3 months before harvest' }, sd = { dry: 'dry weather', wet: 'wet weather', hot: 'heat', cold: 'cold', flood: 'flood water' }, w = [];
     Object.keys(stg).forEach(function (k) { Object.keys(sd).forEach(function (s) { var c = (S1[k] || {})[s], t = c && c.tested; if (c && c.w > 1 && t && t.harmful) w.push({ k: k, s: s, v: t.mean_pct }); }); });
     w.sort(function (a, b) { return a.v - b.v; });
-    if (w[0]) o.verdict = cap(sd[w[0].s]) + (/^\d/.test(stg[w[0].k]) ? ' ' : ' during ') + stg[w[0].k] + ' costs ' + (has.length > 1 ? esc(nm(has[0]).toLowerCase()) : 'the crop') + ' most: national harvests ended ' + Math.abs(Math.round(w[0].v)) + '% below trend on average after such seasons.';
+    if (w[0]) o.verdict = cap(sd[w[0].s]) + (/^\d/.test(stg[w[0].k]) ? ' ' : ' during ') + stg[w[0].k] + ' costs ' + (has.length > 1 ? esc(nm(has[0]).toLowerCase()) : 'the crop') + ' most: national harvests ended ' + Math.abs(Math.round(w[0].v)) + '% below trend on average after such seasons, in our record of past harvests.';
     o.html = '<div class="cx-hurts"><div>' + st + '</div><div>' + cal + en + '</div></div>';
     return o;
   }

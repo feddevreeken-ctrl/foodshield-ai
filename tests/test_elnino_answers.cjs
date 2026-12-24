@@ -13,7 +13,7 @@ const F=storyFacts(),text=k=>storyLeadHTML(F.lead[k]).replace(/<[^>]+>/g,' ');
 const O=S.outlook.rows_all,big=S.dist.pairs.map(p=>O.find(r=>r.iso===p.iso&&r.crop===p.crop)).filter(r=>r&&!r.in_season&&r.crop_group!=='cash_root'&&(r.model_quality||{}).tier!=='exploratory').sort((a,b)=>a.change_kt_record-b.change_kt_record)[0];
 if(F.lead.ensoharvest){
  const loss=(Math.abs(big.change_kt_record)/1000).toFixed(1)+' million MT less';
- assert(text('ensoharvest').includes(loss));assert(F.chain.ensoharvest.n.endsWith(loss));
+ assert(text('ensoharvest').includes(loss));assert(F.chain.ensoharvest.n.startsWith(loss) && F.chain.ensoharvest.n.endsWith("if like 2015-16"));
  assert(text('ensoharvest').includes((big.scenario_kt_record/1000).toFixed(1)+' million MT'));
 }
 // Ocean: every odd quoted is NOAA's.

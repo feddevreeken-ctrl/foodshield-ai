@@ -341,9 +341,9 @@ def main() -> int:
 
         page.wait_for_timeout(1100)  # opening plot animation has completed
         marker = page.evaluate(NOW_PROBE)
-        # The HTML callout and SVG endpoint must use the same y coordinate.
+        # 2026-12-24: the label sits just above and left of its point, clear of the line (at most 20 px up); never below it.
         check("the analog callout sits on its plotted point",
-              bool(marker) and abs(marker["offset"]) <= 3, str(marker))
+              bool(marker) and -20 <= marker["offset"] <= 3, str(marker))
 
         axis = page.evaluate("""() => {
             // The ONI plate lives in the Ocean view since 2026-09-22; the hero keeps the heading.
@@ -479,7 +479,7 @@ def main() -> int:
             const A = (await (await fetch('data/asap.json')).json()).data;
             const R = (await (await fetch('data/trade_restrictions.json')).json()).data;
             // owner verdict 2026-12-14: one unit per callout list, Mt with one decimal (was kt below 1 Mt).
-            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a / 1000).toFixed(1) + ' Mt'; };
+            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a / 1000).toFixed(1) + ' million MT'; };
             const shown = O.rows_all.filter(r => r.status === 'shown' && typeof r.change_pct_record === 'number');
             const isos = [...new Set(shown.map(r => r.iso))];
             // owner verdict 2026-12-14 (new crops): cash and root crops are counted in their own unit, so grain rows rank first by tonnes.
@@ -549,7 +549,7 @@ def main() -> int:
         # a callout or chip click: zoom to the producer and buyers, dashed who_pays arrows with named ends and tonnes
         clicked = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
-            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return a >= 1000 ? g + (a / 1000).toFixed(1) + ' Mt' : g + Math.round(a) + ' kt'; };
+            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return a >= 1000 ? g + (a / 1000).toFixed(1) + ' million MT' : g + (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'; };
             const box = document.getElementById('enso-map').getBoundingClientRect();
             const seen = () => [...document.querySelectorAll('#enso-map .enso-hcall')].filter(c => { const r = c.getBoundingClientRect(); return r.width > 0 && getComputedStyle(c.closest('.enso-flab-b') || c).visibility !== 'hidden' && r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1; }).length;
             const all = document.querySelectorAll('#enso-map .enso-hcall').length, before = seen();
@@ -952,10 +952,10 @@ def main() -> int:
         page.wait_for_timeout(400)
         check("phone Shipping: the Panama pair and the Gatun section and fit are stacked, one above the other, each the width of its plate", page.evaluate("""() => {
             const pan = document.querySelector('.enso-pan-since'), pr = pan.getBoundingClientRect(), vb = pan.viewBox.baseVal;
-            const st = document.querySelector('.enso-gfit-stack'), a = st && st.querySelector('.is-ph-a'), b = st && st.querySelector('.is-ph-b');
+            const st = document.querySelector('.enso-gfit-stack'), a = st && st.querySelector('.is-ph-a'), b = st && st.querySelector('.is-ph-t'), hist = document.querySelector('.enso-gatunfit-plate details .enso-gatun-fit.is-ph-b');  // 2026-12-24: the season panel is the second of the stack; the 60-year fit sits in the plate's fold
             const ar = a && a.getBoundingClientRect(), br = b && b.getBoundingClientRect();
             const ports = document.querySelector('.enso-ports-dots');
-            return pan.classList.contains('is-stacked') && vb.height / vb.width > 0.7 && !!a && !!b && br.top >= ar.bottom - 1 && Math.abs(ar.width - br.width) < 2 && ar.width > 300
+            return pan.classList.contains('is-stacked') && vb.height / vb.width > 0.7 && !!a && !!b && br.top >= ar.bottom - 1 && Math.abs(ar.width - br.width) < 2 && ar.width > 300 && !!hist
                 && !!ports && ports.classList.contains('is-ph') && ports.viewBox.baseVal.width <= 400;
         }"""))
         page.set_viewport_size({"width": 1440, "height": 900})
@@ -1472,7 +1472,7 @@ def main() -> int:
                     pairs: elNino.every(c => tip(c.lane).includes('Outlook') && tip(c.lane).includes('Now')),
                     stateOk: ((pan.live_2026 || {}).steps || []).some(x => (x.booking_from || x.effective) <= today) ? state('panama') === 'restricted now' : state('panama').length > 3,
                     ports: document.querySelectorAll('#enso-map .enso-portmk').length, wantPorts: P.length,
-                    portLabels: P.every(p => [...document.querySelectorAll('#enso-map .enso-flab-b.is-port')].some(e => e.textContent.includes(p.name) && /[+−-]?\d+%/.test(e.textContent))),
+                    portLabels: P.every(p => [...document.querySelectorAll('#enso-map .enso-flab-b.is-port')].some(e => e.textContent.includes(p.name) && (p.dry_bulk_calls === 0 ? /no ships/ : /[+−-]?\d+%/).test(e.textContent))),
                     portNote: document.getElementById('enso-legend').textContent.includes('AIS-estimated dry-bulk imports against the 2019-2025 average') && document.getElementById('enso-legend').textContent.includes('not grain availability or restrictions'),
                     title: document.querySelector('#enso-mapwrap .enso-plate-t').textContent};
         }""")
@@ -1706,7 +1706,7 @@ def main() -> int:
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             // 2026-12-15 (owner: "more crops"): exploratory rows moved to the weak-evidence fold; the table is Supported and Moderate only.
             const eligible = D.pairs.filter(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return !r.in_season && r.model_quality.tier !== 'exploratory'; });
-            const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a).toLocaleString('en-US') + ' kt'; };
+            const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'; };
             // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
             const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
             const dom = [...document.querySelectorAll('.enso-hv-row[data-k]')];
@@ -1761,7 +1761,7 @@ def main() -> int:
             const sc = R.events.filter(e => e.scored), pl = document.querySelector('.enso-rp-plate'); if (!pl) return false;
             const fold = pl.closest('details.enso-fold-plate'), right = sc.filter(e => e.sign_right).length;
             const t = pl.querySelector('.enso-pf-lede').textContent.replace(/\\s+/g, ' '), P = R.summary.portfolio, F = R.comparison_full_record_selection.on_common_winters.same_harness_pairs_chosen_on_full_record;
-            const mt = k => { const a = Math.abs(k); return a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a) + ' kt'; };
+            const mt = k => { const a = Math.abs(k); return a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'; };
             const rows = [...pl.querySelectorAll('tbody tr')];
             const plume = sc.filter(e => e.enso_input.kind === 'iri_plume_september').length;
             // 2026-12-15 (owner: "el nino tabs need major improving", round 2): the replay fold is closed by default and its summary reads "direction right in N of M past winters".
@@ -1856,7 +1856,7 @@ def main() -> int:
                 && !!bar && !!bar.querySelector('.pr2-absorb-full') && !bar.querySelector('.pr2-head-mark') && /Potential import need under a scenario/i.test(pl.querySelector('.pr2-absorb').textContent)
                 && [...pl.querySelectorAll('.pr2-absorb .pr2-lvl > .pr2-label')].map(x => x.textContent).join('|') === 'Needed|Plausible through usual suppliers|Available globally, shared by every buyer|Confirmed deliverable'
                 && (() => { const crop = (pl.querySelector('#pr2-pay-select').value || '').split('|')[1], G = R.aggregate[crop].mid.open, g = pl.querySelector('.pr2-lvl.is-global');
-                    const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' Mt' : Math.round(v) + ' kt';
+                    const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
                     return !!g && g.querySelector('.pr2-figure').textContent === kt(G.headroom_total_kt) && g.textContent.includes(G.headroom_exporters + ' exporters') && g.textContent.includes(kt(G.headroom_left_kt) + ' left after all buyers in the scenario'); })()
                 && pl.querySelector('.pr2-lvl.is-confirmed .pr2-figure').textContent === 'not confirmed'
                 // 2026-12-16 (owner: one chain across the lenses): the plate now opens Shipping, so its pointer goes on to Prices. 2026-12-24: on Harvests now.
@@ -1867,7 +1867,7 @@ def main() -> int:
                 && !pl.querySelector(':scope > .plate-body > .enso-absorb-table')
                 && (() => { const t = pl.querySelector('.pr2-lvl.is-confirmed').textContent;  // 2026-10-04: checks, not a blanket "not modelled"
                     return /Port of .+ dry bulk unloaded|No gateway port for .+ is monitored here/.test(t) && /Export measure in force|No export measure on/.test(t)
-                        && (!R.freight_signal || /Grain freight, .+\/t/.test(t)) && t.includes('Not in the loaded feeds: contracts and tenders'); })()
+                        && (!R.freight_signal || /Grain freight, .+\/MT/.test(t)) && t.includes('Not in the loaded feeds: contracts and tenders'); })()
                 && (() => { const u = pl.querySelector('.pr2-lvl.is-usual').textContent; return /From .+ \\d|usual suppliers cannot step up|No usual supplier of/.test(u); })()
                 && pl.textContent.includes('Theoretical export headroom: a ceiling on what exporters could ship, not a confirmed route: landlocked access, ports, contracts, grain type (white vs yellow maize) and freight are not modelled.')
                 && pl.textContent.includes('line ' + T.lines.economic_access.line + ' · validated')
@@ -2262,7 +2262,7 @@ def main() -> int:
                     const respIsos = [...(sit.fao_wfp_appeal || {}).priority_iso3 || [], ...((sit.wfp_projection || {}).aa_triggered || {}).iso3 || []];
                     const respOk = !!rs && +rs.querySelector('.enso-rq-h i').textContent === rrows.length
                         && respIsos.every(i => rrows.some(r => r.dataset.mapCountry === i))
-                        && rrows.every(r => ['Source names El Niño', 'Not assessed'].includes(r.querySelector('.enso-rq-att').textContent)
+                        && rrows.every(r => ['Source names El Niño', 'Cause not checked'].includes(r.querySelector('.enso-rq-att').textContent)
                             && (!/FAO and WFP joint/.test(r.querySelector('.enso-rq-what').textContent) || r.querySelector('.enso-rq-att').textContent === 'Source names El Niño'));
                     const m = document.getElementById('enso-map').getBoundingClientRect();
                     const a = document.getElementById('enso-map-ranking').getBoundingClientRect();
@@ -3162,8 +3162,8 @@ def main() -> int:
               and "bFires().pts.filter(function (p) { return p.flag; })" in _dots)
         check("All signals requires only crop data and counts current GDACS alerts through the shared loader",
               "none: ['crop']" in _dots and "FSSat.loadGdacs()" in _dots
-              and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), '" in _dots
-              and "sat_fires feed missing" in _dots and "GDACS flood feed missing" in _dots)
+              and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), '" in _dots and "need.push(FSSat.loadGdacs()" in _dots
+              and "sat_fires feed missing" in _dots and "Flood feed missing (GDACS), so no floods are shown" in _dots)
         page.evaluate("showTab('ensoharvest')")
         page.wait_for_selector('#subview-ensoharvest.active .enso-subview-meta')
         # 2026-10-01 consolidation: only forecast-distribution pairs are rows; coverage distinctions moved to the literature fold.
@@ -3183,7 +3183,7 @@ def main() -> int:
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             const grain = [...document.querySelectorAll('#enso-outlook .enso-hv-row[data-k]:not(.is-cash)')].map(r => r.dataset.k).sort().join(',');
             const pairs = D.total.pairs.slice().sort().join(',');
-            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a >= 1000 ? (a / 1000).toFixed(1) + ' Mt' : Math.round(a) + ' kt'); };
+            const fk = v => { const a = Math.abs(v), g = v > 0 ? '+' : v < 0 ? '-' : ''; return g + (a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'); };
             const lede = document.querySelector('.enso-outlook-plate .enso-ol-lede').textContent;
             const pn = document.getElementById('subview-ensoharvest'), kids = [...pn.children];
             // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the answer plate sits first in the evidence fold.

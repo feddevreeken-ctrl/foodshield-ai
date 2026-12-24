@@ -141,9 +141,9 @@
     on.forEach(function (p) {
       var q = m.latLngToLayerPoint(p.ll), dot = taken.some(function (t) { return Math.abs(t.x - q.x) < NEAR_PX && Math.abs(t.y - q.y) < NEAR_PX; });
       if (!dot) taken.push(q);
-      var html = dot ? '<span class="fsd-dot" style="--pc:' + PIN[p.type] + '"></span>' : '<span class="fsn-pin">' + icon(p.type, 12) + '</span>';
+      var html = dot ? '<span class="fsd-dot" style="--pc:' + PIN[p.type] + '"></span>' : '<span class="fsn-pin">' + icon(p.type, 11) + '</span>';
       var mk = L.marker(p.ll, { pane: 'disturbances', keyboard: true, riseOnHover: true, zIndexOffset: dot ? 0 : Math.round(p.rank * 100), alt: p.name + ': ' + shortTitle(p, p.top) + (p.list.length > 1 ? ', ' + p.list.length + ' reports' : ''),
-        icon: L.divIcon({ className: 'fsn-pin-wrap fsd-wrap' + (p.key === S.place ? ' is-open' : ''), html: html, iconSize: dot ? [16, 16] : [18, 18], iconAnchor: dot ? [8, 8] : [9, 9] }) });
+        icon: L.divIcon({ className: 'fsn-pin-wrap fsd-wrap' + (p.key === S.place ? ' is-open' : ''), html: html, iconSize: [16, 16], iconAnchor: [8, 8] }) });
       mk.bindTooltip('<b>' + esc(p.name) + '</b><br>' + esc(p.cp ? laneText(p) : shortTitle(p, p.top)) + (p.stake ? '<br>' + esc(stakeText(p)) : ''), { direction: 'top', offset: [0, dot ? -8 : -32], className: 'fsn-tip', pane: 'fsdTips' });
       mk.on('click', function () { showPlace(p.key); });
       mk.on('keypress', function (e) { if (e.originalEvent && e.originalEvent.key === 'Enter') showPlace(p.key); });
@@ -256,8 +256,9 @@
   function tell() { var on = S.group ? Object.keys(S.pins).sort().join() : ''; if (on !== (S.told || '')) { S.told = on; document.dispatchEvent(new CustomEvent('fsdist:change')); } }
   function extraCounts() { var c = {}; S.extras.forEach(function (e) { c[e.type] = (c[e.type] || 0) + 1; }); return c; }
   function outlineKey() {
-    var k = Object.keys(S.conflict); if (!S.group || !k.length || hidden().has('conflict')) return '';
-    return '<div class="fsd-okey"><span>Outlined: conflict deaths in three months to ' + esc(fmtDate(S.conflict[k[0]].to)) + '</span>' + CONFLICT_STEPS.map(function (s) { return '<span><i style="--oc:' + s[1] + '"></i>' + esc(s[2]) + '</span>'; }).join('') + '<span>ACLED via HDX HAPI</span></div>';
+    if (!S.group) return '';
+    var k = Object.keys(S.conflict), dots = '<div class="fsd-okey"><span>Round dot: an event where there is no room for its icon, in the colour above. Zoom in to see the icon.</span></div>'; if (!k.length || hidden().has('conflict')) return dots;
+    return dots + '<div class="fsd-okey"><span>Outlined: conflict deaths in three months to ' + esc(fmtDate(S.conflict[k[0]].to)) + '</span>' + CONFLICT_STEPS.map(function (s) { return '<span><i style="--oc:' + s[1] + '"></i>' + esc(s[2]) + '</span>'; }).join('') + '<span>ACLED via HDX HAPI</span></div>';
   }
   window.FSDistMap = { show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, outlineKey: outlineKey, has: function (key) { return !!(S.group && S.pins[key]); }, showPlace: showPlace, get count() { return S.group ? S.lastPlaced || 0 : 0; } };
 })();
