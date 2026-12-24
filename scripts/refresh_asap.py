@@ -224,7 +224,8 @@ REFERENCE_COUNTRIES = ("SDN", "SSD", "SOM", "ETH", "MOZ", "MDG", "AFG", "YEM")
 
 def _download_csv_text():
     """Fetch the zip and return hotspots_ts.csv as text. In memory, no temp files."""
-    r = http_get(ZIP_URL, timeout=120, retries=3, patient=True)
+    # Two quick tries, not the patient schedule: its waits alone (225 s) left the mirror no time in a 300 s step.
+    r = http_get(ZIP_URL, timeout=60, retries=2)
     blob = r.content or b""
     if len(blob) < 100_000:
         raise RuntimeError(f"zip is only {len(blob)} bytes — upstream is serving an error page")
@@ -249,7 +250,7 @@ def _download_hdx_text():
             if (r.get("format") or "").upper() == "CSV" and r.get("url")]
     if not urls:
         raise RuntimeError("HDX asap-hotspots-monthly has no CSV resource")
-    r = http_get(urls[0], timeout=120, retries=3, patient=True)
+    r = http_get(urls[0], timeout=60, retries=2)
     text = (r.content or b"").decode("utf-8-sig")
     if len(text) < 100_000:
         raise RuntimeError(f"HDX CSV is only {len(text)} chars")

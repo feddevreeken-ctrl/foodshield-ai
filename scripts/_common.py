@@ -6,6 +6,7 @@ Designed to run in GitHub Actions (Ubuntu, Python 3.11+).
 """
 import json
 import os
+import re
 import signal
 import sys
 import threading
@@ -13,6 +14,7 @@ import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 
@@ -23,6 +25,8 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 UA = "FoodShield-AI/21 (+https://www.foodshield.nl)"
 DEFAULT_TIMEOUT = 30
+CONNECT_TIMEOUT = 12     # a server that is up accepts a connection within this; reading keeps the caller's own timeout
+_HOSTS_DOWN: set = set()  # hosts that used up their attempts in this run; see http_get
 
 # v40 — per-feed wall-clock cap for safe_run(). http_get has a per-REQUEST
 # timeout, but a feed doing many sequential requests or a retry loop (the
@@ -75,6 +79,15 @@ def retry_after_s(value):
         return None
 
 
+def _net_cause(e):
+    """The reason under requests' wrapper text ("Max retries exceeded with url: <long path> (Caused by ...)"), so a
+    stored reason cut at 300 characters still says what went wrong (24 Dec 2026: eight feeds, no cause readable)."""
+    root = getattr(e.args[0], "reason", None) if e.args else None
+    if root is not None and len(root.args) > 1:   # urllib3 passes (connection object, message)
+        root = root.args[-1]
+    return f"{type(e).__name__}: " + re.sub(r"^.*?<[^>]*>: |^HTTPS?Connection[^:]*: ", "", str(root or e))
+
+
 def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries=3, backoff=2, patient=False, max_wait_429=0, deadline=None):
     """GET with retries and a polite User-Agent. Returns requests.Response or raises.
 
@@ -92,12 +105,20 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
         max_wait_429: opt-in. When above 0, an HTTP 429 waits for the server's Retry-After (15 s per attempt when
                   it sends none), never longer than this many seconds. A longer Retry-After raises at once.
         deadline: time.monotonic() value that no attempt or wait may pass.
+
+    A host that used up two or more attempts without any answer is marked down for the rest of the run: later calls to
+    it get one attempt, and the first answer (an HTTP error counts) clears the mark. Several feeds share a host, and on
+    23 and 24 Dec 2026 repeated waits on dead hosts helped spend the whole 90-minute run.
     """
+    host = urlsplit(url).netloc
     if patient:
         retries = max(retries, 5)
         sleeps = [15, 30, 60, 120]  # used for attempts 1..4 (attempt 0 has no sleep before)
     else:
         sleeps = None  # falls back to backoff**attempt
+    if host in _HOSTS_DOWN:
+        retries = 1
+    answered = False
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     if headers:
         hdrs.update(headers)
@@ -105,7 +126,10 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
     left = (lambda: deadline - time.monotonic()) if deadline is not None else (lambda: float("inf"))
     for attempt in range(retries):
         try:
-            r = requests.get(url, params=params, headers=hdrs, timeout=min(timeout, max(1, left())) if deadline is not None else timeout)
+            wait = min(timeout, max(1, left())) if deadline is not None else timeout
+            r = requests.get(url, params=params, headers=hdrs, timeout=(min(CONNECT_TIMEOUT, wait), wait))
+            answered = True
+            _HOSTS_DOWN.discard(host)
             r.raise_for_status()
             return r
         except Exception as e:
@@ -124,6 +148,10 @@ def http_get(url, *, params=None, headers=None, timeout=DEFAULT_TIMEOUT, retries
                 if delay + 1 > left():
                     break
                 time.sleep(delay)
+    if isinstance(last_exc, (requests.ConnectionError, requests.Timeout)):
+        if attempt > 0 and not answered:
+            _HOSTS_DOWN.add(host)
+        last_exc = _net_cause(last_exc)
     raise RuntimeError(f"GET {url} failed after {attempt + 1} attempts: {last_exc}")
 
 

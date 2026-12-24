@@ -21879,9 +21879,31 @@ function sourceIssueDate(ts) {
   const d = ts ? new Date(ts) : null;
   return d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null;
 }
-function sourceIssueLine(r) {
-  const ok = sourceIssueDate(r.lastOk), last = sourceIssueDate(r.last);
-  return `${r.label}: ${r.reason || sourceStatusLabel(r.status).toLowerCase()}. Last clean run ${ok || 'not recorded'}${last ? `, last refresh ${last}` : ''}.`;
+/* Why a feed failed, from its stored reason: 'net' = no connection or no answer, 'cap' = our own time limit for one
+   feed ran out, null = anything else (refused, error page, unreadable or empty data), which keeps its own words. */
+function sourceIssueKind(r) {
+  const t = String(r.reason || '');
+  if (/Client Error|Server Error|SSL|certificate|error page|pars|empty|only \d/i.test(t)) return null;
+  if (/refresh timed out after/.test(t)) return 'cap';
+  return /Max retries|ConnectTimeout|ReadTimeout|ConnectionError|RemoteDisconnected/.test(t) ? 'net' : null;
+}
+/* Only missed: no answer or out of time on the last try, and a clean run within two days. The rest needs a look. */
+function sourceMissedOnly(r) {
+  const t = r.lastOk ? Date.parse(r.lastOk) : NaN;
+  return r.status === 'degraded' && !!sourceIssueKind(r) && isFinite(t) && Date.now() - t < 48 * 3600e3;
+}
+function sourceIssueText(r) {
+  const ok = sourceIssueDate(r.lastOk), kind = sourceIssueKind(r);
+  const why = kind === 'net' ? 'the source did not answer' : kind === 'cap' ? 'the refresh ran out of time' : r.reason || sourceStatusLabel(r.status).toLowerCase();
+  const kept = /^last refresh failed/.test(r.reason || '');   /* the refresh left the last good file in place */
+  return `${why}. ${!ok ? 'No clean run on record' : kept ? `Showing our copy from ${ok}` : `Last clean run ${ok}`}.`;
+}
+function sourceIssueLine(r) { return `${r.label}: ${sourceIssueText(r)}`; }
+/* [{ head, rows }]: what needs a look first, then the feeds that only missed the last refresh. */
+function sourceIssueGroups() {
+  const all = sourceIssueRows(), miss = all.filter(sourceMissedOnly), bad = all.filter(r => !sourceMissedOnly(r));
+  return [{ head: `${bad.length} need${bad.length === 1 ? 's' : ''} attention`, rows: bad },
+    { head: `${miss.length} source${miss.length === 1 ? '' : 's'} missed the last refresh and will be tried again`, rows: miss }].filter(g => g.rows.length);
 }
 function sourceManifestEntry(key) {
   return LIVE.manifest?.sources?.[key] || null;
@@ -21963,7 +21985,7 @@ function updateLiveStatusUI() {
     // amber rather than green, so a days-overdue snapshot can't read as healthy.
     const color = issues === 0
       ? (stale > 0 ? '#c9a957' : '#6ba36b')
-      : (issues <= 3 ? '#c9a957' : '#c44b3c');
+      : (sourceIssueRows().filter(r => !sourceMissedOnly(r)).length <= 3 ? '#c9a957' : '#c44b3c');
     const age = formatAge(summary.loaded_at);
     // v20.30 — compact label. The full status (X/Y healthy · age) shows in
     // the modal and in the footer 'Data status' link tooltip.
@@ -21971,9 +21993,8 @@ function updateLiveStatusUI() {
     label.style.color = color;
     dot.style.background = color;
     dot.style.boxShadow = `0 0 6px ${color}`;
-    const issuesText = issues > 0 ? `, ${issues} need attention` : '';
-    const _il = sourceIssueRows();
-    const namesText = _il.length ? `\nNeed attention:\n${_il.map(r => '- ' + sourceIssueLine(r)).join('\n')}` : '';
+    const issuesText = sourceIssueGroups().map(g => `, ${g.head}`).join('');
+    const namesText = sourceIssueGroups().map(g => `\n${g.head}:\n${g.rows.map(r => '- ' + sourceIssueLine(r)).join('\n')}`).join('');
     pill.title = `Healthy automatic sources: ${healthy} of ${total}. ${hc.text}${issuesText}. Snapshot refreshed ${formatSnapshotTime(summary.loaded_at)}${age ? ` (${age})` : ''}.${namesText}\nClick for the full list.`;
     // v20.30 — also tint the footer 'Data status' dot
     const footerDot = document.getElementById('bb-status-dot');
@@ -22018,12 +22039,11 @@ function showLiveStatusDialog() {
       </div>`).join('');
 
   const _esc1 = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const _attn = sourceIssueRows();
-  const attnHtml = _attn.length ? `
-      <div style="background:var(--bg0);border:1px solid var(--b1);border-left:3px solid #c9a957;border-radius:3px;padding:8px 12px;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:700;color:var(--t1);margin-bottom:4px;">${_attn.length} need${_attn.length === 1 ? 's' : ''} attention</div>
-        ${_attn.map(r => `<div style="font-size:11px;color:var(--t2);line-height:1.5;padding:2px 0;"><b style="color:${sourceStatusColor(r.status)};font-weight:600;">${_esc1(r.label)}</b>: ${_esc1(r.reason || sourceStatusLabel(r.status))}. Last clean run ${_esc1(sourceIssueDate(r.lastOk) || 'not recorded')}${sourceIssueDate(r.last) ? `, last refresh ${_esc1(sourceIssueDate(r.last))}` : ''}.</div>`).join('')}
-      </div>` : '';
+  const attnHtml = sourceIssueGroups().map(g => `
+      <div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:8px 12px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:4px;">${_esc1(g.head)}</div>
+        ${g.rows.map(r => `<div style="font-size:11.5px;color:var(--t2);line-height:1.5;padding:2px 0;" title="${_esc1(r.reason)}"><b style="color:${sourceStatusColor(r.status)};font-weight:600;">${_esc1(r.label)}</b>: ${_esc1(sourceIssueText(r))}</div>`).join('')}
+      </div>`).join('');
 
   // v20.30 — compact modal. 560px wide, 70vh max, slim padding. Lives at the
   // bottom-right rather than centered, like a developer-tools panel.
@@ -23103,8 +23123,7 @@ async function loadLiveData() {
       const _h = sourceHealthCounts(_sum);
       _bbH.textContent = `${_h.auto} automatic · ${_h.ok} healthy`;
       const _hl = document.getElementById('bb-health-link');
-      const _hi = sourceIssueRows();
-      if (_hl) _hl.title = `Open Data status: ${_h.text}${_hi.length ? `. Need attention: ${_hi.map(r => r.label).join('; ')}` : ''}`;
+      if (_hl) _hl.title = `Open Data status: ${_h.text}${sourceIssueGroups().map(g => `. ${g.head}: ${g.rows.map(r => r.label).join('; ')}`).join('')}`;
     }
     // PSD has landed by now, so the wheat signal can state the real
     // import-dependency figure instead of its caloric-share fallback.
