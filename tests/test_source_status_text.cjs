@@ -33,7 +33,7 @@ assert.deepEqual(make({ e: row('Fine', 'ok', 1) }).sourceIssueGroups(), []);
 // a feed with a release calendar: judged on its schedule, in both directions
 const iso = n => new Date(Date.now() + n * 864e5).toISOString(), day = n => iso(n).slice(0, 10);
 const plan = (o, status = 'ok') => ({ label: 'PSD', status, reason: 'healthy', generated_at: iso(-20), last_ok_at: iso(-20),
-  missed: { since: iso(-1), reason: F + 'USDA PSD: HEAD https://x failed: ConnectTimeout: no route' },
+  missed: { since: iso(-1), kind: 'no_answer', reason: F + 'USDA PSD: HEAD https://x failed: ConnectTimeout: no route' },
   schedule: { kind: 'release', affects: 'grain balances', as_of: day(-14), next_from: day(15), next_to: day(19), good_until: iso(21), ...o } });
 const only = r => { const m = make({ a: r }); return [m.sourceIssueGroups(), m.sourceIssueLine(m.sourceIssueRows()[0])]; };
 let [gr, txt] = only(plan({}));
@@ -41,6 +41,13 @@ assert.match(gr[0].head, /^1 source missed/);
 assert.match(txt, /did not answer\. Our copy holds the .* release; the next one is due .*\.$/);
 [gr, txt] = only(plan({ next_from: day(-1), next_to: day(3), good_until: iso(5) }));
 assert.match(txt, /may be out already/);
+assert.match(gr[0].head, /^1 source missed/);
+[gr, txt] = only(plan({ as_of_is: 'assessment' }));
+assert.match(txt, /holds the assessment of \d+ \w+;/);
+{ const r = plan({}, 'degraded'); r.missed.kind = 'fault'; r.reason = F + 'a newer file was seen but not read: ConnectTimeout: no route';   // the source answered: never "only missed"
+  [gr, txt] = only(r);
+  assert.match(gr[0].head, /^1 needs attention/);
+  assert.match(txt, /a newer file is out, but we could not read it yet\. Showing our copy/); }
 [gr, txt] = only(plan({ next_from: day(-9), next_to: day(-5), good_until: iso(-3) }, 'degraded'));
 assert.match(gr[0].head, /^1 needs attention \(/);
 assert.match(txt, /a newer release was due by .*Affected: grain balances/);

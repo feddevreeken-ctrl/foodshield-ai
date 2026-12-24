@@ -27,7 +27,7 @@ psd = lambda checked, **m: {"_meta": {"generated_at": checked, **m}, "data": {"U
 class Calendar(unittest.TestCase):
     def test_monthly_usda_files_are_behind_only_after_a_missed_release(self):
         e = psd("2026-12-24T04:00:00+00:00")
-        self.assertTrue(S.is_newest_release("usda_psd.json", e, at(2027, 1, 7)))
+        self.assertTrue(S.readers_may_use("usda_psd.json", e, at(2027, 1, 7)))
         self.assertTrue(S.is_current("usda_psd.json", e, at(2027, 1, 14)))
         self.assertFalse(S.is_current("usda_psd.json", e, at(2027, 1, 15)))
         # checked during the release days but before the release: still that month's release that is missing
@@ -44,11 +44,41 @@ class Calendar(unittest.TestCase):
         e = {"_meta": {"generated_at": "2026-12-24", "newest_listed": "2026-12-10"}, "data": {"areas": 1}}
         self.assertTrue(S.is_current("us_crop_production.json", e, at(2027, 1, 13)))
         self.assertFalse(S.is_current("us_crop_production.json", e, at(2027, 1, 16)))
-        week = lambda d: {"_meta": {}, "data": {"released": d}}
+        week = lambda d: {"_meta": {}, "data": {"released": d, "season_paused": d == "2026-11-30"}}
         self.assertTrue(S.is_current("us_crop_condition.json", week("2026-11-30"), at(2027, 3, 30)))   # winter pause
         self.assertFalse(S.is_current("us_crop_condition.json", week("2026-11-30"), at(2027, 4, 12)))
         self.assertTrue(S.is_current("us_crop_condition.json", week("2027-07-06"), at(2027, 7, 14)))
         self.assertFalse(S.is_current("us_crop_condition.json", week("2027-07-06"), at(2027, 7, 17)))
+
+    def test_a_late_november_report_is_not_the_last_one_until_the_listing_says_so(self):
+        env = lambda paused: {"_meta": {}, "data": {"released": "2027-11-22", "season_paused": paused}}
+        self.assertFalse(S.is_current("us_crop_condition.json", env(False), at(2027, 12, 2)))
+        self.assertTrue(S.is_current("us_crop_condition.json", env(False), at(2027, 11, 30)))
+        self.assertTrue(S.is_current("us_crop_condition.json", env(True), at(2028, 2, 1)))
+        self.assertFalse(P.season_paused(date(2027, 11, 22), date(2027, 12, 1)), "nine days on is not enough")
+
+    def test_small_grains_summary_is_a_release_of_the_production_file_only(self):
+        e = {"_meta": {"generated_at": "2027-09-20", "newest_listed": "2027-09-10"}, "data": {"areas": 1}}
+        self.assertEqual(S.schedule("us_crop_production.json", e)["next_to"], "2027-09-30")
+        self.assertFalse(S.is_current("us_crop_production.json", e, at(2027, 10, 3)))
+        self.assertTrue(S.is_current("usda_psd.json", psd("2027-09-20T04:00:00+00:00"), at(2027, 10, 3)))
+        e["_meta"].update(generated_at="2027-09-30", newest_listed="2027-09-30")
+        self.assertEqual(S.schedule("us_crop_production.json", e)["next_from"], "2027-10-08")
+
+    def test_an_early_upload_does_not_stand_in_for_the_release(self):
+        early = psd("2027-12-09T04:00:00+00:00", last_modified={"psd_grains_pulses_csv.zip": "Wed, 08 Dec 2027 17:00:00 GMT"})
+        self.assertFalse(S.is_current("usda_psd.json", early, at(2027, 12, 13)))
+        out = psd("2027-12-10T20:00:00+00:00", last_modified={"psd_grains_pulses_csv.zip": "Fri, 10 Dec 2027 17:00:00 GMT"})
+        self.assertTrue(S.is_current("usda_psd.json", out, at(2027, 12, 28)))
+        # a year without a published list: a date inside the window counts once the window is over
+        for checked, ok in (("2028-02-09", False), ("2028-02-13", True)):
+            e = psd(checked + "T04:00:00+00:00", last_modified={"x": "Tue, 08 Feb 2028 17:00:00 GMT"})
+            self.assertEqual(S.is_current("usda_psd.json", e, at(2028, 2, 20)), ok, checked)
+
+    def test_inside_a_release_window_a_new_one_may_be_out(self):
+        e = psd("2027-01-11T04:00:00+00:00")
+        self.assertEqual([S.may_be_out("usda_psd.json", e, at(2027, 1, d)) for d in (11, 12)], [False, True])
+        self.assertTrue(S.readers_may_use("usda_psd.json", e, at(2027, 1, 13)))
 
     def test_asap_sst_gdacs(self):
         a = lambda d: {"_meta": {}, "data": {"SDN": {"assessment_date": d}}}
@@ -58,7 +88,7 @@ class Calendar(unittest.TestCase):
         sst = {"_meta": {}, "data": {"time_end": "2026-12-22"}}
         self.assertTrue(S.is_current("sst_anomaly.json", sst, at(2026, 12, 26)))
         self.assertFalse(S.is_current("sst_anomaly.json", sst, at(2026, 12, 27)))
-        self.assertFalse(S.is_newest_release("sst_anomaly.json", sst, at(2026, 12, 23)), "a newer day may exist")
+        self.assertFalse(S.readers_may_use("sst_anomaly.json", sst, at(2026, 12, 23)), "a newer day may exist")
         self.assertTrue(S.is_current("gdacs.json", psd("2026-12-24T04:00:00+00:00"), at(2026, 12, 24)))
         self.assertFalse(S.is_current("gdacs.json", psd("2026-12-24T04:00:00+00:00"), at(2026, 12, 25)))
 
@@ -75,8 +105,9 @@ class Files(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
-        C._HOSTS_DOWN.clear()
-        self.addCleanup(C._HOSTS_DOWN.clear)
+        for s in (C._HOSTS_DOWN, C._NEWER_SEEN, C.MISSED_ANSWERS):
+            s.clear()
+            self.addCleanup(s.clear)
         for m in (C, _nass, G):
             mock.patch.object(m, "DATA_DIR", self.dir).start()
         mock.patch.object(C.time, "sleep").start()
@@ -132,7 +163,7 @@ class CheapChecks(Files):
         self.put("usda_psd.json", {"USA": 1}, generated_at="2026-08-01T00:00:00+00:00", check_missed={"since": "2026-08-02", "reason": "old"})
         C._stamp_kept("usda_psd.json", "down")
         m = self.read("usda_psd.json")["_meta"]
-        self.assertEqual((m["kept_last_good"], "check_missed" in m), ({"since": "2026-08-02", "reason": "down"}, False))
+        self.assertEqual((m["kept_last_good"], "check_missed" in m), ({"since": "2026-08-02", "reason": "down", "kind": "fault"}, False))
 
     def test_crop_progress_asks_one_page_when_nothing_is_new(self):
         url = lambda n: f"{_nass.SITE}/files/prog{n}26.zip"
@@ -154,6 +185,72 @@ class CheapChecks(Files):
             C.confirm_unchanged("usda_psd.json", {"_meta": {}, "data": {}})
 
 
+class OnlyAMissedAnswerIsExcused(Files):
+    def fail(self, error, name="usda_psd.json"):
+        def step():
+            raise error
+        self.assertFalse(C.safe_run("x", step, name))
+        m = self.read(name)["_meta"]
+        return "check_missed" in m, (m.get("check_missed") or m.get("kept_last_good"))["kind"], name in C.MISSED_ANSWERS
+
+    def test_kinds(self):
+        for error, want in ((C.NoAnswer("silent"), (True, "no_answer", True)), (C._StepTimeout("cap"), (True, "no_answer", True)),
+                            (ValueError("unknown layout"), (False, "fault", False)), (RuntimeError("no rows, timed out"), (False, "fault", False))):
+            self.put("usda_psd.json", {"USA": 1})
+            self.assertEqual(self.fail(error), want, error)
+
+    def test_http_answers(self):
+        def answer(code):
+            r = C.requests.Response()
+            r.status_code = code
+            return r
+        for code, silent in ((403, True), (429, True), (500, True), (503, True), (404, False), (410, False)):
+            self.get.side_effect = lambda *a, **k: answer(code)
+            with self.assertRaises(RuntimeError) as got:
+                C.http_get("https://x.example/f")
+            self.assertEqual(isinstance(got.exception, C.NoAnswer), silent, code)
+        self.get.side_effect = C.requests.ReadTimeout("slow")
+        with self.assertRaises(C.NoAnswer):
+            C.http_get("https://x.example/f")
+
+    def test_a_fault_stays_a_fault_when_the_host_goes_silent_after_it(self):
+        self.put("usda_psd.json", {"USA": 1})
+        self.fail(ValueError("unknown layout"))
+        self.assertEqual(self.fail(C.NoAnswer("silent")), (False, "fault", False))
+        self.assertIn("unknown layout", self.read("usda_psd.json")["_meta"]["kept_last_good"]["reason"])
+
+    def test_every_cause_must_be_a_missed_answer(self):
+        for causes, kind in (((C.NoAnswer("a"),), "check_missed"), ((C.NoAnswer("a"), ValueError("b")), "kept_last_good"), ((), "kept_last_good")):
+            self.put("asap.json", {"SDN": {"assessment_date": date.today().isoformat()}})
+            with self.assertRaises(RuntimeError):
+                C.keep_last_good("asap.json", "why", *causes)
+            self.assertIn(kind, self.read("asap.json")["_meta"])
+
+    def test_a_newer_file_that_was_seen_is_never_excused(self):
+        old, new = "Thu, 10 Dec 2026 16:44:04 GMT", "Tue, 12 Jan 2027 17:00:00 GMT"
+        self.put("usda_psd.json", {"USA": 1}, parser=U.PARSER, last_modified={u.rsplit("/", 1)[-1]: old for _, u in U.URLS})
+        self.head.side_effect = [self.headers(**{"Last-Modified": new}), C.requests.ConnectTimeout("no route")]
+        self.assertFalse(C.safe_run("USDA PSD", U.main, "usda_psd.json"))
+        m = self.read("usda_psd.json")["_meta"]["kept_last_good"]
+        self.assertEqual((m["kind"], m["reason"][:23]), ("fault", "a newer file was seen b"[:23]))
+        self.put(P.OUT, {"season": 2026}, release_urls=["a"])
+        _nass.note_new(P.OUT, ["a"])
+        self.assertNotIn(P.OUT, C._NEWER_SEEN)
+        _nass.note_new(P.OUT, ["a", "b"])
+        self.assertIn(P.OUT, C._NEWER_SEEN)
+
+    def test_run_all_leaves_a_fault_red(self):
+        for error, code in ((C.NoAnswer("silent"), 0), (ValueError("unknown layout"), 1)):
+            self.put("usda_psd.json", {"USA": 1})
+            def step():
+                raise error
+            with mock.patch.object(R, "STEPS", [("USDA PSD", step, "usda_psd.json")]), mock.patch.object(R, "FAIL_THRESHOLD", 0), \
+                    mock.patch.object(R, "DATA_DIR", self.dir), mock.patch.dict(sys.modules, {"check_consistency": mock.Mock(check_all=lambda: [])}):
+                with self.assertRaises(SystemExit) as end:
+                    R.main()
+            self.assertEqual(end.exception.code, code, error)
+
+
 class Fallbacks(Files):
     COLS = "asap0_name;date;hs_code;g1_w_crop;g1_w_range;g1_w_any;comment;ISO3"
 
@@ -169,8 +266,37 @@ class Fallbacks(Files):
         e = self.read("asap.json")
         self.assertEqual((e["data"]["SDN"]["hotspot_code"], e["_meta"]["upstream"]), (2, {"via": "HDX", "last_modified": "2026-12-07"}))
         self.get.side_effect = self.hdx("2026-11-11")[:1]        # next run: the same mirror file, no download
-        A.main()
-        self.assertEqual(self.read("asap.json")["data"], e["data"])
+        with self.assertRaises(C.NoAnswer):                      # and it is not JRC's word that nothing is newer
+            A.main()
+        again = self.read("asap.json")
+        self.assertEqual((again["data"], again["_meta"]["generated_at"]), (e["data"], e["_meta"]["generated_at"]))
+        self.assertIn("check_missed", again["_meta"])
+        with mock.patch.object(A, "PARSER", 2):                  # a change of ours is applied to the same file
+            self.get.side_effect = self.hdx("2026-11-11")
+            A.main()
+        self.assertEqual(self.read("asap.json")["_meta"]["parser"], 2)
+
+    def test_a_newer_jrc_file_is_not_forgotten_when_the_mirror_still_has_the_old_one(self):
+        self.put("asap.json", {"SDN": {"assessment_date": "2026-11-11"}}, parser=A.PARSER,
+                 upstream={"via": "JRC", "last_modified": "Sat, 05 Dec 2026 08:00:00 GMT"})
+        self.head.side_effect = lambda *a, **k: self.headers(**{"Last-Modified": "Tue, 05 Jan 2027 08:00:00 GMT"})
+        with mock.patch.object(A, "_download_csv_text", side_effect=C.NoAnswer("silent")):
+            self.get.side_effect = self.hdx("2026-11-11", "2099-01-01")
+            with self.assertRaises(RuntimeError):
+                A.main()
+        self.assertEqual(self.read("asap.json")["_meta"]["kept_last_good"]["kind"], "fault")
+
+    def test_jrc_outage_page_is_no_answer(self):
+        self.get.side_effect = [mock.Mock(status_code=200, content=b"<html>", url="https://x.example/temporary-unavailability-services_en")]
+        with self.assertRaises(C.NoAnswer):
+            A._download_csv_text()
+
+    def test_every_ncei_listing_request_has_the_deadline(self):
+        seen = []
+        with mock.patch.object(O, "_ncei_index", side_effect=lambda ym, deadline=None: seen.append(deadline) or {}):
+            with self.assertRaises(RuntimeError):
+                O._ncei_fetch(O.DATASETS[0][0], at(2026, 12, 1), at(2026, 12, 3), 99.0)
+        self.assertEqual(set(seen), {99.0})
 
     def test_an_older_mirror_never_replaces_a_newer_copy(self):
         self.put("asap.json", {"SDN": {"assessment_date": "2026-12-11"}})
@@ -219,11 +345,14 @@ class Manifest(unittest.TestCase):
         return M.infer_status(self.SPEC, {"_meta": meta, "data": {"USA": 1}}, 1, None)
 
     def test_a_missed_check_is_healthy_until_a_release_is_missed(self):
+        miss = {"since": "2026-12-24", "reason": "down", "kind": "no_answer"}
         for mark in ("check_missed", "kept_last_good"):
-            self.assertEqual(self.infer(generated_at=FRESH, **{mark: {"since": "2026-12-24", "reason": "down"}}), ("ok", "healthy"))
+            self.assertEqual(self.infer(generated_at=FRESH, **{mark: miss}), ("ok", "healthy"))
+            for kind in ({"kind": "fault"}, {"kind": None}):
+                self.assertEqual(self.infer(generated_at=FRESH, **{mark: {**miss, **kind}})[0], "degraded")
             self.assertEqual(self.infer(generated_at="2026-08-01T00:00:00+00:00", **{mark: {"since": "2026-08-02", "reason": "down"}}),
                              ("degraded", "last refresh failed since 2026-08-02: down"))
-        self.assertEqual(self.infer(generated_at=FRESH, status="partial", check_missed={"reason": "down"})[0], "degraded",
+        self.assertEqual(self.infer(generated_at=FRESH, status="partial", check_missed={"reason": "down", "kind": "no_answer"})[0], "degraded",
                          "a copy that was incomplete stays reported")
 
 
@@ -237,6 +366,13 @@ class SecondTry(unittest.TestCase):
         got, ran = self.run_it(["GDACS hazard events", "IPC"], {"GDACS hazard events", "Standing crises", "El Niño auto marks", "El Niño event threads"})
         self.assertEqual(ran, ["GDACS hazard events", "Standing crises", "El Niño auto marks", "El Niño event threads"])
         self.assertEqual(got, ["GDACS hazard events"])
+
+    def test_us_crop_production_checks_itself_against_both_psd_files(self):
+        for label in ("USDA PSD", "USDA PSD more crops"):
+            ran = self.run_it([label], {label, "US crop production", "Trade atlas live numbers"})[1]
+            self.assertEqual(ran[:2], [label, "US crop production"])
+        ran = self.run_it(["USDA PSD", "US crop production"], {"USDA PSD", "US crop production", "Trade atlas live numbers"})[1]
+        self.assertEqual(ran.count("US crop production"), 1)
 
     def test_still_dead_runs_nothing_else_and_no_time_means_no_try(self):
         self.assertEqual(self.run_it(["USDA PSD"], set()), ([], ["USDA PSD"]))

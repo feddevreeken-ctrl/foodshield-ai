@@ -13,7 +13,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 
-from _common import DATA_DIR, http_get
+from _common import DATA_DIR, NoAnswer, http_get, newer_seen
 
 SITE = "https://esmis.nal.usda.gov"
 # Generic on purpose: these hosts get no project name.
@@ -35,7 +35,7 @@ ABBR = {n: a for a, (_, n) in STATES.items()}
 def get(url: str, deadline: float, headers: dict | None = None, **kw):
     """http_get with the generic agent. `deadline` is a time.monotonic() value no attempt may pass."""
     if time.monotonic() >= deadline:
-        raise RuntimeError(f"out of time before GET {url}")
+        raise NoAnswer(f"out of time before GET {url}")
     return http_get(url, headers={**HEADERS, "Accept": "*/*", **(headers or {})}, timeout=25, deadline=deadline, **kw)
 
 
@@ -55,6 +55,16 @@ def unchanged(filename: str, urls: list, parser: int) -> dict | None:
         return env if same and env.get("data") else None
     except (OSError, ValueError, KeyError, AttributeError, TypeError):
         return None
+
+
+def note_new(filename: str, urls) -> None:
+    """Remember that the listing shows a release our stored copy was not built from (_common.newer_seen)."""
+    try:
+        have = set(json.loads((DATA_DIR / filename).read_text())["_meta"]["release_urls"])
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return   # nothing stored to compare with
+    if set(urls) - have:
+        newer_seen(filename)
 
 
 def nothing_new(filename: str, links: dict, parser: int) -> dict | None:

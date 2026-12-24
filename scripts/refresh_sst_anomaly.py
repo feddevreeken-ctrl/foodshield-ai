@@ -35,7 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import confirm_unchanged, http_get, step_budget_s, stored, write_json  # noqa: E402
+from _common import NoAnswer, confirm_unchanged, http_get, newer_seen, step_budget_s, stored, write_json  # noqa: E402
 
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap"
 DATASETS = (("ncdcOisst21NrtAgg_LonPM180", "OISST v2.1 near-real-time (preliminary)"),
@@ -56,6 +56,7 @@ NCEI_SUBSET = "anom%5B0%5D%5B0%5D%5B20:8:700%5D%5B0:8:1432%5D,lat%5B20:8:700%5D,
 SERVED: dict = {}
 ERDDAP_ERRORS: list = []
 _ERDDAP_DOWN = False   # after one refusal, later calls in this process go straight to NCEI (no repeated 403s)
+_ERDDAP_FAULT = False  # it answered with something unusable (never a missed answer, _common.NoAnswer)
 _NCEI_INDEX: dict = {}
 _NCEI_TEXT: dict = {}   # day files already read in this run: a second try, or the monthly step, goes on from them
 
@@ -77,8 +78,9 @@ def _erddap_json(path: str, timeout: int) -> dict:
 
 
 def _erddap_failed(e: Exception) -> None:
-    global _ERDDAP_DOWN
+    global _ERDDAP_DOWN, _ERDDAP_FAULT
     _ERDDAP_DOWN = True
+    _ERDDAP_FAULT = _ERDDAP_FAULT or not isinstance(e, NoAnswer)
     ERDDAP_ERRORS.append(f"{type(e).__name__}: {str(e)[:200]}")
     print(f"[WARN] CoastWatch ERDDAP unavailable ({type(e).__name__}); using NCEI THREDDS for OISST")
 
@@ -101,8 +103,8 @@ def _ncei_index(yyyymm: str, deadline: float | None = None) -> dict:
     return _NCEI_INDEX[yyyymm]
 
 
-def _ncei_file(ds: str, d: date) -> str | None:
-    f = _ncei_index(f"{d.year}{d.month:02d}").get(d) or {}
+def _ncei_file(ds: str, d: date, deadline: float | None = None) -> str | None:
+    f = _ncei_index(f"{d.year}{d.month:02d}", deadline).get(d) or {}
     if ds.startswith("ncdcOisst21Nrt"):
         return f.get("final") or f.get("prelim")   # the final file is the same field, checked; NRT takes either
     return f.get("final")
@@ -112,7 +114,7 @@ def _ncei_last(ds: str, deadline: float | None = None) -> datetime:
     today = datetime.now(timezone.utc).date()
     y, m = today.year, today.month
     for _ in range(3):
-        days = [d for d in _ncei_index(f"{y}{m:02d}", deadline) if _ncei_file(ds, d)]
+        days = [d for d in _ncei_index(f"{y}{m:02d}", deadline) if _ncei_file(ds, d, deadline)]
         if days:
             d = max(days)
             return datetime(d.year, d.month, d.day, 12, tzinfo=timezone.utc)
@@ -158,7 +160,7 @@ def _ncei_fetch(ds: str, t0: datetime, t1: datetime, deadline: float | None = No
     started. Raises when fewer than min(days asked, DAYS) - 1 days were read: a short week is not a week."""
     days, d = [], t0.date()
     while d <= t1.date():
-        f = _ncei_file(ds, d)
+        f = _ncei_file(ds, d, deadline)
         if f:
             days.append((f, d))
         d += timedelta(days=1)
@@ -167,7 +169,7 @@ def _ncei_fetch(ds: str, t0: datetime, t1: datetime, deadline: float | None = No
 
     def one(fd):
         if deadline is not None and time.monotonic() > deadline:
-            raise TimeoutError("NCEI deadline reached")
+            raise NoAnswer("NCEI deadline reached")
         return _ncei_day(*fd, deadline)
     rows, got = [], 0
     if days:
@@ -232,7 +234,7 @@ def _same_as_stored(ds: str, t1: datetime) -> dict | None:
 def build() -> dict | None:
     """The payload, or None when the stored file is already the week ending on the newest day (it is then confirmed)."""
     deadline = time.monotonic() + step_budget_s(270, time.time())
-    errors = []
+    errors, silent = [], True
     for ds, label in DATASETS:
         try:
             t1 = _last_time(ds, deadline)
@@ -242,6 +244,8 @@ def build() -> dict | None:
             if env := _same_as_stored(ds, t1):
                 confirm_unchanged("sst_anomaly.json", env)
                 return None
+            if t1.date().isoformat() > str((((stored("sst_anomaly.json") or {}).get("data")) or {}).get("time_end") or "9999"):
+                newer_seen("sst_anomaly.json")
             t0 = t1 - timedelta(days=DAYS - 1)
             rows = _fetch(ds, t0, t1, deadline, erddap_wait=60)   # leaves NCEI most of the step when CoastWatch stalls
             if len(rows) < 1000:
@@ -252,9 +256,10 @@ def build() -> dict | None:
             break
         except Exception as e:  # noqa: BLE001
             errors.append(f"{ds}: {type(e).__name__}: {e}")
+            silent = silent and isinstance(e, NoAnswer)
             rows = None
     if not rows:
-        raise RuntimeError("no OISST dataset reachable -- " + " | ".join(errors))
+        raise (NoAnswer if silent and not _ERDDAP_FAULT else RuntimeError)("no OISST dataset reachable -- " + " | ".join(errors))
 
     lats = sorted({r["latitude"] for r in rows})
     lons = sorted({r["longitude"] for r in rows})

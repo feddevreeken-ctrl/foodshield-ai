@@ -926,8 +926,8 @@ def infer_status(spec, envelope, count, period):
     explicit = str(meta.get("status") or "").lower()
     # 2026-12-21 review: a kept file is a failed refresh whatever status the kept file itself carries (a kept "ok"
     # file read healthy). Its own account of the earlier run follows as "previous file: ...".
-    # 2026-12-24: unless the feed has a release calendar and the copy is not behind it; main() then reports the miss.
-    if (meta.get("kept_last_good") or meta.get("check_missed")) and not _schedule.is_current(spec.get("file"), envelope):
+    # 2026-12-24: unless the source only gave no answer and the copy is not behind its release calendar; main() then reports the miss.
+    if (meta.get("kept_last_good") or meta.get("check_missed")) and not _schedule.excused(spec.get("file"), envelope):
         _detail = _rows_detail(meta)
         return "degraded", _meta_reason(dict(meta, reason=_detail) if _detail else meta)
     if explicit == "manual":
@@ -1071,10 +1071,11 @@ def main():
         if "review_days" in spec:
             rows[spec["key"]]["review_days"] = spec["review_days"]
         _miss = meta.get("check_missed") or meta.get("kept_last_good")
-        _on_schedule = bool(_miss) and _schedule.is_current(spec["file"], envelope)
+        _on_schedule = bool(_miss) and _schedule.excused(spec["file"], envelope)
         if _miss and (_plan := _schedule.schedule(spec["file"], envelope)):
             rows[spec["key"]]["schedule"] = _plan
-            rows[spec["key"]]["missed"] = {"since": _miss.get("since") if isinstance(_miss, dict) else None, "reason": _kept_text(_miss)}
+            rows[spec["key"]]["missed"] = {"since": _miss.get("since") if isinstance(_miss, dict) else None, "reason": _kept_text(_miss),
+                                           "kind": _miss.get("kind") if isinstance(_miss, dict) else None}
         # Data-vintage check (see DATA_DATE). Only an "ok" feed is demoted; a feed
         # already degraded/failed keeps the more specific reason.
         _data_stale = False

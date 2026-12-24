@@ -121,6 +121,9 @@ def main() -> int:
             links.update(found)
             if page == 0 and (same := _nass.nothing_new(OUT, found, PARSER)):
                 break
+            if page == 0 and found:
+                newest = max(y for y, _ in found)
+                _nass.note_new(OUT, [u for (y, _), u in found.items() if y == newest])
             if links and min(y for y, _ in found or links) < max(y for y, _ in links):
                 break
         else:
@@ -150,7 +153,7 @@ def main() -> int:
         if "condition" not in areas.get("US", {}).get("crops", {}).get("winter_wheat", {}):
             raise ValueError("no winter wheat condition in the whole season")
     except Exception as e:
-        keep_last_good(OUT, f"NASS Crop Progress: {type(e).__name__}: {e}")
+        keep_last_good(OUT, f"NASS Crop Progress: {type(e).__name__}: {e}", e)
 
     week_ending = same["data"]["week_ending"] if same else max(r[4]["week_ending"] for r in latest)
     write_json(OUT, {"season": season, "released": release.isoformat(), "week_ending": week_ending, "season_paused": paused,

@@ -64,8 +64,10 @@ import csv
 import io
 import time
 import zipfile
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 
-from _common import NoAnswer, confirm_unchanged, http_get, http_head, keep_last_good, stored, write_json
+from _common import NoAnswer, confirm_unchanged, http_get, http_head, keep_last_good, newer_seen, stored, write_json
 
 # Two ZIPs — grains+pulses (wheat/rice/corn) + oilseeds (soybeans).
 # Same column schema in both so we can parse them with shared code.
@@ -415,7 +417,7 @@ def main():
             r = http_get(url, timeout=60, headers=USDA_HEADERS, retries=3, deadline=deadline)
         except Exception as e:
             # One missing ZIP ships half the commodity groups as if complete: keep last good.
-            keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}")
+            keep_last_good("usda_psd.json", f"USDA PSD {group_label} download failed: {e}", e)
         zip_bytes = _ZIPS[url] = r.content
         _STAMPS[url] = r.headers.get("Last-Modified")
         if not zip_bytes or len(zip_bytes) < 1024:
@@ -650,15 +652,29 @@ def more_record(years):
     return rec
 
 
+def _newer(meta, url, stamp):
+    """True when the file's date says it changed since our copy (an undated copy: since its last clean run)."""
+    if not stamp:
+        return False
+    had = (meta.get("last_modified") or {}).get(url.rsplit("/", 1)[-1])
+    try:
+        return stamp != had if had else parsedate_to_datetime(stamp) > datetime.fromisoformat(str(meta["generated_at"]))
+    except (KeyError, TypeError, ValueError):
+        return True
+
+
 def _nothing_new(name, urls):
     """True when every file still carries the Last-Modified our stored copy was built from (then only confirmed). A host
     that does not answer ends the step here, after one short wait instead of the downloads' long ones."""
+    env = stored(name)
     try:
         for url in urls:
             _STAMPS[url] = http_head(url, headers={"User-Agent": "Mozilla/5.0 (compatible; data-refresh/1.0)"}).get("Last-Modified")
+            if env and _newer(env["_meta"], url, _STAMPS[url]):
+                newer_seen(name)
     except NoAnswer as e:
-        keep_last_good(name, f"USDA PSD: {e}")
-    env, now = stored(name), _stamp_meta(urls)
+        keep_last_good(name, f"USDA PSD: {e}", e)
+    now = _stamp_meta(urls)
     if not env or not now["last_modified"] or any(env["_meta"].get(k) != v for k, v in now.items()):
         return False
     confirm_unchanged(name, env)
@@ -689,7 +705,7 @@ def main_more():
             with zf.open(next(n for n in zf.namelist() if n.endswith(".csv"))) as f:
                 parse_more(csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline="")), keys, by)
         except Exception as e:
-            keep_last_good(out_name, f"USDA PSD {group}: {type(e).__name__}: {e}")
+            keep_last_good(out_name, f"USDA PSD {group}: {type(e).__name__}: {e}", e)
     got = {k for c in by.values() for k in c}
     lack = sorted({k for keys in MORE.values() for k in keys.values()} - got)
     if lack or len(by) < 100:

@@ -179,6 +179,7 @@ def main() -> int:
 
         files = [u for _, u in urls]
         same = _nass.unchanged(OUT, files, PARSER)
+        _nass.note_new(OUT, files)
         releases = [] if same else _nass.fetch_all(one, urls, workers=4)
         areas = same["data"]["areas"] if same else combine(releases)
         newest = same["data"]["released"] if same else max(r[0] for r in releases if r[2]).isoformat()
@@ -189,7 +190,7 @@ def main() -> int:
         if set(CROPS) - got or len(areas) < 45:
             raise ValueError(f"only {len(areas)} areas; crops missing {sorted(set(CROPS) - got)}")
     except Exception as e:
-        keep_last_good(OUT, f"NASS Crop Production: {type(e).__name__}: {e}")
+        keep_last_good(OUT, f"NASS Crop Production: {type(e).__name__}: {e}", e)
 
     write_json(OUT, {"released": newest, "areas": areas},
                source="USDA NASS Crop Production, Small Grains Summary and Annual Summary (esmis.nal.usda.gov)",

@@ -21888,7 +21888,7 @@ function sourceIssueRows() {
     .map(([key, r]) => {   /* a row that is unhealthy inside its schedule has another fault: that one is told, not the missed check */
       const plan = r.missed && r.schedule && (r.status === 'ok' || Date.now() > Date.parse(r.schedule.good_until)) ? r.schedule : null;
       return { key, label: r.label || key, status: r.status, reason: (plan && r.missed.reason) || r.reason || '',
-        last: r.generated_at || null, lastOk: r.last_ok_at || null, plan };
+        last: r.generated_at || null, lastOk: r.last_ok_at || null, plan, fault: r.missed?.kind === 'fault' };
     })
     .sort((a, b) => a.label.localeCompare(b.label));
 }
@@ -21900,6 +21900,7 @@ function sourceIssueDate(ts) {
    'cap' = our own time limit ran out, null = the source answered with something we could not use. */
 function sourceIssueCause(r) {
   const t = String(r.reason || '').split('; previous file:')[0];
+  if (/newer file was seen/.test(t)) return { kind: null, text: 'a newer file is out, but we could not read it yet' };
   if (/only \d+ (bytes|chars)|empty|pars|unreadable|not a zip|BadZip|no usable rows/i.test(t)) return { kind: null, text: 'the source sent an incomplete file' };
   if (/\b40[13]\b|Forbidden|Unauthorized/.test(t)) return { kind: null, text: 'the source refused our request' };
   if (/\b404\b/.test(t)) return { kind: null, text: 'the file is no longer at its address' };
@@ -21910,27 +21911,30 @@ function sourceIssueCause(r) {
   if (/^last refresh failed|\w(Error|Exception)\b/.test(t)) return { kind: null, text: 'the last refresh failed' };
   return { kind: null, text: t.replace(/\.$/, '') || sourceStatusLabel(r.status).toLowerCase() };
 }
-/* Only missed: our copy is not behind its schedule. Without a schedule: no answer or out of time, and a clean run within
+/* Only missed: no answer, and our copy is not behind its schedule. An answer we could not use always needs
+   a look. Without a schedule: no answer or out of time, and a clean run within
    two days. The rest needs a look. */
 function sourceMissedOnly(r) {
+  if (r.fault) return false;
   if (r.plan) return Date.now() <= Date.parse(r.plan.good_until);
   const t = r.lastOk ? Date.parse(r.lastOk) : NaN;
   return r.status === 'degraded' && !!sourceIssueCause(r).kind && isFinite(t) && Date.now() - t < 48 * 3600e3;
 }
+function sourceMayBeOut(r) { return !!r.plan?.next_from && r.plan.kind === 'release' && Date.now() >= Date.parse(r.plan.next_from); }
 function sourceIssueText(r) {
   const day = sourceIssueDate, ok = day(r.lastOk), why = sourceIssueCause(r).text, p = r.plan;
   if (!p) {
     const kept = /^last refresh failed/.test(r.reason || '');   /* the refresh left the last good file in place */
     return `${why}. ${!ok ? 'No clean run on record' : kept ? `Showing our copy from ${ok}` : `Last clean run ${ok}`}.`;
   }
-  const late = !sourceMissedOnly(r), now = Date.now(), checked = day(r.last), due = p.next_to && day(p.next_to);
+  const late = !sourceMissedOnly(r), checked = day(r.last), due = p.next_to && day(p.next_to);
   const span = p.next_from && (p.next_from.slice(0, 7) === p.next_to.slice(0, 7) && p.next_from !== p.next_to
     ? `${+p.next_from.slice(8)}-${due}` : p.next_from === p.next_to ? due : `${day(p.next_from)} to ${due}`);
   const have = p.kind === 'live' ? `Our copy is from ${checked}${p.next_to ? `, with data to ${day(p.as_of)}` : ''}`
-    : `Our copy ${p.as_of ? `holds the ${day(p.as_of)} release` : `was last checked on ${checked}`}`;
+    : `Our copy ${p.as_of ? p.as_of_is === 'assessment' ? `holds the assessment of ${day(p.as_of)}` : `holds the ${day(p.as_of)} release` : `was last checked on ${checked}`}`;
   const state = p.kind === 'live' ? (late ? '; newer data should be out by now.' : ', which is within its normal rhythm.')
     : late ? `; a newer release was due by ${due}.`
-    : now >= Date.parse(p.next_from) ? `; the next one is due ${span} and may be out already.` : `; the next one is due ${span}.`;
+    : sourceMayBeOut(r) ? `; the next one is due ${span} and may be out already.` : `; the next one is due ${span}.`;
   return `${why}. ${have}${state}${late ? ` Affected: ${p.affects}.` : ''}`;
 }
 function sourceIssueLine(r) { return `${r.label}: ${sourceIssueText(r)}`; }
@@ -22329,7 +22333,7 @@ function renderDataStatusTab() {
           <span style="font-size:11.5px;color:var(--t2);">automated healthy</span>
         </div>
         <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">
-          ${curated > 0 ? `<span>${curated} curated</span>${(degraded > 0 || setupReq > 0 || failed > 0) ? ' · ' : ''}` : ''}          ${degraded > 0 ? `<span style="color:#c9a957">${degraded} degraded</span>` : ''}${degraded > 0 && (setupReq > 0 || failed > 0) ? ' · ' : ''}${setupReq > 0 ? `<span style="color:#d27a3e">${setupReq} setup-required</span>` : ''}${setupReq > 0 && failed > 0 ? ' · ' : ''}${failed > 0 ? `<span style="color:#c44b3c">${failed} failed</span>` : ''}${staleN > 0 ? ` · <span style="color:#c9a957">${staleN} stale data</span>` : ''}${issues === 0 ? (curated > 0 ? ' · ' : '') + (sourceIssueRows().length ? `${sourceIssueRows().length} missed the last refresh, none behind schedule` : 'All feeds nominal') : ''}
+          ${curated > 0 ? `<span>${curated} curated</span>${(degraded > 0 || setupReq > 0 || failed > 0) ? ' · ' : ''}` : ''}          ${degraded > 0 ? `<span style="color:#c9a957">${degraded} degraded</span>` : ''}${degraded > 0 && (setupReq > 0 || failed > 0) ? ' · ' : ''}${setupReq > 0 ? `<span style="color:#d27a3e">${setupReq} setup-required</span>` : ''}${setupReq > 0 && failed > 0 ? ' · ' : ''}${failed > 0 ? `<span style="color:#c44b3c">${failed} failed</span>` : ''}${staleN > 0 ? ` · <span style="color:#c9a957">${staleN} stale data</span>` : ''}${issues === 0 ? (curated > 0 ? ' · ' : '') + (sourceIssueRows().length ? `${sourceIssueRows().length} missed the last refresh${(n => n ? `, ${n} may have a new release out` : '')(sourceIssueRows().filter(sourceMayBeOut).length)}` : 'All feeds nominal') : ''}
         </div>
       </div>
       <div>
