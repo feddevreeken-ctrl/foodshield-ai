@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "generated_at": "2026-12-23T22:31:25.447874+00:00",
+    "generated_at": "2026-12-24T04:03:08.166234+00:00",
     "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
     "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
     "version": "v23",
     "status": "ok"
   },
   "data": {
-    "issued": "2026-12-23",
-    "horizon_to": "2027-02-06",
+    "issued": "2026-12-24",
+    "horizon_to": "2027-02-07",
     "rows": [
       {
         "id": "usa-corn",
@@ -167,29 +167,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 58.9,
-            "history_rain_mm_p20": 13.0,
+            "forecast_rain_mm_p50": 44.3,
+            "history_rain_mm_p20": 12.6,
             "history_rain_mm_p50": 27.4,
             "years": 29
           },
           "wet": {
-            "share": 0.627,
+            "share": 0.412,
             "normal": 0.2,
-            "history_rain_mm_p80": 51.8
+            "history_rain_mm_p80": 50.6
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 2.1,
+            "model_minus_history_c": 2.2,
             "forecast_tmin_c_min_p50": -11.3
           }
         },
@@ -245,23 +245,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.255,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 348.0,
-            "history_rain_mm_p20": 277.2,
-            "history_rain_mm_p50": 394.2,
+            "forecast_rain_mm_p50": 347.5,
+            "history_rain_mm_p20": 275.2,
+            "history_rain_mm_p50": 388.5,
             "years": 29
           },
           "wet": {
             "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 513.5
+            "history_rain_mm_p80": 509.9
           },
           "heat": {
             "status": "withheld_bias",
@@ -277,8 +277,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.346,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.0,
+            "history_p50": 0.488,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 258.3,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 478.9,
+            "share_years_drier": 0.0,
+            "share_years_wetter": 1.0,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -328,23 +347,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 347.3,
-            "history_rain_mm_p20": 188.9,
-            "history_rain_mm_p50": 248.8,
+            "forecast_rain_mm_p50": 346.1,
+            "history_rain_mm_p20": 187.3,
+            "history_rain_mm_p50": 246.3,
             "years": 29
           },
           "wet": {
-            "share": 0.686,
+            "share": 0.706,
             "normal": 0.2,
-            "history_rain_mm_p80": 315.4
+            "history_rain_mm_p80": 312.4
           },
           "heat": {
             "status": "ok",
@@ -353,8 +372,8 @@
             "normal": 0.1,
             "forecast_days_p50": 0.0,
             "history_days_p90": 5.599999999999998,
-            "history_days_mean": 2.3,
-            "model_minus_history_c": -0.9
+            "history_days_mean": 2.1,
+            "model_minus_history_c": -1.0
           },
           "frost": {
             "status": "ok",
@@ -365,8 +384,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.492,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.967,
+            "history_p50": 0.417,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 814.2,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 431.8,
+            "share_years_drier": 1.0,
+            "share_years_wetter": 0.0,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -416,40 +454,59 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 453.9,
-            "history_rain_mm_p20": 166.5,
-            "history_rain_mm_p50": 198.3,
+            "forecast_rain_mm_p50": 453.7,
+            "history_rain_mm_p20": 164.6,
+            "history_rain_mm_p50": 194.8,
             "years": 29
           },
           "wet": {
             "share": 0.922,
             "normal": 0.2,
-            "history_rain_mm_p80": 306.3
+            "history_rain_mm_p80": 299.2
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": -2.2
+            "model_minus_history_c": -2.4
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.9,
+            "model_minus_history_c": 1.8,
             "forecast_tmin_c_min_p50": 14.7
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.48,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.933,
+            "history_p50": 0.408,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 828.2,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 483.8,
+            "share_years_drier": 0.967,
+            "share_years_wetter": 0.033,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -530,8 +587,17 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.346,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.0,
+            "history_p50": 0.488,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -617,8 +683,17 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.492,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.967,
+            "history_p50": 0.417,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -668,21 +743,21 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
-            "share": 0.078,
+            "share": 0.157,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 207.8,
-            "history_rain_mm_p20": 118.3,
-            "history_rain_mm_p50": 203.5,
+            "forecast_rain_mm_p50": 180.9,
+            "history_rain_mm_p20": 117.9,
+            "history_rain_mm_p50": 184.1,
             "years": 29
           },
           "wet": {
-            "share": 0.196,
+            "share": 0.098,
             "normal": 0.2,
             "history_rain_mm_p80": 257.4
           },
@@ -695,28 +770,28 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.4,
+            "model_minus_history_c": 1.3,
             "forecast_tmin_c_min_p50": 12.6
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
-            "value": 0.389,
+            "value": 0.39,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.733,
             "history_p50": 0.369,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 316.1,
+            "rain_mm": 327.3,
             "from": "2026-09-01",
-            "to": "2026-12-17",
-            "history_p50_mm": 347.1,
-            "share_years_drier": 0.4,
-            "share_years_wetter": 0.6,
+            "to": "2026-12-18",
+            "history_p50_mm": 348.9,
+            "share_years_drier": 0.467,
+            "share_years_wetter": 0.533,
             "years": 30,
             "basis": "since the first planting month"
           },
@@ -768,21 +843,21 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
-            "share": 0.255,
+            "share": 0.196,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 201.0,
-            "history_rain_mm_p20": 143.5,
-            "history_rain_mm_p50": 195.3,
+            "forecast_rain_mm_p50": 193.1,
+            "history_rain_mm_p20": 131.0,
+            "history_rain_mm_p50": 179.4,
             "years": 29
           },
           "wet": {
-            "share": 0.235,
+            "share": 0.216,
             "normal": 0.2,
             "history_rain_mm_p80": 247.9
           },
@@ -795,13 +870,32 @@
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.1,
+            "model_minus_history_c": 2.0,
             "forecast_tmin_c_min_p50": 13.5
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.306,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.467,
+            "history_p50": 0.313,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 156.1,
+            "from": "2026-11-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 182.4,
+            "share_years_drier": 0.4,
+            "share_years_wetter": 0.6,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -850,21 +944,21 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-01-31",
-            "days": 40
+            "days": 39
           },
           "members": 51,
           "dry": {
-            "share": 0.196,
+            "share": 0.412,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 97.8,
-            "history_rain_mm_p20": 80.9,
-            "history_rain_mm_p50": 103.1,
+            "forecast_rain_mm_p50": 91.8,
+            "history_rain_mm_p20": 79.0,
+            "history_rain_mm_p50": 103.0,
             "years": 29
           },
           "wet": {
-            "share": 0.255,
+            "share": 0.176,
             "normal": 0.2,
             "history_rain_mm_p80": 138.6
           },
@@ -877,21 +971,21 @@
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
             "value": 0.274,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.633,
             "history_p50": 0.256,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 322.9,
+            "rain_mm": 323.1,
             "from": "2026-06-01",
-            "to": "2026-12-17",
-            "history_p50_mm": 363.1,
+            "to": "2026-12-18",
+            "history_p50_mm": 373.2,
             "share_years_drier": 0.4,
             "share_years_wetter": 0.6,
             "years": 30,
@@ -962,29 +1056,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.039,
             "normal": 0.2,
             "forecast_rain_mm_p50": 64.5,
-            "history_rain_mm_p20": 31.6,
-            "history_rain_mm_p50": 52.3,
+            "history_rain_mm_p20": 30.7,
+            "history_rain_mm_p50": 52.2,
             "years": 29
           },
           "wet": {
-            "share": 0.314,
+            "share": 0.333,
             "normal": 0.2,
-            "history_rain_mm_p80": 74.8
+            "history_rain_mm_p80": 73.1
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 5.7,
+            "model_minus_history_c": 5.6,
             "forecast_tmin_c_min_p50": -12.5
           }
         },
@@ -1108,29 +1202,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.294,
             "normal": 0.2,
             "forecast_rain_mm_p50": 58.8,
-            "history_rain_mm_p20": 46.8,
-            "history_rain_mm_p50": 72.4,
+            "history_rain_mm_p20": 46.7,
+            "history_rain_mm_p50": 72.1,
             "years": 29
           },
           "wet": {
-            "share": 0.196,
+            "share": 0.216,
             "normal": 0.2,
-            "history_rain_mm_p80": 99.3
+            "history_rain_mm_p80": 95.9
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 4.4,
+            "model_minus_history_c": 4.3,
             "forecast_tmin_c_min_p50": -9.3
           }
         },
@@ -1195,29 +1289,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 99.1,
-            "history_rain_mm_p20": 55.3,
-            "history_rain_mm_p50": 81.1,
+            "forecast_rain_mm_p50": 99.0,
+            "history_rain_mm_p20": 52.9,
+            "history_rain_mm_p50": 79.4,
             "years": 29
           },
           "wet": {
-            "share": 0.353,
+            "share": 0.373,
             "normal": 0.2,
-            "history_rain_mm_p80": 104.6
+            "history_rain_mm_p80": 104.2
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 3.0,
+            "model_minus_history_c": 3.1,
             "forecast_tmin_c_min_p50": -3.6
           }
         },
@@ -1287,29 +1381,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.02,
             "normal": 0.2,
             "forecast_rain_mm_p50": 69.0,
-            "history_rain_mm_p20": 29.9,
+            "history_rain_mm_p20": 29.6,
             "history_rain_mm_p50": 49.7,
             "years": 29
           },
           "wet": {
-            "share": 0.412,
+            "share": 0.471,
             "normal": 0.2,
-            "history_rain_mm_p80": 77.8
+            "history_rain_mm_p80": 70.7
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 4.2,
+            "model_minus_history_c": 4.1,
             "forecast_tmin_c_min_p50": -6.4
           }
         },
@@ -1367,9 +1461,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -1381,9 +1475,9 @@
             "years": 29
           },
           "wet": {
-            "share": 0.941,
+            "share": 0.961,
             "normal": 0.2,
-            "history_rain_mm_p80": 39.5
+            "history_rain_mm_p80": 38.8
           },
           "frost": {
             "status": "ok",
@@ -1447,9 +1541,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -1463,13 +1557,13 @@
           "wet": {
             "share": 0.118,
             "normal": 0.2,
-            "history_rain_mm_p80": 30.6
+            "history_rain_mm_p80": 30.5
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 3.2,
+            "model_minus_history_c": 3.1,
             "forecast_tmin_c_min_p50": 8.3
           }
         },
@@ -1525,9 +1619,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
@@ -1607,9 +1701,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
@@ -1623,7 +1717,7 @@
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 1.6
+            "history_rain_mm_p80": 1.4
           },
           "heat": {
             "status": "ok",
@@ -1631,33 +1725,33 @@
             "share": 0.0,
             "normal": 0.1,
             "forecast_days_p50": 0.0,
-            "history_days_p90": 8.0,
-            "history_days_mean": 2.9,
-            "model_minus_history_c": -1.0
+            "history_days_p90": 7.100000000000001,
+            "history_days_mean": 2.6,
+            "model_minus_history_c": -1.2
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.2,
+            "model_minus_history_c": 0.9,
             "forecast_tmin_c_min_p50": 16.8
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
             "value": 0.204,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.5,
             "history_p50": 0.201,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 1088.5,
+            "rain_mm": 1096.4,
             "from": "2026-05-01",
-            "to": "2026-12-17",
+            "to": "2026-12-18",
             "history_p50_mm": 1018.4,
             "share_years_drier": 0.6,
             "share_years_wetter": 0.4,
@@ -1710,23 +1804,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 24.9,
-            "history_rain_mm_p20": 6.3,
+            "forecast_rain_mm_p50": 24.3,
+            "history_rain_mm_p20": 5.6,
             "history_rain_mm_p50": 16.0,
             "years": 29
           },
           "wet": {
             "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 43.5
+            "history_rain_mm_p80": 42.4
           },
           "heat": {
             "status": "ok",
@@ -1742,13 +1836,32 @@
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.1,
+            "model_minus_history_c": 2.0,
             "forecast_tmin_c_min_p50": 20.9
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.372,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.267,
+            "history_p50": 0.399,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 338.0,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 441.7,
+            "share_years_drier": 0.1,
+            "share_years_wetter": 0.9,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -1796,23 +1909,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 595.1,
-            "history_rain_mm_p20": 344.8,
-            "history_rain_mm_p50": 448.1,
+            "forecast_rain_mm_p50": 577.3,
+            "history_rain_mm_p20": 342.2,
+            "history_rain_mm_p50": 440.1,
             "years": 29
           },
           "wet": {
-            "share": 0.471,
+            "share": 0.392,
             "normal": 0.2,
-            "history_rain_mm_p80": 610.8
+            "history_rain_mm_p80": 609.4
           },
           "heat": {
             "status": "ok",
@@ -1833,8 +1946,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.342,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.233,
+            "history_p50": 0.403,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 437.4,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 588.4,
+            "share_years_drier": 0.233,
+            "share_years_wetter": 0.767,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -1852,35 +1984,54 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 491.6,
-            "history_rain_mm_p20": 229.8,
-            "history_rain_mm_p50": 300.1,
+            "forecast_rain_mm_p50": 479.5,
+            "history_rain_mm_p20": 220.8,
+            "history_rain_mm_p50": 290.5,
             "years": 29
           },
           "wet": {
-            "share": 0.902,
+            "share": 0.863,
             "normal": 0.2,
-            "history_rain_mm_p80": 398.3
+            "history_rain_mm_p80": 395.6
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 0.9,
+            "model_minus_history_c": 0.8,
             "forecast_tmin_c_min_p50": 22.8
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.465,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.6,
+            "history_p50": 0.462,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 936.4,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 743.8,
+            "share_years_drier": 0.867,
+            "share_years_wetter": 0.133,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -1898,23 +2049,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 356.7,
-            "history_rain_mm_p20": 156.7,
-            "history_rain_mm_p50": 275.0,
+            "forecast_rain_mm_p50": 337.1,
+            "history_rain_mm_p20": 150.6,
+            "history_rain_mm_p50": 272.2,
             "years": 29
           },
           "wet": {
-            "share": 0.471,
+            "share": 0.392,
             "normal": 0.2,
-            "history_rain_mm_p80": 358.0
+            "history_rain_mm_p80": 355.1
           },
           "frost": {
             "status": "ok",
@@ -1925,8 +2076,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.476,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.367,
+            "history_p50": 0.484,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 1025.1,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 735.0,
+            "share_years_drier": 1.0,
+            "share_years_wetter": 0.0,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -1974,48 +2144,48 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.078,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 28.4,
-            "history_rain_mm_p20": 0.6,
-            "history_rain_mm_p50": 5.7,
+            "forecast_rain_mm_p50": 5.6,
+            "history_rain_mm_p20": 0.4,
+            "history_rain_mm_p50": 5.3,
             "years": 30
           },
           "wet": {
-            "share": 0.98,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 16.3
+            "history_rain_mm_p80": 15.5
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": -0.4,
-            "forecast_tmin_c_min_p50": 11.8
+            "model_minus_history_c": 0.2,
+            "forecast_tmin_c_min_p50": 12.4
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
-            "value": 0.222,
+            "value": 0.224,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.0,
-            "history_p50": 0.276,
+            "history_p50": 0.275,
             "years": 30
           },
           "season_rain": {
             "rain_mm": 296.8,
             "from": "2026-05-01",
-            "to": "2026-12-17",
-            "history_p50_mm": 279.5,
+            "to": "2026-12-18",
+            "history_p50_mm": 285.5,
             "share_years_drier": 0.567,
             "share_years_wetter": 0.433,
             "years": 30,
@@ -2069,9 +2239,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
@@ -2079,7 +2249,7 @@
             "normal": 0.2,
             "forecast_rain_mm_p50": 0.0,
             "history_rain_mm_p20": 0.0,
-            "history_rain_mm_p50": 0.5,
+            "history_rain_mm_p50": 0.3,
             "years": 30
           },
           "wet": {
@@ -2096,21 +2266,21 @@
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
-            "value": 0.186,
+            "value": 0.187,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.933,
-            "history_p50": 0.165,
+            "history_p50": 0.164,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 213.5,
+            "rain_mm": 213.9,
             "from": "2026-05-01",
-            "to": "2026-12-17",
-            "history_p50_mm": 201.8,
+            "to": "2026-12-18",
+            "history_p50_mm": 202.2,
             "share_years_drier": 0.633,
             "share_years_wetter": 0.367,
             "years": 30,
@@ -2169,23 +2339,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.157,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 107.2,
-            "history_rain_mm_p20": 74.6,
-            "history_rain_mm_p50": 124.7,
+            "forecast_rain_mm_p50": 99.3,
+            "history_rain_mm_p20": 66.8,
+            "history_rain_mm_p50": 123.8,
             "years": 29
           },
           "wet": {
-            "share": 0.294,
+            "share": 0.255,
             "normal": 0.2,
-            "history_rain_mm_p80": 169.1
+            "history_rain_mm_p80": 168.9
           },
           "heat": {
             "status": "withheld_bias",
@@ -2196,28 +2366,28 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 0.9,
+            "model_minus_history_c": 0.8,
             "forecast_tmin_c_min_p50": 13.0
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
-            "value": 0.312,
+            "value": 0.316,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.2,
-            "history_p50": 0.335,
+            "history_p50": 0.332,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 257.4,
+            "rain_mm": 276.7,
             "from": "2026-09-01",
-            "to": "2026-12-17",
+            "to": "2026-12-18",
             "history_p50_mm": 193.3,
-            "share_years_drier": 0.867,
-            "share_years_wetter": 0.133,
+            "share_years_drier": 0.9,
+            "share_years_wetter": 0.1,
             "years": 30,
             "basis": "since the first planting month"
           },
@@ -2269,28 +2439,28 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.02,
             "normal": 0.2,
             "forecast_rain_mm_p50": 173.9,
-            "history_rain_mm_p20": 88.8,
-            "history_rain_mm_p50": 144.2,
+            "history_rain_mm_p20": 83.7,
+            "history_rain_mm_p50": 135.7,
             "years": 29
           },
           "wet": {
             "share": 0.51,
             "normal": 0.2,
-            "history_rain_mm_p80": 171.0
+            "history_rain_mm_p80": 170.6
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": -2.2
+            "model_minus_history_c": -2.3
           },
           "frost": {
             "status": "ok",
@@ -2301,8 +2471,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.165,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.367,
+            "history_p50": 0.17,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 13.6,
+            "from": "2026-12-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 49.8,
+            "share_years_drier": 0.067,
+            "share_years_wetter": 0.933,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2350,23 +2539,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.275,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 274.0,
-            "history_rain_mm_p20": 232.1,
-            "history_rain_mm_p50": 293.2,
+            "forecast_rain_mm_p50": 269.4,
+            "history_rain_mm_p20": 227.1,
+            "history_rain_mm_p50": 292.8,
             "years": 29
           },
           "wet": {
             "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 393.6
+            "history_rain_mm_p80": 391.9
           },
           "heat": {
             "status": "ok",
@@ -2374,9 +2563,9 @@
             "share": 0.0,
             "normal": 0.1,
             "forecast_days_p50": 0.0,
-            "history_days_p90": 4.0,
-            "history_days_mean": 0.8,
-            "model_minus_history_c": -0.5
+            "history_days_p90": 3.1999999999999993,
+            "history_days_mean": 0.7,
+            "model_minus_history_c": -0.6
           },
           "frost": {
             "status": "ok",
@@ -2387,8 +2576,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.226,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.6,
+            "history_p50": 0.221,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 149.0,
+            "from": "2026-11-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 175.2,
+            "share_years_drier": 0.233,
+            "share_years_wetter": 0.767,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2436,23 +2644,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.039,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 371.6,
-            "history_rain_mm_p20": 231.7,
-            "history_rain_mm_p50": 360.7,
+            "forecast_rain_mm_p50": 371.3,
+            "history_rain_mm_p20": 223.7,
+            "history_rain_mm_p50": 344.8,
             "years": 29
           },
           "wet": {
             "share": 0.255,
             "normal": 0.2,
-            "history_rain_mm_p80": 433.1
+            "history_rain_mm_p80": 426.1
           },
           "heat": {
             "status": "degenerate",
@@ -2469,8 +2677,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.218,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.367,
+            "history_p50": 0.229,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 218.2,
+            "from": "2026-11-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 185.8,
+            "share_years_drier": 0.7,
+            "share_years_wetter": 0.3,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2518,23 +2745,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
-            "share": 0.196,
+            "share": 0.216,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 369.1,
-            "history_rain_mm_p20": 289.6,
+            "forecast_rain_mm_p50": 363.8,
+            "history_rain_mm_p20": 287.8,
             "history_rain_mm_p50": 390.0,
             "years": 29
           },
           "wet": {
             "share": 0.039,
             "normal": 0.2,
-            "history_rain_mm_p80": 533.5
+            "history_rain_mm_p80": 531.0
           },
           "heat": {
             "status": "ok",
@@ -2555,8 +2782,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.261,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.167,
+            "history_p50": 0.28,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 149.4,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 170.8,
+            "share_years_drier": 0.4,
+            "share_years_wetter": 0.6,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2606,33 +2852,33 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.431,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 298.7,
+            "forecast_rain_mm_p50": 298.5,
             "history_rain_mm_p20": 268.8,
-            "history_rain_mm_p50": 337.7,
+            "history_rain_mm_p50": 336.5,
             "years": 29
           },
           "wet": {
             "share": 0.039,
             "normal": 0.2,
-            "history_rain_mm_p80": 480.3
+            "history_rain_mm_p80": 478.1
           },
           "heat": {
             "status": "ok",
             "threshold_c": 35.0,
             "share": 0.0,
             "normal": 0.1,
-            "forecast_days_p50": 4.0,
+            "forecast_days_p50": 3.0,
             "history_days_p90": 13.2,
-            "history_days_mean": 4.3,
-            "model_minus_history_c": -0.5
+            "history_days_mean": 4.2,
+            "model_minus_history_c": -0.6
           },
           "frost": {
             "status": "ok",
@@ -2643,8 +2889,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.347,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.033,
+            "history_p50": 0.408,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 160.1,
+            "from": "2026-10-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 259.2,
+            "share_years_drier": 0.033,
+            "share_years_wetter": 0.967,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2694,28 +2959,28 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
-            "share": 0.157,
+            "share": 0.098,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 4.7,
-            "history_rain_mm_p20": 2.2,
-            "history_rain_mm_p50": 6.1,
+            "forecast_rain_mm_p50": 4.0,
+            "history_rain_mm_p20": 1.5,
+            "history_rain_mm_p50": 5.8,
             "years": 30
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 29.5
+            "history_rain_mm_p80": 23.9
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": 3.6
+            "model_minus_history_c": 3.7
           },
           "frost": {
             "status": "ok",
@@ -2726,21 +2991,21 @@
           }
         },
         "observed": {
-          "latest_day": "2026-12-17",
+          "latest_day": "2026-12-18",
           "soil": {
-            "value": 0.252,
+            "value": 0.251,
             "unit": "m3/m3",
-            "from": "2026-12-11",
-            "to": "2026-12-17",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
             "share_years_drier": 0.0,
             "history_p50": 0.299,
             "years": 30
           },
           "season_rain": {
-            "rain_mm": 770.1,
+            "rain_mm": 771.4,
             "from": "2026-03-01",
-            "to": "2026-12-17",
-            "history_p50_mm": 1192.8,
+            "to": "2026-12-18",
+            "history_p50_mm": 1194.5,
             "share_years_drier": 0.0,
             "share_years_wetter": 1.0,
             "years": 30,
@@ -2794,23 +3059,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.078,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 392.7,
-            "history_rain_mm_p20": 284.7,
-            "history_rain_mm_p50": 419.2,
+            "forecast_rain_mm_p50": 386.6,
+            "history_rain_mm_p20": 275.4,
+            "history_rain_mm_p50": 406.4,
             "years": 29
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 540.2
+            "history_rain_mm_p80": 535.9
           },
           "heat": {
             "status": "degenerate",
@@ -2827,8 +3092,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.427,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.7,
+            "history_p50": 0.406,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 368.5,
+            "from": "2026-11-01",
+            "to": "2026-12-18",
+            "history_p50_mm": 372.6,
+            "share_years_drier": 0.5,
+            "share_years_wetter": 0.5,
+            "years": 30,
+            "basis": "since the first planting month"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2878,8 +3162,17 @@
           "status": "out_of_season"
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.147,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.433,
+            "history_p50": 0.149,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2930,8 +3223,17 @@
           "status": "out_of_season"
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.203,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.367,
+            "history_p50": 0.208,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -2981,8 +3283,17 @@
           "status": "out_of_season"
         },
         "observed": {
-          "status": "error",
-          "error": "TimeoutError: ERA5 recent-data time budget spent; next run"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.222,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.167,
+            "history_p50": 0.236,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3091,9 +3402,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3168,23 +3479,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.471,
             "normal": 0.2,
             "forecast_rain_mm_p50": 26.1,
-            "history_rain_mm_p20": 24.3,
-            "history_rain_mm_p50": 53.8,
+            "history_rain_mm_p20": 24.4,
+            "history_rain_mm_p50": 48.7,
             "years": 29
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 145.5
+            "history_rain_mm_p80": 145.3
           },
           "frost": {
             "status": "ok",
@@ -3214,23 +3525,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.196,
             "normal": 0.2,
             "forecast_rain_mm_p50": 11.5,
-            "history_rain_mm_p20": 6.7,
-            "history_rain_mm_p50": 17.3,
+            "history_rain_mm_p20": 6.5,
+            "history_rain_mm_p50": 17.2,
             "years": 29
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 41.3
+            "history_rain_mm_p80": 41.2
           },
           "frost": {
             "status": "withheld_bias",
@@ -3241,8 +3552,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.32,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.233,
+            "history_p50": 0.36,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 364.7,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 354.9,
+            "share_years_drier": 0.533,
+            "share_years_wetter": 0.467,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3260,23 +3590,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
-            "share": 0.333,
+            "share": 0.275,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 328.7,
-            "history_rain_mm_p20": 271.6,
-            "history_rain_mm_p50": 342.3,
+            "forecast_rain_mm_p50": 328.6,
+            "history_rain_mm_p20": 264.8,
+            "history_rain_mm_p50": 333.6,
             "years": 29
           },
           "wet": {
             "share": 0.176,
             "normal": 0.2,
-            "history_rain_mm_p80": 438.5
+            "history_rain_mm_p80": 432.8
           },
           "frost": {
             "status": "ok",
@@ -3287,8 +3617,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.499,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.933,
+            "history_p50": 0.466,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 617.2,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 423.9,
+            "share_years_drier": 0.967,
+            "share_years_wetter": 0.033,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3306,23 +3655,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 506.9,
-            "history_rain_mm_p20": 107.7,
-            "history_rain_mm_p50": 190.5,
+            "forecast_rain_mm_p50": 494.7,
+            "history_rain_mm_p20": 106.3,
+            "history_rain_mm_p50": 186.3,
             "years": 29
           },
           "wet": {
-            "share": 0.98,
+            "share": 1.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 356.1
+            "history_rain_mm_p80": 341.9
           },
           "frost": {
             "status": "withheld_bias",
@@ -3333,8 +3682,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.418,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.633,
+            "history_p50": 0.415,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 4186.7,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 3772.7,
+            "share_years_drier": 0.933,
+            "share_years_wetter": 0.067,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3352,23 +3720,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 71.7,
-            "history_rain_mm_p20": 14.3,
-            "history_rain_mm_p50": 38.3,
+            "forecast_rain_mm_p50": 71.5,
+            "history_rain_mm_p20": 12.1,
+            "history_rain_mm_p50": 38.2,
             "years": 29
           },
           "wet": {
             "share": 0.451,
             "normal": 0.2,
-            "history_rain_mm_p80": 76.1
+            "history_rain_mm_p80": 75.7
           },
           "frost": {
             "status": "withheld_bias",
@@ -3379,8 +3747,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.369,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.3,
+            "history_p50": 0.383,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 250.5,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 302.2,
+            "share_years_drier": 0.233,
+            "share_years_wetter": 0.767,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3398,17 +3785,17 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.51,
             "normal": 0.2,
             "forecast_rain_mm_p50": 20.3,
-            "history_rain_mm_p20": 21.0,
-            "history_rain_mm_p50": 38.6,
+            "history_rain_mm_p20": 20.5,
+            "history_rain_mm_p50": 37.0,
             "years": 29
           },
           "wet": {
@@ -3420,13 +3807,32 @@
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.4,
+            "model_minus_history_c": 2.5,
             "forecast_tmin_c_min_p50": 20.9
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.338,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.1,
+            "history_p50": 0.362,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 164.3,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 308.0,
+            "share_years_drier": 0.0,
+            "share_years_wetter": 1.0,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3444,9 +3850,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3454,13 +3860,13 @@
             "normal": 0.2,
             "forecast_rain_mm_p50": 6.6,
             "history_rain_mm_p20": 9.9,
-            "history_rain_mm_p50": 22.0,
+            "history_rain_mm_p50": 21.4,
             "years": 29
           },
           "wet": {
-            "share": 0.039,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 39.2
+            "history_rain_mm_p80": 37.3
           },
           "frost": {
             "status": "withheld_bias",
@@ -3471,8 +3877,27 @@
           }
         },
         "observed": {
-          "status": "error",
-          "error": "RuntimeError: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: HTTPSConnectionPool(host='archive-api.open-me"
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.335,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.1,
+            "history_p50": 0.366,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 159.2,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 237.4,
+            "share_years_drier": 0.133,
+            "share_years_wetter": 0.867,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3490,9 +3915,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3536,9 +3961,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3582,9 +4007,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3628,35 +4053,54 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.255,
             "normal": 0.2,
             "forecast_rain_mm_p50": 365.3,
-            "history_rain_mm_p20": 285.8,
-            "history_rain_mm_p50": 370.3,
+            "history_rain_mm_p20": 285.2,
+            "history_rain_mm_p50": 366.5,
             "years": 29
           },
           "wet": {
-            "share": 0.039,
+            "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 463.8
+            "history_rain_mm_p80": 447.1
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.3,
+            "model_minus_history_c": 2.2,
             "forecast_tmin_c_min_p50": 18.7
           }
         },
         "observed": {
-          "status": "no_history",
-          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+          "latest_day": "2026-12-18",
+          "soil": {
+            "value": 0.472,
+            "unit": "m3/m3",
+            "from": "2026-12-12",
+            "to": "2026-12-18",
+            "share_years_drier": 0.833,
+            "history_p50": 0.413,
+            "years": 30
+          },
+          "season_rain": {
+            "rain_mm": 492.1,
+            "from": "2026-09-20",
+            "to": "2026-12-18",
+            "history_p50_mm": 442.8,
+            "share_years_drier": 0.767,
+            "share_years_wetter": 0.233,
+            "years": 30,
+            "basis": "last 90 days"
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -3674,23 +4118,23 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
             "share": 0.902,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 174.3,
-            "history_rain_mm_p20": 247.7,
-            "history_rain_mm_p50": 407.3,
+            "forecast_rain_mm_p50": 172.8,
+            "history_rain_mm_p20": 243.1,
+            "history_rain_mm_p50": 377.0,
             "years": 29
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 557.3
+            "history_rain_mm_p80": 548.2
           },
           "frost": {
             "status": "ok",
@@ -3754,9 +4198,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
@@ -3776,7 +4220,7 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": -0.4,
+            "model_minus_history_c": -0.5,
             "forecast_tmin_c_min_p50": 9.3
           }
         },
@@ -3833,29 +4277,29 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2026-12-31",
-            "days": 9
+            "days": 8
           },
           "members": 51,
           "dry": {
-            "share": 0.078,
+            "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 1.3,
+            "forecast_rain_mm_p50": 1.1,
             "history_rain_mm_p20": 0.2,
-            "history_rain_mm_p50": 3.4,
+            "history_rain_mm_p50": 2.2,
             "years": 30
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 9.0
+            "history_rain_mm_p80": 7.3
           },
           "frost": {
             "status": "ok",
             "share": 1.0,
             "history_share_years": 0.967,
-            "model_minus_history_c": 1.2,
+            "model_minus_history_c": 1.3,
             "forecast_tmin_c_min_p50": -4.2
           }
         },
@@ -3911,9 +4355,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -3989,9 +4433,9 @@
         "forecast": {
           "status": "ok",
           "window": {
-            "from": "2026-12-23",
+            "from": "2026-12-24",
             "to": "2027-02-06",
-            "days": 46
+            "days": 45
           },
           "members": 51,
           "dry": {
@@ -4074,7 +4518,7 @@
     ],
     "coverage": {
       "forecast_ok": 56,
-      "observed_ok": 7,
+      "observed_ok": 33,
       "total": 56,
       "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
     }
