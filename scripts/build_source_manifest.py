@@ -13,6 +13,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+import _schedule
 from _common import DATA_DIR, write_json
 
 TODAY = date.today()
@@ -875,7 +876,7 @@ def _meta_reason(meta):
         return None
     why = meta.get("reason")
     why = why.strip() if isinstance(why, str) and why.strip() else None
-    kept = _kept_text(meta.get("kept_last_good"))
+    kept = _kept_text(meta.get("kept_last_good") or meta.get("check_missed"))
     if kept and why:
         return f"{kept}; previous file: {why}"
     return kept or why
@@ -925,7 +926,8 @@ def infer_status(spec, envelope, count, period):
     explicit = str(meta.get("status") or "").lower()
     # 2026-12-21 review: a kept file is a failed refresh whatever status the kept file itself carries (a kept "ok"
     # file read healthy). Its own account of the earlier run follows as "previous file: ...".
-    if meta.get("kept_last_good"):
+    # 2026-12-24: unless the feed has a release calendar and the copy is not behind it; main() then reports the miss.
+    if (meta.get("kept_last_good") or meta.get("check_missed")) and not _schedule.is_current(spec.get("file"), envelope):
         _detail = _rows_detail(meta)
         return "degraded", _meta_reason(dict(meta, reason=_detail) if _detail else meta)
     if explicit == "manual":
@@ -1068,6 +1070,11 @@ def main():
         }
         if "review_days" in spec:
             rows[spec["key"]]["review_days"] = spec["review_days"]
+        _miss = meta.get("check_missed") or meta.get("kept_last_good")
+        _on_schedule = bool(_miss) and _schedule.is_current(spec["file"], envelope)
+        if _miss and (_plan := _schedule.schedule(spec["file"], envelope)):
+            rows[spec["key"]]["schedule"] = _plan
+            rows[spec["key"]]["missed"] = {"since": _miss.get("since") if isinstance(_miss, dict) else None, "reason": _kept_text(_miss)}
         # Data-vintage check (see DATA_DATE). Only an "ok" feed is demoted; a feed
         # already degraded/failed keeps the more specific reason.
         _data_stale = False
@@ -1100,7 +1107,7 @@ def main():
         # static deep-link helpers, which are expected to be old by design.
         _age = rows[spec["key"]]["age_days"]
         _is_manual = (status == "manual") or (spec.get("mode") == "manual")
-        _is_stale = (_age is not None) and (_age > STALE_AFTER_DAYS) and not _is_manual
+        _is_stale = (_age is not None) and (_age > STALE_AFTER_DAYS) and not _is_manual and not _on_schedule
         rows[spec["key"]]["stale"] = bool(_is_stale or _data_stale)
         if _data_stale:
             summary["stale_data_sources"] += 1

@@ -36,7 +36,7 @@ def get(url: str, deadline: float, headers: dict | None = None, **kw):
     """http_get with the generic agent. `deadline` is a time.monotonic() value no attempt may pass."""
     if time.monotonic() >= deadline:
         raise RuntimeError(f"out of time before GET {url}")
-    return http_get(url, headers={**HEADERS, "Accept": "*/*", **(headers or {})}, timeout=45, deadline=deadline, **kw)
+    return http_get(url, headers={**HEADERS, "Accept": "*/*", **(headers or {})}, timeout=25, deadline=deadline, **kw)
 
 
 def fetch_all(fn, items, workers=6) -> list:
@@ -53,6 +53,18 @@ def unchanged(filename: str, urls: list, parser: int) -> dict | None:
         m = env["_meta"]
         same = m.get("status") == "ok" and m.get("release_urls") == sorted(urls) and m.get("parser") == parser
         return env if same and env.get("data") else None
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return None
+
+
+def nothing_new(filename: str, links: dict, parser: int) -> dict | None:
+    """The stored envelope when the first listing page (`links`) shows no issue of the newest season that it was not built
+    from: one request instead of the whole listing. A reissue of an issue further back is found at the next new issue."""
+    try:
+        env = json.loads((DATA_DIR / filename).read_text())
+        season = max(y for y, _ in links)
+        new = {u for (y, _), u in links.items() if y == season} - set(env["_meta"]["release_urls"])
+        return None if new or env["data"]["season"] != season else unchanged(filename, env["_meta"]["release_urls"], parser)
     except (OSError, ValueError, KeyError, AttributeError, TypeError):
         return None
 

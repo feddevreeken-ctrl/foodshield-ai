@@ -85,9 +85,10 @@ OUTPUT: data/asap.json
 """
 import csv
 import io
+import time
 import zipfile
 
-from _common import http_get, keep_last_good, write_json
+from _common import confirm_unchanged, http_get, http_head, keep_last_good, stored, write_json
 
 ZIP_URL = "https://agricultural-production-hotspots.ec.europa.eu/files/hotspots_ts.zip"
 SOURCE_URL = "https://agricultural-production-hotspots.ec.europa.eu/"
@@ -222,10 +223,19 @@ NAME_ALIASES = {
 REFERENCE_COUNTRIES = ("SDN", "SSD", "SOM", "ETH", "MOZ", "MDG", "AFG", "YEM")
 
 
-def _download_csv_text():
+def _confirmed(upstream):
+    """True when our stored copy was built from exactly this upstream file; it is then only marked as checked."""
+    env = stored("asap.json")
+    if not env or not upstream.get("last_modified") or env["_meta"].get("upstream") != upstream:
+        return False
+    confirm_unchanged("asap.json", env)
+    return True
+
+
+def _download_csv_text(deadline=None):
     """Fetch the zip and return hotspots_ts.csv as text. In memory, no temp files."""
     # Two quick tries, not the patient schedule: its waits alone (225 s) left the mirror no time in a 300 s step.
-    r = http_get(ZIP_URL, timeout=60, retries=2)
+    r = http_get(ZIP_URL, timeout=60, retries=2, deadline=deadline)
     blob = r.content or b""
     if len(blob) < 100_000:
         raise RuntimeError(f"zip is only {len(blob)} bytes — upstream is serving an error page")
@@ -243,18 +253,23 @@ def _download_csv_text():
     return text
 
 
-def _download_hdx_text():
-    """JRC's own HDX mirror of the series. -> CSV text (comma-delimited)."""
-    pkg = http_get(HDX_PACKAGE, timeout=60).json()
-    urls = [r.get("url") for r in (pkg.get("result") or {}).get("resources") or []
+def _hdx_file(deadline=None):
+    """(url, last_modified) of the CSV in JRC's own HDX mirror of the series."""
+    pkg = http_get(HDX_PACKAGE, timeout=30, deadline=deadline).json()
+    urls = [(r.get("url"), r.get("last_modified")) for r in (pkg.get("result") or {}).get("resources") or []
             if (r.get("format") or "").upper() == "CSV" and r.get("url")]
     if not urls:
         raise RuntimeError("HDX asap-hotspots-monthly has no CSV resource")
-    r = http_get(urls[0], timeout=60, retries=2)
+    return urls[0]
+
+
+def _download_hdx_text(url, deadline=None):
+    """The mirror's CSV as text (comma-delimited)."""
+    r = http_get(url, timeout=60, retries=2, deadline=deadline)
     text = (r.content or b"").decode("utf-8-sig")
     if len(text) < 100_000:
         raise RuntimeError(f"HDX CSV is only {len(text)} chars")
-    print(f"  [ok] HDX mirror {urls[0].rsplit('/', 1)[-1]}: {len(text)} chars")
+    print(f"  [ok] HDX mirror {url.rsplit('/', 1)[-1]}: {len(text)} chars")
     return text
 
 
@@ -294,13 +309,21 @@ def _stress_score(code, units_crop, hist_max_crop):
 
 
 def main():
-    via, src_url = "JRC", SOURCE_URL
+    via, src_url, started = "JRC", SOURCE_URL, time.monotonic()
     try:
-        text, delim = _download_csv_text(), ";"
+        # A dead JRC host costs one short wait here and then the mirror has the rest of the step.
+        upstream = {"via": "JRC", "last_modified": http_head(ZIP_URL).get("Last-Modified")}
+        if _confirmed(upstream):
+            return
+        text, delim = _download_csv_text(started + 130), ";"
     except Exception as e:
         print(f"  [warn] JRC zip failed ({e}); trying JRC's HDX mirror")
         try:
-            text, delim, via, src_url = _download_hdx_text(), ",", "HDX", HDX_URL
+            url, modified = _hdx_file(started + 270)
+            upstream = {"via": "HDX", "last_modified": modified}
+            if _confirmed(upstream):
+                return
+            text, delim, via, src_url = _download_hdx_text(url, started + 270), ",", "HDX", HDX_URL
         except Exception as e2:
             # v90 — DO NOT write an empty payload before failing. safe_run()
             # preserves the last good file only when a step RAISES; writing {}
@@ -375,6 +398,11 @@ def main():
     total_names = len({(r.get("asap0_name") or "").strip().strip('"')
                        for r in rows if (r.get("asap0_name") or "").strip()})
     latest_date = max((v["assessment_date"] for v in out.values()), default="none")
+    if not out:
+        keep_last_good("asap.json", "ASAP CSV held no country we could map")
+    have = max((v.get("assessment_date") or "" for v in (stored("asap.json") or {"data": {}})["data"].values()), default="")
+    if have > latest_date:   # the mirror can lag the JRC file our copy came from
+        keep_last_good("asap.json", f"ASAP via {via} ends {latest_date}, our copy ends {have}")
 
     print(f"[INFO] ASAP: {len(out)} countries mapped of {total_names} names in file "
           f"| latest assessment {latest_date}")
@@ -431,6 +459,7 @@ def main():
                "the series was read from JRC's own HDX dataset asap-hotspots-monthly (same columns, comma-delimited), "
                "which can lag the JRC site by days.")
         ),
+        meta={"upstream": upstream},
     )
 
 

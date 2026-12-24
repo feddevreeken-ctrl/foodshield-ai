@@ -115,25 +115,27 @@ def season_paused(release: date, today: date) -> bool:
 def main() -> int:
     deadline, today = time.monotonic() + 170, date.today()
     try:
-        links = {}
+        links, same = {}, None
         for page in range(8):
             found = _nass.zip_links(_nass.get(f"{PAGE}?page={page}", deadline).text, "prog")
             links.update(found)
+            if page == 0 and (same := _nass.nothing_new(OUT, found, PARSER)):
+                break
             if links and min(y for y, _ in found or links) < max(y for y, _ in links):
                 break
         else:
             raise ValueError("the listing never reached the season before, so this season may be incomplete")
         season = max(y for y, _ in links)
-        wanted = [links[k] for k in sorted(links) if k[0] == season]
+        wanted = same["_meta"]["release_urls"] if same else [links[k] for k in sorted(links) if k[0] == season]
         first, last = min(w for y, w in links if y == season), max(w for y, w in links if y == season)
-        if len(wanted) < (last - first + 1) - 2:
+        if not same and len(wanted) < (last - first + 1) - 2:
             raise ValueError(f"only {len(wanted)} of the {season} issues {first}-{last} are listed")
 
         def issue(url):
             t = _nass.tables(_nass.get(url, deadline).content)
             return _nass.released(t), [row for title, rows in t for row in parse_table(title, rows)]
 
-        same = _nass.unchanged(OUT, wanted, PARSER)
+        same = same or _nass.unchanged(OUT, wanted, PARSER)
         if same:
             release, latest = date.fromisoformat(same["data"]["released"]), []
         else:

@@ -18,6 +18,8 @@ from urllib.parse import urlsplit
 
 import requests
 
+import _schedule
+
 # Repo root: scripts/_common.py -> ../
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -171,7 +173,9 @@ def keep_last_good(filename, reason):
 
 def _stamp_kept(filename, reason):
     """Write _meta.kept_last_good onto an existing data file, atomically (a step alarm mid-write must not truncate the
-    last good file). Never raises: an unreadable or non-dict file is left exactly as it is, and a [WARN] says so."""
+    last good file). When the release calendar (_schedule.py) says the copy is still the publisher's newest release, the
+    marker is _meta.check_missed instead: readers go on using the file, the manifest still reports it. Never
+    raises: an unreadable or non-dict file is left exactly as it is, and a [WARN] says so."""
     path = DATA_DIR / filename
     try:
         env = json.loads(path.read_text())
@@ -179,8 +183,11 @@ def _stamp_kept(filename, reason):
             print(f"[WARN] _stamp_kept {filename}: not a JSON object, kept_last_good not stamped (reason: {str(reason)[:200]})")
             return
         meta = env.setdefault("_meta", {})
-        meta["kept_last_good"] = {"since": (meta.get("kept_last_good") or {}).get("since") or datetime.now(timezone.utc).isoformat(),
-                                  "reason": str(reason)[:300]}
+        before = meta.pop("kept_last_good", None) or meta.get("check_missed")
+        meta.pop("check_missed", None)
+        since = before.get("since") if isinstance(before, dict) else None
+        meta["check_missed" if _schedule.is_newest_release(filename, env) else "kept_last_good"] = {
+            "since": since or datetime.now(timezone.utc).isoformat(), "reason": str(reason)[:300]}
         tmp = path.with_suffix(path.suffix + ".tmp")
         tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
         os.replace(tmp, path)
@@ -252,6 +259,49 @@ def kept_but_fresh(meta, max_age_days, *, now=None):
     if gen.tzinfo is None:
         gen = gen.replace(tzinfo=timezone.utc)
     return ((now or datetime.now(timezone.utc)) - gen).total_seconds() <= max_age_days * 86400
+
+
+class NoAnswer(RuntimeError):
+    """The host gave no answer at all (no connection, or silence past the time limit)."""
+
+
+def http_head(url, *, headers=None, timeout=20):
+    """One cheap question before a big download: the response headers. An HTTP error or a page instead of a file gives
+    {} (unknown, so the caller downloads as usual); no answer raises NoAnswer and marks the host down for http_get."""
+    host = urlsplit(url).netloc
+    try:
+        r = requests.head(url, headers={"User-Agent": UA, **(headers or {})}, timeout=(CONNECT_TIMEOUT, timeout), allow_redirects=True)
+    except (requests.ConnectionError, requests.Timeout) as e:
+        _HOSTS_DOWN.add(host)
+        raise NoAnswer(f"HEAD {url} failed: {_net_cause(e)}") from e
+    _HOSTS_DOWN.discard(host)
+    if r.status_code != 200 or "text/html" in str(r.headers.get("Content-Type") or ""):
+        return {}
+    return r.headers
+
+
+def stored(filename):
+    """data/<filename> as an envelope when it holds data, else None."""
+    try:
+        env = json.loads((DATA_DIR / filename).read_text())
+        return env if env.get("data") and isinstance(env.get("_meta"), dict) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def confirm_unchanged(filename, env):
+    """The publisher confirmed that `env`, our stored copy, is still its newest: only generated_at moves."""
+    if not env.get("data"):
+        raise RuntimeError(f"{filename}: nothing stored to confirm")
+    meta = env["_meta"]
+    meta["generated_at"] = datetime.now(timezone.utc).isoformat()
+    meta.pop("kept_last_good", None)
+    meta.pop("check_missed", None)
+    path = DATA_DIR / filename
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(env, ensure_ascii=False, indent=2))
+    os.replace(tmp, path)
+    print(f"[OK] {filename}: the publisher has nothing newer, no download")
 
 
 def write_json(filename, payload, *, source=None, notes=None, status=None, meta=None, compact=False):

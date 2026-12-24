@@ -122,6 +122,7 @@ OUTPUT: data/gdacs.json
 """
 import json
 import os
+import time
 from datetime import date, datetime, timedelta
 
 from _common import COUNTRY_COORDS, DATA_DIR, http_get, write_json
@@ -189,7 +190,7 @@ ALERT_BASE = {"Green": 20, "Orange": 55, "Red": 85}
 ALERT_SPAN = 15  # points of intra-band refinement from episodealertscore
 
 
-def _fetch_type(event_type, from_date):
+def _fetch_type(event_type, from_date, deadline=None):
     """Return the raw feature list for one event type, paginating fully.
 
     Queried one type at a time on purpose: a single noisy type (FL in monsoon
@@ -206,7 +207,7 @@ def _fetch_type(event_type, from_date):
             "pageSize": PAGE_SIZE,
             "pageNumber": page,
         }
-        r = http_get(BASE, params=params, timeout=60, retries=3)
+        r = http_get(BASE, params=params, timeout=40, retries=3, deadline=deadline)
         # Trap 1: zero matches is 204 with an empty body, not an empty
         # FeatureCollection. Parsing this would raise a JSONDecodeError that
         # reads like an upstream outage.
@@ -521,9 +522,10 @@ def main():
           f"fromDate={from_date} (filters on event todate — see trap 3)")
 
     out, per_type, unmapped, no_country = {}, {}, [], []
+    deadline = time.monotonic() + 200
     try:
         for event_type in types:
-            features = _fetch_type(event_type, from_date)
+            features = _fetch_type(event_type, from_date, deadline)
             per_type[event_type] = len(features)
             for feature in features:
                 key, row = _row(feature, today, unmapped, no_country)
