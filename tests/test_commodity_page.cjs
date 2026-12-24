@@ -45,5 +45,22 @@ const ORD = { alert: 0, warning: 1, watch: 2 };
     while (k && !seen.has(k)) { seen.add(k); const n = K.neighbours(k).next; k = n && n.dataKey; }
     assert.equal(seen.size, rows.length);
   });
+  test('a reading opens with the clause the cause line is built on, and leaves out what the monitor set aside', () => {
+    const say = (reason, side, when = 'now') => D.reading({ reason, driver: { side, when } });
+    const mex = say('Very wet planting: 256 mm of rain in the 30 days to 15 Jun 2026 against a normal 101 mm, and the plants are still below normal; 26 days of 35 C or more during flowering to pod filling (14 is usual), and the crop cannot make that up later; El Niño published effect -7% (not scored at this stage); soybeans harvest Sep-Dec 2026', 'hot', 'earlier');
+    assert.match(mex, /^26 days of 35 C/); assert.match(mex, /256 mm.*still counts because the plants are below normal/); assert.doesNotMatch(mex, /El Niño|harvest Sep/);
+    assert.match(say('Too wet during planting: 405 mm in 30 days against 166 mm normal (SPI +2.1); flood water seen by satellite near the crop area, 23 Dec 2026', 'flood'), /^Flood water.*405 mm in 30 days, 166 mm is normal\.$/);
+    assert.match(say('Too wet during planting: 562 mm in 30 days against 190 mm normal (SPI +3.0); rests on one signal (rain)', 'wet'), /562 mm.*No other signal confirms it\.$/);
+    assert.match(say('Root-zone soil 29% drier than normal (week to 18 Dec 2026); very dry planting: 147 mm of rain in the 30 days to 15 Nov 2026 against a normal 215 mm', 'dry', 'earlier'), /^Very dry planting.*Root-zone soil 29% drier/);
+    cs.regions.filter(g => g.level in ORD).forEach(g => assert(D.reading(g).length > 12, g.id));
+  });
+  test('the main level carries the most exports; a level nobody ships from never leads', () => {
+    assert.equal(K.mainLevel({ alert: 0, warning: 0.4, watch: 23 }, 'warning'), 'watch');
+    assert.equal(K.mainLevel({ alert: 0, warning: 0, watch: 0 }, 'alert'), 'alert');
+  });
+  test('every price is per MT, and a price quoted per kg is multiplied by 1,000', () => {
+    const P = J('worldbank_pink_sheet').data.series;
+    rows.forEach(r => r.live.forEach(p => { const s = P[p.key]; assert.equal(p.unit, '/MT'); assert(Math.abs(p.value - s.latest_value * (/kg/.test(s.unit || '') ? 1000 : 1)) < 1e-6 * p.value, p.key); assert(Math.abs(p.H[p.H.length - 1].value / p.value - 1) < 0.01, p.key); }));
+  });
   console.log(passed + ' passed');
 })().catch(e => { console.error(e); process.exit(1); });
