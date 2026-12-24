@@ -4,8 +4,7 @@
      earlier years on file (the 5-year band), plus the year before (thin grey).
      "5 years": every month on file.
    Both views mark El Niño periods (NOAA CPC ONI >= 0.5, observed: shaded columns) and export measures on record for the
-   commodity (data/trade_restrictions.json, published notifications: hatched bars in a lane under the plot).
-   Corridor map: great-circle lines only, width by tonnes; no marks at the ends. */
+   commodity (data/trade_restrictions.json, published notifications: hatched bars in a lane under the plot). */
 (function () {
   'use strict';
   var K = window.CmdKit; if (!K) return;
@@ -60,6 +59,12 @@
       enso: (extra && extra.enso) || [], meas: (extra && extra.meas) || [] };
   }
 
+  /* Round prices for the gridlines: the smallest step of 1, 2, 2.5 or 5 that gives at most five lines. */
+  function ticks(lo, hi) {
+    var p = Math.pow(10, Math.floor(Math.log10(hi - lo)) - 1), st = [1, 2, 2.5, 5, 10, 20, 25, 50].map(function (k) { return k * p; }).filter(function (s) { return Math.floor(hi / s) - Math.ceil(lo / s) < 5; })[0], out = [];
+    for (var v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(v);
+    return out;
+  }
   function draw(fig) {
     var c = fig._m; if (!c) return;
     var five = fig.getAttribute('data-mode') === '5y', P = five ? c.all : c.pts, n = P.length;
@@ -74,7 +79,7 @@
     var xs = function (s) { var a = s.from < first ? 0 : idx(s.from), b = s.to > last ? n - 1 : idx(s.to); if (P[b] && P[b].month > s.to) b--; return [x(a) - step / 2, x(Math.max(a, b)) + step / 2]; };
     var clamp = function (v) { return Math.max(L, Math.min(W - R, v)); };
     var en = c.enso.filter(inWin).map(function (s) { var q = xs(s), a = clamp(q[0]), b = clamp(q[1]); return '<rect class="en" x="' + a.toFixed(1) + '" y="' + T + '" width="' + Math.max(2, b - a).toFixed(1) + '" height="' + (Hp - T - B) + '"/><text class="en-t" x="' + (a + 4).toFixed(1) + '" y="' + (T + 11) + '">El Niño' + (s.open ? ', ongoing' : '') + '</text>'; }).join('');
-    var tk = [0, 0.5, 1].map(function (f) { var v = lo + pad + f * (hi - lo - 2 * pad); return '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(K.money(c.p, v)) + '</text>'; }).join('');
+    var tk = ticks(lo, hi).map(function (v) { return '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(K.money(c.p, v)) + '</text>'; }).join('');
     var xt = P.map(function (d, i) {
       var m = +d.month.slice(5);
       if (five ? m !== 1 : (narrow && i % 2)) return '';
@@ -114,55 +119,28 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
     var lg = fig.querySelector('.cp-legend');
     if (lg) lg.innerHTML = '<span><i class="k-ln"></i>Price, observed</span>' + (five ? '' : '<span><i class="k-prior"></i>Year before</span><span><i class="k-band"></i>' + c.from + '-' + c.to + ' range for the month</span>')
-      + (en ? '<span><i class="k-en"></i>El Niño threshold (ONI +0.5)</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure, published (hatched)</span>' : '');
+      + (en ? '<span><i class="k-en"></i>El Niño threshold (ONI +0.5)</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure</span>' : '');
   }
   function mode(btn) {
-    var fig = btn.closest('.cp-sec') && btn.closest('.cp-sec').querySelector('[data-cpchart]'); if (!fig) return;
+    var fig = btn.closest('.cx-sec') && btn.closest('.cx-sec').querySelector('[data-cpchart]'); if (!fig) return;
     var m = btn.getAttribute('data-cpmode'); K.S.chartMode = m; fig.setAttribute('data-mode', m);
     btn.parentNode.querySelectorAll('[data-cpmode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
     draw(fig);
   }
 
-  /* Corridor map on the shared Natural Earth file (window._geoPromise). Exporter names labelled once, without overlaps. */
-  function map(fig, mx) {
-    if (!window.d3 || typeof COUNTRY_LL === 'undefined') return;
-    var geo = window._geoPromise || (window._geoPromise = fetch(K.ROOT + 'data/geo/ne_50m_admin_0_countries.geojson').then(function (r) { if (!r.ok) throw new Error('geo ' + r.status); return r.json(); }));
-    geo.then(function (g) {
-      var box = fig.querySelector('.cp-mapsvg'); if (!box || !box.isConnected) return;
-      /* Fit to the land without Antarctica, so the map has no empty band at the bottom. */
-      var fc = { type: 'FeatureCollection', features: (g.features || []).filter(function (f) { var p = f.properties || {}; return (p.ADMIN || p.name) !== 'Antarctica'; }) };
-      var W = Math.max(280, Math.round(box.clientWidth)), pr = d3.geoNaturalEarth1().fitWidth(W - 8, fc), path = d3.geoPath(pr), bb = path.bounds(fc);
-      pr.translate([pr.translate()[0] + 4 - bb[0][0], pr.translate()[1] + 4 - bb[0][1]]); var H = Math.ceil(bb[1][1] - bb[0][1] + 8);
-      var fl = (mx.flows || []).slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 14).filter(function (f) { return COUNTRY_LL[f.from] && COUNTRY_LL[f.to]; });
-      var mxT = fl.length ? fl[0].t : 1, ll = function (i) { var c = COUNTRY_LL[i]; return [c[1], c[0]]; };
-      var land = fc.features.map(function (f) { return path(f); }).join('');
-      var ex = [], seen = {}; fl.forEach(function (f) { if (!seen[f.from]) { seen[f.from] = 1; ex.push(f.from); } });
-      var placed = [], labels = ex.map(function (i) {
-        var p = pr(ll(i)); if (!p) return '';
-        var w = K.cname(i).length * 6.5;
-        if (placed.some(function (q) { return Math.abs(q[0] - p[0]) < (w + q[2]) / 2 + 4 && Math.abs(q[1] - p[1]) < 15; })) return '';
-        placed.push([p[0], p[1], w]);
-        return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 6).toFixed(1) + '" text-anchor="middle">' + esc(K.cname(i)) + '</text>';
-      }).join('');
-      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc('Largest ' + fl.length + ' trade corridors, ' + mx.year) + '"><path class="land" d="' + land + '"/>'
-        + fl.map(function (f) { return '<path class="arc" stroke-width="' + (0.8 + 2.6 * Math.sqrt(f.t / mxT)).toFixed(2) + '" d="' + path({ type: 'LineString', coordinates: [ll(f.from), ll(f.to)] }) + '"><title>' + esc(K.cname(f.from) + ' to ' + K.cname(f.to) + ', ' + K.tonnes(f.t)) + '</title></path>'; }).join('')
-        + labels + '</svg>';
-    }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the corridor map is not drawn; the tables carry the same flows.</p>'; });
-  }
-
   /* Where it grows: countries shaded by share of world production (one green ramp, five steps; solid = sourced row, lighter
      and dashed = a "modeled" row, hatch = EU member inside the EU27 aggregate), the tracked growing regions on top as fixed-size
-     boxes coloured by today's level (quiet = grey outline). Same projection and fit as the corridor map, so the two line up. */
+     marks in the shape and colour of today's level (no flag = a small grey dot).  */
   var RAMP = [[1, '#26272b'], [5, '#383833'], [10, '#525049'], [25, '#7d7a70'], [101, '#b9b5a8']];
+  var RANK = ['no_data', 'none', 'watch', 'warning', 'alert'];   // the worst is drawn last, on top
   var LVC = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var shade = function (s) { for (var i = 0; i < RAMP.length; i++) if (s < RAMP[i][0]) return RAMP[i][1]; return RAMP[RAMP.length - 1][1]; };
   var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
-  function growsKey(P, boxes, alert) {
+  function growsKey(P, boxes) {
     var lab = ['under 1%', '1-5%', '5-10%', '10-25%', '25% and over'];
-    return '<span class="cp-gkey" aria-hidden="true">' + (P ? RAMP.map(function (r, i) { return '<span><i style="background:' + r[1] + '"></i>' + lab[i] + '</span>'; }).join('')
+    return '<span class="cp-gkey">' + (P ? '<span>Share of production:</span>' + RAMP.map(function (r, i) { return '<span><i style="background:' + r[1] + '"></i>' + lab[i] + '</span>'; }).join('')
       + (P.psd ? '<span><i class="k-eu"></i>EU27, one total</span>' : '') + (P.mod ? '<span><i class="k-mod"></i>modelled row</span>' : '') : '')
-      + (boxes ? '<span><b class="k-box"></b>no flag</span><span><b class="k-box" style="background:' + LVC.watch + ';border-color:' + LVC.watch + '"></b>watch</span><span><b class="k-box" style="background:' + LVC.warning + ';border-color:' + LVC.warning + '"></b>warning</span>'
-        + (alert ? '<span><b class="k-box" style="background:' + LVC.alert + ';border-color:' + LVC.alert + '"></b>alert</span>' : '') : '') + '</span>';
+      + (boxes ? '<span>' + FSEffect.icon('none', 12) + ' No flag</span>' : '') + '</span>';
   }
   /* `over`: the overview map, many flagged regions and no production; the table below it is the keyboard route. */
   function grows(fig, P, regs, name, over) {
@@ -182,12 +160,12 @@
         else if (eu && euRow && eu.has(iso)) fills += '<path class="pc is-eu" d="' + d + '"><title>' + esc(K.cname(iso) + ': inside the EU27 total, ' + share(euRow.share) + ' of world ' + name + '; USDA does not split it by member state') + '</title></path>';
         else land += d;
       });
-      var Z = over ? 6 : 8, hit = over ? 14 : 24, bx = (regs || []).slice().sort(function (a, b) { return (LVC[a.level] ? 1 : 0) - (LVC[b.level] ? 1 : 0); }).map(function (rg) {
+      var Z = over ? 9 : 13, hit = over ? 14 : 24, bx = (regs || []).slice().sort(function (a, b) { return RANK.indexOf(a.level) - RANK.indexOf(b.level); }).map(function (rg) {
         var q = rg.lon != null && rg.lat != null ? pr([rg.lon, rg.lat]) : null; if (!q) return '';
-        var c = LVC[rg.level], href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/?tab=map&region=' + encodeURIComponent(rg.id);
-        var t = K.cleanPlace(rg.area) + ', ' + K.cname(rg.iso) + ': ' + ((window.FSCrop && FSCrop.word[rg.level]) || rg.level);
+        var href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/?tab=map&region=' + encodeURIComponent(rg.id);
+        var t = K.cleanPlace(rg.area) + ', ' + K.cname(rg.iso) + ': ' + ((window.FSCrop && FSCrop.word[rg.level]) || rg.level), z = LVC[rg.level] ? Z : 8;
         return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '"' + (over ? ' tabindex="-1"' : '') + ' aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
-          + '<rect class="rb' + (c ? ' is-f' : '') + '" x="' + (q[0] - Z / 2).toFixed(1) + '" y="' + (q[1] - Z / 2).toFixed(1) + '" width="' + Z + '" height="' + Z + '"' + (c ? ' style="fill:' + c + '"' : '') + '/><title>' + esc(t) + '</title></a>';
+          + '<g transform="translate(' + (q[0] - z / 2).toFixed(1) + ' ' + (q[1] - z / 2).toFixed(1) + ')">' + FSEffect.icon(rg.level, z) + '</g><title>' + esc(t) + '</title></a>';
       }).join('');
       box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(over ? (regs || []).length + ' flagged growing regions in the world, by level' : 'Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions') + '">'
         + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6b6960" stroke-width="1.6"/></pattern></defs>'
@@ -195,5 +173,5 @@
     }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the production map is not drawn.</p>'; });
   }
 
-  window.CmdChart = { model: model, draw: draw, mode: mode, map: map, grows: grows, growsKey: growsKey, ensoSpans: ensoSpans, measures: measures, live: live };
+  window.CmdChart = { model: model, draw: draw, mode: mode, grows: grows, growsKey: growsKey, ensoSpans: ensoSpans, measures: measures, live: live };
 })();
