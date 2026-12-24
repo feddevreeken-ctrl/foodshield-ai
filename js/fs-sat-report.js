@@ -388,7 +388,7 @@
     if (!window.FSSat || FSSat.mode !== 'satellite') return;
     var g = L.layerGroup(), boxes = m.getZoom() >= BOX_Z; R.boxes = boxes; R.byId = {};
     D.rows.forEach(function (r) {
-      var col = r.colour || '#ddd', tip = esc(r.area + ' · ' + cropName(r.crop) + ' · VHI ' + (r.class_label || 'no reading') + ' · as of ' + fmtShort(r.data_date));
+      var cs = csOf(r).level, col = LV[cs] && cs !== 'none' && cs !== 'no_data' ? LV[cs][1] : r.colour || '#ddd', tip = esc(r.area + ' · ' + cropName(r.crop) + ' · VHI ' + (r.class_label || 'no reading') + ' · as of ' + fmtShort(r.data_date));
       var rect = L.rectangle([[r.lat - 1, r.lon - 1], [r.lat + 1, r.lon + 1]], { pane: 'fsSatReport', bubblingMouseEvents: false, color: col, weight: 1, opacity: boxes ? 0.9 : 0, fill: true, fillOpacity: 0, fillColor: col, interactive: boxes, keyboard: false });
       rect._fsId = r.id; R.byId[r.id] = rect; g.addLayer(rect);
       var on = function () { rect.setStyle({ opacity: 0.9, weight: 2.5, fillOpacity: 0.12 }); }, off = function () { if (R.open !== r.id) rect.setStyle({ opacity: boxes ? 0.9 : 0, weight: 1, fillOpacity: 0 }); };

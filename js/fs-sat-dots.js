@@ -575,7 +575,7 @@
       if (!at) return;
       placed.push(bx); n++;
       var p = d.p, mk = L.marker([d.lat, d.lon], { pane: 'fsSatLabelPins', keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: 'fsd-lw', iconSize: [0, 0], iconAnchor: [-at[0] - (d.dx || 0), up - at[1] - (d.dy || 0)],
-        html: '<span class="fsd-lb" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : '<i></i>') + esc(name) + (world ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
+        html: '<span class="fsd-lb" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : p.lv && window.FSWarnMap ? FSWarnMap.icon(p.lv, 11) : '<i></i>') + esc(name) + (world ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
       mk.on('click', function () { toRail(p.id); });
       mk.on('add', function () { var el = this.getElement(), s = el && el.querySelector('.fsd-lb'); if (s) s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toRail(p.id); } }); });
       g.addLayer(mk);

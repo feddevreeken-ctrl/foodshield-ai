@@ -994,6 +994,7 @@
   }
   function renderState() {
     var st = document.getElementById('map-state'); if (!st) return false;
+    st.hidden = S.mode === 'satellite' && !S.overlay;   /* the ground alone needs no line: Sources names it */
     if (S.mode === 'risk') return false;
     var b = BASES[S.base], parts = [b.label + (S.base === 'daily' && S.date.daily ? ' ' + fmtDate(S.date.daily) : '')];
     if (S.mode === 'satellite' && S.overlay) parts.push(OVERLAYS[S.overlay].basisText + ': ' + OVERLAYS[S.overlay].long + (S.date[S.overlay] ? ', as of ' + fmtDate(S.date[S.overlay]) : '') + '. Source: NASA GIBS');

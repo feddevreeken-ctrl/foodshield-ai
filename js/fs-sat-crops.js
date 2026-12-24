@@ -106,7 +106,7 @@
       (opts && opts.labels ? '<div class="fsc-mon" aria-hidden="true">' + MON.map(function (m) { return '<span>' + m[0] + '</span>'; }).join('') + '</div>' : '');
   }
   function stageWord(r) { return r.dormant ? 'winter rest' : r.stage === 'harvest' ? 'harvest' : r.stage === 'off season' ? 'off season' : r.stage || 'stage n/a'; }
-  function lvHtml(lv) { return FLAG[lv] ? '<span class="fsc-lv" style="--c:' + FSCrop.colour[lv] + '"><i></i>' + esc(FSCrop.word[lv]) + '</span>' : ''; }
+  function lvHtml(lv) { return FLAG[lv] ? '<span class="fsc-lv" style="--c:' + FSCrop.colour[lv] + '">' + (window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv, 13) : '<i></i>') + esc(FSCrop.word[lv]) + '</span>' : ''; }
 
   var regs = function (row) { return (row.regions || []).map(FSCrop.region).filter(Boolean).sort(function (a, b) { return ORD[a.level] - ORD[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0); }); };
   function sorted(iso) { return FSCrop.country(iso).slice().sort(function (a, b) { return ORD[a.level] - ORD[b.level] || (b.share_covered || 0) - (a.share_covered || 0); }); }
