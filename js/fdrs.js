@@ -165,6 +165,6 @@ function commodityTradeDependency(c, commodity, live, menus) {
     try { commodityTradeDependency(c, commodity, live, menus); } finally { commodityTradeDependency.basisOut = null; }
     return out.basis;
   }
-  return {weights:weights, score:score, decomposition:decomposition, displayed:displayed, PSD_MIN_YEAR:PSD_MIN_YEAR,
+  return {weights:weights, score:score, decomposition:decomposition, displayed:displayed, PSD_MIN_YEAR:PSD_MIN_YEAR, EU27:EU27,
     supplyChainExposure:supplyChainExposure, commodityTradeDependency:commodityTradeDependency, commodityTradeBasis:commodityTradeBasis};
 }));

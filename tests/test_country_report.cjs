@@ -282,7 +282,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'snapshot', 'supply', 'stress', 'data', 'flows', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure
+  const ids = ['verdict', 'snapshot', 'supply', 'stress', 'flows', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure; the comparison stands next to the score
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));
@@ -413,14 +413,14 @@ test('score formula (r10): parts and amplifier round to the structural score; no
   assert(Math.abs(P.sum - (cv.reduce((s, v, i) => s + w[i] * v, 0) + 6 * 0.8 * 0.1)) < 1e-9);   // 44.9 + 0.48
   assert.equal(Math.round(P.sum), P.raw); assert.equal(P.base + P.now, cs.fdrs_displayed); assert.equal(P.shown, 47);
   const out = ctx.CtrScore.section(cs);
-  assert(out.includes('Test country scores 47 out of 100; import dependence adds the most, 18.4 points.'));
-  assert(out.includes('The parts add to 45.4; the score rounds this to 45.'));
-  assert(/class="is-now">.*<b>\+2<\/b>.*class="is-tot">.*<b>47<\/b>/.test(out));
-  assert(out.includes('class="sc-seg is-now"') && out.includes('0.23 × import dependence'));
+  assert(out.includes('Test country scores 47 out of 100.'));
+  assert(out.includes('The parts add to 45.4, rounded to 45.'));
+  assert(/sb-r is-now.*Current events add.*<b>\+2<\/b>.*class="sb-sum">47</.test(out));
+  assert.deepEqual([...out.matchAll(/class="sb-p"><b>([\d.]+)<\/b>/g)].map(m => +m[1]).reduce((a, b) => +(a + b).toFixed(1), 0).toFixed(0), '45');   // the points a reader sees add up
   assert(!/NaN|undefined|[\u2013\u2014]/.test(out));
-  /* A negative nowcast draws a cut, never a different total. */
+  /* A negative nowcast takes points off, never a different total. */
   const neg = ctx.CtrScore.section({ ...cs, fdrs_displayed: 42, _fdrsAdj: -3 });
-  assert(neg.includes('class="sc-seg is-cut"') && /class="is-tot">.*<b>42<\/b>/.test(neg));
+  assert(/Current events take off.*<b>-3<\/b>.*class="sb-sum">42</.test(neg));
 });
 test('header fact row: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
@@ -436,23 +436,28 @@ test('header fact row: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.fpma_prices = {}; assert(ctx.CtrReport.priceFact(c, model).includes('No local price series'));
   delete ctx.LIVE.giews_crea; ctx.calibrationAnchors = () => ({});
 });
-test('comparison strips: more exposed is always right, counts match, a US state is compared with states only', () => {
-  const old = ctx.COUNTRIES, mk = (iso, i) => ({ iso, name: iso, fdrs: i, _usMmgFI: i / 2, _provenance: {} });
+test('comparison: weaker is always right, never more than the count supports, US states only with states', () => {
+  const old = ctx.COUNTRIES, mk = (iso, i) => ({ iso, name: iso, fdrs: i, econ_access: i, _usMmgFI: i / 2, _provenance: {} });
   ctx.COUNTRIES = Array.from({ length: 40 }, (_, i) => mk('C' + i, i)).concat(Array.from({ length: 25 }, (_, i) => mk('US-' + i, 60 + i)));
   ctx.LIVE.psd = Object.fromEntries(ctx.COUNTRIES.slice(0, 40).map((x, i) => [x.iso, { wheat: { stocks_kt: i + 1, consumption_kt: 100, year: 2026 } }]));
-  const hi = ctx.CtrSupply.peers(ctx.COUNTRIES[39]), at = (h, k) => +h.split('<dt>' + k)[1].match(/left:([\d.]+)%/)[1];
-  assert(hi.includes('the most exposed of 40')); assert.equal(at(hi, 'Risk score'), 100); assert.equal(at(hi, 'Grain stocks'), 0);
-  assert(hi.split('<dt>Grain stocks')[1].includes('39 of 40 more exposed'));
+  const hi = ctx.CtrSupply.peers(ctx.COUNTRIES[39]), row = (h, k) => h.split('<b>' + k)[1].split('</tr>')[0];
+  assert(row(hi, 'Trouble paying').includes('The weakest of 40') && /left:50\.0%;width:50\.0%/.test(row(hi, 'Trouble paying')));
+  assert(row(hi, 'Grain in store').includes('The strongest of 40') && /left:0\.0%;width:50\.0%/.test(row(hi, 'Grain in store')));
+  assert(hi.indexOf('Trouble paying') < hi.indexOf('<b>Grain in store') && !hi.includes('<b>Risk score'));   // weakest first; the score has its own section
   const st = ctx.CtrSupply.peers(ctx.COUNTRIES[64]);
-  assert(st.includes('the most exposed of 25') && st.includes('Each tick is one state') && st.includes('Food insecure people'));
+  assert(st.includes('The weakest of 25') && st.includes('Typical state') && st.includes('Food insecure people'));
   assert(!/NaN|undefined/.test(hi + st)); ctx.COUNTRIES = old; delete ctx.LIVE.psd;
+  const S = ctx.CtrScore, r = S.rank(5, [1, 2, 3, 5, 9]); assert.deepEqual([r.less, r.more, r.pos], [3, 1, 70]);
+  assert.equal(S.fraction(0.79), '3 in 4'); assert.equal(S.fraction(0.59), '');
 });
-test('US state score: the food insecurity share is drawn and named, and the bar ends on the base', () => {
-  const s = { ...c, iso: 'US-TT', fdrs_displayed: 48, fdrs_displayed_base: 48, fdrs_nowcast_delta: 0, _fdrsRaw: ctx.CtrScore.parts(c).raw };
-  const P = ctx.CtrScore.parts(s), out = ctx.CtrScore.section(s); assert(P.blend);
-  assert(out.includes('food insecurity makes up ' + (48 - 0.3 * P.raw).toFixed(1) + ' of its 48 base points'));
-  const segs = [...out.matchAll(/class="sc-seg[^"]*" style="left:([\d.]+)%?;width:([\d.]+)%/g)].map(m => +m[1] + +m[2]);
-  assert(Math.abs(Math.max(...segs) - 48) < 0.3);
+test('grain stocks follow the score: rows before PSD_MIN_YEAR are ignored, an EU member reads the EU figure', () => {
+  ctx.LIVE.psd = { POL: { wheat: { stocks_kt: 90, consumption_kt: 100, year: 1998 } }, NOR: { wheat: { stocks_kt: 90, consumption_kt: 100, year: 1979 } }, EU27: { wheat: { stocks_kt: 10, consumption_kt: 100, year: 2026 } } };
+  const p = ctx.CtrScore.stocks('POL'); assert(p.eu && p.ratio === 0.1 && p.year === 2026); assert.equal(ctx.CtrScore.stocks('NOR'), null);
+});
+test('US state score: food insecurity is the first part and the points add to the base', () => {
+  const s = { ...c, iso: 'US-TT', _usMmgFI: 14, fdrs_displayed: 48, fdrs_displayed_base: 48, fdrs_nowcast_delta: 0, _fdrsRaw: ctx.CtrScore.parts(c).raw };
+  const out = ctx.CtrScore.section(s); assert(ctx.CtrScore.parts(s).blend && /People who are food insecure.*14% of its people/.test(out));
+  const pts = [...out.matchAll(/class="sb-p"><b>([\d.]+)<\/b>/g)].map(m => +m[1]); assert.equal(pts.length, 2); assert(Math.abs(pts[0] + pts[1] - 48) < 0.3);
 });
 test('place names lose source jargon everywhere: map labels, titles, rows', () => {
   assert.equal(ctx.CtrFlowMap.clean('Niassa (main MIRCA2000 groundnuts province)'), 'Niassa');
@@ -533,9 +538,5 @@ test('supply: two chokepoints with different shares are both shown, equal shares
   const out = ctx.CtrSupply.spread(c, model);
   ctx.CtrFlowMap.chokes = real;
   assert.match(out, /42%<\/b> via Lombok and Strait of Malacca/); assert.match(out, /34%<\/b> via Panama Canal/);
-});
-test('score axis: 0, 50 and 100 keep their places when the score sits near 50 (CSS positions them by order)', () => {
-  const src = fs.readFileSync('js/ctr-score.js', 'utf8');
-  assert.match(src, /left:50%' \+ \(Math\.abs\(P\.shown - 48\) < 6 \? ';visibility:hidden' : ''\)/);
 });
 console.log(passed + ' country report checks passed');
