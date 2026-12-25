@@ -131,16 +131,16 @@
   /* Where it grows: countries shaded by share of world production (one green ramp, five steps; solid = sourced row, lighter
      and dashed = a "modeled" row, hatch = EU member inside the EU27 aggregate), the tracked growing regions on top as fixed-size
      marks in the shape and colour of today's level (no flag = a small grey dot).  */
-  var RAMP = [[1, '#26272b'], [5, '#383833'], [10, '#525049'], [25, '#7d7a70'], [101, '#b9b5a8']];
+  var RAMP = [[1, '#24262b'], [5, '#30333a'], [10, '#3f434b'], [25, '#535861'], [101, '#6b717c']];
   var RANK = ['no_data', 'none', 'watch', 'warning', 'alert'];   // the worst is drawn last, on top
   var LVC = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
   var shade = function (s) { for (var i = 0; i < RAMP.length; i++) if (s < RAMP[i][0]) return RAMP[i][1]; return RAMP[RAMP.length - 1][1]; };
   var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
-  function growsKey(P, boxes) {
-    var lab = ['under 1%', '1-5%', '5-10%', '10-25%', '25% and over'];
-    return '<span class="cp-gkey">' + (P ? '<span>Share of production:</span>' + RAMP.map(function (r, i) { return '<span><i style="background:' + r[1] + '"></i>' + lab[i] + '</span>'; }).join('')
-      + (P.psd ? '<span><i class="k-eu"></i>EU27, one total</span>' : '') + (P.mod ? '<span><i class="k-mod"></i>modelled row</span>' : '') : '')
-      + (boxes ? '<span>' + FSEffect.icon('none', 12) + ' No flag</span>' : '') + '</span>';
+  /* One line under the map: today's marks with their number of growing regions, then the shading. */
+  function growsKey(P, regs) {
+    var n = function (l) { return regs.filter(function (r) { return r.level === l; }).length; };
+    return '<span class="cp-gkey">' + ['alert', 'warning', 'watch', 'none'].map(function (l) { return n(l) ? '<span>' + FSEffect.icon(l, 12) + ' ' + (l === 'none' ? 'No flag' : esc(FSCrop.word[l])) + ' ' + n(l) + '</span>' : ''; }).join('')
+      + (P ? '<span class="cp-ramp">Share of production, under 1% ' + RAMP.map(function (r) { return '<i style="background:' + r[1] + '"></i>'; }).join('') + ' 25% and over</span>' + (P.psd ? '<span><i class="k-eu"></i>EU27, one total</span>' : '') + (P.mod ? '<span><i class="k-mod"></i>modelled row</span>' : '') : '') + '</span>';
   }
   /* Three parts of the world. A crop whose tracked or flagged regions sit for 85% or more in one part opens on that part; on a phone every crop
      opens on the part where the flagged countries grow most, because fields cannot be read on a 390 px world. The buttons give the rest. */
@@ -165,7 +165,7 @@
     var lo = d3.extent(pts, function (q) { return q[0]; }), la = d3.extent(pts, function (q) { return q[1]; }), grow = function (e, pad, min) { var m = (e[0] + e[1]) / 2, h = Math.max((e[1] - e[0]) / 2 + pad, min / 2); return [m - h, m + h]; };
     lo = grow(lo, 7, 44); la = grow(la, 6, 28); la = [Math.max(-57, la[0]), Math.min(74, la[1])];
     var cen = (lo[0] + lo[1]) / 2, mk = [], i; for (i = 0; i <= 8; i++) mk.push([lo[0] + (lo[1] - lo[0]) * i / 8, la[0]], [lo[0] + (lo[1] - lo[0]) * i / 8, la[1]]);
-    var geom = { type: 'MultiPoint', coordinates: mk }, pr = d3.geoNaturalEarth1().rotate([-cen, 0]).fitWidth(W, geom), bb = d3.geoPath(pr).bounds(geom), max = W * (W < 520 ? 1 : 0.62), H = Math.round(Math.min(max, bb[1][1] - bb[0][1]));
+    var geom = { type: 'MultiPoint', coordinates: mk }, pr = d3.geoNaturalEarth1().rotate([-cen, 0]).fitWidth(W, geom), bb = d3.geoPath(pr).bounds(geom), max = W < 520 ? W * 0.8 : Math.min(W * 0.62, 350), H = Math.round(Math.min(max, bb[1][1] - bb[0][1]));
     if (bb[1][1] - bb[0][1] > max) pr.fitExtent([[0, 0], [W, H]], geom); else pr.translate([pr.translate()[0], pr.translate()[1] - bb[0][1]]);
     pr.clipExtent([[0, 0], [W, H]]);
     var lw = W < 520 ? 84 : 116, lp = d3.geoNaturalEarth1().fitWidth(lw, fc), lh = Math.round(lw * 0.5), a = lp([lo[0], la[1]]), b = lp([lo[1], la[0]]);
@@ -195,22 +195,49 @@
         var p = f.properties || {}, iso = p.ISO_A3 && p.ISO_A3 !== '-99' ? p.ISO_A3 : p.ADM0_A3, d = path(f), x = by[iso]; if (!d) return;
         if (x) fills += '<path class="pc' + (x.mod ? ' is-mod' : '') + '" fill="' + shade(x.share) + '" d="' + d + '"><title>' + esc(K.cname(iso) + ': ' + share(x.share) + (P.over ? ' of the listed ' : ' of world ') + name + ', ' + K.tonnes(x.kt * 1000) + (x.mod ? ' (modelled row)' : '')) + '</title></path>';
         else if (eu && euRow && eu.has(iso)) fills += '<path class="pc is-eu" d="' + d + '"><title>' + esc(K.cname(iso) + ': inside the EU27 total, ' + share(euRow.share) + ' of world ' + name + '; USDA does not split it by member state') + '</title></path>';
-        else land += d;
+        else if (over) fills += '<path class="ct" data-iso="' + esc(iso) + '" d="' + d + '"/>'; else land += d;
       });
-      var Z = over ? 9 : 13, hit = over ? 14 : 24, bx = (regs || []).slice().sort(function (a, b) { return RANK.indexOf(a.level) - RANK.indexOf(b.level); }).map(function (rg) {
-        var q = rg.lon != null && rg.lat != null ? pr([rg.lon, rg.lat]) : null; if (!q || (fr && (q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H))) return ''; px.push(q);
+      var Z = over ? (W < 520 ? 7 : 10) : 13, hit = over ? 14 : 24, marks = [], bx = (regs || []).slice().sort(function (a, b) { return RANK.indexOf(a.level) - RANK.indexOf(b.level); }).map(function (rg) {
+        var q = rg.lon != null && rg.lat != null ? pr([rg.lon, rg.lat]) : null; if (!q || (fr && (q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H))) return ''; px.push(q); marks.push({ x: q[0], y: q[1], iso: rg.iso, crop: rg.crop, lv: RANK.indexOf(rg.level), on: !!LVC[rg.level] });
         var href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(rg.id) : '/?tab=map&region=' + encodeURIComponent(rg.id);
         var t = K.cleanPlace(rg.area) + ', ' + K.cname(rg.iso) + ': ' + ((window.FSCrop && FSCrop.word[rg.level]) || rg.level), z = LVC[rg.level] ? Z : 8;
-        return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '"' + (over ? ' tabindex="-1"' : '') + ' aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
+        return '<a href="' + esc(href) + '" data-satgo="' + esc(rg.id) + '" data-crop="' + esc(rg.crop) + '"' + (over ? ' tabindex="-1"' : '') + ' aria-label="' + esc(t) + '"><rect class="rb-hit" x="' + (q[0] - hit / 2).toFixed(1) + '" y="' + (q[1] - hit / 2).toFixed(1) + '" width="' + hit + '" height="' + hit + '"/>'
           + '<g transform="translate(' + (q[0] - z / 2).toFixed(1) + ' ' + (q[1] - z / 2).toFixed(1) + ')">' + FSEffect.icon(rg.level, z) + '</g><title>' + esc(t) + '</title></a>';
       }).join('');
       var seg = over || !regs.length ? '' : '<div class="cp-seg cx-parts" role="group" aria-label="Part of the world">' + [[-1, 'World', regs.length]].concat(PARTS.map(function (p, i) { return [i, p.n, regs.filter(function (r) { return inPart(p, r); }).length]; })).filter(function (x) { return x[2]; }).map(function (x) { return '<button type="button" data-cppart="' + x[0] + '" aria-pressed="' + (x[0] === fig._part) + '">' + x[1] + ' <span class="cp-num">' + x[2] + '</span></button>'; }).join('') + '</div>';
       box.innerHTML = seg + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(over ? (regs || []).length + ' flagged growing regions in the world, by level' : 'Where ' + name + ' is produced, with ' + (regs || []).length + ' tracked growing regions' + (fr ? '; shown: ' + PARTS[fig._part].n : '')) + '">'
         + '<defs><pattern id="cpEuHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1c2027"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6b6960" stroke-width="1.6"/></pattern></defs>'
-        + '<path class="land" d="' + land + '"/>' + fills + bx + (fr ? fr.loc(px) : '') + '</svg>';
+        + '<path class="land" d="' + land + '"/>' + fills + bx + '<g class="tags" aria-hidden="true"></g>' + (fr ? fr.loc(px) : '') + '</svg>';
+      fig._px = { m: marks, W: W, H: H, fr: !!fr }; if (fig._tags) focus(fig, null, fig._tags); if (fig._done) fig._done();
       if (fig._keep) { fig._keep = false; var on = box.querySelector('[data-cppart][aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }   // the buttons were redrawn with the map
     }).catch(function () { var box = fig.querySelector('.cp-mapsvg'); if (box) box.innerHTML = '<p class="cp-quiet">The world outline did not load, so the production map is not drawn.</p>'; });
   }
 
-  window.CmdChart = { model: model, draw: draw, mode: mode, grows: grows, part: part, startPart: startPart, growsKey: growsKey, ensoSpans: ensoSpans, measures: measures, live: live };
+  /* Shows the fields of `crops` alone (null: all) and names places: tags = [{ iso, crops, text }]. A name goes to the free spot nearest its
+     fields, with a thin line back to them; a name without a free spot is left out. */
+  function focus(fig, crops, tags) {
+    var g = fig._px, box = fig.querySelector('.tags'); if (!g || !box) return;
+    var mine = function (m, c) { return !c || c.indexOf(m.crop) >= 0; }, seen = {}, used = [], o = '', live = g.m.filter(function (m) { return m.on && mine(m, crops); });
+    live.forEach(function (m) { seen[m.iso] = 1; });
+    fig.querySelectorAll('a[data-crop]').forEach(function (a) { a.classList.toggle('is-off', !mine({ crop: a.getAttribute('data-crop') }, crops)); });
+    fig.querySelectorAll('.ct').forEach(function (p) { p.classList.toggle('is-on', !!crops && !!seen[p.getAttribute('data-iso')]); });
+    (tags || []).forEach(function (t) {
+      var P = live.filter(function (m) { return m.iso === t.iso && mine(m, t.crops); }); if (!P.length) return;
+      var hi = Math.max.apply(null, P.map(function (m) { return m.lv; })); P = P.filter(function (m) { return m.lv === hi; });   // the line ends at one of its worst fields
+      var cx = P.reduce(function (a, m) { return a + m.x; }, 0) / P.length, cy = P.reduce(function (a, m) { return a + m.y; }, 0) / P.length, d2 = function (m) { return (m.x - cx) * (m.x - cx) + (m.y - cy) * (m.y - cy); }, a = P.slice().sort(function (p, q) { return d2(p) - d2(q); })[0], w = t.text.length * 6.7 + 6, best = null;
+      [18, 32, 48, 66, 88, 112].forEach(function (d) { for (var k = 0; k < 16; k++) {
+        var an = k * Math.PI / 8, ex = a.x + d * Math.cos(an), ey = a.y + d * Math.sin(an), right = Math.cos(an) > -0.01, b = [right ? ex : ex - w, ey - 9, right ? ex + w : ex, ey + 8];
+        if (b[0] < 2 || b[2] > g.W - 2 || b[1] < 2 || b[3] > g.H - 2 || (g.fr && b[3] > g.H - 70 && (b[0] < 130 || b[2] > g.W - 130))) continue;
+        if (used.some(function (u) { return b[0] < u[2] + 4 && b[2] > u[0] - 4 && b[1] < u[3] + 2 && b[3] > u[1] - 2; })) continue;
+        var cost = d / 14 + 5 * g.m.filter(function (m) { return (m.on || g.fr) && mine(m, crops) && m.x > b[0] - 6 && m.x < b[2] + 6 && m.y > b[1] - 5 && m.y < b[3] + 5; }).length;
+        if (!best || cost < best.c) best = { c: cost, b: b, ex: ex, ey: ey, right: right };
+      } });
+      if (!best) return;
+      used.push(best.b);
+      o += '<path d="M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + best.ex.toFixed(1) + ' ' + best.ey.toFixed(1) + '"/><text x="' + (best.ex + (best.right ? 3 : -3)).toFixed(1) + '" y="' + (best.ey + 4).toFixed(1) + '" text-anchor="' + (best.right ? 'start' : 'end') + '">' + esc(t.text) + '</text>';
+    });
+    box.innerHTML = o;
+  }
+
+  window.CmdChart = { focus: focus, model: model, draw: draw, mode: mode, grows: grows, part: part, startPart: startPart, growsKey: growsKey, ensoSpans: ensoSpans, measures: measures, live: live };
 })();
