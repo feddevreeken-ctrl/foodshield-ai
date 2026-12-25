@@ -15234,7 +15234,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-rules td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--b1); vertical-align: top; color: var(--t2); }
   #tab-about .ab-rules td:first-child { color: var(--t1); font-weight: 500; white-space: nowrap; }
   #tab-about .ab-rules td.n { text-align: right; color: var(--t1); font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
-  #tab-about .ab-rules th.n { text-align: right; padding-right: 0; }
+  #tab-about .ab-rules th.n { text-align: right; padding-right: 0; white-space: nowrap; }
+  #tab-about .ab-rules .n { padding-left: 24px; }
   #tab-about details.ab-fold { margin-top: 12px; font-size: 13px; color: var(--t2); line-height: 1.6; }
   #tab-about details.ab-fold > summary { cursor: pointer; color: var(--accent); width: fit-content; }
   #tab-about details.ab-fold > summary:hover { color: var(--t1); }
@@ -38058,9 +38059,9 @@ function _aboutMethodFill(tries) {
     while ((m = re.exec(flat))) if (!rule[m[1]]) rule[m[1]] = m[2].trim().replace(/\.$/, '');
     const counts = (d && d.counts) || {};
     if (rule.alert || rule.warning || rule.watch) {
-      $('ab-rules-lede').innerHTML = 'Each observed reading (vegetation, rain, soil, heat) scores 1 or 2 points when it crosses its line. The points decide the level.';
-      $('ab-rules').innerHTML = `<table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Rule, as written in the data file</th><th scope="col" class="n">Crops now</th><th scope="col" class="n">Growing regions now</th></tr></thead><tbody>${
-        ['watch', 'warning', 'alert'].map(k => `<tr><td>${sq(k)}${k[0].toUpperCase() + k.slice(1)}</td><td class="rule">${esc(rule[k] || 'not stated')}</td><td class="n">${f ? f.levels[k] + ' crops' : ''}</td><td class="n">${counts[k] != null ? counts[k] + ' growing regions' : ''}</td></tr>`).join('')
+      $('ab-rules-lede').innerHTML = 'Where the chance of a poor harvest is tested, it sets the level: Watch from 28%, Warning from 36%, Alert from 50%. Elsewhere each observed reading (vegetation, rain, soil, heat) scores 1 or 2 points, and the points decide, up to Warning.';
+      $('ab-rules').innerHTML = `<table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Rule where no chance is tested</th><th scope="col" class="n">Crops now</th><th scope="col" class="n">Growing regions now</th></tr></thead><tbody>${
+        ['watch', 'warning', 'alert'].map(k => `<tr><td>${sq(k)}${k[0].toUpperCase() + k.slice(1)}</td><td class="rule">${esc((rule[k] || 'not stated').replace(/^./, c => c.toUpperCase()))}.</td><td class="n">${f ? f.levels[k] + ' crops' : ''}</td><td class="n">${counts[k] != null ? counts[k] + ' growing regions' : ''}</td></tr>`).join('')
       }</tbody></table><details class="ab-fold"><summary>Read every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
     } else {
       $('ab-rules').innerHTML = '<p class="ab-nodata">The rule text did not load from the crop-signal file.</p>';
@@ -42286,15 +42287,15 @@ function _distShort(e) {
 const _distPct = v => (v >= 10 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, '')) + '%';
 function _distRow(p) {
   const e = p.top, on = !!_distOpen[p.key], c = p.iso && byISO(p.iso), many = p.items.length > 1, id = 'dd-' + p.key.replace(/[^\w-]/g, '');
-  const crops = p.iso && window.FSCrop && FSCrop.data && FSCrop.data() ? (FSCrop.data().regions || []).filter(r => r.iso === p.iso && (r.level === 'alert' || r.level === 'warning')) : [];
+  const cropsIn = !!(window.FSCrop && FSCrop.data && FSCrop.data()), crops = p.iso && cropsIn ? (FSCrop.data().regions || []).filter(r => r.iso === p.iso && (r.level === 'alert' || r.level === 'warning')) : [];
   const lv = {}; crops.forEach(r => { const k = String(r.crop_label || r.crop).replace(/_/g, ' '); if (lv[k] !== 'alert') lv[k] = r.level; });
   const flagged = Object.keys(lv).sort((a, b) => (lv[a] === 'warning') - (lv[b] === 'warning')), dates = p.items.map(x => String(x.date || '')).filter(Boolean).sort();
   const what = String(e.detail || '').split(/\s*Source: |\s*Country-level summary = /)[0], name = p.kind === 'land' ? (e.iso || e.country ? fsCountryLink(e.iso || e.country, e.country) : 'No country named') : _escFeed(_distShort(e).replace(/\s*\(.*\)$/, ''));
   const plainName = p.kind === 'land' ? e.country : _distShort(e);
   return `<tr class="ew-r${on ? ' is-open' : ''}" data-dp="${_escFeed(p.key)}"><th scope="row" class="c-who"><span><b>${name}</b><small>${p.kind === 'land' ? (c && c.fdrs != null ? 'Risk score ' + c.fdrs + ' of 100' : '') : p.kind === 'sea' ? 'Shipping lane' : 'Claim by ' + _escFeed(e.source)}</small></span></th>
     <td class="c-why"><b>${p.kind === 'land' ? _escFeed(_distShort(e)) : ''}</b>${p.kind === 'claim' ? '' : `<span>${_escFeed(_distClip(what, 150))}</span>`}</td>
-    <td class="c-st" ${p.kind === 'claim' ? '' : `data-l="${p.kind === 'sea' ? 'Dry-bulk ships on a year ago' : 'Share of world exports'}"`}>${p.lane ? `<b>${p.lane.pct > 0 ? '+' : p.lane.pct < 0 ? '-' : ''}${Math.abs(Math.round(p.lane.pct))}%</b><small>ships, on a year ago</small>` : p.stake ? `<b>${_distPct(p.stake.pct)}</b><small>of ${_escFeed(p.stake.crop)} exports</small>` : p.kind === 'land' ? '<span class="ew-no">Under 1%</span>' : ''}</td>
-    <td class="c-feel" ${p.kind === 'land' ? 'data-l="Crops at Alert or Warning"' : ''}>${flagged.slice(0, 3).map(k => `<span class="ds-c">${window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv[k], 12) : ''}${_escFeed(k.charAt(0).toUpperCase() + k.slice(1))}</span>`).join('')}${flagged.length > 3 ? `<small>and ${flagged.length - 3} more</small>` : ''}${p.kind === 'land' && !flagged.length ? '<span class="ew-no">None</span>' : ''}</td>
+    <td class="c-st" ${p.kind === 'claim' ? '' : `data-l="${p.kind === 'sea' ? 'Dry-bulk ships on a year ago' : 'Share of world exports'}"`}>${p.lane ? `<b>${p.lane.pct > 0 ? '+' : p.lane.pct < 0 ? '-' : ''}${Math.abs(Math.round(p.lane.pct))}%</b><small>ships, on a year ago</small>` : p.stake ? `<b>${_distPct(p.stake.pct)}</b><small>of ${_escFeed(p.stake.crop)} exports</small>` : p.kind === 'land' ? `<span class="ew-no">${cropsIn ? 'Under 1%' : 'Not loaded'}</span>` : ''}</td>
+    <td class="c-feel" ${p.kind === 'land' ? 'data-l="Crops at Alert or Warning"' : ''}>${flagged.slice(0, 3).map(k => `<span class="ds-c">${window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv[k], 12) : ''}${_escFeed(k.charAt(0).toUpperCase() + k.slice(1))}</span>`).join('')}${flagged.length > 3 ? `<small>and ${flagged.length - 3} more</small>` : ''}${p.kind === 'land' && !flagged.length ? `<span class="ew-no">${cropsIn ? 'None' : 'Not loaded'}</span>` : ''}</td>
     <td class="c-hv" data-l="Latest report"><b>${dates.length ? _escFeed(_distHumanDate(dates[dates.length - 1])) : 'Undated'}</b><small>${many ? p.items.length + ' reports' : _escFeed(_distSrc(e))}</small></td>
     <td class="c-tg"><button type="button" aria-expanded="${on}" aria-controls="${id}" aria-label="Reports for ${_escFeed(plainName)}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.500 6 8l3.500-3.500" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
     <tr class="ew-d" id="${id}"${on ? '' : ' hidden'}><td colspan="6">${on ? _distItems(p) : ''}</td></tr>`;

@@ -168,11 +168,16 @@
       if (token !== st.request || !st.on || st.map !== m) return;
       if (!available) { loading(false); if (st.opts.onFail) st.opts.onFail(); return; }
       st.date = available; ensurePane(m);
-      if (st.layer && m.hasLayer(st.layer)) m.removeLayer(st.layer);
+      var first = !(st.layer && m.hasLayer(st.layer));
+      if (!first) m.removeLayer(st.layer);
       st.layer = createLayer(available, { pane: 'ensoMur', maxNativeZoom: 7, maxZoom: 19, crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, className: 'fs-mur-tiles' }, st.legend);
       var lay = st.layer;
-      lay.on('loading', function () { if (lay === st.layer) loading(true); }).on('load', function () { if (lay === st.layer) loading(false); });
+      lay.on('loading', function () { if (lay === st.layer) loading(true); }).on('load', function () { if (lay === st.layer) loading(false); reveal(); });
       lay.addTo(m); renderBar();
+      /* 2026-12-25: half-loaded blocks read as a pattern in the sea, so the first picture shows whole, or after 8 s as far as it is. */
+      var box = first && lay.getContainer && lay.getContainer();
+      function reveal() { if (box) box.style.opacity = ''; }
+      if (box) { box.style.opacity = '0'; setTimeout(reveal, 8000); }
       if (st.opts.onChange) try { st.opts.onChange(); } catch (e) {}
     });
   }

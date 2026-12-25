@@ -46,7 +46,7 @@
     '#map-canvas:has(#sat-report.is-region:not([hidden])) #map-mode{display:none;}' +
     '.frv-grab::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--t-meta);margin:9px auto 0;}.frv-grab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}}' +
     '@media (min-width:601px){.frv-grab{display:none;}}' +
-    '.frv-top{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--t2);}#sat-report .frv-ans{margin:10px 0 0;font:600 18px/1.35 Geist,sans-serif;color:var(--t1);text-wrap:pretty;}#sat-report .frv-w{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--t2);}' +
+    '.frv-top{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--t2);}#sat-report .frv-ans{margin:10px 0 0;font:600 18px/1.35 Geist,sans-serif;color:var(--t1);text-wrap:pretty;}@media(max-width:600px){#sat-report .frv-ans{font-size:15px;line-height:1.3;margin-top:4px;}#sat-report .frv-top{margin-top:0;}#sat-report .frv-ch{margin-top:8px;padding-top:8px;}}#sat-report .frv-w{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--t2);}' +
     '.frv-rd{list-style:none;margin:6px 0 0;padding:0;}.frv-rd li{padding:9px 0;border-top:1px solid var(--b1);}.frv-rd li:first-child{border-top:0;}' +
     '.frv-r1,.frv-r2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}.frv-r1{font-size:14px;color:var(--t1);}.frv-r1 b{font:600 14px/1.3 Geist,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;}.frv-r1 em{font-style:normal;font-size:12px;color:var(--t2);margin-left:4px;white-space:nowrap;}' +
     '.frv-r2{font-size:12px;line-height:1.4;color:var(--t2);}.frv-r2 span:last-child{color:var(--t-meta);white-space:nowrap;}' +
@@ -173,8 +173,8 @@
       if (cr.dormant || cr.stage === 'off season') more = '';
     }
     var why = flag ? causes(parts) : '';
-    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', set by weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
-      why + ch + facts(cr);
+    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
+      ch + why + facts(cr);
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */
   function causes(parts) {
@@ -189,7 +189,7 @@
     var s = cr.signals || {}, v = s.vhi || {}, r = s.rain || {}, d = s.edo || {}, um = s.usdm || {}, fam = (cr.score || {}).families || [], set = [], rest = [];
     var wet = (cr.score || {}).direction === 'wet', DRY = '#d9813f', WET = '#4aa3c7', OK = '#8a9a86';
     var row = function (on, name, val, sub, pos, mark, col, src) {
-      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? ' <em>sets the level</em>' : '') + '</span><b>' + val + '</b></div>' +
+      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? (cr.chance && cr.chance.tested ? ' <em>under stress</em>' : ' <em>sets the level</em>') : '') + '</span><b>' + val + '</b></div>' +
         (pos == null ? '' : '<div class="frv-bar"><i style="width:' + Math.max(2, Math.min(100, pos)).toFixed(0) + '%;background:' + col + '"></i>' + (mark == null ? '' : '<u style="left:' + mark.toFixed(0) + '%"></u>') + '</div>') +
         '<div class="frv-r2"><span>' + sub + '</span><span>' + src + '</span></div></li>');
     };

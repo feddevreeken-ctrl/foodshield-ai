@@ -94,7 +94,11 @@
     return ((w && w.world_pct) || 0) * (r.share_of_national || 0) / 100;
   }
   /* A Watch is context: it comes after every Warning and Alert. */
-  function byRisk(a, b) { return (a.level === 'watch') - (b.level === 'watch') || regionStake(b) * chanceOf(b) - regionStake(a) * chanceOf(a) || harvestIn(a) - harvestIn(b); }
+  /* Under 0.1% of world exports the page shows no figure, so there the level and the chance decide. */
+  function byRisk(a, b) {
+    var s = function (r) { var v = regionStake(r); return v >= 0.1 ? v * chanceOf(r) : 0; };
+    return (a.level === 'watch') - (b.level === 'watch') || s(b) - s(a) || RANK[b.level] - RANK[a.level] || chanceOf(b) - chanceOf(a) || harvestIn(a) - harvestIn(b);
+  }
   function rowRisk(x) {
     var R = regionsOf(x), hi = R.filter(function (r) { return RANK[r.level] >= 2; }), sum = 0, w = 0;
     hi.forEach(function (r) { var s = r.share_of_national || 1; sum += s * chanceOf(r); w += s; });
@@ -343,5 +347,5 @@
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:560px){.fe-row,.fe-fb{grid-template-columns:minmax(0,1fr)}.fe-br{gap:6px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
+  window.FSEffect = { noShare: function (crop) { return !!PULSE[crop]; }, harvestIn: harvestIn, stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
 })();

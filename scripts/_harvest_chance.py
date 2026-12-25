@@ -116,7 +116,8 @@ def level(p, usual, lead=0, here=True):
 
 
 def round5(p):
-    return int(5 * math.floor(100 * p / 5 + 0.5))
+    v = int(5 * math.floor(100 * p / 5 + 0.5))
+    return 45 if v == 50 and p < 0.5 else v   # 50% on the page means an even chance: 49% must not read as one
 
 
 def live_season(cal, today, z):

@@ -128,11 +128,11 @@
           worstSlot.textContent = '';
           worstSlot.appendChild(el('span', 'fsn-gl', 'Most at stake'));
           worst.forEach(function (o, i) {
-            /* The level shown is the country's, as in the Commodities table; a higher one is named as the region's. */
-            var r = o.r, lv = ORD[o.x.level] ? o.x.level : r.level, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
+            /* The share counts fields at Warning or Alert only, so the mark is the level of the region that opens. */
+            var r = o.r, lv = r.level, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
             var w = el('a', 'fsn-c fsn-worst');
             w.href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(r.id) : '?tab=map&region=' + encodeURIComponent(r.id);
-            w.title = share + ' grows at Warning or Alert in ' + (r.country || r.iso) + ' (by crop area, not a loss). ' + (r.country || r.iso) + ': ' + WORD[lv] + '. ' + WORD[r.level] + ' in the region ' + (r.place || r.area) + ': ' + (r.reason || '') + ' Open the region on the map.';
+            w.title = share + ' grows at Warning or Alert in ' + (r.country || r.iso) + ' (by crop area, not a loss). ' + WORD[r.level] + ' in the region ' + (r.place || r.area) + ': ' + (r.reason || '') + ' Open the region on the map.';
             var dot = el('i', 'fsn-dot is-' + lv); dot.setAttribute('aria-hidden', 'true');
             if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(lv, 13);   /* the map's own mark */
             w.appendChild(dot);

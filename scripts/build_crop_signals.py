@@ -80,7 +80,8 @@ RULES = """The level (2026-12-25): where the chance of a poor harvest is tested,
   Record, crops and countries without skill: data.chance_record; test: scripts/build_harvest_chance.py.
   The rules below still read every region and give the reason. Where the chance is tested and shows no flag but the rules reach
   Warning, the level is Watch. Where it is not tested (tree crops, crops or countries without a proven record) the rules
-  set the level and stop at Warning, and at Watch more than 4 months before harvest.
+  set the level and stop at Warning, and at Watch more than 4 months before harvest or for a crop where neither the
+  chance test nor the replay of these rules beat the usual rate (rice, cotton and beans on 2026-12-25).
 Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
@@ -679,7 +680,7 @@ def score(st, sig, crop=None):
             box = {"dry": dry, "hot": dry, "wet": wet}.get(e["side"], fam)
             k = {"dry": "rain", "wet": "rain", "hot": "heat", "cold": "cold", "season": "veg"}[e["side"]]
             box[k] = max(box.get(k, 0), e["points"])
-    is_wet = sum(wet.values()) > sum(dry.values())
+    is_wet = strength(wet) > strength(dry)   # rain, soil and flood water count once on either side
     fam.update(wet if is_wet else dry)
     side = sig["side"] = "wet" if is_wet else "dry"
     if live[side]:
@@ -1013,11 +1014,12 @@ def chance_record(ref):
             "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}
 
 
-def public_level(rule, ch):
-    """The level on the page from the rules' level and the chance block (RULES, first paragraph)."""
+def public_level(rule, ch, unproven=False):
+    """The level on the page from the rules' level and the chance block (RULES, first paragraph). unproven = the replay of
+    the rules shows no skill for this crop either (track_record by_crop.works is False)."""
     if ch and ch["tested"]:
         return "watch" if ch["level"] == "none" and RANK[rule] >= RANK["warning"] else ch["level"]
-    cap = "watch" if ch and ch["why"] == "too_early" else "warning"
+    cap = "watch" if ch and (ch["why"] == "too_early" or ch["why"] == "no_skill_crop" and unproven) else "warning"
     return cap if RANK[rule] > RANK[cap] else rule
 
 
@@ -1132,6 +1134,8 @@ def track_record():
 def main() -> int:
     today = datetime.now(timezone.utc).date()
     KEPT_FRESH.clear()
+    record = track_record()
+    unproven = {c for c, v in ((record or {}).get("by_crop") or {}).items() if v["works"] is False}
     ew, ewm, ewp = _load("early_warning.json")
     veg, vegm, vegp = _load("sat_vegetation.json")
     rain, rainm, rainp = _load("sat_rain.json")
@@ -1258,10 +1262,13 @@ def main() -> int:
         tested = bool(ch and ch["tested"])
         modelled = modelled and not tested   # a forecast or El Niño moves the rules only, never a tested chance
         rule = level_of(sst, sig, fam, modelled)
-        lvl = public_level(rule, ch)
+        lvl = public_level(rule, ch, CROP_KEY.get(crop, crop) in unproven)
         if tested:
             y, m = map(int, ch["read_to"].split("-"))   # the reading stops at harvest start: its own month, not today's week
             ch["as_of"] = min(sig["vhi"]["as_of"][:10], (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat())
+        months = harvest_start(cal, today, season)[1]
+        if not tested and RANK[lvl] > RANK["watch"] and months is not None and months > 4:   # whatever the reason it is untested
+            lvl = "watch"
         if cal.get("disputed") and RANK[lvl] > RANK["watch"]:   # sources disagree on the season: the stage may be wrong
             lvl, sig["season_disputed"] = "watch", True
         shr = shares.get(rid) or {}   # share of the admin-1 unit that holds the point (locate_crop_regions.py)
@@ -1312,7 +1319,7 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": track_record(), "chance_record": chance_record(chances), "changes": changes,
+                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": record, "chance_record": chance_record(chances), "changes": changes,
                             "stress": {CROP_KEY.get(c, c): CS.table(c, panel, shist, c in CR.YEAR_ROUND) for c in sorted(panel)}, "dropped": dropped, "market": market_tag(fpma, cpi if not cpip else None, today),
                             "market_status": market_status,
                             "unmonitored": unmonitored(cals, regions)}),
@@ -1387,7 +1394,7 @@ def _down(lvl, steps, fired):
     return LEVELS[min(i, RANK[lvl])]
 
 
-MEANING = {"watch": "A little more risk than usual, or one early reading is off. Context, not a flag.",
+MEANING = {"watch": "One reading is off, or the chance is a little above usual. On its own this has not meant a poor harvest.",
            "warning": "A clearly higher chance of a poor harvest, or stress that costs this crop yield at this stage.",
            "alert": "At least an even chance of a poor harvest.",
            "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading."}

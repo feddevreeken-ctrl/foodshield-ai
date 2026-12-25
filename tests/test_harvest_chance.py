@@ -25,11 +25,14 @@ assert H.live_season(CAL, date(2026, 8, 20), {(2026, 5): [0, 0, 0]}) == "no_read
 assert [H.level(p, 0.2) for p in (0.2, 0.3, 0.4, 0.6)] == ["none", "watch", "warning", "alert"]
 assert H.level(0.6, 0.55) == "watch", "a place where poor harvests are common is not a flag by itself"
 assert H.level(0.6, 0.2, lead=3) == "warning" and H.level(0.6, 0.2, here=False) == "warning"
-assert [H.round5(p) for p in (0.02, 0.424, 0.426)] == [0, 40, 45]
+assert [H.round5(p) for p in (0.02, 0.424, 0.426, 0.493, 0.5)] == [0, 40, 45, 45, 50]
 
 no = {"tested": False, "why": "year_round"}
 assert B.public_level("alert", no) == "warning" and B.public_level("watch", no) == "watch" and B.public_level("no_data", no) == "no_data"
 assert B.public_level("alert", {"tested": False, "why": "too_early"}) == "watch"
+skill = {"tested": False, "why": "no_skill_crop"}
+assert B.public_level("warning", skill, True) == "watch" and B.public_level("warning", skill, False) == "warning", "Watch only where both tests show no skill"
+assert B.public_level("warning", {"tested": False, "why": "year_round"}, True) == "warning"
 assert B.public_level("warning", {"tested": True, "level": "none"}) == "watch" and B.public_level("watch", {"tested": True, "level": "none"}) == "none"
 assert B.public_level("alert", None) == "warning", "without the model file no level claims an even chance"
 

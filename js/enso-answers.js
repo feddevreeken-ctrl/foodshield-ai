@@ -36,8 +36,8 @@
       (share ? 'Only ' + usd(f.own) + ' of that ' + usd(f.up) + ' rise is specific to the Gulf route.' : 'The Pacific Northwest route moved by ' + (f.upPnw < 0 ? '-' : '+') + usd(Math.abs(f.upPnw)) + ' over the same year.') + '</p>' +
       '<svg class="ea-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Monthly grain freight to Japan, ' + mon(f.g[0].date) + ' to ' + f.month + ': US Gulf ' + usd(f.gulf) + ', Pacific Northwest ' + usd(f.pnw) + ' per MT') + '">' + s +
       line(f.g, 'ea-l is-now', 'US Gulf', f.gulf) + line(f.p, 'ea-l is-ref', phone ? 'Pacific NW' : 'Pacific Northwest', f.pnw) + '</svg>' +
-      '<ul class="enso-bullets"><li>Ships from the Pacific Northwest do not use the canal, and that route rose ' + usd(f.upPnw).replace('$-', '-$') + ' (' + pct(f.pnwPct) + ') too. That shared part is the general ship market, not Panama.</li>' +
-      '<li>Buyers in Asia pay the difference: for example, a 60,000 MT cargo from the Gulf costs about $' + (Math.round(f.up * 60000 / 1e4) / 100).toFixed(2) + ' million more in freight than a year ago.</li></ul></div></figure>';
+      (!share ? '' : '<ul class="enso-bullets"><li>Ships from the Pacific Northwest do not use the canal, and that route rose ' + usd(f.upPnw).replace('$-', '-$') + ' (' + pct(f.pnwPct) + ') too. That shared part is the general ship market, not Panama.</li>' +
+      '<li>Buyers in Asia pay the difference: for example, a 60,000 MT cargo from the Gulf costs about $' + (Math.round(f.up * 60000 / 1e4) / 100).toFixed(2) + ' million more in freight than a year ago.</li></ul>') + '</div></figure>';
   }
 
   /* One market through each event: k is months from the December peak, base = March of the El Niño year. */
@@ -87,7 +87,7 @@
     var N = need(rows), TOP = 6, mill = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : (Math.round(n / 1e4) * 1e4).toLocaleString('en-GB'); }; if (!rows.length) return '';
     var row = function (r) { return '<tr><th scope="row">' + esc(r.name) + '</th><td><b>' + mill(r.n) + '</b></td><td class="ea-bar"><i style="width:' + Math.min(100, r.pct).toFixed(0) + '%"></i><span>' + Math.round(r.pct) + '%</span></td><td>' + esc(r.period || 'not stated') + '</td></tr>'; };
     var table = function (list) { return '<div class="ea-tblwrap" tabindex="0" role="region" aria-label="People in IPC Phase 3 or worse by country"><table class="ea-table ea-need-t"><thead><tr><th scope="col">Country</th><th scope="col">People in crisis or worse</th><th scope="col">Share of the people analysed</th><th scope="col">Period of the analysis</th></tr></thead><tbody>' + list.map(row).join('') + '</tbody></table></div>'; };
-    var reg = (wfp && wfp.regional) || [];
+    var many = function (r) { return parseFloat((/[\d.]+/.exec(r.text) || [0])[0]); }, reg = ((wfp && wfp.regional) || []).slice().sort(function (a, b) { return many(b) - many(a); });
     return '<figure class="enso-plate ea-plate ea-need" data-kind="reported">' + head('Where need is highest now', 'IPC and Cadre Harmonisé, Phase 3 or worse · El Niño-exposed countries') +
       '<div class="plate-body"><div class="ea-split is-need"><div>' + (N.live.length ? table(N.live.slice(0, TOP)) : '<p>Every analysis on file has ended.</p>') +
       (N.live.length > TOP ? '<details class="enso-evidence-note"><summary>' + (N.live.length - TOP) + ' more countries with an analysis still running</summary>' + table(N.live.slice(TOP)) + '</details>' : '') +

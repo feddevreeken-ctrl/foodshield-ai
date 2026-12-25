@@ -145,7 +145,7 @@
   function level(r, A) {
     var sp = r.sup; if (!sp || !sp.worst) return '';
     var main = K.mainLevel(A.by, sp.worst);
-    return at(sp, main, main === sp.worst ? '' : 'Mostly') + (main === sp.worst ? '' : at(sp, sp.worst, 'Highest level:'));
+    return main === sp.worst ? at(sp, main, '') : at(sp, sp.worst, 'Highest level:') + at(sp, main, 'Mostly');
   }
   function at(sp, l, lead) {
     /* A country stands under every level part of its fields is at, the one with most exports at that level first. */

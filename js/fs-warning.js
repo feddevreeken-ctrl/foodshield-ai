@@ -57,6 +57,7 @@
   }
   function stakeCell(g, x) {
     var s = window.FSEffect && FSEffect.regionStake ? FSEffect.regionStake(g) : 0, w = x && x.effect && x.effect.exports;
+    if (window.FSEffect && FSEffect.noShare && FSEffect.noShare(g.crop)) return '<span class="ew-no">No figure</span><small>traded as pulses together</small>';
     if (!w || w.world_pct == null) return '<span class="ew-no">No figure</span>';
     if (g.level === 'watch') return '<span class="ew-no">-</span><small>' + esc(cname(g.iso, g)) + ' ships ' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '%' : 'under 1%') + '</small>';
     return s >= 0.1 ? '<b>' + s.toFixed(1) + '%</b><small>of ' + esc(cname(g.iso, g)) + '\'s ' + (w.world_pct >= 10 ? Math.round(w.world_pct) : w.world_pct) + '%</small>' : '<span class="ew-no">Under 0.1%</span>';
@@ -105,15 +106,15 @@
     var al = flagged.filter(function (r) { return r.level === 'alert'; }), seen = {};
     var big = chance && FSEffect.regionStake ? flagged.filter(function (r) { var k = r.iso + r.crop; if (seen[k] || !(FSEffect.regionStake(r) >= 1)) return false; seen[k] = 1; return true; }).slice(0, 3) : [];
     var one = al.length === 1, none = big.length && !big.some(isTested);
-    return '<p class="ew-ans">' + (al.length ? al.length + ' growing region' + (one ? ' has' : 's have') + (chance ? ' at least an even chance of a poor harvest: ' : ' crops at Alert: ') + byCountry(al) + '.' : n.warning ? 'No growing region is at Alert. ' + n.warning + (n.warning === 1 ? ' is' : ' are') + ' at Warning.' : 'No growing region is at Alert or Warning.') + '</p>' +
-      (big.length ? '<p class="ew-ans2">' + (none ? 'The largest world exports at risk stand elsewhere, at Warning: ' : 'The largest world exports at risk: ') + big.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '. ' + (none ? 'No chance could be tested for ' + (big.length === 1 ? 'it' : 'them') + '.' : '') + '</p>' : '');
+    return '<p class="ew-ans">' + (al.length ? al.length + ' growing region' + (one ? ' has' : 's have') + (chance ? ' at least an even chance of a poor harvest: ' : ' crops at Alert: ') + byCountry(al) + '.' + (chance && al.every(function (r) { return FSEffect.harvestIn(r) === 0; }) ? (one ? ' Its harvest is' : ' Their harvests are') + ' already under way.' : '') : n.warning ? 'No growing region is at Alert. ' + n.warning + (n.warning === 1 ? ' is' : ' are') + ' at Warning.' : 'No growing region is at Alert or Warning.') + '</p>' +
+      (big.length ? '<p class="ew-ans2">' + (none ? 'The largest world exports at risk grow elsewhere, at Warning: ' : 'The largest world exports at risk: ') + big.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '. ' + (none ? 'There the chance of a poor harvest is not tested.' : '') + '</p>' : '');
   }
   /* The record beside the answer, on the same scale as the chance column. */
   function rightHtml(R) {
     var l = function (t, y, v, u) { return '<div class="ew-rt"><dt>' + t + '<small>' + y[0] + '-' + y[1] + '</small></dt><dd><span class="ew-bar1" aria-hidden="true"><i style="width:' + v + '%"></i><u style="left:' + u + '%"></u></span><b>' + v + ' of 100</b><small>usual ' + u + '</small></dd></div>'; };
-    var P = R.past_only;
+    var P = R.past_only, hi = (((CS.d || {}).regions) || []).filter(function (r) { return ORD[r.level] <= 1; });
     return '<aside class="ew-right" aria-labelledby="ew-rh"><h2 id="ew-rh">Flagged harvests that turned out poor</h2><dl>' + l('All past seasons', R.years, R.right_pct, R.flags_usual_pct) + (P ? l('Stricter: judged from earlier years', P.years, P.right_pct, P.flags_usual_pct) : '') + '</dl>' +
-      '<p>About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag. <a href="#ew-record" data-ew-rec>The record</a></p></aside>';
+      '<p>About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag. ' + (hi.length ? 'This record covers the ' + hi.filter(isTested).length + ' of ' + hi.length + ' regions below that have a tested chance. ' : '') + '<a href="#ew-record" data-ew-rec>The record</a></p></aside>';
   }
   /* What drives the flags, counted over the flagged crops by the reading families that fired. */
   var FAMILY = { veg: 'plants under stress', heat: 'heat' };
@@ -130,7 +131,8 @@
   }
   /* What moved since about a week ago (data.changes, crop_level_history.json). Silent until there is an older day to compare with. */
   function changesHtml(d) {
-    var c = d.changes; if (!c || !c.since || !(c.raised.length + c.lowered.length + c.lost)) return '';
+    var c = d.changes; if (c && !c.since && c.first) return '<p class="ew-mean">The level rules changed on ' + esc(fmtDate(c.first)) + ', so there is no earlier day to compare with yet.</p>';
+    if (!c || !c.since || !(c.raised.length + c.lowered.length + c.lost)) return '';
     var li = function (x) { var g = FSCrop.region(x.id); return g ? '<li>' + icon(x.to) + '<a href="/?tab=map&amp;region=' + encodeURIComponent(x.id) + '" data-satgo="' + esc(x.id) + '">' + esc(cropOf(g)) + ', ' + esc(plain(g.place || g.area)) + ', ' + esc(g.country || g.iso) + '</a> ' + esc(FSCrop.word[x.from] || x.from) + ' to ' + esc(FSCrop.word[x.to] || x.to) + '</li>' : ''; };
     var part = function (t, a) { return a.length ? '<div><b>' + t + ' (' + a.length + ')</b><ul>' + a.slice(0, 5).map(li).join('') + '</ul></div>' : ''; };
     return '<details class="ew-fold ew-chf"><summary>Since ' + esc(fmtDate(c.since)) + ': ' + c.raised.length + ' worse, ' + c.lowered.length + ' better</summary><div class="ew-chg">' + part('Worse', c.raised) + part('Better', c.lowered) + '</div>' + (c.lost ? '<p class="ew-cl-lead">' + c.lost + (c.lost === 1 ? ' flag' : ' flags') + ' went because the reading is missing. That is not an improvement.</p>' : '') + '</details>';
@@ -178,7 +180,7 @@
       var flagged = d.regions.filter(function (r) { return ORD[r.level] <= 2; }).sort(function (a, b) {
         return (chance ? FSEffect.byRisk(a, b) : 0) || ORD[a.level] - ORD[b.level] || (typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a, b) : 0) || (b.share_of_national || 0) - (a.share_of_national || 0); });
       var asOf = esc(fmtDate(d.as_of_date || '')), n = { alert: 0, warning: 0, watch: 0 }, nNo = {};
-      flagged.forEach(function (r) { n[r.level]++; if (r.level !== 'watch' && !isTested(r)) nNo[r.level] = (nNo[r.level] || 0) + 1; });
+      flagged.forEach(function (r) { n[r.level]++; if (!isTested(r)) nNo[r.level] = (nNo[r.level] || 0) + 1; });
       /* A record is claimed only for crops that have one: none for a chosen crop without it. */
       var picked = F.crop && flagged.filter(function (r) { return cropOf(r) === F.crop; })[0], own = picked && CR && (CR.by_crop || {})[picked.crop];
       var levelRecord = function (lv) {
@@ -196,8 +198,10 @@
         '<div class="ew-cl-tools"><select data-ewf="crop" aria-label="Crop">' + opts(pool.map(cropOf), F.crop, 'All crops') + '</select><select data-ewf="zone" aria-label="Part of the world">' + opts(pool.map(function (r) { return zoneOf(r.iso); }), F.zone, 'Whole world') + '</select>' +
         (F.crop || F.zone ? '<button type="button" class="ew-cl-btn" data-ewf-clear>Clear</button>' : '') + '<a href="/?tab=map" data-tabgo="map" data-fsmode-go="warning">On the map</a></div></div>' +
         '<p class="ew-mean">' + (F.lv ? mean(F.lv) + levelRecord(F.lv) : ['alert', 'warning'].map(function (lv) { return '<span>' + icon(lv) + '<b>' + W[lv] + '</b> ' + mean(lv) + '</span>'; }).join('')) + '</p>';
-      /* Tested first; the order inside each group is the site's rule. */
-      var groups = chance ? [['t', 'Tested chance', sel.filter(isTested), 6, ''], ['u', 'No tested chance', sel.filter(function (r) { return !isTested(r); }), 8, 'The usual ' + ((CR && CR.usual_pct) || '') + '% counts in the order.']] : [['a', '', sel, 12, '']];
+      /* The largest exports at risk first, as on the map; then the tested chances; then the rest, with the record of the rules. */
+      var large = function (r) { return FSEffect.regionStake(r) >= 1; }, tw = TR && TR.levels && TR.levels.warning;
+      var groups = chance ? [['x', 'Largest world exports at risk', sel.filter(large), 6, ''], ['t', 'Tested chance', sel.filter(function (r) { return !large(r) && isTested(r); }), 6, ''],
+        ['u', 'No tested chance', sel.filter(function (r) { return !large(r) && !isTested(r); }), 6, tw && F.lv !== 'watch' ? 'Written rules set these. In a test on past national harvests, ' + tw.poor_pct + ' of 100 rule Warnings ended more than 5% below trend; ' + tw.usual_pct + ' is usual.' : '']] : [['a', '', sel, 12, '']];
       var body = groups.filter(function (g) { return g[2].length; }).map(function (g) {
         var L = g[2], cut = g[3], more = L.length > cut + 1;
         return '<tbody>' + (g[1] ? '<tr class="ew-gr"><th colspan="7" scope="rowgroup">' + g[1] + ' <span>' + L.length + (L.length === 1 ? ' region' : ' regions') + (g[4] ? '. ' + g[4] : '') + '</span></th></tr>' : '') + (F.all[g[0]] || !more ? L : L.slice(0, cut)).map(rowHtml).join('') +
@@ -205,7 +209,7 @@
       var table = sel.length ? '<table class="ew-t"><caption class="ew-sr">Growing regions by crop, with the chance of a poor harvest</caption><thead><tr><th scope="col">Crop and region</th><th scope="col">Chance of a poor harvest</th><th scope="col" class="c-st">World exports here</th><th scope="col">Harvest</th><th scope="col">Main cause</th><th scope="col">Who feels it</th><th scope="col"><span class="ew-sr">Details</span></th></tr></thead>' + body + '</table>'
         : '<p class="ew-cl-lead">No flagged region matches this filter. <button type="button" class="ew-cl-btn" data-ewf-clear>Clear the filter</button></p>';
       var dr = drivers(flagged.filter(function (r) { return r.level !== 'watch'; }));
-      var foot = '<p class="ew-ft">' + (chance ? 'Each group is ordered by the share of world exports at stake times the chance of a poor harvest. ' : '') + 'World exports here: the country\'s share of world exports times this region\'s share of the national crop area (FAOSTAT). ' + (dr.length ? 'Causes over all Alerts and Warnings: ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + d.regions.length.toLocaleString('en-GB') + ' growing regions checked, as of ' + asOf + '.</p>';
+      var foot = '<p class="ew-ft">' + (chance ? 'Each group runs from the largest world exports at risk down, weighed by the chance of a poor harvest (the usual ' + ((CR && CR.usual_pct) || '') + '% where it is not tested). '  + '' : '') + 'World exports here: the country\'s share of world exports times this region\'s share of the national crop area (FAOSTAT). ' + (dr.length ? 'Causes over all Alerts and Warnings: ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + d.regions.length.toLocaleString('en-GB') + ' growing regions checked, as of ' + asOf + '.</p>';
       var quiet = all.filter(function (r) { return r.level === 'none'; }), nod = all.filter(function (r) { return r.level === 'no_data'; });
       var byCty = {}; quiet.forEach(function (r) { var c = cname(r.iso); (byCty[c] = byCty[c] || []).push(cropOf(r)); });
       var quietHtml = quiet.length ? '<details class="ew-fold ew-cl-quiet"><summary>' + quiet.length + ' national crops checked, no flag' + (nod.length ? ' (' + nod.length + ' more without data)' : '') + '</summary><p>' +
