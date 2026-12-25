@@ -13,6 +13,8 @@
      chanceLead(region)    the region report's answer: the chance, or why there is none
      likeHtml(region)      "Seasons like this one"
      chanceText(regions)   "Poor harvest chance 35-45%" over the flagged, tested ones; '' when none
+     regionStake(region)   the part of world exports that grows in a Warning or Alert region, in %
+     parts                 record, trade and also: the blocks of one row, for the Early warning details
      byRisk(a, b)          flagged regions: share of world exports at stake x chance, then the soonest harvest */
 (function () {
   'use strict';
@@ -341,5 +343,5 @@
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:560px){.fe-row,.fe-fb{grid-template-columns:minmax(0,1fr)}.fe-br{gap:6px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
+  window.FSEffect = { stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
 })();

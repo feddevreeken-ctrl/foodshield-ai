@@ -4343,31 +4343,28 @@ a.bb-link:hover, a.bb-link:focus-visible { color:var(--t1); text-decoration:unde
    the grid reads as a single bordered sheet without double-borders. */
 
 /* 2026-12-14 alerts panel (renderAlertsPanel) */
-.fs-alerts { border:1px solid var(--b1); background:var(--bg2); border-radius:3px; padding:12px 16px; margin-bottom:16px; }
-.fs-al-h { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
-.fs-al-h b { font-size:14px; color:var(--t1); }
-.fs-al-h span { font-size:11px; color:var(--t3); margin-left:6px; }
-.fs-al-tabs { display:flex; gap:6px; align-items:center; }
-.fs-al-tabs button, .fs-al-tabs a { font-size:11px; padding:3px 10px; border:1px solid var(--b2); background:var(--bg1); color:var(--t2); border-radius:3px; cursor:pointer; text-decoration:none; }
-.fs-al-tabs button[aria-selected="true"] { background:var(--accent); color:#000; border-color:var(--accent); }
-.fs-al-row { display:grid; grid-template-columns:22px 1fr; gap:8px; padding:8px 0; border-top:1px solid var(--b1); }
-.fs-al-star { background:none; border:0; color:var(--t3); font-size:15px; line-height:1; cursor:pointer; padding:0; }
-.fs-al-star.is-on { color:var(--accent); }
-.fs-al-t { font-size:13px; color:var(--t1); line-height:1.4; }
-.fs-al-sev { font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; padding:1px 6px; border-radius:3px; margin-right:4px; background:var(--bg3); color:var(--t2); }
-.fs-al-row.is-high .fs-al-sev { background:#c44b3c22; color:#e0715f; }
-.fs-al-why { text-transform:none; letter-spacing:0; font-size:10.5px; margin-left:6px; padding-left:6px; border-left:1px solid #e0715f66; color:var(--t2); }
-.fs-al-row.is-nowcast { border:1px dashed var(--b2); border-radius:3px; padding:8px 10px; margin:4px 0; }
-.fs-al-row.is-nowcast .fs-al-t { color:var(--t2); }
-.fs-al-d { font-size:12px; color:var(--t2); line-height:1.5; margin-top:2px; }
-.fs-al-m { font-size:10.5px; color:var(--t3); font-family:'Geist Mono',monospace; margin-top:3px; }
-.fs-al-m a { color:var(--t2); }
+.fs-alerts { margin:8px 0 24px; }
+.fs-al-h { display:flex; justify-content:space-between; align-items:flex-end; gap:8px 24px; flex-wrap:wrap; border-bottom:1px solid var(--b3); padding-bottom:8px; }
+.fs-al-h h3 { margin:0; font-size:18px; font-weight:600; line-height:1.25; color:var(--t1); }
+.fs-al-h p { margin:4px 0 0; font-size:12px; line-height:1.5; color:var(--t2); }
+.fs-al-tabs { display:flex; gap:16px; align-items:center; font-size:12px; }
+.fs-al-tabs button { min-height:32px; padding:0; border:0; border-bottom:2px solid transparent; background:none; color:var(--t2); font:500 12px/1.3 'Geist',sans-serif; cursor:pointer; }
+.fs-al-tabs button:hover { color:var(--t1); } .fs-al-tabs button[aria-selected="true"] { color:var(--t1); border-bottom-color:var(--t1); }
+.fs-al-tabs a { color:var(--accent); text-underline-offset:3px; }
+.fs-al-row { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,2.4fr) minmax(0,1.1fr) 32px; gap:4px 24px; padding:8px 0; border-bottom:1px solid var(--b1); font-size:13px; line-height:1.45; color:var(--t2); }
+.fs-al-star { width:32px; height:32px; background:none; border:0; border-radius:3px; color:var(--t3); font-size:16px; line-height:1; cursor:pointer; padding:0; }
+.fs-al-star:hover { color:var(--t1); background:var(--bg3); } .fs-al-star.is-on { color:var(--accent); }
+.fs-alerts :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fs-al-t { font-size:14px; font-weight:600; line-height:1.4; color:var(--t1); }
+.fs-al-sev { display:block; font-size:12px; font-weight:400; color:var(--t2); } .fs-al-row.is-high .fs-al-sev { color:var(--t1); font-weight:500; }
+.fs-al-m { font-size:12px; color:var(--t2); } .fs-al-m a, .fs-al-t a { color:inherit; text-underline-offset:3px; } .fs-al-m span { display:block; }
+@media (max-width:760px) { .fs-al-row { grid-template-columns:minmax(0,1fr) 40px; } .fs-al-row > :nth-child(2), .fs-al-row > :nth-child(3) { grid-column:1/-1; } .fs-al-row > :nth-child(4) { grid-row:1; grid-column:2; } }
 /* Entity links (country -> Country & Flows, crop -> Commodities): read as text, dotted underline says "clickable". */
 a.fs-ent { color:inherit; text-decoration:underline dotted; text-decoration-color:var(--t3); text-underline-offset:2px; cursor:pointer; }
 a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-color:var(--accent); }
 .fs-al-empty { font-size:12px; color:var(--t3); padding:8px 0; }
-.fs-al-more summary, .fs-al-rules summary { cursor:pointer; font-size:11px; color:var(--t3); padding-top:6px; }
-.fs-al-rules pre { white-space:pre-wrap; font-size:10.5px; color:var(--t2); }
+.fs-al-more summary, .fs-al-rules summary { cursor:pointer; font-size:12px; color:var(--t2); padding:8px 0; }
+.fs-al-rules pre { white-space:pre-wrap; font-size:12px; color:var(--t2); }
 /* 2026-12-14 early-warning table (renderEarlyWarning, data/early_warning.json) */
 .ew { width:100%; max-width:1280px; margin-inline:auto; }
 .ew-h h2 { font-size:18px; color:var(--t1); margin:0 0 4px; font-weight:600; }
@@ -4508,23 +4505,28 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
   .ew-tbl td:nth-child(4), .ew-tbl td:nth-child(5) { display:none; }
   .ew-tbl td:nth-child(6), .ew-tbl td:nth-child(7) { display:inline-block; font-size:10.5px; }
 }
-/* v79 — Disturbances layout. Was an inline `grid-template-columns:1fr 320px`
-   with no breakpoint, so the fixed sidebar plus the 20px gap forced 271px of
-   horizontal overflow at a 390px viewport (measured). Now a class with a
-   single-column fallback, and the min-width:0 the 1fr track needed anyway. */
-.dist-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 20px;
-  height: 100%;
-  min-height: 0;
-}
-@media (max-width: 860px) {
-  .dist-grid { grid-template-columns: minmax(0, 1fr); }
-  .dist-grid #dist-sidebar { max-height: none; }
-  #dist-sidebar { order: -1; }
-  #dist-event-list { max-height: none !important; overflow: visible !important; }
-}
+/* 2026-12-25: Disturbances and Sources use the table of the Early warning page (.ew-t). */
+.ds-top { margin-bottom:16px; } #subview-disturbances .page-header { margin-bottom:16px; } .is-dist .c-hv small { overflow-wrap:anywhere; }
+.ew-tb .ew-mean { align-self:center; }
+.ew-t.is-dist thead th:nth-child(1) { width:18%; } .ew-t.is-dist thead th:nth-child(2) { width:auto; } .ew-t.is-dist thead th:nth-child(3) { width:13%; } .ew-t.is-dist thead th:nth-child(4) { width:16%; } .ew-t.is-dist thead th:nth-child(5) { width:13%; } .ew-t.is-dist thead th:nth-child(6) { width:32px; padding-right:0; }
+.is-dist .c-why b { display:block; font-size:14px; font-weight:500; color:var(--t1); } .is-dist .c-why span { display:block; }
+.ds-c { display:flex; align-items:center; gap:6px; }
+.ds-i { list-style:none; margin:0; padding:0 32px 16px 0; } .ds-i li { display:grid; grid-template-columns:16px minmax(0,1fr) 220px; gap:4px 12px; padding:8px 0; border-top:1px solid var(--b1); color:var(--t2); } .ds-i li > svg { margin-top:2px; }
+.ds-i p { margin:0; max-width:84ch; } .ds-o { border:0; padding:0; background:none; text-align:left; font:500 13px/1.4 'Geist',sans-serif; color:var(--t1); cursor:pointer; text-decoration:underline; text-decoration-color:var(--b3); text-underline-offset:3px; } .ds-o:hover { text-decoration-color:currentColor; }
+.ds-l { margin:8px 0; padding-left:16px; font-size:13px; line-height:1.5; color:var(--t2); }
+#disturbances-body :focus-visible, #tab-livedata :focus-visible, #source-health-modal :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:860px) { .ds-i { padding-right:0; } .ds-i li { grid-template-columns:16px minmax(0,1fr); } .ds-i li > small { grid-column:2; } .is-dist .ew-r > :not(.c-who):not(.c-tg) { margin-left:0; } .is-dist .c-st:empty, .is-dist .c-feel:empty { display:none; } }
+/* prices */
+.ew-t.is-pr thead th { width:auto; } .ew-t.is-pr thead th:nth-child(1) { width:22%; } .ew-t.is-pr thead th:nth-child(n+2):nth-child(-n+4) { width:13%; } .ew-t.is-pr thead th:nth-child(5) { width:22%; }
+.ew-t.is-pr .n { text-align:right; padding-right:32px; } .is-flat { cursor:default !important; } .ew-r.is-flat:hover > * { background:none; }
+.is-pr .ew-r > * { vertical-align:middle; font-size:14px; } .is-pr .ew-r th { font-weight:500; } .is-pr .ew-r .n b { font-weight:600; } .is-pr .c-src { font-size:12px; color:var(--t2); }
+.ew-t.is-2 { margin-top:32px; } .pr-s { display:none; } .pr-l { display:block; width:100%; max-width:220px; height:28px; overflow:visible; } .pr-l path { fill:none; stroke:var(--t2); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+/* feed status */
+.fd-dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 32px; margin:16px 0 24px; padding:12px 0; border:1px solid var(--b2); border-width:1px 0; } .fd-dl dt { font-size:12px; color:var(--t2); } .fd-dl dd { margin:4px 0 0; font-size:16px; font-weight:600; line-height:1.4; color:var(--t1); font-variant-numeric:tabular-nums; } .fd-dl small { display:block; font-size:12px; font-weight:400; color:var(--t2); } .fd-dl a { color:var(--accent); font-weight:400; font-size:14px; }
+.fd-need { margin:16px 0 24px; } .fd-need h3 { margin:0 0 4px; font-size:16px; font-weight:600; line-height:1.4; color:var(--t1); } .fd-need ul { list-style:none; margin:0; padding:0; border-top:1px solid var(--b2); } .fd-need li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:4px 24px; padding:8px 0; border-bottom:1px solid var(--b1); font-size:13px; line-height:1.45; color:var(--t2); } .fd-need b { display:block; font-weight:600; color:var(--t1); } .fd-need p { margin:0; } .fd-need p + p { color:var(--t2); }  .fd-need p:first-child { color:var(--t1); }
+.fd-t { width:100%; border-collapse:collapse; font-size:13px; line-height:1.45; color:var(--t2); font-variant-numeric:tabular-nums; } .fd-t th { padding:8px 16px 8px 0; text-align:left; font-size:12px; font-weight:400; color:var(--t2); border-bottom:1px solid var(--b2); } .fd-t td { padding:8px 16px 8px 0; vertical-align:top; border-bottom:1px solid var(--b1); } .fd-t b { display:block; font-weight:500; color:var(--t1); } .fd-t small { display:block; font-size:12px; } .fd-t.ds-table td:nth-child(2), .fd-t.ds-table td:nth-child(3) { white-space:nowrap; } .fd-t.ds-table td:nth-child(1) { width:38%; } .fd-t .is-bad { font-weight:600; color:var(--t1); }
+.fd-m { width:min(680px,94vw); max-height:78vh; overflow:auto; background:var(--bg1); border:1px solid var(--b2); border-radius:6px; padding:16px 24px 24px; } .fd-m header { display:flex; align-items:center; justify-content:space-between; } .fd-m h2 { margin:0; font-size:18px; font-weight:600; color:var(--t1); } .fd-m header button { width:40px; height:40px; margin-right:-12px; border:0; border-radius:3px; background:none; color:var(--t2); font-size:20px; cursor:pointer; } .fd-m header button:hover { color:var(--t1); background:var(--bg3); } .fd-m > p { margin:0 0 16px; font-size:13px; line-height:1.5; color:var(--t2); } .fd-m .fd-t td:nth-child(n+2), .fd-m .fd-t th:nth-child(n+2) { white-space:nowrap; }
+@media (max-width:640px) { .fd-dl { grid-template-columns:repeat(2,minmax(0,1fr)); } .fd-need li { grid-template-columns:minmax(0,1fr); } .fd-m { padding:8px 16px 16px; } .is-pr thead { display:none; } .is-pr .pr-s { display:inline; font-size:11px; color:var(--t2); } .ew-t.is-pr caption { position:static; width:auto; height:auto; clip-path:none; text-align:left; font-size:14px; font-weight:600; color:var(--t1); padding-bottom:8px; } .ew-t.is-pr .ew-r { grid-template-columns:minmax(0,1fr) auto; padding:8px 0; } .ew-t.is-pr .ew-r > * { margin-left:0 !important; } .ew-t.is-pr .c-ln, .ew-t.is-pr .c-src { grid-column:1; } .ew-t.is-pr .n { padding-right:0; } .ew-t.is-pr .c-src { font-size:11px; } }
 
 /* v79 — Commodity concentration LEDGER (replaces the boxed 5-col card grid).
    One scannable ruled row per commodity: who controls supply first, live
@@ -5893,10 +5895,6 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
   .ds-table, .ds-table tbody, .ds-table tr, .ds-table td { display: block; width: 100%; }
   .ds-table tr { padding: 8px 0; }
   .ds-table td { padding: 3px 14px !important; white-space: normal !important; }
-}
-@media (max-width: 600px) {
-  #live-data-body .live-indicator-row { flex-wrap: wrap; }
-  .live-indicator-note { order: 5; flex-basis: 100%; padding: 2px 0 0 14px !important; }
 }
 @media (max-width: 768px) {
   #score-body .grid-2 { grid-template-columns: minmax(0, 1fr); }
@@ -8655,29 +8653,6 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
 }
 
 /* --- Live data tab --- */
-.live-data-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;
-}
-.live-stat-card {
-  background: var(--bg2); border: 1px solid var(--b2); border-radius: 6px;
-  padding: 16px;
-}
-.live-stat-label { font-size:10px; text-transform: uppercase; letter-spacing: .1em; color: var(--t3); margin-bottom: 8px; }
-.live-stat-val { font-size:30px; font-weight: 600; font-family: 'Geist Mono', monospace; color: var(--t1); }
-.live-stat-unit { font-size:13px; color: var(--t3); margin-left: 4px; }
-.live-stat-source { font-size:10px; color: var(--t3); margin-top: 6px; }
-.live-indicator-row {
-  display: flex; align-items: center; gap: 10px; padding: 8px 0;
-  border-bottom: 1px solid var(--b1);
-}
-.live-indicator-name { flex: 1; font-size:12px; color: var(--t1); }
-.live-indicator-val { font-family: 'Geist Mono', monospace; font-size:12px; color: var(--t2); }
-.live-indicator-chg { font-size:12px; width: 60px; text-align: right; }
-.live-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-.live-status-dot.green { background: #6ba36b; box-shadow: 0 0 6px #6ba36b; }
-.live-status-dot.yellow { background: #c9a957; box-shadow: 0 0 6px #c9a957; }
-.live-status-dot.red { background: #c44b3c; box-shadow: 0 0 6px #c44b3c; }
-.live-last-updated { font-size:10px; color: var(--t3); margin-top: 6px; text-align: right; }
 
 .fdrs-hist-year {
   display: flex; align-items: flex-start; gap: 14px; 
@@ -8797,8 +8772,6 @@ input[type="email"]:focus {
 .page-title em { color: var(--accent); opacity: 0.95; }
 
 /* Live indicator row hover lift */
-.live-indicator-row { transition: background .15s; border-radius:6px; padding: 6px 8px; margin: 0 -8px; }
-.live-indicator-row:hover { background: var(--bg2); }
 
 /* ══════════════════════════════════════════════════════════════
    MOBILE RESPONSIVE LAYER  (added 2026-05-30, preview only)
@@ -15176,8 +15149,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 
       <div class="subview active" id="subview-disturbances" role="tabpanel" aria-labelledby="viewbtn-disturbances">
       <div class="page-header">
-        <div class="page-title">Disturbances</div>
-        <div class="page-sub">Hazard alerts, crisis classifications and supply shocks, scheduled every six hours from GDACS, ReliefWeb, IPC/CH (via WFP), FEWS NET (28 countries), Open-Meteo weather and river flow, USGS gauges, IMF PortWatch and FX rates. Curated baseline events are marked BASELINE; wire headlines are marked CLAIM.</div>
+        <div class="page-title" role="heading" aria-level="1">Disturbances</div>
       </div>
       <div id="disturbances-body" class="fade-in"></div>
       </div><!-- /#subview-disturbances -->
@@ -15189,7 +15161,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <section id="tab-warning" class="tab-page" aria-labelledby="ew-title">
     <div class="content-page">
       <div class="page-header">
-        <div class="page-title" id="ew-title">Early warning</div>
+        <div class="page-title" id="ew-title" role="heading" aria-level="1">Early warning</div><span id="ew-asof"></span>
       </div>
       <!-- 2026-12-21 round 8: the tab leads with the crop_signals list (js/fs-warning.js renderCropList), one count shared
            with the Now strip and the map rail (fsFlaggedHarvests). The 56-row early_warning.json table sits in a fold. -->
@@ -15483,12 +15455,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <div id="tab-livedata" class="tab-page">
     <div class="content-page">
       <div class="page-header">
-        <div class="page-title">Sources</div>
-        <div class="page-sub">Market benchmarks under Benchmarks; the health of every feed behind the site under Feed status. <span id="live-last-updated" style="opacity:.6;"></span></div>
-        <div class="page-sub" style="display:flex;align-items:center;gap:8px;">
-          <span style="width:7px;height:7px;border-radius:50%;background:#6ba36b;display:inline-block;" id="datastatus-eyebrow-dot"></span>
-          Source health · scheduled every six hours<span id="ds-last-refresh"></span>
-        </div>
+        <div class="page-title" role="heading" aria-level="1">Sources</div>
+        <div class="page-sub">Every six hours<span id="ds-last-refresh"></span></div>
       </div>
       <div class="viewswitch" role="tablist" aria-label="Data views">
         <button class="viewswitch-btn active" id="viewbtn-livedata" role="tab" aria-selected="true" aria-controls="subview-livedata" onclick="showTab('livedata',this)">Benchmarks</button>
@@ -15501,13 +15469,11 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
            anything, it re-rendered already-loaded objects and then stamped the
            viewer's own clock as the snapshot time. -->
       <div class="subview active" id="subview-livedata" role="tabpanel" aria-labelledby="viewbtn-livedata">
-        <div class="subview-lede">Market benchmarks behind the score: the FAO Food Price Index and the World Bank Pink Sheet commodity references. Country risk lives on the Map; events live on Disturbances.</div>
       
       <div id="live-data-body"></div>
       </div>
 
       <div class="subview" id="subview-datastatus" role="tabpanel" aria-labelledby="viewbtn-datastatus">
-        <div class="subview-lede">Every public pipeline behind FoodShield: what it provides, when it last refreshed, whether it is healthy now. Read live from <code style="font-size:11px;background:var(--bg1);padding:1px 6px;border-radius:3px;">data/source_manifest.json</code>, regenerated on every refresh cycle.</div>
       <div id="datastatus-body" class="fade-in"></div>
       </div>
     </div>
@@ -21928,6 +21894,13 @@ function sourceIssueGroups() {
 function sourceManifestEntry(key) {
   return LIVE.manifest?.sources?.[key] || null;
 }
+/* The same list on the Feed status page and in the dialog: the feed, what went wrong, and what the reader sees meanwhile. */
+function sourceNeedHtml() {
+  const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), up = t => t.charAt(0).toUpperCase() + t.slice(1);
+  return sourceIssueGroups().map(g => `<section class="fd-need"><h3>${e(g.head)}</h3><ul>${g.rows.map(r => {
+    const t = sourceIssueText(r), i = t.indexOf('. '), why = i > 0 ? t.slice(0, i + 1) : t, then = i > 0 ? t.slice(i + 2) : '';
+    return `<li title="${e(r.reason)}"><div><b>${e(r.label)}</b>${sourceStatusLabel(r.status)}</div><div><p>${e(up(why))}</p>${then ? `<p>${e(then)}</p>` : ''}</div></li>`; }).join('')}</ul></section>`).join('');
+}
 function sourceStatusLabel(status) {
   return ({
     ok: 'Healthy',
@@ -22046,49 +22019,17 @@ function showLiveStatusDialog() {
       const bo = order[b[1]?.status] ?? 9;
       return ao - bo || (a[1]?.label || a[0]).localeCompare(b[1]?.label || b[0]);
     })
-    .map(([key, row]) => `
-      <div style="display:grid;grid-template-columns:minmax(0,1.5fr) 95px 75px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b1);">
-        <div style="min-width:0;">
-          <div style="font-size:11.5px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${((row.missed && row.missed.reason) || row.reason || 'No notes').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')}">${row.label || key}</div>
-          <div style="font-size:9.5px;color:var(--t3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${row.cadence || 'snapshot'} · ${row.mode || 'data'}</div>
-        </div>
-        <div style="font-size:10.5px;font-weight:600;color:${sourceStatusColor(row.status)};white-space:nowrap;">${sourceStatusLabel(row.status)}</div>
-        <div style="font-size:10px;color:var(--t3);text-align:right;white-space:nowrap;font-family:'Geist Mono',monospace;" title="${row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet'}">
-          ${row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a'}
-        </div>
-      </div>`).join('');
+    .map(([key, row]) => `<tr><td title="${((row.missed && row.missed.reason) || row.reason || 'No notes').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')}"><b>${row.label || key}</b></td><td class="${row.status === 'ok' || row.status === 'manual' ? '' : 'is-bad'}">${sourceStatusLabel(row.status)}</td><td title="${row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet'}">${row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a'}</td></tr>`).join('');
 
-  const _esc1 = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const attnHtml = sourceIssueGroups().map(g => `
-      <div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:8px 12px;margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:4px;">${_esc1(g.head)}</div>
-        ${g.rows.map(r => `<div style="font-size:11.5px;color:var(--t2);line-height:1.5;padding:2px 0;" title="${_esc1(r.reason)}"><b style="color:${sourceStatusColor(r.status)};font-weight:600;">${_esc1(r.label)}</b>: ${_esc1(sourceIssueText(r))}</div>`).join('')}
-      </div>`).join('');
-
-  // v20.30 — compact modal. 560px wide, 70vh max, slim padding. Lives at the
-  // bottom-right rather than centered, like a developer-tools panel.
+  const need = sourceNeedHtml();
   const modal = document.createElement('div');
   modal.id = 'source-health-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px;';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:3000;padding:16px;';
   modal.innerHTML = `
-    <div style="width:min(640px,94vw);max-height:72vh;overflow:auto;background:var(--bg1);border:1px solid var(--b2);border-radius:3px;padding:16px 18px 14px;box-shadow:0 24px 60px rgba(0,0,0,.45);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-        <div style="display:flex;align-items:baseline;gap:10px;min-width:0;">
-          <div style="font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.01em;">Data status</div>
-          <div style="font-size:10.5px;color:var(--t3);">
-            ${summary ? sourceHealthCounts(summary).text : 'Retrieving the source manifest…'}
-            ${summary && summary.loaded_at ? ` · ${formatAge(summary.loaded_at) || formatSnapshotTime(summary.loaded_at)}` : ''}
-          </div>
-        </div>
-        <button onclick="this.closest('div[style*=fixed]').remove()" aria-label="Close source health" style="background:transparent;color:var(--t3);border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:14px;line-height:1;">✕</button>
-      </div>
-      <div style="font-size:var(--fs-prose);color:var(--t3);margin-bottom:10px;line-height:1.5;">
-        <span style="color:#6ba36b">Healthy</span> · <span style="color:#7c9fcf">Manual</span> · <span style="color:#c9a957">Degraded</span> · <span style="color:#d27a3e">Setup required</span> · <span style="color:#c44b3c">Failed</span> · <span style="color:#b58ad6">Stale data</span>. Monthly and annual upstreams can be healthy even when they did not change today.
-      </div>
-      ${attnHtml}
-      <div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:0 12px;">
-        ${rows || '<div style="padding:12px 0;color:var(--t3);font-size:12px;">Source manifest not loaded yet.</div>'}
-      </div>
+    <div class="fd-m"><header><h2>Feed status</h2><button type="button" aria-label="Close source health">×</button></header>
+      <p>${summary ? sourceHealthCounts(summary).text + '.' : 'The source list is still loading.'}${summary && summary.loaded_at ? ` Refreshed ${formatAge(summary.loaded_at) || formatSnapshotTime(summary.loaded_at)}.` : ''}${rows && !need ? ' No feed needs attention.' : ''}</p>
+      ${need}
+      ${rows ? `<table class="fd-t"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Refreshed</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
     </div>`;
   modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Source health');
   const _opener = document.activeElement;
@@ -22097,7 +22038,7 @@ function showLiveStatusDialog() {
   const _esc = e => { if (e.key === 'Escape') close(); };
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
   const _x = modal.querySelector('button[aria-label="Close source health"]');
-  if (_x) { _x.removeAttribute('onclick'); _x.addEventListener('click', close); }
+  if (_x) _x.addEventListener('click', close);
   document.addEventListener('keydown', _esc);
   document.body.appendChild(modal);
   try { (modal.querySelector('button') || modal).focus(); } catch (e) {}
@@ -22261,34 +22202,11 @@ function renderDataStatusTab() {
 
   const issueOf = Object.fromEntries(sourceIssueRows().map(r => [r.key, r]));
   const rows = sorted.map(([key, row]) => {
-    const typeMeta = dataStatusTypeMeta(row.mode);
-    const statusColor = sourceStatusColor(row.status);
-    const statusLabel = sourceStatusLabel(row.status);
-    const age = row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a';
-    const ageTitle = row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet';
-    const feeds = dataStatusFeedsDescription(key, row); const dataAsOf = row.latest_data_date ? (row.data_granularity === 'monthly' ? row.latest_data_date.slice(0,7) : row.latest_data_date) : (row.latest_period || '');
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    const issue = issueOf[key];   /* plain words here, the stored technical reason in the hover text */
-    const reason = issue ? '' : row.reason && row.reason !== 'healthy' ? ` · ${esc(row.reason)}` : '';
-    return `
-      <tr style="border-bottom:1px solid var(--b1);">
-        <td style="padding:11px 14px;vertical-align:top;">
-          <div style="font-size:12.5px;font-weight:600;color:var(--t1);line-height:1.35;">${row.label || key}</div>
-          <div style="font-size:10.5px;color:var(--t3);margin-top:3px;font-family:'Geist Mono',monospace;">${row.cadence || 'snapshot'}${reason}</div>
-          ${issue ? `<div style="font-size:12px;color:var(--t2);line-height:1.45;margin-top:4px;max-width:46ch;" title="${esc(issue.reason)}">${esc(sourceIssueText(issue).replace(/^./, c => c.toUpperCase()))}</div>` : ''}
-        </td>
-        <td style="padding:11px 14px;vertical-align:top;white-space:nowrap;">
-          <span style="display:inline-block;padding:2px 7px;font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${typeMeta.color};background:${typeMeta.color}22;border:1px solid ${typeMeta.color}55;border-radius:3px;">${typeMeta.label}</span>
-        </td>
-        <td style="padding:11px 14px;vertical-align:top;white-space:nowrap;font-family:'Geist Mono',monospace;font-size:11px;color:var(--t2);" title="${ageTitle}">${age}${dataAsOf ? `<div style="font-size:10px;color:var(--t3);margin-top:3px;">data ${dataAsOf}</div>` : ''}</td>
-        <td style="padding:11px 14px;vertical-align:top;white-space:nowrap;">
-          <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:${statusColor};">
-            <span style="width:7px;height:7px;border-radius:50%;background:${statusColor};display:inline-block;"></span>
-            ${statusLabel}
-          </span>
-        </td>
-        <td style="padding:11px 14px;vertical-align:top;font-size:11.5px;color:var(--t2);line-height:1.5;">${feeds}</td>
-      </tr>`;
+    const dataAsOf = row.latest_data_date ? (row.data_granularity === 'monthly' ? _monthLabel(row.latest_data_date.slice(0, 7)) : _distHumanDate(row.latest_data_date)) : (row.latest_period || '');
+    const issue = issueOf[key], bad = row.status !== 'ok' && row.status !== 'manual', note = !issue && row.reason && row.reason !== 'healthy' ? String(row.reason).split('; ').filter(x => !String(row.cadence || '').includes(x) && x !== 'curated snapshot').join('; ') : '', reason = note ? '. ' + esc(note.charAt(0).toUpperCase() + note.slice(1)) : '';
+    return `<tr><td><b>${String(row.label || key).replace(/\bin tonnes\b/, 'in MT')}</b><small>${row.cadence || 'snapshot'}${reason}</small></td><td class="${bad ? 'is-bad' : ''}">${sourceStatusLabel(row.status)}${issue && !bad ? '<small>missed the last refresh</small>' : ''}</td>
+      <td title="${row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet'}">${row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a'}${dataAsOf ? `<small>data to ${esc(dataAsOf)}</small>` : ''}</td><td>${dataStatusFeedsDescription(key, row)}</td></tr>`;
   }).join('');
 
   // FDRS history depth — reproducibility stat tying the tracked score history into
@@ -22304,57 +22222,18 @@ function renderDataStatusTab() {
     }
   } catch (e) {}
 
-  host.innerHTML = `
-    <!-- Summary strip -->
-    <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:18px 22px;margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;align-items:center;">
-      <div>
-        <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">Health</div>
-        <div style="display:flex;align-items:baseline;gap:8px;">
-          <span style="font-family:'Geist Mono',monospace;font-size:26px;font-weight:700;color:${summaryColor};">${healthy}</span>
-          <span style="font-family:'Geist Mono',monospace;font-size:14px;color:var(--t3);">/ ${Math.max(0, total - curated)}</span>
-          <span style="font-size:11.5px;color:var(--t2);">automated healthy</span>
-        </div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">
-          ${curated > 0 ? `<span>${curated} curated</span>${(degraded > 0 || setupReq > 0 || failed > 0) ? ' · ' : ''}` : ''}          ${degraded > 0 ? `<span style="color:#c9a957">${degraded} degraded</span>` : ''}${degraded > 0 && (setupReq > 0 || failed > 0) ? ' · ' : ''}${setupReq > 0 ? `<span style="color:#d27a3e">${setupReq} setup-required</span>` : ''}${setupReq > 0 && failed > 0 ? ' · ' : ''}${failed > 0 ? `<span style="color:#c44b3c">${failed} failed</span>` : ''}${staleN > 0 ? ` · <span style="color:#c9a957">${staleN} stale data</span>` : ''}${issues === 0 ? (curated > 0 ? ' · ' : '') + (sourceIssueRows().length ? `${sourceIssueRows().length} missed the last refresh${(n => n ? `, ${n} may have a new release out` : '')(sourceIssueRows().filter(sourceMayBeOut).length)}` : 'All feeds nominal') : ''}
-        </div>
-      </div>
-      <div>
-        <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">Newest snapshot</div>
-        <div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:600;color:var(--t1);" title="${lastRefreshAbs}">${lastRefreshAge}</div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">${lastRefreshAbs}</div>
-      </div>
-      <div>
-        <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">Next refresh, scheduled</div>
-        <div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:600;color:var(--t1);">${nextRefresh}</div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">Scheduled every six hours (00, 06, 12, 18 UTC), not guaranteed</div>
-      </div>
-      ${fdrsDays ? `<div>
-        <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">FDRS history</div>
-        <div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:600;color:var(--t1);" title="Daily point-in-time structural-FDRS snapshots: reproducible from data/fdrs_history.json. The score's dated record, not backfilled after the fact.">${fdrsDays} daily snapshots</div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">${fdrsSpan}</div>
-      </div>` : ''}
-      <div>
-        <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">Manifest</div>
-        <div style="display:flex;flex-direction:column;gap:2px;">
-          <a href="/data/source_manifest.json" target="_blank" rel="noopener" style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--accent);text-decoration:none;">source_manifest.json &#8599;</a>
-          ${fdrsDays ? `<a href="/data/fdrs_history.json" target="_blank" rel="noopener" style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--accent);text-decoration:none;">fdrs_history.json &#8599;</a>` : ''}
-        </div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:4px;">Raw machine-readable files</div>
-      </div>
-    </div>
-
-    <!-- v22 — Per-pipeline coverage card: real counts from LIVE / data files -->
-    <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:18px 22px;margin-bottom:18px;">
-      <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px;">Live pipeline coverage</div>
+  const need = sourceNeedHtml(), auto = Math.max(0, total - curated);
+  host.innerHTML = `<p class="ew-ans">${healthy} of ${auto} automatic feeds are healthy.${need ? '' : ' None needs attention.'}</p>
+    ${need}
+    <dl class="fd-dl"><div><dt>Newest snapshot</dt><dd>${lastRefreshAge}<small>${lastRefreshAbs}</small></dd></div><div><dt>Next refresh</dt><dd>${nextRefresh}<small>every six hours, start time not guaranteed</small></dd></div>
+      ${fdrsDays ? `<div><dt>Risk score history</dt><dd>${fdrsDays} daily snapshots<small>${fdrsSpan.split(' → ').map(_distHumanDate).join(' to ')}</small></dd></div>` : ''}<div><dt>Raw files</dt><dd><a href="/data/source_manifest.json" target="_blank" rel="noopener">source_manifest.json</a>${fdrsDays ? '<br><a href="/data/fdrs_history.json" target="_blank" rel="noopener">fdrs_history.json</a>' : ''}</dd></div></dl>
+    <h2 class="ew-cl-h3">All ${total} sources</h2><p class="ew-cl-lead">${auto} refresh automatically, ${curated} are curated by hand. Feeds with a problem come first.</p>
+    <table class="fd-t ds-table"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Refreshed</th><th scope="col">What it feeds</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No sources in the manifest.</td></tr>'}</tbody></table>
+    <details class="ew-fold"><summary>How much each main feed covers</summary><table class="fd-t"><tbody>
       ${(()=>{
         // Build coverage rows from actual LIVE structures + manifest.
         const lines = [];
-        const dot = c => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${c};margin-right:6px;"></span>`;
-        const fmtRow = (label, cntHtml, color, note) => `
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--b1);gap:14px;flex-wrap:wrap;">
-            <div style="font-size:12px;color:var(--t1);font-weight:600;display:flex;align-items:center;">${dot(color)}${label}</div>
-            <div style="font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--t2);text-align:right;">${cntHtml}${note ? `<span style=\"font-family:'Geist',sans-serif;font-size:10.5px;color:var(--t3);margin-left:8px;\">${note}</span>` : ''}</div>
-          </div>`;
+                const fmtRow = (label, cntHtml, color, note) => `<tr><td><b>${label}</b></td><td>${cntHtml}${note ? `<small>${note}</small>` : ''}</td></tr>`;
 
         // data/countries.json provenance overlay
         try {
@@ -22413,71 +22292,15 @@ function renderDataStatusTab() {
         } catch(e) {}
 
         return lines.join('');
-      })()}
-      <div style="font-size:var(--fs-prose);color:var(--t3);margin-top:10px;line-height:1.5;">
-        Counts read live from the JSON files loaded into the browser. Where a pipeline shows 0 or degraded, the components it feeds fall back to heritage values and are labelled as such.
-      </div>
-    </div>
-
-    <!-- Audit table -->
-    <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;overflow:hidden;margin-bottom:18px;">
-      <div style="padding:14px 18px;border-bottom:1px solid var(--b1);background:var(--bg0);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <div style="font-size:13px;font-weight:700;color:var(--t1);">All ${total} data sources</div>
-          <div style="font-size:10.5px;color:var(--t3);margin-top:2px;">Ordered with attention-needed items first. Click the JSON link above for the raw manifest.</div>
-        </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="ds-table" style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead>
-            <tr style="background:var(--bg0);border-bottom:1px solid var(--b2);">
-              <th style="padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-weight:600;">Source</th>
-              <th style="padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-weight:600;">Type</th>
-              <th style="padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-weight:600;">Last refreshed</th>
-              <th style="padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-weight:600;">Status</th>
-              <th style="padding:10px 14px;text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);font-weight:600;">What it feeds</th>
-            </tr>
-          </thead>
-          <tbody>${rows || '<tr><td colspan="5" style="padding:24px;color:var(--t3);text-align:center;font-size:12px;">No sources in manifest.</td></tr>'}</tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Status legend / plain-language explainer -->
-    <div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:18px 22px;margin-bottom:18px;">
-      <div style="font-size:10.5px;color:var(--t3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px;">What each status means</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;font-size:11.5px;line-height:1.6;color:var(--t2);">
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#6ba36b;"></span><b style="color:var(--t1);">Healthy</b></div>
-          Last refresh returned a populated payload. Monthly or annual upstreams can stay healthy even if today did not change the value; the cadence column tells you how often the underlying source updates.
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#7c9fcf;"></span><b style="color:var(--t1);">Manual snapshot</b></div>
-          Hand-maintained annual or one-off snapshot of an official public release (e.g. Feeding America Map the Meal Gap). Not refreshed by the six-hourly schedule; re-imported when a new release is published.
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#c9a957;"></span><b style="color:var(--t1);">Degraded</b></div>
-          The feed is serving something, but not the intended thing: a fallback source, a partial result, or a file more than 5 days past its last successful refresh. FoodShield falls back to the structural FDRS for that dimension; nothing is fabricated.
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#d27a3e;"></span><b style="color:var(--t1);">Setup required</b></div>
-          The pipeline needs an API key or registration approval that has not been completed on the deployment running this build (${setupReq ? setupReq + ' at present' : 'none at present'}). The collector is written; only the credentials are missing.
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#c44b3c;"></span><b style="color:var(--t1);">Failed</b></div>
-          No usable rows are served: the file is missing or the upstream rejected the request (for example an expired API key). Its signals are dropped from the nowcast until it recovers.
-        </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;"><span style="width:8px;height:8px;border-radius:50%;background:#b58ad6;"></span><b style="color:var(--t1);">Stale data</b></div>
-          The file refreshed on schedule but its newest data point is older than its cadence allows: 7 days for daily data, 21 for weekly, 60 for monthly. Counted as unhealthy.
-        </div>
-      </div>
-    </div>
-
-    <!-- Cron + provenance footnote -->
-    <div style="background:var(--bg0);border:1px solid var(--b1);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 18px;font-size:var(--fs-prose);color:var(--t2);line-height:1.7;">
-      <b style="color:var(--t1);">How this page is generated.</b> A GitHub Actions workflow is scheduled every 6 hours (00, 06, 12, 18 UTC; GitHub does not guarantee the start time), fetches each public source above, writes a JSON snapshot to <code style="font-size:10.5px;background:var(--bg1);padding:1px 5px;border-radius:3px;">/data</code>, then runs <code style="font-size:10.5px;background:var(--bg1);padding:1px 5px;border-radius:3px;">scripts/build_source_manifest.py</code> to emit the manifest you see here. The frontend re-reads the manifest on every page visit against a 5-minute cache bucket, so the status you see is at most 5 minutes behind the latest committed snapshot &mdash; well inside the 6-hour refresh cycle.
-    </div>`;
+      })()}</tbody></table><p>Counted from the files loaded in this browser. Where a feed shows 0, the score falls back to its older stored values and says so.</p></details>
+    <details class="ew-fold"><summary>What each status means</summary><ul class="ds-l">
+      <li><b>Healthy</b>: the last refresh returned a filled file. A monthly or yearly source can be healthy without a new value today.</li>
+      <li><b>Manual snapshot</b>: an official release copied by hand, imported again when a new one is published.</li>
+      <li><b>Degraded</b>: the feed serves a fallback, a partial result, or a file more than 5 days past its last successful refresh. The score then uses its structural value for that part.</li>
+      <li><b>Setup required</b>: an API key or approval is still missing (${setupReq ? setupReq + ' at present' : 'none at present'}).</li>
+      <li><b>Failed</b>: no usable rows. Its signals are left out until it recovers.</li>
+      <li><b>Stale data</b>: refreshed on time, but the newest data point is too old: 7 days for daily data, 21 for weekly, 60 for monthly. Counted as unhealthy.</li></ul></details>
+    <details class="ew-fold"><summary>How this page is made</summary><p>A GitHub Actions workflow is scheduled every 6 hours (00, 06, 12, 18 UTC). It fetches each public source, writes a JSON file to /data and runs scripts/build_source_manifest.py, which writes the list shown here. The page reads that list again on every visit, at most 5 minutes behind.</p></details>`;
 
   // Update the subnav pill count
   const pill = document.getElementById('datastatus-pill-count');
@@ -22488,9 +22311,6 @@ function renderDataStatusTab() {
     pill.style.background = summaryColor + '24';
     pill.style.borderColor = summaryColor + '55';
   }
-  // Update the eyebrow dot
-  const eyeDot = document.getElementById('datastatus-eyebrow-dot');
-  if (eyeDot) eyeDot.style.background = summaryColor;
 }
 
 // v20.11 — bypass any intermediate cache. Vercel/edge/browser used to hold onto
@@ -41291,39 +41111,11 @@ function _plainDigest(t) {
 function renderDailySummaryBanner() {
   const ds = LIVE.daily_summary;
   if (!ds || !ds.headline) return '';
-  const headline = _plainDigest(ds.headline);
-  const subhead = _plainDigest(ds.subhead || '');
-  const bullets = Array.isArray(ds.bullets) ? ds.bullets : [];
-  const asOf = ds.as_of || '';
-  // "Today" only when the digest's as_of is today's UTC date; otherwise say how old it is.
-  const isToday = !!asOf && String(asOf).slice(0, 10) === new Date().toISOString().slice(0, 10);
-  // Visual: dark amber accent bar — slightly attention-getting but not alarm-red,
-  // since this is a summary not a single emergency.
-  const bulletHtml = bullets.length ? `
-    <details style="margin-top:8px;"><summary style="cursor:pointer;font-size:11px;color:var(--t3);font-family:'Geist Mono',monospace;">${bullets.length} figures behind this</summary>
-    <div style="margin-top:8px;display:grid;grid-template-columns:1fr;gap:6px;">
-      ${bullets.map(b => {
-        const txt = _plainDigest(typeof b === 'string' ? b : (b && b.text));
-        const src = (b && b.source) ? `<span style="color:var(--t3);font-size:9.5px;margin-left:6px;">· ${b.source}</span>` : '';
-        if (!txt) return '';
-        return `<div style="font-size:var(--fs-prose);color:var(--t2);line-height:1.55;">
-          <span style="color:var(--accent);font-weight:600;margin-right:6px;">→</span>${txt}${src}
-        </div>`;
-      }).filter(Boolean).join('')}
-    </div></details>` : '';
-  return `
-    <div style="background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:14px 18px;margin:16px 0;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;">
-        <div style="flex:1;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            ${asOf ? `<span style="font-size:11px;color:var(--t3);">${isToday ? 'Today, ' : 'As of '}${_escFeed(_distHumanDate(asOf))}</span>` : ''}
-          </div>
-          <div style="font-size:14px;font-weight:600;color:var(--t1);line-height:1.4;">${headline}</div>
-          ${subhead ? `<div style="font-size:var(--fs-prose);color:var(--t3);margin-top:4px;line-height:1.5;">${subhead}</div>` : ''}
-          ${bulletHtml}
-        </div>
-      </div>
-    </div>`;
+  const rows = (Array.isArray(ds.bullets) ? ds.bullets : []).map(b => {
+    const txt = _plainDigest(typeof b === 'string' ? b : (b && b.text));
+    return txt ? `<li>${txt}${b && b.source ? ` <small>${b.source}</small>` : ''}</li>` : '';
+  }).join('');
+  return `<details class="ew-fold"><summary>FoodShield risk scores${ds.as_of ? ', ' + _escFeed(_distHumanDate(ds.as_of)) : ''}: ${_plainDigest(ds.headline)}</summary><ul class="ds-l">${rows || `<li>${_plainDigest(ds.subhead || '')}</li>`}</ul></details>`;
 }
 
 // 2026-12-14 (benchmark: Finches and Nala open on an alert feed) — rule-based alerts from data/alerts.json
@@ -41376,22 +41168,25 @@ async function renderAlertsPanel() {
     return t.replace(/^./, c => c.toUpperCase()); };
   const highWhy = a => /JRC ASAP/i.test(a.source || '') ? 'JRC ASAP major hotspot' : /GDACS/i.test(a.source || '') ? 'GDACS red alert' : /IPC/i.test(a.source || '') ? 'IPC Phase 5 present' : '';
   const isNow = a => a.kind === 'composite';
+  const what = a => { const t = String(a.title || ''), c = String(a.country || ''); const cut = t.replace(/^Major agricultural hotspot: .*$/, 'Major crop hotspot').replace(/^Food crisis: .*$/, 'Food crisis').replace(/^Risk score rising: .*$/, 'Risk score rising');
+    return c && cut !== t ? cut : c && t.indexOf(c + ': ') === 0 ? t.slice(c.length + 2) : t; };
   const row = (a, isFc) => {
     const on = a.iso && watch.includes(a.iso);
-    const star = a.iso ? `<button type="button" class="fs-al-star${on ? ' is-on' : ''}" data-watch="${_escFeed(a.iso)}" aria-pressed="${on}" title="${on ? 'Remove' : 'Add'} ${_escFeed(a.country || a.iso)} ${on ? 'from' : 'to'} your watchlist">${on ? '★' : '☆'}</button>` : '<span class="fs-al-star"></span>';
-    const href = /^https?:\/\//.test(a.url || '') ? a.url : '';
-    const sev = isFc || isNow(a) ? '<span class="fs-al-sev is-model">Modelled</span>' : (a.severity === 'high' ? `<span class="fs-al-sev">High${highWhy(a) ? `<span class="fs-al-why">${_escFeed(highWhy(a))}</span>` : ''}</span>` : '');
-    return `<div class="fs-al-row is-${isFc ? 'model' : _escFeed(a.severity)}${isNow(a) && !isFc ? ' is-nowcast' : ''}">${star}<div><div class="fs-al-t">${sev}${sev ? ' ' : ''}${_escFeed(a.title)}</div>
-      <div class="fs-al-d">${_escFeed(clip(a.detail, /JRC ASAP/i.test(a.source || '') ? 330 : 190))}</div>
-      <div class="fs-al-m">${a.iso && fsCountryIso(a.iso) ? fsCountryLink(a.iso, a.country) + ' · ' : ''}${a.commodity && fsCropKey(a.commodity) ? fsCropLink(a.commodity) + ' · ' : ''}${_escFeed(KIND[a.kind] || a.kind)} · ${href ? `<a href="${_escFeed(href)}" target="_blank" rel="noopener">${_escFeed(srcName(a.source))}</a>` : _escFeed(srcName(a.source))} · ${_escFeed(dated(a))}</div></div></div>`;
+    const star = a.iso ? `<button type="button" class="fs-al-star${on ? ' is-on' : ''}" data-watch="${_escFeed(a.iso)}" aria-pressed="${on}" title="${on ? 'Remove' : 'Add'} ${_escFeed(a.country || a.iso)} ${on ? 'from' : 'to'} your watchlist" aria-label="${on ? 'Remove' : 'Add'} ${_escFeed(a.country || a.iso)} ${on ? 'from' : 'to'} your watchlist">${on ? '★' : '☆'}</button>` : '<span></span>';
+    const href = /^https?:\/\//.test(a.url || '') ? a.url : '', t = what(a), model = isFc || isNow(a);
+    /* The country leads the row and the finding stands under it; a title that is a sentence of its own stays whole. */
+    const own = t !== a.title;
+    return `<div class="fs-al-row is-${isFc ? 'model' : _escFeed(a.severity)}"><div><div class="fs-al-t">${own ? (a.iso && fsCountryIso(a.iso) ? fsCountryLink(a.iso, a.country) : _escFeed(a.country)) : _escFeed(a.title)}</div><span class="fs-al-sev">${own ? _escFeed(t) : ''}${model ? (own ? ', modelled' : 'Modelled') : a.severity === 'high' && /GDACS|IPC/i.test(a.source || '') && highWhy(a) ? (own ? ', ' : '') + _escFeed(highWhy(a)) : ''}</span></div>
+      <div>${_escFeed(clip(a.detail, /JRC ASAP/i.test(a.source || '') ? 330 : 190))}</div>
+      <div class="fs-al-m"><span>${href ? `<a href="${_escFeed(href)}" target="_blank" rel="noopener">${_escFeed(srcName(a.source))}</a>` : _escFeed(srcName(a.source))}</span><span>${_escFeed(KIND[a.kind] || a.kind)}, ${_escFeed(dated(a))}</span></div>${star}</div>`;
   };
   const SHOW = 6;
   const group = (items, isFc) => items.slice(0, SHOW).map(a => row(a, isFc)).join('') +
     (items.length > SHOW ? `<details class="fs-al-more"><summary>${items.length - SHOW} more</summary>${items.slice(SHOW).map(a => row(a, isFc)).join('')}</details>` : '');
   const nHigh = obs.filter(a => a.severity === 'high' && !isNow(a)).length, nNow = obs.filter(isNow).length;
-  el.innerHTML = `<section class="fs-alerts" aria-label="Needs attention this week">
-    <div class="fs-al-h"><div><b>Needs attention this week</b> <span>${obs.length - nNow} observed${nHigh ? `, ${nHigh} high` : ''}${nNow ? ` · ${nNow} modelled nowcast${nNow === 1 ? '' : 's'}` : ''} · ${fc.length} forecast note${fc.length === 1 ? '' : 's'}</span></div>
-      <div class="fs-al-tabs" role="tablist"><button type="button" role="tab" data-alview="all" aria-selected="${_fsAlertsView === 'all'}">All</button><button type="button" role="tab" data-alview="watch" aria-selected="${_fsAlertsView === 'watch'}">My watchlist (${watch.length})</button><a href="/data/alerts.xml" title="Atom feed: subscribe in any feed reader">Feed</a></div></div>
+  el.innerHTML = `<section class="fs-alerts" aria-labelledby="fs-al-title">
+    <div class="fs-al-h"><div><h3 id="fs-al-title">What other monitors report</h3><p>${obs.length - nNow} observed in the last 90 days${nHigh ? `, ${nHigh} of them rated high` : ''}${nNow ? `, and ${nNow} modelled by FoodShield` : ''}. None of these sets a crop level.</p></div>
+      <div class="fs-al-tabs" role="tablist" aria-label="Whose alerts"><button type="button" role="tab" data-alview="all" aria-selected="${_fsAlertsView === 'all'}">All countries</button><button type="button" role="tab" data-alview="watch" aria-selected="${_fsAlertsView === 'watch'}">My watchlist (${watch.length})</button><a href="/data/alerts.xml" title="Atom feed: subscribe in any feed reader">Feed</a></div></div>
     <div class="fs-al-list">${obs.length ? group(obs, false) : `<p class="fs-al-empty">${_fsAlertsView === 'watch' ? 'No observed alerts for your watchlist. Star a country on any alert to add it.' : 'No observed alerts in the last 90 days.'}</p>`}</div>
     ${fc.length ? `<details class="fs-al-fc"><summary>Forecast notes (${fc.length}, modelled: ECMWF EC46, never set a level)</summary><div class="fs-al-list">${fc.map(a => row(a, true)).join('')}</div></details>` : ''}
     ${stale.length ? `<details class="fs-al-more"><summary>${stale.length} older than 90 days</summary>${stale.map(a => row(a, modelled(a))).join('')}</details>` : ''}
@@ -41605,78 +41400,11 @@ async function renderDisturbancesTab() {
   const el = document.getElementById('disturbances-body');
   if (!el) return;
 
-  // v20.29 — daily summary banner. Render synchronously from the
-  // already-loaded LIVE.daily_summary. Falls back to empty when missing.
-  const dailySummaryBanner = (typeof renderDailySummaryBanner === 'function')
-    ? renderDailySummaryBanner()
-    : '';
-
-  // Show skeleton while loading
-  el.innerHTML = `
-    ${dailySummaryBanner}
-    <p class="dist-alerts-pointer">Rule-based alerts and your watchlist are on <a href="#" onclick="event.preventDefault();showTab('warning');">Early warning</a>.</p>
-    <div class="dist-grid">
-      <div>
-        <div id="dist-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          ${['all','famine','drought','flood','cyclone','conflict','price_spike','disease','earthquake','chokepoint','weather','report','other','restriction','claim'].map(t=>
-            `<button onclick="filterDisturbances('${t}')" id="df-${t}"
-               style="padding:5px 12px;border-radius:3px;border:1px solid var(--b2);background:${t===disturbanceFilter?'var(--accent)':'var(--bg2)'};
-                      color:${t===disturbanceFilter?'#000':'var(--t2)'};font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;">
-               ${t==='all' ? 'All Events' : (EV_TYPE[t]?.label || t)}
-             </button>`).join('')}
-        </div>
-        <p id="dist-basis" class="dist-alerts-pointer" style="margin:0 0 16px;color:var(--t3);"></p>
-        <div id="dist-event-list" style="display:flex;flex-direction:column;gap:10px;">
-          ${[1,2,3,4].map(()=>`
-            <div style="background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:16px;animation: none;">
-              <div style="width:120px;height:10px;background:var(--bg3);border-radius:4px;margin-bottom:10px;"></div>
-              <div style="width:80%;height:14px;background:var(--bg3);border-radius:4px;margin-bottom:8px;"></div>
-              <div style="width:60%;height:10px;background:var(--bg3);border-radius:4px;"></div>
-            </div>`).join('')}
-        </div>
-      </div>
-      <div id="dist-sidebar" style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:calc(100vh - 200px);">
-        <div style="background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:16px;">
-          <div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;">Global Risk Summary</div>
-          <div id="dist-summary">Retrieving the disturbance summary…</div>
-        </div>
-        <!-- v79 — "Active API Sources" reprinted the Data Status table and
-             "Food Price Index" reprinted the Data tab's FFPI panel (with an
-             index-point delta mislabelled as a percentage). Both are one click
-             away and neither belongs beside an event list; together they pushed
-             the events — this tab's entire reason to exist — into a narrow
-             column. Replaced by a single link to the surface that owns it. -->
-        <a href="#" onclick="event.preventDefault();showTab('datastatus',document.querySelector('.subnav-btn[data-tab=&quot;livedata&quot;]'));"
-           style="background:var(--bg2);border:1px solid var(--b1);border-radius:10px;padding:13px 16px;text-decoration:none;color:var(--t2);font-size:11.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span>Source health &amp; market benchmarks</span>
-          <span style="color:var(--t3);font-size:10px;">Data tab ↗</span>
-        </a>
-      </div>
-    </div>`;
-
-  renderAlertsPanel();
+  if (!disturbanceEvents.length) el.innerHTML = '<p class="ew-cl-lead">Loading reports…</p>';
   await loadDisturbanceData();
-  renderDisturbanceFilters();
+  /* The crop file gives export shares and flagged crops; the list does not wait for it. */
+  if (window.FSCrop && FSCrop.load && !(FSCrop.data && FSCrop.data())) FSCrop.load().then(renderDisturbanceList, () => {});
   renderDisturbanceList();
-  renderDisturbanceSidebar();
-}
-/* Filter chips for the types actually present, each with its count; an empty category is not offered. */
-function renderDisturbanceFilters() {
-  const box = document.getElementById('dist-filters'); if (!box) return;
-  const counts = {};
-  disturbanceEvents.forEach(e => { counts[e.type] = (counts[e.type] || 0) + 1; });
-  const types = Object.keys(counts).sort((a, b) => (a === 'claim') - (b === 'claim') || counts[b] - counts[a]);
-  if (disturbanceFilter !== 'all' && !counts[disturbanceFilter]) disturbanceFilter = 'all';
-  const chip = (t, label, n) => {
-    const on = t === disturbanceFilter;
-    return `<button type="button" onclick="filterDisturbances('${t}')" id="df-${t}" aria-pressed="${on}"
-      style="padding:5px 12px;border-radius:3px;border:1px solid ${on ? 'var(--accent)' : 'var(--b2)'};background:${on ? 'var(--accent)' : 'var(--bg2)'};color:${on ? '#000' : 'var(--t2)'};font-size:11px;font-weight:500;cursor:pointer;">
-      ${label} <span style="font-family:'Geist Mono',monospace;opacity:.7;">${n}</span></button>`;
-  };
-  box.innerHTML = chip('all', 'All', disturbanceEvents.length) + types.map(t => chip(t, (EV_TYPE[t] && EV_TYPE[t].label) || t, counts[t])).join('');
-  const k = _distCounts();
-  const note = document.getElementById('dist-basis');
-  if (note) note.textContent = k.total + ' items: ' + k.live + ' from live feeds, ' + k.standing + ' standing (not from a live feed, such as shipping chokepoints), ' + k.claims + ' headline claims. Hunger alerts: ' + k.hunger + ' in ' + k.hungerCountries + ' countries.';
 }
 
 async function loadDisturbanceData() {
@@ -42497,17 +42225,11 @@ function updateSourceStatus(src, ok, count) {
 }
 
 function filterDisturbances(type) {
-  disturbanceFilter = type;
-  // Update button styles
-  document.querySelectorAll('[id^="df-"]').forEach(btn => {
-    const t = btn.id.replace('df-', '');
-    btn.style.background = t === type ? 'var(--accent)' : 'var(--bg2)';
-    btn.style.color = t === type ? '#000' : 'var(--t2)';
-    btn.style.borderColor = t === type ? 'var(--accent)' : 'var(--b2)';
-    btn.setAttribute('aria-pressed', String(t === type));
-  });
+  disturbanceFilter = type; _distAll = {};
   renderDisturbanceList();
+  const f = document.getElementById('dist-type'); if (f) f.focus({ preventScroll: true });
 }
+let _distAll = {}, _distOpen = {};
 
 /* Cut at a word boundary, never mid-word; "…" marks the cut. */
 function _distClip(t, n) {
@@ -42525,57 +42247,78 @@ function _distCounts() {
   const hunger = all.filter(e => e.type === 'famine');
   return { total: all.length, live, standing, claims, hunger: hunger.length, hungerCountries: new Set(hunger.map(e => e.iso).filter(Boolean)).size };
 }
-function renderDisturbanceList() {
-  const listEl = document.getElementById('dist-event-list');
-  if (!listEl) return;
-
-  const filtered = disturbanceFilter === 'all'
-    ? disturbanceEvents
-    : disturbanceEvents.filter(e => e.type === disturbanceFilter);
-
-  if (!filtered.length) {
-    listEl.innerHTML = `<div style="color:var(--t3);font-size:13px;padding:20px 0;">No events in this category right now.</div>`;
-    return;
-  }
-
-  listEl.innerHTML = filtered.map(ev => {
-    const tc = EV_TYPE[ev.type] || EV_TYPE.conflict;
-    const sc = SEV_COLOR[ev.severity] || '#c9a957';
-    const sl = SEV_LABEL[ev.severity] || 'UNKNOWN';
-    const country = byISO(ev.iso);
-    const fdrs = country ? country.fdrs : null;
-    const fdrsHtml = fdrs !== null
-      ? `<span style="font-family:'Geist Mono',monospace;font-size:10px;color:${SEV_COLOR[fdrs>75?'critical':fdrs>50?'high':fdrs>25?'medium':'low']};background:var(--bg3);padding:2px 7px;border-radius:4px;margin-left:6px;">FDRS ${fdrs}</span>`
-      : '';
-
-    return `
-      <div class="dist-event-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" style="background:var(--bg2);border:1px solid var(--b2);border-radius:3px;padding:15px 16px;cursor:pointer;transition:border-color .15s;"
-           onclick="openDisturbanceDetail('${String(ev.id).replace(/[^\w\-:.]/g,'')}')"
-           onmouseover="this.style.borderColor='${sc}';this.style.background='var(--bg3)'"
-           onmouseout="this.style.borderColor='var(--b2)';this.style.background='var(--bg2)'">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="font-size:14px;">${tc.icon}</span>
-          <span style="font-size:10px;font-weight:600;color:${sc};background:${tc.bgColor};padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.08em;">${tc.label}</span>
-          <span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:${sc};font-family:'Geist Mono',monospace;margin-left:auto;"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:${sc};flex-shrink:0;"></span>${sl}</span>
-          ${ev.type === 'chokepoint'
-            ? `<span title="Standing maritime infrastructure: Chatham House / IMF PortWatch, not a live event feed" style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5fb8b8;background:rgba(58,143,143,0.12);border:1px solid rgba(58,143,143,0.45);padding:1px 6px;border-radius:3px;letter-spacing:.06em;">INFRASTRUCTURE</span>`
-            : ev.claim
-            ? `<span class="provenance-badge" title="A wire headline promoted from the news feed: a claim by its publisher, not a verified event" style="font-size:9px;color:#c9a957;background:#c9a95718;border:1px solid #c9a95744;padding:2px 7px;border-radius:4px;letter-spacing:.06em;">CLAIM</span>`
-            : ev.live
-            ? `<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#6ba36b;"><span style="width:5px;height:5px;border-radius:50%;background:#6ba36b;animation: none;flex-shrink:0;"></span>LIVE</span>`
-            : `<span title="Curated baseline event: not from a live API feed" style="display:flex;align-items:center;gap:4px;font-size:9px;color:var(--t3);background:var(--bg3);border:1px solid var(--b2);padding:1px 6px;border-radius:3px;letter-spacing:.06em;">BASELINE</span>`}
-        </div>
-        <div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:5px;line-height:1.4;">${_escFeed(ev.title)}</div>
-        <div style="font-size:var(--fs-prose);color:var(--t3);margin-bottom:10px;line-height:1.5;">${_escFeed(_distClip(ev.detail, 180))}</div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:10.5px;color:var(--t2);">📍 ${fsCountryLink(ev.iso || ev.country, ev.country)}${fdrsHtml}</span>
-          ${(ev.commoditiesAffected || []).filter(fsCropKey).slice(0, 3).map(cm => `<span style="font-size:10.5px;color:var(--t3);">${fsCropLink(cm)}</span>`).join('')}
-          <span style="font-size:10px;color:var(--t3);font-family:'Geist Mono',monospace;margin-left:auto;">${ev.date ? (ev.live === false && !ev.claim ? 'as of ' : '') + _escFeed(_distHumanDate(ev.date)) : 'undated'}</span>
-          <span style="font-size:10px;color:var(--accent);">${_escFeed(ev.source)}</span>
-        </div>
-      </div>`;
-  }).join('');
+/* 2026-12-25: one row per country, not one card per report: Sudan's IPC, FEWS NET and conflict reports are one country in
+   trouble. The row says what is reported, what the country sells to the world and which crops there are flagged now. */
+const DIST_SEV = [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
+function _distPlaces(list) {
+  const rank = e => { const i = DIST_SEV.findIndex(x => x[0] === e.severity); return i < 0 ? 3 : i; }, by = {}, out = [];
+  list.forEach(e => {
+    const kind = e.claim ? 'claim' : e.type === 'chokepoint' ? 'sea' : 'land', key = kind === 'land' && e.iso ? e.iso : String(e.id);
+    if (!by[key]) out.push(by[key] = { key, kind, iso: kind === 'land' ? e.iso : null, items: [] });
+    by[key].items.push(e);
+  });
+  out.forEach(p => {
+    p.items.sort((a, b) => rank(a) - rank(b)); p.top = p.items[0]; p.sev = rank(p.top);
+    p.stake = p.iso && window.FSDistMap && FSDistMap.stakeOf ? FSDistMap.stakeOf(p.iso) : null;
+    p.lane = p.kind === 'sea' && window.FSDistMap && FSDistMap.lane ? FSDistMap.lane(String(p.top.id).replace(/^choke_/, '')) : null;
+  });
+  return out.sort((a, b) => a.sev - b.sev || ((b.stake || {}).pct || 0) - ((a.stake || {}).pct || 0));
 }
+/* "FEWS NET Phase 4: Haiti (Jul 2026)" beside the name Haiti: the country is said once. */
+function _distShort(e) {
+  const t = String(e.title || ''), n = String(e.country || ''), m = /^Standing crisis: .*?\(([^()]+)\)\s*$/.exec(t), i = n ? t.indexOf(': ' + n) : -1;
+  const r = (m ? m[1] : i > 0 ? t.slice(0, i) + t.slice(i + 2 + n.length).replace(/^,/, ':') : t.indexOf(n + ' · ') === 0 ? t.slice(n.length + 3) : t.replace(/^Chokepoint:\s*/, '')).trim();
+  return r.charAt(0).toUpperCase() + r.slice(1);
+}
+const _distPct = v => (v >= 10 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, '')) + '%';
+function _distRow(p) {
+  const e = p.top, on = !!_distOpen[p.key], c = p.iso && byISO(p.iso), many = p.items.length > 1, id = 'dd-' + p.key.replace(/[^\w-]/g, '');
+  const crops = p.iso && window.FSCrop && FSCrop.data && FSCrop.data() ? (FSCrop.data().regions || []).filter(r => r.iso === p.iso && (r.level === 'alert' || r.level === 'warning')) : [];
+  const lv = {}; crops.forEach(r => { const k = String(r.crop_label || r.crop).replace(/_/g, ' '); if (lv[k] !== 'alert') lv[k] = r.level; });
+  const flagged = Object.keys(lv).sort((a, b) => (lv[a] === 'warning') - (lv[b] === 'warning')), dates = p.items.map(x => String(x.date || '')).filter(Boolean).sort();
+  const what = String(e.detail || '').split(/\s*Source: |\s*Country-level summary = /)[0], name = p.kind === 'land' ? (e.iso || e.country ? fsCountryLink(e.iso || e.country, e.country) : 'No country named') : _escFeed(_distShort(e).replace(/\s*\(.*\)$/, ''));
+  const plainName = p.kind === 'land' ? e.country : _distShort(e);
+  return `<tr class="ew-r${on ? ' is-open' : ''}" data-dp="${_escFeed(p.key)}"><th scope="row" class="c-who"><span><b>${name}</b><small>${p.kind === 'land' ? (c && c.fdrs != null ? 'Risk score ' + c.fdrs + ' of 100' : '') : p.kind === 'sea' ? 'Shipping lane' : 'Claim by ' + _escFeed(e.source)}</small></span></th>
+    <td class="c-why"><b>${p.kind === 'land' ? _escFeed(_distShort(e)) : ''}</b>${p.kind === 'claim' ? '' : `<span>${_escFeed(_distClip(what, 150))}</span>`}</td>
+    <td class="c-st" ${p.kind === 'claim' ? '' : `data-l="${p.kind === 'sea' ? 'Dry-bulk ships on a year ago' : 'Share of world exports'}"`}>${p.lane ? `<b>${p.lane.pct > 0 ? '+' : p.lane.pct < 0 ? '-' : ''}${Math.abs(Math.round(p.lane.pct))}%</b><small>ships, on a year ago</small>` : p.stake ? `<b>${_distPct(p.stake.pct)}</b><small>of ${_escFeed(p.stake.crop)} exports</small>` : p.kind === 'land' ? '<span class="ew-no">Under 1%</span>' : ''}</td>
+    <td class="c-feel" ${p.kind === 'land' ? 'data-l="Crops at Alert or Warning"' : ''}>${flagged.slice(0, 3).map(k => `<span class="ds-c">${window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv[k], 12) : ''}${_escFeed(k.charAt(0).toUpperCase() + k.slice(1))}</span>`).join('')}${flagged.length > 3 ? `<small>and ${flagged.length - 3} more</small>` : ''}${p.kind === 'land' && !flagged.length ? '<span class="ew-no">None</span>' : ''}</td>
+    <td class="c-hv" data-l="Latest report"><b>${dates.length ? _escFeed(_distHumanDate(dates[dates.length - 1])) : 'Undated'}</b><small>${many ? p.items.length + ' reports' : _escFeed(_distSrc(e))}</small></td>
+    <td class="c-tg"><button type="button" aria-expanded="${on}" aria-controls="${id}" aria-label="Reports for ${_escFeed(plainName)}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.500 6 8l3.500-3.500" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
+    <tr class="ew-d" id="${id}"${on ? '' : ' hidden'}><td colspan="6">${on ? _distItems(p) : ''}</td></tr>`;
+}
+const _distSrc = e => /^Derived by written rules/i.test(String(e.source || '')) ? 'FoodShield rules on named feeds' : _distClip(String(e.source || 'Source not named').split(/ \(| · |, /)[0], 48);
+function _distItems(p) {
+  return `<ul class="ds-i">${p.items.map(e => `<li>${distIconSVG(e.type, 15)}<div><button type="button" class="ds-o" onclick="openDisturbanceDetail('${String(e.id).replace(/[^\w\-:.]/g, '')}')">${_escFeed(_distShort(e))}</button><p>${_escFeed(_distClip(e.detail, 240))}</p></div>
+    <small>${(EV_TYPE[e.type] || EV_TYPE.other).label}, ${(DIST_SEV.find(x => x[0] === e.severity) || ['', 'not rated'])[1].toLowerCase()}<br>${_escFeed(_distSrc(e))}<br>${e.claim ? 'Claim, not verified' : e.live ? 'Live feed' : 'Standing, not a live feed'}, ${e.date ? _escFeed(_distHumanDate(e.date)) : 'undated'}</small></li>`).join('')}</ul>`;
+}
+function renderDisturbanceList() {
+  const el = document.getElementById('disturbances-body'); if (!el || !disturbanceEvents.length && !_distCounts().total && window._disturbancesLoading) return;
+  const counts = {}; disturbanceEvents.forEach(e => { counts[e.type] = (counts[e.type] || 0) + 1; });
+  if (disturbanceFilter !== 'all' && !counts[disturbanceFilter]) disturbanceFilter = 'all';
+  const all = _distPlaces(disturbanceEvents), land = all.filter(p => p.kind === 'land' && p.iso), crit = land.filter(p => p.sev === 0), sell = land.filter(p => p.stake).sort((a, b) => b.stake.pct - a.stake.pct), k = _distCounts();
+  const shown = disturbanceFilter === 'all' ? all : _distPlaces(disturbanceEvents.filter(e => e.type === disturbanceFilter));
+  const lab = t => (EV_TYPE[t] && EV_TYPE[t].label) || t, list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(''), nm = p => _escFeed(p.top.country);
+  const groups = DIST_SEV.map((v, i) => [v[0], v[1], shown.filter(p => p.kind === 'land' && p.sev === i)]).concat([['sea', 'Shipping lanes', shown.filter(p => p.kind === 'sea').sort((a, b) => (a.lane ? a.lane.pct : 999) - (b.lane ? b.lane.pct : 999))], ['claim', 'Headline claims', shown.filter(p => p.kind === 'claim')]]);
+  const unit = (id, n) => id === 'sea' ? n + (n === 1 ? ' lane' : ' lanes') : id === 'claim' ? n + ' from the press, not verified' : n + (n === 1 ? ' country' : ' countries');
+  el.innerHTML = `<div class="ds-top"><p class="ew-ans">${crit.length ? crit.length + (crit.length === 1 ? ' country has' : ' countries have') + ' a critical report: ' + list(crit.map(nm)) + '.' : 'No country has a critical report.'}</p>
+    <p class="ew-ans2">${sell.length ? `${sell.length} of the ${land.length} countries with a report sell 1% or more of a crop the world trades. The largest: ${sell.slice(0, 3).map(p => `${nm(p)} <b>${_distPct(p.stake.pct)}</b> of ${_escFeed(p.stake.crop)}`).join(', ')}. ` : `${land.length} countries have a report. `}A report never changes a crop level.</p></div>
+    <div class="ew-tb"><p class="ew-mean">${k.total} reports: ${k.live} from live feeds, ${k.standing} standing, ${k.claims} headline claim${k.claims === 1 ? '' : 's'}. In each group the largest exporter comes first.</p>
+      <div class="ew-cl-tools"><select id="dist-type" aria-label="Kind of report" onchange="filterDisturbances(this.value)"><option value="all">All kinds (${k.total})</option>${Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(t => `<option value="${t}"${t === disturbanceFilter ? ' selected' : ''}>${lab(t)} (${counts[t]})</option>`).join('')}</select><a href="/?tab=map" onclick="event.preventDefault();showTab('global')">On the map</a></div></div>
+    <table class="ew-t is-dist"><caption class="ew-sr">Reports by country</caption><thead><tr><th scope="col">Country</th><th scope="col">What is reported</th><th scope="col" class="c-st">Share of world exports</th><th scope="col">Crops at Alert or Warning</th><th scope="col">Latest report</th><th scope="col"><span class="ew-sr">Details</span></th></tr></thead>
+    ${groups.filter(g => g[2].length).map(([id, t, L]) => { const cut = id === 'critical' || id === 'claim' ? 20 : 8, more = L.length > cut + 1;
+      return `<tbody><tr class="ew-gr"><th colspan="6" scope="rowgroup">${t} <span>${unit(id, L.length)}</span></th></tr>${(more && !_distAll[id] ? L.slice(0, cut) : L).map(_distRow).join('')}${more ? `<tr class="ew-mr"><td colspan="6"><button type="button" class="ew-cl-btn" data-dall="${id}" aria-expanded="${!!_distAll[id]}">${_distAll[id] ? 'Show the first ' + cut : 'Show all ' + L.length}</button></td></tr>` : ''}</tbody>`; }).join('')}</table>
+    <p class="ew-ft">Share of world exports: the crop the country sells most of, FAOSTAT 2024. It is what stands there, not a loss. Ships: IMF PortWatch, estimated from ship signals.</p>${renderDailySummaryBanner()}
+    <details class="ew-fold"><summary>Where the reports come from</summary><p>GDACS, ReliefWeb, IPC/CH (via WFP), FEWS NET, Open-Meteo weather and river flow, USGS gauges, ACLED, IMF PortWatch and exchange rates, scheduled every six hours. A standing report comes from a reference list, not from a live feed. A headline claim is what a publisher wrote; we did not verify it. <a href="/?tab=datastatus" onclick="event.preventDefault();showTab('datastatus')">Feed status</a></p></details>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#disturbances-body [data-dall]');
+  if (b) { const id = b.getAttribute('data-dall'); _distAll[id] = !_distAll[id]; renderDisturbanceList(); const n = document.querySelector(`#disturbances-body [data-dall="${id}"]`); if (n) n.focus({ preventScroll: true }); return; }
+  const r = e.target.closest && e.target.closest('#disturbances-body tr.ew-r'); if (!r || e.target.closest('a') || String(getSelection())) return;
+  const key = r.getAttribute('data-dp'), d = r.nextElementSibling, on = _distOpen[key] = !_distOpen[key];
+  const p = _distPlaces(disturbanceFilter === 'all' ? disturbanceEvents : disturbanceEvents.filter(x => x.type === disturbanceFilter)).find(x => x.key === key);
+  if (p) d.firstChild.innerHTML = on ? _distItems(p) : '';
+  d.hidden = !on; r.classList.toggle('is-open', on); r.querySelector('.c-tg button').setAttribute('aria-expanded', on);
+});
 
 // v20.17 — single canonical jump from a Live Disturbance modal to that
 // country's full profile. Centralizes three things the old inline onclick
@@ -42897,118 +42640,6 @@ function chokepointAnalysis(ev) {
   return `${moves}${corridor}${whoLine}${riskLine}${altLine}`;
 }
 
-function renderDisturbanceSidebar() {
-  // Summary panel
-  const sumEl = document.getElementById('dist-summary');
-  if (sumEl) {
-    /* Counted by country, from events only: Sudan's IPC, FEWS NET and conflict markers are one
-       country in crisis, and a headline (a claim) does not make a country affected. */
-    const evs = disturbanceEvents.filter(e => !e.claim && e.type !== 'chokepoint');
-    const byWorst = {};
-    const rank = { critical: 0, high: 1, medium: 2, low: 3 };
-    evs.forEach(e => { if (!e.iso) return; const r = rank[e.severity] ?? 3; if (byWorst[e.iso] == null || r < byWorst[e.iso]) byWorst[e.iso] = r; });
-    const critical = Object.values(byWorst).filter(r => r === 0).length;
-    const high = Object.values(byWorst).filter(r => r === 1).length;
-    const affected = Object.keys(byWorst).length;
-    const k = _distCounts();
-
-    sumEl.innerHTML = [
-      {label:'Countries with a critical event', val:critical, col:'#c44b3c'},
-      {label:'Countries with a high event', val:high, col:'#d27a3e'},
-      {label:'Countries with an event (not headlines or chokepoints)', val:affected, col:'var(--t1)'},
-      {label:'Items from live feeds (of ' + k.total + ')', val:k.live, col:'#6ba36b'},
-      {label:'Headline claims (of ' + k.total + ')', val:k.claims, col:'var(--t3)'},
-    ].map(r=>`
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--b1);">
-        <span style="font-size:11.5px;color:var(--t2);">${r.label}</span>
-        <span style="font-size:13px;font-weight:700;color:${r.col};font-family:'Geist Mono',monospace;">${r.val}</span>
-      </div>`).join('');
-  }
-
-  // Sources panel — pull WFP/IPC + FAO FPMA status from the source_manifest so
-  // we don't claim feeds are healthy when they're degraded/empty.
-  const srcEl = document.getElementById('dist-sources');
-  if (srcEl) {
-    const manifestSrc = (LIVE.manifest && LIVE.manifest.sources) || {};
-    const ipcStatus = manifestSrc.ipc || {};
-    const faoStatus = manifestSrc.fao_ffpi || {};
-    const ipcOk = (ipcStatus.status === 'ok');
-    const ipcCount = LIVE.ipc ? Object.keys(LIVE.ipc).length : 0;
-    const faoOk = (faoStatus.status === 'ok');
-    const sources = [
-      { name:ac('GDACS'), desc:'UN Disaster Alerts', ok: SOURCE_STATUSES.gdacs.ok, count: SOURCE_STATUSES.gdacs.count },
-      { name:'ReliefWeb', desc:'Humanitarian DB', ok: SOURCE_STATUSES.reliefweb.ok, count: SOURCE_STATUSES.reliefweb.count },
-      { name:ac('IPC'), desc:'Hunger intelligence', ok: ipcOk, count: ipcCount },
-      // v35 — FEWS NET is a live FDW pipeline since v22.18 (data/fews.json,
-      // ~29 of 35 presence countries). Count = countries covered; ok mirrors
-      // whether the feed loaded. The old "curated, no live feed" label was stale.
-      { name:'FEWS NET', desc:'Early Warning (FDW outlook feed)',
-        ok: (LIVE.fews && Object.keys(LIVE.fews).length > 0) ? true : null,
-        count: LIVE.fews ? Object.keys(LIVE.fews).length : 0 },
-      { name:`${ac('FAO')} ${ac('FFPI')}`, desc:'Food Price Index', ok: faoOk, count: faoOk ? 1 : 0 },
-    ];
-    srcEl.innerHTML = sources.map(s=>`
-      <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--b1);">
-        <div style="width:6px;height:6px;border-radius:50%;background:${s.ok===null?'var(--t3)':s.ok?'#6ba36b':'#c44b3c'};flex-shrink:0;"></div>
-        <div style="flex:1;">
-          <div style="font-size:11.5px;color:var(--t1);font-weight:500;">${s.name}</div>
-          <div style="font-size:10px;color:var(--t3);">${s.desc}</div>
-        </div>
-        <div style="font-size:10px;color:var(--accent);font-family:'Geist Mono',monospace;">${s.count > 0 ? s.count + ' events' : s.ok===false ? 'offline' : 'n/a'}</div>
-      </div>`).join('');
-  }
-
-  // Food prices panel — read live FAO Food Price Index from data/fao_ffpi.json.
-  // No hardcoded fallback: if the file isn't loaded we hide the panel rather than
-  // show stale numbers that contradict our own served snapshot.
-  const priceEl = document.getElementById('dist-prices');
-  if (priceEl) {
-    const ffpi = LIVE.ffpi || null;
-    // Shape (the `data` node of data/fao_ffpi.json, assigned to LIVE.ffpi above):
-    //   { latest: { month, fpi, cereals, oils, dairy, meat, sugar },
-    //     change_mom_pct, series: [ ...same shape, oldest -> newest ] }
-    // The pipeline emits no `previous` key; the prior month is the second-to-last
-    // series entry. This panel read LIVE.fao_ffpi (never assigned) before v45, so
-    // it rendered its "not loaded" fallback in production; deltas were always null.
-    const latest = ffpi && (ffpi.latest || ffpi.current || null);
-    const series = (ffpi && Array.isArray(ffpi.series)) ? ffpi.series : null;
-    const prev = (series && series.length >= 2) ? series[series.length - 2] : null;
-    if (latest && latest.cereals != null) {
-      const fmt = (cur, prv) => {
-        if (cur == null) return { val: 'n/a', chg: null };
-        const chg = (prv != null) ? +(cur - prv).toFixed(1) : null;
-        return { val: cur.toFixed(1), chg };
-      };
-      const rows = [
-        { name:'Cereals Index',  ...fmt(latest.cereals,  prev && prev.cereals) },
-        { name:'Vegetable Oils', ...fmt(latest.oils,     prev && prev.oils) },
-        { name:'Dairy',          ...fmt(latest.dairy,    prev && prev.dairy) },
-        { name:'Meat',           ...fmt(latest.meat,     prev && prev.meat) },
-        { name:'Sugar',          ...fmt(latest.sugar,    prev && prev.sugar) },
-      ];
-      const period = latest.period || latest.month || new Date().toLocaleString('en', {month:'long', year:'numeric'});
-      priceEl.innerHTML = `
-        <div style="font-size:10px;color:var(--t3);margin-bottom:10px;">${period} · FAO Food Price Index (2014-2016 = 100) <span style="font-family:'Geist Mono',monospace;font-size:8.5px;color:#6ba36b;background:#6ba36b18;padding:1px 4px;border-radius:3px;margin-left:6px;letter-spacing:.04em;text-transform:uppercase;">live</span></div>
-        ${rows.map(c=>{
-          const trend = c.chg == null ? '' : (c.chg > 0 ? '↑' : c.chg < 0 ? '↓' : '→');
-          const sign = c.chg == null ? '' : (c.chg > 0 ? '+' : '');
-          return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);">
-            <span style="font-size:11.5px;color:var(--t2);flex:1;">${c.name}</span>
-            <span style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--t1);">${c.val}</span>
-            <span style="font-size:11px;font-weight:600;color:${c.chg==null?'var(--t3)':c.chg>0?'#c44b3c':c.chg<0?'#6ba36b':'var(--t3)'};" title="Month-on-month change in index points. The FFPI is an index (2014-2016 = 100), so a move from 120 to 121 is +1.0 pts, not +1%.">${trend}${trend?' ':''}${sign}${c.chg==null?'':c.chg+' pts'}</span>
-          </div>`;
-        }).join('')}
-        <div style="font-size:10px;color:var(--t3);margin-top:8px;">Source: <a href="https://www.fao.org/worldfoodsituation/foodpricesindex/en/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">FAO FFPI</a> · refreshed every 6h.</div>
-        ${chartSourceFooter('FAO Food Price Index · 2014-2016 = 100', chartSourceTime('fao_ffpi'))}`;
-    } else {
-      priceEl.innerHTML = `
-        <div style="font-size:10px;color:var(--t3);text-align:center;padding:14px 8px;">
-          FAO Food Price Index data not loaded.
-          <a href="?tab=datastatus" style="color:var(--accent);text-decoration:underline;">See Data Status →</a>
-        </div>`;
-    }
-  }
-}
 
 // ════════════════════════════════════════════════════
 // PULSE MARKERS ON LEAFLET MAP
@@ -43274,111 +42905,32 @@ async function refreshLiveData() {
   // (data/fao_ffpi.json). NO hardcoded prices, NO ad-hoc fetches that look "live" but
   // aren't. If the snapshot is missing, the tile says "Unavailable" — not a fake number.
 
-  const topVulnerable = [...COUNTRIES]
-    .filter(c => c.fdrs > 0)
-    .sort((a,b) => b.fdrs - a.fdrs)
-    .slice(0, 10);
-
-  const avgFDRS = Math.round(COUNTRIES.filter(c=>c.fdrs>0).reduce((s,c)=>s+c.fdrs,0) / COUNTRIES.filter(c=>c.fdrs>0).length);
-  const severe  = COUNTRIES.filter(c=>c.fdrs >= 89).length;
-  const vuln    = COUNTRIES.filter(c=>c.fdrs >= 76 && c.fdrs < 89).length;
-  const exposed = COUNTRIES.filter(c=>c.fdrs >= 51 && c.fdrs < 76).length;
-  const resilient = COUNTRIES.filter(c=>c.fdrs > 0 && c.fdrs < 51).length;
-  /* 2026-12-14 audit: deflation counts too (it was dropped by fi>0), and an empty set gives null instead of NaN. */
-  const _fiSet = COUNTRIES.filter(c => typeof c.fi === 'number' && isFinite(c.fi));
-  const avgInflation = _fiSet.length ? Math.round(_fiSet.reduce((s,c)=>s+c.fi,0) / _fiSet.length * 10) / 10 : null;
-
-  // Build commodity tiles from the Pink Sheet snapshot
-  const pinkSheetMonth = LIVE.pink_sheet?.as_of_month || null;
-  const pinkSheetUpdated = LIVE.pink_sheet?.dataset_updated_on || null;
-  const buildTile = (name, seriesKey, unitLabel) => {
-    const s = LIVE.pink_sheet?.series?.[seriesKey];
-    if (!s || s.latest_value == null) {
-      return { name, val: 'Unavailable', unit: '', chg: 'n/a', status: 'yellow', note: 'WB Pink Sheet snapshot missing: see source health' };
-    }
-    const chgNum = s.change_mom_pct;
-    const chg = (chgNum == null || Number.isNaN(Number(chgNum)))
-      ? 'n/a'
-      : ((chgNum >= 0 ? '+' : '') + Number(chgNum).toFixed(1) + '%');
-    const absPct = chgNum == null ? null : Math.abs(Number(chgNum));
-    const status = absPct == null ? 'yellow' : (absPct < 1 ? 'green' : absPct < 4 ? 'yellow' : 'red');
-    const kg = /\/kg/i.test(s.unit || unitLabel || '');   // one price unit on the site: $/MT
-    return {
-      name,
-      val: (Number(s.latest_value) * (kg ? 1000 : 1)).toLocaleString('en-GB', {maximumFractionDigits: kg ? 0 : 1}),  // the unit carries the $
-      unit: '$/MT',
-      chg, status,
-      note: `World Bank Pink Sheet · ${s.label || seriesKey} · ${_monthLabel(s.latest_month)}`,
-      key: seriesKey
-    };
-  };
-  const commodities = [
-    buildTile('Wheat',         'wheat',     '/mt'),
-    buildTile('Maize',         'maize',     '/mt'),
-    buildTile('Rice',          'rice',      '/mt'),
-    buildTile('Soybeans',      'soybeans',  '/mt'),
-    buildTile('Sugar',         'sugar',     '/kg'),
-    buildTile('Palm oil',      'palm_oil',  '/mt'),
-    buildTile('Coffee',        'coffee',    '/kg'),
-    buildTile('Cocoa',         'cocoa',     '/kg'),
-    buildTile('Fertilizer · Urea', 'urea',  '/mt'),
-  ];
-
-  // FAO FFPI tile — read from snapshot, no hardcoded value
-  const ffpiLatest = LIVE.ffpi?.latest;
-  const ffpiChg = LIVE.ffpi?.change_mom_pct;
-  const ffpiTile = ffpiLatest && ffpiLatest.fpi != null ? {
-    val: Number(ffpiLatest.fpi).toFixed(1),
-    unit: ' pts',
-    chg: (ffpiChg == null || Number.isNaN(Number(ffpiChg)))
-      ? 'n/a'
-      : ((ffpiChg >= 0 ? '+' : '') + Number(ffpiChg).toFixed(1) + '% MoM'),
-    color: (ffpiChg == null) ? 'var(--t3)' : (Number(ffpiChg) > 2 ? '#c44b3c' : Number(ffpiChg) > 0 ? '#c9a957' : '#6ba36b'),
-    // FAO publishes the FFPI in both nominal and real (deflated) terms and the
-    // snapshot we read is the nominal one, so the tile has to say which — an
-    // index charted over years reads as inflation-adjusted unless told.
-    note: `${_monthLabel(ffpiLatest.month) || 'Latest'} · nominal · Base 2014-16 = 100`,
-  } : {
-    val: 'Unavailable', unit: '', chg: 'n/a', color: 'var(--t3)',
-    note: 'FAO FFPI snapshot missing: see source health'
-  };
-
-  // Active alerts from disturbance-prone countries
-  const alerts = COUNTRIES
-    .filter(c => c.fdrs >= 70 && c.c && c.c[5] > 55)
-    .sort((a,b) => b.fdrs - a.fdrs)
-    .slice(0, 8);
-
-  // v79 DECLUTTER. This tab carried six panels; four of them were other tabs
-  // repeated. The events feed duplicated Disturbances, and Global Risk
-  // Distribution / High-Alert Countries / Most Vulnerable Ranking all restated
-  // the Global Map. What is UNIQUE here is the market benchmark layer: the FAO
-  // Food Price Index and the World Bank Pink Sheet. That is what the tab now is.
-  body.innerHTML = `
-    <div class="live-data-grid" style="margin-bottom:18px;">
-      <div class="live-stat-card">
-        <div class="live-stat-label">FAO Food Price Index</div>
-        <div class="live-stat-val" style="color:${ffpiTile.color}">${ffpiTile.val}<span class="live-stat-unit">${ffpiTile.unit}</span></div>
-        <div class="live-stat-source">${ffpiTile.note}${ffpiTile.chg !== 'n/a' && ffpiTile.chg !== 'n/a' ? ' · ' + ffpiTile.chg : ''}</div>
-      </div>
-    </div>
-
-    <!-- Commodity prices · World Bank Pink Sheet -->
-    <div class="card" style="margin-bottom:18px;">
-      <div class="card-title"><span class="card-marker"></span> Commodity Benchmarks · World Bank Pink Sheet
-        <span style="font-family:'Geist Mono',monospace;font-size:9.5px;color:var(--accent);background:var(--accent)18;padding:1px 6px;border-radius:3px;margin-left:8px;letter-spacing:.05em;text-transform:uppercase;">change vs prior month</span>
-      </div>
-      ${commodities.map(cm=>`
-        <div class="live-indicator-row">
-          <div class="live-status-dot ${cm.status}"></div>
-          <div class="live-indicator-name">${cm.name}</div>
-          <div class="live-indicator-note" style="font-size:10px;color:var(--t3);flex:1;padding-left:10px;">${cm.note}</div>
-          <div class="live-indicator-val">${cm.val}<span style="color:var(--t3);font-size:10px"> ${cm.unit}</span></div>
-          <div class="live-indicator-chg" style="color:${cm.chg.startsWith('+')?'#c44b3c':cm.chg==='n/a'?'var(--t3)':'#6ba36b'}">${cm.chg}</div>
-        </div>`).join('')}
-      <div style="font-size:10px;color:var(--t3);margin-top:10px;">Source: World Bank Commodity Markets Pink Sheet · monthly release · ${pinkSheetMonth ? 'as of ' + _monthLabel(pinkSheetMonth) : 'snapshot missing'}${pinkSheetUpdated ? ' · dataset updated ' + pinkSheetUpdated : ''}. Nominal US$ benchmark reference prices: not deflated for inflation, and not customs-cleared transactions.</div>
-      ${chartSourceFooter('World Bank Pink Sheet · monthly commodity benchmarks', chartSourceTime('worldbank_pink_sheet'))}
-    </div>`;
+  const sign = v => v == null || isNaN(v) ? '-' : (v > 0.05 ? '+' : v < -0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '%';
+  /* One line per row, each on its own scale: it shows the shape of the move, the numbers beside it show the size. */
+  const line = v => { const mn = Math.min(...v), sp = Math.max(...v) - mn || 1; return v.length < 2 ? '' : `<svg class="pr-l" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="M${v.map((y, i) => (i / (v.length - 1) * 100).toFixed(1) + ' ' + (26 - (y - mn) / sp * 24).toFixed(1)).join('L')}"/></svg>`; };
+  const yoy = (h, k, m) => { const w = h.find(x => x.month === (+m.slice(0, 4) - 1) + m.slice(4)), n = h.find(x => x.month === m); return w && n && w[k] ? (n[k] / w[k] - 1) * 100 : null; };
+  const row = (name, val, mom, yr, pts, src) => `<tr class="ew-r is-flat"><th scope="row">${name}</th><td class="n"><b>${val}</b></td><td class="n">${sign(mom)}<span class="pr-s"> month</span></td><td class="n">${sign(yr)}<span class="pr-s"> year</span></td><td class="c-ln">${line(pts)}</td><td class="c-src">${src}</td></tr>`;
+  const table = (cap, unit, span, src, body) => `<table class="ew-t is-pr"><caption class="ew-sr">${cap}, ${unit}</caption><thead><tr><th scope="col">${cap}</th><th scope="col" class="n">${unit}</th><th scope="col" class="n">On the month</th><th scope="col" class="n">On the year</th><th scope="col">${span}</th><th scope="col">${src}</th></tr></thead><tbody>${body}</tbody></table>`;
+  /* World Bank Pink Sheet and FAO Food Price Index snapshots only: a missing series says so, it never gets a number. */
+  const P = LIVE.pink_sheet || {}, moves = [];
+  const goods = [['Wheat', 'wheat'], ['Maize', 'maize'], ['Rice', 'rice'], ['Soybeans', 'soybeans'], ['Sugar', 'sugar'], ['Palm oil', 'palm_oil'], ['Coffee', 'coffee'], ['Cocoa', 'cocoa'], ['Urea fertilizer', 'urea']].map(([name, key]) => {
+    const g = P.series && P.series[key];
+    if (!g || g.latest_value == null) return `<tr class="ew-r is-flat"><th scope="row">${name}</th><td class="n">Unavailable</td><td></td><td></td><td></td><td class="c-src">Snapshot missing</td></tr>`;
+    const kg = /\/kg/i.test(g.unit || ''), h = g.history || [], mom = g.change_mom_pct == null ? null : +g.change_mom_pct;   /* one price unit on the site: $/MT */
+    if (mom != null) moves.push([name.toLowerCase(), mom]);
+    return row(name, (g.latest_value * (kg ? 1000 : 1)).toLocaleString('en-GB', { maximumFractionDigits: kg ? 0 : 1 }), mom, yoy(h, 'value', g.latest_month), h.map(x => +x.value).filter(isFinite), `${_escFeed(String(g.label || key).trim())}, ${_monthLabel(g.latest_month)}`);
+  }).join('');
+  const F = LIVE.ffpi || {}, fl = F.latest, fs = F.series || [], prev = fs[fs.length - 2];
+  const food = fl && fl.fpi != null ? [['All food', 'fpi'], ['Cereals', 'cereals'], ['Vegetable oils', 'oils'], ['Dairy', 'dairy'], ['Meat', 'meat'], ['Sugar', 'sugar']].filter(([, k]) => fl[k] != null).map(([name, k]) =>
+    row(name, Number(fl[k]).toFixed(1), k === 'fpi' && F.change_mom_pct != null ? +F.change_mom_pct : prev && prev[k] ? (fl[k] / prev[k] - 1) * 100 : null, yoy(fs, k, fl.month), fs.map(x => +x[k]).filter(isFinite), _monthLabel(fl.month))).join('') : '';
+  const up = moves.filter(m => m[1] > 0.05).length, down = moves.filter(m => m[1] < -0.05).length, most = moves.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  const hist = Object.values(P.series || {}).map(g => g.history || []).find(h => h.length) || [];
+  const since = m => 'Since ' + _monthLabel(m);
+  body.innerHTML = `<div class="ds-top"><p class="ew-ans">${fl && F.change_mom_pct != null ? `World food prices ${F.change_mom_pct > 0.05 ? 'rose' : F.change_mom_pct < -0.05 ? 'fell' : 'held steady'}${Math.abs(F.change_mom_pct) > 0.05 ? ' ' + Math.abs(F.change_mom_pct).toFixed(1) + '%' : ''} in ${_monthLabel(fl.month)}.` : 'The FAO Food Price Index is not loaded.'}</p>
+    <p class="ew-ans2">${moves.length ? `Of ${moves.length} traded goods, ${up} rose and ${down} fell on the month. The largest move: ${most[0]} <b>${sign(most[1])}</b>.` : 'The World Bank prices are not loaded.'}</p></div>
+    ${table('Traded goods', 'US$/MT', hist[0] ? since(hist[0].month) : 'Trend', 'World Bank series', goods)}
+    <p class="ew-ft">World Bank Commodity Markets Pink Sheet, monthly${P.dataset_updated_on ? ', dataset updated ' + _escFeed(_distHumanDate(isNaN(Date.parse(P.dataset_updated_on + ' UTC')) ? P.dataset_updated_on : new Date(P.dataset_updated_on + ' UTC').toISOString())) : ''}. Reference prices in nominal US$: not corrected for inflation, and not customs values.</p>
+    ${food ? table('FAO Food Price Index', '2014-2016 = 100', fs[0] ? since(fs[0].month) : 'Trend', 'Month', food).replace('ew-t is-pr', 'ew-t is-pr is-2') + '<p class="ew-ft">FAO, monthly, nominal. Each line has its own scale.</p>' : ''}`;
 
   // v79 — the doughnut, the viewer-clock "snapshot" stamp and the events feed
   // all belonged to panels that are gone. The stamp was actively misleading:
@@ -43386,13 +42938,6 @@ async function refreshLiveData() {
   // The source generation time is shown by the Pink Sheet footer instead.
   { const lr = document.getElementById('ds-last-refresh'), la = LIVE.manifest && LIVE.manifest.summary && LIVE.manifest.summary.loaded_at;
     if (lr && la) lr.textContent = ' · last successful refresh ' + _distHumanDate(la) + ', ' + String(la).slice(11, 16) + ' UTC'; }
-  const upd = document.getElementById('live-last-updated');
-  if (upd) {
-    const gen = (typeof chartSourceTime === 'function') ? chartSourceTime('worldbank_pink_sheet') : null;
-    upd.textContent = gen
-      ? `Benchmarks as of ${_distHumanDate(gen)}, ${String(gen).slice(11, 16)} UTC`
-      : 'FAO Food Price Index + World Bank Pink Sheet';
-  }
 }
 
 
@@ -59348,41 +58893,55 @@ function fsReportMailHref() {
 #map-canvas .leaflet-control-zoom a:hover{background:var(--bg3);}
 #map-canvas .leaflet-bar:not(.leaflet-control-zoom){border:1px solid var(--b2);border-radius:3px;box-shadow:none;}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button){background:var(--bg2);color:var(--t1);}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button):hover{background:var(--bg3);}
 .fssat-flash{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color 1.5s;}
-.dist-alerts-pointer{font-size:12px;color:var(--t2);margin:0 0 14px;}
-.dist-alerts-pointer a{color:var(--accent);}
 .ew-asof{display:block;margin-top:6px;font:11px/1.4 'Geist Mono',monospace;color:var(--t-meta);}
 /* 2026-12-21 round 8: flagged-crop list (js/fs-warning.js renderCropList), folds, Needs attention groups */
 .ew-rule-list{margin:6px 0 0;padding-left:18px;}
-#ew-crop-list{max-width:1240px;margin-bottom:22px;}
-.ew-cl-h3{font-size:18px;font-weight:600;line-height:1.25;}
-.ew-cl-lead{font-size:15px;line-height:1.45;color:var(--t1);margin:0 0 12px;}
-.ew-cl-lead b{font-weight:600;}.ew-cl-lead a{color:inherit;text-underline-offset:3px;}
-.ew-cl-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px;}
-.ew-cl-tiles button{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:0 10px;text-align:left;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:10px 14px;color:var(--t1);font:500 13px/1.3 'Geist',sans-serif;cursor:pointer;}
-/* 2026-12-24 court: what changed, and the record of the rules */
+#ew-crop-list{max-width:1280px;margin-bottom:8px;}
+#tab-warning .page-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;}#ew-asof{font-size:12px;color:var(--t2);}
+.ew-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+/* 2026-12-25: answer on the left, the record of the flags on the right, then one table row per region. */
+.ew-top{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:8px 48px;align-items:start;margin-bottom:24px;}
+.ew-ans{margin:0 0 8px;font-size:18px;line-height:1.4;font-weight:600;color:var(--t1);max-width:62ch;text-wrap:pretty;}
+.ew-ans2{margin:0;font-size:14px;line-height:1.5;color:var(--t2);max-width:76ch;text-wrap:pretty;}.ew-ans2 b{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ew-right h2{margin:0 0 8px;font-size:14px;line-height:1.4;font-weight:600;color:var(--t1);}.ew-right dl{margin:0;}
+.ew-rt{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:0 12px;align-items:center;padding:4px 0;}.ew-rt dt{font-size:12px;line-height:1.35;color:var(--t2);}.ew-rt dt small{display:block;font-size:11px;font-variant-numeric:tabular-nums;}
+.ew-rt dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;}.ew-rt dd b{font-size:14px;font-weight:600;color:var(--t1);}.ew-rt dd small{grid-column:1/-1;margin-top:-4px;font-size:11px;}
+.ew-right p{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.ew-right a{color:var(--t1);text-underline-offset:3px;}
+.ew-bar1{position:relative;display:block;height:6px;background:var(--bg3);border-radius:1px;}.ew-bar1 i{position:absolute;inset:0 auto 0 0;background:var(--t1);border-radius:1px;}.ew-bar1 u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 0 1px var(--bg1);}
+/* level tabs sit on the table's own top line */
+.ew-tb{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;border-bottom:1px solid var(--b3);}
+.ew-tabs{display:flex;gap:24px;}.ew-tabs button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--t2);font:500 14px/1.3 'Geist',sans-serif;cursor:pointer;white-space:nowrap;}
+.ew-tabs button b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--t1);}.ew-tabs button svg{flex:none;}.ew-tabs button:hover{color:var(--t1);}.ew-tabs button[aria-pressed="true"]{color:var(--t1);border-bottom-color:var(--t1);}
+.ew-mean{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0;font-size:12px;line-height:1.5;color:var(--t2);}.ew-mean b{color:var(--t1);font-weight:500;}.ew-mean svg{vertical-align:-2px;margin-right:6px;}
+.ew-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.4;color:var(--t1);font-variant-numeric:tabular-nums;}
+.ew-t thead th{padding:8px 16px 8px 0;text-align:left;vertical-align:bottom;font-size:12px;font-weight:400;color:var(--t2);border-bottom:1px solid var(--b2);}
+.ew-t thead th:nth-child(1){width:23%;}.ew-t thead th:nth-child(2){width:15%;}.ew-t thead th:nth-child(3){width:12%;}.ew-t thead th:nth-child(4){width:12%;}.ew-t thead th:nth-child(6){width:16%;}.ew-t thead th:nth-child(7){width:32px;padding-right:0;}
+.ew-t .c-st{text-align:right;padding-right:32px;}
+.ew-t small{display:block;font-size:12px;line-height:1.4;font-weight:400;color:var(--t2);}
+.ew-gr th{padding:16px 0 8px;text-align:left;font-size:14px;font-weight:600;color:var(--t1);border-bottom:1px solid var(--b2);}.ew-gr span{margin-left:8px;font-size:12px;font-weight:400;color:var(--t2);}.ew-t thead+tbody .ew-gr th{padding-top:12px;}
+.ew-r>*{padding:8px 16px 8px 0;vertical-align:top;border-bottom:1px solid var(--b1);font-weight:400;text-align:left;}.ew-r{cursor:pointer;}.ew-r:hover>*{background:var(--bg2);}.ew-r.is-open>*{border-bottom-color:transparent;}
+.ew-r .c-who>div{display:flex;gap:8px;min-width:0;}.ew-r .c-who svg{flex:none;margin-top:3px;}.ew-r .c-who b{display:block;font-size:14px;font-weight:600;line-height:1.4;}
+.ew-pct{display:inline-block;min-width:44px;font-size:16px;line-height:1.25;font-weight:600;}.c-ch .ew-bar1{display:inline-block;width:calc(100% - 60px);max-width:104px;vertical-align:3px;}
+.ew-r .c-st b,.ew-r .c-hv b{font-size:14px;font-weight:600;}.ew-r .c-hv b{font-weight:500;}.ew-no{color:var(--t2);}.c-why{color:var(--t2);}
+.ew-by{display:block;}.ew-by i{font-style:normal;color:var(--t2);}.ew-t a{color:inherit;}
+.ew-r .c-tg{padding-right:0;text-align:right;}.c-tg button{width:32px;height:32px;display:inline-grid;place-items:center;border:0;border-radius:3px;background:none;color:var(--t2);cursor:pointer;}.c-tg button:hover{color:var(--t1);background:var(--bg3);}.c-tg svg{transition:transform .15s ease-out;}.c-tg [aria-expanded="true"] svg{transform:rotate(180deg);}
+.ew-d>td{padding:0;border-bottom:1px solid var(--b2);}
+.ew-dt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 32px;padding:8px 32px 16px 22px;color:var(--t2);}.ew-dt h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--t1);}.ew-dt ul{list-style:none;margin:0 0 8px;padding:0;}.ew-dt li{margin-bottom:4px;}.ew-dt p{margin:0 0 4px;}
+.ew-dt .fe-ch,.ew-dt .fe-chw{margin:0;font-size:13px;font-weight:400;}.ew-dt .fe-ch .fe-chn{font-size:14px;}.ew-dt .fe-big{font-size:18px;}.ew-dt .fe-buy{margin:4px 0 0;}
+.ew-dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;}.ew-dt .ew-dl{margin:0;}.ew-dl a{color:var(--accent);text-underline-offset:3px;}
+.ew-mr td{padding:8px 0;}.ew-mr .ew-cl-btn{min-height:32px;}
+.ew-ft{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--t2);max-width:120ch;}
+.ew-cl-h3{margin:32px 0 8px;font-size:18px;font-weight:600;line-height:1.25;color:var(--t1);}
+.ew-cl-lead{font-size:14px;line-height:1.5;color:var(--t2);margin:0 0 12px;max-width:76ch;}.ew-cl-lead a{color:inherit;text-underline-offset:3px;}
+.ew-tr-l.ew-bul{margin-left:0;padding-left:16px;font-size:14px;line-height:1.5;color:var(--t2);max-width:78ch;}.ew-tr-l b{color:var(--t1);font-weight:600;}
+.ew-chf .ew-chg{margin-top:4px;}.ew-chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;margin:0 0 16px;font-size:13px;}.ew-chg ul{list-style:none;margin:4px 0 0;padding:0;}.ew-chg li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--t2);}.ew-chg li a{color:var(--t1);}
+.ew-tr-w{overflow-x:auto;}.ew-tr{width:100%;max-width:760px;border-collapse:collapse;font-size:13px;margin:4px 0 16px;}.ew-tr th,.ew-tr td{text-align:left;font-weight:400;padding:8px 16px 8px 0;border-bottom:1px solid var(--b1);font-variant-numeric:tabular-nums;}.ew-tr thead th{color:var(--t2);font-size:12px;vertical-align:bottom;}
+.ew-tr-b{position:relative;display:block;height:6px;min-width:140px;background:var(--bg3);}.ew-tr-b i{position:absolute;inset:0 auto 0 0;background:var(--t1);}.ew-tr-b u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--accent);}
+.ew-cl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-bottom:6px;font-size:12px;color:var(--t2);}.ew-cl-tools a{color:var(--accent);text-underline-offset:3px;}
+.ew-cl-tools select{min-height:32px;max-width:190px;background:var(--bg1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:12px 'Geist',sans-serif;padding:4px 8px;}
+.ew-cl-btn{background:none;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+#ew-crop-list :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}#ew-record:focus{outline:none;}
 .cp-hi{display:block;font-size:12px;font-weight:400;color:var(--t2);margin:2px 0 0;}
-.ew-tr-l{font-size:13.5px;line-height:1.5;color:var(--t1);max-width:78ch;}
-.ew-chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;margin:0 0 14px;font-size:13px;}.ew-chg ul{list-style:none;margin:4px 0 0;padding:0;}.ew-chg li{display:flex;gap:7px;align-items:center;padding:4px 0;color:var(--t2);}.ew-chg li a{color:var(--t1);}
-.ew-tr-w{overflow-x:auto;}.ew-tr{width:100%;max-width:760px;border-collapse:collapse;font-size:13px;margin:4px 0 12px;}.ew-tr th,.ew-tr td{text-align:left;font-weight:400;padding:5px 12px 5px 0;border-bottom:1px solid var(--b1);font-variant-numeric:tabular-nums;}.ew-tr thead th{color:var(--t2);font-size:12px;vertical-align:bottom;}
-.ew-tr-b{position:relative;display:block;height:8px;min-width:140px;background:var(--bg3,#24242c);}.ew-tr-b i{position:absolute;inset:0 auto 0 0;background:#d98a3d;}.ew-tr-b u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--t1);}
-@media (max-width:720px){.ew-chg{grid-template-columns:1fr;}.ew-tr-b{min-width:80px;}}
-.ew-cl-tiles button:hover{border-color:var(--b3);}.ew-cl-tiles button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);}
-.ew-cl-tiles b{font:600 24px/1 'Geist Mono',monospace;}.ew-cl-tiles small{display:block;font-size:12px;font-weight:400;color:var(--t2);}
-.ew-cl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;font-size:12.5px;color:var(--t2);}.ew-cl-tools a{margin-left:auto;color:var(--accent);}
-.ew-cl-tools select{min-height:32px;background:var(--bg1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:12.5px 'Geist',sans-serif;padding:5px 8px;}
-.ew-cl-btn{background:none;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
-.ew-cl-all{display:block;width:100%;margin:10px 0 14px;min-height:36px;border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:500 12.5px 'Geist',sans-serif;text-decoration:none;}
-.ew-cl-tiles :focus-visible,.ew-cl-tools :focus-visible,.ew-cl-all:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
-.ew-cl{list-style:none;margin:0;padding:0;border-top:1px solid var(--b1);}
-.ew-cl-it,.ew-cl-hd{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(170px,1.1fr) minmax(0,2fr) minmax(200px,1.2fr) minmax(130px,.8fr);gap:3px 22px;}
-.ew-cl-it{align-items:start;padding:11px 2px;border-bottom:1px solid var(--b1);font-size:13px;line-height:1.45;color:var(--t2);}
-.ew-cl-hd{padding:4px 2px;font-size:11.5px;color:var(--t-meta);}
-.ew-cl-n{display:flex;align-items:flex-start;gap:8px;}.ew-cl-n .ewm-ic{flex:none;margin-top:3px;}
-.ew-cl-pl{display:block;color:var(--t1);font-weight:600;text-decoration:none;}.ew-cl-pl:hover{text-decoration:underline;}.ew-cl-c{font-size:12.5px;}
-.ew-cl-crops{list-style:none;margin:0;padding:0;color:var(--t1);}.ew-cl-crops a{color:inherit;}
-.ew-cl-it small{font-size:11.5px;color:var(--t2);}.ew-cl-crops small{white-space:nowrap;}.ew-cl-r small{display:block;margin-top:2px;}
-.ew-cl-r{color:var(--t1);}.ew-cl-m .fsrl-g:first-child{margin-top:4px;}
-.ew-cl-h b{display:block;font-weight:500;color:var(--t1);}
 .ew-satc.is-none i.is-hatch{background:repeating-linear-gradient(45deg,var(--t3) 0 1.5px,transparent 1.5px 4px);border-color:var(--t3);}
 .ew-fold>summary{cursor:pointer;font-size:12px;color:var(--t2);padding:7px 0;}
 .ew-fold>summary:hover{color:var(--t1);}
@@ -59392,20 +58951,27 @@ function fsReportMailHref() {
 .ew-cl-quiet b{color:var(--t1);font-weight:500;}
 #ew-table-fold{margin-top:18px;}
 #ew-table-fold>summary{font-size:13px;}
-.fs-al-sev.is-model{background:transparent;border:1px dashed var(--b2);color:var(--t3);}
-.fs-al-row.is-model .fs-al-t{color:var(--t2);}
 .fs-al-fc>summary{cursor:pointer;font-size:12px;color:var(--t2);padding:8px 0 4px;}
-@media (max-width:760px){
-  .ew-cl-it{grid-template-columns:minmax(0,1fr);gap:5px;padding:11px 0;} .ew-cl-hd{display:none;}
-  .ew-cl-tiles{grid-template-columns:1fr;gap:6px;} .ew-cl-tiles button{padding:8px 12px;}
-  .ew-cl-crops,.ew-cl-r,.ew-cl-m,.ew-cl-h{padding-left:21px;} .ew-cl-h b{display:inline;margin-right:6px;}
-  .ew-cl-lead{font-size:14px;}
+@media (max-width:1100px){.ew-top{grid-template-columns:minmax(0,1fr);gap:16px;}.ew-right{max-width:520px;}.ew-dt{grid-template-columns:repeat(2,minmax(0,1fr));}}
+/* Phone: one block per region. Crop and chance on the first line, then the cause, then the three facts with their label. */
+@media (max-width:860px){
+  .ew-t,.ew-t tbody,.ew-t caption{display:block;}.ew-t thead{display:none;}.ew-gr,.ew-gr th,.ew-mr,.ew-mr td,.ew-d:not([hidden]),.ew-d>td{display:block;}
+  .ew-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--b1);position:relative;}.ew-r.is-open{border-bottom:0;}
+  .ew-r>*,.ew-r .c-st{padding:0;border:0;text-align:left;}.ew-r:hover>*{background:none;}.ew-r .c-who{padding-right:40px;}.ew-r .c-who,.ew-r .c-ch,.ew-r .c-why{grid-column:1/-1;}
+  .ew-r>:not(.c-who):not(.c-tg){margin-left:22px;}.ew-r .c-hv,.ew-r .c-feel{order:3;}.ew-r .c-st{order:2;}.ew-r .c-hv{margin-left:0;order:2;}
+  .ew-r .c-feel{grid-column:1/-1;}.ew-r td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--t2);}
+  .ew-r .c-tg{position:absolute;top:6px;right:0;}.c-tg button{width:40px;height:40px;}
+  .ew-tabs{gap:4px 20px;flex-wrap:wrap;}.ew-tabs button{min-height:44px;}.ew-tb{border-bottom:0;}.ew-t{border-top:1px solid var(--b2);}
+  .ew-cl-tools{width:100%;}.ew-cl-tools select{flex:1 1 120px;min-height:40px;max-width:none;}
+  .ew-dt{grid-template-columns:minmax(0,1fr);padding:4px 0 16px 22px;}.ew-rt{grid-template-columns:minmax(0,1fr) 172px;}
+  .ew-chg{grid-template-columns:1fr;}.ew-tr-b{min-width:80px;}
 }
+@media (prefers-reduced-motion:reduce){.c-tg svg{transition:none;}}
 #tab-warning #ew-root:empty{display:none;}
 .ew-sat{margin-top:22px;border-top:1px solid var(--b2);padding-top:14px;}
 .ew-sat-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px;}
-.ew-sat-h b{font-size:var(--fs-sub);color:var(--t1);font-weight:600;}
-.ew-sat-h span{font-size:11.5px;color:var(--t-meta);}
+.ew-sat-h b{font-size:18px;color:var(--t1);font-weight:600;}
+.ew-sat-h span{font-size:12px;color:var(--t2);}
 .ew-sat-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
 .ew-sat-card{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--t1);background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:8px;}
 .ew-sat-card:hover{border-color:var(--accent-dim);}

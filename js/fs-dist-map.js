@@ -260,5 +260,5 @@
     var k = Object.keys(S.conflict), dots = '<div class="fsd-okey"><span>Round dot: an event where there is no room for its icon, in the colour above. Zoom in to see the icon.</span></div>'; if (!k.length || hidden().has('conflict')) return dots;
     return dots + '<div class="fsd-okey"><span>Outlined: conflict deaths in three months to ' + esc(fmtDate(S.conflict[k[0]].to)) + '</span>' + CONFLICT_STEPS.map(function (s) { return '<span><i style="--oc:' + s[1] + '"></i>' + esc(s[2]) + '</span>'; }).join('') + '<span>ACLED via HDX HAPI</span></div>';
   }
-  window.FSDistMap = { show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, outlineKey: outlineKey, has: function (key) { return !!(S.group && S.pins[key]); }, showPlace: showPlace, get count() { return S.group ? S.lastPlaced || 0 : 0; } };
+  window.FSDistMap = { stakeOf: stakeOf, lane: lane, show: show, clear: clear, importance: importance, extraCounts: extraCounts, preload: loadExtras, outlineKey: outlineKey, has: function (key) { return !!(S.group && S.pins[key]); }, showPlace: showPlace, get count() { return S.group ? S.lastPlaced || 0 : 0; } };
 })();
