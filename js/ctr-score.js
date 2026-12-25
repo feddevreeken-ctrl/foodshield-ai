@@ -230,7 +230,7 @@
      yellow belong to the crop levels), no boxes. The radar goes: the table under it holds the same nine values, and those can be read. */
   if (typeof document !== 'undefined' && document.head) { var st = document.createElement('style'); st.textContent =
     '#compare-body .card,#subview-compare .cmp-drawer{background:none!important;border:0!important;border-top:1px solid var(--b2)!important;border-radius:0!important;padding:16px 0!important;box-shadow:none!important;}' +
-    '#compare-body .card:has(#cmp-radar-overlay),#compare-body .card-marker,#compare-body .card-title>span{display:none!important;}' +
+    '#compare-body .card-marker,#compare-body .card-title>span{display:none!important;}' +
     '#compare-body .card-title{font-size:18px!important;font-weight:600!important;margin-bottom:8px!important;}' +
     '#compare-body .cmp-cards{gap:32px!important;margin-bottom:24px!important;}#compare-body .cmp-cards .card{text-align:left!important;}' +
     '#compare-body .cmp-cards .card>div,#compare-body .cmp-cards .card span{font-family:Geist,sans-serif!important;font-size:13px!important;color:var(--t2)!important;}' +

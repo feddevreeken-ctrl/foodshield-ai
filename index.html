@@ -43998,7 +43998,7 @@ function initCompareTab() {
 }
 
 // ── Compare chip drawer ─────────────────────────────────────────
-const CMP_COLORS = ['#c44b3c','#d49a4a','#6ba36b','#8aa6c4'];
+const CMP_COLORS = ['#8aa6c4','#d8d4c7','#6fb1a7','#a795cf'];   // neutral: red, orange and yellow mean warning levels
 
 function renderCmpPins() {
   const host = document.getElementById('cmp-pins');
@@ -44110,13 +44110,13 @@ function renderCompareTab() {
   }
 
   // v2 — 9 components. Migration-safe getter (c[6]→live SCE, c[7]/c[8]→0).
-  const compLabels = ['Import Dep.','Supplier Conc.','Prod. Trend','Inflation','Climate','Conflict','Supply Chain','Econ. Access','Grain Buffer'];
+  const compLabels = ['Cereals bought abroad','Reliance on a few suppliers','Weak growth in food output','Rising food prices','Climate and crop stress','Conflict and transport trouble','Staples bought abroad, crop by crop','Trouble paying for imports','Low grain stocks'];
   const cols = ['#c44b3c','#c47a3c','#c9a957','#c9a957','#6ba36b','#6ba36b','#7c9fcf','#7c9fcf','#c9a957'];
   const cmpCompVal = (c,i)=>{
     const v = Array.isArray(c.c)?c.c[i]:undefined;
     if (typeof v==='number' && isFinite(v)) return Math.round(v);
     if (i===6) { const s=(typeof c._sce==='number')?c._sce:((typeof supplyChainExposure==='function')?supplyChainExposure(c):null); return (typeof s==='number'&&isFinite(s))?Math.round(s):null; }
-    return null;   // missing = gap in the table and the radar, never a zero
+    return null;   // missing = gap in the table, never a zero
   };
 
   body.innerHTML = `
@@ -44133,35 +44133,20 @@ function renderCompareTab() {
         return `<div class="card" style="text-align:center;padding:18px 14px;">
           <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:8px;">${c.name}</div>
           <div style="font-size:36px;font-weight:700;color:${col};font-family:'Geist Mono',monospace;line-height:1">${c.fdrs}</div>
-          <div style="font-size:10px;color:${dCol};margin-top:4px;font-family:'Geist Mono',monospace"> ${delta == null ? '' : (Math.abs(delta)<1 ? 'structural unchanged' : 'structural ' + sign + delta) + ' since ' + first.date}</div>
+          <div style="font-size:10px;color:${dCol};margin-top:4px;font-family:'Geist Mono',monospace"> ${delta == null ? '' : (Math.abs(delta)<1 ? 'Structural score unchanged' : 'Structural score ' + sign + delta) + ' since ' + new Date(first.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</div>
           <div style="font-size:10px;color:var(--t3);margin-top:2px;">${riskLabel(c.fdrs)}</div>
           <div style="font-size:10px;color:${riskColor(c.f2030)};margin-top:6px;">2030: ${c.f2030} <span style="color:var(--t3)">(structural today ${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'})</span></div>
         </div>`;
       }).join('')}
     </div>
 
-    <!-- Overlay radar -->
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-title"><span class="card-marker"></span> Risk Profile Overlay</div>
-      <div style="max-width:420px;margin:0 auto;"><canvas id="cmp-radar-overlay" style="max-height:300px;"></canvas></div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px;">
-        ${selected.map((c,i)=>{
-          const cmpCols=selected.map(c=>CMP_COLORS[c._cmpSlot ?? 0]);
-          return `<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2)">
-            <div style="width:10px;height:10px;border-radius:50%;background:${cmpCols[i]};flex-shrink:0;"></div>
-            ${c.name}
-          </div>`;
-        }).join('')}
-      </div>
-    </div>
-
     <!-- Component breakdown table -->
     <div class="card" style="margin-bottom:20px;">
-      <div class="card-title"><span class="card-marker"></span> Component Breakdown</div>
+      <div class="card-title"><span class="card-marker"></span> What makes up each score</div>
       <div style="overflow-x:auto;">
         <table class="fs-table" style="min-width:480px;">
           <thead><tr>
-            <th style="text-align:left;">Component</th>
+            <th style="text-align:left;">Part, 0 to 100, higher is riskier</th>
             ${selected.map(c=>`<th style="text-align:center;white-space:normal;">${c.name}</th>`).join('')}
           </tr></thead>
           <tbody>
@@ -44180,7 +44165,7 @@ function renderCompareTab() {
               ${selected.map(c=>`<td style="text-align:center;font-family:'Geist Mono',monospace;font-size:12px;color:var(--t2)">${c._fdrsAdj ? (c._fdrsAdj > 0 ? '+' : '') + c._fdrsAdj : '0'}</td>`).join('')}
             </tr>
             <tr>
-              <td style="color:var(--t1);font-weight:700;font-size:12px;">FDRS Total</td>
+              <td style="color:var(--t1);font-weight:700;font-size:12px;">Risk score</td>
               ${selected.map(c=>`<td style="text-align:center;">
                 <span style="color:${riskColor(c.fdrs)};font-family:'Geist Mono',monospace;font-weight:700;font-size:13px;">${c.fdrs}</span>
               </td>`).join('')}
@@ -44318,39 +44303,8 @@ function renderCompareTab() {
       <div style="height:220px;"><canvas id="cmp-hist-chart"></canvas></div>
     </div>`;
 
-  // Render radar overlay
   setTimeout(() => {
-    destroyChart('cmp-radar-overlay');
     const cmpCols = selected.map(c=>CMP_COLORS[c._cmpSlot ?? 0]);
-    const ctx = document.getElementById('cmp-radar-overlay');
-    if (!ctx) return;
-    chartInstances['cmp-radar-overlay'] = _safeChart(ctx, {
-      type: 'radar',
-      data: {
-        labels: compLabels,
-        datasets: selected.map((c,i) => ({
-          label: c.name,
-          data: [0,1,2,3,4,5,6,7,8].map(j=>cmpCompVal(c,j)),
-          backgroundColor: cmpCols[i] + '18',
-          borderColor: cmpCols[i],
-          borderWidth: 2,
-          pointBackgroundColor: cmpCols[i],
-          pointRadius: 3
-        }))
-      },
-      options: {
-        responsive: true, maintainAspectRatio: true,
-        plugins: { legend: { display: false } },
-        scales: { r: {
-          min: 0, max: 100,
-          ticks: { stepSize: 25, color: '#6a685e', font: {size:9}, backdropColor:'transparent' },
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          angleLines: { color: 'rgba(255,255,255,0.05)' },
-          pointLabels: { color: '#9a988f', font: {size:10} }
-        }}
-      }
-    });
-
     // History overlay line chart
     destroyChart('cmp-hist-chart');
     const ctx2 = document.getElementById('cmp-hist-chart');
