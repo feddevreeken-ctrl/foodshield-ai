@@ -14952,7 +14952,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     <div class="content-page">
       <div class="page-header">
         <div class="page-title">Rankings</div>
-        <div class="page-sub">All 193 countries ranked by risk score (FDRS), highest first.</div>
+        <div class="page-sub">All 193 countries ranked by risk score (FDRS), highest first. Bright numbers are 75 or more out of 100.</div>
         <div class="page-sub rk-validation" id="rk-validation" hidden></div>
       </div>
 
@@ -34265,10 +34265,10 @@ function renderScoreTab() {
       <div style="overflow-x:auto;max-height:60vh;overflow-y:auto;">
         <table class="fs-table">
           <thead><tr>
-            <th>#</th><th>Country</th><th>Region</th><th title="Displayed score: structural plus the live nowcast">FDRS</th>
-            <th title="Structural score: the nine components below, renormalised, plus the amplifier">Struct.</th><th title="Live nowcast adjustment">Live Δ</th>
-            <th title="Import Dependency">Imp Dep</th><th title="Supplier Concentration">Sup Conc</th><th title="Production Trend">Prod</th><th title="Food Inflation">Inflation</th><th title="Climate Vulnerability">Climate</th><th title="Conflict / Logistics">Conflict</th>
-            <th title="Supply-Chain Exposure">Sup Chain</th><th title="Economic Access (affordability)">Econ Acc</th><th title="Grain Reserve Buffer">Grain Buf</th>
+            <th>#</th><th>Country</th><th>Region</th><th title="Displayed score: structural plus the live nowcast">Score</th>
+            <th title="Structural score: the nine components below, renormalised, plus the amplifier">Without live news</th><th title="Live nowcast adjustment">Live change</th>
+            <th title="Import Dependency">Cereals bought abroad</th><th title="Supplier Concentration">Few suppliers</th><th title="Production Trend">Weak output growth</th><th title="Food Inflation">Food prices</th><th title="Climate Vulnerability">Climate</th><th title="Conflict / Logistics">Conflict</th>
+            <th title="Supply-Chain Exposure">Staples abroad</th><th title="Economic Access (affordability)">Trouble paying</th><th title="Grain Reserve Buffer">Low stocks</th>
             <th title="Net imports as a share of staple use (wheat, rice, maize, soybeans): FAOSTAT 2024 trade over USDA use; after the arrow, the 2030 trend projection">Net imports</th>
             <th title="2030 trend projection and its change from the structural score">2030</th>
           </tr></thead>
@@ -34291,7 +34291,7 @@ function renderScoreTab() {
                 <td style="font-weight:500">${c.name}</td>
                 <td style="color:var(--t3);font-size:11px">${regionOf(c)}</td>
                 <td><span class="score-pill" style="background:${riskColor(c.fdrs)}1a;color:${riskColor(c.fdrs)}">${c.fdrs}</span></td>
-                <td style="color:${riskColor(c._fdrsRaw)};font-family:'Geist Mono';font-size:11px">${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'}</td>
+                <td style="color:var(--t2);font-family:'Geist',sans-serif;font-variant-numeric:tabular-nums;font-size:12px">${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'}</td>
                 <td style="color:var(--t3);font-family:'Geist Mono';font-size:11px">${c._fdrsAdj ? (c._fdrsAdj > 0 ? '+' : '') + c._fdrsAdj : '0'}</td>
                 ${(function(){
                   // v2 — 9 component cells (c[6]→live SCE fallback, c[7]/c[8]→0 if not yet rebuilt).
@@ -34302,11 +34302,11 @@ function renderScoreTab() {
                       if (j===6 && typeof sceFb==='number' && isFinite(sceFb)) v = Math.round(sceFb);
                       else return `<td style="color:var(--t-meta);font-family:'Geist Mono';font-size:11px" title="No source data: left out of the score, weights renormalised">n/a</td>`;
                     }
-                    return `<td style="color:${riskColor(v)};font-family:'Geist Mono';font-size:11px">${Math.round(v)}</td>`;
+                    return `<td style="color:${v >= 75 ? 'var(--t1)' : 'var(--t3)'};font-weight:${v >= 75 ? 600 : 400};font-family:'Geist',sans-serif;font-variant-numeric:tabular-nums;font-size:12px">${Math.round(v)}</td>`;
                   }).join('');
                 })()}
                 <td style="font-family:'Geist Mono';font-size:11px;color:var(--t2)">${c._proj ? Math.round(c._proj.n * 100) + '% → ' + Math.round(c._proj.n2030 * 100) + '%' : (typeof scnNetImportShare === 'function' && scnNetImportShare(c) != null ? Math.round(scnNetImportShare(c) * 100) + '%' : 'n/a')}</td>
-                <td style="font-family:'Geist Mono';font-size:11px">${f2030Known(c) ? `<span style="color:${riskColor(c.f2030)};font-weight:600">${c.f2030}</span> <span style="color:${f2030Col(c)}">(${f2030Delta(c) > 0 ? '+' : ''}${f2030Delta(c)})</span>` : '<span style="color:var(--t-meta)" title="No projection: a staple-use figure, a population growth rate or a production trend is missing">n/a</span>'}</td>
+                <td style="font-family:'Geist Mono';font-size:11px">${f2030Known(c) ? `<span style="color:var(--t2);font-weight:600">${c.f2030}</span> <span style="color:var(--t3)">(${f2030Delta(c) > 0 ? '+' : ''}${f2030Delta(c)})</span>` : '<span style="color:var(--t-meta)" title="No projection: a staple-use figure, a population growth rate or a production trend is missing">n/a</span>'}</td>
               </tr>`;
             }).join('')}
           </tbody>

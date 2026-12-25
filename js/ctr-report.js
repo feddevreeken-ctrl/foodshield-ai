@@ -43,6 +43,7 @@
   var placeOf = function (r) { return window.CtrFlowMap && CtrFlowMap.place ? CtrFlowMap.place(r) : clean(r && r.area); };
   var cap = function (s) { s = String(s == null ? '' : s); return s.charAt(0).toUpperCase() + s.slice(1); };
   /* Possessive: a name ending in s takes a bare apostrophe ("United States'", "Netherlands'"). */
+  var the = function (name) { return /^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Solomon|Marshall|Dominican Rep|Central African|Czech Rep)/.test(String(name || '')) ? 'the ' : ''; };
   var poss = function (name) { return /s$/i.test(String(name || '').trim()) ? '\'' : '\'s'; };
   var lowerFirst = function (s) { return /^El Ni/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1); };
   /* First clause of a reason, without bracketed jargon or the start date: "Rain 32% below normal since Oct 2026; ..." gives "Rain 32% below normal". */
@@ -314,7 +315,7 @@
         }).join('') + '</div>' + (cm.length > 10 ? '<p class="ctr-note">The 10 largest moves of ' + cm.length + ' items.</p>' : '');
     }
     var world = withoutProv(ctrNowMarkets(c, M)).replace(_cnSec('Markets'), '');
-    var nmP = nm + poss(c.name);
+    var nmP = the(c.name) + nm + poss(c.name);
     return (chart ? '<details class="ctr-more"><summary>Food price change by item (WFP, ' + esc(_cnDate(wp.month)) + ')</summary><div class="ctr-more-body">' + chart + '</div></details>' : '')
       + '<details class="ctr-more"><summary>World prices for ' + nmP + ' main trade</summary><div class="ctr-more-body">' + world + '</div></details>';
   }
@@ -343,7 +344,7 @@
   /* FoodShield's own early-warning alerts reach the disturbance feed too; At home already shows the same regions at their current level. */
   var ownAlert = function (d) { return /early warning|crop[ -]signal/i.test(String(d.source || '')) || /#ew-/.test(String(d.url || '')) || /^ew-/.test(String(d.id || '')); };
   function watchItems(c, M) {
-    var nm = esc(c.name), nmP = nm + poss(c.name), items = [];
+    var nm = esc(c.name), nmP = the(c.name) + nm + poss(c.name), items = [];
     var stated = function (key) { return isStated(c, key); };
     (M.flagged || []).forEach(function (f) {
       f.items.forEach(function (i) {
