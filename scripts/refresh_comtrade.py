@@ -460,6 +460,7 @@ def main():
             suppliers.sort(key=lambda x: -x["value_usd"])
             final[imp][cmd_name] = {
                 "year": e.get("year"),
+                # tonnes of the partners named here, the same set as total_value_usd (areas without an ISO code are in neither)
                 "total_kt": (None if any(v["no_wgt"] for v in e["by_supplier"].values())
                              else round(sum(v["kt"] for v in e["by_supplier"].values()), 3)),
                 "total_value_usd": round(total_usd, 2),

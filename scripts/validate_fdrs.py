@@ -43,6 +43,7 @@ import math
 from pathlib import Path
 
 from _common import DATA_DIR, write_json
+from build_daily_summary import _ipc_period_ended
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "data"
@@ -274,7 +275,7 @@ def main():
     report["tests"] = tests
     # Ended analyses stay in (the latest one published per country); the page states how many.
     tests["spearman_fdrs_vs_ipc_pct"]["n_period_ended"] = sum(
-        1 for i in set(fdrs) & set(ipc_pct) if ipc[i].get("period_ended"))
+        1 for i in set(fdrs) & set(ipc_pct) if ipc[i].get("period_ended") or _ipc_period_ended(ipc[i].get("period")))
     n_pos = tests["auc_crisis_vs_noncrisis"]["n_crisis"]
 
     # ── TIER 2: structural + nowcast — approximation of the DISPLAYED score. ──

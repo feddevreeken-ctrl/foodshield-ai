@@ -92,7 +92,7 @@ def test_score_check_counts_the_ipc_analyses_that_have_ended():
     V.main()
     ipc = V._load("ipc")
     got = out["tests"]["spearman_fdrs_vs_ipc_pct"]
-    assert 0 < got["n_period_ended"] <= min(got["n"], sum(bool(r.get("period_ended")) for r in ipc.values())), got
+    assert 0 < got["n_period_ended"] <= got["n"] <= len(ipc), got
 
 
 def test_empty_hapi_answer_keeps_the_last_good_file():

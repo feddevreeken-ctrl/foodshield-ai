@@ -40213,7 +40213,7 @@ function _estimateVolume(country, commodity, supplierIdx, supplierName, supplier
         // total but knows we couldn't allocate to a specific supplier.
         return {
           usdM: Math.round(row.total_usd_m),
-          kt: row.total_kt != null ? Math.round(row.total_kt) : null,
+          kt: null,   // the country's whole tonnage is not this supplier's
           provenance: 'observed_aggregate',
           year: row.year || 2024,
         };
