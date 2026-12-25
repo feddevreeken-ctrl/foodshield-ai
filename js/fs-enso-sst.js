@@ -190,13 +190,15 @@
   }
 
   /* ---------- play: every third day, so the warm tongue can be watched growing ---------- */
-  function stop() { if (st.timer) { clearInterval(st.timer); st.timer = null; } var b = st.bar && st.bar.querySelector('.fsmur-play'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Play the last 90 days'); } }
+  /* Drawn icons: the ▶ and ❚❚ characters look different on every computer. */
+  var ICO = function (on) { return '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">' + (on ? '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>' : '<path d="M2.5 1v10l8-5z"/>') + '</svg>'; };
+  function stop() { if (st.timer) { clearInterval(st.timer); st.timer = null; } var b = st.bar && st.bar.querySelector('.fsmur-play'); if (b) { b.innerHTML = ICO(false); b.setAttribute('aria-label', 'Play the last 90 days'); } }
   function play() {
     if (st.timer) return stop();
     var d = st.dates || []; if (!d.length) return;
     st.cmp = false;
     var i = Math.max(0, d.indexOf(st.date)); if (i >= d.length - 1) i = 0;
-    var b = st.bar.querySelector('.fsmur-play'); if (b) { b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause'); }
+    var b = st.bar.querySelector('.fsmur-play'); if (b) { b.innerHTML = ICO(true); b.setAttribute('aria-label', 'Pause'); }
     st.timer = setInterval(function () { i = Math.min(d.length - 1, i + 3); show(d[i]); if (i >= d.length - 1) stop(); }, 700);
   }
   function sameDay2023() {
@@ -214,13 +216,13 @@
     var d = st.dates || [], i = d.indexOf(st.date), wk = st.opts.weekly || {}, leg = st.legend || {};
     var wkd = /^(\d{2})([A-Z]{3})(\d{4})$/.exec(wk.date || ''), wkText = wkd ? (+wkd[1]) + ' ' + wkd[2].charAt(0) + wkd[2].slice(1).toLowerCase() : '';
     var c23 = sameDay2023();
-    var head = '<div class="fsmur-head"><span class="fsmur-stamp"><b>Sea surface, daily</b> · ' + (st.date ? 'as of ' + esc(dtext(st.date)) + (st.cmp ? ' <em class="fsmur-then">2023-24 El Niño</em>' : '') : st.datesFailed ? 'NASA GIBS did not answer; the map shows NOAA OISST instead' : 'loading dates from NASA GIBS') + '</span>' +
+    var head = '<div class="fsmur-head"><span class="fsmur-stamp"><b>Sea temperature against normal</b> ' + (st.date ? 'as of ' + esc(dtext(st.date)) + (st.cmp ? ' <em class="fsmur-then">2023-24 El Niño</em>' : '') : st.datesFailed ? 'NASA GIBS did not answer; the map shows NOAA OISST instead' : 'loading dates from NASA GIBS') + '</span>' +
       /* 2026-12-16 (owner: "take away double stuff"): the four CPC boxes sit once, in the readout row under this bar. */
       '</div>';
     var range = leg.range || RANGE, ticks = leg.ticks || TICKS;
     var ramp = leg.ramp ? '<div class="fsmur-key"><span class="fsmur-ramp" style="background:' + leg.ramp + '"></span><span class="fsmur-ticks">' + ticks.map(function (t) {
       return '<i style="left:' + ((t - range[0]) / (range[1] - range[0]) * 100) + '%">' + (t === RANGE[0] ? '≤ ' + t : t === RANGE[1] ? '≥ +' + t : (t > 0 ? '+' : '') + t) + '</i>'; }).join('') + '</span><span class="fsmur-unit">°C against 2003-2014</span></div>' : '';
-    var scrub = d.length ? '<div class="fsmur-scrub"><button type="button" class="fsmur-play" aria-label="Play the last 90 days">▶</button>' +
+    var scrub = d.length ? '<div class="fsmur-scrub"><button type="button" class="fsmur-play" aria-label="Play the last 90 days">' + ICO(false) + '</button>' +
       '<input type="range" class="fsmur-range" min="0" max="' + (d.length - 1) + '" step="1" value="' + (st.cmp ? d.length - 1 : Math.max(0, i)) + '" aria-label="Day shown, last ' + d.length + ' days">' +
       '<span class="fsmur-ends"><i>' + esc(dtext(d[0])) + '</i><i>' + esc(dtext(d[d.length - 1])) + '</i></span>' +
       (c23 ? '<button type="button" class="fsmur-cmp' + (st.cmp ? ' is-on' : '') + '" aria-pressed="' + st.cmp + '">Same day, 2023</button>' : '') + '</div>' : '';

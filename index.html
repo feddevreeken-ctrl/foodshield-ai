@@ -9994,14 +9994,13 @@ table.enso-tbl thead th:first-child { z-index:3; }
 #tab-country .ctr-main .pr-t :is(th, td):last-child { padding-right: 0; } #tab-country .ctr-main .pr-t thead th { font-size: 13px !important; vertical-align: bottom; border-bottom: 0; padding-bottom: 0; color: var(--t2); } #tab-country .ctr-main .pr-t thead th:nth-child(2) { color: var(--t1); font-weight: 600; } #tab-country .pr-t thead a { color: inherit; }
 #tab-country .ctr-main .pr-t .pr-gh th { padding: 20px 0 8px; font-size: 16px !important; font-weight: 600; color: var(--t1); border-bottom-color: var(--b2); }
 #tab-country .ctr-main .pr-t :is(.pr-row th b, .pr-v b) { font-size: 14px !important; font-weight: 600; color: var(--t1); } #tab-country .ctr-main .pr-t small { display: block; font-size: 13px !important; line-height: 1.4; color: var(--t2); } #tab-country .ctr-main .pr-t .pr-v small { font-size: 12px !important; color: var(--t3); white-space: nowrap; }
-#tab-country .pr-row th { width: 42%; } #tab-country .pr-g { width: 34%; } #tab-country .pr-c { white-space: nowrap; }
-#tab-country .pr-b { position: relative; display: block; height: 18px; margin: 2px 3px 8px; } #tab-country .pr-b svg { display: block; width: 100%; height: 18px; overflow: visible; } #tab-country .pr-b path { stroke: var(--t2); stroke-opacity: .42; stroke-width: 1; vector-effect: non-scaling-stroke; }
-#tab-country .pr-b i { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2.5px; background: #f4f1ea; box-shadow: 0 0 0 2px #0b0d10; } #tab-country .pr-b em { position: absolute; top: 20px; width: 1px; height: 5px; background: var(--t1); }
-#tab-country .pr-ax span { display: inline-block; width: 50%; font-size: 12px !important; } #tab-country .pr-ax span:nth-child(2) { text-align: right; }
-#tab-country .pr-l { display: none; }
+#tab-country .pr-row th { width: 40%; } #tab-country .pr-g { width: 38%; }
+#tab-country .pr-bs { display: grid; grid-template-columns: minmax(0, 104px) minmax(60px, 1fr) 78px; gap: 5px 12px; align-items: center; font-size: 13px; line-height: 1.4; } #tab-country .pr-w { color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #tab-country .pr-w:first-child { color: var(--t1); font-weight: 600; }
+#tab-country .pr-b { position: relative; display: block; height: 8px; } #tab-country .pr-b i { position: absolute; top: 0; bottom: 0; background: #6f6c63; } #tab-country .pr-b.is-me i { background: #ece9e1; }
+#tab-country .pr-n { white-space: nowrap; color: var(--t2); } #tab-country .pr-b.is-me + .pr-n { color: var(--t1); font-weight: 600; } #tab-country .ctr-main .pr-s { display: table-cell; color: var(--t1); }
 @media (max-width: 1000px) {
   #tab-country .pr-t:not(.pr-2), #tab-country .pr-t:not(.pr-2) tbody { display: block; } #tab-country .pr-t:not(.pr-2) thead { display: none; } #tab-country .pr-gh, #tab-country .pr-gh th { display: block; }
-  #tab-country .pr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--b1); } #tab-country .ctr-main .pr-row :is(th, td) { padding: 0; border: 0; width: auto; } #tab-country .pr-v { text-align: right !important; } #tab-country .pr-g { grid-column: 1 / -1; } #tab-country .pr-l { display: inline; color: var(--t3); } #tab-country .ctr-main .pr-c { font-size: 13px !important; }
+  #tab-country .pr-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--b1); } #tab-country .ctr-main .pr-row :is(th, td) { padding: 0; border: 0; width: auto; } #tab-country .ctr-main .pr-row .pr-s { display: block; } #tab-country .ctr-main .pr-s small { display: inline; margin-left: 8px; }
 }
 /* 25 Dec 2026: the first screen. Name and verdict on the left, the score among all countries on the right; then the map of the growing
    regions beside what the country buys or sells. Both blocks stand on the same two columns. */
@@ -14372,6 +14371,41 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-elnino .fsmur-main > .fsmur-fold { grid-column:1 / -1; margin-top:0; }
   #tab-elnino .fsmur-main > .fsmur-key { margin:8px 0 12px; }
 }
+/* 25 Dec 2026 (owner, on this block): one tidy panel under the map. The sea scale and the day, the four Pacific readings as a row from west to
+   east, then the rain keys and the headlines in three columns, and the folds below them. */
+#tab-elnino #enso-weekly.enso-weekly:has(> span:nth-child(5)) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 24px; padding-top:14px; padding-bottom:16px; }
+#tab-elnino #enso-weekly.enso-weekly:has(> span:nth-child(5)) > span:first-child { grid-column:1 / -1; font-size:12px; color:var(--t2); }
+#tab-elnino #enso-weekly.enso-weekly:has(> span:nth-child(5)) > span:not(:first-child) { font-size:13px; white-space:normal; }
+#tab-elnino #enso-weekly.enso-weekly:has(> span:nth-child(5)) b { display:flex; gap:8px; margin:2px 0 0; font:600 18px/1.3 'Geist',sans-serif; }
+#tab-elnino #enso-weekly .enso-wk-sw { width:12px; height:12px; }
+#tab-elnino #enso-legend .enso-key.is-ocean .enso-legend-t { font-size:13px; font-weight:600; color:var(--t1); margin-bottom:6px; }
+#tab-elnino #enso-legend .enso-key.is-ocean:has(> .enso-lk-hl) > .enso-lk-rain ~ .enso-lk-rain { grid-column:2; }
+#tab-elnino #enso-legend .enso-key.is-ocean > .enso-lk-hl { grid-column:3; }
+#tab-elnino .fsmur-bar .fsmur-stamp, #tab-elnino .fsmur-bar .fsmur-unit, #tab-elnino .fsmur-bar .fsmur-ticks i, #tab-elnino .fsmur-bar .fsmur-ends { font-size:12px; color:var(--t2); }
+#tab-elnino .fsmur-bar .fsmur-stamp b { font-size:13px; }
+#tab-elnino #enso-legend .enso-how > summary::before { content:''; width:0; height:0; margin-right:8px; border:4px solid transparent; border-left:6px solid currentColor; border-right:0; }
+#tab-elnino #enso-legend .enso-how[open] > summary::before { transform:rotate(90deg); }
+#tab-elnino #enso-legend .enso-how > summary { list-style:none; } #tab-elnino #enso-legend .enso-how > summary::-webkit-details-marker { display:none; }
+@media (min-width:1000px) { #tab-elnino #enso-mur-bar:not([hidden]):not(:has(.fsmur-fold[open])) + #enso-img-credit { margin-top:-46px; padding:0 24px 24px; pointer-events:none; } #tab-elnino #enso-img-credit a { pointer-events:auto; } }
+@media (max-width:760px) {
+  #tab-elnino #enso-weekly.enso-weekly:has(> span:nth-child(5)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-elnino #enso-legend .enso-key.is-ocean:has(> .enso-lk-hl) > .enso-legend-block { grid-column:1 / -1 !important; }
+}
+/* A side list longer than its map fades out at the bottom, so a cut row reads as "scroll", not as a mistake. */
+@media (min-width:1000px) { #tab-elnino[data-sub="ensolive"] #enso-map-ranking[style*="max-height"]::after { content:''; position:sticky; bottom:-16px; display:block; height:36px; background:linear-gradient(transparent, #10161f); pointer-events:none; } }
+/* Shipping and People: the key in columns, each group under its own title, instead of loose rows. */
+@media (min-width:1000px) {
+  #tab-elnino:is([data-sub="ensowater"],[data-sub="ensolive"]) #enso-legend .enso-legend.enso-key { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px 36px; align-items:start; }
+  #tab-elnino[data-sub="ensolive"] #enso-legend { padding-top:8px; } #tab-elnino[data-sub="ensolive"] #enso-legend .enso-legend.enso-key { row-gap:8px; }
+  #tab-elnino[data-sub="ensolive"] #enso-legend .enso-how summary { padding:8px 0; }
+  #tab-elnino:is([data-sub="ensowater"],[data-sub="ensolive"]) #enso-legend .enso-key .enso-legend-block > .enso-legend-t { flex:0 0 100%; margin:0; font-size:13px; font-weight:600; color:var(--t1); }
+}
+/* Mechanism: its plate title is the page headline, close under the tabs, and the four points stand in two level columns. */
+#tab-elnino[data-mech="1"] #enso-pacific, #tab-elnino[data-mech="1"] .pac-plate { border-top:0; }
+#tab-elnino[data-mech="1"] #enso-pacific { margin-top:0; }
+#tab-elnino[data-mech="1"] .pac-plate .enso-plate-t { font-size:24px; line-height:1.25; }
+@media (min-width:1000px) { #tab-elnino .pac-plate > .pac-what .enso-bullets { columns:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 28px; } #tab-elnino .pac-plate > .pac-what .enso-bullets li { margin:0; padding-top:0 !important; } }
+@media (max-width:600px) { #tab-elnino .enso-lonaxis > b:nth-of-type(2) { display:none; } }
 /* The figures: claim and source on one line, dates to watch beside them */
 #tab-elnino .enso-facts-h, #tab-elnino .enso-story-facts .enso-watch-h { margin:0 0 12px; font:600 18px/1.3 'Geist',sans-serif; color:var(--t1); }
 #tab-elnino .enso-story-facts .enso-story-main { display:block !important; }
@@ -47542,7 +47576,7 @@ function fsReportMailHref() {
        carries the sea key, so the legend keeps one rain key; the headlines are a count that opens People, not marks. */
     if (sc.view === 'now' && window.FSEnsoSST && FSEnsoSST.active()) {
       var hn = recentNow().length;
-      return rainKey + overKey + (hn ? '<div class="enso-legend-block enso-lk-hl"><div class="enso-legend-t">Headlines</div><div class="enso-legend-row"><a class="enso-inline-link" href="/?tab=elnino&amp;sub=ensolive" onclick="if(!event.metaKey&&!event.ctrlKey){event.preventDefault();showTab(\'ensolive\')}">' + hn + ' checked El Niño headlines in the last ' + sc.rainDays + ' days: People</a></div></div>' : '');
+      return rainKey + overKey + (hn ? '<div class="enso-legend-block enso-lk-hl"><div class="enso-legend-t">In the news</div><div class="enso-legend-row"><a class="enso-inline-link" href="/?tab=elnino&amp;sub=ensolive" onclick="if(!event.metaKey&&!event.ctrlKey){event.preventDefault();showTab(\'ensolive\')}">' + hn + ' checked El Niño headlines, last ' + sc.rainDays + ' days</a></div></div>' : '');
     }
     return evKey + rainKey + overKey + sea('Sea-surface anomaly, °C, ' + daysMean(sq) + ' mean', esc(g.product || 'OISST') + ', ' + daysMean(sq) + ' mean ' + esc(isoText(sq.start || '')) + ' to ' + esc(isoText(sq.end || '')) +
       ', against OISST’s 1971-2000 daily base. One 0.25° cell in eight each way (1 in 64) is sampled, so the Peruvian coast is under-sampled. ' +
@@ -48583,7 +48617,7 @@ function fsReportMailHref() {
     if (sc.view === 'now' && sq.days !== 7) { el.innerHTML = '<span>Last ' + sq.days + ' days · ' + esc(dayRange(sq.start, sq.end)) + ' · OISST vs 1971-2000 · cross-check, not CPC’s index</span>' + four(sq.box); return; }
     var e = S.enso || {}, rows = (e.weekly_regions || {}).rows || [], last = rows[rows.length - 1];
     el.innerHTML = last ?
-      '<span>CPC weekly · ' + esc((function () { var m = String(last.date || '').match(/^(\d{2})([A-Z]{3})(\d{4})$/), M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      '<span>Pacific from west to east, °C above normal. CPC weekly, ' + esc((function () { var m = String(last.date || '').match(/^(\d{2})([A-Z]{3})(\d{4})$/), M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
         if (!m) return weeklyDate(last.date); var c = Date.UTC(+m[3], M.indexOf(m[2]), +m[1]), a = new Date(c - 3 * 864e5), z = new Date(c + 3 * 864e5);
         return a.getUTCDate() + (a.getUTCMonth() === z.getUTCMonth() ? '' : ' ' + MON3[a.getUTCMonth()]) + '-' + z.getUTCDate() + ' ' + MON3[z.getUTCMonth()]; })()) + ' · 1991-2020 base</span>' +
       [['nino4','West-central Pacific','Niño 4'],['nino34','Central Pacific','Niño 3.4'],['nino3','East Pacific','Niño 3'],['nino12','Peru coast','Niño 1+2']].map(function (k) {
@@ -49945,8 +49979,8 @@ function fsReportMailHref() {
       var disc = function (c) { return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M7 1L13 7L7 13L1 7Z" fill="' + c + '" stroke="#ebe9e2" stroke-opacity=".7"/></svg>'; };
       /* 2026-12-16 (owner: shipping overlays "can be better ... one legend"): the six transit classes are one ramp row in the
          observed block; ports join that block; three blocks in all: routes (published), now (observed), water. */
-      tiers = '<div class="enso-legend-row enso-tier-ramp"><span class="enso-tier-l">transits vs a year earlier: -25% or lower</span>' +
-        [[-30, '-25% or lower'], [-15, '-10 to -25%'], [-5, '-3 to -10%'], [0, '\u00b13%'], [5, '+3 to +10%'], [15, '+10% or higher']].map(function (x) { return '<span class="enso-tier" title="' + x[1] + '">' + disc(transitFill(x[0])) + '</span>'; }).join('') + '<span class="enso-tier-l">+10% or higher</span></div>';
+      tiers = '<div class="enso-legend-row enso-tier-ramp"><span class="enso-tier-l">Ships against a year earlier: -25%</span>' +
+        [[-30, '-25% or lower'], [-15, '-10 to -25%'], [-5, '-3 to -10%'], [0, '\u00b13%'], [5, '+3 to +10%'], [15, '+10% or higher']].map(function (x) { return '<span class="enso-tier" title="' + x[1] + '">' + disc(transitFill(x[0])) + '</span>'; }).join('') + '<span class="enso-tier-l">+10%</span></div>';
     }
     var ports = S.showPorts ? (
       krow('<svg aria-hidden="true" width="14" height="14" viewBox="-7 -7 14 14"><rect x="-4.5" y="-4.5" width="9" height="9" fill="#ece9e0" stroke="#0b1017"/></svg>', 'Gateway port, imports against the 2019-2025 average', esc(PORT_NOTE) + ', IMF PortWatch, ' + ((S.ports && S.ports.window_days) || '28') + ' days. All marks are one size. ' + esc(portScenarioText()) + '.')) : '';
@@ -52731,7 +52765,7 @@ function fsReportMailHref() {
       host0.style.height = need < cur - 8 ? Math.max(360, need) + 'px' : '';
       if (host0.style.height !== was) S.map.invalidateSize({ animate: false });
       /* r2 2026-12-15: the side list ends with the map (it scrolls inside), so no empty band opens under a trimmed map. */
-      var rk0 = document.getElementById('enso-map-ranking'); if (rk0) rk0.style.maxHeight = host0.style.height;
+      var rk0 = document.getElementById('enso-map-ranking'); if (rk0) rk0.style.maxHeight = host0.style.height ? Math.round(host0.getBoundingClientRect().height) + 'px' : '';   /* the drawn height: the map has a least height of its own */
     }
     if (bounds && typeof S.map.fitBounds === 'function') S.map.fitBounds(bounds, {padding:[12,12], animate:false});
     /* Zoom so one world spans the map's width: at a fixed zoom 2 a laptop-wide
@@ -58502,7 +58536,7 @@ function fsReportMailHref() {
       '#tab-elnino[data-mech="1"] #enso-hero, #tab-elnino[data-mech="1"] .enso-mapgrid, #tab-elnino[data-mech="1"] #enso-indices, #tab-elnino[data-mech="1"] #enso-weekly { display: none !important; }',
       '#tab-elnino[data-mech="1"] #subview-elnino > :not(#enso-evfold-elnino):not(.enso-subview-meta) { display: none !important; }',
       '#tab-elnino[data-mech="1"] #enso-evfold-elnino > :not(#enso-pacific):not(.enso-subview-meta) { display: none !important; }',
-      '#tab-elnino[data-mech="1"] #enso-evfold-elnino { border: 0 !important; padding: 0 !important; margin-top: 24px !important; }',
+      '#tab-elnino[data-mech="1"] #enso-evfold-elnino { border: 0 !important; padding: 0 !important; margin-top: 0 !important; }',
       /* Ocean lead: the line that says which strength number is which */
       /* Reported: headlines wrap at word boundaries instead of a mid-word ellipsis; the language mark is quiet */
       '#tab-elnino #subview-ensolive .p4-timeline:not(.p4-decisions) .p4-name > b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }',
@@ -59043,6 +59077,7 @@ function fsReportMailHref() {
 <script src="js/fs-effect.js"></script><script src="js/fs-gap.js"></script><script src="js/fs-exposed.js"></script>  <!-- 2026-12-24: one effect row for every tab -->
 <script src="js/fs-sat-crops.js"></script>
 <script src="js/fs-sat-report.js"></script>
+<script src="js/fs-evidence.js"></script>
 <script src="js/fs-region-view.js"></script>
 <!-- 2026-12-15 — Satellite mode right rail ("What the satellite says now") + the "What this means" text (js/fs-sat-rail.js). -->
 <script src="js/fs-sat-rail.js"></script>
@@ -59094,8 +59129,13 @@ a.fsn-hl:hover{text-decoration:underline;}
 .fsn-sk{margin:10px 0 8px;}.fsn-sk h5{margin:0 0 2px;font:600 13px/1.35 'Geist',sans-serif;color:var(--t1);}.fsn-sk ul{list-style:none;margin:0;padding:0;}
 .fsn-sk li{padding:7px 0;border-top:1px solid var(--b1);}.fsn-sk li:first-child{border-top:0;}.fsn-sk p{margin:1px 0 0;font-size:12px;line-height:1.45;color:var(--t2);}
 .fe-sk1{display:flex;align-items:baseline;gap:8px;}.fe-sk1 b{font-weight:600;color:var(--t1);}.fe-sk1 .fe-lv{font-size:12px;}.fe-sk1 u{margin-left:auto;text-decoration:none;font-size:12px;color:var(--t1);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.fsn-sk .fe-m{height:6px;margin:5px 0 4px;}
+.fsn-big{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--t2);}.fsn-big b{display:block;font:600 24px/1.25 'Geist',sans-serif;color:var(--t1);font-variant-numeric:tabular-nums;}
+.fsn-pts{list-style:none;margin:10px 0 0;padding:0;}.fsn-pts li{padding:0 0 4px 12px;position:relative;}.fsn-pts li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:1px;background:var(--t2);}.fsn-pts b{font-weight:600;color:var(--t1);}
+.fsn-ba{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:10px;font-size:12px;font-variant-numeric:tabular-nums;}.fsn-ba b{font-weight:600;color:var(--t1);text-align:right;}
 .fsn-dep li{display:grid;grid-template-columns:92px minmax(0,1fr) 36px;align-items:center;gap:0 8px;padding:5px 0;font-size:12px;color:var(--t1);}.fsn-dep i{height:6px;background:var(--b1);}.fsn-dep u{display:block;height:6px;background:#6fd3c6;}.fsn-dep b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;}.fsn-dep small{grid-column:2/-1;font-size:12px;color:var(--t2);}
 .fsn-cor b{color:var(--t1);font-weight:500;}
+.fsn-rec .fsn-sk{margin-top:16px;}.fsn-lh{margin:18px 0 8px;font:600 14px/1.35 'Geist',sans-serif;color:var(--t1);}.fsn-lh span{font-weight:400;font-size:12px;color:var(--t2);}.fe-sk1{flex-wrap:wrap;row-gap:0;}.fsn-rest{margin:0;}.fsn-rest>summary{padding:8px 0;border-top:1px solid var(--b1);}.fsn-list{margin-top:4px;}
 .fsn-more{margin-top:6px;font-size:12px;}
 .fsn-more summary{cursor:pointer;color:var(--t2);}
 .fsn-reasons,.fsn-sec ul,.fsn-srcs{margin:5px 0 0;padding:0;list-style:none;}

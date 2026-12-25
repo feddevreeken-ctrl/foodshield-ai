@@ -52,6 +52,7 @@
     '.frv-r2{font-size:12px;line-height:1.4;color:var(--t2);}.frv-r2 span:last-child{color:var(--t-meta);white-space:nowrap;}' +
     '.frv-bar{position:relative;height:6px;border-radius:3px;background:var(--b1);margin:6px 0 5px;}.frv-bar i{display:block;height:6px;border-radius:3px;}.frv-bar u{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0e1218;}' +
     '.frv-nx{list-style:none;margin:4px 0 0;padding:0;font-size:14px;line-height:1.5;color:var(--t1);}.frv-nx li{padding:6px 0;border-top:1px solid var(--b1);}.frv-nx li:first-child{border-top:0;}' +
+    '#sat-report .frv-when{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--t2);}.frv-when b{font-weight:600;color:var(--t1);}' +
     '.frv-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}.frv-links a,.frv-links .fsr-go{color:var(--t1);text-decoration:none;font-size:12px;padding:7px 10px;border:1px solid var(--b2);border-radius:3px;background:none;}.frv-links a:hover,.frv-links .fsr-go:hover{border-color:var(--accent);color:var(--accent);}';
   (function () { var st = document.createElement('style'); st.id = 'fs-region-view-styles'; st.textContent = CSS; document.head.appendChild(st); })();
 
@@ -160,6 +161,15 @@
       row('Now', esc(cap(cr.stage || 'n/a')) + (cr.next_harvest ? (cr.stage === 'harvest' ? ', <b>' : ', harvest <b>') + esc(cr.next_harvest) + '</b>' : ''));
     return '<dl class="frv-facts">' + out + '</dl>';
   }
+  /* 25 Dec 2026 (owner: "one more design improve of this top part"): a flagged region opens with what went wrong in one short line, when the
+     harvest is, the tested chance if there is one, then every cause as a value against its normal. The share of the crop and the buyers
+     stand under "What it could mean", and so does the reason why a chance is missing. */
+  function flagTop(cr, said, lvh, ch) {
+    var T = window.FSEvidence && FSEvidence.top(said); if (!T) return '';
+    var nh = cr.next_harvest, when = nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
+    return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + esc(T.head) + '.</p>' + (when ? '<p class="frv-when">' + when + '</p>' : '') +
+      ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level);
+  }
   function answer(cr, im, lvh, flag, ch) {
     var parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
     parts = parts.filter(function (t) { return !/no longer counts/.test(t); }).concat(parts.filter(function (t) { return /no longer counts/.test(t); }));   /* a cause the plants have recovered from comes last */
@@ -189,6 +199,7 @@
     var s = cr.signals || {}, v = s.vhi || {}, r = s.rain || {}, d = s.edo || {}, um = s.usdm || {}, fam = (cr.score || {}).families || [], set = [], rest = [];
     var wet = (cr.score || {}).direction === 'wet', DRY = '#d9813f', WET = '#4aa3c7', OK = '#8a9a86';
     var row = function (on, name, val, sub, pos, mark, col, src) {
+      if (col === OK && (cr.driver || {}).when === 'earlier') on = false;   /* the level comes from earlier weather: a normal reading of today does not set it */
       (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? (cr.chance && cr.chance.tested ? ' <em>under stress</em>' : ' <em>sets the level</em>') : '') + '</span><b>' + val + '</b></div>' +
         (pos == null ? '' : '<div class="frv-bar"><i style="width:' + Math.max(2, Math.min(100, pos)).toFixed(0) + '%;background:' + col + '"></i>' + (mark == null ? '' : '<u style="left:' + mark.toFixed(0) + '%"></u>') + '</div>') +
         '<div class="frv-r2"><span>' + sub + '</span><span>' + src + '</span></div></li>');
@@ -203,7 +214,7 @@
       var spi = r.spi_30d, m = r.mm_30d, n = r.normal_mm_30d, on = fam.indexOf('rain') >= 0, src = 'CHIRPS, ' + esc(day(r.as_of)), season = r.window && r.window !== 'last 30 days';
       var by30 = spi != null && (wet ? spi >= 1.5 : spi <= -1), byWinter = on && cr.dormant && !wet;
       if (m != null && n > 0) row(on && by30 && !byWinter, 'Rain, 30 days', Math.round(m) + ' mm', 'Normal ' + Math.round(n) + ' mm' + (r.dry_season ? ', dry season' : spi != null ? ', ' + esc(r.label || '') + ' (SPI ' + sgn(spi, 1) + ')' : ''),
-        r.dry_season ? null : 50 * m / n, 50, spi <= -1 ? DRY : spi >= 1 ? WET : OK, src);
+        r.dry_season || n < 5 ? null : 50 * m / n, 50, spi <= -1 ? DRY : spi >= 1 ? WET : OK, src);
       if (season && r.mm != null && r.normal_mm > 0) row(on && !by30 && !byWinter, 'Rain ' + esc(r.window), Math.round(r.pct_of_normal) + '%', Math.round(r.mm) + ' mm, normal ' + Math.round(r.normal_mm) + ' mm',
         r.pct_of_normal / 2, 50, r.pct_of_normal <= 60 ? DRY : r.pct_of_normal >= 160 ? WET : OK, src);
       if (byWinter && r.d90_pct_of_normal != null) row(true, 'Rain, 90 days', Math.round(r.d90_pct_of_normal) + '%', 'of the 1991-2020 normal', r.d90_pct_of_normal / 2, 50, DRY, src);
@@ -252,7 +263,7 @@
     if (nm.length) miss.push(nm.join(' and ') + ' (' + nmWhy + ')');
     var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level);
     var ch = chance(cr), like = F.likeHtml ? F.likeHtml(cr) : '';
-    var top = im ? answer(cr, im, lvh, flag, ch) : ch + '<p class="frv-lv">' + lvh + ' ' + esc(said.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>';
+    var top = (flag && flagTop(cr, said, lvh, ch)) || (im ? answer(cr, im, lvh, flag, ch) : ch + '<p class="frv-lv">' + lvh + ' ' + esc(said.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>');
     var p = s.price, price = p && p.change_pct != null ? '<b>Staple price ' + esc(sgn(p.change_pct, 1)) + '%</b> on the year. <span class="frv-meta">FAO FPMA' + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ', observed.</span>' : '';
     var wy = readings(cr, h), fl = era + (nx.state ? '<li><em>ENSO now</em><span>' + nx.state + '</span></li>' : '');
     return top +

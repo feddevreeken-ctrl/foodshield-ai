@@ -50,8 +50,8 @@
   var pctWord = function (p) { return p <= 0 ? 'under 5%' : p >= 100 ? 'over 95%' : p + '%'; };
   var WHY = {
     no_record: 'No past yield record to test this crop against, so no chance is given.',
-    no_skill_crop: 'For this crop the test did not show that a flag beats the usual chance, so no chance is given.',
-    no_skill_country: 'In this country past flags did no better than the usual chance, so no chance is given.',
+    no_skill_crop: 'Past flags on this crop did no better than the usual chance, so no chance is given.',
+    no_skill_country: 'Past flags in this country did no better than the usual chance, so no chance is given.',
     year_round: 'No tested record for tree crops and other year-round crops, so no chance is given.',
     too_early: 'It is too early in the season to give a chance.',
     no_reading: 'There is no crop reading to work from, so no chance is given.',
@@ -199,7 +199,7 @@
     var level = (cr || x).level, when = (cr || {}).next_harvest || (e.timing || {}).harvest, lift = cr && cr.driver && cr.driver.when === 'now' && ((cr.signals || {}).no_lift || []).indexOf(cr.driver.side) < 0 && /^(planting|growing)$/.test(cr.stage);
     var lead = '';
     if (o.flagged) {
-      var at = when && when !== 'all year' ? ((cr || {}).stage === 'harvest' ? ' now under way (' : ' of ') + esc(when) + ((cr || {}).stage === 'harvest' ? ')' : '') : '', of = esc(crop) + ' harvest' + at;
+      var at = when && when !== 'all year' ? ((cr || {}).stage === 'harvest' ? ' now under way' : ' of ' + esc(when)) : '', of = esc(crop) + ' harvest' + at;
       lead = level === 'alert' ? 'The ' + esc(crop) + ' crop here is under strong stress. The chance of a poor harvest is not tested.' : level === 'warning' ? 'The ' + of + ' here could be smaller.' : 'One early reading is off. On its own that has not meant a poor ' + of + '.';
       if (lift && level !== 'watch') lead += cr.driver.side === 'dry' ? ' Good rain soon can still limit it.' : '';
       if (tested(cr)) lead = '';   /* with a chance, the number speaks */
@@ -219,7 +219,8 @@
     var rec = o.flagged && cr && !(cr.chance && (data() || {}).chance_record) ? rightHow(cr, crops) : null; if (rec) add('How often right', rec[0], rec[1]);
     if (o.flagged && cr && cr.share_of_national != null) {
       var sh = Math.round(cr.share_of_national), all = e.flagged_share_pct, more = Math.max(0, regionsOf(x).length - 1);
-      add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other flagged area' : 'the ' + more + ' other flagged areas') + ' it is ' + all + '%.' : ''),
+      add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other flagged area' : 'the ' + more + ' other flagged areas') + ' it is ' + all + '%.' : '') +
+        '<span class="fe-m fe-2 is-' + esc(level) + '" aria-hidden="true">' + (more && all > sh ? '<u style="width:' + Math.min(100, all) + '%"></u>' : '') + '<i style="width:' + Math.max(1, sh) + '%"></i></span>',
         out && out.t && e.flagged_t ? 'That land grows about ' + mt(e.flagged_t) + ' of a national harvest of ' + mt(out.t) + '.' + (out.world_pct >= 1 ? ' The national harvest is ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
     } else if (out && out.t) add('How big', cname(x.iso) + ' grows ' + mt(out.t) + ' a year, ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b>' : 'under 1%') + ' of the world\'s ' + esc(grown) + '.');
     var prod = esc(pname(x)), sells = im && (im.top || []).filter(function (y) { return y.share_pct >= 10; }).slice(0, 2).map(function (y) { return clink(y.iso, y.name); }).join(' and ');
@@ -228,6 +229,7 @@
     else if (im && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) add('Who feels it', esc(cname(x.iso)) + ' itself: it already bought <b>' + mt(im.t) + '</b> of ' + (PULSE[x.crop] ? 'pulses (all kinds)' : prod) + ' abroad in ' + esc(im.year) + (sells ? ', mostly from ' + sells : '') + '. A smaller harvest can mean buying more.', (w && w.t ? 'It exports under 1% of the world total, so few buyers abroad depend on it. ' : '') + 'FAOSTAT ' + esc(im.year) + '.');
     else if (w) add('Who feels it', 'Mostly ' + esc(cname(x.iso)) + ' itself: it sells under 1% of world ' + prod + ' exports.');
     if (pr && pr.change_12m_pct != null && o.price !== false) add('World price', '<b>' + cap(yearOn(pr.change_12m_pct)) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.', esc(pr.series) + ', ' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : (/^\$\/m?t$/i.test(pr.unit || '') ? '$' + pr.value + ' per MT' : pr.value + ' ' + (pr.unit || ''))) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank' + (o.flagged ? '. Not an effect of this flag' : '') + '.');
+    if (o.flagged && cr && cr.chance && !tested(cr)) add('Chance', WHY[cr.chance.why] || 'No chance of a poor harvest is given for this crop here.');
     return L.length ? (lead ? '<p class="fe-lead">' + lead + '</p>' : '') + '<ul class="fe-st4">' + L.join('') + '</ul>' : '';
   }
   /* 2026-12-24 court: what a Warning or Alert was worth in 1983-2024. The replay read rain and plants only, so a level that rests on
@@ -252,7 +254,7 @@
   function stakeHtml(iso, crops, n) {
     return atStake(iso, crops, n).map(function (x) {
       var w = x.effect.exports || {}, t = x.effect.timing || {}, b = (w.top || []).filter(function (y) { return y.need_pct >= 5 && y.share_pct >= 3; }).sort(function (p, q) { return q.need_pct - p.need_pct; }).slice(0, 2);
-      return '<li><div class="fe-sk1"><b>' + esc(cap(SOLD_AS[x.crop] || x.crop_label || x.crop)) + '</b>' + (RANK[x.level] ? '<span class="fe-lv">' + icon(x.level, 12) + esc(word(x.level)) + '</span>' : '') + '<u>' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '% of world exports, ' + mt(w.t) : w.world_pct != null ? 'under 1% of world exports' : 'trade not on file') + '</u></div>' +
+      return '<li><div class="fe-sk1"><b>' + esc(cap(SOLD_AS[x.crop] || x.crop_label || x.crop)) + '</b>' + (RANK[x.level] ? '<span class="fe-lv">' + icon(x.level, 12) + esc(word(x.level)) + '</span>' : '') + '<u>' + (w.world_pct >= 1 ? Math.round(w.world_pct) + '% of world exports, ' + mt(w.t) : w.world_pct != null ? 'under 1% of world exports' : 'trade not on file') + '</u></div>' + (w.world_pct >= 1 ? meter(w.world_pct, null, 100) : '') +
         '<p>' + (t.stage === 'off season' ? 'Between harvests; next harvest ' + esc(t.harvest || 'not on file') + '. ' : t.stage ? esc(cap(t.stage)) + ' now' + (t.harvest && t.stage !== 'harvest' && t.stage !== 'year-round' ? ', harvest ' + esc(t.harvest) : '') + '. ' : '') + (b.length ? b.map(function (y) { return clink(y.iso, y.name) + ' gets ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports here'; }).join('; ') + '.' : '') + '</p></li>';
     }).join('');
   }
@@ -372,6 +374,7 @@
     /* 25 Dec 2026: the short row leads with pictures: area flagged, chance or past seasons, and the crop calendar. */
     '.fe-br{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,.9fr);gap:0 40px;padding:20px 0 8px}.fe-br h4{margin:0 0 8px;font-size:18px}.fe-br .fe-who>.fe-s{margin-top:6px}.fe-fb.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}.fe-br .fe-cal{max-width:none;margin:2px 3px 8px 0}#tab-country .ctr-main .fe-br h4 b,#tab-country .ctr-main .fe-br h4 b a{font-size:16px!important}.fe-ar+.fe-ar{margin-top:9px!important}' +
     '.fe-m{position:relative;display:block;height:8px;background:var(--b1)}.fe-m i{position:absolute;left:0;top:0;bottom:0;background:var(--t2)}.fe-m b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--t1);box-shadow:0 0 0 1px var(--bg0,#0e1218)}.fe-m.is-alert i{background:#d0402f}.fe-m.is-warning i{background:#e8703a}.fe-m.is-watch i{background:#e8c25a}.fe-m.is-q i{background:var(--t3)}' +
+    '.fe-2{margin:7px 0 3px}.fe-2 u{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,#8a5a3c 0 2px,transparent 2px 5px)}' +
     '.fe-ar{margin:0!important;font-size:12px;color:var(--t2)}.fe-ar .fe-m{height:6px;margin:0 0 5px}.fe-ar b,.fe-need b{color:var(--t1);font-weight:600}.fe-ms{list-style:none;margin:10px 0 0;padding:0}.fe-ms li{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 62px;gap:0 12px;align-items:center;padding:4px 0;font-size:13px;line-height:1.3;color:var(--t2)}.fe-ml{overflow-wrap:anywhere}.fe-mv{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.fe-mk{margin:5px 0 0!important;font-size:12px;line-height:1.45;color:var(--t3)}.fe-br .fe-rng::before{content:"";position:absolute;left:0;right:0;top:4px;height:8px;background:var(--b1)}.fe-m.is-mod{background:linear-gradient(var(--b1),var(--b1)) 0 100%/100% 1px no-repeat}.fe-m.is-mod i{top:-1px;background:none;box-sizing:border-box;border:1px dashed var(--t1)}.fe-br .fe-rng{max-width:none;margin:12px 0 4px}' +
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:900px){.fe-br{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}}@media(max-width:560px){.fe-row,.fe-fb,.fe-fb.is-3{grid-template-columns:minmax(0,1fr)}.fe-br{gap:14px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';

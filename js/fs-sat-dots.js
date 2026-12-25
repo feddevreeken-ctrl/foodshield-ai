@@ -690,7 +690,7 @@
   function boot() { if (!map() || !window.FSSat || !window.L) return setTimeout(boot, 200); sync(); }
   ['fssat:mode', 'fssat:layer'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 0); }); });
   window.addEventListener('resize', function () { if (X.layer) { clearTimeout(X.rt); X.rt = setTimeout(labels, 150); } });
-  window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, point: function (id) { Object.keys(X.at || {}).forEach(function (k) { X.at[k].forEach(function (mk) { var e = mk.getElement(); if (e) e.classList.toggle('is-point', k === id); }); }); },   /* the side panel's row under the pointer */
+  window.FSSatDots = { drawsNino: true, beside: beside2, refresh: sync, relabel: labels, point: function (id) { Object.keys(X.at || {}).forEach(function (k) { X.at[k].forEach(function (mk) { var e = mk.getElement(); if (e) e.classList.toggle('is-point', k === id); }); }); },   /* the side panel's row under the pointer */
                        filter: function (f) { X.flt = f; if (X.layer === 'none') draw(); }, get layer() { return X.layer; }, get marks() { return X.layer ? X.marks || [] : []; }, get count() { return X.info ? X.info.n : 0; },
                        keyLine: function () { return X.info ? X.info.line : ''; },
                        /* The flagged growing regions of the drawn layer in the map's label order, for the right rail: one list, one count. */

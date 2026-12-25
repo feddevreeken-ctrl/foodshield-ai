@@ -741,7 +741,7 @@ def main() -> int:
               page.locator('#viewbtn-elnino').get_attribute('aria-selected') == 'true'
               and page.locator('#subview-elnino').evaluate("e => e.classList.contains('active')")
               and abs(page.locator('#enso-pacific').bounding_box()['y']
-                      - page.locator('#tab-elnino .content-page').bounding_box()['y'] - 120) < 5)
+                      - page.locator('#tab-elnino .content-page').bounding_box()['y'] - 110) < 5)   # 2026-12-25: 120 -> 110, the empty band above the explainer is gone
         ticks = page.locator('#enso-pacific [data-ruler]')
         check("five named longitude tabs replace the scroll tour", ticks.count() == 5
               and page.locator('.tour-step').count() == 0 and page.locator('.enso-mechanism-plate').count() == 0
@@ -2192,7 +2192,7 @@ def main() -> int:
             const tiles = imgs.concat(cans);
             const leg = document.getElementById('enso-legend').textContent;
             return {active: !!(window.FSEnsoSST && FSEnsoSST.active()), tiles: tiles.length, ok: imgs.filter(i => i.complete && i.naturalWidth > 0).length + cans.filter(c => c.dataset.ok === '1').length,
-                    boxes: document.querySelectorAll('#enso-weekly b').length, daily: /Sea surface, daily/.test((document.getElementById('enso-mur-bar') || {}).textContent || ''),
+                    boxes: document.querySelectorAll('#enso-weekly b').length, daily: /Sea temperature against normal as of /.test((document.getElementById('enso-mur-bar') || {}).textContent || ''),
                     oisstKey: /Sea-surface anomaly, °C, .* mean/.test(leg), timeBar: /Time bar: central Pacific/.test(leg)};
         }""")
         _mp.close()
