@@ -53,13 +53,15 @@
       /* 2026-12-22 (owner: "for the heat and soil moisture you barely see the circles"): a flagged point is 16 px with a dashed
          white ring (dashed = modelled) on a dark casing; an unflagged point stays small. */
       '.fsd.is-m.is-f{width:16px;height:16px;opacity:1;border:2px dashed #fff;box-shadow:0 0 0 2px #0b0d10;}' +
-      /* Zoomed out a 2-degree box is about 6 px, so a flagged box is a fixed 14 px round mark there: same colour, same meaning. */
+      /* Zoomed out a 2-degree box is about 6 px, so a flagged box is a fixed 11 px round mark there: same colour, same meaning. */
       '.fsd-sq{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--c);border:1.5px solid #f4f1ea;box-shadow:0 0 0 1.5px #0b0d10;}' +
+      '#map-canvas:not(.fs-near) .fsd-sq:not(.is-o){width:11px;height:11px;border-width:1px;}' +
+      '@media (max-width:600px){#map-canvas:not(.fs-near) .fsd-sq:not(.is-o){width:8px;height:8px;border-width:0;}}' +
       '.fsd-sq.is-o{background:rgba(11,13,16,.55);border:2.5px solid var(--c);width:13px;height:13px;}.fsd-sq.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#0b0d10 2px 4px);}' +
       '.fsd-fl{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#0e1218;border:2px solid var(--c);color:var(--c);box-shadow:0 0 0 1px #0b0d10;}.fsd-fl.is-much{background:var(--c);border-color:#f4f1ea;color:#fff;}' +
       '.fsdot:focus-visible .fsd-sq,.fsdot:focus-visible .fsd-fl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}.fsdot:hover .fsd-sq,.fsdot:hover .fsd-fl{filter:brightness(1.2);}' +
-      '.fsd-q{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:#c3cbd3;border:1.5px solid #0b0f14;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}' +
-      '.fs-all-signals .leaflet-fsSatLabels-pane{opacity:.6;}.fsd-w{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(8,11,15,.85);}.fsdot:has(.fsd-w){display:flex;align-items:center;justify-content:center;}.fsdot:hover .fsd-w{box-shadow:0 0 0 1px #0b0d10,0 0 0 2.5px #f2efe6;}' +
+      '.fsd-q{display:block;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:#8f99a3;border:1px solid #0b0f14;opacity:.8;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}' +
+      '.fs-all-signals .leaflet-fsSatLabels-pane{opacity:.6;}.fsd-w{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(8,11,15,.9);}.fsdot.is-point{z-index:9000 !important;}.fsdot.is-point::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0b0d10,inset 0 0 0 1.5px #0b0d10;pointer-events:none;}#map-canvas:not(.fs-near) .fsk-near{display:none;}.fsdot:has(.fsd-w){display:flex;align-items:center;justify-content:center;}.fsdot:hover .fsd-w{box-shadow:0 0 0 1px #0b0d10,0 0 0 2.5px #f2efe6;}' +
       '.fsd-t{display:block;width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.55;}' +
       '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
@@ -68,6 +70,7 @@
       '.fsd-lw{overflow:visible;}.fsd-ll{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}.fsd-ll path{stroke:rgba(255,255,255,.75);stroke-width:1;fill:none;}.fsd-lb{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px 2px 5px;border-radius:2px;background:#0e1218;border:1px solid rgba(255,255,255,.14);' +
       'color:#f2f2f2;font:500 11px/15px Geist,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.5);}' +
       '.fsd-lb i{flex:none;width:7px;height:7px;border-radius:1px;background:var(--c);}.fsd-lb b{font:500 10.5px "Geist Mono",monospace;color:#fff;}' +
+      '.fsd-lb.is-c{border-color:transparent;background:rgba(14,18,24,.88);color:#c9ced4;gap:4px;padding:2px 6px;font-weight:400;box-shadow:none;}.fsd-lb.is-c b{font:600 11px/15px Geist,sans-serif;}' +
       '.fsd-lb:hover,.fsd-lb:focus-visible{border-color:var(--accent,#7ab8ff);outline:none;}' +
       /* 2026-12-21: a Leaflet tooltip is absolutely positioned at left 0 of a zero-width pane, so with wrapping on it shrank
          to one word per line. width:max-content sizes it to the text, max-width caps it; same fix as the El Nino map tips. */
@@ -345,7 +348,7 @@
                  r.signals && r.signals.soil && r.signals.soil.fired ? 'Root-zone soil (ERA5, modelled): ' + r.signals.soil.value_text : '',
                  r.signals && r.signals.heat && r.signals.heat.fired ? 'Heat (ERA5, modelled): ' + r.signals.heat.value_text : ''];
       pts.push({ id: r.id, row: r, lat: r.lat, lon: r.lon, box: cropBox(r), share: +r.share_of_national || 0, col: LV[r.level], lv: r.level, flag: r.level === 'alert' || r.level === 'warning', pri: ORD[r.level],
-        lab: r.level !== 'watch' || map().getZoom() >= 4, label: plc(r) + ', ' + r.country + ', ' + cropName(r.crop), val: reading(r),
+        lab: true, label: plc(r) + ', ' + cropName(r.crop), val: reading(r),
         plain: ttl(r) + ': ' + (W[r.level] || r.level),
         tip: tip(ttl(r), W[r.level] || r.level, LV[r.level], sig.concat([r.stage ? 'Crop stage: ' + r.stage : '', 'As of ' + dmy(r.as_of)]), 'FoodShield rules over NOAA VHI, CHIRPS, ERA5; observed inputs set the level') });
     });
@@ -355,12 +358,14 @@
     X.floods = X.err.gdacs ? [] : FSSat.floodMarkers({ data: X.d.gdacs }, X.pane);
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.d.crop) : null;  /* as-of date, shared with the answer line */
     var line = legend([FSWarnMap.levels(n, { key: true })].concat([
-      map().getZoom() >= 4 ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag</span><b>' + ticks + '</b></div>' : '', nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
+      '<div class="fsk-r fsk-near"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag</span></div>',   /* drawn from zoom 4, so the key shows it from there */ nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '', X.err.gdacs ? noRow('Flood feed missing (GDACS), so no floods are shown') : '',
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
         'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '.',
-        'Every flagged region is drawn at its own place; the size shows the level, not the crop area. Alerts that would cover each other stand side by side.',
+        'Every flagged region is one mark. The size shows the level, not the crop area.',
+        'Zoomed out, marks step a few pixels aside so none covers another, and one country\'s marks stand together. Zoom in for the exact place.',
+        pl(ticks, 'region has', 'regions have') + ' no flag; they show when you zoom in.',
         X.err.gdacs ? '' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at) + '.',
         X.err.fires ? '' : pl(fire.length, 'fire box', 'fire boxes') + ' above last year, on the Fires layer.',
         'Levels: FoodShield rules on NOAA VHI, CHIRPS and ERA5.'].filter(Boolean)]);
@@ -404,8 +409,8 @@
   var FLAME = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M13 2c1 4-4 6-4 10 0 1 .5 2 1.2 2.6C10 12.500 12 11.500 12.500 9.500 15 11.500 17 13.500 17 16.500A5.500 5.500 0 0 1 6 16.500C6 10 12 8 13 2z"/></svg>';
   var LVS = ['alert', 'warning', 'watch'];
   /* 24 Dec 2026 (owner, on the count pills: "dont think these dots are grouped together and the best yet"; map court the same day):
-     nothing is grouped and nothing is left out. Every flagged region is one mark at its true place and the size follows the level
-     only, so a stressed belt reads as a belt. Two Alerts that would cover each other stand side by side, one mark apart at most a few times. */
+     nothing is left out and no pill stands for several. Every flagged region is one mark and the size follows the level only, so a
+     stressed belt reads as a belt. From zoom 4 two marks at one place stand side by side (fan); below it they settle by country (settle). */
   var MARK = { alert: 18, warning: 8, watch: 5 }, GAP = 12, BESIDE = 9;
   /* pts: [{ x, y }], the most serious first. Returns [dx, dy] per point, so that no two are closer than GAP px. */
   function fan(pts, gap) {
@@ -421,6 +426,27 @@
       });
       put.push({ x: p.x + o[0], y: p.y + o[1] }); return o;
     });
+  }
+  /* 2026-12-25 (owner: "dont think these dots are grouped together"): at world zoom the marks of West Africa and Central America ran into one
+     band. Each mark steps aside until none covers another: marks of one country may touch, marks of two countries keep a gap, so a country
+     reads as one group. pts: [{ x, y, lv, iso }]; returns [dx, dy] per point, never more than STEP px; a more serious mark moves less. */
+  var STEP = 14, WEIGHT = { alert: 8, warning: 2, watch: 1 };
+  function settle(pts) {
+    var q = pts.map(function (p) { return { x: p.x, y: p.y, r: (p.size || MARK[p.lv]) / 2, w: WEIGHT[p.lv] || 1, iso: p.iso }; });
+    for (var t = 0; t < 80; t++) {
+      var moved = false;
+      for (var i = 0; i < q.length; i++) for (var j = i + 1; j < q.length; j++) {
+        var a = q[i], b = q[j], dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r + (a.iso === b.iso ? 1 : 5);
+        if (Math.abs(dx) >= need || Math.abs(dy) >= need) continue;
+        var d = Math.hypot(dx, dy); if (d >= need - 0.05) continue;
+        if (d < 0.01) { dx = Math.cos(j * 2.4); dy = Math.sin(j * 2.4); d = 1; need += 1; }
+        var push = (need - d) / d * 0.5, k = b.w / (a.w + b.w);
+        a.x -= dx * push * k; a.y -= dy * push * k; b.x += dx * push * (1 - k); b.y += dy * push * (1 - k); moved = true;
+      }
+      q.forEach(function (o, n) { var ex = o.x - pts[n].x, ey = o.y - pts[n].y, e = Math.hypot(ex, ey); if (e > STEP) { o.x = pts[n].x + ex * STEP / e; o.y = pts[n].y + ey * STEP / e; } });
+      if (!moved) break;
+    }
+    return q.map(function (o, n) { return [Math.round((o.x - pts[n].x) * 2) / 2, Math.round((o.y - pts[n].y) * 2) / 2]; });
   }
   /* The other flagged regions under the pointer, most serious first: they share the tooltip. */
   function beside(p, pts) {
@@ -465,7 +491,7 @@
     var m = map(); if (!m) return;
     if (X.layer !== 'sst') clear();
     var all = X.layer === 'none', report = {};
-    m.getContainer().classList.toggle('fs-all-signals', all);
+    m.getContainer().classList.toggle('fs-all-signals', all); var cv = document.getElementById('map-canvas'); if (cv) cv.classList.toggle('fs-near', m.getZoom() >= 4);
     m.getContainer().classList.toggle('fs-sat-own', !!X.layer);
     if (!X.layer || X.layer === 'sst') return;
     /* All signals from BOX_ZOOM reuses the report's rectangles (their hover and nearest-centre click), restoring their
@@ -477,7 +503,7 @@
     var b = m.getBounds().pad(0.08), g = L.layerGroup(), cases = [], mains = [], top = [];
     /* Ticks first, then boxes lowest level first (last on top), then dots. Every casing is drawn before every stroke. */
     var order = pts.filter(function (p) { return p.tick; }).concat(pts.filter(function (p) { return p.box; }).sort(boxRank), pts.filter(function (p) { return !p.tick && !p.box; }));
-    X.drawn = []; X.marks = [];
+    X.drawn = []; X.marks = []; X.at = {};
     /* All signals below zoom 4: keys are id and copy of the world (2026-12-21 review). */
     var off = {}, more = {};
     if (all) {
@@ -486,13 +512,18 @@
         if (!p.box || LVS.indexOf(p.lv) < 0) return;
         for (var k = -2; k <= 2; k++) {
           var lo = p.lon + 360 * k; if (lo < b.getWest() || lo > b.getEast()) continue;
-          var q = m.latLngToContainerPoint([p.lat, lo]); seen.push({ x: q.x, y: q.y, lv: p.lv, rank: -i, p: p, key: p.id + ':' + k });
+          var q = m.latLngToContainerPoint([p.lat, lo]); seen.push({ x: q.x, y: q.y, lv: p.lv, rank: -i, iso: p.row.iso, p: p, key: p.id + ':' + k });
         }
       });
-      /* Zoomed out only Alerts step aside for each other; closer in, two crops flagged at one place stand side by side, the more serious one at the place itself. */
-      var al = seen.filter(function (s) { return !far || s.lv === 'alert'; }).sort(function (a, c) { return LVS.indexOf(a.lv) - LVS.indexOf(c.lv) || a.rank - c.rank; });
-      fan(al, far ? GAP : 16).forEach(function (o, i) { off[al[i].key] = o; });
+      /* Zoomed out every mark settles beside its neighbours; closer in, two crops flagged at one place stand side by side, the more serious one at the place itself. */
+      var al = seen.slice().sort(function (a, c) { return LVS.indexOf(a.lv) - LVS.indexOf(c.lv) || a.rank - c.rank; });
+      (far ? settle(al) : fan(al, 16)).forEach(function (o, i) { off[al[i].key] = o; });
       if (far) seen.forEach(function (s) { var l = beside(s, seen); if (l.length) more[s.key] = l.map(function (x) { return x.p.row; }); });
+    }
+    else if (far) {   /* a data layer's marks settle the same way */
+      var sq = [];
+      order.forEach(function (p) { if (!p.box || p.tick || p.pri < 0) return; for (var k = -2; k <= 2; k++) { var lo = p.lon + 360 * k; if (lo < b.getWest() || lo > b.getEast()) continue; var q = m.latLngToContainerPoint([p.lat, lo]); sq.push({ x: q.x, y: q.y, size: p.fire ? 20 : phone() ? 9 : 12, iso: String(p.id).slice(0, 3), key: p.id + ':' + k }); } });
+      settle(sq).forEach(function (o, i) { off[sq[i].key] = o; });
     }
     order.forEach(function (p) {
       if (p.near && far) return;
@@ -532,7 +563,7 @@
         if (p.lv === 'alert' || p.lv === 'warning') X.marks.push({ lat: p.lat, lon: lo, lv: p.lv, dx: o ? o[0] : 0, dy: o ? o[1] : 0 });
         if (p.lab && !p.tick) X.drawn.push({ p: p, lat: p.lat, lon: lo, up: 11, dx: o ? o[0] : 0, dy: o ? o[1] : 0 });
         mk.on('add', function () { var el = this.getElement(); if (el && !p.tick) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', p.plain + (by ? '. ' + by.length + ' more flagged beside it' : '') + '. Open the region.'); } });
-        g.addLayer(mk);
+        (X.at[p.id] = X.at[p.id] || []).push(mk); g.addLayer(mk);
       }
     });
     cases.forEach(function (r) { g.addLayer(r); }); mains.forEach(function (r) { g.addLayer(r); });
@@ -549,7 +580,7 @@
     if (X.labels) { m.removeLayer(X.labels); X.labels = null; }
     if (!X.drawn || !X.drawn.length) return;
     if (!m.getPane('fsSatLabelPins')) { var pe = m.createPane('fsSatLabelPins'); pe.style.zIndex = 649; }
-    /* All signals at world zoom: every Alert that has room is named, place and crop, right beside its mark. Else 3 labels, 5 from zoom 4. */
+    /* All signals at world zoom: a country is named once, with its crops, beside its most serious mark. Else 3 labels, 5 from zoom 4. */
     var size = m.getSize(), world = X.layer === 'none' && m.getZoom() < 4, cap = world ? 7 : m.getZoom() < 4 ? 3 : 5, placed = [], g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
     /* A label keeps clear of the news pins and of every Alert, whichever side it stands on. */
     [].forEach.call(m.getContainer().querySelectorAll('.fsn-pin'), function (el) { var r = el.getBoundingClientRect(); if (r.width) placed.push({ l: r.left - mc.left - 3, t: r.top - mc.top - 3, r: r.right - mc.left + 3, b: r.bottom - mc.top + 6 }); });
@@ -561,11 +592,19 @@
     });
     var rk = X.layer === 'none' && typeof window.fsRankFlagged === 'function' ? function (a, b) { return window.fsRankFlagged(a.p.row, b.p.row); } : function (a, b) { var ia = X.rix[a.p.id], ib = X.rix[b.p.id]; return (ia == null ? 1e9 : ia) - (ib == null ? 1e9 : ib); };
     var list = X.drawn.slice().sort(rk), n = 0;   /* the same order as the right rail on every layer (All signals: fsRankFlagged) */
-    if (world) list = list.filter(function (d) { return d.p.lv === 'alert'; });   /* zoomed out only an Alert is named */
+    /* Zoomed out a label names a country and its crops: first every country with an Alert, then the ones with the most exports at risk. */
+    if (world) {
+      var seen = {}, by = [];
+      list.filter(function (d) { return d.p.lv === 'alert'; }).concat(list.filter(function (d) { return d.p.lv === 'warning'; })).forEach(function (d) {
+        var k = d.p.row.iso + ':' + Math.round(d.lon - d.p.lon), c = cropName(d.p.row.crop), o = seen[k];
+        if (!o) { o = seen[k] = Object.assign({}, d, { crops: [c], lv: d.p.lv }); by.push(o); } else if (o.lv === 'alert' && d.p.lv === 'alert' && o.crops.indexOf(c) < 0) o.crops.push(c);
+      });
+      list = by;
+    }
     if (phone()) list = list.filter(function (d) { return d.p.id === X.tap; });
     list.forEach(function (d) {
       if (n >= cap) return;
-      var q = m.latLngToContainerPoint([d.lat, d.lon]).add([d.dx || 0, (d.dy || 0) - (d.up || 0)]), name = world ? plc(d.p.row) + ', ' + cropName(d.p.row.crop) : d.p.label, txt = name + (world ? '' : ': ' + d.p.val), w = txt.length * (world ? 5.6 : 6.1) + (world ? 12 : 22), h = 19;
+      var q = m.latLngToContainerPoint([d.lat, d.lon]).add([d.dx || 0, (d.dy || 0) - (d.up || 0)]), all = X.layer === 'none', name = world ? d.p.row.country + ' ' + d.crops.join(', ') : d.p.label, txt = name + (all ? '' : ': ' + d.p.val), w = txt.length * (world ? 5.6 : 6.1) + (world ? 12 : 22), h = 19;
       /* Eight places round the mark: above, right, left, below, then the corners. [centre x, bottom y] from the mark. */
       var up = d.up || 0, cy = up + h / 2, at = null, bx = null, line = '';
       var near = [[0, 0], [w / 2 + up + 2, cy], [-w / 2 - up - 2, cy], [0, 2 * up + h + 2], [w / 2, 0], [-w / 2, 0], [w / 2, 2 * up + h + 2], [-w / 2, 2 * up + h + 2]], hits = function (c, set) { return set.some(function (s) { return c.l < s.r && c.r > s.l && c.t < s.b && c.b > s.t; }); };
@@ -588,7 +627,7 @@
       }
       placed.push(bx); n++;
       var p = d.p, mk = L.marker([d.lat, d.lon], { pane: 'fsSatLabelPins', keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: 'fsd-lw', iconSize: [0, 0], iconAnchor: [-at[0] - (d.dx || 0), up - at[1] - (d.dy || 0)],
-        html: line + '<span class="fsd-lb" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : p.lv && window.FSWarnMap ? FSWarnMap.icon(p.lv, 11) : '<i></i>') + esc(name) + (world ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
+        html: line + '<span class="fsd-lb' + (world ? ' is-c' : '') + '" role="button" tabindex="0" style="--c:' + p.col + '" aria-label="' + esc(p.label + ', ' + p.val + '. Show it in the list.') + '">' + (world ? '' : p.lv && window.FSWarnMap ? FSWarnMap.icon(p.lv, 11) : '<i></i>') + (world ? '<b>' + esc(p.row.country) + '</b> ' + esc(d.crops.join(', ')) : esc(name)) + (all ? '' : ': <b>' + esc(p.val) + '</b>') + '</span>' }) });
       mk.on('click', function () { toRail(p.id); });
       mk.on('add', function () { var el = this.getElement(), s = el && el.querySelector('.fsd-lb'); if (s) s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toRail(p.id); } }); });
       g.addLayer(mk);
@@ -621,7 +660,8 @@
   function boot() { if (!map() || !window.FSSat || !window.L) return setTimeout(boot, 200); sync(); }
   ['fssat:mode', 'fssat:layer'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 0); }); });
   window.addEventListener('resize', function () { if (X.layer) { clearTimeout(X.rt); X.rt = setTimeout(labels, 150); } });
-  window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, filter: function (f) { X.flt = f; if (X.layer === 'none') draw(); }, get layer() { return X.layer; }, get marks() { return X.layer ? X.marks || [] : []; }, get count() { return X.info ? X.info.n : 0; },
+  window.FSSatDots = { drawsNino: true, refresh: sync, relabel: labels, point: function (id) { Object.keys(X.at || {}).forEach(function (k) { X.at[k].forEach(function (mk) { var e = mk.getElement(); if (e) e.classList.toggle('is-point', k === id); }); }); },   /* the side panel's row under the pointer */
+                       filter: function (f) { X.flt = f; if (X.layer === 'none') draw(); }, get layer() { return X.layer; }, get marks() { return X.layer ? X.marks || [] : []; }, get count() { return X.info ? X.info.n : 0; },
                        keyLine: function () { return X.info ? X.info.line : ''; },
                        /* The flagged growing regions of the drawn layer in the map's label order, for the right rail: one list, one count. */
                        ranked: function (key) { return X.layer === key && X.rank ? { list: X.rank, stat: X.stat } : null; } };

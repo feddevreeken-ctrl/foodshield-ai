@@ -333,10 +333,11 @@
     var m = map(); if (!m) return;
     var want = S.mode !== 'risk' && S.labels && S.base !== 'osm';
     if (want && !S.layers.labels) S.layers.labels = L.tileLayer(LABELS.url, { pane: 'fsSatLabels', maxNativeZoom: 17, maxZoom: 19, attribution: LABELS.attribution, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false });
+    if (S.layers.labels) S.layers.labels._retainParent = function () { return false; };   /* 2026-12-25: a name from the old zoom, blown up to half the map, is worse than no name while the new tiles load */
     if (S.layers.labels) { if (want && !m.hasLayer(S.layers.labels)) S.layers.labels.addTo(m); if (!want && m.hasLayer(S.layers.labels)) m.removeLayer(S.layers.labels); }
     refreshAttr();
   }
-  function pacific(fly) { map()[fly ? 'flyToBounds' : 'fitBounds']([[-35, -200], [40, -60]], { duration: 0.8, animate: !!fly, paddingTopLeft: [320, 60] }); }
+  function pacific(fly) { map()[fly ? 'flyToBounds' : 'fitBounds']([[-35, -200], [40, -60]], { duration: 0.8, animate: !!fly, paddingTopLeft: [20, 100] }); }
   /* 2026-12-25 (owner): leaving Sea temperature puts the map back where it was before the layer moved it to the Pacific. */
   function backFromPacific() {
     var m = map(), b = S.before; S.before = null;
@@ -740,16 +741,15 @@
     setTimeout(function () { m.invalidateSize(); if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) { fitCropBelt(); if (S.overlay === 'sst') pacific(); } } if (mode === 'risk') m.fire('moveend'); }, 60);  /* country names re-place around the cards now shown */
   }
   /* 2026-12-15 (owner: the top third was empty dark): the view opens on the crop belt, 45°S to 62°N, with the Americas
-     (105°W) just right of the left panel. Zoom comes from the width left of the panel; the spare height is split 10/90
+     (125°W) at the left edge. Zoom comes from the map's width (2026-12-25: the layer choice is one row now, no longer a panel over the Pacific); the spare height is split 10/90
      above/below the belt, so the top edge sits just under the view switch and the spare ocean falls to the south. */
   function fitCropBelt() {
     var m = map(), cv = canvas(); if (!m || !cv) return;
-    var c = cv.getBoundingClientRect(), phone = window.matchMedia('(max-width:600px)').matches, panel = document.getElementById('sat-panel');
-    var pw = !phone && panel && !panel.hidden ? panel.getBoundingClientRect().right - c.left + 14 : 8;
-    var top = 60; if (phone) ['map-overlay-chips', 'map-mode', 'sat-q'].forEach(function (id) { var e = document.getElementById(id), q = e && e.getBoundingClientRect(); if (q && q.width) top = Math.max(top, q.bottom - c.top + 8); });   /* on a phone the map starts under its controls */
+    var c = cv.getBoundingClientRect(), phone = window.matchMedia('(max-width:600px)').matches, pw = 8;
+    var top = phone ? 60 : 96; if (phone) ['map-overlay-chips', 'map-mode', 'sat-q'].forEach(function (id) { var e = document.getElementById(id), q = e && e.getBoundingClientRect(); if (q && q.width) top = Math.max(top, q.bottom - c.top + 8); });   /* on a phone the map starts under its controls */
     var tl = L.point(Math.max(8, pw), top), br = L.point(14, phone ? 90 : 40), mo = new Date().getUTCMonth() + 1,
         n = S.base === 'daily' && (mo >= 11 || mo <= 2) ? 52 : 62;  /* NASA daily is dark north of ~55°N in winter */
-    var nw = L.latLng(n, -105), se = L.latLng(-45, 150), size = m.getSize(), room = size.subtract(tl).subtract(br);
+    var nw = L.latLng(n, phone ? -105 : -125), se = L.latLng(-45, 153), size = m.getSize(), room = size.subtract(tl).subtract(br);
     /* 2026-12-21: a hidden map (0x0, behind another tab on a phone) gave a NaN zoom and Leaflet threw "Attempted to load an
        infinite number of tiles". Keep the fit pending until the map has room; the next mode sync runs it. */
     if (!(room.x > 0 && room.y > 0)) { S.fitPending = true; return; }
@@ -813,7 +813,8 @@
   }
   function legendHtml(key) {
     var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
-    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + noReadingHtml(key) + (kn ? (Array.isArray(kn) ? '<ul class="fssat-note fssat-north fssat-kn fssat-knl">' + kn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>') : '') + northNote(key);
+    var notes = noReadingHtml(key) + (kn ? (Array.isArray(kn) ? '<ul class="fssat-note fssat-north fssat-kn fssat-knl">' + kn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>') : '') + northNote(key);
+    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + (notes ? '<details class="fssat-kn fsk-f"><summary>Notes</summary>' + notes + '</details>' : '');
   }
   /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
   function gaugeKey() {
@@ -868,6 +869,7 @@
     var dotsOn = window.FSSatDots && FSSatDots.layer;  /* its legend replaces the region-report key */
     if (S.mode === 'satellite' && !dotsOn && S.overlay !== 'flood' && window.FSSatReport && FSSatReport.keyHtml) html += FSSatReport.keyHtml();   /* Floods: no crop-region key (court 21 Dec 2026) */
     if (marks) html += marks;
+    if (S.overlay || S.base === 'daily') html = '<div>' + html + '</div><div class="fssat-k2">';
     if (S.mode === 'satellite' && S.overlay) {
       var o = OVERLAYS[S.overlay];
       html += '<div class="fssat-kh fssat-imgh"><b>Imagery: ' + esc(o.name) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
@@ -876,10 +878,9 @@
     if (S.mode === 'satellite' && !S.overlay && S.base === 'daily') {
       html += '<div class="fssat-kh fssat-imgh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily') + northNote('daily');
     }
-    /* Desktop: the legend sits inside the one panel, under the layer list. Phone: a compact strip above the panel bar. */
-    var slot = document.getElementById('fssat-keyslot'), inPanel = slot && !window.matchMedia('(max-width:600px)').matches;
-    if (slot) { slot.hidden = !(inPanel && html); slot.innerHTML = inPanel ? html : ''; }
-    if (inPanel) html = '';
+    if (S.overlay || S.base === 'daily') html += '</div>';
+    /* 2026-12-25: the key stands at the bottom left at every width. All signals needs one line; a data layer adds its colours and date. */
+    el.className = !S.overlay && S.base !== 'daily' ? 'is-bar' : '';
     el.hidden = !html; el.innerHTML = html;
     layout();
   }
@@ -893,15 +894,9 @@
     var keyOn = key && !key.hidden && S.mode !== 'risk', k = null;
     if (key) { key.style.top = ''; key.style.bottom = ''; }
     if (panel) panel.style.maxHeight = '';
-    /* 2026-12-15 (owner): panel and key are one column. The key sits 8 px under the panel while both fit; when they do
-       not, the key docks at the bottom and the panel scrolls above it. */
-    if (panel && !phone && !panel.hidden) {
-      var top = panel.getBoundingClientRect().top - c.top, ph = panel.getBoundingClientRect().height, avail = c.height - 30;
-      var kh = keyOn ? key.getBoundingClientRect().height : 0;
-      if (!keyOn) panel.style.maxHeight = Math.max(120, avail - top) + 'px';
-      else if (top + ph + 8 + kh <= avail) { key.style.top = Math.round(top + ph + 8) + 'px'; key.style.bottom = 'auto'; }
-      else panel.style.maxHeight = Math.max(120, avail - kh - 8 - top) + 'px';
-    }
+    /* Desktop: the layer row is at the top, the key at the bottom; an open "Meaning and options" card scrolls between them. */
+    var card = panel && !phone && !panel.hidden ? panel.querySelector('.fssat-body') : null;
+    if (card) card.style.maxHeight = Math.max(160, Math.round(c.height - (panel.getBoundingClientRect().bottom - c.top) - (keyOn ? key.getBoundingClientRect().height : 0) - 48)) + 'px';
     if (keyOn) k = key.getBoundingClientRect();
     if (key && phone && panel && !panel.hidden) { var sum = panel.querySelector('summary'); key.style.bottom = (8 + (sum ? sum.getBoundingClientRect().height + 2 : 40) + 8) + 'px'; k = keyOn ? key.getBoundingClientRect() : null; }
     if (br) {
@@ -956,20 +951,22 @@
     if (!el) { el = document.createElement('div'); el.id = 'sat-panel'; cv.appendChild(el); }
     el.hidden = S.mode === 'risk';
     if (S.mode === 'risk') { el.innerHTML = ''; renderKey(); return; }
-    var open = S.open == null ? !window.matchMedia('(max-width:600px)').matches : S.open;
+    var open = !!S.open, phone = window.matchMedia('(max-width:600px)').matches;
     var baseMenu = '<div class="fssat-bases" role="radiogroup" aria-label="Ground layer">' + Object.keys(BASES).map(function (k) {
       return '<button type="button" role="radio" data-fsbase="' + k + '" aria-checked="' + (S.base === k) + '">' + esc(BASES[k].short) + '</button>'; }).join('') + '</div>';
     var b = BASES[S.base], baseNote = S.base === 's2' ? b.asOf + ', 10 m pixels to zoom 14' : S.base === 'daily' ? '' : 'Street map, zoom to 19';
     var body = '', about = [];
     {
       /* 2026-12-21 court map spec: one panel. The layer chips come first (2026-12-21 owner: the old compact wrapping chip grid, as the Ground row), then
-         this layer's legend (the marks, then the imagery colours and date), then the layer settings and the ground. The
+         what the layer means, its settings and the ground. 2026-12-25: on a laptop the chips are one row over the map and the rest is a
+         card that opens under it; the old open panel covered a quarter of the map. The legend is #sat-key. The
          ranked list lives only in the right rail (js/fs-sat-rail.js). The descriptions sit in the "What this means" fold. */
       if (baseNote) about.push('Ground: ' + esc(b.label) + ', ' + esc(baseNote) + '.');
-      body += '<div class="fssat-sec fssat-laysec"><div class="fssat-h">Satellite data <span>one at a time</span></div><div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
+      var chips = '<div class="fssat-chips" role="radiogroup" aria-label="Satellite data layer">' +
         '<button type="button" role="radio" data-fslayer="" aria-checked="' + (!S.overlay) + '">All signals</button>' +
         OVERLAY_ORDER.map(function (k) { return '<button type="button" role="radio" data-fslayer="' + k + '" aria-checked="' + (S.overlay === k) + '">' + esc(OVERLAYS[k].name) + '</button>'; }).join('') +
-        '</div></div><div class="fssat-sec fssat-keysec" id="fssat-keyslot" hidden></div><div class="fssat-sec">@@MEANS@@';
+        '</div>';
+      body += (phone ? '<div class="fssat-sec fssat-laysec">' + chips + '</div>' : '') + '<div class="fssat-sec">@@MEANS@@';
       if (S.overlay) {
         var o = OVERLAYS[S.overlay];
         body += '<div class="fssat-layer"><label class="fssat-sl">Opacity <input type="range" min="20" max="100" step="5" value="' + Math.round(S.opacity * 100) + '" data-fsopacity aria-label="Satellite layer opacity"><output>' + Math.round(S.opacity * 100) + '%</output></label></div>';
@@ -991,14 +988,14 @@
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
          it" fold is merged in as "Source and method", so nothing is said twice. */
       var mm = window.FSSatRail && FSSatRail.ready() ? FSSatRail.means(S.overlay) : null;
-      body = body.split('@@MEANS@@').join('<button type="button" class="fssat-mbtn" data-fsmeans aria-expanded="' + !!S.means + '" aria-controls="fssat-means">What this means</button>' +
-        '<div id="fssat-means" class="fssat-means"' + (S.means ? '' : ' hidden') + '>' +
+      body = body.split('@@MEANS@@').join((phone ? '<button type="button" class="fssat-mbtn" data-fsmeans aria-expanded="' + !!S.means + '" aria-controls="fssat-means">What this means</button>' : '') +
+        '<div id="fssat-means" class="fssat-means"' + (S.means || !phone ? '' : ' hidden') + '>' +
         (mm ? '<p class="fssat-mn-l">' + esc(mm.lede) + '</p><ul>' + [mm.now, mm.next].filter(Boolean).map(function (t) { var i = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, i)) + '</b> ' + esc(t.slice(i + 2)) + '</li>'; }).join('') + '</ul>'
             : '<p class="fssat-mn-l">Reading the crop-region files…</p>') +
         '<details class="fssat-more"><summary>Source and method</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details></div>');
     }
     body += '</div>';
-    el.innerHTML = '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + 'Satellite · ' + (S.overlay ? esc(OVERLAYS[S.overlay].name) : 'All signals') +
+    el.innerHTML = (phone ? '' : chips) + '<details class="fssat-panel"' + (open ? ' open' : '') + '><summary>' + (phone ? 'Satellite · ' + (S.overlay ? esc(OVERLAYS[S.overlay].name) : 'All signals') : 'What this means') +
       '</summary><div class="fssat-body">' + body + '</div></details>';
     el.querySelector('details').addEventListener('toggle', function () { S.open = this.open; layout(); });
     Array.prototype.forEach.call(el.querySelectorAll('.fssat-more'), function (d) { d.addEventListener('toggle', layout); });
@@ -1052,7 +1049,7 @@
   var dateTimer = 0;
   /* A report or news card needs the map: the layer panel folds to its title until the reader opens it again. */
   document.addEventListener('fs:card', function (ev) {
-    var d = document.querySelector('#sat-panel > .fssat-panel');
+    var d = document.querySelector('#sat-panel .fssat-panel');
     if (ev.detail !== 'shocks' && d && d.open) { d.open = false; S.open = false; }
   });
   document.addEventListener('input', function (ev) {
@@ -1084,6 +1081,7 @@
     var m = map();
     if (!m || !canvas()) return setTimeout(boot, 200);
     ensurePanes(m); renderToggle();
+    if (window.matchMedia) { var pq = window.matchMedia('(max-width:600px)'); if (pq.addEventListener) pq.addEventListener('change', function () { renderPanel(); }); }
     m.on('resize', function () { if (S.fitPending && S.mode !== 'risk') { S.fitPending = false; if (!S.focus) fitCropBelt(); } });  /* a fit skipped while hidden (2026-12-21) */
     var cv = canvas(); cv.classList.add('fs-mode-risk');
     m.on('dragstart boxzoomstart', function () { S.userMoved = true; });

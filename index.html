@@ -1540,77 +1540,53 @@ body {
 #map-wrap { flex: 1; position: relative; overflow: hidden; background: #14141a;
             display: flex; flex-direction: column; min-width: 0; }
 #map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
-/* 2026-12-21 round 8b ("this top bar needs to be better"): an instrument bar above the map (js/fs-now-strip.js), two rows
-   at most. Left the answer (big count, level tags, "of 641", crop count); middle "Worst now" and "Also moving" chip rows;
-   right the selects with the as-of date under them. */
-#fs-now { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 58px; padding: 7px 18px 7px 20px; box-sizing: border-box;
-  background: var(--bg1); border-bottom: 1px solid var(--b1); font: 400 13px/1.35 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--t2); }
+/* Bar above the map (js/fs-now-strip.js), two text rows. Left the answer: big count, level counts, as-of date. Middle "Most at stake"
+   and "Also moving", one line each. Right the two selects. 2026-12-25: no boxed chips; what does not fit is left out whole. */
+#fs-now { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 32px; min-height: 64px; padding: 8px 16px 8px 20px; box-sizing: border-box;
+  background: var(--bg1); border-bottom: 1px solid var(--b1); font: 400 12px/1.35 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--t2); }
 #fs-now .fsn-line { min-width: 0; margin: 0; color: var(--t1); }
-#fs-now .fsn-line[hidden], #fs-now .fsn-grp[hidden], #fs-now .fsn-asof[hidden] { display: none; }
-#fs-now .fsn-top { display: flex; align-items: center; gap: 6px 10px; white-space: nowrap; }
-#fs-now .fsn-big { color: var(--t1); text-decoration: none; font: 500 14px/1.2 'Geist', sans-serif; display: inline-flex; align-items: baseline; gap: 7px; }
-#fs-now .fsn-n { font: 600 24px/1 'Geist', sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-#fs-now .fsn-big:hover, #fs-now .fsn-big:focus-visible { color: var(--accent); }
-#fs-now .fsn-tags { display: inline-flex; gap: 4px; }
-#fs-now .fsn-tag { --c: var(--t2); display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 6px; border-radius: 2px; font: 500 11px/1 'Geist', sans-serif;
-  color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
-#fs-now .fsn-tag b { font-weight: 500; color: var(--t1); }
-#fs-now .fsn-tag.is-alert, #fs-now .fsn-dot.is-alert { --c: var(--lv-alert, #d0402f); }
-#fs-now .fsn-tag.is-warning, #fs-now .fsn-dot.is-warning { --c: var(--lv-warning, #e8703a); }
-#fs-now .fsn-tag.is-watch, #fs-now .fsn-dot.is-watch { --c: var(--lv-watch, #e8c25a); }
-#fs-now .fsn-of { color: var(--t-meta); font-size: 12px; }
-#fs-now .fsn-sub { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--t2); white-space: nowrap; }
-#fs-now .fsn-chips { display: grid; gap: 5px; min-width: 0; }
+#fs-now .fsn-line[hidden], #fs-now .fsn-grp[hidden] { display: none; }
+#fs-now .fsn-top { display: flex; align-items: baseline; gap: 4px 8px; white-space: nowrap; }
+#fs-now .fsn-big { color: var(--t1); text-decoration: none; font: 500 14px/1.2 'Geist', sans-serif; display: inline-flex; align-items: baseline; gap: 8px; }
+#fs-now .fsn-n { color: var(--t1); font: 600 24px/1 'Geist', sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#fs-now .fsn-big:hover { color: var(--accent); }
+#fs-now .fsn-tags { display: inline-flex; }
+#fs-now .fsn-tags .flv-p { gap: 12px; } #fs-now .fsn-tags .flv-i { font-size: 12px; }
+#fs-now .fsn-of, #fs-now .fsn-asof { color: var(--t3); }
+#fs-now .fsn-sub { display: flex; align-items: center; gap: 16px; margin-top: 4px; white-space: nowrap; }
+#fs-now .fsn-chips { display: grid; gap: 4px; min-width: 0; }
 #fs-now .fsn-chips:empty { display: none; }
-/* A row wider than its column (a narrow laptop) scrolls sideways under a fade instead of wrapping into a third row. */
-#fs-now .fsn-grp { display: flex; align-items: center; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-right: 10px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 10px), transparent); }
-#fs-now .fsn-grp::-webkit-scrollbar { display: none; }
-#fs-now .fsn-gl { flex: none; font-size: 11px; color: var(--t-meta); margin-right: 2px; }
-@media (min-width: 721px) { #fs-now .fsn-gl { width: 62px; } #fs-now .fsn-grp { gap: 4px; } }
-/* A laptop shows whole chips: the country goes first, then the text shortens with an ellipsis instead of being cut mid-word. */
-@media (min-width: 721px) { #fs-now .fsn-grp { overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; } #fs-now .fsn-grp .fsn-c { flex: 0 1 auto; min-width: 0; } #fs-now .fsn-grp .fsn-c > span:not(.fsn-ico):not(.fsn-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; } }
-@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp :is(.fsn-cty, .fsn-when) { display: none; }
-  /* a chip that does not fit drops to a second, hidden line instead of being cut in the middle of a word; focus scrolls it into view */
-  #fs-now .fsn-grp { flex-wrap: wrap; height: 24px; } #fs-now .fsn-gl { line-height: 12px; } #fs-now .fsn-grp .fsn-c { flex: 0 0 auto; max-width: calc(100% - 66px); } }
-#fs-now .fsn-c { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--b2); border-radius: 3px;
-  background: var(--bg2); color: var(--t1); font: 400 11.5px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
-#fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }
-#fs-now .fsn-c:focus-visible, #fs-now .fsn-big:focus-visible { outline:2px solid var(--accent); outline-offset: 2px; }
-#fs-now .fsn-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-#fs-now .fsn-dot:has(svg) { width: 13px; height: 13px; border-radius: 0; background: none; display: inline-flex; }
-#fs-now .fsn-cty, #fs-now .fsn-ico { color: var(--t2); } #fs-now .fsn-cty { margin-left: 2px; } @media (max-width: 720px) { #fs-now .fsn-crops { display: none; } }
+/* A row takes one line; an item that does not fit drops to a hidden second line, so no word is cut. Focus scrolls it into view. */
+#fs-now .fsn-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; height: 24px; min-width: 0; overflow: hidden; }
+#fs-now .fsn-gl { flex: none; width: 76px; line-height: 24px; color: var(--t3); white-space: nowrap; margin-right: -4px; }
+#fs-now .fsn-c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; max-width: calc(100% - 92px); box-sizing: border-box; border-radius: 3px;
+  color: var(--t1); font: 500 12px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; }
+#fs-now .fsn-c > .fsn-evt { overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+#fs-now .fsn-c:hover { text-decoration: underline; text-underline-offset: 3px; }
+#fs-now .fsn-c:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; } #fs-now .fsn-big:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#fs-now .fsn-dot { flex: none; width: 13px; height: 13px; display: inline-flex; }
+#fs-now .fsn-cty, #fs-now .fsn-ico, #fs-now .fsn-when { font-weight: 400; color: var(--t2); font-variant-numeric: tabular-nums; }
 #fs-now .fsn-ico svg { display: block; }
-#fs-now .fsn-when { color: var(--t-meta); font-size: 11px; }
-/* Right: the two selects stacked as one group, the as-of date at the right edge. */
-#fs-now .fsn-right { display: flex; align-items: center; gap: 12px; }
-#fs-now .fsn-asof { width: 64px; font-size: 11px; line-height: 1.35; color: var(--t-meta); text-align: right; }
 #fs-now .fsn-sels { display: flex; flex-direction: column; gap: 4px; flex: none; }
-#fs-now .fsn-sel { font-size: 12px; height: 24px; padding: 2px 22px 2px 8px; width: 116px; max-width: 100%; }
-#fs-now .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+#fs-now .fsn-sel { font-size: 12px; height: 24px; min-height: 24px; padding: 2px 22px 2px 8px; width: 116px; max-width: 100%; }
+#fs-now .fsn-num { font-variant-numeric: tabular-nums; }
+@media (min-width: 721px) and (max-width: 1399px) { #fs-now { column-gap: 16px; } #fs-now .fsn-gl { width: 70px; } #fs-now .fsn-pre { display: none; } #fs-now .fsn-sub { gap: 12px; } #fs-now .fsn-grp { column-gap: 14px; } }
 .rk-validation { margin-top: 4px; color: var(--t3); }
 .rk-validation .rk-val-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
 .rk-validation .fsn-num { font-family: 'Geist Mono', 'JetBrains Mono', monospace; color: var(--t2); }
-/* 720px and below: the answer, then ONE sideways-scrolling chip row with a fade at the right edge, then the two selects 50/50
-   with the as-of date. .fsn-c, not .fsn-chip, which is the News panel's boxed chip. */
+/* 720px and below: the answer, then ONE sideways-scrolling line with a fade at the right edge, then the two selects 50/50. */
 @media (max-width: 720px) {
-  #fs-now { grid-template-columns: minmax(0, 1fr); row-gap: 7px; padding: 8px 14px; min-height: 0; max-width: 100%; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
+  #fs-now { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 8px 14px; min-height: 0; max-width: 100%; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
   #fs-now .fsn-top { flex-wrap: wrap; }
-  #fs-now .fsn-n { font-size: 22px; }
-  #fs-now .fsn-sub { margin-top: 2px; }
-  #fs-now .fsn-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: 28px;
+  #fs-now .fsn-sub { flex-wrap: wrap; gap: 4px 12px; }
+  #fs-now .fsn-chips { display: flex; flex-wrap: nowrap; gap: 16px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: 28px;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
   #fs-now .fsn-chips::-webkit-scrollbar { display: none; }
   #fs-now .fsn-grp { display: contents; }
-  #fs-now .fsn-grp[hidden] { display: none; }
-  #fs-now .fsn-gl { width: auto; }
-  #fs-now .fsn-grp-e .fsn-gl { margin-left: 8px; }
-  #fs-now .fsn-c { height: 30px; }
-  #fs-now .fsn-right { flex-direction: row; align-items: center; gap: 10px; }
-  #fs-now .fsn-grp { -webkit-mask-image: none; mask-image: none; padding-right: 0; }
-  #fs-now .fsn-sels { flex: 1 1 auto; min-width: 0; flex-direction: row; gap: 6px; }
-  #fs-now .fsn-sel { flex: 1 1 0; width: auto; min-width: 0; height: 30px; }
-  #fs-now .fsn-asof { width: auto; flex: none; }
+  #fs-now .fsn-gl { width: auto; line-height: 32px; }
+  #fs-now .fsn-c { height: 32px; max-width: none; }
+  #fs-now .fsn-sels { flex-direction: row; gap: 8px; }
+  #fs-now .fsn-sel { flex: 1 1 0; width: auto; min-width: 0; height: 32px; }
 }
 #map { width: 100%; height: 100%; position: relative; background: #14141a; }
 /* v68.3 — scenario paint is an explicit temporary map mode. The banner sits
@@ -14660,7 +14636,6 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
             <select class="fs-select fsn-sel" id="fsn-country" aria-label="Country report" hidden></select>
             <select class="fs-select fsn-sel" id="fsn-commodity" aria-label="Commodity" hidden></select>
           </div>
-          <span class="fsn-asof" id="fsn-asof" hidden></span>
         </div>
       </div>
 
@@ -58755,15 +58730,33 @@ function fsReportMailHref() {
 /* An invisible score layer must not answer hovers or taps over the imagery. */
 #map-canvas.fs-score-off:not(.fs-mode-risk) .leaflet-overlay-pane .leaflet-interactive{pointer-events:none !important;}
 #map-canvas:not(.fs-mode-risk) #map{background:#0b0d10;}
-#sat-panel{position:absolute;top:62px;left:18px;z-index:880;width:292px;max-height:calc(100% - 110px);overflow:auto;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;font-family:'Geist',sans-serif;color:var(--t1);}
+#sat-panel{position:absolute;top:60px;left:18px;z-index:880;font-family:'Geist',sans-serif;color:var(--t1);}
+/* 2026-12-25: laptop: one row of layers, and a card under it for the meaning, the settings and the ground. */
+@media (min-width:601px){
+  #sat-panel{display:flex;align-items:stretch;max-width:calc(100% - 36px);background:var(--bg2);border:1px solid var(--b2);border-radius:3px;}
+  #sat-panel>.fssat-chips{flex-wrap:nowrap;gap:0;padding:2px;}
+  #sat-panel>.fssat-chips button{border:0;background:none;border-radius:2px;padding:8px;font-size:12px;white-space:nowrap;}
+  #sat-panel>.fssat-chips button:hover{background:rgba(255,255,255,.04);}
+  #sat-panel>.fssat-chips button[aria-checked="true"]{color:var(--t1);background:var(--bg4);box-shadow:inset 0 -2px 0 var(--accent);}
+  #sat-panel>.fssat-panel{border-left:1px solid var(--b2);}
+  #sat-panel>.fssat-panel>summary{list-style:none;padding:0 12px;line-height:32px;font-size:12px;white-space:nowrap;color:var(--t2);}
+  #sat-panel>.fssat-panel>summary::-webkit-details-marker{display:none;}
+  #sat-panel>.fssat-panel>summary::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);}
+  #sat-panel>.fssat-panel[open]>summary::after{transform:rotate(-135deg);}
+  #sat-panel>.fssat-panel>summary:hover,#sat-panel>.fssat-panel[open]>summary{color:var(--t1);}
+  #sat-panel>.fssat-panel>.fssat-body{position:absolute;top:calc(100% + 4px);right:0;width:340px;box-sizing:border-box;overflow:auto;padding:8px 16px 12px;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);}
+  #sat-panel .fssat-sec:first-child{border-top:0;}
+  #sat-panel .fssat-means{margin:0;padding:0;border:0;background:none;font-size:12px;}
+  #sat-panel .fssat-mn-l{font-size:14px;line-height:1.45;}
+  #map-canvas:has(#sat-report:not([hidden]),#fsn-panel:not([hidden])) #sat-panel>.fssat-panel{display:none;}
+}
 #sat-panel[hidden]{display:none;}
 .fssat-panel>summary{font:500 12.5px/1.2 'Geist',sans-serif;color:var(--t1);padding:10px 12px;cursor:pointer;list-style-position:inside;}
 .fssat-body{padding:0 12px 10px;}
 .fssat-sec{border-top:1px solid var(--b1);padding:6px 0 7px;}
 .fssat-h{font:500 11.5px/1.3 'Geist',sans-serif;color:var(--t2);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;}
 .fssat-h span{color:var(--t-meta);font-weight:400;}
-.fssat-keysec[hidden]{display:none;}
-.fssat-keysec .fssat-imgh{margin-top:10px;padding-top:8px;border-top:1px dashed var(--b1);}
+#sat-key .fssat-imgh{margin-top:10px;padding-top:8px;border-top:1px dashed var(--b1);}
 .fssat-bases,.fssat-chips{display:flex;flex-wrap:wrap;gap:4px;}
 .fssat-bases button,.fssat-chips button{background:var(--bg1);border:1px solid var(--b2);color:var(--t2);font:500 11.5px/1 'Geist',sans-serif;padding:6px 8px;border-radius:3px;cursor:pointer;min-height:28px;}
 .fssat-bases button:hover,.fssat-chips button:hover{color:var(--t1);border-color:var(--b3);}
@@ -58780,8 +58773,26 @@ function fsReportMailHref() {
 .fssat-basis{display:inline-block;font:400 11px/1.2 'Geist',sans-serif;text-transform:lowercase;color:var(--t-meta);padding:0;border:0;background:none;font-style:normal;white-space:nowrap;}
 .fssat-basis.is-modelled{font-style:italic;}
 /* Layer key: bottom-left of the map, the slot the risk legend uses in Risk score mode. */
-#sat-key{position:absolute;left:18px;bottom:30px;z-index:880;width:292px;box-sizing:border-box;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:8px 12px 7px;font-family:'Geist',sans-serif;color:var(--t1);}
+#sat-key{position:absolute;left:18px;bottom:18px;z-index:880;width:292px;box-sizing:border-box;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:8px 12px 7px;font-family:'Geist',sans-serif;color:var(--t1);}
 #sat-key[hidden],#map-canvas.fs-mode-risk #sat-key{display:none;}
+@media (min-width:601px){
+  /* A data layer: what the marks mean on the left, the picture's colours and date on the right. Wide and low, so it stays under the crop belt. */
+  #sat-key:not(.is-bar){bottom:32px;width:fit-content;max-width:min(920px,calc(100% - 190px));padding:8px 16px;display:grid;grid-template-columns:minmax(0,auto) 230px;align-items:start;gap:0 24px;}
+  #sat-key[hidden]{display:none !important;}
+  #sat-key .fssat-k2 .fssat-imgh{margin:0;padding:0;border:0;}
+  #sat-key .fsk{gap:4px 20px;margin:0;font-size:12px;}
+  #sat-key:not(.is-bar) .fsk{display:flex;flex-wrap:wrap;}
+  #sat-key:not(.is-bar) .fsk-r b{margin-left:0;}
+  #sat-key:not(.is-bar) :is(.fsk-d,.fsk-f){max-width:340px;}
+  #sat-key .fssat-k2 .fssat-ramp{margin-top:4px;}
+  #sat-key .fssat-k2 .fssat-date{margin-top:4px;}
+  #sat-key.is-bar{width:auto;max-width:calc(100% - 36px);padding:8px 12px;}
+  #sat-key.is-bar .fsk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;}
+  #sat-key.is-bar .fsk-r b{margin-left:0;}
+  #sat-key.is-bar:has(.fsk-f){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;}
+  #sat-key.is-bar .fsk-f{margin:0;font-size:12px;}
+  #sat-key.is-bar .fsk-f ul{position:absolute;left:-1px;bottom:calc(100% + 4px);width:340px;box-sizing:border-box;margin:0;padding:12px 16px 12px 28px;font-size:12px;line-height:1.5;color:var(--t2);background:var(--bg2);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);}
+}
 #sat-key .fssat-ramp{margin-top:8px;}
 #sat-key :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .fssat-kh{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 11.5px/1.3 'Geist',sans-serif;color:var(--t2);}
@@ -58940,7 +58951,7 @@ function fsReportMailHref() {
   #map-canvas.fs-mode-risk #map-stats{top:52px;}
   #map-canvas.fs-mode-risk:has(#map-overlay-chips:not(:empty)) #map-stats{top:96px;}
   #map-canvas .leaflet-control-attribution{font-size:8px;line-height:1.3;}
-  #sat-panel{top:auto;bottom:8px;left:10px;right:10px;width:auto;max-height:62%;z-index:950;}
+  #sat-panel{top:auto;bottom:8px;left:10px;right:10px;width:auto;max-height:62%;z-index:950;overflow:auto;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;}
   .fssat-panel>summary{padding:12px;min-height:20px;}
   #map-canvas:not(.fs-mode-risk) .leaflet-bottom.leaflet-right{bottom:60px;}
   /* Phone: the key is a compact strip above the panel's summary bar; pinch zooms, so the +/- buttons go. */
@@ -58979,25 +58990,24 @@ function fsReportMailHref() {
 .fsn-chip:hover{color:var(--t1);border-color:var(--b3);}
 .fsn-chip[aria-pressed="true"]{color:var(--t1);}
 .fsn-chk{width:11px;height:11px;border:1.5px solid var(--t2);border-radius:2px;flex:none;}
-.fsn-chip[aria-pressed="true"] .fsn-chk{background:#d27a3e;border-color:#d27a3e;box-shadow:inset 0 0 0 2px var(--bg2);}
+.fsn-chip[aria-pressed="true"] .fsn-chk{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--bg2);}
 .fsn-chip-n{font:500 10.5px/1 'Geist Mono',monospace;color:var(--t-meta);}
 .fsn-chip-sub{padding:8px 10px;color:var(--t2);}
 .fsn-chip-sub[hidden]{display:none;}
 .fsn-chip:focus-visible,#fsn-panel :focus-visible,.fsn-pop :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .fsn-pin-wrap{background:none;border:0;}
 .fsn-lead{position:absolute;left:50%;top:50%;height:1px;background:#c9c6bd;box-shadow:0 0 0 1px rgba(8,11,15,.6);transform-origin:0 50%;pointer-events:none;}
-/* 2026-12-22 (owner: "the dots on the map need to be thought of again"): two families. Round marks are measured crop readings;
-   a square pin with a point is an event (conflict, shipping, news), so the two never look alike. */
-.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px;box-sizing:border-box;border-radius:3px;background:rgba(20,25,32,.86);color:#b9b8b0;box-shadow:0 0 0 1px #4b535d;}.fsn-pin::before{content:"";position:absolute;inset:-4px;}.fsn-lead::before{content:"";position:absolute;left:-2px;top:-1px;width:3px;height:3px;border-radius:50%;background:#efece3;}
-/* One quiet plate for every event, so the crop marks stay the loudest thing on the map; the shape inside says what it is. */
-.fsn-pin-wrap:hover .fsn-pin,.fsn-pin-wrap.is-open .fsn-pin{background:#f1eee6;color:#161b22;box-shadow:0 0 0 1px #0b0d10,0 1px 4px rgba(0,0,0,.45);}.fsn-pin-wrap.is-open .fsn-pin{box-shadow:0 0 0 1px #0b0d10,0 0 0 3px var(--accent);}
+/* Two families. Filled marks are measured crop readings; open white line marks are events (js/fs-news-map.js, mark()). */
+.fsn-pin{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#c3cad1;}.fsn-pin::before{content:"";position:absolute;inset:-4px;border-radius:3px;}.fsn-lead::before{content:"";position:absolute;left:-2px;top:-1px;width:3px;height:3px;border-radius:50%;background:#efece3;}
+.fsn-pin-wrap:hover .fsn-pin,.fsn-pin-wrap.is-open .fsn-pin{color:#fff;}.fsn-pin-wrap:hover .fsn-pin::before,.fsn-pin-wrap.is-open .fsn-pin::before{background:rgba(11,13,16,.8);box-shadow:0 0 0 1.5px var(--accent);}
 .fsn-back{background:none;border:0;padding:0;min-height:28px;color:var(--t2);font:500 12px/1.3 'Geist',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}.fsn-back:hover{color:var(--t1);}
-.fsn-pin>svg{position:relative;z-index:1;width:12px;height:12px;}.fsn-key{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--t2);}.fsn-key:empty{display:none;}.fsn-key b{flex-basis:100%;font-weight:500;color:var(--t1);}.fsn-key span{display:inline-flex;align-items:center;gap:5px;}.fsn-key svg{width:12px;height:12px;color:var(--t1);}
+.fsn-pin>svg{position:relative;z-index:1;}.fsn-key{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--t2);}.fsn-key:empty{display:none;}.fsn-key span{display:inline-flex;align-items:center;gap:4px;}.fsn-key svg{color:var(--t1);}
+@media (min-width:601px){#sat-key.is-bar .fsn-key{padding-left:16px;border-left:1px solid var(--b2);}}
 .fsn-rec-h{display:flex;align-items:center;gap:6px;color:var(--t1);margin-bottom:3px;}.fsn-rec-h b{font-weight:500;font-size:12px;color:var(--t2);}
 .fsn-row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:500 12px/1.3 'Geist',sans-serif;cursor:pointer;}
 .fsn-row:hover span{text-decoration:underline;}.fsn-row small{display:block;font-size:11px;font-weight:400;color:var(--t2);}.fsn-row b{font:500 11.5px 'Geist Mono',monospace;}.fsn-row svg{color:var(--t1);}
 .fsn-recs>summary{font-size:12px;font-weight:500;color:var(--t1);}.fsn-recs>summary span{font:10px 'Geist Mono',monospace;color:var(--t-meta);}
-.fsn-count{position:absolute;z-index:2;top:-7px;right:-8px;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:3px;background:#141a22;border:1px solid #59616c;color:#f4f1ea;font:600 10px/13px 'Geist',sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;}
+.fsn-count{position:absolute;z-index:2;top:3px;left:17px;color:#f4f1ea;font:600 11px/1 'Geist',sans-serif;font-style:normal;font-variant-numeric:tabular-nums;text-shadow:0 0 2px #0b0d10,0 0 2px #0b0d10,0 0 3px #0b0d10;}
 .leaflet-marker-icon.fsn-pin-wrap:focus-visible{outline:2px solid var(--accent) !important;outline-offset:2px;}
 .fsn-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);font:11px 'Geist',sans-serif;}
 .fsn-popup .leaflet-popup-content-wrapper,.fsn-popup .leaflet-popup-tip{background:var(--bg2);color:var(--t1);border:1px solid var(--b2);border-radius:3px;}
