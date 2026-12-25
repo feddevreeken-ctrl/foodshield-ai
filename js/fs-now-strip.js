@@ -107,7 +107,7 @@
         top.appendChild(a);
         var tags = el('span', 'fsn-tags');
         if (window.FSWarnMap && FSWarnMap.levels) tags.innerHTML = FSWarnMap.levels(n);   /* counts and fixed words only */
-        top.appendChild(el('span', 'fsn-of', 'of ' + R.length));
+        top.appendChild(el('span', 'fsn-of', 'of ' + R.length.toLocaleString('en-GB')));
         line.appendChild(top);
         var sub = el('div', 'fsn-sub'); sub.appendChild(tags);
         sub.appendChild(el('span', 'fsn-crops', f.n + ' ' + plural(f.n, 'crop', 'crops') + ' in ' + f.countries + ' ' + plural(f.countries, 'country', 'countries')));
@@ -311,7 +311,7 @@
   function phonePlaceholders() {
     var ph = window.matchMedia && window.matchMedia('(max-width:600px)').matches;
     [['search-box', 'Search country\u2026'], ['sat-q', 'Find a region, country or crop']].forEach(function (p) {
-      var i = document.getElementById(p[0]); if (i) i.placeholder = ph ? 'Search' : p[1];
+      var i = document.getElementById(p[0]); if (i) i.placeholder = ph && p[0] === 'search-box' ? 'Search' : p[1];
     });
   }
   function init() {
