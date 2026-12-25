@@ -73,7 +73,7 @@ test('the Early warning record is computed from chance_record', () => {
   assert.match(h, /poor <b>47 times in 100<\/b>\. In those same regions 29 is usual\./);
   assert.doesNotMatch(h, /22 is usual|Usual is 22/);
   assert.match(h, /About 7 in 10 poor harvests got no flag\./);
-  assert.match(h, /using only earlier seasons: right 44 times in 100, where 28 is usual, and about 8 in 10/);
+  assert.match(h, /judged from earlier years only: right 44 times in 100, where 28 is usual, and about 8 in 10/);
   assert.match(h, /Months before harvest/); assert.match(h, /<th scope="col">Works<\/th>/);
 });
 console.log(passed + ' passed');
