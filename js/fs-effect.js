@@ -48,8 +48,8 @@
   var pctWord = function (p) { return p <= 0 ? 'under 5%' : p >= 100 ? 'over 95%' : p + '%'; };
   var WHY = {
     no_record: 'No past yield record to test this crop against, so no chance is given.',
-    no_skill_crop: 'On this crop the test did no better than the usual chance, so no chance is given.',
-    no_skill_country: 'In this country the test did no better than the usual chance, so no chance is given.',
+    no_skill_crop: 'For this crop the test did not show that a flag beats the usual chance, so no chance is given.',
+    no_skill_country: 'In this country past flags did no better than the usual chance, so no chance is given.',
     year_round: 'No tested record for tree crops and other year-round crops, so no chance is given.',
     too_early: 'It is too early in the season to give a chance.',
     no_reading: 'There is no crop reading to work from, so no chance is given.',
@@ -57,12 +57,12 @@
     season_disputed: 'Sources disagree on when this crop is harvested, so no chance is given.'
   };
   /* A region's reason opens with the chance when it is tested: taken off wherever the block already says it, or shows only the cause. */
-  var noChance = function (s) { return String(s == null ? '' : s).replace(/(About |Under |Over )?\d+% chance of a poor harvest, usual here is (under |over )?\d+%\.\s*/g, ''); };
+  var noChance = function (s) { return String(s == null ? '' : s).replace(/(About |Under |Over )?\d+% chance of a poor harvest, usual (?:here|for this crop) is (under |over )?\d+%\.\s*/g, ''); };
   function chanceLead(r) {
     var c = r && r.chance; if (!c) return '';
     if (!tested(r)) return '<p class="fe-chw">' + (WHY[c.why] || 'No chance of a poor harvest is given for this crop here.') + '</p>';
     var src = ((data() || {}).chance_record || {}).source;
-    return '<div class="fe-ch"><p class="fe-chn">' + (c.pct <= 0 ? 'Under 5%' : c.pct >= 100 ? 'Over 95%' : 'About ' + c.pct + '%') + ' chance of a poor harvest.' + (c.usual_pct != null ? ' Usual here is ' + pctWord(c.usual_pct) + '.' : '') + '</p>' +
+    return '<div class="fe-ch"><p class="fe-chn">' + (c.pct <= 0 ? 'Under 5%' : c.pct >= 100 ? 'Over 95%' : 'About ' + c.pct + '%') + ' chance of a poor harvest.' + (c.usual_pct != null ? (c.usual_basis === 'crop' ? ' Usual for this crop is ' : ' Usual here is ') + pctWord(c.usual_pct) + '.' : '') + '</p>' +
       '<p>Poor means a yield more than 10% below this region\'s trend.</p>' + (c.here === false ? '<p>Tested on this crop in other countries, not in this one.</p>' : '') +
       '<p class="fe-chs">From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + '.' + (src ? ' ' + esc(src) + '.' : '') + '</p></div>';
   }
@@ -99,8 +99,7 @@
     return { score: stake(x) * (w ? sum / w : usual()), months: R.length ? Math.min.apply(null, R.map(harvestIn)) : 99 };
   }
   function byRiskRow(a, b) { var p = rowRisk(a), q = rowRisk(b); return (a.level === 'watch') - (b.level === 'watch') || q.score - p.score || p.months - q.months; }
-  /* The level text still comes from the pipeline; "likely" is left to the number. */
-  var meaning = function (l) { var t = (((data() || {}).meaning) || {})[l] || ''; return hasChance() ? t.replace(/^Damage is likely: s/, 'S') : t; };
+  var meaning = function (l) { return (((data() || {}).meaning) || {})[l] || ''; };
   /* In a flagged row: the range, or "not tested" where the list is ordered by chance. */
   function rowChance(x, mark) { var t = chanceText(regionsOf(x)); return t || (mark && hasChance() ? 'Poor harvest chance not tested' : ''); }
 

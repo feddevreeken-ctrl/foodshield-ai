@@ -398,7 +398,7 @@
       '<div class="fsrl-f"><select data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
     var items = byPlace(shown).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
     return { title: 'Where harvests are in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
-      lede: hit.length ? 'Worst first. Pick a level, a crop or a part of the world to narrow the list.' : 'No growing region is flagged (' + all.length + ' tracked).',
+      lede: hit.length ? (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? 'Most world exports at risk first.' : 'Worst first.') + ' Pick a level, a crop or a part of the world to narrow the list.' : 'No growing region is flagged (' + all.length + ' tracked).',
       body: tools + (F.lv || F.crop || F.zone ? '<p class="fsrl-more">' + shown.length + ' of ' + hit.length + ' flagged regions match, here and on the map. <button type="button" class="fsrl-clr" data-fsrl-clear>Clear</button></p>' : '') + list(items) +
         '<p class="fsrl-more"><a href="/?tab=warning" data-tabgo="warning" style="color:var(--accent)">Every crop and the written rules</a></p>',
       src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5, with modelled forecasts as support. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };

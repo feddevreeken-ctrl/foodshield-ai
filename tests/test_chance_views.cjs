@@ -11,7 +11,8 @@ function page(d) {
 }
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok - ' + name); };
-const d = patch(load()), E = page(d), bare = load(), B = page(bare);
+function strip(x) { delete x.chance_record; x.regions.forEach(r => { delete r.chance; }); return x; }
+const d = patch(load()), E = page(d), bare = strip(load()), B = page(bare);
 const reg = extra => Object.assign({ crop: 'maize', level: 'alert', chance: { tested: true, pct: 45, usual_pct: 30, months: 2, here: true, as_of: '2026-12-16', like: { n: 40, poor: 17, top: require('./chance_fixture.cjs').TOP } } }, extra);
 
 test('the answer is the number, with what "poor" means', () => {
