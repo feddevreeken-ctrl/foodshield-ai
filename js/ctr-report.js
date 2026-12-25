@@ -350,7 +350,7 @@
       f.items.forEach(function (i) {
         var m = i.flags.filter(function (g) { return g.type === 'measure'; })[0]; if (!m) return;
         var com = esc(shortCom(i.dep.label)), sh = supShare(c, i.dep.key, f.iso), st = sh != null, src = safeUrl(m.url);
-        items.push({ kind: 'measure', rank: 1, impact: sh || 0, type: 'Export measure',
+        items.push({ kind: 'measure', pct: st ? 100 * sh : null, rank: 1, impact: sh || 0, type: 'Export measure',
           what: cty(f.iso, f.name) + ': ' + esc(m.measure || 'export measure') + ' on ' + com,
           why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier of ' + nmP + ' ' + com,
           date: m.asOf ? esc(_cnDate(m.asOf)) : 'in force',
@@ -361,7 +361,7 @@
     (M.eoSup || []).forEach(function (x) {
       var com = esc(shortCom(x.dep.label)), sh = supShare(c, x.dep.key, x.origin.iso), st = sh != null, ch = Math.round(x.row.change_pct_observed), big = st && sh >= 0.2, who = cty(x.origin.iso, x.origin.name);
       if (ch >= 0) return;   // a larger harvest interrupts nothing
-      items.push({ kind: 'enso', rank: big ? 4 : 6, impact: (sh || 0) * Math.abs(ch), type: 'El Niño, modelled',
+      items.push({ kind: 'enso', pct: ch, rank: big ? 4 : 6, impact: (sh || 0) * Math.abs(ch), type: 'El Niño, modelled',
         what: who + ' ' + com + ' ' + sgn(ch) + '% at ONI +2.5',
         why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier, share not stated',
         date: 'harvest ' + esc(x.row.harvest || 'date unknown'),
@@ -370,7 +370,7 @@
     });
     (M.eoShown || []).forEach(function (r, k) {
       var cov = M.ex && M.ex.coverage > 0 && k === 0 ? '; modelled crops are ' + (M.ex.coverage * 100).toFixed(1) + '% of its staple use' : '', ch = Math.round(r.change_pct_observed), cr = esc(String(r.crop).replace(/_/g, ' '));
-      items.push({ kind: 'enso', own: true, rank: 6, impact: Math.abs(r.change_pct_observed) / 100, type: 'El Niño, modelled',
+      items.push({ kind: 'enso', pct: ch < 0 ? ch : null, own: true, rank: 6, impact: Math.abs(r.change_pct_observed) / 100, type: 'El Niño, modelled',
         what: cr + ' ' + sgn(ch) + '% at ONI +2.5', why: 'own crop' + cov + (noLink(c.iso, r.crop) ? '; its own harvest record shows no proven link to weak seasons' : ''),
         date: 'harvest ' + esc(r.harvest || 'date unknown'), links: ensoLink(c.iso, r.crop),
         lede: 'El Niño scenario (modelled, not a forecast): ' + nmP + ' own ' + cr + ' harvest ' + sgn(ch) + '% at ONI +2.5.' });
@@ -393,7 +393,7 @@
         var com = shortCom(i.dep.label), sh = supShare(c, i.dep.key, f.iso), who = cty(f.iso, f.name), lvl = cap(lvlWord(g.level)), strong = sh != null && RANK[g.level] >= 2;
         var ewr = (M.ewRows || []).filter(function (r) { return r.id === g.id; })[0], reason = firstClause(ewr && ewr.why && ewr.why[0]) || 'weather flag' + (g.area ? ' in ' + clean(g.area) : '');
         var share = sh != null ? 'supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + esc(com) + ' imports.' : 'a reported supplier of ' + nmP + ' ' + esc(com) + '.';
-        items.push({ kind: 'weather', pair: i.dep.key + '|' + f.iso, rank: strong ? 3 : 5.5, impact: sh || 0, type: 'Supplier weather',
+        items.push({ kind: 'weather', pct: sh != null ? 100 * sh : null, pair: i.dep.key + '|' + f.iso, rank: strong ? 3 : 5.5, impact: sh || 0, type: 'Supplier weather',
           what: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl), why: '(' + esc(lowerFirst(reason)) + '); ' + share,
           date: 'as of ' + esc(_cnDate(M.ewAsOf)), links: ewLink(g.id, 'ctr-link'),
           lede: who + ': ' + (g.id ? regionLink(g.id, esc(com)) : esc(com)) + ' at ' + esc(lvl) + ' (' + esc(lowerFirst(reason)) + '); ' + share });
@@ -420,12 +420,17 @@
     var meta = LIVE.chokepoint_flows._meta || {}, d = meta.live_refreshed_at || meta.generated;
     var groups = CtrFlowMap.routes(c).filter(function (x) { return (skip || []).indexOf(x.commodity) < 0; });
     return groups.map(function (x) {
-      return { kind: 'route', sent: Math.round(x.share) + '% of its ' + esc(x.commodity) + ' imports pass ' + esc(x.name) + (x.noalt ? ', with no practical alternative route.' : '.') + MODEL_TAG('modelled route'),
+      return { kind: 'route', pct: x.share, sent: Math.round(x.share) + '% of its ' + esc(x.commodity) + ' imports pass ' + esc(x.name) + (x.noalt ? ', with no practical alternative route.' : '.') + MODEL_TAG('modelled route'),
         date: d ? esc(_cnDate(d)) : '' };
     });
   }
+  /* Rows with a number show it as a bar (25 Dec 2026): a share of imports solid, a modelled harvest change dashed. */
+  function rowPic(x) {
+    var E = window.FSEffect; if (!E || !E.meter || x.pct == null || !(Math.abs(x.pct) >= 1)) return '';
+    return '<span class="cw-p"><b>' + (x.pct < 0 ? '-' : '') + Math.round(Math.abs(x.pct)) + '%</b>' + E.meter(Math.abs(x.pct), null, x.pct < 0 ? 50 : 100, x.pct < 0 ? 'mod' : '') + '<small>' + (x.pct < 0 ? 'harvest change' : 'of imports') + '</small></span>';
+  }
   function rowHtml(label, x) {
-    return '<li class="cw-row"><span class="cw-t">' + label + '</span><span class="cw-b">' + x.sent + (x.links ? ' <span class="cw-l">' + x.links + '</span>' : '') + '</span><span class="cw-d">' + (x.date || '') + '</span></li>';
+    return '<li class="cw-row"><span class="cw-t">' + label + '</span><span class="cw-b">' + x.sent + (x.links ? ' <span class="cw-l">' + x.links + '</span>' : '') + '</span><span class="cw-d">' + (x.date || '') + '</span>' + rowPic(x) + '</li>';
   }
   function noLink(iso, crop) {
     var k = crop === 'corn' ? 'maize' : crop, x = ((window.FSCrop && FSCrop.country && FSCrop.country(iso)) || []).filter(function (y) { return y.crop === k; })[0], h = x && x.effect && x.effect.harvest;
@@ -484,7 +489,7 @@
     });
     var lead = sup.length ? '<p class="ctr-lead ch-ans">Main suppliers with a flagged growing region provide ' + supWords(sup) + ' it imports.</p>' + FSEffect.list(sup.map(function (s) { return s.x; }), { brief: true, max: isNarrow() ? 1 : 3, src: !FSEffect.flagged(function (x) { return x.iso === c.iso; }).length,
       note: function (x) { var s = sup.find(function (y) { return y.x === x; }); return s ? '<p class="fe-ar">' + FSEffect.meter(s.need, null, 100) + '<span><b>' + Math.round(s.need) + '%</b> of ' + the(c.name) + esc(c.name) + poss(c.name) + ' ' + esc(String(s.label).toLowerCase().replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' imports</span></p>' : ''; } }) : '';
-    return lead + '<ul class="cw-list">' + html + '</ul>'
+    return lead + (html ? '<ul class="cw-list">' + html + '</ul>' : '')
       + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
       + newsBlock(c, M);
   }

@@ -79,5 +79,8 @@ test('the Early warning record is computed from chance_record', () => {
 test('a reason never leads with a spell the plants recovered from, and leaves out notes that did not set the level', () => {
   const got = E.clauses('Very dry planting: 100 mm of rain, but the plants have recovered, so it no longer counts; very dry flowering: 155 mm of rain; rests on one signal (rain); yams harvest Nov-Feb 2027.');
   assert.deepEqual([...got], ['very dry flowering: 155 mm of rain']);
+  // 25 Dec 2026: greener plants are no reason for a flag, and raw soil water is said as a difference from usual
+  const two = E.clauses('Root-zone soil dry (0.343 m3/m3 at 0-100 cm, 2026-12-13 to 2026-12-19 (normal 0.487)); vegetation up 18 points in 4 weeks (VHI 48, normal 56 for the week); the last harvest was late; cocoa harvest all year.');
+  assert.deepEqual([...two], ['soil 30% drier than usual, modelled', 'the last harvest was late']);
 });
 console.log(passed + ' passed');

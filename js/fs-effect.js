@@ -149,10 +149,12 @@
     } else o = '<p class="fe-none">' + esc((e.say || {}).trade || 'No trade on file.') + '</p>';
     return o + (e.say && e.say.shipping ? '<p class="fe-ship">' + esc(e.say.shipping) + '</p>' : '');
   }
-  /* The clauses of a reason that set the level: a spell the plants recovered from, the harvest date and "one signal" notes are left out. */
+  /* The clauses of a reason that set the level: a spell the plants recovered from, greener plants, the harvest date and "one signal" notes are left out. */
   function clauses(reason) {
-    return noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').split(/;\s+/).map(function (t) { return t.replace(/\.$/, ''); })
-      .filter(function (t) { return t && !/no longer counts|still within the usual|^rests on|not scored|does not set the level|harvest [A-Z][a-z]{2}\b|^No stress signal/.test(t); });
+    return noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').split(/;\s+/).map(function (t) {
+      return t.replace(/\.$/, '').replace(/root-zone soil (dry|wet) \(([\d.]+) m3\/m3.*?normal ([\d.]+)\)+/i, function (m, w, v, n) { return 'soil ' + Math.round(Math.abs(100 - 100 * v / n)) + '% ' + (w === 'dry' ? 'drier' : 'wetter') + ' than usual, modelled'; });
+    })
+      .filter(function (t) { return t && !/no longer counts|still within the usual|^rests on|not scored|does not set the level|harvest ([A-Z][a-z]{2}\b|all year)|^No stress signal|^[Vv]egetation(: no| up) |^[Nn]o vegetation reading|under the \d+-week rule/.test(t); });
   }
   function measured(x) {
     var t = (clauses(x.reason)[0] || noChance(x.reason).split(/;\s+/)[0]).replace(/\.$/, '').replace(/\. \d+ of \d+ regions flagged$/, '');
@@ -370,7 +372,7 @@
     /* 25 Dec 2026: the short row leads with pictures: area flagged, chance or past seasons, and the crop calendar. */
     '.fe-br{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,.9fr);gap:0 40px;padding:20px 0 8px}.fe-br h4{margin:0 0 8px;font-size:18px}.fe-br .fe-who>.fe-s{margin-top:6px}.fe-fb.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}.fe-br .fe-cal{max-width:none;margin:2px 3px 8px 0}#tab-country .ctr-main .fe-br h4 b,#tab-country .ctr-main .fe-br h4 b a{font-size:16px!important}.fe-ar+.fe-ar{margin-top:9px!important}' +
     '.fe-m{position:relative;display:block;height:8px;background:var(--b1)}.fe-m i{position:absolute;left:0;top:0;bottom:0;background:var(--t2)}.fe-m b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--t1);box-shadow:0 0 0 1px var(--bg0,#0e1218)}.fe-m.is-alert i{background:#d0402f}.fe-m.is-warning i{background:#e8703a}.fe-m.is-watch i{background:#e8c25a}.fe-m.is-q i{background:var(--t3)}' +
-    '.fe-ar{margin:0!important;font-size:12px;color:var(--t2)}.fe-ar .fe-m{height:6px;margin:0 0 5px}.fe-ar b,.fe-need b{color:var(--t1);font-weight:600}.fe-ms{list-style:none;margin:10px 0 0;padding:0}.fe-ms li{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 62px;gap:0 12px;align-items:center;padding:4px 0;font-size:13px;line-height:1.3;color:var(--t2)}.fe-ml{overflow-wrap:anywhere}.fe-mv{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.fe-mk{margin:5px 0 0!important;font-size:12px;line-height:1.45;color:var(--t3)}.fe-br .fe-rng{max-width:none;margin:12px 0 4px}' +
+    '.fe-ar{margin:0!important;font-size:12px;color:var(--t2)}.fe-ar .fe-m{height:6px;margin:0 0 5px}.fe-ar b,.fe-need b{color:var(--t1);font-weight:600}.fe-ms{list-style:none;margin:10px 0 0;padding:0}.fe-ms li{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 62px;gap:0 12px;align-items:center;padding:4px 0;font-size:13px;line-height:1.3;color:var(--t2)}.fe-ml{overflow-wrap:anywhere}.fe-mv{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.fe-mk{margin:5px 0 0!important;font-size:12px;line-height:1.45;color:var(--t3)}.fe-br .fe-rng::before{content:"";position:absolute;left:0;right:0;top:4px;height:8px;background:var(--b1)}.fe-m.is-mod{background:linear-gradient(var(--b1),var(--b1)) 0 100%/100% 1px no-repeat}.fe-m.is-mod i{top:-1px;background:none;box-sizing:border-box;border:1px dashed var(--t1)}.fe-br .fe-rng{max-width:none;margin:12px 0 4px}' +
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:900px){.fe-br{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}}@media(max-width:560px){.fe-row,.fe-fb,.fe-fb.is-3{grid-template-columns:minmax(0,1fr)}.fe-br{gap:14px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);

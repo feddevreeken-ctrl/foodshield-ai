@@ -381,6 +381,8 @@ test('suppliers and routes: groups in order (supplier, measure, route, scenario,
   assert(/<b>81%<\/b> via the Turkish Straits, no alternative/.test(nodes['ctr-now-supply'].innerHTML));
   const pick = ctx.CtrFlows.pick; ctx.CtrFlows.pick = x => ({ ...pick(x), imports: [] }); const q = rows(); ctx.CtrFlows.pick = pick;
   assert.deepEqual(q.map(x => x[0]), ['Supplier', 'Export measure', 'Route', 'Scenario', 'News']);
+  // 25 Dec 2026: a row with a number draws it: a share of imports, or a modelled harvest change
+  if (ctx.FSEffect && ctx.FSEffect.meter) assert.match(nodes['ctr-now-stress'].innerHTML, /cw-p"><b>80%<\/b>/);
   assert.match(r[0][1], /Russia<\/a>: <a[^>]*>wheat<\/a> at Warning \(rain 32% below normal\); supplies 80%/);
   assert.match(r[1][1], /restricts wheat exports \(export ban\); it supplies 80%/);
   assert.match(q[2][1], /^81% of its wheat imports pass the Turkish Straits, with no practical alternative route\. <span class="cn-tag is-model">modelled route<\/span>/);

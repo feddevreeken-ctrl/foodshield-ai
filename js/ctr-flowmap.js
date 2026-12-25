@@ -155,7 +155,7 @@
     if (!rows.length && (!M.loaded || !window.FSCrop || (FSCrop.meta && !FSCrop.meta()))) return '<p class="ctr-note">Crop region feed unavailable.</p>';
     var land = geo || (typeof window.fsLand === 'function' ? fsLand() : []);
     var feature = land.find(function (f) { var p = f.properties || {}; return [p.ISO_A3, p.ISO_A3_EH, p.ADM0_A3, p.iso_a3].indexOf(c.iso) >= 0 || p.ADMIN === c.name || p.name === c.name; });
-    if (!feature || !window.d3) return '<p class="ctr-note">Country outline unavailable.</p>';
+    if (!feature || !window.d3) return '<p class="ctr-note">' + (!geo && pending ? 'The map is loading.' : 'Country outline unavailable.') + '</p>';
     var narrow = typeof window.innerWidth === 'number' && window.innerWidth <= 719;
     var fit = feature, centre = d3.geoCentroid(feature), note = '';
     // Fit the largest polygon for the US: Alaska must not shrink the contiguous states.

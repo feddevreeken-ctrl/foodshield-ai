@@ -77,9 +77,9 @@
       '.leaflet-tooltip.fssat-tip{width:max-content;max-width:min(344px,86vw);white-space:normal;overflow-wrap:break-word;line-height:1.45;}' +
       '.fsdot-tw{padding:12px 14px;}.fsdot-t{font:11px/1.45 Geist,sans-serif;width:max-content;max-width:min(260px,76vw);white-space:normal;}.fsdot-t b{font-weight:600;}' +
       '.leaflet-tooltip.fsdot-tw::before{display:none;}#map-canvas .leaflet-tooltip-pane{z-index:950;}.leaflet-tooltip.fssat-tip{opacity:1!important;box-shadow:0 6px 20px rgba(0,0,0,.45);}' +
-      '.fsc{width:min(312px,76vw);font:13px/1.45 Geist,sans-serif;color:var(--t2);white-space:normal;}.fsc p{margin:0;}.fsc b{font-weight:600;color:var(--t1);}.fsc-h{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.3;}.fsc-h svg,.fsc-h i{flex:none;}.fsc-h span{margin-left:auto;font-size:13px;color:var(--t1);}.fsc-p{font-size:13px;}' +
-      '.fsc-c{margin-top:9px;color:var(--t1);}.fsc-c .fe-m{margin-top:6px;}.fsc-w{margin-top:9px;color:var(--t1);}.fsc-w p+p{margin-top:4px;}.fsc-n{margin-top:10px;padding-top:9px;border-top:1px solid var(--b2);}.fsc-r{display:grid;grid-template-columns:82px 1fr 142px;gap:10px;align-items:center;font-size:12px;padding:2px 0;}.fsc-r .fe-m{height:6px;}.fsc-r>span:first-child{text-align:left;}.fsc-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}.fsc-t{font-size:12px;}' +
-      '.fsc-f{margin-top:9px;font-size:12px;color:var(--t2);}.fsc-m{width:min(312px,76vw);margin-top:9px;padding-top:8px;border-top:1px solid var(--b2);font:12px/1.6 Geist,sans-serif;color:var(--t1);}.fsc-m>span{color:var(--t2);}.fsc-m div{display:flex;align-items:center;gap:6px;}' +
+      '.fsbx{width:min(312px,76vw);font:13px/1.45 Geist,sans-serif;color:var(--t2);white-space:normal;}.fsbx p{margin:0;}.fsbx b{font-weight:600;color:var(--t1);}.fsbx-h{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.3;}.fsbx-h svg,.fsbx-h i{flex:none;}.fsbx-h span{margin-left:auto;font-size:13px;color:var(--t1);}.fsbx-p{font-size:13px;}' +
+      '.fsbx-c{margin-top:9px;color:var(--t1);}.fsbx-c .fe-m{margin-top:6px;}.fsbx-w{margin-top:9px;color:var(--t1);}.fsbx-w p+p{margin-top:4px;}.fsbx-n{margin-top:10px;padding-top:9px;border-top:1px solid var(--b2);}.fsbx-r{display:grid;grid-template-columns:84px 1fr 148px;gap:10px;align-items:center;font-size:12px;padding:2px 0;}.fsbx-r .fe-m{height:6px;}.fsbx-r>span:first-child{text-align:left;}.fsbx-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}.fsbx-t{font-size:12px;}' +
+      '.fsbx-f{margin-top:9px;font-size:12px;color:var(--t2);}.fsbx-m{width:min(312px,76vw);margin-top:9px;padding-top:8px;border-top:1px solid var(--b2);font:12px/1.6 Geist,sans-serif;color:var(--t1);}.fsbx-m>span{color:var(--t2);}.fsbx-m div{display:flex;align-items:center;gap:6px;}' +
       '.fsdot-big{font:600 14px/1.25 Geist, sans-serif;margin:3px 0 4px;}.fsdot-s{font-size:11px;color:var(--t-meta);margin-top:4px;}' +
       /* Legend in the Satellite panel: box swatches, the tick, the dashed box, and what no mark means. */
       '.fsk{display:grid;gap:5px;margin-top:2px;font:12px/1.35 Geist,sans-serif;color:var(--t2);}' +
@@ -137,27 +137,29 @@
   function card(r) {
     var E = window.FSEffect, g = r.signals || {}, v = g.vhi || {}, rn = g.rain || {}, W = (window.FSCrop && FSCrop.word) || {}, flag = !!LV[r.level], ch = flag && E && E.tested(r);
     var up = function (t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, mm = function (n) { return n < 10 ? Math.round(n * 10) / 10 : Math.round(n); };
-    var row = function (l, val, us, unit, max) { return '<div class="fsc-r"><span>' + l + '</span>' + (E ? E.meter(val, us, max) : '') + '<span class="fsc-v"><b>' + val + unit + '</b>' + (ok(us) ? ', usual ' + us + unit : '') + '</span></div>'; };
-    var why = flag && E ? E.clauses(r.reason).slice(0, 2) : [], now = '';
+    var row = function (l, val, us, unit, max) { return '<div class="fsbx-r"><span>' + l + '</span>' + (E ? E.meter(val, us, max) : '') + '<span class="fsbx-v"><b>' + val + unit + '</b>' + (ok(us) ? ', usual ' + us + unit : '') + '</span></div>'; };
+    var why = flag && E ? E.clauses(r.reason).slice(0, 2).map(function (t) { return t.replace(/\s*\((\d+-day )?(SPI|VHI)[^)]*\)/g, ''); }) : [], now = '', hm = r.harvest_months || [], nh = r.next_harvest;
     if (ok(v.value)) now += row('Plant health', Math.round(v.value), ok(v.normal) ? Math.round(v.normal) : null, '', 100);
     if (ok(rn.mm_30d) && ok(rn.normal_mm_30d)) now += row('Rain, 30 days', mm(rn.mm_30d), mm(rn.normal_mm_30d), ' mm', 1.25 * Math.max(rn.mm_30d, rn.normal_mm_30d, 1));
-    [['soil', 'Soil'], ['heat', 'Heat']].forEach(function (k) { var s = g[k[0]]; if (s && s.fired && s.value_text) now += '<div class="fsc-t">' + k[1] + ' (modelled): ' + esc(s.value_text) + '</div>'; });
-    var season = r.dormant ? 'Winter rest' : r.perennial ? 'Harvested all year' : r.stage === 'harvest' ? 'Harvest on now, ' + r.next_harvest : up(r.stage) + (r.next_harvest ? ', harvest ' + r.next_harvest : '');
-    return '<div class="fsc"><div class="fsc-h">' + (flag && E ? E.icon(r.level, 16) : '') + '<b>' + esc(up(r.crop_label || cropName(r.crop))) + '</b><span>' + esc(flag ? W[r.level] || r.level : r.level === 'none' ? 'No flag' : 'Not enough data') + '</span></div>' +
-      '<div class="fsc-p">' + esc(plc(r)) + (r.country ? ', ' + esc(r.country) : '') + '</div>' +
-      (ch ? '<div class="fsc-c"><b>' + E.pctWord(ch.pct) + '</b> chance of a poor harvest, usual ' + E.pctWord(ch.usual_pct) + E.meter(ch.pct, ch.usual_pct, 100, r.level) + '</div>' : '') +
-      (why.length ? '<div class="fsc-w">' + why.map(function (t) { return '<p>' + esc(up(t)) + '.</p>'; }).join('') + '</div>' : '') +
-      (now ? '<div class="fsc-n">' + now + '</div>' : '') +
-      '<div class="fsc-f">' + (season ? esc(season) + '. ' : '') + 'Readings to ' + dmy(r.as_of) + '. Click for the full report.</div></div>';
+    var so = g.soil && g.soil.fired && /^([\d.]+) m3\/m3.*normal ([\d.]+)/.exec(g.soil.value_text || '');
+    if (so) now += row('Soil, modelled', Math.round(100 * so[1] / so[2]), 100, '%', 150);
+    var season = r.dormant ? 'Winter rest' : nh === 'all year' ? 'Harvested all year' : r.perennial && !nh ? 'Grows all year' : r.perennial && hm.indexOf(new Date().getUTCMonth() + 1) >= 0 ? 'Harvest on now, ' + nh : r.stage === 'harvest' ? 'Harvest on now, ' + r.next_harvest : up(r.stage) + (r.next_harvest ? ', harvest ' + r.next_harvest : '');
+    return '<div class="fsbx"><div class="fsbx-h">' + (flag && E ? E.icon(r.level, 16) : '') + '<b>' + esc(up(r.crop_label || cropName(r.crop))) + '</b><span>' + esc(flag ? W[r.level] || r.level : r.level === 'none' ? 'No flag' : 'Not enough data') + '</span></div>' +
+      '<div class="fsbx-p">' + esc(plc(r)) + (r.country ? ', ' + esc(r.country) : '') + '</div>' +
+      (ch ? '<div class="fsbx-c"><b>' + E.pctWord(ch.pct) + '</b> chance of a poor harvest, usual ' + E.pctWord(ch.usual_pct) + E.meter(ch.pct, ch.usual_pct, 100, r.level) + '</div>' : '') +
+      (why.length ? '<div class="fsbx-w">' + why.map(function (t) { return '<p>' + esc(up(t)) + '.</p>'; }).join('') + '</div>' : '') +
+      (now ? '<div class="fsbx-n">' + now + '</div>' : '') +
+      '<div class="fsbx-f">' + (season ? esc(season) + '. ' : '') + 'Readings to ' + dmy(r.as_of) + '. Click for the full report.</div></div>';
   }
   /* The box opens beside its mark and stays inside the map, under the buttons at the top (25 Dec 2026). A narrow map keeps it above or below. */
+  var noHover = !!(window.matchMedia && matchMedia('(hover: none)').matches);
   function beside2(e) {
     var t = e.tooltip, m = this._map, el = t && t.getElement(); if (!m || !el) return;
-    var s = m.getSize(), pt = m.latLngToContainerPoint(this.getLatLng()), w = el.offsetWidth, h = el.offsetHeight, top = 112, side = s.x > 2 * w + 60;
+    var s = m.getSize(), pt = m.latLngToContainerPoint(this.getLatLng()), w = el.offsetWidth, h = el.offsetHeight, top = 112, side = s.x > 2 * w + 60, clampX = Math.max(w / 2 + 8, Math.min(s.x - w / 2 - 8, pt.x)) - pt.x;
     if (side) {
       var y = Math.max(top + h / 2, Math.min(s.y - 12 - h / 2, pt.y));
       t.options.direction = pt.x + w + 24 < s.x ? 'right' : 'left'; t.options.offset = L.point(t.options.direction === 'right' ? 12 : -12, y - pt.y);
-    } else { t.options.direction = pt.y - h > top ? 'top' : 'bottom'; t.options.offset = L.point(0, t.options.direction === 'top' ? -8 : 10); }
+    } else { t.options.direction = pt.y - h > top ? 'top' : 'bottom'; t.options.offset = L.point(clampX, t.options.direction === 'top' ? -8 : 10); }
     t.update();
   }
   /* The growing regions (crop_signals), so every layer counts over the same 641 as the rail. */
@@ -495,7 +497,7 @@
     try { row.focus({ preventScroll: true }); } catch (e) {}
   }
   /* Phone: the first tap on a box shows its label, a second tap opens the region. */
-  function boxClick(id) { if (phone() && X.tap !== id) { X.tap = id; labels(); return; } X.tap = null; go(id); }
+  function boxClick(id) { if (phone() && X.tap !== id && (X.drawn || []).some(function (d) { return d.p.id === id; })) { X.tap = id; labels(); return; } X.tap = null; go(id); }
   /* Boxes overlap (a 2-degree box sits on its neighbours). The top box is the higher level, then the larger share of the national crop;
      a click that lands in several boxes opens the one whose centre is nearest. */
   var boxRank = function (a, b) { return (a.pri || 0) - (b.pri || 0) || (a.share || 0) - (b.share || 0); };
@@ -578,13 +580,14 @@
             rect = L.rectangle(bounds, Object.assign({ pane: X.pane, bubblingMouseEvents: false }, style));
             rect.on('click', (function (id) { return function (e) { boxClick(pickAt(e.latlng, id)); }; })(p.id)); mains.push(rect);
           }
-          rect.bindTooltip(p.tip, { sticky: true, direction: 'top', className: 'fssat-tip fsdot-tw' });
+          if (!noHover) rect.bindTooltip(p.tip, { sticky: true, direction: 'top', className: 'fssat-tip fsdot-tw' });
           if (p.lab) X.drawn.push({ p: p, lat: p.box[3], lon: (p.box[0] + p.box[2]) / 2 + sh });
           continue;
         }
         var o = off[p.id + ':' + k], mk = L.marker([p.lat, lo], { pane: X.pane, icon: p.quiet ? L.divIcon({ className: 'fsdot', iconSize: [15, 15], html: '<span class="fsd-q' + (p.quiet === 'nd' ? ' is-nd' : '') + '"></span>' }) : p.tick && p.box ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' }) : iconFor(p, o), keyboard: !p.tick, zIndexOffset: p.tick || p.quiet ? -500 : p.lv === 'alert' ? 3000 : p.flag ? 1000 + Math.min(900, order.indexOf(p)) : 0 });
         var by = more[p.id + ':' + k];
-        mk.bindTooltip(p.tip + (by ? '<div class="fsc-m"><span>Also here</span>' + by.slice(0, 3).map(function (q) { return '<div>' + (window.FSEffect ? FSEffect.icon(q.level, 12) : '') + esc(cropName(q.crop_label || q.crop).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + plc(q)) + '</div>'; }).join('') + (by.length > 3 ? '<div>' + (by.length - 3) + ' more, zoom in to see each</div>' : '') + '</div>' : ''), { direction: 'top', offset: [0, p.tick ? -4 : -8], className: 'fssat-tip fsdot-tw' });
+        /* A touch screen has no hover: a tap names the mark or opens the region, so no box covers the small map. */
+        if (!noHover) mk.bindTooltip(p.tip + (by ? '<div class="fsbx-m"><span>Also here</span>' + by.slice(0, 3).map(function (q) { return '<div>' + (window.FSEffect ? FSEffect.icon(q.level, 12) : '') + esc(cropName(q.crop_label || q.crop).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + plc(q)) + '</div>'; }).join('') + (by.length > 3 ? '<div>' + (by.length - 3) + ' more, zoom in to see each</div>' : '') + '</div>' : ''), { direction: 'top', offset: [0, p.tick ? -4 : -8], className: 'fssat-tip fsdot-tw' });
         if (p.row) mk.on('tooltipopen', beside2);
         mk.on('click', function () { boxClick(p.id); });
         if (p.lv === 'alert' || p.lv === 'warning') X.marks.push({ lat: p.lat, lon: lo, lv: p.lv, dx: o ? o[0] : 0, dy: o ? o[1] : 0 });
@@ -608,11 +611,11 @@
     if (!X.drawn || !X.drawn.length) return;
     if (!m.getPane('fsSatLabelPins')) { var pe = m.createPane('fsSatLabelPins'); pe.style.zIndex = 649; }
     /* All signals at world zoom: a country is named once, with its crops, beside its most serious mark. Else 3 labels, 5 from zoom 4. */
-    var size = m.getSize(), world = X.layer === 'none' && m.getZoom() < 4, cap = world ? 7 : m.getZoom() < 4 ? 3 : 5, placed = [], g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
+    var size = m.getSize(), world = !phone() && X.layer === 'none' && m.getZoom() < 4, cap = world ? 7 : m.getZoom() < 4 ? 3 : 5, placed = [], g = L.layerGroup(), mc = m.getContainer().getBoundingClientRect();
     /* A label keeps clear of the news pins and of every Alert, whichever side it stands on. */
     [].forEach.call(m.getContainer().querySelectorAll('.fsn-pin'), function (el) { var r = el.getBoundingClientRect(); if (r.width) placed.push({ l: r.left - mc.left - 3, t: r.top - mc.top - 3, r: r.right - mc.left + 3, b: r.bottom - mc.top + 6 }); });
     var soft = [];   /* Warnings: a label covers one only when no other place is left */
-    X.marks.forEach(function (k) { var q = m.latLngToContainerPoint([k.lat, k.lon]).add([k.dx, k.dy]); (k.lv === 'alert' ? placed : soft).push(k.lv === 'alert' ? { l: q.x - 9, t: q.y - 8, r: q.x + 9, b: q.y + 8 } : { l: q.x - 4, t: q.y - 4, r: q.x + 4, b: q.y + 4 }); });
+    if (!phone()) X.marks.forEach(function (k) { var q = m.latLngToContainerPoint([k.lat, k.lon]).add([k.dx, k.dy]); (k.lv === 'alert' ? placed : soft).push(k.lv === 'alert' ? { l: q.x - 9, t: q.y - 8, r: q.x + 9, b: q.y + 8 } : { l: q.x - 4, t: q.y - 4, r: q.x + 4, b: q.y + 4 }); });
     ['map-mode', 'sat-panel', 'sat-key', 'sat-report'].forEach(function (id) {
       var el = document.getElementById(id); if (!el || el.hidden) return; var r = el.getBoundingClientRect(); if (!r.width) return;
       placed.push({ l: r.left - mc.left - 4, t: r.top - mc.top - 4, r: r.right - mc.left + 4, b: r.bottom - mc.top + 4 });
