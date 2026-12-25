@@ -70,8 +70,12 @@
     });
     if (!rows.length) return '<p class="cp-quiet">No harvest months are on file for the tracked regions.</p>';
     if (rows.every(function (g) { return /^h+$/.test(CmdDetail.strip(g)); })) return '<p class="cp-quiet">Harvested all year in ' + list(rows.map(function (g) { return clink(g.iso); })) + ', so there is no single season to miss.</p>';
-    return '<table class="cx-cal"><caption>Season in the main selling countries, largest tracked region</caption><thead><tr><th scope="col">Country</th><th scope="col"><span class="cx-mon" aria-hidden="true">' + K.MON.map(function (m) { return '<span>' + m.charAt(0) + '</span>'; }).join('') + '</span><span class="sr-only">Season, January to December</span></th></tr></thead><tbody>'
-      + rows.map(function (g) { return '<tr><th scope="row">' + clink(g.iso) + '<small>' + (multi ? esc(cap(g.crop_label || g.crop)) + ', ' : '') + K.regLink(g) + '</small></th><td>' + FSSatCrops.strip(CmdDetail.strip(g)) + '</td></tr>'; }).join('') + '</tbody></table><p class="cx-calk">' + FSEffect.calKey() + '<span class="cx-now-k"><i></i>today</span></p>';
+    var C = FSSatCrops.stage, now = new Date().getUTCMonth(), cells = function (g) {
+      var s = CmdDetail.strip(g);
+      return '<span class="cx-yr" role="img" aria-label="' + esc(K.MON.map(function (m, i) { return m + ' ' + (C[s[i]] || C.o)[0]; }).join(', ')) + '">' + K.MON.map(function (m, i) { return '<i class="is-' + s[i] + (i === now ? ' is-now' : '') + '" style="background:' + (C[s[i]] || C.o)[1] + '" title="' + m + ': ' + esc((C[s[i]] || C.o)[0]) + '">' + m.charAt(0) + '<s>' + m.slice(1) + '</s></i>'; }).join('') + '</span>';
+    };
+    return '<table class="cx-cal"><caption>Season in the main selling countries</caption><tbody>'
+      + rows.map(function (g) { return '<tr><th scope="row">' + clink(g.iso) + '<small>' + (multi ? esc(cap(g.crop_label || g.crop)) + ', ' : '') + K.regLink(g) + '</small></th><td>' + cells(g) + '</td></tr>'; }).join('') + '</tbody></table><p class="cx-calk">' + FSEffect.calKey() + '<span class="cx-now-k"><i></i>this month</span><span>Largest tracked region of each country.</span></p>';
   }
   function enso(r) {
     var en = r.enso, h = K.ENSO[r.m.dataKey], go = '<a href="/?tab=elnino&amp;sub=ensoharvest' + (h ? '&amp;h=' + esc(h) : '') + '">El Niño harvest record</a>';
@@ -94,12 +98,12 @@
     var n = function (c) { return r.sup.regs.filter(function (g) { return g.crop === c; }).length; }, nm = function (c) { return cap(c.replace(/_/g, ' ')); };
     has.sort(function (a, b) { return n(b) - n(a); });
     var st = has.map(function (c, i) { var t = FSEffect.stress(c); return !t ? '' : i ? '<details class="cp-fold"><summary>' + esc(nm(c)) + '</summary>' + t + '</details>' : (has.length > 1 ? '<h4>' + esc(nm(c)) + '</h4>' : '') + t; }).join('');
-    var cal = calendar(r, X), en = enso(r); if (!st && !cal && !en) return null;
+    var en = enso(r); if (!st && !en) return null;
     var S1 = D[has[0]] || {}, stg = { planting: 'planting', early: 'early growth', middle: 'flowering', filling: 'grain fill', harvest: 'harvest', q4: '10 to 12 months before harvest', q3: '7 to 9 months before harvest', q2: '4 to 6 months before harvest', q1: '1 to 3 months before harvest' }, sd = { dry: 'dry weather', wet: 'wet weather', hot: 'heat', cold: 'cold', flood: 'flood water' }, w = [];
     Object.keys(stg).forEach(function (k) { Object.keys(sd).forEach(function (s) { var c = (S1[k] || {})[s], t = c && c.tested; if (c && c.w > 1 && t && t.harmful) w.push({ k: k, s: s, v: t.mean_pct }); }); });
     w.sort(function (a, b) { return a.v - b.v; });
     if (w[0]) o.verdict = cap(sd[w[0].s]) + (/^\d/.test(stg[w[0].k]) ? ' ' : ' during ') + stg[w[0].k] + ' costs ' + (has.length > 1 ? esc(nm(has[0]).toLowerCase()) : 'the crop') + ' most: national harvests ended ' + Math.abs(Math.round(w[0].v)) + '% below trend on average after such seasons, in our record of past harvests.';
-    o.html = '<div class="cx-hurts"><div>' + st + '</div><div>' + cal + en + '</div></div>';
+    o.html = '<div class="cx-hurts"><div>' + st + '</div><div>' + en + '</div></div>';
     return o;
   }
 
@@ -130,5 +134,5 @@
   }
   var _mbHtml = function (B, c) { return typeof _mbCrop === 'function' ? '<h4>Market brief, rule-based</h4>' + _mbCrop(B, c) : ''; };
 
-  window.CmdRisk = { rules: rules, hurts: hurts, news: news, method: method };
+  window.CmdRisk = { calendar: calendar, rules: rules, hurts: hurts, news: news, method: method };
 })();

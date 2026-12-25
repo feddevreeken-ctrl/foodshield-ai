@@ -1,8 +1,8 @@
 /* FoodShield - Commodities tab, the page of one commodity (window.CmdDetail). Loaded by js/cmd-page.js on first open.
    One question per section, in the order a trader works through them:
-     header   is supply at risk: the answer, world exports as one bar with the part in flagged fields coloured by level, what it means,
-              and the price, stocks and harvest line beside it;
-     Where    production map with the tracked regions, then every flagged place under its country: level, cause, stage, next harvest;
+     header   is supply at risk: the answer beside the production map with its flagged fields; world exports as one bar, a segment per
+              seller with its flagged part and its next harvest; then the price and the stocks, each with its own history;
+     Where    every flagged place under its country: level, cause, stage, next harvest; the largest producers and the season of the sellers;
      Stocks   production and stocks-to-use by season (USDA), this season's balance;
      Price    against the same month in earlier years (js/cmd-chart.js), and what pushes it;
      Trade    who sells, with the flagged part of each share, and who buys from flagged countries;
@@ -135,7 +135,7 @@
     if (!sp.rows.length) return 'No ' + esc(n) + ' field is flagged today: ' + many(sp.areas, 'growing region', 'growing regions') + ' checked, as of ' + esc(day(K.csAsOf())) + '.';
     var c = K.isos(sp.rows), names = function (L) { return list(L.map(word)).replace(/ and /, ' or '); };
     if (r.m.dataKey === 'pulses') return 'Beans, peas, chickpeas, lentils or cowpeas are flagged in ' + many(c.length, 'country', 'countries') + '. Trade is on file for all pulses together, so the share of exports at risk is not known.';
-    if (A.sum < 1) return 'Little of world trade is at risk: under 1% of world exports grows at Warning or Alert.' + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch: one early reading is off, which on its own has not meant a poor harvest.' : '');
+    if (A.sum < 1) return 'Little of world trade is at risk: under 1% of world exports grows at Warning or Alert.' + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch, an early reading that on its own has not meant a poor harvest.' : '');
     /* The largest part leads; a level that covers under 1% of exports comes second, with that share. */
     var on = ['alert', 'warning'].filter(function (l) { return A.show[l] >= 1; }).sort(function (a, b) { return A.show[b] - A.show[a]; }), few = ['alert', 'warning'].filter(function (l) { return on.indexOf(l) < 0 && sp.rows.some(function (x) { return x.level === l; }); });
     return 'Fields behind <b>' + A.total + '%</b> of world ' + esc(K.adj(r.m)) + ' exports are under stress' + (on.length > 1 ? ': ' + list(on.map(function (l) { return A.show[l] + '% at ' + word(l); })) : (few.length ? ', almost all at ' : ', all at ') + word(on[0])) + '.'
@@ -165,41 +165,46 @@
     oth.dark = Math.max(0, oth.share - small.reduce(function (a, o) { return a + (unread(o) ? 0 : o.share); }, 0)); big.forEach(function (o) { o.dark = unread(o) ? o.share : 0; });
     var hatch = known && (oth.dark >= 0.5 || big.some(function (o) { return o.dark; })), fill = function (o) { return LVS.map(function (l) { return o.by[l] > 0.05 ? '<i style="width:' + (100 * o.by[l] / o.share).toFixed(2) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + (known && o.dark > 0.05 ? '<i class="is-u" style="width:' + (100 * o.dark / o.share).toFixed(1) + '%"></i>' : ''); };
     var note = function (o) { return !known ? '' : o.flagged >= 0.5 ? Math.round(100 * o.flagged / o.share) + '% flagged' : o.iso && o.level == null ? 'not tracked' : o.iso && o.level === 'no_data' ? 'no reading' : o.flagged > 0.05 ? 'under ' + Math.ceil(100 * o.flagged / o.share) + '% flagged' : 'no flag'; };
-    var seg = function (o, nm) { return '<li style="flex:' + o.share.toFixed(2) + ' 1 0"><span class="cx-n">' + nm + ' <b>' + Math.round(o.share) + '%</b></span><span class="cx-b">' + fill(o) + '</span><small>' + note(o) + '</small></li>'; };
+    var seg = function (o, nm) { return '<li style="flex:' + o.share.toFixed(2) + ' 1 0"><span class="cx-n">' + nm + ' <b>' + Math.round(o.share) + '%</b></span><span class="cx-b">' + fill(o) + '</span><small>' + note(o) + (o.iso && o.level != null && harvestOf(r, o.iso) && o.share * W / 100 > 136 ? '<br>harvest ' + esc(harvestOf(r, o.iso).replace(/^All/, 'all')) : '') + '</small></li>'; };
     if (oth.share < 0.5) oth = null;
     var key = known && A.total >= 1 ? LVS.filter(function (l) { return A.by[l] > 0.05; }).map(function (l) { return '<span><i style="background:' + FSCrop.colour[l] + '"></i>' + word(l) + '</span>'; }).join('') + '<span><i class="is-0"></i>Not flagged</span>' + (hatch ? '<span><i class="is-u"></i>Not tracked</span>' : '') : '';
     return '<figure class="cx-exp"><figcaption>Who ships the world\'s ' + esc(K.lower(r.m)) + ' (share of exports, ' + r.mx.year + ')' + (key ? ' and how much grows in flagged fields' : '') + key + '</figcaption><ol>' + big.map(function (o) { return seg(o, clink(o.iso)); }).join('') + (oth ? seg(oth, 'Others') : '') + '</ol></figure>';
   }
-  function meaning(r, X, B) {
-    var L = [], sp = r.sup, F = sp ? sp.rows.slice().sort(function (a, b) { return FSEffect.stake(b) - FSEffect.stake(a) || FSEffect.stakeAll(b) - FSEffect.stakeAll(a) || RANK[a.level] - RANK[b.level]; }) : [], add = function (k, t) { L.push('<li><b>' + k + '.</b> ' + t + '</li>'); };
+  function meaning(r, X, B, A) {
+    var L = [], sp = r.sup, F = sp ? sp.rows.slice().sort(function (a, b) { return (A.sum >= 1 ? FSEffect.stake(b) - FSEffect.stake(a) : 0) || FSEffect.stakeAll(b) - FSEffect.stakeAll(a) || RANK[a.level] - RANK[b.level]; }) : [], add = function (k, t) { L.push('<div><dt>' + k + '</dt><dd>' + t + '</dd></div>'); };
     if (F.length) {
       var x = F[0], e = x.effect || {}, h = e.harvest, p = e.record, t = e.timing || {}, c = clink(x.iso);
-      if (h && h.linked && h.fits !== 'no') add('Harvest', c + ' is the largest seller with flagged fields. In past seasons, not this one, its ' + h.low_n + ' harvests with the weakest fields ended ' + Math.abs(Math.round(h.mean_pct)) + '% ' + (h.mean_pct < 0 ? 'below' : 'above') + ' trend on average, ' + h.below + ' of them below it. ' + (e.season ? cap(K.seasonNote(e)) : 'It is ' + K.seasonNote(e)) + '.');
-      else if (p && p.mean_pct != null && p.harmful) add('Harvest', 'No estimate for this season. In the past, after a ' + esc(p.side) + ' ' + esc(p.stage_label || p.stage) + ', national harvests ended ' + Math.abs(p.mean_pct).toFixed(p.mean_pct > -1 ? 1 : 0) + '% below trend on average (' + p.cases + ' seasons in ' + p.countries + ' countries).');
-      else add('Harvest', h && h.fits === 'no' ? 'In ' + c + ' rain this late mostly costs quality, so no loss of volume is estimated.' : !h ? 'The link between weak fields and the national harvest is not tested for ' + c + ', so no loss is estimated.' : 'For ' + c + ' the record shows no proven link between weak fields and the national harvest, so no loss is estimated.');
+      if (h && h.linked && h.fits !== 'no') add('Past weak seasons', 'The ' + h.low_n + ' past seasons with the weakest fields in ' + c + ' ended ' + Math.abs(Math.round(h.mean_pct)) + '% ' + (h.mean_pct < 0 ? 'below' : 'above') + ' trend on average, ' + h.below + ' of them below it. ' + (e.season ? cap(K.seasonNote(e)) : 'It is ' + K.seasonNote(e)) + '.');
+      else if (p && p.mean_pct != null && p.harmful) add('Past weak seasons', 'No estimate for this season. In the past, after a ' + esc(p.side) + ' ' + esc(p.stage_label || p.stage) + ', national harvests ended ' + Math.abs(p.mean_pct).toFixed(p.mean_pct > -1 ? 1 : 0) + '% below trend on average (' + p.cases + ' seasons in ' + p.countries + ' countries).');
+      else add('Loss estimate', h && h.fits === 'no' ? 'None: rain this late in ' + c + ' costs quality, not volume.' : !h ? 'None: weak fields are not tested against harvests in ' + c + '.' : 'None: weak fields have no proven link to harvests in ' + c + '.');
       var on = sp.regs.some(function (g) { return g.perennial && (x.regions || []).indexOf(g.id) >= 0 && strip(g)[new Date().getUTCMonth()] === 'h'; }) || t.months === 0;
       var now = { planting: 'planting is under way', growing: 'the crop is growing now', 'grain fill': 'the grain is filling now', 'off season': 'the fields are between seasons now' }[t.stage];
-      if (t.harvest) add('Timing', /^all year$/i.test(t.harvest) ? c + ' harvests all year.' : c + ' harvests ' + esc(t.harvest) + (!on && t.months > 0 ? ', in ' + many(t.months, 'month', 'months') : on ? ', which is on now' : '') + (now && !on ? '; ' + now : '') + '.');
+      if (t.harvest) add('Next harvest', /^all year$/i.test(t.harvest) ? c + ': all year.' : c + ': ' + esc(t.harvest) + (!on && t.months > 0 ? ', in ' + many(t.months, 'month', 'months') : on ? ', which is on now' : '') + (now && !on ? '; ' + now : '') + '.');
       var free = X.filter(function (o) { return o.level === 'none' && o.share >= 1; }).slice(0, 3);
-      if (free.length) add('Other sellers', list(free.map(function (o) { var hv = harvestOf(r, o.iso); return clink(o.iso) + ' (' + Math.round(o.share) + '%' + (hv ? ', harvest ' + esc(hv.replace(/^A/, function (x) { return /^All/.test(hv) ? 'a' : x; })) : '') + ')'; })) + (free.length > 1 ? ' have' : ' has') + ' no flag. The % is the share of world exports.');
-      if (B[0] && r.m.dataKey !== 'pulses') add('Buyers', clink(B[0].iso) + ' buys most from countries at Warning or Alert: ' + K.tonnes(B[0].t) + ' in ' + r.mx.year + ', ' + Math.round(Math.min(100, B[0].share)) + '% of its imports.');
+      if (free.length) add('No flag', free.map(function (o) { var hv = harvestOf(r, o.iso); return clink(o.iso) + ', ' + Math.round(o.share) + '% of exports' + (hv ? ', harvest ' + esc(hv.replace(/^All/, 'all')) : ''); }).join('<br>'));
+      if (B[0] && r.m.dataKey !== 'pulses') add('Most exposed', clink(B[0].iso) + ' buys most from countries at Warning or Alert: ' + K.tonnes(B[0].t) + ' in ' + r.mx.year + ', ' + Math.round(Math.min(100, B[0].share)) + '% of its imports.');
     } else if (X.length) {
       add('Sellers', clink(X[0].iso) + ' ships ' + Math.round(X[0].share) + '% of world exports' + (X.length > 2 ? '; the three largest ' + Math.round(X[0].share + X[1].share + X[2].share) + '%' : '') + '.');
       var one = singles(r).filter(function (f) { var it = r.mx.top_importers.find(function (q) { return q.iso === f.to; }), cv = coverage(f.to, r.m.dataKey, it ? it.t : null); return cv == null || cv >= 0.5; })[0];
       if (one) add('Buyers', clink(one.to) + ' gets ' + Math.round(one.share_of_importer_pct) + '% of its imports from ' + clink(one.from) + '.');
     }
-    return L.length ? '<ul class="cx-mean">' + L.join('') + '</ul>' : '';
+    return L.length ? '<dl class="cx-mean">' + L.join('') + '</dl>' : '';
   }
-  function quote(r) {
-    var p = r.p, b = bal(r) || psdBalance(r), pc = (brief(r) || {}).price, rows = [], add = function (k, v, n) { rows.push('<tr><th scope="row">' + k + '</th><td>' + v + '</td><td>' + n + '</td></tr>'); };
+  /* Price and stocks: the figure, what it is measured against, and its own history. Columns: solid = past seasons, dashed = USDA projection. */
+  function market(r) {
+    var p = r.p, b = bal(r) || psdBalance(r), pc = (brief(r) || {}).price, n = esc(K.lower(r.m)), H = (b && b.history) || [];
+    var cell = function (h, big, say, fig, src) { return '<section><div><h3>' + h + '</h3>' + (big ? '<b>' + big + '</b>' : '') + '<p>' + say + '</p>' + (src ? '<small>' + src + '</small>' : '') + '</div>' + (fig || '') + '</section>'; }, P, Q;
     if (p) {
-      add('Price', K.money(p, p.value), esc(p.label) + ', ' + esc(mon(p.month)));
-      add('Change', p.chg12 == null ? 'n/a' : pct(p.chg12), 'on the year; ' + (p.chg1 == null ? 'n/a' : pct(p.chg1)) + ' on the month');
-      if (pc && pc.percentile_10y != null) add('Price level', 'Higher than ' + pc.percentile_10y + '%', 'of the last ' + (pc.n_months || 120) + ' months');
-    } else add('Price', r.stopped ? 'Ended' : 'None', r.stopped ? 'World Bank series ended ' + esc(mon(r.stopped.month)) : !LIVE.pink_sheet ? 'the World Bank file did not load' : 'no world price on file');
-    if (b) add('Stocks to use', b.stocks_to_use_pct.toFixed(1) + '%', esc(b.marketing_year) + (b.only ? ', world, USDA projection' : ', five-year average ' + b.stocks_to_use_5y_avg_pct.toFixed(1) + '%'));
-    else if (r.m.cat !== 'INPUT') add('Stocks to use', K.BRIEF[r.m.dataKey] && S.st.briefs !== 'ok' ? 'Did not load' : 'Not on file', K.BRIEF[r.m.dataKey] && S.st.briefs !== 'ok' ? 'reload to retry' : 'no world stocks figure for ' + esc(K.lower(r.m)));
-    return '<table class="cx-quote"><caption>Market now</caption><tbody>' + rows.join('') + '</tbody></table>';
+      var v = p.H.slice(-60).map(function (h) { return h.value; });
+      P = cell('Price', K.money(p, p.value), (p.chg12 == null ? '' : pct(p.chg12) + ' on the year') + (p.chg1 == null ? '' : ', ' + pct(p.chg1) + ' on the month') + (pc && pc.percentile_10y != null ? '. Higher than in ' + pc.percentile_10y + '% of the last ' + (pc.n_months || 120) + ' months' : '') + '.',
+        '<figure>' + K.spark(p) + '<figcaption>5 years: low ' + K.money(p, Math.min.apply(null, v)).replace('/MT', '') + ', high ' + K.money(p, Math.max.apply(null, v)).replace('/MT', '') + '</figcaption></figure>', esc(p.label) + ', World Bank, ' + esc(mon(p.month)));
+    } else P = cell('Price', '', r.stopped ? 'No current world price: the World Bank series ended in ' + esc(mon(r.stopped.month)) + '.' : !LIVE.pink_sheet ? 'The World Bank file did not load; reload to retry.' : 'No world benchmark price for ' + n + '.');
+    if (b) {
+      var avg = b.stocks_to_use_5y_avg_pct, d = b.stocks_to_use_pct - avg, mx = Math.max.apply(null, H.map(function (h) { return h.stocks_to_use_pct; }).concat(avg || 0));
+      Q = cell('Stocks', b.stocks_to_use_pct.toFixed(1) + '% of a year\'s use', b.only ? 'No earlier seasons on file to compare with.' : Math.abs(d) < 0.05 ? 'At the five-year average.' : Math.abs(d).toFixed(1) + ' points ' + (d < 0 ? 'below' : 'above') + ' the five-year average of ' + avg.toFixed(1) + '%.',
+        H.length > 2 ? '<figure><span class="cx-sb" role="img" aria-label="' + esc(H.map(function (h) { return h.my + ' ' + h.stocks_to_use_pct.toFixed(1) + '%'; }).join(', ')) + '">' + H.map(function (h, i) { return '<i' + (i === H.length - 1 ? ' class="is-p"' : '') + ' style="height:' + (100 * h.stocks_to_use_pct / mx).toFixed(1) + '%"></i>'; }).join('') + '<u style="bottom:' + (100 * avg / mx).toFixed(1) + '%"></u></span><figcaption>' + esc(H[0].my) + ' to ' + esc(H[H.length - 1].my) + ', line = average</figcaption></figure>' : '', esc(b.marketing_year) + ', USDA projection');
+    } else if (r.m.cat !== 'INPUT') Q = cell('Stocks', '', K.BRIEF[r.m.dataKey] && S.st.briefs !== 'ok' ? 'The stocks file did not load; reload to retry.' : 'No world stocks figure on file for ' + n + '.');
+    return '<div class="cx-mkt">' + P + (Q || '') + '</div>';
   }
 
   /* ---------- Where ---------- */
@@ -247,12 +252,13 @@
       return '<tbody><tr class="cx-c"><th colspan="6" scope="rowgroup"><span>' + clink(x.iso) + (multi ? ', ' + esc(String(x.crop_label || x.crop).toLowerCase()) : '') + '</span> <small>' + esc(facts.join('; ')) + '</small>' + (FSEffect.cause(x) ? '<em>' + esc(FSEffect.cause(x)) + '</em>' : '') + '</th></tr>' + c.L.slice(0, n).map(tr).join('') + more(c, n) + '</tbody>';
     };
     var tbl = function (a, n) { return ph ? a.map(function (c) { return body(c, n); }).join('') : '<table class="cx-places"><thead><tr><th scope="col">Place</th><th scope="col">Level</th><th scope="col">What the readings say</th><th scope="col">Stage now</th><th scope="col">Next harvest</th><th scope="col" class="n">Of national area</th></tr></thead>' + a.map(function (c) { return body(c, n); }).join('') + '</table>'; };
-    return FSEffect.key() + tbl(main, ph ? 2 : 4) + (rest.length ? '<details class="cp-fold"><summary>' + (r.m.dataKey === 'pulses' ? 'The other ' + rest.length + ' flagged crops, by country' : many(rest.length, 'more flagged country', 'more flagged countries') + ', smaller in world trade') + '</summary>' + tbl(rest, 2) + '</details>' : '');
+    return tbl(main, ph ? 2 : 4) + (rest.length ? '<details class="cp-fold"><summary>' + (r.m.dataKey === 'pulses' ? 'The other ' + rest.length + ' flagged crops, by country' : many(rest.length, 'more flagged country', 'more flagged countries') + ', smaller in world trade') + '</summary>' + tbl(rest, 2) + '</details>' : '') + '<div class="cb-lv"><h4>What the levels mean</h4>' + FSEffect.key() + '</div>';
   }
-  function where(r, regs) {
+  function where(r, regs, X) {
     var o = { id: 'cp-s-where', nav: 'Where', label: r.sup ? 'Where are the fields, and which are in trouble?' : 'Where does it come from?' }, sp = r.sup, n = K.lower(r.m), nf = regs.filter(function (g) { return RANK[g.level] != null; }).length, nd = regs.filter(function (g) { return g.level === 'no_data'; }).length;
-    o.html = '<div class="cx-where"><figure class="cp-map" data-cpgrow="1"><div class="cp-mapsvg"></div><figcaption></figcaption></figure><div class="cx-prod" data-cpprod="1"></div></div>'
-      + (r.supWait ? (r.supWait === 'failed' && S.st.cs === 'ok' ? '<p class="cp-quiet">The crop monitor file has no rows for this crop.</p>' : K.failed('cs')) : sp && sp.rows.length ? places(r, regs) : '');
+    var cal = CmdRisk.calendar(r, X);
+    o.html = (r.supWait ? (r.supWait === 'failed' && S.st.cs === 'ok' ? '<p class="cp-quiet">The crop monitor file has no rows for this crop.</p>' : K.failed('cs')) : sp && sp.rows.length ? places(r, regs) : '')
+      + '<div class="cx-where">' + (cal ? '<div>' + cal + '</div>' : '') + '<div class="cx-prod" data-cpprod="1"></div></div>';
     if (sp) o.verdict = (nf ? nf + ' of ' + sp.areas + ' tracked growing regions are flagged, in ' + many(K.isos(sp.rows).length, 'country', 'countries') + '.' : 'None of the ' + sp.areas + ' tracked growing regions is flagged.') + (nd ? ' ' + many(nd, 'region has', 'regions have') + ' no reading.' : '');
     else if (!r.supWait) o.verdict = 'No growing regions are tracked for ' + esc(n) + ', so there is no field reading here.';
     if (sp) o.prov = 'Satellite greenness (NOAA STAR) to ' + esc(day(asOf('vhi'))) + ' and rain (CHIRPS) to ' + esc(day(asOf('rain'))) + ', observed. Harvest record: FAOSTAT yields since 1982. Open a place for its full reading.';
@@ -268,7 +274,7 @@
       P = production(r.m, true); lost = !P;   // USDA PSD never arrived (15 s): the commodity_flows rows, else say so
     }
     if (!P && !regs.length) {
-      root.querySelector('.cx-where').innerHTML = '<p class="cp-quiet">' + (lost ? 'Production by country did not load in this session.' : 'Production by country is not on file for ' + esc(name) + '.') + '</p>'; return;
+      fig.remove(); side.innerHTML = '<p class="cp-quiet">' + (lost ? 'Production by country did not load in this session.' : 'Production by country is not on file for ' + esc(name) + '.') + '</p>'; return;
     }
     if (P) {
       var T = P.rows.slice(0, 8);
@@ -276,7 +282,8 @@
         + T.map(function (x) { return '<tr><td>' + (x.iso === 'EU27' ? 'EU-27' : clink(x.iso)) + (x.mod ? ' <span class="cp-mute">modelled</span>' : '') + '</td><td class="n">' + (x.kt / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: x.kt < 1000 ? 2 : 1 }) + '</td><td class="cp-share"><span class="cp-shb"><i style="width:' + Math.max(2, Math.min(100, x.share)).toFixed(0) + '%"></i></span><span class="cp-shn">' + share(x.share) + '</span></td></tr>'; }).join('')
         + '</tbody></table>' + provNote(esc(P.src) + (P.psd ? '; ' + esc(P.year) + ' is a projection.' : '.'));
     } else side.innerHTML = '<p class="cp-quiet">' + (lost ? 'Production by country did not load in this session.' : 'Production by country is not on file for ' + esc(name) + '.') + '</p>';
-    fig.querySelector('figcaption').innerHTML = CmdChart.growsKey(P, regs.length > 0);
+    fig.querySelector('figcaption').innerHTML = CmdChart.growsKey(P, regs);
+    fig._tags = r.sup ? r.sup.rows.slice().sort(function (a, b) { return FSEffect.stake(b) - FSEffect.stake(a) || FSEffect.stakeAll(b) - FSEffect.stakeAll(a); }).slice(0, 5).map(function (x) { return { iso: x.iso, crops: [x.crop], text: K.cname(x.iso) }; }) : [];
     CmdChart.grows(fig, P, regs, name);
   }
 
@@ -378,9 +385,9 @@
     var m = K.meta(dk); if (!m) return;
     var r = K.row(m), c = r.sup && r.sup.crops, regs = c ? r.sup.regs : [], X = exporters(r), B = buyers(r), A = atRisk(r, X), nb = K.neighbours(dk);
     var step = function (x, k) { return x ? '<a class="cx-step is-' + k + '" href="' + esc(K.href(x.dataKey)) + '" data-cpgo="' + esc(x.dataKey) + '"><span class="sr-only">' + (k === 'prev' ? 'Previous commodity: ' : 'Next commodity: ') + '</span>' + esc(K.title(x)) + '</a>' : ''; };
-    var secs = [where(r, regs), balance(r), price(r, A), trade(r, X, B), CmdRisk.rules(r), CmdRisk.hurts(r, X), CmdRisk.news(r)].filter(Boolean);
+    var secs = [where(r, regs, X), balance(r), price(r, A), trade(r, X, B), CmdRisk.rules(r), CmdRisk.hurts(r, X), CmdRisk.news(r)].filter(Boolean);
     root.innerHTML = '<article class="cp cx" aria-labelledby="cp-title"><nav class="cx-top" aria-label="Commodities"><a class="cp-back" href="' + esc(typeof cleanPaths === 'function' && !cleanPaths() ? '?tab=commodities' : '/commodities') + '" data-cpback>All commodities</a><span>' + step(nb.prev, 'prev') + step(nb.next, 'next') + '</span></nav>'
-      + '<header class="cx-head"><h2 id="cp-title" tabindex="-1">' + esc(K.title(m)) + '</h2>' + level(r, A) + '<p class="cx-ans">' + answer(r, A) + '</p>' + (A.total >= 1 && r.m.dataKey !== 'pulses' ? '<p class="cx-stake">' + K.STAKE + '</p>' : '') + bar(r, X, A) + '<div class="cx-now">' + meaning(r, X, B) + quote(r) + '</div></header>'
+      + '<header class="cx-head"><div class="cx-lead"><div><h2 id="cp-title" tabindex="-1">' + esc(K.title(m)) + '</h2>' + level(r, A) + '<p class="cx-ans">' + answer(r, A) + '</p>' + meaning(r, X, B, A) + '</div><figure class="cp-map" data-cpgrow="1"><div class="cp-mapsvg"></div><figcaption></figcaption></figure></div>' + market(r) + bar(r, X, A) + '</header>'
       + '<nav class="cp-toc" aria-label="On this page"><span class="cp-toc-id"><b>' + esc(K.title(m)) + '</b></span><ul>' + secs.map(function (s) { return '<li><a href="#' + s.id + '" data-cpjump="' + s.id + '">' + esc(s.nav) + '</a></li>'; }).join('') + '</ul></nav>'
       + secs.map(function (s) { return '<section class="cx-sec' + (s.html ? '' : ' is-thin') + '" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><h3 id="' + s.id + '-h">' + esc(s.label) + '</h3>' + (s.verdict ? '<p class="cp-vl">' + s.verdict + '</p>' : '') + (s.html || '') + (s.prov ? provNote(s.prov) : '') + '</section>'; }).join('')
       + CmdRisk.method(r, production(m)) + '</article>';
