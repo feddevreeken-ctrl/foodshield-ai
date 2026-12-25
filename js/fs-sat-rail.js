@@ -467,21 +467,21 @@
   function means(key) {
     var D = X.D, L = { lede: '', now: '', next: '' };
     var tx = {
-      ndvi: ['A brown mark is a growing region whose vegetation health (NOAA VHI) is below normal for the week; dark brown is drought. Under the boxes, the imagery is greenness: green is live plants, tan is bare soil or a cut field.',
-             'Stress at flowering and grain fill costs the most yield. NOAA posts a new week every Wednesday.'],
-      lst: ['A large dot with a dashed ring is an early-warning point with a run of hot days (ERA5, modelled). Lighter red in the imagery is hotter ground, not air. Dry or bare land heats up more than watered crops, so a hot patch in a crop belt often means plants are short of water.',
-            'Ground above about 40 °C while a crop flowers can cut yield. Check the 46-day heat odds in the region report.'],
-      soil: ['A large brown dot with a dashed ring is an early-warning point with a dry root zone, a blue-teal one a wet root zone (ERA5, modelled). In the imagery teal is wet soil and brown is dry, down to 1 m. Dry soil at planting delays sowing; dry at flowering cuts yield; waterlogged soil stalls harvest.',
-             'The next 46 days of rain decide whether a dry root zone recovers. This is a model reading, not a measurement.'],
-      rain: ['A brown mark is a growing region with clearly less rain than normal over 30 days (SPI -1 or lower); a blue-teal outline is very wet, and a filled one is too wet for its crop now; grey hatch is the dry season. The imagery under it is one day of rain, in mm per hour; crops answer to weeks, which the boxes show.',
-             'Dry spells at planting delay sowing; heavy rain at harvest spoils grain in the field.'],
-      sst: ['Red sea is warmer than normal for the month, blue is cooler. A warm band along the equatorial Pacific, inside the box, is El Niño.',
-            'El Niño moves rain belts for about a year: southern Africa, Australia and Southeast Asia tend to dry out, southeast South America to get wetter.'],
-      fires: ['A flame marks a growing region with more fire detections than the same week last year. The red specks in the imagery are hot spots seen from orbit on the date: a wildfire, a field being burned, or a gas flare.',
-              'Fires around harvest are mostly farmers burning stubble. Fires in standing crops, or far above last year, point to wildfire.'],
-      flood: ['Bright blue is flood water the satellite saw in the last three days; grey-blue is land that floods most years. A blue box is a growing region with flood water near it. River dots run brown (low flow) through grey to blue (high flow).',
-              'A river rising into a harvest region is the case to watch: flooded fields cannot be harvested and roads to market close.'] };
-    var t = tx[key] || ['Each filled mark is one growing region with a flag: a small yellow dot is Watch, an orange dot is Warning, a red triangle is Alert. White line marks are news and conflict; they never change a crop level.', 'the list on the right, which puts the most world exports at risk first. Pick one layer above to see the reading behind a flag.'];
+      ndvi: ['Brown marks are growing regions where the plants are weaker than normal for this week. In the picture, green is live plants and tan is bare or cut fields.',
+             'Weak plants at flowering and grain fill cost the most yield.'],
+      lst: ['A dashed ring marks a growing region with a run of hot days. In the picture, lighter red is hotter ground, not hotter air.',
+            'Ground above about 40 °C while a crop flowers can cut the yield.'],
+      soil: ['Brown is dry soil and teal is wet soil, down to 1 m. A dashed ring marks a growing region that is clearly too dry or too wet.',
+             'Dry soil at flowering cuts the yield. Wet soil at harvest keeps machines off the field.'],
+      rain: ['Brown marks had clearly less rain than normal over the last 30 days, blue-teal marks clearly more. The picture under them shows one day of rain.',
+             'Dry weather at planting delays sowing. Heavy rain at harvest spoils grain in the field.'],
+      sst: ['Red sea is warmer than normal, blue is cooler. A warm band along the equator in the Pacific is El Niño.',
+            'El Niño often dries out southern Africa, Australia and Southeast Asia, and brings rain to southeast South America.'],
+      fires: ['A flame marks a growing region with more fires than in the same week last year. Red specks are hot spots seen from space.',
+              'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
+      flood: ['Bright blue is flood water seen in the last three days. A blue box is a growing region with flood water near it, and river dots run from brown (low) to blue (high).',
+              'Flooded fields cannot be harvested, and roads to market close.'] };
+    var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'the list beside the map, which puts the most world exports at risk first.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = 'Watch: ' + t[1];

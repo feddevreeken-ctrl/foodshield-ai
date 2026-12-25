@@ -362,13 +362,11 @@
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '', X.err.gdacs ? noRow('Flood feed missing (GDACS), so no floods are shown') : '',
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
-        'All growing regions, before any side-panel filter, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '.',
-        'Every flagged region is one mark. The size shows the level, not the crop area.',
-        'Zoomed out, marks step a few pixels aside so none covers another, and one country\'s marks stand together. Zoom in for the exact place.',
-        pl(ticks, 'region has', 'regions have') + ' no flag; they show when you zoom in.',
-        X.err.gdacs ? '' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), ' + dm(X.m.gdacs.generated_at) + '.',
-        X.err.fires ? '' : pl(fire.length, 'fire box', 'fire boxes') + ' above last year, on the Fires layer.',
-        'Levels: FoodShield rules on NOAA VHI, CHIRPS and ERA5.'].filter(Boolean)]);
+        'Each mark is one growing region. A bigger mark is a higher level, not a larger crop.',
+        'Marks move a little so that none covers another. Zoom in for the exact place, and for the ' + ticks.toLocaleString('en-GB') + ' regions without a flag.',
+        X.err.gdacs || !X.floods.length ? '' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' on ' + dm(X.m.gdacs.generated_at) + ' (GDACS).',
+        X.err.fires || !fire.length ? '' : pl(fire.length, 'region has', 'regions have') + ' more fires than last year: see the Fires layer.',
+        'Sources: NOAA plant health, CHIRPS rain and ERA5 heat and soil, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '.'].filter(Boolean)]);
     return { pts: pts, count: count + X.floods.length, line: line };
   }
 
