@@ -459,7 +459,8 @@ def main() -> int:
             v = style[other]
             check(f"site tab bar ({other}) keeps its own treatment",
                   # 2026-12-24 (owner: redo the Analyse tab): plain sans labels there; About keeps its own
-              bool(v) and (v["tt"], v["ff"]) == (("none", "Geist") if other == "scenario" else ("uppercase", "Geist Mono")), str(v))
+              # 2026-12-25 consistency round: About uses the same plain sans labels
+              bool(v) and (v["tt"], v["ff"]) == ("none", "Geist"), str(v))
         check("El Nino tab bar uses the panel register",
               style["elnino"] and style["elnino"]["tt"] == "none", str(style["elnino"]))
         check("site type tokens are untouched",
@@ -2567,7 +2568,7 @@ def main() -> int:
                     const head = document.querySelector('#enso-mapwrap > .enso-plate-h').getBoundingClientRect();
                     const map = document.querySelector('#enso-map').getBoundingClientRect();
                     const search = document.querySelector('.enso-country-search');
-                    const zb = [...document.querySelectorAll('#enso-map .enso-map-tools button')].map(b => b.textContent.trim()), zoom = ['Zoom in', 'Zoom out', 'Reset'].every(t => zb.includes(t));
+                    const zb = [...document.querySelectorAll('#enso-map .enso-map-tools button')].map(b => b.querySelector('.sr-only')?.textContent.trim()), zoom = ['Zoom in', 'Zoom out', 'Reset'].every(t => zb.includes(t));
                     const tools = document.querySelector('#enso-map .enso-map-tools');
                     const t = tools && tools.getBoundingClientRect();
                     return JSON.stringify(labels) === JSON.stringify(expected)

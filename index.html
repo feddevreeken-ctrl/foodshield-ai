@@ -31250,7 +31250,7 @@ function _newsArticleNote(it) {
     <span class="provenance-badge news-note-mark" title="${isAI
       ? 'Written by a language model from the corridor figures shown. The numbers are computed in the build and the sentence is checked against them, so the model cannot add a figure.'
       : 'Composed in the build from the corridor figures shown. No language model involved.'}">${isAI ? 'AI' : 'CALC'}</span>
-    <span class="news-note-text">${_escFeed(n.note)}</span>
+    <span class="news-note-text">${_escFeed(_mtText(n.note))}</span>
   </div>`;
 }
 
@@ -41504,6 +41504,8 @@ function _ewDetail(r, D) {
 
 // v32 — escape third-party feed strings (ReliefWeb/GDACS titles etc.) before they
 // hit innerHTML. A feed item containing markup must render as text, not execute.
+/* The feeds keep thousand tonnes as "kt"; the page always writes MT. */
+function _mtText(s){ return String(s==null?'':s).replace(/(\d[\d,]*(?:\.\d+)?)[\s\u202f\u00a0]?kt\b/g, function(m,n){ var v=parseFloat(n.replace(/,/g,''))*1000; return v>=1e6 ? (v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+' million MT' : v.toLocaleString('en-US',{maximumFractionDigits:0})+' MT'; }); }
 function _escFeed(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 /* 2026-12-14 — entity links. A country or crop named as data links to its Country & Flows report
    (/countryflows/<slug>) or its Commodities page (/commodities/<crop>). Real hrefs, so open-in-new-tab
