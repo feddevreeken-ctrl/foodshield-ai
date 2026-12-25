@@ -143,31 +143,31 @@
       '.fssat-fhot{cursor:pointer;}.fssat-fhot svg{display:block;overflow:visible;filter:drop-shadow(0 0 1.5px #05080c) drop-shadow(0 1px 1px #05080c);}' +
       '.fssat-fhot path{fill:#2f8cff;stroke:#bfe2ff;stroke-width:1.3;}.fssat-fhot.is-seasonal path{fill:#7f9cb6;stroke:#c9d6e2;}' +
       '.fssat-flood{cursor:pointer;}.fssat-flood .fssat-fl-b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(10,16,24,.92);border:2px solid var(--c);color:#bfe2ff;}' +
-      '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 10px/16px "Geist Mono",monospace;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
+      '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 11px/16px Geist, sans-serif;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
       '.fssat-wkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--t2);}.fssat-wkey span{display:flex;align-items:center;gap:5px;}' +
       '.fssat-wkey i{display:inline-block;width:14px;height:10px;border-radius:1px;}.fssat-wkey svg{color:#7cc4ff;}' +
       /* Court 21 Dec 2026: river points are modelled (GloFAS), so a dashed outline; GDACS alerts stay solid. */
       '.fssat-gauge span{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,transparent);border:1.5px dashed var(--c);box-shadow:0 0 0 1px #0b0d10;cursor:pointer;}' +
       '.fssat-gauge span.is-flag{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0d10;}.fssat-gauge:focus-visible{outline:2px solid var(--accent);border-radius:50%;}' +
       '.fssat-gtipw{padding:8px 10px;}.fssat-gtip{font:11px/1.45 Geist,sans-serif;min-width:180px;}.fssat-gtip b{font-weight:600;}' +
-      '.fssat-gtip-a{font:600 15px/1.2 "Geist Mono",monospace;margin:3px 0 4px;}.fssat-gtip-a span{font:400 10.5px Geist,sans-serif;color:var(--t2);}' +
-      '.fssat-gtip-x{display:flex;justify-content:space-between;font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin:1px 0 4px;}.fssat-gtip-s{font-size:10px;color:var(--t-meta);margin-top:3px;}' +
+      '.fssat-gtip-a{font:600 16px/1.2 Geist, sans-serif;margin:3px 0 4px;}.fssat-gtip-a span{font:400 11px Geist,sans-serif;color:var(--t2);}' +
+      '.fssat-gtip-x{display:flex;justify-content:space-between;font:11px/1.3 Geist, sans-serif;color:var(--t-meta);margin:1px 0 4px;}.fssat-gtip-s{font-size:11px;color:var(--t-meta);margin-top:3px;}' +
       '.fssat-spark{display:block;overflow:visible;}' +
       '.fssat-gkey{margin-top:9px;}.fssat-gkey-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--t2);}' +
       '.fssat-gkey-r{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;margin-top:6px;}.fssat-gkey-r i{width:11px;height:11px;border-radius:50%;border:1.5px dashed #0b0d10;box-sizing:border-box;}' +
       '.fssat-gkey-r i.is-flag{background:#2f62d0;box-shadow:0 0 0 2px #fff;}' +
-      '.fssat-gkey-l{display:grid;grid-template-columns:repeat(6,1fr);font:9.5px/1.3 "Geist Mono",monospace;color:var(--t-meta);margin-top:3px;text-align:center;}' +
-      '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 15px/1 Geist,sans-serif;cursor:pointer;}' +
+      '.fssat-gkey-l{display:grid;grid-template-columns:repeat(6,1fr);font:11px/1.3 Geist, sans-serif;color:var(--t-meta);margin-top:3px;text-align:center;}' +
+      '.fssat-flood span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(14,18,24,.85);border:2px solid var(--c);color:var(--c);font:700 16px/1 Geist,sans-serif;cursor:pointer;}' +
       '.fssat-ax.is-ticks{display:block;position:relative;height:14px;}.fssat-ax.is-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}' +
       '.fssat-ax.is-ticks span.is-first{transform:none;}.fssat-ax.is-ticks span.is-last{transform:translateX(-100%);}' +
       '.fssat-north{margin:8px 0 0;}a.fssat-link{display:inline-block;text-decoration:none;margin-top:9px;}' +
-      '.fssat-mbtn{display:flex;align-items:center;gap:6px;margin-top:8px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 11.5px/1 Geist,sans-serif;padding:7px 10px;border-radius:3px;cursor:pointer;min-height:30px;}' +
+      '.fssat-mbtn{display:flex;align-items:center;gap:6px;margin-top:8px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 12px/1 Geist,sans-serif;padding:7px 10px;border-radius:3px;cursor:pointer;min-height:30px;}' +
       '.fssat-mbtn::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s;}' +
       '.fssat-mbtn[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-1px);}.fssat-mbtn:hover{background:var(--accent-bg);}' +
-      '.fssat-means{margin-top:8px;padding:9px 10px;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;font-size:11.5px;line-height:1.5;color:var(--t2);}' +
+      '.fssat-means{margin-top:8px;padding:9px 10px;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;font-size:12px;line-height:1.5;color:var(--t2);}' +
       '.fssat-means[hidden]{display:none;}.fssat-mn-l{margin:0;color:var(--t1);font-size:12px;}.fssat-means ul{margin:6px 0 0;padding-left:15px;}.fssat-means li{margin-top:4px;}.fssat-means li b{color:var(--t1);font-weight:500;}' +
       '.fssat-means .fssat-more{margin-top:8px;}' +
-      '.fssat-grd>summary{cursor:pointer;min-height:28px;line-height:28px;color:var(--t1);font-size:12.5px;}.fssat-grd[open]>summary{margin-bottom:6px;}.fssat-grd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
+      '.fssat-grd>summary{cursor:pointer;min-height:28px;line-height:28px;color:var(--t1);font-size:12px;}.fssat-grd[open]>summary{margin-bottom:6px;}.fssat-grd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
       '@media (max-width:600px){#sat-key .fssat-nr,#sat-key .fssat-kn,#sat-key .fssat-north,#sat-key .fssat-ramp,#sat-key .fssat-ax{display:none;}#sat-key .fssat-imgh{margin-top:6px;}#sat-key .fssat-gkey{margin-top:6px;}}';  /* phone: the key stays a strip; the rail below the map says the same */
     document.head.appendChild(st);
   })();

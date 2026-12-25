@@ -428,7 +428,7 @@
     '.ewm-list{list-style:none;margin:8px 0 0;padding:0;}' +
     '.ewm-it{padding:9px 0 9px;border-top:1px solid var(--b1);}' +
     '.ewm-t{display:flex;align-items:center;gap:7px;}.ewm-t .ewm-ic{flex:none;}' +
-    '.ewm-n{flex:1;min-width:0;font-weight:500;font-size:12.5px;line-height:1.3;}' +
+    '.ewm-n{flex:1;min-width:0;font-weight:500;font-size:12px;line-height:1.3;}' +
     '.ewm-why{margin:5px 0 0 21px;font-size:12px;line-height:1.45;color:var(--t1);}' +
     '.ewm-n a{color:var(--t1);text-decoration:none;}.ewm-n a:hover{text-decoration:underline;}' +
     '.ewm-l{font-size:12px;color:var(--t2);}.ewm-d{margin:3px 0 0 21px;font-size:12px;line-height:1.45;color:var(--t2);}.ewm-d summary{cursor:pointer;padding:3px 0;}.ewm-d ul{margin:2px 0 0;padding:0 0 0 14px;}' +

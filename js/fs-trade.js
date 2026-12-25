@@ -276,11 +276,11 @@
     return { row: row1, pop: pop, n: L.length };
   }
 
-  var css = '.ft-t td{vertical-align:top}.ft-p{display:block}.ft-n{font-family:"Geist Mono",monospace;font-variant-numeric:tabular-nums;color:var(--t3);margin-left:2px}'
-    + '.ft-p.is-mod{opacity:.85}.ft-q{color:var(--t3);font-size:11.5px}.ft-t small.ft-q{display:block;font-size:10.5px}.ft-more{margin:6px 0 0;font-size:12px;color:var(--t3)}'
-    + '.ft-side{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px}.ft-side-r{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em 5.6em;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--b1);cursor:default}'
+  var css = '.ft-t td{vertical-align:top}.ft-p{display:block}.ft-n{font-family:Geist, sans-serif;font-variant-numeric:tabular-nums;color:var(--t3);margin-left:2px}'
+    + '.ft-p.is-mod{opacity:.85}.ft-q{color:var(--t3);font-size:12px}.ft-t small.ft-q{display:block;font-size:11px}.ft-more{margin:6px 0 0;font-size:12px;color:var(--t3)}'
+    + '.ft-side{list-style:none;margin:4px 0 0;padding:0;font-size:12px}.ft-side-r{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em 5.6em;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--b1);cursor:default}'
     + '.ft-side-r:hover{background:color-mix(in srgb,var(--t1) 4%,transparent)}.ft-side-c small{display:block;color:var(--t3);font-size:11px}.ft-side-s{text-align:right;color:var(--t1)}.ft-side-b{color:var(--t3);font-size:11px;text-align:right}'
-    + '.ft-side-r.is-mod .ft-side-b{font-style:italic}.ft-side-n{margin:6px 0;font-size:12px;color:var(--t2);line-height:1.45}.ft-side-n b{color:var(--t1);font-weight:600}.ft-side-src{margin:8px 0 0;font-size:11.5px;color:var(--t3);line-height:1.45}'
+    + '.ft-side-r.is-mod .ft-side-b{font-style:italic}.ft-side-n{margin:6px 0;font-size:12px;color:var(--t2);line-height:1.45}.ft-side-n b{color:var(--t1);font-weight:600}.ft-side-src{margin:8px 0 0;font-size:12px;color:var(--t3);line-height:1.45}'
     + '.cr-trade .ft-t{max-width:820px}.cr-trade .ft-t td:first-child{width:11em}.cr-trade .ft-t td.num{width:6em}.cr-trade .ft-p{display:inline;margin-right:14px}.cr-trade .ft-t td:last-child{padding-left:14px}'
     + '.ft-grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;margin:2px 0}.ft-grp-h{flex:0 0 100%;font-size:11px;color:var(--t3);margin:4px 0 0}';
   var st = document.createElement('style'); st.id = 'ft-css'; st.textContent = css; document.head.appendChild(st);

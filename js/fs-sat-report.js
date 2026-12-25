@@ -459,7 +459,7 @@
       var failed = function () {
         t.textContent = 'Copy failed, link selected';
         var box = t.parentNode && t.parentNode.querySelector('.fsr-linkbox');
-        if (!box) { box = document.createElement('input'); box.type = 'text'; box.readOnly = true; box.className = 'fsr-linkbox'; box.setAttribute('aria-label', 'Link to this report'); box.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:11px/1.3 "Geist Mono",monospace;'; t.after(box); }
+        if (!box) { box = document.createElement('input'); box.type = 'text'; box.readOnly = true; box.className = 'fsr-linkbox'; box.setAttribute('aria-label', 'Link to this report'); box.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:11px/1.3 Geist, sans-serif;'; t.after(box); }
         box.value = link; box.focus(); box.select(); try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { t.textContent = 'Link copied'; }, failed); else failed();

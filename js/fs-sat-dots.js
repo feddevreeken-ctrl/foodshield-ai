@@ -65,31 +65,31 @@
       '.fsd-t{display:block;width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.55;}' +
       '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
-      '.fsd-nl.is-n{transform:translate(-50%,-100%);margin-top:-3px;}.fsd-nl.is-s{transform:translate(-50%,0);margin-top:3px;}.fsd-nl small{font:400 10px Geist,sans-serif;opacity:.8;}' +
+      '.fsd-nl.is-n{transform:translate(-50%,-100%);margin-top:-3px;}.fsd-nl.is-s{transform:translate(-50%,0);margin-top:3px;}.fsd-nl small{font:400 11px Geist,sans-serif;opacity:.8;}' +
       /* Box labels: an opaque dark pill, so it reads on desert and on forest; a click shows the region in the right rail. */
       '.fsd-lw{overflow:visible;}.fsd-ll{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}.fsd-ll path{stroke:rgba(255,255,255,.75);stroke-width:1;fill:none;}.fsd-lb{position:absolute;left:0;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:2px 6px 2px 5px;border-radius:2px;background:#0e1218;border:1px solid rgba(255,255,255,.14);' +
       'color:#f2f2f2;font:500 11px/15px Geist,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.5);}' +
-      '.fsd-lb i{flex:none;width:7px;height:7px;border-radius:1px;background:var(--c);}.fsd-lb b{font:500 10.5px "Geist Mono",monospace;color:#fff;}' +
+      '.fsd-lb i{flex:none;width:7px;height:7px;border-radius:1px;background:var(--c);}.fsd-lb b{font:500 11px Geist, sans-serif;color:#fff;}' +
       '.fsd-lb.is-c{border-color:transparent;background:rgba(14,18,24,.88);color:#c9ced4;gap:4px;padding:2px 6px;font-weight:400;box-shadow:none;}.fsd-lb.is-c b{font:600 11px/15px Geist,sans-serif;}' +
       '.fsd-lb:hover,.fsd-lb:focus-visible{border-color:var(--accent,#7ab8ff);outline:none;}' +
       /* 2026-12-21: a Leaflet tooltip is absolutely positioned at left 0 of a zero-width pane, so with wrapping on it shrank
          to one word per line. width:max-content sizes it to the text, max-width caps it; same fix as the El Nino map tips. */
       '.leaflet-tooltip.fssat-tip{width:max-content;max-width:min(280px,80vw);white-space:normal;overflow-wrap:break-word;line-height:1.45;}' +
       '.fsdot-tw{padding:8px 10px;}.fsdot-t{font:11px/1.45 Geist,sans-serif;width:max-content;max-width:min(260px,76vw);white-space:normal;}.fsdot-t b{font-weight:600;}' +
-      '.fsdot-big{font:600 14px/1.25 "Geist Mono",monospace;margin:3px 0 4px;}.fsdot-s{font-size:10px;color:var(--t-meta);margin-top:4px;}' +
+      '.fsdot-big{font:600 14px/1.25 Geist, sans-serif;margin:3px 0 4px;}.fsdot-s{font-size:11px;color:var(--t-meta);margin-top:4px;}' +
       /* Legend in the Satellite panel: box swatches, the tick, the dashed box, and what no mark means. */
-      '.fsk{display:grid;gap:5px;margin-top:2px;font:11.5px/1.35 Geist,sans-serif;color:var(--t2);}' +
-      '.fsk-r{display:flex;align-items:center;gap:8px;}.fsk-r b{margin-left:auto;font:500 11px "Geist Mono",monospace;color:var(--t1);}' +
+      '.fsk{display:grid;gap:5px;margin-top:2px;font:12px/1.35 Geist,sans-serif;color:var(--t2);}' +
+      '.fsk-r{display:flex;align-items:center;gap:8px;}.fsk-r b{margin-left:auto;font:500 11px Geist, sans-serif;color:var(--t1);}' +
       '.fsk-s{flex:none;width:14px;height:11px;box-sizing:border-box;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 0 1px #0b0d10;}' +
       '.fsk-s.is-o{background:none;}.fsk-s.is-d{border-style:dashed;background:none;border-color:#c8ccd2;}' +
       /* Hatched = a published value standing in (national average, dry season), not a regional reading. */
       '.fsk-s.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 1.5px,transparent 1.5px 4px);}' +
       '.fsk-m{flex:none;width:14px;display:flex;justify-content:center;}.fsk-m i{display:block;width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--c);background:color-mix(in srgb,var(--c) 45%,transparent);}' +
-      '.fsk-f{margin-top:4px;font:10.5px/1.45 Geist,sans-serif;color:var(--t-meta);}.fsk-f summary{cursor:pointer;color:var(--t2);}.fsk-f ul{margin:3px 0 0;padding-left:14px;}' +
+      '.fsk-f{margin-top:4px;font:11px/1.45 Geist,sans-serif;color:var(--t-meta);}.fsk-f summary{cursor:pointer;color:var(--t2);}.fsk-f ul{margin:3px 0 0;padding-left:14px;}' +
       '.fsdot-more{margin-top:5px;padding-top:5px;border-top:1px solid var(--b1);}' +
       '.fsk-t{flex:none;width:14px;display:flex;justify-content:center;}.fsk-t::before{content:"";width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.8;}' +
       '.fsk-n{flex:none;width:14px;height:11px;box-sizing:border-box;border:1px dotted var(--t-meta);}' +
-      '.fsk-d{font:10.5px/1.4 Geist,sans-serif;color:var(--t-meta);margin-top:2px;}' +
+      '.fsk-d{font:11px/1.4 Geist,sans-serif;color:var(--t-meta);margin-top:2px;}' +
       /* Phone: the legend is a compact two-column strip over the map; the method line is in the panel fold and the rail. */
       /* Court: on a phone the legend collapses to one row that scrolls sideways; the fold and method line stay in the panel. */
       '@media (max-width:600px){#sat-key .fsk{display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;scrollbar-width:none;font-size:11px;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);}#sat-key .fsk-r{flex:none;gap:5px;}#sat-key .fsk-d,#sat-key .fsk-f{display:none;}#sat-key .fsk-r b{font-size:11px;white-space:nowrap;margin-left:2px;}}';

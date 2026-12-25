@@ -27,19 +27,19 @@
     '.fsc-meta{font-size:11px;color:var(--t-meta);margin:2px 0 0;line-height:1.45;}' +
     '.fsc-t{display:grid;grid-template-columns:minmax(0,1fr) 62px 46px 50px 38px;column-gap:8px;align-items:baseline;font-size:12px;}' +
     '.fsc-t.is-np{grid-template-columns:minmax(0,1fr) 62px 46px 54px;}.fsc-t>div{display:contents;}.fsc-t>div>*{padding:6px 0;border-top:1px solid var(--b1);}' +
-    '.fsc-t .fsc-th>*{font:500 9.5px/1.3 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--t-meta);border-top:0;padding:0 0 3px;}' +
-    '.fsc-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t1);}.fsc-n small{display:block;font-size:10px;color:var(--t-meta);}' +
-    '.fsc-n.is-hit{font-weight:700;}.fsc-n.is-nat{color:var(--t-meta);font-size:10.5px;}.fsc-off{font-size:11.5px;line-height:1.5;color:var(--t2);padding:6px 0 0;border-top:1px solid var(--b1);margin:0;}.fsc-n.is-na{color:var(--t-meta);font-size:10.5px;}' +
+    '.fsc-t .fsc-th>*{font:500 11px/1.3 Geist, sans-serif;letter-spacing:normal;text-transform:none;color:var(--t-meta);border-top:0;padding:0 0 3px;}' +
+    '.fsc-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t1);}.fsc-n small{display:block;font-size:11px;color:var(--t-meta);}' +
+    '.fsc-n.is-hit{font-weight:700;}.fsc-n.is-nat{color:var(--t-meta);font-size:11px;}.fsc-off{font-size:12px;line-height:1.5;color:var(--t2);padding:6px 0 0;border-top:1px solid var(--b1);margin:0;}.fsc-n.is-na{color:var(--t-meta);font-size:11px;}' +
     '.fsc-c{min-width:0;line-height:1.35;}.fsc-c a,.fsc-c .fsr-go{color:var(--t1);text-decoration:none;}.fsc-c a:hover,.fsc-c .fsr-go:hover{text-decoration:underline;}' +
-    '.fsc-c .fsr-go{color:var(--t2);font-size:11px;display:block;text-align:left;}.fsc-c b{font-weight:600;}.fsc-also{font-size:10.5px;color:var(--t-meta);margin-top:2px;}.fsc-also .fsr-go{display:inline;color:var(--t-meta);font-size:10.5px;}' +
+    '.fsc-c .fsr-go{color:var(--t2);font-size:11px;display:block;text-align:left;}.fsc-c b{font-weight:600;}.fsc-also{font-size:11px;color:var(--t-meta);margin-top:2px;}.fsc-also .fsr-go{display:inline;color:var(--t-meta);font-size:11px;}' +
     '.fsc-st{align-self:center;}.fsc-strip{position:relative;display:flex;height:10px;gap:1px;}.fsc-strip span{flex:1;background:var(--s);box-shadow:inset 0 0 0 1px var(--b1);}' +
     '.fsc-strip span.is-o{box-shadow:inset 0 -1px 0 var(--b2);}.fsc-strip u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--t1);text-decoration:none;}' +
-    '.fsc-stl{font-size:10px;color:var(--t-meta);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-    '.fsc-foot{font-size:10.5px;line-height:1.45;color:var(--t-meta);margin:6px 0 0;}.fsc-nm{font-size:10.5px;line-height:1.45;color:var(--t2);margin:3px 0 0;}' +
+    '.fsc-stl{font-size:11px;color:var(--t-meta);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+    '.fsc-foot{font-size:11px;line-height:1.45;color:var(--t-meta);margin:6px 0 0;}.fsc-nm{font-size:11px;line-height:1.45;color:var(--t2);margin:3px 0 0;}' +
     '.fsc-mean{margin:0;padding-left:16px;font-size:12px;line-height:1.5;}.fsc-mean li{margin-bottom:3px;}' +
-'.fsc-imp{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 10px;margin:6px 0 0;font-size:13px;line-height:1.5;}.fsc-imp dt{font-size:11.5px;color:var(--t-meta);padding:7px 0 6px;border-top:1px solid var(--b1);}.fsc-imp dd{margin:0;color:var(--t1);padding:6px 0;border-top:1px solid var(--b1);min-width:0;}.fsc-imp dt:first-of-type,.fsc-imp dd:first-of-type{border-top:0;}.fsc-imp b{font-weight:600;}.fsc-imp a{color:inherit;}' +
-    '.fsc-q{color:var(--t-meta);font-size:11.5px;}.fsc-in.fsr-go{display:inline;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--b2);text-underline-offset:2px;}.fsc-in.fsr-go:hover{text-decoration-color:currentColor;}' +
-    '.fsc-sea{display:grid;grid-template-columns:minmax(64px,auto) minmax(90px,1fr) auto;gap:5px 10px;align-items:center;margin:8px 0 0;font-size:12px;}.fsc-sea-c a{color:var(--t1);}.fsc-sea-h{font-size:11.5px;color:var(--t2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}' +
+'.fsc-imp{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 10px;margin:6px 0 0;font-size:13px;line-height:1.5;}.fsc-imp dt{font-size:12px;color:var(--t-meta);padding:7px 0 6px;border-top:1px solid var(--b1);}.fsc-imp dd{margin:0;color:var(--t1);padding:6px 0;border-top:1px solid var(--b1);min-width:0;}.fsc-imp dt:first-of-type,.fsc-imp dd:first-of-type{border-top:0;}.fsc-imp b{font-weight:600;}.fsc-imp a{color:inherit;}' +
+    '.fsc-q{color:var(--t-meta);font-size:12px;}.fsc-in.fsr-go{display:inline;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--b2);text-underline-offset:2px;}.fsc-in.fsr-go:hover{text-decoration-color:currentColor;}' +
+    '.fsc-sea{display:grid;grid-template-columns:minmax(64px,auto) minmax(90px,1fr) auto;gap:5px 10px;align-items:center;margin:8px 0 0;font-size:12px;}.fsc-sea-c a{color:var(--t1);}.fsc-sea-h{font-size:12px;color:var(--t2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}' +
     '.fsc-key i{display:inline-block;width:8px;height:8px;margin:0 3px 0 6px;vertical-align:-1px;}.fsc-key i:first-child{margin-left:0;}' +
     '.fsr-fold{border-top:1px solid var(--b1);padding:7px 0 2px;}.fsr-fold>summary{cursor:pointer;font-size:12px;font-weight:500;color:var(--t2);padding:2px 0 6px;}' +
     '.fsr-fold>summary:hover,.fsr-fold[open]>summary{color:var(--t1);}';
@@ -53,7 +53,7 @@
     '#sat-sugg{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:990;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;max-height:320px;overflow:auto;box-shadow:var(--shadow-md);}' +
     '#sat-sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--b1);color:var(--t1);padding:8px 10px;cursor:pointer;font:12px/1.35 Geist,sans-serif;}' +
     '#sat-sugg button:hover,#sat-sugg button:focus-visible{background:var(--bg3);outline:none;}' +
-    '#sat-sugg button span{display:block;font-size:10.5px;color:var(--t-meta);}' +
+    '#sat-sugg button span{display:block;font-size:11px;color:var(--t-meta);}' +
     '.fsr-wait{padding:6px 10px;}' +
     '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 222px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
     '#sat-report[hidden]{display:none;}#sat-report.is-region{width:400px;}' +
@@ -61,37 +61,37 @@
     '.fsr-head h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;}.fsr-sub{font-size:12px;color:var(--t2);}' +
     '.fsr-x{background:none;border:1px solid var(--b2);color:var(--t1);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;flex:none;}' +
     '.fsr-body{padding:4px 16px 16px;}.fsr-sec{border-top:1px solid var(--b1);padding:8px 0;}.fsr-sec:first-child{border-top:0;}' +
-    '.fsr-sec h4{margin:0 0 6px;font:500 10px/1.3 "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t-meta);}' +
+    '.fsr-sec h4{margin:0 0 6px;font:500 11px/1.3 Geist, sans-serif;letter-spacing:normal;text-transform:none;color:var(--t-meta);}' +
     '.fsr-rd{margin-bottom:9px;}.fsr-rh{display:flex;justify-content:space-between;align-items:center;gap:8px;}' +
-    '.fsr-rv{font:11px/1.45 "Geist Mono",monospace;color:var(--t2);margin-top:2px;}.fsr-m{margin-top:3px;color:var(--t1);}' +
-    '.fsr-s{font-size:10.5px;color:var(--t-meta);}.fsr-s a,.fsr-n a,.fsr-foot a{color:var(--accent);}' +
-    '.fsr-c,.ew-satc{display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 Geist,sans-serif;color:var(--t1);border:1px solid var(--b2);border-radius:2px;padding:3px 6px;white-space:nowrap;}' +
+    '.fsr-rv{font:11px/1.45 Geist, sans-serif;color:var(--t2);margin-top:2px;}.fsr-m{margin-top:3px;color:var(--t1);}' +
+    '.fsr-s{font-size:11px;color:var(--t-meta);}.fsr-s a,.fsr-n a,.fsr-foot a{color:var(--accent);}' +
+    '.fsr-c,.ew-satc{display:inline-flex;align-items:center;gap:5px;font:500 11px/1 Geist,sans-serif;color:var(--t1);border:1px solid var(--b2);border-radius:2px;padding:3px 6px;white-space:nowrap;}' +
     '.fsr-c i,.ew-satc i{width:9px;height:9px;background:var(--c);border:1px solid rgba(0,0,0,.35);flex:none;}' +
     '.fsr-c.is-none{color:var(--t-meta);}' +
     '.ew-satcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}' +
-    'a.ew-satc{text-decoration:none;cursor:pointer;}a.ew-satc:hover{border-color:var(--accent);}.ew-satc small{color:var(--t3);font-size:10px;}' +
-    '.ew-drv span.ew-satcs{display:flex;}.ew-drv span.ew-satc{display:inline-flex;font-size:10.5px;}' +
-    '.fsr-lv{display:inline-block;font:600 9.5px/1 "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent);border:1px solid var(--c);}' +
+    'a.ew-satc{text-decoration:none;cursor:pointer;}a.ew-satc:hover{border-color:var(--accent);}.ew-satc small{color:var(--t3);font-size:11px;}' +
+    '.ew-drv span.ew-satcs{display:flex;}.ew-drv span.ew-satc{display:inline-flex;font-size:11px;}' +
+    '.fsr-lv{display:inline-block;font:600 11px/1 Geist, sans-serif;letter-spacing:normal;text-transform:none;padding:3px 5px;border-radius:2px;background:color-mix(in srgb,var(--c) 30%,transparent);border:1px solid var(--c);}' +
     '.fsr-ew{margin-bottom:8px;}.fsr-n{margin-bottom:6px;}.fsr-ul{margin:0;padding-left:16px;}.fsr-ul li{margin-bottom:4px;}' +
     '.fsr-go{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-align:left;}' +
     '.fsr-l{margin-top:6px;background:none;border:1px solid var(--accent-dim);color:var(--accent);font:500 11px Geist,sans-serif;padding:6px 9px;border-radius:3px;cursor:pointer;}' +
-    '.fsr-note{border-left:3px solid var(--accent);padding:6px 9px;background:var(--bg1);margin:8px 0;}' +
-    '.fsr-e{color:var(--t-meta);margin:0;}.fsr-t{margin:0 0 3px;}.fsr-foot{font-size:10.5px;color:var(--t-meta);margin:8px 0 0;}' +
+    '.fsr-note{border-left:1px solid var(--b2);padding:6px 9px;background:var(--bg1);margin:8px 0;}' +
+    '.fsr-e{color:var(--t-meta);margin:0;}.fsr-t{margin:0 0 3px;}.fsr-foot{font-size:11px;color:var(--t-meta);margin:8px 0 0;}' +
     '.fsr-key{margin-top:7px;border-top:1px solid var(--b1);padding-top:6px;}.fsr-key .fssat-kh span{text-transform:none;letter-spacing:0;color:var(--t-meta);}' +
-    '.fsr-ksw{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--t2);}.fsr-ksw i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0d10;box-shadow:0 0 0 1px rgba(255,255,255,.25);margin-right:6px;vertical-align:0;}' +
+    '.fsr-ksw{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:5px;font-size:11px;line-height:1.35;color:var(--t2);}.fsr-ksw i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0d10;box-shadow:0 0 0 1px rgba(255,255,255,.25);margin-right:6px;vertical-align:0;}' +
     '#sat-report{overflow-x:hidden;overscroll-behavior:contain;}.fsr-body{overflow-wrap:anywhere;}' +
-    '.fsr-lede{margin:8px 0 4px;font-size:12.5px;line-height:1.5;}.fsr-lb{margin:0 0 4px;color:var(--t2);}' +
-    '.fsr-rv{font:10.5px/1.45 "Geist Mono",monospace;color:var(--t2);margin-top:4px;}.fsr-rv a{color:var(--accent);}.fsr-row{padding:6px 0;border-top:1px dashed var(--b1);}.fsr-sec h4+.fsr-row,.fsr-row.is-all{border-top:0;}' +
+    '.fsr-lede{margin:8px 0 4px;font-size:12px;line-height:1.5;}.fsr-lb{margin:0 0 4px;color:var(--t2);}' +
+    '.fsr-rv{font:11px/1.45 Geist, sans-serif;color:var(--t2);margin-top:4px;}.fsr-rv a{color:var(--accent);}.fsr-row{padding:6px 0;border-top:1px dashed var(--b1);}.fsr-sec h4+.fsr-row,.fsr-row.is-all{border-top:0;}' +
     '.fsr-rt{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;}.fsr-rt b{font-weight:500;}' +
     '.fsr-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;}' +
-    '.fsr-src{font-size:10.5px;line-height:1.45;color:var(--t-meta);margin-top:6px;}' +
+    '.fsr-src{font-size:11px;line-height:1.45;color:var(--t-meta);margin-top:6px;}' +
     '.fsr-odds{position:relative;display:flex;height:8px;margin-top:6px;border-radius:1px;overflow:visible;background:var(--bg1);}' +
     '.fsr-odds span{height:100%;}.fsr-odds .is-d{background:#c98a3e;}.fsr-odds .is-m{background:#4a4f57;}.fsr-odds .is-w{background:#4f8fc6;}' +
     '.fsr-odds i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--t1);opacity:.7;}' +
-    '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:10px/1.4 "Geist Mono",monospace;color:var(--t2);margin-top:2px;}' +
+    '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:11px/1.4 Geist, sans-serif;color:var(--t2);margin-top:2px;}' +
     '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
     '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:9.5px;}' +
+    '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:11px;}' +
     '#sat-report,#sat-report.is-region{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = RCSS; document.head.appendChild(st); })();
   /* The season strip: twelve months Jan-Dec from the region's season_strip (build_crop_signals.py, the same stage rule

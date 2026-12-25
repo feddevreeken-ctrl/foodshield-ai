@@ -93,9 +93,9 @@
     if (!row) return '';
     var lv = lvOf(row), b = basisOf(row);
     var mark = b === 'none' ? 'no reading' : b === 'observed' ? 'observed' : b === 'published' ? 'published, not scored' : 'modelled, not scored';
-    return '<span class="fscrop-chip is-' + esc(lv) + '" style="display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:3px;font-size:11.5px;line-height:1.5;background:' + COLOUR[lv] + '22;border:1px solid ' + COLOUR[lv] + ';color:inherit" title="' + esc(WORD[lv] + ' (' + mark + ')') + '">' +
+    return '<span class="fscrop-chip is-' + esc(lv) + '" style="display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:3px;font-size:12px;line-height:1.5;background:' + COLOUR[lv] + '22;border:1px solid ' + COLOUR[lv] + ';color:inherit" title="' + esc(WORD[lv] + ' (' + mark + ')') + '">' +
       '<i style="width:7px;height:7px;border-radius:50%;background:' + COLOUR[lv] + ';display:inline-block"></i>' + esc(WORD[lv]) +
-      '<span style="opacity:.7;font-size:10.5px">' + (b === 'none' ? '' : b === 'observed' ? 'obs' : b === 'published' ? 'pub' : 'mod') + '</span></span>';
+      '<span style="opacity:.7;font-size:11px">' + (b === 'none' ? '' : b === 'observed' ? 'obs' : b === 'published' ? 'pub' : 'mod') + '</span></span>';
   }
   function line(row) {
     if (!row) return '';
@@ -175,11 +175,11 @@
     if (row.next_harvest) meta.push('Harvest ' + row.next_harvest);
     if (row.share_of_national != null) meta.push(row.share_of_national + '% of crop area');
     if (row.share_covered != null) meta.push(row.share_covered + '% of crop area covered');
-    return '<div class="fscrop-card" style="border:1px solid var(--b1,#ddd);border-radius:3px;padding:8px 10px;font-size:12.5px;line-height:1.45">' +
+    return '<div class="fscrop-card" style="border:1px solid var(--b1,#ddd);border-radius:3px;padding:8px 10px;font-size:12px;line-height:1.45">' +
       '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(title) + '</b>' + chip(row) + '</div>' +
       '<div style="margin:4px 0">' + esc(row.reason || '') + '</div>' +
-      '<div style="opacity:.75;font-size:11.5px">' + esc(meta.join(' | ')) + (meta.length ? ' | ' : '') + 'as of ' + esc(fmtDate(row.as_of)) + '</div>' +
-      '<div class="fscrop-links" style="margin-top:5px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:4px 12px">' + linksHtml(row.iso, row.crop, row.id ? { region: row.id } : {}) + '</div></div>';
+      '<div style="opacity:.75;font-size:12px">' + esc(meta.join(' | ')) + (meta.length ? ' | ' : '') + 'as of ' + esc(fmtDate(row.as_of)) + '</div>' +
+      '<div class="fscrop-links" style="margin-top:5px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px">' + linksHtml(row.iso, row.crop, row.id ? { region: row.id } : {}) + '</div></div>';
   }
   window.FSCrop = { load: load, country: country, crop: crop, region: region, chip: chip, line: line, card: card, meta: meta, stale: stale,
                     links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, cropsOf: cropsOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },

@@ -47,32 +47,32 @@
     /* The same facts in the same place on every row, so the eye runs down one column. */
     '.fsrl-dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 8px;margin:8px 0 0;font-size:12px;line-height:1.35;}.fsrl-dl dt{color:var(--t3);}.fsrl-dl dd{margin:0;color:var(--t2);}.fsrl-dl b{font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums;}' +
     /* Gauges: one bar per observed reading, with the line it is judged against (VHI 40 = stress; 100% = normal rain). */
-    '.fsrl-g{display:grid;grid-template-columns:68px minmax(0,1fr) 44px;align-items:center;gap:0 8px;margin-top:6px;font-size:11px;color:var(--t2);}.fsrl-g b{font:500 11px/1 "Geist Mono",monospace;color:var(--t1);text-align:right;white-space:nowrap;}' +
+    '.fsrl-g{display:grid;grid-template-columns:68px minmax(0,1fr) 44px;align-items:center;gap:0 8px;margin-top:6px;font-size:11px;color:var(--t2);}.fsrl-g b{font:500 11px/1 Geist, sans-serif;color:var(--t1);text-align:right;white-space:nowrap;}' +
     '.fsrl-b{position:relative;height:6px;border-radius:3px;background:var(--bg4,#2a2d33);}.fsrl-b i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c);}.fsrl-b u{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:#f4f1ea;}' +
     '.fsrl-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}.fsrl-f select{width:100%;min-width:0;min-height:32px;background-color:var(--bg1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:12px Geist,sans-serif;padding:5px 22px 5px 8px;text-overflow:ellipsis;}.fsrl-f select:first-child{grid-column:1/-1;}' +
     '.fsrl-all{width:100%;margin-top:8px;min-height:34px;background:none;border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:500 12px Geist,sans-serif;cursor:pointer;}.fsrl-all:hover{border-color:var(--b3);}' +
     '.fsrl-sea{display:grid;gap:8px;margin-top:10px;}.fsrl-sea b{display:block;white-space:nowrap;font:600 24px/1.2 Geist,sans-serif;color:var(--t1);}.fsrl-sea span{font-size:11px;color:var(--t2);}.fsrl-sea svg{flex:none;}' +
-    '.fsrl-nb{display:grid;grid-template-columns:76px minmax(0,1fr) 54px;align-items:center;gap:0 8px;margin-top:7px;font-size:11.5px;color:var(--t2);}.fsrl-nb b{font:500 12px/1 "Geist Mono",monospace;color:var(--t1);text-align:right;}' +
+    '.fsrl-nb{display:grid;grid-template-columns:76px minmax(0,1fr) 54px;align-items:center;gap:0 8px;margin-top:7px;font-size:12px;color:var(--t2);}.fsrl-nb b{font:500 12px/1 Geist, sans-serif;color:var(--t1);text-align:right;}' +
     '.fsrl-c{margin-top:5px;}.fsrl-m{font-size:12px;color:var(--t2);margin-top:2px;}.fsrl-m a{color:var(--accent);}' +
     '.fsrl-l{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:8px;font-size:12px;line-height:1.4;color:var(--t1);}' +
     '.fsrl-k{color:var(--t1);}' +
     '.fsrl-why{margin-top:8px;font-size:12px;color:var(--t2);}.fsrl-why summary{cursor:pointer;color:var(--t2);line-height:1.35;}.fsrl-why summary:hover{color:var(--t1);}' +
     '.fsrl-why ul{margin:4px 0 0;padding-left:14px;line-height:1.45;}.fsrl-why li{margin-top:2px;}.fsrl-why em{font-style:normal;color:var(--t-meta);}' +
-    '.fsrl-i{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:5px;}' +
-    '.fsrl-s{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:6px;}.fsrl-sl{display:inline-block;margin-right:2px;vertical-align:1px;}' +
+    '.fsrl-i{font-size:12px;line-height:1.45;color:var(--t1);margin-top:5px;}' +
+    '.fsrl-s{font-size:12px;line-height:1.45;color:var(--t1);margin-top:6px;}.fsrl-sl{display:inline-block;margin-right:2px;vertical-align:1px;}' +
     '.fsrl-a{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;margin-top:5px;}.fsrl-a a,.fsrl-a button{color:var(--accent);background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:none;}' +
     '.fsrl-a a:hover,.fsrl-a button:hover{text-decoration:underline;}' +
-    '.fsrl-more{font-size:10.5px;color:var(--t-meta);margin:6px 0 0;}' +
-    '.fsrl-srcd{margin:8px 0 0;border-top:1px solid var(--b1);padding-top:6px;}.fsrl-srcd>summary{cursor:pointer;font-size:12px;color:var(--t2);list-style:none;}.fsrl-srcd>summary::-webkit-details-marker{display:none;}.fsrl-srcd>summary::before{content:"\\25B8";display:inline-block;margin-right:6px;font-size:10px;}.fsrl-srcd[open]>summary::before{content:"\\25BE";}' +
+    '.fsrl-more{font-size:11px;color:var(--t-meta);margin:6px 0 0;}' +
+    '.fsrl-srcd{margin:8px 0 0;border-top:1px solid var(--b1);padding-top:6px;}.fsrl-srcd>summary{cursor:pointer;font-size:12px;color:var(--t2);list-style:none;}.fsrl-srcd>summary::-webkit-details-marker{display:none;}.fsrl-srcd>summary::before{content:"\\25B8";display:inline-block;margin-right:6px;font-size:11px;}.fsrl-srcd[open]>summary::before{content:"\\25BE";}' +
     '.fsrl-src{font-size:11px;line-height:1.45;color:var(--t-meta);margin:6px 0 0;}' +
     '.fsrl-src a{color:var(--accent);}' +
-    '.fsrl-hd{font:500 11.5px/1.3 Geist,sans-serif;color:var(--t2);margin:12px 0 2px;}' +
+    '.fsrl-hd{font:500 12px/1.3 Geist,sans-serif;color:var(--t2);margin:12px 0 2px;}' +
     '.fsrl-enso{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;align-items:baseline;}' +
-    '.fsrl-enso b{font:500 20px/1.1 "Geist Mono",monospace;color:#f08a6a;}.fsrl-enso span{font-size:11px;color:var(--t2);}' +
+    '.fsrl-enso b{font:500 18px/1.1 Geist, sans-serif;color:#f08a6a;}.fsrl-enso span{font-size:11px;color:var(--t2);}' +
     '.fsrl-rv{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px;align-items:center;gap:0 8px;width:100%;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:inherit;text-align:left;cursor:pointer;}' +
     '.fsrl-rv:hover .fsrl-rn{color:var(--accent);}.fsrl-rv:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '.fsrl-rn{font-size:11.5px;line-height:1.3;}.fsrl-rn small{display:block;font:10px/1.35 "Geist Mono",monospace;color:var(--t-meta);}' +
-    '.fsrl-rp{font:500 11px/1 "Geist Mono",monospace;text-align:right;}' +
+    '.fsrl-rn{font-size:12px;line-height:1.3;}.fsrl-rn small{display:block;font:11px/1.35 Geist, sans-serif;color:var(--t-meta);}' +
+    '.fsrl-rp{font:500 11px/1 Geist, sans-serif;text-align:right;}' +
     '.fsrl-clr{background:none;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;}' +
     '#sat-rail :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}';
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-rail-styles'; st.textContent = CSS; document.head.appendChild(st); })();
@@ -332,7 +332,7 @@
     var line = ser.length > 3 ? (function () { var q = pts(); return '<svg width="100%" viewBox="0 0 128 58" style="max-height:96px" role="img" aria-label="Niño 3.4 over the last ' + ser.length + ' weeks, from ' + sg(ser[0], 1) + ' to ' + sg(ser[ser.length - 1], 1) + ' degrees"><line x1="0" x2="126" y1="' + q.y(0.5) + '" y2="' + q.y(0.5) + '" stroke="#80848b" stroke-dasharray="2 3"/><polyline points="' + q.p + '" fill="none" stroke="#ff8a66" stroke-width="2" stroke-linejoin="round"/><text x="0" y="56" font-size="9" fill="#9aa3ad">' + dW(wk[0].date) + '</text><text x="126" y="56" font-size="9" fill="#9aa3ad" text-anchor="end">' + dW(lastW.date) + '</text></svg>'; })() : '';
     var bars = [['nino4', 'Niño 4', 'west'], ['nino34', 'Niño 3.4', 'centre'], ['nino3', 'Niño 3', 'east'], ['nino12', 'Niño 1+2', 'Peru coast']], mx = Math.max.apply(null, bars.map(function (b) { return Math.abs(lastW[b[0]] || 0); }).concat([2]));
     var head = (w.anom != null ? '<div class="fsrl-sea"><div><b>' + sg(w.anom, 1) + ' °C</b><span>Niño 3.4, week of ' + dW(w.date) + '</span></div>' + line + '</div>' : '') +
-      (l.anom != null ? '<p class="fsrl-more" style="font-size:11.5px;color:var(--t2)">' + esc(String(l.band || '').replace(/Nino/, 'Niño')) + ': the three-month index (ONI) is ' + sg(l.anom, 1) + ' °C for ' + esc(l.season + ' ' + l.year) + '. Dashed line: +0.5, where El Niño starts.</p>' : '') +
+      (l.anom != null ? '<p class="fsrl-more" style="font-size:12px;color:var(--t2)">' + esc(String(l.band || '').replace(/Nino/, 'Niño')) + ': the three-month index (ONI) is ' + sg(l.anom, 1) + ' °C for ' + esc(l.season + ' ' + l.year) + '. Dashed line: +0.5, where El Niño starts.</p>' : '') +
       '<div class="fsrl-hd">Across the Pacific, west to east</div>' + bars.map(function (b) { var v = lastW[b[0]]; return typeof v !== 'number' ? '' : '<div class="fsrl-nb"><span>' + b[1] + '</span><span class="fsrl-b"><i style="width:' + (Math.abs(v) / mx * 100).toFixed(0) + '%;--c:' + (v > 0.5 ? '#ff8a66' : v < -0.5 ? '#6aa8f0' : '#8a8f97') + '"></i></span><b>' + sg(v, 1) + '</b></div>'; }).join('');
     var items = hit.map(function (r) {
       var f = fired(r, 'enso'), lit = ind(r, 'enso_lit');
