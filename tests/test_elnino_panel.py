@@ -1621,7 +1621,7 @@ def main() -> int:
             const lanes = (await (await fetch('data/enso_lanes.json')).json()).data.lanes;
             const vocab = lanes.every(l => L.laneState(l) !== 'at risk');
             const row = {placebo: {current_outside_normal_spread: false, max: 10}, excess_pct: {vs_fx_and_world: -5}, actual_index: 80, base_month: '2026-03'};
-            const price = L.priceCfVerdict(row) === 'NORMAL RANGE' && L.priceCfDirection(row).text === '↓ 20% since March';
+            const price = L.priceCfVerdict(row) === 'Normal range' && L.priceCfDirection(row).text === '↓ 20% since March';
             const mv = L.traceFacts({iso: 'ZWE', crop: 'corn'}).ensowater;
             const move = !/usual suppliers cover/.test(mv) && /dry bulk|Panama|no route-specific|no import need/.test(mv);
             // 2026-10-04: reported threads move the rail only with two independent publishers, the expected direction, open and recent.
@@ -2775,8 +2775,8 @@ def main() -> int:
 
         check("Prices plate 1 derives verdicts from the benchmark, keeps the two primary markets first, adds every non-thin market on one shared scale, keeps thin rows out of the strip, and the selected decomposition table closes arithmetically", page.evaluate("""async () => {
             const C = (await (await fetch('data/enso_price_counterfactual.json')).json()).data;
-            const verdict = r => !r.placebo.current_outside_normal_spread ? 'NORMAL RANGE'
-                : r.excess_pct.vs_fx_and_world > r.placebo.max ? 'UNUSUALLY HIGH' : 'UNUSUALLY LOW';
+            const verdict = r => !r.placebo.current_outside_normal_spread ? 'Normal range'
+                : r.excess_pct.vs_fx_and_world > r.placebo.max ? 'Unusually high' : 'Unusually low';
             const dir = r => { const d = Math.round(r.actual_index - 100); return d === 0 ? '→ unchanged since March' : (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + '% since March'; };
             const included = C.rows.filter(r => !r.normal_years.thin);
             const above = included.filter(r => r.excess_pct.vs_fx_and_world > r.placebo.max).length, head = (document.querySelector('.pr2-price-plate .pr2-headline') || {}).textContent || '';
@@ -2792,7 +2792,7 @@ def main() -> int:
             return rowsEl.length === included.length && included.every(r => rowsEl.some(b => b.dataset.priceCf === r.iso && b.textContent.includes(verdict(r))))
                 && rowsEl[0].dataset.priceCf === 'ZAF' && rowsEl[1].dataset.priceCf === 'ZMB'
                 && !!hero.querySelector('.pr2-strip-legend') && !!hero.querySelector('.pr2-strip-scale') && /Other monitored markets/.test(txt) && /Falling prices after harvest are normal/.test(txt)
-                && za.textContent.includes('South Africa') && za.textContent.includes('WHOLESALE') && za.textContent.includes('NORMAL RANGE') && za.textContent.includes(Math.abs(selected.excess_pct.vs_fx_and_world).toFixed(1) + '% vs benchmark') && za.textContent.includes(dir(selected)) && za.textContent.includes('higher than ' + Object.values(selected.placebo.by_year).filter(v => v < selected.excess_pct.vs_fx_and_world).length + ' of ' + selected.placebo.n + ' normal years')
+                && za.textContent.includes('South Africa') && za.textContent.includes('WHOLESALE') && za.textContent.includes('Normal range') && za.textContent.includes(Math.abs(selected.excess_pct.vs_fx_and_world).toFixed(1) + '% vs benchmark') && za.textContent.includes(dir(selected)) && za.textContent.includes('higher than ' + Object.values(selected.placebo.by_year).filter(v => v < selected.excess_pct.vs_fx_and_world).length + ' of ' + selected.placebo.n + ' normal years')
                 && zm.textContent.includes('Zambia') && zm.textContent.includes('RETAIL') && zm.textContent.includes(verdict(C.rows.find(r => r.iso === 'ZMB'))) && zm.textContent.includes(dir(C.rows.find(r => r.iso === 'ZMB')))
                 && !/PRICES FALLING|NOT YET UNUSUAL/.test(hero.textContent)
                 && (above === 0 ? head.startsWith('No unusual price pressure in any of ' + included.length + ' markets with a normal-year benchmark') : above * 2 >= included.length ? head.startsWith('Broad unusual price pressure: ' + above + ' of ' + included.length) : head.startsWith('Unusual price pressure is visible in ' + above + ' of ' + included.length))
@@ -2906,7 +2906,7 @@ def main() -> int:
         page.wait_for_timeout(1500)
         check("Ocean Outlook state: FORECAST tag, dashed frame, its own question", page.evaluate("""() => {
             const tag = document.querySelector('#enso-mapwrap .enso-forecast-tag'), h = document.querySelector('#enso-mapwrap');
-            return !!tag && !tag.hidden && tag.getBoundingClientRect().width > 0 && tag.textContent === 'FORECAST'
+            return !!tag && !tag.hidden && tag.getBoundingClientRect().width > 0 && tag.textContent === 'Forecast'
                 && document.querySelector('#enso-scrub .sst-mode-question').textContent === 'What is expected next?'
                 && getComputedStyle(h).borderTopStyle === 'dashed' || h.classList.contains('is-modelled') || h.dataset.kind === 'modelled';
         }"""))
@@ -3000,7 +3000,7 @@ def main() -> int:
                 const list = O.months && O.months.length ? O.months : O.seasons;
                 const wrap = document.getElementById('enso-mapwrap'), note = document.getElementById('enso-legend').textContent;
                 return list.length === (O.months ? 6 : 3) && head.startsWith('Forecast sea temperature') && head.includes(list[0].label.replace(/[\u2013\u2212]/g, '-')) && tag.includes('A forecast, not observed') && strip.includes('forecast')
-                    && wrap.classList.contains('is-modelled') && wrap.querySelector('.enso-forecast-tag').textContent === 'FORECAST' && !wrap.querySelector('.enso-forecast-tag').hidden
+                    && wrap.classList.contains('is-modelled') && wrap.querySelector('.enso-forecast-tag').textContent === 'Forecast' && !wrap.querySelector('.enso-forecast-tag').hidden
                     && note.includes('Forecast colours use a weaker scale than observed colours; saturation is not comparable across Now and Outlook.')
                     && document.querySelector('#enso-scrub .sst-mode-question').textContent === 'What is expected next?'
                     && document.querySelectorAll('#enso-scrub [data-sst-ol]').length === list.length;

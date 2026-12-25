@@ -14713,7 +14713,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         </div>
         <div class="map-stat-pill">
           <div class="msp-val" id="msp-avg" style="color:var(--r2)">…</div>
-          <div class="msp-label">Avg FDRS</div>
+          <div class="msp-label">Average score</div>
         </div>
       </div>
 
@@ -14721,7 +14721,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
            Live disturbances → its sub-types; Export restrictions; Trade flows + selector.
            Rendered by renderMapLayers(); replaces the old inline toggle + commodity <select>. -->
       <div id="map-layers"></div>
-      <div id="map-state" role="status">FDRS by country, modelled.</div>
+      <div id="map-state" role="status">Risk score by country, modelled.</div>
 
       <!-- Disturbance overlay legend (shown when toggle is on) -->
       <div id="map-dist-legend"></div>
@@ -14819,12 +14819,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <!-- Row 1 — Country + provenance pill -->
         <div class="tfa-headline">
           <div class="tfa-headline-left">
-            <span class="tfa-eyebrow"><span class="sp-flows-asterisk">✱</span> Trade flow atlas</span>
+            <span class="tfa-eyebrow">Trade routes</span>
             <div class="tfa-country-name" id="tfa-country-name">…</div>
           </div>
           <div class="provenance-badge tfa-provenance-pill" id="tfa-prov-pill" data-prov="modeled" title="Source of the route data shown for this selection.">
             <span class="tfa-prov-dot"></span>
-            <span class="tfa-prov-text">MODELLED ROUTE</span>
+            <span class="tfa-prov-text">Modelled route</span>
           </div>
         </div>
 
@@ -15072,7 +15072,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
           </summary>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--b1);">
             Each 2030 number = today's structural score rescored with import dependence moved by 100 × (n₂₀₃₀ - n), where n = net imports ÷ staple use (FAOSTAT 2024, USDA) and n₂₀₃₀ = 1 - (1 - n)((1 + r)/(1 + g))⁶, g = World Bank population growth, r = FAOSTAT food-output trend 2015-24. Countries missing any of the three inputs show no change and say so.
-            It is <em>not</em> an econometric forecast of where each country will actually be in 2030: and no formal back-test pipeline exists yet (it's on the roadmap). Layer shocks on top in the
+            It is <em>not</em> an econometric forecast of where each country will actually be in 2030: it has not been tested against past years. Layer shocks on top in the
             <b style="color:var(--accent)">Scenario Stress Test</b>; see the
             <b style="color:var(--accent)">Methodology</b> page for inputs.
           </div>
@@ -15436,7 +15436,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <summary style="padding:12px 18px;cursor:pointer;color:var(--t1);font-weight:500;list-style:none;display:flex;align-items:center;gap:10px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;text-transform:none;letter-spacing:normal;">
           <span style="color:var(--accent);">▸</span>
           <span style="color:#6ba36b;">●</span>
-          <span>What's sourced vs modelled · what we can't get</span>
+          <span>What is sourced, what is modelled and what is missing</span>
         </summary>
         <div style="padding:14px 18px 18px;line-height:1.7;border-top:1px solid var(--b1);">
           <b style="color:var(--t1)">Sourced:</b> Country lists for the researched majors are drawn from each company's own published material: annual reports, ESG / sustainability reports, asset-location pages, SEC / HKEX / OSE filings. Each listed country links to the filing it came from.<br>
@@ -16142,7 +16142,7 @@ const COUNTRIES = [
  exports:["Phosphates","Fertilizers","Fish","Citrus fruits","Vegetables"],
  exportDests:["Spain","France","India","USA","Brazil"],
  suppliers:["France","Ukraine","Russia","Argentina","USA"],supPct:[30,25,20,15,10],
- narrative:"Morocco imports 55% of its wheat and is the world's largest phosphate exporter (70% of global reserves): giving it unique strategic leverage to trade phosphate for food security agreements. Drought frequency has doubled since 2000.",
+ narrative:"Morocco imports 55% of its wheat and is the world's largest phosphate exporter (70% of global reserves), so it can trade phosphate for food security agreements. Drought frequency has doubled since 2000.",
  risk:"Wheat import dependency + accelerating drought frequency + rain-fed agriculture exposure",
  resp:"Phosphate-for-food strategic trade agreements · Green Morocco Plan irrigation acceleration · Wheat stockpiling (target 6 months) · Drought-tolerant variety adoption",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
@@ -16571,7 +16571,7 @@ const COUNTRIES = [
  suppliers:["Russia","Ukraine","USA","Romania","Brazil"],supPct:[30,25,20,15,10],
  narrative:"Turkey is broadly food self-sufficient and a significant food exporter. The dominant risk is food inflation at 53% annually in 2023. Turkey's role as Black Sea grain transit corridor hub creates strategic exposure: Istanbul Strait and Bosphorus are chokepoints for global grain shipments.",
  risk:"53% food inflation (highest in G20 except Argentina) + Black Sea trade corridor exposure",
- resp:"Inflation stabilization (TCMB rate normalization) · Agricultural productivity investment · Leverage Black Sea corridor for diplomatic influence",
+ resp:"Inflation stabilization (TCMB rate normalization) · Agricultural productivity investment · Use the Black Sea corridor for diplomatic influence",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
    production:[24000,24500,25000,25500,26000,26500,27000,30000],
    consumption:[19000,19500,20000,20500,21000,21500,22000,25000],
@@ -17728,7 +17728,7 @@ const COUNTRIES = [
  suppliers:["Germany","Italy","Netherlands","France","Bulgaria"],supPct:[25,20,18,20,17],
  narrative:"Greece imports 30% of its wheat and most energy, but is a major olive oil exporter (20% of global supply). The 2021 wildfire season and 2023 wildfires (Rhodes, Evros: Greece's worst on record) damaged agricultural zones. Greece's severe drought of 2023 cut olive yields by 50%. EU CAP subsidies support Greek agriculture significantly.",
  risk:"30% wheat import + accelerating wildfire and drought frequency + olive crop climate vulnerability",
- resp:"Wildfire prevention investment · Olive variety climate adaptation · EU CAP leverage · Irrigation modernisation in Thessaly",
+ resp:"Wildfire prevention investment · Olive variety climate adaptation · Use of EU farm support · Irrigation modernisation in Thessaly",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
    production:[8500,8700,8300,8500,8800,8500,8600,9200],
    consumption:[9500,9700,9900,10100,10300,10400,10500,12000],
@@ -17815,7 +17815,7 @@ const COUNTRIES = [
  suppliers:["India","UAE","China","Australia","Pakistan"],supPct:[35,22,18,15,10],
  narrative:"Sri Lanka's 2022 economic crisis, the worst since independence, was triggered by foreign debt default, FX shortage, and the sudden ban on chemical fertilizers (reversed after crop failure). Food inflation hit 94% at peak. Under the IMF $2.9B Extended Fund Facility, GDP rebounded 5.0% in 2024 and 4.8% (H1 2025); inflation is back near 2-5% in 2026. However, food prices doubled between 2021 and 2024, leaving malnutrition and food insecurity elevated.",
  risk:"2022 economic collapse + 90% food inflation component + India single-supplier dependency + organic farming ban backfire",
- resp:"IMF program implementation · Fertilizer policy restoration · India FTA leverage · Tea export revenue reinvestment · Debt restructuring",
+ resp:"IMF program implementation · Fertilizer policy restoration · Use of the India trade agreement · Tea export revenue reinvestment · Debt restructuring",
  trend:{years:[2018,2019,2020,2021,2022,2023,2024,2030],
    production:[4800,4900,4700,4400,3800,4200,4400,4800],
    consumption:[5800,5900,5700,5500,5200,5500,5700,6500],
@@ -20817,12 +20817,12 @@ function provenanceBadgeMeta(quality_flag) {
   const map = {
     sourced:                  { color: '#6ba36b', label: 'SOURCED' },
     partial:                  { color: '#c9a957', label: 'PARTIAL', title: 'Partial: compiled from a subset of the live inputs. honesty_remediation.py demotes a field to this class precisely because it lacks query-level lineage, so it is NOT sourced.' },
-    heritage:                 { color: '#c47a3c', label: 'HERITAGE' },
+    heritage:                 { color: '#c47a3c', label: 'Heritage' },
     legacy_curated:           { color: '#c47a3c', label: 'LEGACY' },
-    legacy_import_dependency: { color: '#c44b3c', label: 'LEGACY · IMPORT-DEP' },
+    legacy_import_dependency: { color: '#c44b3c', label: 'Older import figure' },
     modeled:                  { color: '#7c9fcf', label: 'MODELLED' },
-    manual:                   { color: '#7c9fcf', label: 'MANUAL SNAPSHOT' },
-    outlier:                  { color: '#c9a957', label: 'OUTLIER', title: 'Newest official reading, outside the usual range: shown, but the score keeps its earlier component value until it is confirmed.' },
+    manual:                   { color: '#7c9fcf', label: 'Manual snapshot' },
+    outlier:                  { color: '#c9a957', label: 'Outlier', title: 'Newest official reading, outside the usual range: shown, but the score keeps its earlier component value until it is confirmed.' },
     derived:                  { color: '#6ba36b', label: 'DERIVED', title: 'Computed by FoodShield from a named public source; the method is stated next to the value.' },
   };
   return map[quality_flag] || map.legacy_curated;
@@ -28473,7 +28473,7 @@ function tfaUpdateHeadline() {
   if (!c) {
     nameEl.textContent = 'Select a country';
     pillEl.setAttribute('data-prov', 'modeled');
-    pillEl.querySelector('.tfa-prov-text').textContent = 'MODELLED ROUTE';
+    pillEl.querySelector('.tfa-prov-text').textContent = 'Modelled route';
     sumEl.innerHTML = '';
     return;
   }
@@ -28498,19 +28498,19 @@ function tfaUpdateHeadline() {
   } catch (e) {}
   if (isObserved) {
     pillEl.setAttribute('data-prov', 'observed');
-    pillEl.querySelector('.tfa-prov-text').textContent = 'OBSERVED USD';
+    pillEl.querySelector('.tfa-prov-text').textContent = 'Observed, US$';
     pillEl.setAttribute('title', `UN Comtrade reports bilateral USD flows for ${c.name} × ${_tfaCommodity}.`);
   } else if (_atlObs > 0) {
     pillEl.setAttribute('data-prov', 'observed');
-    pillEl.querySelector('.tfa-prov-text').textContent = 'CITED CORRIDORS';
+    pillEl.querySelector('.tfa-prov-text').textContent = 'Cited corridors';
     pillEl.setAttribute('title', `${_atlObs} of ${_atlN} atlas corridors for ${c.name} × ${_tfaCommodity} are observed reporter records (UN Comtrade / FAOSTAT bilateral); any remainder is labelled modelled per-corridor.`);
   } else if (_atlN > 0) {
     pillEl.setAttribute('data-prov', 'modeled');
-    pillEl.querySelector('.tfa-prov-text').textContent = 'CITED · MODELLED';
+    pillEl.querySelector('.tfa-prov-text').textContent = 'Cited · modelled';
     pillEl.setAttribute('title', `${_atlN} cited atlas corridors for this selection, but none is a confirmed reporter record yet (exporter-mirror or >30% FAOSTAT divergence: see per-corridor notes).`);
   } else {
     pillEl.setAttribute('data-prov', 'modeled');
-    pillEl.querySelector('.tfa-prov-text').textContent = 'MODELLED ROUTE';
+    pillEl.querySelector('.tfa-prov-text').textContent = 'Modelled route';
     pillEl.setAttribute('title', _tfaDir === 'export'
       ? 'No cited corridors for this selection. Route shown is modelled from importer-side records.'
       : 'No observed bilateral USD for this selection. Route is modelled from structured route map + heritage shares.');
@@ -29098,7 +29098,7 @@ function restrictionExposure(exporterISO, commodity, n) {
 // Confidence-tier badge for a restriction (mirrors the sourced/modeled discipline).
 function restrictionStatusBadge(status) {
   const m = ({
-    official:   ['OFFICIAL',  '#6ba36b'],
+    official:   ['Official',  '#6ba36b'],
     reported:   ['REPORTED',  '#d27a3e'],
     historical: ['ON RECORD', 'var(--t-meta)'],
   })[status] || ['ON RECORD', 'var(--t-meta)'];
@@ -29792,8 +29792,9 @@ function updateOverlayStats() {
   const vuln = sovereign.filter(c => c.fdrs > 75).length;
   const avg  = Math.round(sovereign.reduce((s,c)=>s+c.fdrs,0)/n);
   const mc = document.getElementById('msp-countries'); if (mc) mc.textContent = n;
-  const mv = document.getElementById('msp-vulnerable'); if (mv) mv.textContent = vuln;
-  const ma = document.getElementById('msp-avg'); if (ma) { ma.textContent = avg; ma.style.color = riskColor(avg); }
+  const live = !!(LIVE && LIVE.countries_overlay);   // before the day's scores arrive these two would show built-in values
+  const mv = document.getElementById('msp-vulnerable'); if (mv && live) mv.textContent = vuln;
+  const ma = document.getElementById('msp-avg'); if (ma && live) { ma.textContent = avg; ma.style.color = riskColor(avg); }
 
   // v43 — keep the legend swatches locked to mapRiskColor(). Cheap, idempotent,
   // and runs on the same path that refreshes the counters, so the legend cannot
@@ -30752,7 +30753,7 @@ function openPanel(c, skipDrilldown) {
 
   document.getElementById('sp-outlook').innerHTML =
     `Projected FDRS by 2030: <b style="color:${riskColor(c.f2030)}">${c.f2030}/100</b>
-     (${f2030Delta(c) >= 3 ? '<span style="color:#c44b3c">▲ deteriorating</span>' : f2030Delta(c) <= -3 ? '<span style="color:#6ba36b">▼ improving</span>' : '<span>▬ roughly flat</span>'} against today’s structural score).
+     (${f2030Delta(c) >= 3 ? '<span style="color:#c44b3c">▲ riskier</span>' : f2030Delta(c) <= -3 ? '<span style="color:#6ba36b">▼ improving</span>' : '<span>▬ roughly flat</span>'} against today’s structural score).
      <span style="display:block;color:var(--t3);font-size:11px;margin-top:4px;">${c._proj ? `Trend projection: staple demand +${(c._proj.g*100).toFixed(1)}%/yr (population), food output ${(c._proj.r>=0?'+':'')}${(c._proj.r*100).toFixed(1)}%/yr (FAOSTAT 2015-24 trend); net imports go from ${Math.round(c._proj.n*100)}% to ${Math.round(c._proj.n2030*100)}% of staple use. Other components held at today's value. Not a forecast.` : 'No projection: this country lacks a staple-use figure, a population growth rate or a production trend.'}</span>`;
 
   document.getElementById('sp-actions').innerHTML =
@@ -31913,7 +31914,7 @@ function updateRail() {
       ? `<b>${_wheatDepRail.medianPct}%</b> median wheat import dependency (USDA PSD MY${_wheatDepRail.year})`
       : `<b>${avgWheat}%</b> of calories from wheat on average (FAOSTAT FBS)`},
     {icon:ICN.trend, text:`<b>${highFI} countries</b> with food inflation above 30%`},
-    {icon:ICN.alert, text:`<b>${risingDep} countries</b> projected to deteriorate by 2030`},
+    {icon:ICN.alert, text:`<b>${risingDep} countries</b> projected to get riskier by 2030`},
     {icon:ICN.globe, text:`<b>${sovereignRows().filter(c=>c.fdrs>75).length} countries</b> at Vulnerable or worse on today’s score (structural + live signals)`},
   ].map(i=>`<div class="insight-card"><div class="insight-icon">${i.icon}</div><div class="insight-text">${i.text}</div></div>`).join('');
 }
@@ -32051,7 +32052,7 @@ async function downloadCountryBrief(iso, btn){
     // header band
     doc.setFillColor(navy[0],navy[1],navy[2]); doc.rect(0,0,W,66,'F');
     T(ML,30,'FoodShield',15,[255,255,255],'bold');
-    T(ML,49,'COUNTRY EXPOSURE BRIEF',8.5,head,'bold');
+    T(ML,49,'Country exposure brief',8.5,head,'bold');
     T(MR,30,'Structural food-disruption synthesis',8.5,head,'normal','right');
     T(MR,49,'Generated '+new Date().toISOString().slice(0,10),8.5,head,'normal','right');
     // name + score
@@ -32065,7 +32066,7 @@ async function downloadCountryBrief(iso, btn){
     if (typeof c.f2030 === 'number'){ const d = f2030Delta(c); T(MR,y+47,'2030 modelled '+c.f2030+'  ('+(d>0?'+':'')+d+')',9,mute,'normal','right'); }
     y += 70; doc.setDrawColor(hair[0],hair[1],hair[2]); doc.setLineWidth(0.7); doc.line(ML,y,MR,y); y += 22;
     // drivers
-    T(ML,y,'STRUCTURAL RISK DRIVERS',9.5,ink,'bold'); T(MR,y,'value / weight',8,mute,'normal','right'); y += 16;
+    T(ML,y,'Structural risk drivers',9.5,ink,'bold'); T(MR,y,'value / weight',8,mute,'normal','right'); y += 16;
     const cv = c.c || [];
     var d = FoodShieldScore.decomposition(cv, c._sce);
     var rows = d.components.map(function (v,i) { return {lab:FS_ASK_LABELS[i],v:v,w:d.weights[i],k:d.contributions[i]}; }).filter(d=>d.v!=null).sort((a,b)=>b.k-a.k);
@@ -32074,13 +32075,13 @@ async function downloadCountryBrief(iso, btn){
     const c0 = cv[0]||0, c7 = (cv[7]!=null?cv[7]:0), amp = d.amp;
     T(ML,y+2,'+ import x access amplifier: +'+amp.toFixed(1)+'  (import-dep '+Math.round(c0)+' x econ-access '+Math.round(c7)+')',8,mute,'italic'); y += 24;
     // supply exposure
-    T(ML,y,'SUPPLY EXPOSURE',9.5,ink,'bold'); y += 16;
+    T(ML,y,'Supply exposure',9.5,ink,'bold'); y += 16;
     const sup = c.suppliers||[], pct = c.supPct||[];
     T(ML,y,'Top suppliers',8.5,mute,'bold'); y += 15;
     sup.slice(0,5).forEach((s,i) => { const nm = (typeof _nameFromISO==='function'?_nameFromISO(s):s)||s; const p = pct[i]; T(ML,y+3,nm,9,ink); if (typeof p === 'number'){ bar(bx-40,y,190,p,p>=50?[209,77,61]:[209,122,62]); T(MR,y+3,Math.round(p)+'%',8.5,mute,'normal','right'); } y += 16; });
     const imports = c.imports||[]; if (imports.length){ y += 2; T(ML,y,'Key imports: '+imports.slice(0,8).join(', '),8.5,mute); y += 20; }
     // restrictions
-    T(ML,y,'EXPORT RESTRICTIONS ON RECORD',9.5,ink,'bold'); y += 16;
+    T(ML,y,'Export restrictions on record',9.5,ink,'bold'); y += 16;
     let aff = []; try { aff = (typeof restrictionsAffecting==='function') ? restrictionsAffecting(iso) : []; } catch (e) {}
     if (aff.length) aff.slice(0,4).forEach(h => { const r = h.r; T(ML,y+3,'!  '+((r.country)||(typeof _nameFromISO==='function'?_nameFromISO(r.iso):r.iso))+' '+(r.measure||'export restriction')+' on '+r.commodity+'  ['+String(r.status||'on record').toUpperCase()+']',8.5,[184,77,61]); y += 15; });
     else { T(ML,y+3,"None on record affecting this country's cited supply.",8.5,mute,'italic'); y += 15; }
@@ -34102,7 +34103,7 @@ function renderCountryTab() {
             </div>
             <div>
               <div class="ct-ai-subhead">2030 modelled outlook</div>
-              <div class="ct-ai-text" style="color:${riskColor(c.f2030)}">FDRS → ${c.f2030} / 100 ${trendUp?'▲ deteriorating':'▼ stable / improving'} <span style="color:var(--t3);font-size:11px;">· modelled</span></div>
+              <div class="ct-ai-text" style="color:${riskColor(c.f2030)}">FDRS → ${c.f2030} / 100 ${trendUp?'▲ riskier':'▼ stable / improving'} <span style="color:var(--t3);font-size:11px;">· modelled</span></div>
             </div>
           </div>
           <div class="ct-ai-actions">
@@ -34705,12 +34706,12 @@ function renderForecastTab() {
     <div class="fc-mover-card">
       <div class="fc-mover-head">
         <div>
-          <div class="fc-mover-eyebrow">Trend projection · 2030 vs today's structural score</div>
+          <div class="fc-mover-eyebrow">2030 against today's score, if trends hold</div>
           <div class="fc-mover-title">Where the population and output trends lead by 2030</div>
         </div>
         <div class="fc-mover-toggle">
-          <button class="on" data-fc="worsen" onclick="setFcMoverMode('worsen')">Biggest deteriorations</button>
-          <button data-fc="improve" onclick="setFcMoverMode('improve')">Biggest improvements</button>
+          <button class="on" data-fc="worsen" onclick="setFcMoverMode('worsen')">Rising most</button>
+          <button data-fc="improve" onclick="setFcMoverMode('improve')">Falling most</button>
           <button data-fc="highest" onclick="setFcMoverMode('highest')">Highest 2030 risk</button>
         </div>
       </div>
@@ -34800,7 +34801,7 @@ function renderForecastCountry(iso) {
         <div class="fc-hero-side" style="background:linear-gradient(135deg,rgba(0,0,0,0),rgba(0,0,0,0.18))">
           <div class="fc-hero-eyebrow" style="color:${trendCol}">2030 modelled · ${delta > 0 ? '▲ +' : delta < 0 ? '▼ ' : '· '}${delta} pts</div>
           <div class="fc-hero-num" style="color:${futureCol}">${c.f2030}</div>
-          <div class="fc-hero-label">${riskLabel(c.f2030)} · ${delta > 0 ? 'deteriorating' : delta < 0 ? 'improving' : 'flat'} <span style="color:var(--t3);font-size:11px;">· modelled</span></div>
+          <div class="fc-hero-label">${riskLabel(c.f2030)} · ${delta > 0 ? 'riskier' : delta < 0 ? 'improving' : 'flat'} <span style="color:var(--t3);font-size:11px;">· modelled</span></div>
         </div>
       </div>
 
@@ -35033,18 +35034,18 @@ function renderScenarioTab() {
         </div>
         <div class="scn-crisis-precedent">
           <div class="scn-crisis-precedent-label">Historical analogues</div>
-          Loosely informed by the 2010 Russian export ban (heatwave), 2022 Black Sea blockade, and 1973 US soybean embargo: no formal calibration.
+          Loosely based on the 1973 US soybean embargo, the 2010 Russian export ban and the 2022 Black Sea blockade. It is not fitted to those years.
         </div>
       </div>
       <div class="scn-crisis-right">
         <div class="scn-crisis-stats">
           <div class="scn-crisis-stat scn-crisis-stat--severe" title="Live engine output: computed from current FDRS + scenario simulation.">
             <div class="scn-crisis-stat-n">+${_featuredPreview ? _featuredPreview.crossingVuln : 'n/a'}</div>
-            <div class="scn-crisis-stat-l">countries cross to vulnerable<div style="font-size:11px;color:var(--t3);margin-top:2px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;letter-spacing:normal;">THIS MODEL, TODAY'S DATA</div></div>
+            <div class="scn-crisis-stat-l">countries cross to vulnerable<div style="font-size:11px;color:var(--t3);margin-top:2px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;letter-spacing:normal;">Our model, today's data</div></div>
           </div>
           <div class="scn-crisis-stat scn-crisis-stat--dep" title="World Bank Pink Sheet, US SRW wheat, monthly average February to May 2022.">
             <div class="scn-crisis-stat-n">${_featuredPreview && _featuredPreview.wheat2022 != null ? '+' + _featuredPreview.wheat2022 + '%' : 'n/a'}</div>
-            <div class="scn-crisis-stat-l">wheat price, Feb-May 2022<div style="font-size:11px;color:var(--t3);margin-top:2px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;letter-spacing:normal;">WB PINK SHEET · US SRW</div></div>
+            <div class="scn-crisis-stat-l">wheat price, Feb-May 2022<div style="font-size:11px;color:var(--t3);margin-top:2px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;letter-spacing:normal;">World Bank Pink Sheet, US SRW</div></div>
           </div>
           <div class="scn-crisis-stat scn-crisis-stat--severe" title="Countries whose wheat imports equal at least half their wheat use, USDA PSD current marketing year.">
             <div class="scn-crisis-stat-n">${_featuredPreview ? _featuredPreview.dep50 : 'n/a'}</div>
@@ -35052,7 +35053,7 @@ function renderScenarioTab() {
           </div>
         </div>
         <div class="scn-crisis-list">
-          <div class="scn-crisis-list-head">Most affected · live engine output</div>
+          <div class="scn-crisis-list-head">Most affected in this run</div>
           ${(_featuredPreview && _featuredPreview.top.length
               ? _featuredPreview.top
               : [{name:'n/a',fdrs:0,newScore:0,delta:0}]
@@ -35077,8 +35078,8 @@ function renderScenarioTab() {
     <details class="scn-method" id="scn-method-badge">
       <summary class="scn-method-summary">
         <span class="scn-method-pulse"></span>
-        <span class="scn-method-lead">Heuristic stress test: <em>not a forecast</em></span>
-        <span class="scn-method-cta">how the math works <span class="scn-method-chev">↓</span></span>
+        <span class="scn-method-lead">A what-if, <em>not a forecast</em></span>
+        <span class="scn-method-cta">How it is worked out <span class="scn-method-chev">↓</span></span>
       </summary>
       <div class="scn-method-body">
         <p style="margin:0 0 12px;">Each shock applies a heuristic kick to one or more FDRS components. Shocks on <em>different</em> components add; same-component shocks combine with <span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;color:var(--t2)">√(Σ&nbsp;kick²)</span> so channels don't double-count. Each channel's total then moves its own component, capped at 0-100, and the country is <b style="color:var(--t1)">rescored with the same formula as the map</b> (weights, renormalisation, the double-bind amplifier); US states carry 30% of the change, as in the Feeding America blend, and the live nowcast is held. Severity sliders scale the kicks; oil and shipping keep a small fixed floor. Wheat, rice, maize and supplier-ban shocks are reversed for net exporters of that staple. Sourced wheat / rice / maize exposures respond at full strength; legacy baselines are dampened <b style="color:var(--t1)">×0.6</b>, and unsourced supplier shares ×0.8. Population, supplier mix and elasticities are held constant.</p>
@@ -35189,7 +35190,7 @@ function renderScenarioTab() {
     <div class="scn-band">
       <span class="scn-band-step">03</span>
       <span class="scn-band-title">Or build your own: <em>${SCENARIOS.length} shocks</em></span>
-      <span class="scn-band-meta"><button type="button" class="scn-method-link" onclick="scrollToMethodBadge()">how the math works ↑</button></span>
+      <span class="scn-band-meta"><button type="button" class="scn-method-link" onclick="scrollToMethodBadge()">How it is worked out ↑</button></span>
       <div class="scn-cat-legend" style="margin-left:auto;">
         <span><i style="background:#c9a957"></i>Commodity</span>
         <span><i style="background:#c47a3c"></i>Input</span>
@@ -35336,7 +35337,7 @@ function renderScenarioTab() {
     <div id="scn-results" style="display:none;">
       <!-- v30.5 — caveat said once on the page; here we just point to it. -->
       <div class="scn-disclaimer-strip">
-        <span><b>Heuristic stress test, not a forecast.</b> <button type="button" class="scn-method-link" onclick="scrollToMethodBadge()">See how the math works →</button></span>
+        <span><b>This is a what-if, not a forecast.</b> <button type="button" class="scn-method-link" onclick="scrollToMethodBadge()">See How it is worked out →</button></span>
       </div>
       <!-- v66 — the brief IS the results page. The old second layer (Impact
            Summary card, Risk-band Shift card, why-card, its own section
@@ -39420,7 +39421,7 @@ function renderExploreMapState() {
   var known = /^\d{4}-\d{2}-\d{2}/.test(date), asOf = known ? (date.indexOf(' to ') > 0 ? 'Data dated ' : 'Data as of ') + date + '. ' : '';
   if (state) state.textContent = (typeof _scnPaintOn !== 'undefined' && _scnPaintOn)
     ? 'Modelled: scenario FDRS change by country' + (known ? '; baseline data as of ' + date : '') + '. Source: FoodShield scenario model.'
-    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. FDRS by country, modelled. ' + asOf + 'Structural baseline May 2026. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
+    : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. Risk score by country, modelled. ' + asOf + 'Structural baseline May 2026. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
 }
 function renderMapLayers(){
   renderExploreMapState();
@@ -40428,16 +40429,16 @@ function renderSignal(){
     {
       head: `Wheat is the most widely imported staple we track.`,
       detail: _wheatDep
-        ? `Of the ${_wheatDep.n} countries USDA publishes a wheat balance for, the median imports <b style="color:var(--t1)">${_wheatDep.medianPct}%</b> of what it consumes; worldwide, imports cover <b style="color:var(--t1)">${_wheatDep.worldPct}%</b> of wheat consumption (USDA PSD MY${_wheatDep.year}). ${worst.name} leads global vulnerability at FDRS <b style="color:#c44b3c">${worst.fdrs}</b>.`
-        : `Wheat supplies <b style="color:var(--t1)">${avgWheat}%</b> of dietary calories across tracked countries (FAOSTAT Food Balance Sheets). ${worst.name} leads global vulnerability at FDRS <b style="color:#c44b3c">${worst.fdrs}</b>.`
+        ? `Of the ${_wheatDep.n} countries USDA publishes a wheat balance for, the median imports <b style="color:var(--t1)">${_wheatDep.medianPct}%</b> of what it consumes; worldwide, imports cover <b style="color:var(--t1)">${_wheatDep.worldPct}%</b> of wheat consumption (USDA PSD MY${_wheatDep.year}). ${worst.name} has the highest risk score, <b style="color:#c44b3c">${worst.fdrs}</b>.`
+        : `Wheat supplies <b style="color:var(--t1)">${avgWheat}%</b> of dietary calories across tracked countries (FAOSTAT Food Balance Sheets). ${worst.name} has the highest risk score, <b style="color:#c44b3c">${worst.fdrs}</b>.`
     },
     {
-      head: `${rising} ${rising === 1 ? 'country' : 'countries'} projected to deteriorate by 2030.`,
-      detail: `The 2030 model puts <b style="color:var(--t1)">${rising}</b> ${rising === 1 ? 'country' : 'countries'} 5+ points above today’s structural score. <b style="color:var(--t1)">${watchlist}</b> sit on the Dependent→Vulnerable boundary.`
+      head: `${rising} ${rising === 1 ? 'country' : 'countries'} projected to get riskier by 2030.`,
+      detail: `The 2030 model puts <b style="color:var(--t1)">${rising}</b> ${rising === 1 ? 'country' : 'countries'} 5+ points above today’s structural score. <b style="color:var(--t1)">${watchlist}</b> are within reach of Vulnerable.`
     },
     {
       head: `${acute} countries at Vulnerable or worse on today’s score.`,
-      detail: `Top of list: <b style="color:var(--t1)">${worst.name}</b> (FDRS <b style="color:#c44b3c">${worst.fdrs}</b>).`
+      detail: `Top of list: <b style="color:var(--t1)">${worst.name}</b> (risk score <b style="color:#c44b3c">${worst.fdrs}</b>).`
     },
   ];
   const sig = signals[day % signals.length];
@@ -42840,7 +42841,7 @@ If active live shocks are listed, your analysis MUST acknowledge at least one of
     if (!narrative) {
       /* Trend and shift both measured from the structural score, so the word cannot contradict the number. */
       const fd = f2030Delta(c);
-      const trend = fd >= 3 ? 'deteriorating' : fd <= -3 ? 'improving' : 'roughly flat';
+      const trend = fd >= 3 ? 'riskier' : fd <= -3 ? 'improving' : 'roughly flat';
       /* The largest weighted contributor, as in the component chart, not fixed thresholds. */
       const NARR_NAMES = ['staple import dependence','supplier concentration','a weak production trend','food inflation','climate vulnerability','conflict and logistics risk','supply-chain exposure','weak economic access','a thin grain reserve buffer'];
       const dec = FoodShieldScore.decomposition(c.c, c._sce);
@@ -42959,7 +42960,7 @@ async function refreshLiveData() {
 const COMPANY_PROV = {
   sourced:       { color:'#6ba36b', label:'SOURCED',
                    tip:"Country list drawn from this company's own published, citation-linked disclosures and verified complete." },
-  cited_partial: { color:'#c9a957', label:'CITED · PARTIAL',
+  cited_partial: { color:'#c9a957', label:'Cited · partial',
                    tip:"Cited from the company's disclosures but the file is not yet fully re-verified. Treat as provisional." },
   modeled:       { color:'#c47a3c', label:'MODELLED',
                    tip:"Illustrative commodity-overlap: NOT company-disclosed. Modelled from this company's known commodities × importer/exporter countries." },
@@ -43067,7 +43068,7 @@ function companyClarityLine(name){
   let txt;
   if (label === 'SOURCED'){
     txt = `Country list is drawn from ${name}'s own published, citation-linked disclosures.`;
-  } else if (label === 'CITED · PARTIAL'){
+  } else if (label === 'Cited · partial'){
     txt = `Cited from ${name}'s disclosures; not yet fully re-verified: treat as provisional.`;
   } else {
     txt = `Modelled commodity-overlap: countries that trade ${name}'s commodities, NOT ${name}'s disclosed counterparties.`;
@@ -43337,7 +43338,7 @@ function renderCompanyExposureCallout(companyNames) {
   if (!scored.length) { host.innerHTML = ''; return; }
   host.innerHTML = `
     <div class="co-callout-eyebrow">Buyer-side dependence</div>
-    <div class="co-callout-title">The three majors whose origins food-insecure importers rely on most</div>
+    <div class="co-callout-title">The three traders that food-insecure buyers rely on most</div>
     <div class="co-callout-grid">
       ${scored.map(function (s) {
         var tied = scored.filter(function (other) { return Math.round(other.expScore) === Math.round(s.expScore); }).length > 1;
@@ -43618,10 +43619,10 @@ function showCompanyDetail(company) {
 // illustrative) — kept separate because the values & honesty semantics differ.
 function claimProvBadgeMeta(pc) {
   const map = {
-    reported_quantified:  { color: '#6ba36b', label: 'DISCLOSED' },
-    reported_presence:    { color: '#6b8db8', label: 'REPORTED PRESENCE' },
+    reported_quantified:  { color: '#6ba36b', label: 'Disclosed' },
+    reported_presence:    { color: '#6b8db8', label: 'Reported presence' },
     inferred_from_assets: { color: '#c9a957', label: 'INFERRED' },
-    illustrative:         { color: '#6a685e', label: 'ILLUSTRATIVE' },
+    illustrative:         { color: '#6a685e', label: 'Illustrative' },
   };
   return map[pc] || map.illustrative;
 }
@@ -43631,10 +43632,10 @@ function claimProvBadgeMeta(pc) {
 function scnBasisMeta(scenario) {
   const b = (scenario && scenario._basis) || (scenario && scenario._commodity ? 'sourced_flows' : 'modeled_component');
   const map = {
-    sourced_flows:     { color: '#6ba36b', mark: '●', label: 'CITED FLOWS',       tip: 'Magnitude derived from real cited bilateral trade flows.' },
-    sourced_indicator: { color: '#6b8db8', mark: '◐', label: 'SOURCED INDICATOR', tip: 'Magnitude derived from a sourced indicator (FX rate / USDA PSD grain buffer), provenance-damped.' },
+    sourced_flows:     { color: '#6ba36b', mark: '●', label: 'Cited flows',       tip: 'Magnitude derived from real cited bilateral trade flows.' },
+    sourced_indicator: { color: '#6b8db8', mark: '◐', label: 'Sourced indicator', tip: 'Magnitude derived from a sourced indicator (FX rate / USDA PSD grain buffer), provenance-damped.' },
     modeled_component: { color: '#c9a957', mark: '○', label: 'MODELLED',           tip: 'Magnitude from a heritage FDRS component scalar × a modelling constant: directional, not calibrated.' },
-    modeled_redistribution: { color: '#c9a957', mark: '○', label: 'MODELLED REROUTING', tip: 'Modelled second-pass pressure from blocked staple flows redistributed across remaining cited exporters; directional, not calibrated.' },
+    modeled_redistribution: { color: '#c9a957', mark: '○', label: 'Modelled rerouting', tip: 'Modelled second-pass pressure from blocked staple flows redistributed across remaining cited exporters; directional, not calibrated.' },
   };
   return map[b] || map.modeled_component;
 }
@@ -43672,7 +43673,7 @@ function scnPerCountryBasis(scenario, c) {
     if (scenario.id === 'chokeclose' && typeof scnRoutedShare === 'function') {
       const r = scnRoutedShare(c, _scnChokepoint);
       if (r == null) return down('NO DATA', 'No staple use figure for this country.');
-      if (r === 0) return { color: '#6a685e', mark: '\u25cb', label: 'NOT ROUTED', tip: 'None of this country\'s staple imports crosses the selected chokepoint on the usual sea lanes: only a small freight-repricing residual applies.' };
+      if (r === 0) return { color: '#6a685e', mark: '\u25cb', label: 'Not on this route', tip: 'None of this country\'s staple imports crosses the selected chokepoint on the usual sea lanes: only a small freight-repricing residual applies.' };
       return null;
     }
     if (scenario.id === 'chokeclose') {
@@ -43680,10 +43681,10 @@ function scnPerCountryBasis(scenario, c) {
         ? LIVE.chokepoint_flows.chokepoints[_scnChokepoint] : null;
       if (cpMap && Array.isArray(cpMap.exposed)) {
         if (!cpMap.exposed.some(e => e.iso === c.iso))
-          return { color: '#6a685e', mark: '\u25cb', label: 'NOT ROUTED', tip: 'Route map says this country does not move staples through the selected chokepoint \u2014 only a small freight-repricing residual applies.' };
+          return { color: '#6a685e', mark: '\u25cb', label: 'Not on this route', tip: 'Route map says this country does not move staples through the selected chokepoint \u2014 only a small freight-repricing residual applies.' };
         return null;
       }
-      return down('GEOGRAPHY-BLIND', 'Route map not loaded \u2014 magnitude is mean staple dependence regardless of which chokepoint is selected.');
+      return down('Route map not loaded', 'Route map not loaded \u2014 magnitude is mean staple dependence regardless of which chokepoint is selected.');
     }
     // v65 — Shipping disruption corridor selector: global is modeled; named
     // corridors use the same route map as chokepoint closure, without closure math.
@@ -43694,10 +43695,10 @@ function scnPerCountryBasis(scenario, c) {
         ? LIVE.chokepoint_flows.chokepoints[corridor] : null;
       if (cpMap && Array.isArray(cpMap.exposed)) {
         if (!cpMap.exposed.some(e => e.iso === c.iso))
-          return { color: '#6a685e', mark: '\u25cb', label: 'NOT ROUTED', tip: 'Route map says this country does not move staples through the selected shipping corridor \u2014 only a weak global freight residual applies.' };
-        return { color: '#6b8db8', mark: '\u25d0', label: 'SOURCED INDICATOR', tip: 'Magnitude uses route-mapped staple dependence through the selected shipping corridor.' };
+          return { color: '#6a685e', mark: '\u25cb', label: 'Not on this route', tip: 'Route map says this country does not move staples through the selected shipping corridor \u2014 only a weak global freight residual applies.' };
+        return { color: '#6b8db8', mark: '\u25d0', label: 'Sourced indicator', tip: 'Magnitude uses route-mapped staple dependence through the selected shipping corridor.' };
       }
-      return down('GEOGRAPHY-BLIND', 'Route map not loaded \u2014 magnitude uses the global freight-market fallback.');
+      return down('Route map not loaded', 'Route map not loaded \u2014 magnitude uses the global freight-market fallback.');
     }
   } catch (e) {}
   return null;
@@ -43715,7 +43716,7 @@ function scnBasisChip(scenario, c) {
 }
 function claimProvBadge(pc) {
   const m = claimProvBadgeMeta(pc);
-  return `<span class="provenance-badge" style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:600;color:${m.color};background:${m.color}1c;border:1px solid ${m.color}50;padding:1px 5px;border-radius:3px;letter-spacing:normal;text-transform:none;" title="Provenance: ${m.label === 'DISCLOSED' ? 'company discloses a country-level volume/share figure' : m.label === 'REPORTED PRESENCE' ? 'documented operating footprint; share NOT disclosed' : m.label === 'INFERRED' ? 'presence inferred from asset/industry evidence; share NOT disclosed' : 'directional only; not independently verified'}">${m.label}</span>`;
+  return `<span class="provenance-badge" style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:600;color:${m.color};background:${m.color}1c;border:1px solid ${m.color}50;padding:1px 5px;border-radius:3px;letter-spacing:normal;text-transform:none;" title="Provenance: ${m.label === 'Disclosed' ? 'company discloses a country-level volume/share figure' : m.label === 'Reported presence' ? 'documented operating footprint; share NOT disclosed' : m.label === 'INFERRED' ? 'presence inferred from asset/industry evidence; share NOT disclosed' : 'directional only; not independently verified'}">${m.label}</span>`;
 }
 // v83 — `provenance_class` does not exist on ANY of the 248 claims:
 // build_companies.py never copies it and the per-company source files have no
@@ -43865,7 +43866,7 @@ function renderSourcedCompanyDetail(el, company, src) {
       <div class="card-title"><span class="card-marker"></span> Sourcing Countries · ${rows.length} disclosed · by risk</div>
       ${companyEvidenceSummary(claims)}
       <div class="cmpd-honesty">
-        Exposure reflects a documented operating footprint, not disclosed sourcing volumes. The countries listed are the ones ${company} itself names as sourcing or processing origins in its annual report, ESG report or asset-location pages. Only figures marked <span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:var(--r0);letter-spacing:normal;">DISCLOSED</span> carry a company-reported share. Click any row to open the country panel.
+        Exposure reflects a documented operating footprint, not disclosed sourcing volumes. The countries listed are the ones ${company} itself names as sourcing or processing origins in its annual report, ESG report or asset-location pages. Only figures marked <span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:var(--r0);letter-spacing:normal;">Disclosed</span> carry a company-reported share. Click any row to open the country panel.
       </div>
       ${(function(){
         const _evTitle = s => `Evidence strength: ${s==='strong'?"the company's own publication names this country directly":s==='weak'?'presence inferred from asset or industry evidence':"named as a 'major' origin without figures"}.`;
@@ -44891,7 +44892,7 @@ function renderCommodityGrid() {
     /* 2026-12-14: the hero is dated by the Pink Sheet month it reads, not the viewer's clock. */
     const _psM = (typeof LIVE !== 'undefined' && LIVE.pink_sheet && LIVE.pink_sheet.as_of_month) || '';
     const _psMm = /^(\d{4})-(\d{2})$/.exec(_psM);
-    const today = _psMm ? 'PINK SHEET, AS OF ' + ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+_psMm[2] - 1] + ' ' + _psMm[1] : 'PINK SHEET MONTH NOT LOADED';
+    const today = _psMm ? 'Pink Sheet, as of ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+_psMm[2] - 1] + ' ' + _psMm[1] : 'Pink Sheet month not loaded';
     const signal = _commoditiesInited ? _commodityTodaysSignal() : null;
     const ledeHTML = signal ? `
       <div class="cmd-lede cmd-lede-${signal.kind}" onclick="showCommodityDetail('${signal.cm.key.replace(/'/g,"\\'")}')" role="button" tabindex="0" aria-label="Today's signal: view details for ${signal.cm.key.replace(/'/g,"\\'")}" onkeydown="_kbdClick(event)">
@@ -51532,7 +51533,7 @@ function fsReportMailHref() {
   }
   /* Map names, with the few long official forms shortened for tables and prose. */
   var SHORT_NAMES = { USA: 'United States', COD: 'DR Congo', CAF: 'Central African Rep.' };
-  function nameFor(iso) { return SHORT_NAMES[iso] || (S.names && S.names[iso]) || iso; }
+  function nameFor(iso) { return SHORT_NAMES[iso] || (S.names && S.names[iso]) || (typeof byISO === 'function' && (byISO(iso) || {}).name) || iso; }
 
   async function getFeatures() {
     if (typeof G !== 'undefined' && G.features && G.features.length) return G.features;
@@ -52622,7 +52623,7 @@ function fsReportMailHref() {
      in. The equator and the two tropics are the only graticule lines here —
      a full 10° grid would be decoration; these three are the subject. */
   function drawGraticule() {
-    var lines = [[0, 'EQUATOR'], [23.44, 'TROPIC OF CANCER'], [-23.44, 'TROPIC OF CAPRICORN']];
+    var lines = [[0, 'Equator'], [23.44, 'Tropic of Cancer'], [-23.44, 'Tropic of Capricorn']];
     lines.forEach(function (g) {
       L.polyline([[g[0], -180], [g[0], 180]], {
         pane: 'ensoGraticule', color: '#8aa6c4', weight: g[0] === 0 ? 0.8 : 0.55,
@@ -52752,13 +52753,13 @@ function fsReportMailHref() {
     if (existing) {
       existing.querySelector('.enso-plate-t').textContent = state.title; existing.querySelector('.enso-plate-sub').textContent = state.source;
       var oldTag = existing.querySelector('.enso-forecast-tag');
-      if (!oldTag) { oldTag = document.createElement('span'); oldTag.className = 'enso-forecast-tag'; oldTag.textContent = 'FORECAST'; existing.querySelector('.enso-plate-t').after(oldTag); }
+      if (!oldTag) { oldTag = document.createElement('span'); oldTag.className = 'enso-forecast-tag'; oldTag.textContent = 'Forecast'; existing.querySelector('.enso-plate-t').after(oldTag); }
       oldTag.hidden = !forecast; syncMapTitle(); return;
     }
     var head = document.createElement('div');
     head.className = 'enso-plate-h';
     head.innerHTML =
-      '<div><span class="enso-plate-t">' + esc(state.title) + '</span><span class="enso-forecast-tag"' + (forecast ? '' : ' hidden') + '>FORECAST</span><span class="enso-plate-sub">' + esc(state.source) + '</span></div>' +
+      '<div><span class="enso-plate-t">' + esc(state.title) + '</span><span class="enso-forecast-tag"' + (forecast ? '' : ' hidden') + '>Forecast</span><span class="enso-plate-sub">' + esc(state.source) + '</span></div>' +
       '<div class="enso-plate-z">' +
         '<button type="button" title="Zoom in" data-z="1"><span class="sr-only">Zoom in</span><i aria-hidden="true">+</i></button>' +
         '<button type="button" title="Zoom out" data-z="-1"><span class="sr-only">Zoom out</span><i aria-hidden="true">\u2212</i></button>' +
@@ -55130,8 +55131,8 @@ function fsReportMailHref() {
   /* 2026-10-01 code audit: the verdict is about abnormality only (position against the normal-year spread); the
      direction of the real price since the base month is a separate reading and never sets the verdict. */
   function priceCfVerdict(r) {
-    if (!r.placebo.current_outside_normal_spread) return 'NORMAL RANGE';
-    return r.excess_pct.vs_fx_and_world > r.placebo.max ? 'UNUSUALLY HIGH' : 'UNUSUALLY LOW';
+    if (!r.placebo.current_outside_normal_spread) return 'Normal range';
+    return r.excess_pct.vs_fx_and_world > r.placebo.max ? 'Unusually high' : 'Unusually low';
   }
   function priceCfDirection(r) {
     var d = Math.round(r.actual_index - 100), m = /^\d{4}-(\d{2})$/.exec(r.base_month || '');
@@ -55280,8 +55281,8 @@ function fsReportMailHref() {
     var marketLabel = function (r) { var c = String(r.commodity || '').replace(/\s*\(([^)]+)\)/, ' $1').trim().split(/\s+/).reverse().join(' '); return c.toLowerCase(); };
     var sentence = function (r) { var adj = { ZAF: 'South African', ZMB: 'Zambian' }[r.iso] || (r.name || nameFor(r.iso)), v = priceCfVerdict(r), subject = adj + ' ' + marketLabel(r);
       var dir = priceCfDirection(r), moved = dir.d === 0 ? 'the real price is unchanged since ' + dir.since : 'the real price is ' + (dir.d > 0 ? 'up ' : 'down ') + Math.abs(dir.d) + '% since ' + dir.since;
-      if (v === 'NORMAL RANGE') return subject + ': within the range of comparable normal years; ' + moved + '.';
-      return subject + ': ' + (v === 'UNUSUALLY HIGH' ? 'unusually high' : 'unusually low') + ' against comparable normal years; ' + moved + '.';
+      if (v === 'Normal range') return subject + ': within the range of comparable normal years; ' + moved + '.';
+      return subject + ': ' + (v === 'Unusually high' ? 'unusually high' : 'unusually low') + ' against comparable normal years; ' + moved + '.';
     };
     var scaleMax = Math.max(20, Math.ceil(Math.max.apply(null, included.reduce(function (a, r) { return a.concat([Math.abs(r.placebo.min), Math.abs(r.placebo.max), Math.abs(r.excess_pct.vs_fx_and_world)]); }, [0])) / 20) * 20);
     var stripX = function (v) { return 32 + (v + scaleMax) / (scaleMax * 2) * 576; };
@@ -57891,7 +57892,7 @@ function fsReportMailHref() {
     /* Written thresholds, printed in the fold below. */
     var gapShare = function (q) { return q.need > 0 ? q.us / q.need : 0; };
     var gapWord = function (q) { var g = gapShare(q); return g >= .5 ? 'High' : g >= .1 ? 'Medium' : 'Low'; };
-    var bufWord = function (q) { var v = q.row && q.row.c && q.row.c[7]; if (typeof v !== 'number' || !LN.acc.cal) return null; return v >= LN.acc.line ? 'WEAK BUFFERS' : 'STRONGER BUFFERS'; };
+    var bufWord = function (q) { var v = q.row && q.row.c && q.row.c[7]; if (typeof v !== 'number' || !LN.acc.cal) return null; return v >= LN.acc.line ? 'Weak buffers' : 'Stronger buffers'; };
     /* "Confirmed deliverable" used to print "not modelled" for every buyer. It still cannot be confirmed (no contract,
        tender or inland-capacity feed), but the loaded feeds can say what is known about the way in: the gateway ports'
        observed dry-bulk imports, export measures in force by the exporters drawn on, and grain freight. */
@@ -57917,7 +57918,7 @@ function fsReportMailHref() {
     var one = function (q) {
       var pw = priceWord(q), bw = bufWord(q), f = q.row && q.row.f, cut = q.us >= 1;
       var uSrc = Object.keys(q.usrc).sort(function (a, b) { return q.usrc[b] - q.usrc[a]; }).slice(0, 3).map(function (i) { return esc(nm(i)) + ' ' + esc(kt(q.usrc[i])); }).join(', ');
-      var weakB = bw === 'WEAK BUFFERS', ur = Math.min(q.ur, q.need), cn = crop(q.crop);
+      var weakB = bw === 'Weak buffers', ur = Math.min(q.ur, q.need), cn = crop(q.crop);
       /* 2026-10-04 (owner: "this is also on 0 ... check this block and fix it or improve"): when usual suppliers cover
          nothing, say why from the replacement file (usual_out: the buyer's partners that cannot step up, with the reason),
          and name the exporters the open-market case draws on for this buyer. */
@@ -57969,7 +57970,7 @@ function fsReportMailHref() {
       return '<p class="pr2-answer">' + esc(answer) + '</p><div class="pr2-group"><span class="pr2-group-h">Physical absorption</span>' + physical + '</div><div class="pr2-group"><span class="pr2-group-h">Market and households</span>' + market + '</div>' +
         '<p class="pr2-verdict-line">The scenario does not imply a food crisis. It marks where a supply shock would reach buyers fast if other sourcing fails or costs more.</p>';
     };
-    var concern = function (q) { return (bufWord(q) === 'WEAK BUFFERS' ? 0 : 4) + (gapWord(q) === 'High' ? 0 : 2) + (gapWord(q) === 'Medium' ? 1 : 0); };
+    var concern = function (q) { return (bufWord(q) === 'Weak buffers' ? 0 : 4) + (gapWord(q) === 'High' ? 0 : 2) + (gapWord(q) === 'Medium' ? 1 : 0); };
     var cmpList = entList.slice().sort(function (a, b) { return concern(a) - concern(b) || b.need - a.need; });
     var ownTag = function (q) { return q.nOwn ? '<small>' + (q.nOwn === q.nAll ? 'own shortfall' : 'includes own shortfall') + '</small>' : ''; };
     var options = cmpList.map(function (q) { return '<option value="' + esc(q.key) + '"' + (q.key === pick.key ? ' selected' : '') + '>' + esc(entName(q)) + '</option>'; }).join('');
@@ -58425,8 +58426,8 @@ function fsReportMailHref() {
     var zonesOwn = '', zonesGap = '', ruleOwn = '', ruleGap = '';
     if (typeof LN.acc.line === 'number') {
       var lineY = PY(LN.acc.line);
-      zonesOwn = '<rect class="enso-exabs-zone" x="' + ml + '" y="' + mt + '" width="' + panelW + '" height="' + (lineY - mt).toFixed(1) + '"/><text class="enso-exabs-zone-label" x="' + (ml + 8) + '" y="' + (mt + 15) + '">WEAKER ECONOMIC BUFFERS</text><text class="enso-exabs-zone-label" text-anchor="end" x="' + (ml + panelW - 8) + '" y="' + (mt + ph - 8) + '">STRONGER ECONOMIC BUFFERS</text>';
-      zonesGap = '<rect class="enso-exabs-zone" x="' + xR0 + '" y="' + mt + '" width="' + panelW + '" height="' + (lineY - mt).toFixed(1) + '"/><text class="enso-exabs-zone-label" x="' + (xR0 + 8) + '" y="' + (mt + 15) + '">WEAKER ECONOMIC BUFFERS</text><text class="enso-exabs-zone-label" text-anchor="end" x="' + (xR0 + panelW - 8) + '" y="' + (mt + ph - 8) + '">STRONGER ECONOMIC BUFFERS</text>';
+      zonesOwn = '<rect class="enso-exabs-zone" x="' + ml + '" y="' + mt + '" width="' + panelW + '" height="' + (lineY - mt).toFixed(1) + '"/><text class="enso-exabs-zone-label" x="' + (ml + 8) + '" y="' + (mt + 15) + '">Weaker economic buffers</text><text class="enso-exabs-zone-label" text-anchor="end" x="' + (ml + panelW - 8) + '" y="' + (mt + ph - 8) + '">Stronger economic buffers</text>';
+      zonesGap = '<rect class="enso-exabs-zone" x="' + xR0 + '" y="' + mt + '" width="' + panelW + '" height="' + (lineY - mt).toFixed(1) + '"/><text class="enso-exabs-zone-label" x="' + (xR0 + 8) + '" y="' + (mt + 15) + '">Weaker economic buffers</text><text class="enso-exabs-zone-label" text-anchor="end" x="' + (xR0 + panelW - 8) + '" y="' + (mt + ph - 8) + '">Stronger economic buffers</text>';
       ruleOwn = '<line class="enso-exabs-line" x1="' + ml + '" x2="' + (ml + panelW) + '" y1="' + lineY.toFixed(1) + '" y2="' + lineY.toFixed(1) + '"/><text class="enso-exabs-linelab" x="' + (ml + panelW - 4) + '" y="' + (lineY - 5).toFixed(1) + '" text-anchor="end">validated line ' + LN.acc.line + '</text>';
       ruleGap = '<line class="enso-exabs-line" x1="' + xR0 + '" x2="' + (xR0 + panelW) + '" y1="' + lineY.toFixed(1) + '" y2="' + lineY.toFixed(1) + '"/><text class="enso-exabs-linelab" x="' + (xR0 + panelW - 4) + '" y="' + (lineY - 5).toFixed(1) + '" text-anchor="end">validated line ' + LN.acc.line + '</text>';
     }
@@ -59005,7 +59006,8 @@ function fsReportMailHref() {
   #map-mode{top:8px;left:10px;right:10px;}
   #map-mode .fsmode-seg{flex:1 1 100%;}
   .fsmode-seg button{flex:1;padding:9px 4px;font-size:12px;}
-  #map-canvas.fs-mode-risk #map-stats{top:52px;}
+  #map-canvas.fs-mode-risk #map-stats{top:52px;left:10px;right:10px;}
+  #map-stats .map-stat-pill{flex:1;min-width:0;padding:8px 10px;}
   #map-canvas.fs-mode-risk:has(#map-overlay-chips:not(:empty)) #map-stats{top:96px;}
   #map-canvas .leaflet-control-attribution{font-size:11px;line-height:1.3;}
   #sat-panel{top:auto;bottom:8px;left:10px;right:10px;width:auto;max-height:62%;z-index:950;overflow:auto;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;}

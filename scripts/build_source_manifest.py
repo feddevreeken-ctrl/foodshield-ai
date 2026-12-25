@@ -506,14 +506,14 @@ SOURCES = [
     {
         "key": "fpma_prices",
         "file": "fpma_prices.json",
-        "label": "FAO GIEWS FPMA — staple food prices, year-on-year (domestic markets)",
+        "label": "FAO GIEWS FPMA: staple food prices, year-on-year (domestic markets)",
         "cadence": "6h fetch / monthly upstream",
         "mode": "market",
     },
     {
         "key": "giews_crea",
         "file": "giews_crea.json",
-        "label": "FAO GIEWS — countries requiring external assistance for food",
+        "label": "FAO GIEWS: countries requiring external assistance for food",
         "cadence": "6h fetch / 3x-yearly upstream",
         "mode": "forecast",
     },
@@ -570,7 +570,7 @@ SOURCES = [
     {
         "key": "imf_food_cpi",
         "file": "imf_food_cpi.json",
-        "label": "IMF CPI — food and non-alcoholic beverages, year-on-year",
+        "label": "IMF CPI: food and non-alcoholic beverages, year-on-year",
         "cadence": "6h fetch / monthly upstream",
         "mode": "reference",
     },
