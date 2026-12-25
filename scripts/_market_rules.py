@@ -90,10 +90,10 @@ def crop_drivers(b):
     if fert and fert.get("urea") and fert["urea"]["change_12m_pct"] is not None:
         u = fert["urea"]
         if u["change_12m_pct"] >= 20:
-            out.append(_drv("fert_up", f"Urea ${u['value']:,}/t in {u['month']}, {u['change_12m_pct']}% on the year",
+            out.append(_drv("fert_up", f"Urea ${u['value']:,}/MT in {u['month']}, {u['change_12m_pct']}% on the year",
                             u["change_12m_pct"], u["source"], u["as_of"]))
         elif u["change_12m_pct"] <= -20:
-            out.append(_drv("fert_down", f"Urea ${u['value']:,}/t in {u['month']}, {u['change_12m_pct']}% on the year",
+            out.append(_drv("fert_down", f"Urea ${u['value']:,}/MT in {u['month']}, {u['change_12m_pct']}% on the year",
                             u["change_12m_pct"], u["source"], u["as_of"]))
     if p.get("percentile_10y") is None:
         pass
