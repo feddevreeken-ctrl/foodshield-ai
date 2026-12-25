@@ -483,7 +483,7 @@
       if (g[0] === 'Supplier' && !g[1].length && !sup.length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
     });
     var lead = sup.length ? '<p class="ctr-lead ch-ans">Main suppliers with a flagged growing region provide ' + supWords(sup) + ' it imports.</p>' + FSEffect.list(sup.map(function (s) { return s.x; }), { brief: true, max: isNarrow() ? 1 : 3, src: !FSEffect.flagged(function (x) { return x.iso === c.iso; }).length,
-      note: function (x) { var s = sup.find(function (y) { return y.x === x; }); return s ? '<p class="fe-need"><b>' + Math.round(s.need) + '%</b> of ' + esc(c.name) + poss(c.name) + ' ' + esc(String(s.label).toLowerCase().replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' imports</p>' : ''; } }) : '';
+      note: function (x) { var s = sup.find(function (y) { return y.x === x; }); return s ? '<p class="fe-ar">' + FSEffect.meter(s.need, null, 100) + '<span><b>' + Math.round(s.need) + '%</b> of ' + the(c.name) + esc(c.name) + poss(c.name) + ' ' + esc(String(s.label).toLowerCase().replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' imports</span></p>' : ''; } }) : '';
     return lead + '<ul class="cw-list">' + html + '</ul>'
       + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
       + newsBlock(c, M);

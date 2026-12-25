@@ -454,8 +454,9 @@ test('comparison: weaker is always right, never more than the count supports, US
   ctx.COUNTRIES = Array.from({ length: 40 }, (_, i) => mk('C' + i, i)).concat(Array.from({ length: 25 }, (_, i) => mk('US-' + i, 60 + i)));
   ctx.LIVE.psd = Object.fromEntries(ctx.COUNTRIES.slice(0, 40).map((x, i) => [x.iso, { wheat: { stocks_kt: i + 1, consumption_kt: 100, year: 2026 } }]));
   const hi = ctx.CtrSupply.peers(ctx.COUNTRIES[39]), row = (h, k) => h.split('<b>' + k)[1].split('</tr>')[0];
-  assert(row(hi, 'Trouble paying').includes('The weakest of 40') && /left:50\.0%;width:50\.0%/.test(row(hi, 'Trouble paying')));
-  assert(row(hi, 'Grain in store').includes('The strongest of 40') && /left:0\.0%;width:50\.0%/.test(row(hi, 'Grain in store')));
+  /* 25 Dec 2026: the bar became one line per country at its real value; the weakest still sits at the right edge, the strongest at the left. */
+  assert(row(hi, 'Trouble paying').includes('The weakest of 40') && /<i style=\"left:100\.0%\"><\/i>/.test(row(hi, 'Trouble paying')));
+  assert(row(hi, 'Grain in store').includes('The strongest of 40') && /<i style=\"left:0\.0%\"><\/i>/.test(row(hi, 'Grain in store')));
   assert(hi.indexOf('Trouble paying') < hi.indexOf('<b>Grain in store') && !hi.includes('<b>Risk score'));   // weakest first; the score has its own section
   const st = ctx.CtrSupply.peers(ctx.COUNTRIES[64]);
   assert(st.includes('The weakest of 25') && st.includes('Typical state') && st.includes('Food insecure people'));

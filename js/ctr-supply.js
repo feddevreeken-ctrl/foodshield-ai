@@ -136,7 +136,7 @@
     var P = pool.filter(function (x) { return x.iso !== c.iso && (!m.pool || m.pool(x)); }), others = P.map(m.get).filter(fin); if (others.length < 19 || new Set(others).size < 10) return null;   /* US states share a few regional inflation values: nothing to compare */
     var r = CtrScore.rank(v, others, m.inv), hi = CtrScore.fraction(r.a), lo = CtrScore.fraction(r.b), all = others.concat(v);
     var R = reg.map(m.get).filter(fin), y = m.year(c);
-    return { m: m, v: v, r: r, side: hi ? 1 : lo ? -1 : 0, say: r.more === 0 && r.less === r.n ? 'The weakest of ' + (r.n + 1) : r.less === 0 && r.more === r.n ? 'The strongest of ' + (r.n + 1) : hi ? 'Weaker than ' + hi : lo ? 'Stronger than ' + lo : 'About typical',
+    return { m: m, v: v, others: others, r: r, side: hi ? 1 : lo ? -1 : 0, say: r.more === 0 && r.less === r.n ? 'The weakest of ' + (r.n + 1) : r.less === 0 && r.more === r.n ? 'The strongest of ' + (r.n + 1) : hi ? 'Weaker than ' + hi : lo ? 'Stronger than ' + lo : 'About typical',
       med: CtrScore.median(all), reg: R.length >= 5 ? CtrScore.median(R) : null, near: near.map(function (x) { var z = m.get(x); return fin(z) ? '<b>' + m.show(z) + '</b><small>' + esc((m.when ? m.when(x) : m.year(x)) || 'year not given') + '</small>' : 'no data'; }), when: m.when ? m.when(c) : y || 'year not given', old: y && THIS - y >= OLD };
   }
   var low = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
@@ -149,10 +149,12 @@
     var clause = function (x) { return x.m.say(x.v, x.side > 0, c) + ' ' + (/of \d+$/.test(x.say) ? 'any other country with data' : x.say.replace(/^\w+ than /, '') + ' countries') + '.'; };
     if (!us) lead = '<p class="ctr-lead pr-lead">' + (W.side > 0 ? 'Weakest point: ' + clause(W) : 'No weak point stands out: on none of these measures is it clearly weaker than most countries.') + (S.side < 0 ? ' Strongest point: ' + clause(S) : '') + '</p>';
     var tr = function (x) {
-      var p = x.r.pos, a = Math.min(50, p), w = Math.abs(p - 50);
+      /* Every compared country is a thin line at its real value, weaker to the right; the outer 3% on each side sit on the edge. */
+      var srt = x.others.slice().sort(function (a, b) { return a - b; }), q = function (f) { return srt[Math.round(f * (srt.length - 1))]; }, lo = q(0.03), hi = q(0.97), span = hi - lo || 1;
+      var at = function (v) { var f = Math.max(0, Math.min(1, (v - lo) / span)); return (100 * (x.m.inv ? 1 - f : f)).toFixed(1); }, off = x.v > hi || x.v < lo;
       return '<tr class="pr-row"><th scope="row"><b>' + x.m.k + '</b><small>' + esc(x.m.why(x.v, x.r.pos > 50, c)) + '</small></th><td class="pr-v"><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + (x.old ? ', old figure' : '') + '</small></td>'
         + '<td class="pr-c"><span class="pr-l">Typical ' + (us ? 'state' : 'country') + ' </span>' + x.m.show(x.med) + '</td>'
-        + '<td class="pr-g"><span class="pr-b" aria-hidden="true"><i class="' + (x.side > 0 ? 'is-w' : '') + '" style="left:' + a.toFixed(1) + '%;width:' + Math.max(w, 0.6).toFixed(1) + '%"></i></span><small title="' + esc(x.r.more + ' of the other ' + x.r.n + ' ' + them + ' are more exposed') + '">' + x.say + '</small></td>'
+        + '<td class="pr-g"><span class="pr-b" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="' + srt.map(function (v) { return 'M' + at(v) + ' 0V10'; }).join('') + '"/></svg><em style="left:' + at(x.med) + '%"></em><i style="left:' + at(x.v) + '%"></i></span><small title="' + esc(x.r.more + ' of the other ' + x.r.n + ' ' + them + ' are more exposed') + '">' + x.say + (off ? ', beyond the edge of the scale' : '') + '</small></td>'
         + '</tr>';
     };
     var link = function (x) { return typeof fsCountryLink === 'function' ? fsCountryLink(x.iso, x.name) : esc(x.name); };
@@ -162,13 +164,13 @@
       return l.length ? '<tbody><tr class="pr-gh"><th colspan="4" scope="colgroup">' + g[0] + '</th></tr>' + l.map(tr).join('') + '</tbody>' : '';
     }).join('');
     var no = us ? [] : MEAS.filter(function (m) { return !m.us && !L.some(function (x) { return x.m === m; }); }).map(function (m) { return low(m.k); });
-    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>typical</span><span>weaker</span></th></tr></thead>' + body + '</table>'
+    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>weaker</span></th></tr></thead>' + body + '</table>'
       + (no.length ? '<p class="sb-note">No current figure for ' + esc(CtrScore.words(no)) + '.</p>' : '')
       + (hasR || near.length ? '<details class="ctr-more"><summary>' + esc([hasR ? rn : ''].concat(near.map(function (x) { return x.name; })).filter(Boolean).reduce(function (t, n, i, a) { return t + (i ? i === a.length - 1 ? ' and ' : ', ' : '') + n; }, '')) + ' on the same measures</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="pr-t pr-2"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th>' + (hasR ? '<th scope="col">' + esc(rn) + ', middle</th>' : '') + near.map(function (x) { return '<th scope="col">' + link(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
         + L.map(function (x) { return '<tr><th scope="row">' + x.m.k + '</th><td><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + '</small></td>' + (hasR ? '<td>' + (x.reg == null ? 'no data' : '<b>' + x.m.show(x.reg) + '</b><small>latest per country</small>') + '</td>' : '') + x.near.map(function (z) { return '<td>' + z + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></details>' : '')
       + '<details class="ctr-more"><summary>Who it is compared with, and sources</summary><div class="ctr-more-body"><ul class="sc-notes"><li>Compared with every ' + (us ? 'US state' : 'country of 1 million people or more') + ' that has the figure: ' + (n0 === n1 ? n0 : n0 + ' to ' + n1 + ', depending on the measure') + '. Typical = the middle one of them' + (hasR ? '; ' + esc(rn) + ' = the middle one of the region' : '') + '.</li>'
       + (near.length ? '<li>' + esc(CtrScore.words(near.map(function (x) { return x.name; }))) + ': the countries in ' + esc(rn) + ' closest to it in cereal use.</li>' : '')
-      + '<li>The bar shows the place in the ranking, not the size of the gap. Weaker always means more exposed to a food shock.</li>' + L.map(function (x) { return '<li>' + x.m.k + ': ' + esc(x.m.src) + '.</li>'; }).join('') + '</ul></div></details>';
+      + '<li>Each thin line is one ' + (us ? 'state' : 'country') + ' at its real value, the white block is ' + name + ' and the short line below is the typical ' + (us ? 'state' : 'country') + '. The 3% at each end are drawn on the edge. Weaker always means more exposed to a food shock.</li>' + L.map(function (x) { return '<li>' + x.m.k + ': ' + esc(x.m.src) + '.</li>'; }).join('') + '</ul></div></details>';
   }
   window.CtrSupply = { spread: spread, other: other, sells: sells, peers: peers, MEAS: MEAS };
 })();

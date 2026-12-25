@@ -76,4 +76,8 @@ test('the Early warning record is computed from chance_record', () => {
   assert.match(h, /judged from earlier years only: right 44 times in 100, where 28 is usual, and about 8 in 10/);
   assert.match(h, /Months before harvest/); assert.match(h, /<th scope="col">Works<\/th>/);
 });
+test('a reason never leads with a spell the plants recovered from, and leaves out notes that did not set the level', () => {
+  const got = E.clauses('Very dry planting: 100 mm of rain, but the plants have recovered, so it no longer counts; very dry flowering: 155 mm of rain; rests on one signal (rain); yams harvest Nov-Feb 2027.');
+  assert.deepEqual([...got], ['very dry flowering: 155 mm of rain']);
+});
 console.log(passed + ' passed');
