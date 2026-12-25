@@ -160,7 +160,7 @@
   function causes(parts) {
     var out = [];
     parts.forEach(function (t) { t = t.trim(); if (t) out.push(t); });
-    return out.length ? '<ul class="frv-why">' + out.map(function (t) { return '<li>' + esc(cap(t.replace(/\b30 C\b/, '30 °C').replace(/(\d) C or more/, '$1 °C or more'))) + '.</li>'; }).join('') + '</ul>' : '';
+    return out.length ? '<ul class="frv-why">' + out.map(function (t) { return '<li>' + esc(cap(t)) + '.</li>'; }).join('') + '</ul>' : '';
   }
   /* 2026-12-22 (owner: "improve these side boxes"): every reading of the region as one row - what, how far from normal, the
      value and its normal. The rows that set the level come first and say so; the old list could leave out the very reading

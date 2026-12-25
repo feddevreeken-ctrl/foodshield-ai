@@ -73,7 +73,7 @@ RULES = """Stage: from the cited crop calendar. Planting = calendar planting mon
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
   Autumn-sown cereals, rapeseed and pulses north of 34N: a month between sowing and harvest whose 1991-2020 mean
-  temperature is below 5 C (NASA POWER; the ETCCDI growing-season threshold) is winter dormancy, shown as off season
+  temperature is below 5 °C (NASA POWER; the ETCCDI growing-season threshold) is winter dormancy, shown as off season
   and scored only by the winter rule below; in milder winters the crop is growing and scored. Points without a
   temperature use Dec-Feb.
 Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give a watch, never
@@ -135,7 +135,8 @@ Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ familie
   hot spell at watch while the crop grows; strong heat still gives a warning, because heat at flowering can cost grain
   before the leaves show it. Replayed the same way: short rain with green plants came before a poor harvest in 26 of 100
   seasons against 27 usually, with weak plants (lowest fifth) in 47 of 100.
-  Rain, soil and flood water count as one family for an alert: they see the same drought or the same wet spell.
+  Rain, soil and flood water count as one family, with the points of the strongest of the three: they see the same drought
+  or the same wet spell.
   A drought index (EDO, US Drought Monitor) mixes those readings, so it can lift a watch to a warning, never to an alert.
   no_data = nothing to judge: nothing fired, and no vegetation and no rain reading, or planting or harvest without a rain or soil reading.
   none = readings present, nothing fired.
@@ -716,6 +717,15 @@ def kinds(fam):
     return {"water" if f in WATER else f for f in fam}
 
 
+def strength(fam):
+    """Points behind a level: the strongest reading of each kind, so one drought seen as rain, soil and flood counts once."""
+    best = {}
+    for f, p in fam.items():
+        k = "water" if f in WATER else f
+        best[k] = max(best.get(k, 0), p)
+    return sum(best.values())
+
+
 def _green(st, sig, fam):
     """A dry or hot spell on plants that are as green as usual or greener, read in the region's own province."""
     v = sig["vhi"]
@@ -731,7 +741,7 @@ def level_of(st, sig, fam, modelled):
         if st in ("planting", "harvest") and "no_data" == sig["rain"].get("basis") and sig["soil"].get("basis") != "observed":
             return "no_data"
     # 2026-12-24: rain, soil and flood water are one drought or one wet spell seen three ways, so they confirm each other once
-    total, n = sum(fam.values()), len(kinds(fam))
+    total, n = strength(fam), len(kinds(fam))
     if _green(st, sig, fam) and total:
         return "warning" if fam.get("heat", 0) >= 2 else "watch"
     if n >= 2 and (total >= 4 or (total >= 3 and modelled and not sig.get("index_only"))):
@@ -858,7 +868,7 @@ def earlier_text(e, scored=True):
             "too early to see": ", and the coming weeks will show how many plants came through", "not known": ", not counted because there is no vegetation reading"}[e["state"]] \
         if scored else ", not scored at this stage"
     if e["side"] in ("hot", "cold"):
-        return (f"{e['days']} {'days of ' if e['side'] == 'hot' else 'nights of '}{e['limit_c']} C or {'more' if e['side'] == 'hot' else 'colder'}"
+        return (f"{e['days']} {'days of ' if e['side'] == 'hot' else 'nights of '}{e['limit_c']} °C or {'more' if e['side'] == 'hot' else 'colder'}"
                 f" during {e['stage_label']} ({e['usual_days']:.0f} is usual){tail}")
     return f"{'very wet' if e['side'] == 'wet' else 'very dry'} {e['stage_label']}: {e['mm']} mm of rain in the 30 days to {day_text(e['to'])} against a normal {e['normal_mm']} mm{tail}"
 
@@ -897,12 +907,12 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
         bits.append(f"root-zone soil {sig['soil'].get('direction')} ({sig['soil'].get('value_text')})")
     if "heat" in fam and (sig.get("hot_days") or {}).get("points"):
         h = sig["hot_days"]
-        bits.append(f"{h['days']} days of {h['limit_c']} C or more in the last {h['days_read']} days, {h['usual_days']:.0f} is usual")
+        bits.append(f"{h['days']} days of {h['limit_c']} °C or more in the last {h['days_read']} days, {h['usual_days']:.0f} is usual")
     elif "heat" in fam and sig["heat"].get("fired"):
         bits.append("more heat-limit days than 90% of past seasons")
     if "cold" in fam and (sig.get("cold_nights") or {}).get("points"):
         c = sig["cold_nights"]
-        bits.append(f"{c['days']} night{'s' if c['days'] != 1 else ''} of {c['limit_c']} C or colder in the last {c['days_read']} days (lowest {c['extreme_c']:.0f} C)")
+        bits.append(f"{c['days']} night{'s' if c['days'] != 1 else ''} of {c['limit_c']} °C or colder in the last {c['days_read']} days (lowest {c['extreme_c']:.0f} °C)")
     if "flood" in fam:
         bits.append(f"flood water seen by satellite near the crop area, {day_text(sig['flood']['as_of'])}")
     past = [earlier_text(e, st in SENSITIVE | {"harvest"}) for e in sig.get("earlier") or []]
@@ -1206,7 +1216,7 @@ def main() -> int:
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": sum(fam.values()), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and lvl != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
+            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and lvl != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
                       "one_signal": lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1},
             "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
             "signals": sig, "reason": reason(crop, sst, sig, fam, lvl, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),

@@ -38091,7 +38091,7 @@ function renderAboutTab() {
       <details class="ab-fold ab-lic"><summary>License and attribution terms for the main sources</summary>
       <p class="ab-note">Each source keeps its own terms. Every figure in the app shows its source, year, method and quality flag.</p>
       <div class="ab-lic-grid">
-        <div><b style="color:var(--t2)">UN Comtrade</b>: © United Nations; free reuse with attribution (trade flows, supplier mixes)</div>
+        <div><b style="color:var(--t2)">UN Comtrade</b>: © United Nations; shown under its exemption for free visualisations (trade flows, supplier mixes)</div>
         <div><b style="color:var(--t2)">FAOSTAT / FAO FFPI</b>: CC BY 4.0 IGO (food balance sheets, trade matrix, price index)</div>
         <div><b style="color:var(--t2)">USDA FAS PSD &amp; GATS</b>: U.S. public domain (staple supply, stocks, trade; EU-27 aggregate read directly from the official PSD bulk CSV)</div>
         <div><b style="color:var(--t2)">World Bank (WDI, WFSO, Pink Sheet, LPI, WITS)</b>: CC BY 4.0 (macro, food-security outlook, prices)</div>
@@ -42055,17 +42055,20 @@ async function loadDisturbanceData() {
       if (_pm) { const _e = new Date(_pm[1] + ' 1, ' + _pm[2]); _e.setMonth(_e.getMonth() + 1); if (_e.getTime() < Date.now()) continue; }
       const ll = (typeof COUNTRY_LL !== 'undefined') ? (COUNTRY_LL[iso] || [0,0]) : [0,0];
       const p3People = row.phase3plus_count ?? null;
+      /* The WFP feed also carries FEWS NET estimates, WFP surveys and response-plan figures: only an IPC or Cadre Harmonisé analysis is called one. */
+      const _src = String(row.data_source || '').split(' - ')[0].trim(), isIpc = /^(IPC|CH)$/.test(_src) || /IAA|insécurité alimentaire/i.test(_src) || row.source_via == null;
+      const srcName = isIpc ? 'IPC/CH' : /^FEWSNET/.test(_src) ? 'FEWS NET' : _src;
       const peopleTxt = p3People ? `${(p3People/1e6).toFixed(1)} million people in Phase 3+` : 'population share in Phase 3+';
       events.push({
         id: 'ipc_' + iso,
         type: 'famine',
         severity: famine ? 'critical' : 'high',
         title: famine
-          ? `IPC Phase 5 (Catastrophe): ${co.name}, ${p5.toLocaleString()} people`
-          : `IPC acute crisis: ${co.name} (${p3.toFixed(0)}% in Phase 3+)`,
+          ? `${isIpc ? 'IPC ' : ''}Phase 5 (Catastrophe): ${co.name}, ${p5.toLocaleString('en-GB')} people`
+          : `${isIpc ? 'IPC acute' : 'Acute food'} crisis: ${co.name} (${p3.toFixed(0)}% in Phase 3+)`,
         country: co.name, iso, lat: ll[0], lng: ll[1],
-        detail: `IPC/CH analysis${row.period ? ` (${row.period})` : ''}: ${typeof p3 === 'number' ? p3.toFixed(1) + '% of the analysed population' : peopleTxt} in Phase 3 (Crisis) or worse${p3People ? `: ${(p3People/1e6).toFixed(1)} million people` : ''}${p5 > 0 ? `, including ${p5.toLocaleString()} in Phase 5 (Catastrophe/Famine)` : ''}. Via the WFP HungerMap early-warning mirror.`,
-        source: 'IPC / Cadre Harmonisé (via WFP)',
+        detail: `${srcName} ${isIpc ? 'analysis' : 'estimate, not an IPC classification'}${row.period ? ` (${row.period})` : ''}: ${typeof p3 === 'number' ? p3.toFixed(1) + '% of the analysed population' : peopleTxt} in Phase 3 (Crisis) or worse${p3People ? `: ${(p3People/1e6).toFixed(1)} million people` : ''}${p5 > 0 ? `, including ${p5.toLocaleString()} in Phase 5 (Catastrophe/Famine)` : ''}. Via the WFP HungerMap early-warning mirror.`,
+        source: isIpc ? 'IPC / Cadre Harmonisé (via WFP)' : srcName + ' (via WFP)',
         date: String(row.analysis_date || _snapDate('ipc')).slice(0, 10),
         live: true,
         url: 'https://www.ipcinfo.org/ipc-country-analysis/en/',

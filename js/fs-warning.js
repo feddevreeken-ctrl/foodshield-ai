@@ -127,7 +127,7 @@
       var asOf = (f && f.asOf) || fmtDate(d.as_of_date || ''), dr = drivers(flagged.filter(function (r) { return r.level !== 'watch'; }));
       var atHarvest = flagged.filter(function (r) { if (r.level === 'watch') return false; var g = regionOfRow(r); return g && g.stage === 'harvest'; }).length;
       var nLv = { alert: 0, warning: 0, watch: 0 }; flagged.forEach(function (r) { nLv[r.level]++; });
-      var lead = f ? '<b>' + (nLv.alert + nLv.warning) + ' of ' + d.regions.length + ' growing regions are at Warning or Alert</b>, as of ' + esc(f.asOf) + '. Another ' + nLv.watch + ' are on Watch. ' +
+      var lead = f ? '<b>' + (nLv.alert + nLv.warning) + ' of ' + d.regions.length.toLocaleString('en-GB') + ' growing regions are at Warning or Alert</b>, as of ' + esc(f.asOf) + '. Another ' + nLv.watch + ' are on Watch. ' +
           (dr.length ? 'Main cause' + (dr.length > 1 ? 's' : '') + ': ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + (atHarvest ? atHarvest + (atHarvest === 1 ? ' is' : ' are') + ' being harvested now.' : '')
         : 'No crop is flagged in any covered country, as of ' + esc(asOf) + '.';
       var MEAN = d.meaning || {}, TR = d.track_record;
@@ -151,7 +151,7 @@
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
         '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +
-        '<li>The count here and on the map is growing regions. Country pages give one level per crop: its worst region, one step lower when that region holds under 25% of the national crop area. "One signal" means the level rests on one reading family.</li>' +
+        '<li>The count here and on the map is growing regions. Country pages give one level per crop. A level counts in full when its regions hold 25% or more of the national crop area together. At 10-25% it drops one step, under 10% two steps, but never below Watch. "One signal" means the level rests on one reading family.</li>' +
         '<li>Off-season regions are read but not scored. Winter crops at rest can reach Watch at most: very wet ground, or a dry start that the Copernicus indicator or the US Drought Monitor confirms.</li></ul>' +
         (d.rules ? '<details class="ew-rules"><summary>The written rules</summary><pre>' + esc(d.rules) + '</pre></details>' : '') + '</details>';
     });

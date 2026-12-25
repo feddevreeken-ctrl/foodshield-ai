@@ -22,7 +22,7 @@ Output: data/ipc.json
   }
 """
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 
 from _common import DATA_DIR, http_get, write_json, env
 
@@ -253,6 +253,10 @@ def main():
     for _row in out.values():
         if isinstance(_row, dict):
             _row["period_ended"] = bool(_ipc_period_ended(_row.get("period")))
+            # 2026-12-25: "HNRP - Jan 2027" names the year of a response plan, not the day of an analysis
+            if str(_row.get("analysis_date") or "")[:10] > datetime.now(timezone.utc).date().isoformat():
+                _row["analysis_date"] = None
+                _row["date_note"] = "the feed dates this figure in the future (the year of a response plan); its period is given instead"
 
     write_json(
         "ipc.json",
