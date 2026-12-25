@@ -234,7 +234,7 @@ test('snapshot draws one fixed-size mark per region and names the flagged ones',
   model.F.sf = { data: { regions: { b: { box: { w: 29, s: 17, e: 31, n: 19 } } } } };
   ctx.fsLand = () => [{ type: 'Feature', properties: { ISO_A3: c.iso }, geometry: { type: 'Polygon', coordinates: [[[20,10],[20,30],[40,30],[40,10],[20,10]]] } }];
   const out = ctx.CtrFlowMap.snapshot(c, model);
-  assert(!/cf-region-box|<polyline/.test(out)); assert.equal((out.match(/<circle [^>]*r="4"/g) || []).length, 5);   // 3 regions and 2 level headings; FSWarnMap is not loaded here
+  assert(!/cf-region-box|<polyline/.test(out)); assert.equal((out.match(/<circle [^>]*r="4"/g) || []).length, 5);   // 3 regions and 2 named labels, each with its mark; FSWarnMap is not loaded here
   assert(out.includes('3 growing regions, 2026-12-20'));
   assert(out.includes('data-satgo="a"')); assert(out.includes('Wheat, North'));
   const svgOnly = out.slice(out.indexOf('<svg'), out.indexOf('</svg>'));
@@ -243,7 +243,7 @@ test('snapshot draws one fixed-size mark per region and names the flagged ones',
   ctx.CtrReport.fill(c); const home = nodes['ctr-now-snapshot'].innerHTML;
   assert(home.includes('2 of 3 tracked crops flagged: wheat at Warning, maize at Watch (2026-12-20).'));
   assert.equal((home.match(/<li class="ch-row">/g) || []).length, 2); assert(/1 tracked, no flag<\/summary>.*Rice, South/.test(home));
-  assert.equal((svgOnly.match(/class="cf-lead"/g) || []).length, 2); assert.equal((svgOnly.match(/class="is-h"/g) || []).length, 2);
+  assert.equal((svgOnly.match(/class="cf-lead"/g) || []).length, 2); assert.equal((svgOnly.match(/class="is-p"/g) || []).length, 2);   // 25 Dec 2026: each name carries its own mark and a second line, what it means for the harvest
   ctx.fsLand = () => [];
 });
 test('map label lines never cross, for any spread of regions', () => {
@@ -292,7 +292,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'snapshot', 'supply', 'flows', 'stress', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure with its trade folds; the comparison stands next to the score
+  const ids = ['verdict', 'snapshot', 'supply', 'effect', 'flows', 'stress', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure with its trade folds; the comparison stands next to the score
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));
@@ -432,12 +432,12 @@ test('score formula (r10): parts and amplifier round to the structural score; no
   const neg = ctx.CtrScore.section({ ...cs, fdrs_displayed: 42, _fdrsAdj: -3 });
   assert(/Current events take off.*<b>-3<\/b>.*class="sb-sum">42</.test(neg));
 });
-test('header fact row: risk score modelled, crops at home, suppliers, GIEWS, food prices', () => {
+test('header: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
   assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
-  assert.equal((row.match(/class="cv-f"/g) || []).length, 3); assert.equal((row.match(/class="cv-f is-2"/g) || []).length, 2);   // 24 Dec 2026: plus crops at home and suppliers
+  assert.equal((row.match(/class="cv-score"/g) || []).length, 1); assert.equal((row.match(/class="cv-f is-2"/g) || []).length, 2);   // 25 Dec 2026: crops at home and suppliers are the two blocks under the header
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));

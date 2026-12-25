@@ -10,13 +10,16 @@
   var NAME = { corn: 'Maize', soybeans: 'Soybeans', wheat: 'All wheat', winter_wheat: 'Winter wheat', spring_wheat: 'Spring wheat', durum_wheat: 'Durum wheat', sorghum: 'Sorghum', barley: 'Barley', oats: 'Oats', rye: 'Rye', rice: 'Rice (rough)',
     cotton: 'Cotton', peanuts: 'Peanuts', sunflower: 'Sunflower', canola: 'Canola', sugarbeets: 'Sugar beet', sugarcane: 'Sugarcane', potatoes: 'Potatoes', dry_beans: 'Dry beans', hay: 'Hay' };
   var DKEY = { sunflower: 'sunflowers' }, CLASSES = ['winter_wheat', 'spring_wheat', 'durum_wheat'];
-  var STEPS = [['d1', 'Moderate', '#e8c25a'], ['d2', 'Severe', '#e8903a'], ['d3', 'Extreme', '#d0402f'], ['d4', 'Exceptional', '#8a1c1c']];
-  var CSS = '.cus{margin-top:22px;border-top:1px solid var(--b1);padding-top:14px;}.cus h4{margin:0 0 4px;font:600 15px/1.35 Geist,sans-serif;color:var(--t1);}.cus-p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--t2);max-width:72ch;}' +
-    '.cus-bar{position:relative;display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--b1);max-width:560px;}.cus-bar i{display:block;height:100%;}' +
-    '.cus-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:7px 0 18px;font-size:12px;color:var(--t2);}.cus-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;}.cus-key b{font:500 12px "Geist Mono",monospace;color:var(--t1);}' +
+  var STEPS = [['d1', 'Moderate', '#4b4943'], ['d2', 'Severe', '#7b786e'], ['d3', 'Extreme', '#b3af9f'], ['d4', 'Exceptional', '#f0ede2']];   /* red, orange and yellow belong to the crop levels: drought runs from dim to bright */
+  var CSS = '.cus{margin-top:22px;border-top:1px solid var(--b1);padding-top:14px;}.cus h4{margin:0 0 4px;font:600 16px/1.35 Geist,sans-serif;color:var(--t1);}.cus-p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--t2);max-width:72ch;}' +
+    '.cus-bar{position:relative;display:flex;height:14px;border-radius:3px;overflow:hidden;background:#2b2a27;max-width:560px;}.cus-bar i{display:block;height:100%;}' +
+    '.cus-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:7px 0 18px;font-size:12px;color:var(--t2);}.cus-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;}.cus-key b{font-weight:500;color:var(--t1);}' +
     /* inline-size: the table scrolls inside its box and never widens the page grid */
     '.cus-w{overflow-x:auto;contain:inline-size;}.cus table{width:100%;border-collapse:collapse;font-size:12.5px;}.cus th{font-weight:400;font-size:12px;color:var(--t-meta);text-align:right;padding:5px 10px;border-bottom:1px solid var(--b2);white-space:nowrap;}.cus td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--b1);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t1);}' +
     '.cus th:first-child,.cus td:first-child{text-align:left;padding-left:0;}.cus td small{display:block;font-size:12px;color:var(--t-meta);}.cus-src{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--t-meta);max-width:90ch;}' +
+    '.cus-st{list-style:none;margin:0 0 20px;padding:0;columns:4 200px;column-gap:32px;}.cus-st li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--b1);break-inside:avoid;font-size:13px;}.cus-st a{color:var(--t1);}.cus-st b{margin-left:auto;font-weight:400;color:var(--t2);font-variant-numeric:tabular-nums;}.cus-f{display:inline-flex;}' +
+    '.cus-dlg{margin:auto;width:min(720px,94vw);max-height:84vh;padding:24px;border:1px solid var(--b2);border-radius:6px;background:var(--bg1);color:var(--t1);font-family:Geist,sans-serif;}.cus-dlg::backdrop{background:rgba(0,0,0,.6);}.cus-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}.cus-dh h3{margin:0;font-size:18px;font-weight:600;}.cus-dlg button{font:500 13px Geist,sans-serif;color:var(--t1);background:none;border:1px solid var(--b2);border-radius:3px;padding:8px 12px;cursor:pointer;}.cus-dlg button:hover{border-color:var(--t3);}.cus-dlg .cus-all{margin-bottom:16px;}.cus-dlg .cus-st{columns:3 180px;margin:0;}' +
+    '.cus-more{margin:12px 0 4px;padding:8px 12px;font:500 13px Geist,sans-serif;color:var(--t1);background:none;border:1px solid var(--b2);border-radius:3px;cursor:pointer;}.cus-more:hover{border-color:var(--t3);}' +
     '@media (max-width:600px){.cus th,.cus td{padding-left:7px;padding-right:7px;}}';
   function load(done) {
     if (U.p) return;
@@ -40,7 +43,7 @@
     if (keys.some(function (k) { return CLASSES.indexOf(k) >= 0; })) keys = keys.filter(function (k) { return k !== 'wheat'; });   /* the classes add up to it */
     keys.sort(function (a, b) { return (prod[b].latest.area_1000_ha || 0) - (prod[a].latest.area_1000_ha || 0); });
     if (!keys.length) return '';
-    var vol = function (kt) { return !ok(kt) ? 'n/a' : kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : Math.round(kt) + 'k MT'; };
+    var vol = function (kt) { return !ok(kt) ? 'n/a' : kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; };
     var rows = keys.map(function (k) {
       var x = prod[k].latest, y = prod[k].previous, c = ((cond || {})[k] || (cond || {})[DKEY[k]] || {}).condition, d = dc && (dc[k] || dc[DKEY[k]]);
       /* a winter wheat rating from August on is the newly sown crop, harvested the year after */
@@ -48,12 +51,27 @@
       var ch = y && ok(y.production_1000_mt) && y.production_1000_mt > 0 && ok(x.production_1000_mt) && y.year === x.year - 1 ? Math.round(100 * (x.production_1000_mt / y.production_1000_mt - 1)) : null;
       return '<tr><td>' + esc(NAME[k]) + '<small>' + esc(x.year) + (x.forecast ? ' forecast' : '') + '</small></td><td>' + (ok(x.area_1000_ha) ? (x.area_1000_ha >= 1000 ? (x.area_1000_ha / 1000).toFixed(2) + 'M ha' : Math.round(x.area_1000_ha) + 'k ha') : 'n/a') + '</td><td>' + (ok(x.yield_mt_per_ha) ? x.yield_mt_per_ha.toFixed(2) : 'n/a') + '</td><td>' + vol(x.production_1000_mt) + '</td><td class="' + (ch > 0 ? 'is-up' : ch < 0 ? 'is-dn' : '') + '">' + (ch == null ? 'n/a' : (ch > 0 ? '+' : '') + ch + '%') + '</td>' +
         '<td>' + (c && ok(c.good_excellent) ? Math.round(c.good_excellent) + '%<small>' + (next ? next + ' crop, ' : '') + esc(day(c.week_ending).replace(/ \d{4}$/, '')) + '</small>' : '-') + '</td>' + (dc ? '<td>' + (d && d.latest && ok(d.latest.d1) ? Math.round(d.latest.d1) + '%' + (d.year_ago && ok(d.year_ago.d1) ? '<small>' + Math.round(d.year_ago.d1) + '% a year ago</small>' : '') : '-') + '</td>' : '') + '</tr>';
-    }).join('');
-    return '<h4>Crops in ' + esc(name) + '</h4><div class="cus-w" tabindex="0" role="region" aria-label="Crop figures"><table><thead><tr><th scope="col">Crop</th><th scope="col">Harvested</th><th scope="col">Yield, MT/ha</th><th scope="col">Production</th><th scope="col">vs year before</th><th scope="col">Good or excellent</th>' + (dc ? '<th scope="col">In drought</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    });
+    /* The eight largest crops by area; the others are one press away. */
+    var more = rows.length > 10 ? rows.length - 8 : 0; if (more) rows = rows.slice(0, 8).concat(rows.slice(8).map(function (r) { return r.replace('<tr>', '<tr hidden>'); }));
+    rows = rows.join('');
+    return '<h4>Crops in ' + esc(name) + '</h4><div class="cus-w" tabindex="0" role="region" aria-label="Crop figures"><table><thead><tr><th scope="col">Crop</th><th scope="col">Harvested</th><th scope="col">Yield, MT/ha</th><th scope="col">Production</th><th scope="col">vs year before</th><th scope="col">Good or excellent</th>' + (dc ? '<th scope="col">In drought</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + (more ? '<button type="button" class="cus-more" data-cus-more>' + more + ' smaller crops</button>' : '');
+  }
+  /* Every state with its drought share, the driest first: the way into the state pages. */
+  function flags(name) {
+    var L = window.FSCrop && FSCrop.country ? [].concat.apply([], (FSCrop.country('USA') || []).map(function (x) { return (x.regions || []).map(function (id) { return FSCrop.region(id); }); })).filter(function (r) { return r && r.admin1 === name && /^(alert|warning|watch)$/.test(r.level); }) : [];
+    var R = { alert: 3, warning: 2, watch: 1 }; return L.sort(function (a, b) { return R[b.level] - R[a.level]; })[0] || null;
+  }
+  var stateHref = function (iso) { return typeof fsCountryHref === 'function' ? fsCountryHref(iso) : '?tab=country&country=' + iso; };
+  function stateList(byName) {
+    var D = (U.d || {}).states || {}, L = Object.keys(D).filter(function (k) { return k !== 'DC'; }).map(function (k) { return { iso: 'US-' + k, n: D[k].name, w: (D[k].weeks || [])[0] }; }).sort(function (a, b) { return byName ? a.n.localeCompare(b.n) : (b.w ? b.w.d1 : -1) - (a.w ? a.w.d1 : -1) || a.n.localeCompare(b.n); });
+    return '<ul class="cus-st">' + L.map(function (x) {
+      var f = flags(x.n), v = x.w ? Math.round(x.w.d1) : null;
+      return '<li><a class="fs-ent" data-country="' + x.iso + '" href="' + esc(stateHref(x.iso)) + '">' + esc(x.n) + '</a>' + (f && window.FSWarnMap ? '<span class="cus-f" title="' + esc(f.level.charAt(0).toUpperCase() + f.level.slice(1) + ': ' + (f.crop_label || f.crop)) + '">' + FSWarnMap.icon(f.level, 13) + '</span>' : '') + '<b>' + (v == null ? 'n/a' : v + '%') + '</b></li>';
+    }).join('') + '</ul>';
   }
   function states() {
-    var s = Object.keys(U.d.states || {}).map(function (k) { return { n: U.d.states[k].name, w: (U.d.states[k].weeks || [])[0] }; }).filter(function (x) { return x.w && x.w.d2 >= 25; }).sort(function (a, b) { return b.w.d2 - a.w.d2; });
-    return s.length ? '<p class="cus-p"><b>Severe drought or worse on a quarter of the state:</b> ' + s.slice(0, 8).map(function (x) { return esc(x.n) + ' ' + Math.round(x.w.d2) + '%'; }).join(', ') + (s.length > 8 ? ' and ' + (s.length - 8) + ' more' : '') + '.</p>' : '';
+    return '<h4>States by drought</h4><p class="cus-p">Share of each state in moderate drought or worse. A mark = a growing region there is flagged. Open a state for its own crops.</p>' + stateList(false);
   }
   /* The block for one country page; '' outside the US. redraw runs once when the three files land. */
   function html(c, redraw) {
@@ -68,6 +86,32 @@
     return '<section class="cus" aria-label="US crop figures">' + body + '<p class="cus-src">' + (area ? 'Area, yield and production: USDA NASS Crop Production, released ' + esc(day(U.p_.released)) + ' at the latest. Condition: USDA NASS Crop Progress, the last week each crop was rated. ' + (us && U.d ? 'In drought: share of the crop\'s production (hay: area) in moderate drought or worse, USDA and NDMC, ' + esc(day(U.d.crops_as_of)) + '. ' : '') : '') +
       (bad.length ? 'Not loaded: ' + bad.join(', ') + '.' : '') + '</p></section>';
   }
-  if (typeof document !== 'undefined') { var st = document.createElement('style'); st.id = 'ctr-us-styles'; st.textContent = CSS; document.head.appendChild(st); }
+  /* 25 Dec 2026: replaces the box of fifty cards that covered the page. On the country tab the national report opens at once (its states are listed on
+     the page); on the map the choice is a plain list. */
+  function pick() {
+    var tab = document.getElementById('tab-country'), whole = function () { openPanel(byISO('USA'), true); };
+    if (tab && tab.classList.contains('active') || /[?&]tab=country\b/.test(location.search) || /^\/countryflows\//.test(location.pathname)) return whole();
+    var old = document.getElementById('usa-modal'); if (old) old.remove();
+    var d = document.createElement('dialog'); d.id = 'usa-modal'; d.className = 'cus-dlg'; d.setAttribute('aria-labelledby', 'usa-modal-h');
+    var draw = function () {
+      d.innerHTML = '<div class="cus-dh"><h3 id="usa-modal-h">United States</h3><button type="button" data-x>Close</button></div><button type="button" class="cus-all" data-all>Open the whole country</button>'
+        + '<p class="cus-p">Or one state. The figure is the share in drought' + (U.d ? ', ' + esc(day(U.d.as_of)) : '') + '.</p>' + (U.d ? stateList(true) : '<p class="cus-p">' + (U.err.d ? 'The state list did not load.' : 'The states are loading.') + '</p>');
+    };
+    draw(); if (!U.d) { if (U.p) U.p.then(draw); else load(draw); }
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-country]');
+      if (e.target === d || e.target.closest('[data-x]')) d.close();
+      else if (e.target.closest('[data-all]')) { d.close(); whole(); }
+      else if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); e.stopPropagation(); d.close(); openPanel(byISO(a.getAttribute('data-country'))); }
+    });
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d); d.showModal();
+  }
+  if (typeof document !== 'undefined') { window.openUSADrilldown = pick;
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cus-more]'), t = b && b.previousElementSibling; if (!t) return;
+      t.querySelectorAll('tr[hidden]').forEach(function (r) { r.hidden = false; }); t.focus(); b.remove();
+    });
+    var st = document.createElement('style'); st.id = 'ctr-us-styles'; st.textContent = CSS; document.head.appendChild(st); }
   window.CtrUS = { html: html, isUS: isUS, _set: function (d, c, p) { U.d = d; U.c = c; U.p_ = p; } };
 })();

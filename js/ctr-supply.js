@@ -1,8 +1,9 @@
 /* Country & Flows, 2026-12-22: the two pictures the page opens on. window.CtrSupply.
-   spread(c, M)  "Where its food comes from": one bar per staple import, cut by supplier share. A supplier carries
-                 the level mark when its crop is flagged and its own mark for an export measure in force; bars stay neutral. The route column shows the
-                 share that passes a chokepoint (modelled, so dashed). Shares follow js/ctr-flows.js: where they cannot be stated the
-                 segments carry tonnes.
+   spread(c, M)  the trade block beside the map: "What Egypt buys, and from whom" for an importer, "What Brazil sells, and to whom" for an
+                 exporter (by tonnes on record). One bar per commodity, cut by partner share. A supplier carries the level mark when its crop is
+                 flagged and its own mark for an export measure in force; an export row names the flagged regions at home. The share through a
+                 chokepoint (modelled) is a line under its bar. Where shares cannot be stated the segments carry MT.
+   other(c, M)   the other side of its trade, lower on the page.
    peers(c)      "Against other countries": one row per measure, weakest first, against the typical country, the region and three neighbours.
                  No value is estimated; a measure without a current figure is named as missing.
    Uses CtrFlows (rows, bands, flagFor), CtrFlowMap.chokes, CtrScore (parts of the country record, rank, fraction), COUNTRIES, calibrationAnchors. */
@@ -16,45 +17,83 @@
   var dt = function (s) { return !s ? '' : typeof _cnDate === 'function' ? _cnDate(s) : String(s); };
 
   /* ---------- where its food comes from ---------- */
-  function segment(r, p, M) {
+  /* Width of a bar in px on this screen, to know which names fit. */
+  function barWidth(wide) {
+    var e = typeof document !== 'undefined' && document.getElementById ? document.getElementById('country-body') : null, w = Math.min(1280, e && e.clientWidth || 1280);
+    return w < 720 ? w : w < 1000 || wide || document.querySelector && document.querySelector('#ctr-now-snapshot .ch-none') ? w - 144 : (w - 40) / 2 - 144;
+  }
+  var valOf = function (r, p) { return r.canState || p.kind === 'untraced' ? pct(p.t / r.t) : kt(p.t); };
+  var fits = function (r, p, f, W) { return String(p.other ? 'Others' : p.name).length * 6.9 + valOf(r, p).replace('&lt;', '<').length * 7.2 + 24 + (f ? (f.lv ? 18 : 0) + (f.measure ? 18 : 0) : 0) <= p.t / r.t * W; };
+  function segment(r, p, M, W) {
     var sh = p.t / r.t, f = CtrFlows.flagFor(M, r, p), ut = p.kind === 'untraced', mir = p.kind === 'mirror', mod = p.kind === 'modelled';
-    var val = r.canState || ut ? pct(sh) : kt(p.t), cls = 'sp-s' + (f ? ' is-f' : '') + (/MT$/.test(val) ? val.length > 9 ? ' is-mt is-ml' : ' is-mt' : '') + (p.other ? ' is-o' : '') + (String(p.name).length > 11 ? ' is-ln' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
+    var cls = 'sp-s' + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
     var tip = p.name + ': ' + kt(p.t).replace(/&lt;/g, '<') + (r.canState ? ', ' + Math.round(sh * 100) + '%' : '') + (mir ? ' (reported by the partner)' : mod ? ' (modelled)' : ut ? ' (USDA total less the partner flows on record)' : '') + (f ? '. ' + f.text : '');
-    /* Narrow segments keep the name in the tooltip and in the tonnes table below; a cut-off name helps nobody. */
     return '<li class="' + cls + '" style="flex-grow:' + Math.max(sh, 0.004).toFixed(4) + '" title="' + esc(tip) + '">'
-      + '<span class="sp-n">' + (f ? f.mark : '') + esc(p.other ? 'Others' : p.name) + '</span><span class="sp-v">' + val + '</span></li>';
+      + (fits(r, p, f, W) ? '<span class="sp-n">' + (f ? f.mark : '') + esc(p.other ? 'Others' : p.name) + ' <b>' + valOf(r, p) + '</b></span>' : '<span class="fe-sr">' + esc(p.name) + ' ' + valOf(r, p) + '</span>') + '</li>';
+  }
+  /* The country's own crop behind an export row: its level now, where, and the part of world exports it stands for. */
+  function home(c, r) {
+    if (r.dir !== 'export' || !window.FSEffect || !FSEffect.all) return null;
+    var X = FSEffect.all().filter(function (x) { return x.iso === c.iso && FSCrop.commodityKey(x.crop) === r.key; }); if (!X.length) return null;
+    var w = X.map(function (x) { return (x.effect.exports || {}).world_pct || 0; }).sort(function (p, q) { return q - p; })[0];
+    var R = [].concat.apply([], X.map(function (x) { return (x.regions || []).map(function (id) { return FSCrop.region(id); }); })).filter(function (g) { return g && LV[g.level]; }).sort(function (p, q) { return LV[q.level] - LV[p.level] || (q.share_of_national || 0) - (p.share_of_national || 0); });
+    return { world: r.key === 'pulses' ? 0 : w, tracked: true, lv: R[0] ? R[0].level : '', where: R.slice(0, 2).map(function (g) { return CtrFlowMap.place(g).replace(/\s*\([^)]*\)/g, ''); }), more: Math.max(0, R.length - 2) };
+  }
+  var LV = { watch: 1, warning: 2, alert: 3 }, capW = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  function row(c, r, M, W) {
+    var bs = CtrFlows.bands(r), notes = [], h = home(c, r);
+    bs.forEach(function (p) {
+      var f = CtrFlows.flagFor(M, r, p);
+      if (f) notes.push('<a href="#ctr-s-stress">' + f.mark + '<span>' + esc(p.name) + ': ' + esc(f.lv ? f.text : f.text.charAt(0).toLowerCase() + f.text.slice(1)) + '</span></a>');
+    });
+    if (h && h.lv) notes.push('<a href="#ctr-s-effect">' + (window.FSWarnMap ? FSWarnMap.icon(h.lv, 13) : '') + '<span>' + capW(h.lv) + ' at home in ' + esc(h.where.join(h.more ? ', ' : ' and ')) + (h.more ? ' and ' + h.more + ' more' : '') + '</span></a>');
+    /* A partner whose name does not fit its part of the bar is named under it, in the same order. */
+    var rest = bs.filter(function (p) { return p.t / r.t >= 0.01 && !fits(r, p, CtrFlows.flagFor(M, r, p), W); }).map(function (p) { return esc(p.other ? p.kind === 'mirror' ? 'others, reported by the partner' : p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name) + ' ' + valOf(r, p); });
+    var rt = r.dir === 'import' ? route(c, r) : '';
+    return '<div class="sp-row"><div class="sp-c"><b>' + esc(r.label) + '</b><span>' + kt(r.t) + ', ' + esc(r.year || 'year unavailable') + '</span>' + (h && h.world >= 1 ? '<span class="sp-wd">' + Math.round(h.world) + '% of world exports</span>' : '') + '</div>'
+      + '<ul class="sp-b" aria-label="' + esc(r.label + (r.dir === 'export' ? ' exports by buyer' : ' imports by supplier')) + '">' + bs.map(function (p) { return segment(r, p, M, W); }).join('') + '</ul>' + (notes.length || rt || rest.length ? '<p class="sp-w">' + (rest.length ? '<span class="sp-rest">' + rest.join(', ') + '</span>' : '') + notes.join('') + rt + '</p>' : '') + '</div>';
   }
   function route(c, r) {
     var G = window.CtrFlowMap && CtrFlowMap.routes ? CtrFlowMap.routes(c).filter(function (x) { return x.commodity === r.key; }) : [];
-    if (!G.length) return '<span class="sp-r0">no figure on file</span>';
-    return '<span class="sp-rb" aria-hidden="true"><i style="width:' + Math.min(100, G[0].share).toFixed(1) + '%"></i></span>'
-      + G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
+    return G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
   }
-  function row(c, r, M, withRoute) {
-    var bs = CtrFlows.bands(r), notes = [];
-    bs.forEach(function (p) {
-      var f = CtrFlows.flagFor(M, r, p);
-      if (f) notes.push('<a href="#ctr-s-stress">' + f.mark + esc(p.name) + ': ' + esc(f.lv ? f.text : f.text.charAt(0).toLowerCase() + f.text.slice(1)) + '</a>');
-    });
-    return '<div class="sp-row"><div class="sp-c"><b>' + esc(r.label) + '</b><span>' + kt(r.t) + ', ' + esc(r.year || 'year unavailable') + '</span></div>'
-      + '<div class="sp-m"><ul class="sp-b" aria-label="' + esc(r.label + ' imports by supplier') + '">' + bs.map(function (p) { return segment(r, p, M); }).join('') + '</ul>' + (notes.length ? '<p class="sp-w">' + notes.join('') + '</p>' : '') + '</div>'
-      + (withRoute ? '<div class="sp-r">' + route(c, r) + '</div>' : '') + '</div>';
+  /* 25 Dec 2026: an importer's page leads with what it buys and from whom, an exporter's with what it sells and to whom. By tonnes on record. */
+  var tons = function (l) { return (l || []).reduce(function (s, r) { return s + r.t; }, 0); };
+  function sells(c) { var pk = CtrFlows.pick(c); return tons(pk.allEx) > tons(pk.allIm); }
+  var THE = /^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros|Seychelles|Solomon|Marshall|Dominican Rep|Central African|Czech Rep)/;
+  /* "The United States' largest export", never "United States's". */
+  var say1 = function (c, o) { var t = CtrFlows.answer(c, o).replace(/^([^']*s)'s /, "$1' "); return THE.test(c.name) && t.indexOf(esc(c.name)) === 0 ? 'The ' + t : t; };
+  function title(c, dir) { return esc('What ' + (THE.test(c.name) ? 'the ' : '') + c.name + (dir === 'export' ? ' sells, and to whom' : ' buys, and from whom')); }
+  var sec = function (t) { return typeof _cnSec === 'function' ? _cnSec(t) : '<h3>' + t + '</h3>'; };
+  /* The flagged share of its imports, across all crops. A supplier known only from partner reports is already named in its own row. */
+  function supNote(c, M) { var t = CtrReport.supFact(c, M); return /a reported supplier/.test(t) ? '' : '<p class="sp-sup">' + t + '</p>'; }
+  function lines(c, M, dir, max, wide) {
+    var W = barWidth(wide);
+    var pk = CtrFlows.pick(c), imp = dir === 'import', all = imp ? pk.allIm : pk.allEx, L = (imp ? pk.imports : all).slice(0, max), add = [];
+    /* Every import that "What could interrupt it" names has a row here too (Egypt's sorghum is not among its four largest). */
+    if (imp && window.FSEffect) FSEffect.suppliers(c.iso).forEach(function (s) { var r = all.find(function (x) { return x.key === s.key; }); if (r && L.indexOf(r) < 0 && add.indexOf(r) < 0 && r.t >= 0.01 * L[0].t) add.push(r); });
+    if (!L.length) return '<p class="ctr-note">No recorded ' + dir + ' rows for ' + esc(c.name) + '.</p>';
+    add = add.slice(0, 3);
+    var bs = [].concat.apply([], L.concat(add).map(function (r) { return CtrFlows.bands(r); })), has = function (k) { return bs.some(function (p) { return p.kind === k; }); };
+    var ms = L.concat(add).some(function (r) { return CtrFlows.bands(r).some(function (p) { var f = CtrFlows.flagFor(M, r, p); return f && f.measure; }); });
+    var meta = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows._meta) || {}, rd = dt(meta.live_refreshed_at || meta.generated), rt = imp && L.concat(add).some(function (r) { return route(c, r); });
+    var draw = function (l) { return l.map(function (r) { return row(c, r, M, W); }).join(''); };
+    return '<div class="sp">' + draw(L) + '</div>' + (add.length ? '<details class="ctr-more"><summary>' + add.length + ' smaller import' + (add.length === 1 ? '' : 's') + ' with a flagged supplier</summary><div class="ctr-more-body"><div class="sp">' + draw(add) + '</div></div></details>' : '')
+      + '<p class="sp-key">FAOSTAT, share by ' + (imp ? 'supplier' : 'buyer') + (has('mirror') || has('modelled') ? '; dashed = ' + [has('mirror') ? 'reported by the partner' : '', has('modelled') ? 'modelled' : ''].filter(Boolean).join(' or ') : '') + (has('untraced') ? '; hatched = USDA total less the partner flows on record' : '')
+      + '. ' + (imp ? 'A mark = that crop is flagged there' + (ms ? '; barred circle = export measure in force' : '') + (M && M.ewAsOf ? ', ' + esc(dt(M.ewAsOf)) : '') + (rt ? '. Routes are modelled' + (rd ? ', ' + esc(rd) : '') : '') + '.' : '') + '</p>';
   }
   function spread(c, M) {
     var T = window.FSTrade;
-    if (!T || !T.ready(c.iso)) return typeof _cnWait === 'function' ? _cnWait('trade partners') : '';
-    var pk = CtrFlows.pick(c), L = pk.imports.slice();
-    /* Every import that "What could interrupt it" names has a row here too (Egypt's sugar is not among its four largest). */
-    var add = []; if (window.FSEffect) FSEffect.suppliers(c.iso).forEach(function (s) { var r = pk.allIm.find(function (x) { return x.key === s.key; }); if (r && r.t >= 0.01 * L[0].t && L.indexOf(r) < 0 && add.indexOf(r) < 0) add.push(r); });
-    var big = L.length; L = L.concat(add.slice(0, 3));
-    if (!L.length) return '<p class="ctr-note">No recorded import rows for ' + esc(c.name) + '.</p>';
-    var all = [].concat.apply([], L.map(function (r) { return CtrFlows.bands(r); })), has = function (k) { return all.some(function (p) { return p.kind === k; }); };
-    var ms = L.some(function (r) { return CtrFlows.bands(r).some(function (p) { var f = CtrFlows.flagFor(M, r, p); return f && f.measure; }); });
-    var meta = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows._meta) || {}, rd = dt(meta.live_refreshed_at || meta.generated);
-    var rt = window.CtrFlowMap && CtrFlowMap.chokes ? CtrFlowMap.chokes(c).some(function (x) { return x.canState && L.some(function (r) { return r.key === x.commodity; }); }) : false;
-    return '<div class="sp' + (rt ? '' : ' no-r') + '"><div class="sp-row sp-hd" aria-hidden="true"><div>Largest imports</div><div>Share by supplier</div>' + (rt ? '<div>Share through a chokepoint</div>' : '') + '</div>' + L.map(function (r, i) { return (i === big ? '<h4 class="sp-also">Smaller imports with a flagged supplier</h4>' : '') + row(c, r, M, rt); }).join('') + '</div>'
-      + '<p class="sp-key">Suppliers: FAOSTAT, reported trade' + (has('mirror') ? '; dashed = reported by the partner' : '') + (has('modelled') ? '; dashed = modelled' : '') + (has('untraced') ? '; hatched = USDA total less the partner flows on record' : '')
-      + '. The mark before a name = that crop is flagged there' + (ms ? '; the barred circle = an export measure in force' : '') + (M && M.ewAsOf ? ', ' + esc(dt(M.ewAsOf)) : '') + (rt ? '. Chokepoint shares are modelled routes' + (rd ? ', ' + esc(rd) : '') : '') + '.</p>';
+    if (!T || !T.ready(c.iso)) return sec('What it buys and sells') + (typeof _cnWait === 'function' ? _cnWait('trade partners') : '');
+    var pk = CtrFlows.pick(c), out = sells(c), say = say1(c, out ? { imports: [], exports: pk.allEx.slice(0, 1) } : { imports: pk.imports, exports: [] });
+    return sec(title(c, out ? 'export' : 'import')) + (say ? '<p class="ctr-lead ch-ans">' + say + '</p>' : '') + (!out && M && M.loaded && window.FSEffect && window.CtrReport && CtrReport.supFact ? supNote(c, M) : '') + lines(c, M, out ? 'export' : 'import', 4);
+  }
+  /* The other side of its trade, lower on the page; '' where it is too small to matter. */
+  function other(c, M) {
+    var T = window.FSTrade; if (!T || !T.ready(c.iso)) return '';
+    var pk = CtrFlows.pick(c), out = sells(c); if (out ? !pk.imports.length : !pk.exports.length) return '';
+    var say = say1(c, out ? { imports: pk.imports, exports: [] } : { imports: [], exports: pk.exports });
+    return sec(title(c, out ? 'import' : 'export')) + '<p class="ctr-lead ch-ans">' + say + '</p>' + lines(c, M, out ? 'import' : 'export', 3, true);
   }
 
   /* ---------- against other countries ----------
@@ -112,8 +151,9 @@
     var tr = function (x) {
       var p = x.r.pos, a = Math.min(50, p), w = Math.abs(p - 50);
       return '<tr class="pr-row"><th scope="row"><b>' + x.m.k + '</b><small>' + esc(x.m.why(x.v, x.r.pos > 50, c)) + '</small></th><td class="pr-v"><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + (x.old ? ', old figure' : '') + '</small></td>'
+        + '<td class="pr-c"><span class="pr-l">Typical ' + (us ? 'state' : 'country') + ' </span>' + x.m.show(x.med) + '</td>'
         + '<td class="pr-g"><span class="pr-b" aria-hidden="true"><i class="' + (x.side > 0 ? 'is-w' : '') + '" style="left:' + a.toFixed(1) + '%;width:' + Math.max(w, 0.6).toFixed(1) + '%"></i></span><small title="' + esc(x.r.more + ' of the other ' + x.r.n + ' ' + them + ' are more exposed') + '">' + x.say + '</small></td>'
-        + '<td class="pr-c"><span class="pr-l">Typical ' + (us ? 'state' : 'country') + ' </span>' + x.m.show(x.med) + '</td>' + '</tr>';
+        + '</tr>';
     };
     var link = function (x) { return typeof fsCountryLink === 'function' ? fsCountryLink(x.iso, x.name) : esc(x.name); };
     var ns = L.map(function (x) { return x.r.n + 1; }), n0 = Math.min.apply(null, ns), n1 = Math.max.apply(null, ns);
@@ -122,7 +162,7 @@
       return l.length ? '<tbody><tr class="pr-gh"><th colspan="4" scope="colgroup">' + g[0] + '</th></tr>' + l.map(tr).join('') + '</tbody>' : '';
     }).join('');
     var no = us ? [] : MEAS.filter(function (m) { return !m.us && !L.some(function (x) { return x.m === m; }); }).map(function (m) { return low(m.k); });
-    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>typical</span><span>weaker</span></th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th>' + '</tr></thead>' + body + '</table>'
+    return lead + '<table class="pr-t"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th><th scope="col">Typical ' + (us ? 'state' : 'country') + '</th><th scope="col" class="pr-ax"><span>stronger</span><span>typical</span><span>weaker</span></th></tr></thead>' + body + '</table>'
       + (no.length ? '<p class="sb-note">No current figure for ' + esc(CtrScore.words(no)) + '.</p>' : '')
       + (hasR || near.length ? '<details class="ctr-more"><summary>' + esc([hasR ? rn : ''].concat(near.map(function (x) { return x.name; })).filter(Boolean).reduce(function (t, n, i, a) { return t + (i ? i === a.length - 1 ? ' and ' : ', ' : '') + n; }, '')) + ' on the same measures</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="pr-t pr-2"><thead><tr><th scope="col"><span class="fe-sr">Measure</span></th><th scope="col">' + name + '</th>' + (hasR ? '<th scope="col">' + esc(rn) + ', middle</th>' : '') + near.map(function (x) { return '<th scope="col">' + link(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
         + L.map(function (x) { return '<tr><th scope="row">' + x.m.k + '</th><td><b>' + x.m.show(x.v) + '</b><small>' + esc(x.when) + '</small></td>' + (hasR ? '<td>' + (x.reg == null ? 'no data' : '<b>' + x.m.show(x.reg) + '</b><small>latest per country</small>') + '</td>' : '') + x.near.map(function (z) { return '<td>' + z + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></details>' : '')
@@ -130,5 +170,5 @@
       + (near.length ? '<li>' + esc(CtrScore.words(near.map(function (x) { return x.name; }))) + ': the countries in ' + esc(rn) + ' closest to it in cereal use.</li>' : '')
       + '<li>The bar shows the place in the ranking, not the size of the gap. Weaker always means more exposed to a food shock.</li>' + L.map(function (x) { return '<li>' + x.m.k + ': ' + esc(x.m.src) + '.</li>'; }).join('') + '</ul></div></details>';
   }
-  window.CtrSupply = { spread: spread, peers: peers, MEAS: MEAS };
+  window.CtrSupply = { spread: spread, other: other, sells: sells, peers: peers, MEAS: MEAS };
 })();

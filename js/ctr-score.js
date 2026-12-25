@@ -189,7 +189,15 @@
       + (up.length ? ' More points than a ' + typ + ' for ' + words(up) + '.' : '') + (dn.length ? ' ' + (up.length ? 'Fewer' : 'Fewer points than a ' + typ) + ' for ' + words(dn) + '.' : '') + estLine;
     var bench = pe ? '<p class="sb-key"><span>Risk score of a ' + typ + ': ' + pe.world + (pe.region != null ? '. ' + esc(pe.rname) + ': ' + pe.region : '') + '</span><span><i class="k-b"></i>points from published data</span>' + (est >= 1 && !P.blend ? '<span><i class="k-e"></i>our own estimates</span>' : '') + '<span><i class="k-m"></i>the most this part can add</span><span><i class="k-t"></i>a ' + typ + '</span></p>' : '';
     var head = pe ? '<div class="sb-r sb-hd" aria-hidden="true"><span></span><span class="sb-ax">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return k * (P.blend ? 20 : max > 30 ? 10 : 5); }).filter(function (v) { return v <= max; }).map(function (v) { return '<span style="left:' + (100 * v / max).toFixed(2) + '%">' + v + '</span>'; }).join('') + '</span><span class="sb-p">Points</span><span class="sb-t">Typical</span></div>' : '';
-    var list = head + G.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="sb-h">' + g[0] + '</h4>' : '') + '<ul class="sb">' + g[1].map(row).join('') + '</ul>'; }).join('');
+    var draw = function (gs) { return gs.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="sb-h">' + g[0] + '</h4>' : '') + '<ul class="sb">' + g[1].map(row).join('') + '</ul>'; }).join(''); };
+    /* 25 Dec 2026: only the parts that set this country apart stand open (four at most); the others are one line with their sum, so the parts still add up. */
+    var top = G, rest = [], n4 = Math.min(4, G[0][1].length);
+    if (pe && !P.blend) {
+      var dnN = n4 > 2 ? 0 : 4 - n4; top = [[G[0][0], G[0][1].slice(0, n4)], [G[2][0], G[2][1].slice(0, dnN)]];
+      rest = [[G[0][0], G[0][1].slice(n4)], G[1], [G[2][0], G[2][1].slice(dnN)]];
+    }
+    var rl = [].concat.apply([], rest.map(function (g) { return g[1]; })), rs = rl.reduce(function (s, r) { return s + r.pts; }, 0);
+    var list = head + draw(top) + (rl.length ? '<details class="ctr-more sb-more"><summary>The other ' + (rl.length > 1 ? rl.length + ' parts' : 'part') + '<b>' + f1(rs) + '</b></summary>' + draw(rest) + '</details>' : '');
     /* the live part: a row only when it moved the score */
     var nd = P.now ? nowDrivers(c.iso, P.now > 0) : '';
     var now = P.now ? '<h4 class="sb-h">Events now, modelled</h4><ul class="sb">' + row({ name: P.now > 0 ? 'Current events add' : 'Current events take off', t: (nd ? 'Mostly ' + nd + '. ' : '') + 'Read from live signals. This is not a forecast.', src: 'FoodShield' + (when ? ', ' + when : ''), pts: P.now, max: P.now > 0 ? 35 : 10, typ: null, sign: true, cls: ' is-now' }) + '</ul>' : '';
@@ -218,5 +226,24 @@
   function drivers(c) {
     try { var P = parts(c); return P.rows.slice(0, 2).map(function (r) { return r.name.toLowerCase() + ' ' + f1(r.pts); }).join(', '); } catch (e) { return ''; }
   }
+  /* 25 Dec 2026: the compare view (index.html renderCompareTab) in the same plain grammar: columns that line up, scores in white (red, orange and
+     yellow belong to the crop levels), no boxes. The radar goes: the table under it holds the same nine values, and those can be read. */
+  if (typeof document !== 'undefined' && document.head) { var st = document.createElement('style'); st.textContent =
+    '#compare-body .card,#subview-compare .cmp-drawer{background:none!important;border:0!important;border-top:1px solid var(--b2)!important;border-radius:0!important;padding:16px 0!important;box-shadow:none!important;}' +
+    '#compare-body .card:has(#cmp-radar-overlay),#compare-body .card-marker,#compare-body .card-title>span{display:none!important;}' +
+    '#compare-body .card-title{font-size:18px!important;font-weight:600!important;margin-bottom:8px!important;}' +
+    '#compare-body .cmp-cards{gap:32px!important;margin-bottom:24px!important;}#compare-body .cmp-cards .card{text-align:left!important;}' +
+    '#compare-body .cmp-cards .card>div,#compare-body .cmp-cards .card span{font-family:Geist,sans-serif!important;font-size:13px!important;color:var(--t2)!important;}' +
+    '#compare-body .cmp-cards .card>div:first-child{font-size:16px!important;font-weight:600!important;color:var(--t1)!important;margin-bottom:4px!important;}' +
+    '#compare-body .cmp-cards .card>div:nth-child(2){font-size:30px!important;font-weight:600!important;line-height:1.2!important;color:var(--t1)!important;}' +
+    '#compare-body .fs-table{table-layout:fixed;width:100%;}#compare-body .fs-table th:first-child{width:36%!important;}#compare-body .fs-table :is(th,td){text-align:left!important;}' +
+    '#compare-body .fs-table thead :is(tr,th){background:none!important;}#compare-body .fs-table :is(th,td):first-child{padding-left:0!important;}' +
+    '#compare-body .fs-table td,#compare-body .fs-table td span{font-family:Geist,sans-serif!important;font-size:13px!important;font-variant-numeric:tabular-nums;letter-spacing:0!important;}' +
+    '#compare-body .fs-table td:not(:first-child),#compare-body .fs-table td:not(:first-child) span{color:var(--t1)!important;font-weight:400!important;}' +
+    '#compare-body .fs-table td[colspan]{background:none!important;color:var(--t1)!important;font-weight:600!important;text-transform:none!important;padding:16px 0 4px!important;}' +
+    '#subview-compare .cmp-drawer-label,#subview-compare .cmp-drawer-hint{font-size:12px!important;font-style:normal!important;letter-spacing:0!important;text-transform:none!important;}' +
+    '@media (max-width:600px){#compare-body .fs-table:not(:has(th:nth-child(4))){min-width:0!important;}}' +   /* two countries fit a phone without scrolling */
+    '#subview-compare :is(.cmp-pin-score,.cmp-add-result-score){color:var(--t2)!important;font-family:Geist,sans-serif!important;}';
+    document.head.appendChild(st); }
   window.CtrScore = { section: section, standing: standing, importShare: importShare, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks, pool: pool, regionName: regionName, rank: rank, fraction: fraction, weeks: weeks, median: median, words: words };
 })();
