@@ -39,7 +39,7 @@
   /* One clause: the first part of the reason that says what was read. The "one signal" note becomes a tag and the
      harvest month has its own column, so both are dropped here. */
   function clause(reason) {
-    var t = String(reason || '').replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, '');
+    var t = String((window.FSEffect && FSEffect.noChance ? FSEffect.noChance(reason) : reason) || '').replace(/^[^:]*\(\d+(\.\d+)?% of crop area\):\s*/, '');
     var parts = t.split(/;\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^rests on one signal/i.test(x) && !/ harvest [A-Z][a-z]{2}/.test(x) && !/^\d+ of \d+ regions flagged/.test(x); });
     var c = parts.slice(0, /rests on one signal/i.test(t) ? 1 : 2).filter(function (x) { return !/^El Niño|not scored/.test(x); }).join('; ').replace(/[.\s]+$/, '');
     return c ? cap(c) + '.' : '';
@@ -61,11 +61,13 @@
     });
     return out;
   }
+  /* The chance beside each crop of a place; "not tested" where the list is ordered by the usual chance instead. */
+  var chanceTag = function (g) { var E = window.FSEffect; if (!g || !E || !E.hasChance || !E.hasChance()) return ''; var c = g.chance; return '<b class="ew-cl-ch">' + (c && c.tested && c.pct != null ? E.chanceText([g]).replace('Poor harvest chance ', '') + ' poor-harvest chance' : 'chance not tested') + '</b>'; };
   function itemHtml(p) {
     var reg = p.reg, cty = typeof fsCountryLink === 'function' ? fsCountryLink(p.iso, cname(p.iso, reg)) : esc(cname(p.iso, reg));
     var crops = p.rows.map(function (x) {
       var g = x.reg, sh = g && g.share_of_national != null ? ' <small>' + Math.round(g.share_of_national) + '% of national area</small>' : '';
-      return '<li>' + (FSCrop.cropLink ? FSCrop.cropLink(x.row.crop, cropOf(x.row)) : esc(cropOf(x.row))) + sh + '</li>';
+      return '<li>' + (FSCrop.cropLink ? FSCrop.cropLink(x.row.crop, cropOf(x.row)) : esc(cropOf(x.row))) + sh + chanceTag(g) + '</li>';
     }).join('');
     var says = []; p.rows.forEach(function (x) { var t = clause((x.reg && x.reg.reason) || x.row.reason); if (t && says.indexOf(t) < 0) says.push(t); });
     var hv = []; p.rows.forEach(function (x) { var t = x.row.next_harvest ? 'Harvest ' + x.row.next_harvest : (x.reg && x.reg.perennial ? 'Year-round crop' : ''); if (t && hv.indexOf(t) < 0) hv.push(t); });
@@ -110,6 +112,24 @@
       '<ul class="ew-bul"><li>' + T.seasons.toLocaleString('en-GB') + ' seasons of ' + T.pairs + ' country crops, against official FAOSTAT yields. Alert is rare: ' + a.seasons + ' seasons.</li><li>Only rain and plant health have a record this long. Soil, hot days, floods and forecasts are not tested, nor are single regions.</li>' +
       '<li>Some stage weights were set on these same harvests. Without them Alert was right in ' + T.untuned.alert.poor_pct + ' of 100, on only ' + T.untuned.alert.seasons + ' seasons.</li></ul></details>';
   }
+  /* 2026-12-25: the tested record of the flags (data.chance_record). Replaces trackHtml when the file carries it. */
+  function recordHtml(R) {
+    var n10 = function (caught) { return Math.round((100 - caught) / 10); }, past = R.past_only, mon = R.by_months || [];
+    var nm = function (k) { return cap((FSCrop.crop(k) || {}).label || k.replace(/_/g, ' ')); };
+    /* right_pct is compared with the usual chance in the flagged regions, not with that of all regions. */
+    var usual = function (o) { return o.flags_usual_pct != null ? ' In those same regions ' + o.flags_usual_pct + ' is usual.' : ''; };
+    var none = (R.no_skill_countries || []).map(function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && c.name) || iso; });
+    var table = function (head, rows, label) { return '<div class="ew-tr-w"><table class="ew-tr" aria-label="' + label + '"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'; };
+    var crops = Object.keys(R.by_crop || {}).sort().map(function (k) { var c = R.by_crop[k]; return '<tr><th scope="row">' + esc(nm(k)) + '</th><td>' + (c.right_pct != null ? c.right_pct + '%' : '-') + '</td><td>' + (c.usual_pct != null ? c.usual_pct + '%' : '-') + '</td><td>' + (c.flags != null ? c.flags.toLocaleString('en-GB') : '-') + '</td><td>' + (c.works ? 'Yes' : 'No') + '</td></tr>'; }).join('');
+    return '<h3 class="ew-cl-h3" id="ew-record">How often it was right</h3><ul class="ew-bul ew-tr-l">' +
+      '<li>After a Warning or Alert one month before harvest, the harvest was poor <b>' + R.right_pct + ' times in 100</b>.' + usual(R) + '</li>' +
+      '<li><b>About ' + n10(R.caught_pct) + ' in 10 poor harvests got no flag.</b></li>' +
+      (past ? '<li>Stricter test, using only earlier seasons: right ' + past.right_pct + ' times in 100' + (past.flags_usual_pct != null ? ', where ' + past.flags_usual_pct + ' is usual' : '') + ', and about ' + n10(past.caught_pct) + ' in 10 poor harvests got no flag.</li>' : '') +
+      '<li>Poor means a yield more than 10% below the region\'s trend. ' + R.regions.toLocaleString('en-GB') + ' regions, ' + R.seasons.toLocaleString('en-GB') + ' seasons, ' + R.years[0] + '-' + R.years[1] + '.</li></ul>' +
+      '<details class="ew-fold"><summary>The record by months and by crop</summary>' + (mon.length ? table(['Months before harvest', 'Flags right', 'Usual there', 'Poor harvests flagged'], mon.map(function (m) { return '<tr><th scope="row">' + (m.months ? m.months : 'Harvest under way') + '</th><td>' + m.right_pct + '%</td><td>' + (m.flags_usual_pct != null ? m.flags_usual_pct + '%' : '-') + '</td><td>' + m.caught_pct + '%</td></tr>'; }).join(''), 'Record by months before harvest') : '') +
+      (crops ? table(['Crop', 'Flags right', 'Usual', 'Flags', 'Works'], crops, 'Record by crop') + '<p class="ew-cl-lead">Works: the flags did better than the usual chance.' + (none.length ? ' No better than usual in ' + esc(none.join(', ')) + '.' : '') + '</p>' : '') + '</details>' +
+      '<p class="ew-tr-src">' + (R.source ? esc(R.source) + '. ' : '') + (R.built ? 'Built ' + esc(fmtDate(R.built)) + '.' : '') + '</p>';
+  }
   function renderCropList() {
     var el = document.getElementById('ew-crop-list'); if (!el) return;
     if (!el.innerHTML) el.innerHTML = '<p class="ew-cl-lead">Reading the crop signals…</p>';
@@ -121,9 +141,10 @@
       var shareOf = function (r) { var g = regionOfRow(r); return (g && g.share_of_national) || 0; };
       /* 2026-12-22 (owner: "why is this different"): this list counted crops per country and the map growing regions, so the
          levels never matched. Both now count growing regions, each with its own level. */
+      var chance = !!(window.FSEffect && FSEffect.hasChance && FSEffect.hasChance()), CR = d.chance_record;
       var flagged = d.regions.filter(function (r) { return ORD[r.level] <= 2; }).map(function (r) { return Object.assign({}, r, { driver: r.id }); }).sort(function (a, b) { var x = regionOfRow(a), y = regionOfRow(b);
         /* Same order as the answer line and the map rail (fsRankFlagged), so the first row here is the first one there. */
-        return ORD[a.level] - ORD[b.level] || (x && y && typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(x, y) : 0) || shareOf(b) - shareOf(a); });
+        return (chance ? FSEffect.byRisk(x, y) : 0) || ORD[a.level] - ORD[b.level] || (x && y && typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(x, y) : 0) || shareOf(b) - shareOf(a); });
       var asOf = (f && f.asOf) || fmtDate(d.as_of_date || ''), dr = drivers(flagged.filter(function (r) { return r.level !== 'watch'; }));
       var atHarvest = flagged.filter(function (r) { if (r.level === 'watch') return false; var g = regionOfRow(r); return g && g.stage === 'harvest'; }).length;
       var nLv = { alert: 0, warning: 0, watch: 0 }; flagged.forEach(function (r) { nLv[r.level]++; });
@@ -131,25 +152,37 @@
           (dr.length ? 'Main cause' + (dr.length > 1 ? 's' : '') + ': ' + esc(dr.slice(0, 3).join(', ')) + '. ' : '') + (atHarvest ? atHarvest + (atHarvest === 1 ? ' is' : ' are') + ' being harvested now.' : '')
         : 'No crop is flagged in any covered country, as of ' + esc(asOf) + '.';
       var MEAN = d.meaning || {}, TR = d.track_record;
+      /* A record is claimed only for crops that have one: none for a chosen crop without it. */
+      var picked = F.crop && flagged.filter(function (r) { return cropOf(r) === F.crop; })[0], own = picked && CR && (CR.by_crop || {})[picked.crop];
+      var tileRecord = function (lv) {
+        if (!CR) return TR ? ' Poor harvest followed in ' + TR.levels[lv].poor_pct + ' of 100 past seasons.' : '';
+        var l = (CR.levels || {})[lv];
+        if (picked && !(own && own.works)) return ' No tested record for ' + esc(F.crop) + '.';
+        return l && l.poor_pct != null ? ' Across crops with a tested record, ' + l.poor_pct + ' of 100 such seasons ended poor.' : '';
+      };
       var tiles = f ? '<div class="ew-cl-tiles" role="group" aria-label="Filter by level">' + LV.map(function (lv) {
-        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + nLv[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + esc(MEAN[lv] || '') + (TR ? ' Poor harvest followed in ' + TR.levels[lv].poor_pct + ' of 100 past seasons.' : '') + '</small></span></button>'; }).join('') + '</div>' : '';
+        return '<button type="button" data-ewf-lv="' + lv + '" aria-pressed="' + (F.lv === lv) + '">' + icon(lv) + '<b>' + nLv[lv] + '</b><span>' + esc(FSCrop.word[lv] || lv) + '<small>' + esc(chance ? FSEffect.meaning(lv) : MEAN[lv] || '') + tileRecord(lv) + '</small></span></button>'; }).join('') + '</div>' : '';
       var opts = function (vals, cur, t) { var u = {}; vals.forEach(function (v) { if (v) u[v] = (u[v] || 0) + 1; }); return '<option value="">' + t + '</option>' + Object.keys(u).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(cap(k)) + ' (' + u[k] + ')</option>'; }).join(''); };
       var tools = f ? '<div class="ew-cl-tools"><select data-ewf="crop" aria-label="Crop">' + opts(flagged.map(cropOf), F.crop, 'All crops') + '</select><select data-ewf="zone" aria-label="Part of the world">' + opts(flagged.map(function (r) { return zoneOf(r.iso); }), F.zone, 'Whole world') + '</select>' : '';
       var sel = flagged.filter(function (r) { return (!F.lv || r.level === F.lv) && (!F.crop || cropOf(r) === F.crop) && (!F.zone || zoneOf(r.iso) === F.zone); });
-      var ps = places(sel), vis = F.all ? ps : ps.slice(0, SHOW);
+      var ps = places(sel);
+      /* With a chance on file the list is split: what is being harvested, then what can still change. */
+      var groupsIn = chance ? [['Harvest under way', ps.filter(function (p) { return p.reg && FSEffect.underWay(p.reg); })], ['Still growing', ps.filter(function (p) { return !(p.reg && FSEffect.underWay(p.reg)); })]] : [['', ps]];
+      var cut = chance ? SHOW / 2 : SHOW, hidden = !F.all && groupsIn.some(function (g) { return g[1].length > cut; });
+      var lists = groupsIn.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h4 class="ew-cl-h4">' + g[0] + ' (' + g[1].length + ')</h4>' : '') + '<ol class="ew-cl">' + (F.all ? g[1] : g[1].slice(0, cut)).map(itemHtml).join('') + '</ol>'; }).join('');
       if (tools) tools += '<span>' + (sel.length < flagged.length ? sel.length + ' of ' + flagged.length + ' regions. <button type="button" class="ew-cl-btn" data-ewf-clear>Clear</button>' : '') + '</span><a href="/?tab=map" data-tabgo="map" data-fsmode-go="warning">See them on the map</a></div>';
-      var groups = ps.length ? '<div class="ew-cl-hd" aria-hidden="true"><span>Place</span><span>Crops</span><span>What was measured</span><span>Reading against normal</span><span>Crop stage</span></div><ol class="ew-cl">' + vis.map(itemHtml).join('') + '</ol>' +
-        (ps.length > SHOW ? '<button type="button" class="ew-cl-btn ew-cl-all" data-ewf-all aria-expanded="' + F.all + '">' + (F.all ? 'Show the first ' + SHOW + ' only' : 'Show all ' + ps.length + ' places') + '</button>' : '') : (f ? '<p class="ew-cl-lead">No flagged crop matches this filter.</p>' : '');
+      var groups = ps.length ? '<div class="ew-cl-hd" aria-hidden="true"><span>Place</span><span>Crops</span><span>What was measured</span><span>Reading against normal</span><span>Crop stage</span></div>' + lists +
+        (hidden || (F.all && ps.length > cut) ? '<button type="button" class="ew-cl-btn ew-cl-all" data-ewf-all aria-expanded="' + F.all + '">' + (F.all ? (chance ? 'Show fewer' : 'Show the first ' + SHOW + ' only') : 'Show all ' + ps.length + ' places') + '</button>' : '') : (f ? '<p class="ew-cl-lead">No flagged crop matches this filter.</p>' : '');
       var quiet = all.filter(function (r) { return r.level === 'none'; }), nod = all.filter(function (r) { return r.level === 'no_data'; });
       var byCty = {}; quiet.forEach(function (r) { var n = cname(r.iso); (byCty[n] = byCty[n] || []).push(r.crop_label || String(r.crop).replace(/_/g, ' ')); });
       var quietHtml = quiet.length ? '<details class="ew-fold ew-cl-quiet"><summary>' + quiet.length + ' checked, no flag' + (nod.length ? ' (' + nod.length + ' more without data)' : '') + '</summary><p>' +
         Object.keys(byCty).sort().map(function (n) { return '<b>' + esc(n) + '</b> ' + esc(byCty[n].join(', ')); }).join(' · ') + '</p></details>' : '';
       /* 2026-12-24: first what it can do to world supply (one row per crop and country), then every flagged place. */
       var big = window.FSEffect && !F.lv && !F.crop && !F.zone ? FSEffect.flagged(function (x) { return FSEffect.stake(x) >= 1; }) : [];
-      var effects = big.length ? '<h3 class="ew-cl-h3">What it could do to world supply</h3><p class="ew-cl-lead">The flagged crops with the largest share of world exports, largest first. The level describes the crop, not the size of the market.</p>' + FSEffect.list(big, { max: 6 }) + '<h3 class="ew-cl-h3">Every flagged place</h3>' : '';
-      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + tiles + changesHtml(d) + trackHtml(TR) + effects + tools + groups + quietHtml +
+      var effects = big.length ? '<h3 class="ew-cl-h3">What it could do to world supply</h3><p class="ew-cl-lead">' + (chance ? 'Ordered by the share of world exports at stake times the chance of a poor harvest. Where no chance is tested, the usual chance counts.' : 'The flagged crops with the largest share of world exports, largest first. The level describes the crop, not the size of the market.') + '</p>' + FSEffect.list(big, { max: 6, mark: true }) + '<h3 class="ew-cl-h3">Every flagged place</h3>' : '';
+      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + (CR ? '<p class="ew-cl-lead">After a flag, ' + CR.right_pct + ' of 100 past harvests were poor, where ' + CR.flags_usual_pct + ' is usual. About ' + Math.round((100 - CR.caught_pct) / 10) + ' in 10 poor harvests got no flag. <a href="#ew-record" data-ew-rec>The record</a></p>' : '') + tiles + changesHtml(d) + (CR ? '' : trackHtml(TR)) + effects + tools + groups + (CR ? recordHtml(CR) : '') + quietHtml +
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
-        '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
+        (CR ? '<li>Where the chance of a poor harvest is tested, that chance sets the level: Watch from 28%, Warning from 36%, Alert from 50%. A Warning or Alert must also stand 10 points above the usual chance there. More than 2 months before harvest the level stops at Warning.</li><li>Where it is not tested, the written rules set the level and it stops at Warning.</li>' : '') + '<li>' + (CR ? 'The rules use' : 'Levels come from') + ' observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +
         '<li>The count here and on the map is growing regions. Country pages give one level per crop. A level counts in full when its regions hold 25% or more of the national crop area together. At 10-25% it drops one step, under 10% two steps, but never below Watch. "One signal" means the level rests on one reading family.</li>' +
         '<li>Off-season regions are read but not scored. Winter crops at rest can reach Watch at most: very wet ground, or a dry start that the Copernicus indicator or the US Drought Monitor confirms.</li></ul>' +
@@ -159,6 +192,8 @@
 
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-ewf'); if (k) { F[k] = ev.target.value; F.all = false; redo('[data-ewf="' + k + '"]'); } });
   document.addEventListener('click', function (ev) {
+    var j = ev.target.closest && ev.target.closest('[data-ew-rec]'), h = j && document.getElementById('ew-record');
+    if (h) { ev.preventDefault(); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true }); return; }
     var b = ev.target.closest && ev.target.closest('#ew-crop-list [data-ewf-lv],#ew-crop-list [data-ewf-clear],#ew-crop-list [data-ewf-all]'); if (!b) return;
     if (b.hasAttribute('data-ewf-all')) { F.all = !F.all; redo('[data-ewf-all]'); return; }
     F.all = false;
@@ -197,7 +232,8 @@
       '.ew-sat-col{background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:9px 10px;}.ew-sat-ct{font-size:12.5px;font-weight:500;color:var(--t1);}' +
       '.ew-sat-ul{margin:7px 0 0;padding-left:16px;font-size:11.5px;line-height:1.45;color:var(--t2);}.ew-sat-ul li{margin-bottom:4px;}.ew-sat-ul a{color:var(--accent);}' +
       '.ew-sat-more summary{cursor:pointer;font-size:11px;color:var(--t3);margin-top:4px;}' +
-      '@media (max-width:900px){.ew-sat-cols{grid-template-columns:1fr;}}';
+      '@media (max-width:900px){.ew-sat-cols{grid-template-columns:1fr;}}' +
+      '.ew-cl-ch{display:block;font-weight:600;color:var(--t1);font-size:13px;font-variant-numeric:tabular-nums;}.ew-cl-crops li+li{margin-top:4px;}.ew-cl-h4{font-size:14px;font-weight:600;color:var(--t1);margin:16px 0 4px;}.ew-tr-src{font-size:12px;color:var(--t2);margin:0 0 14px;max-width:90ch;overflow-wrap:anywhere;}';
     document.head.appendChild(st);
   })();
 

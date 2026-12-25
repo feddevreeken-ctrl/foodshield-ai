@@ -62,5 +62,10 @@ const ORD = { alert: 0, warning: 1, watch: 2 };
     const P = J('worldbank_pink_sheet').data.series;
     rows.forEach(r => r.live.forEach(p => { const s = P[p.key]; assert.equal(p.unit, '/MT'); assert(Math.abs(p.value - s.latest_value * (/kg/.test(s.unit || '') ? 1000 : 1)) < 1e-6 * p.value, p.key); assert(Math.abs(p.H[p.H.length - 1].value / p.value - 1) < 0.01, p.key); }));
   });
+  test('a production list built from country rows is dated by those rows', () => {
+    ctx._beefData = () => J('commodity_flows').commodities;
+    const P = D.production({ dataKey: 'sugar' });
+    assert.match(P.year, /2024\/25/); assert.match(P.note, /2024\/25/);
+  });
   console.log(passed + ' passed');
 })().catch(e => { console.error(e); process.exit(1); });

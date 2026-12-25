@@ -141,7 +141,7 @@
     var r = (cr.signals || {}).rain || {};
     return r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10);
   }
-  function answer(cr, im, wt, lvh, flag) {
+  function answer(cr, im, wt, lvh, flag, ch) {
     var parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
     /* "Rain 32% below normal since Oct 2026" -> "Rain below normal since Oct 2026": the figure lives in Why. */
     if (rainInWhy(cr)) parts = parts.map(function (t) { return t.replace(/^(Rain) \d+(?:\.\d+)?% (below|above) normal/i, '$1 $2 normal'); });
@@ -153,7 +153,7 @@
       if (cr.dormant || cr.stage === 'off season') more = '';
     }
     var why = flag ? causes(parts) : '';
-    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', set by weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
+    return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', set by weather earlier this season' : '') + '</span></div>' + ch + '<p class="frv-ans">' + head + '.' + (flag ? '' : nh) + '</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
       why + (wt && wt.text && !flag ? '<p class="frv-w">' + esc(cap(wt.text)) + '.</p>' : '');
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */
@@ -228,13 +228,14 @@
     /* ERA5 lines in the fold: only the readings the Why bullets did not already give. */
     var era = ['soil', 'heat'].filter(function (k) { return nm.indexOf(k) < 0 && !s[k].fired; }).map(function (k) { return '<li><em>' + cap(k) + '</em><span>' + era5Line(cr, k, ctx) + '</span></li>'; }).join('');
     var nmWhy = !cr.early_warning_row ? 'ERA5 is read only at the early-warning points' : ((ctx.d && ctx.d.eww && ctx.d.eww[cr.id] || {}).observed || {}).status === 'no_history' ? 'this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run)' : 'no ERA5 reading this run';
-    var C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, im = C ? C.implication(cr) : null, wt = C ? C.weight(cr) : null, miss = [];
+    var F = window.FSEffect || {}, C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, said = F.noChance ? Object.assign({}, cr, { reason: F.noChance(cr.reason) }) : cr, im = C ? C.implication(said) : null, wt = C ? C.weight(cr) : null, miss = [];
     if (nm.length) miss.push(nm.join(' and ') + ' (' + nmWhy + ')');
     var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level);
-    var top = im ? answer(cr, im, wt, lvh, flag) : '<p class="frv-lv">' + lvh + ' ' + esc(cr.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>';
+    var ch = F.chanceLead ? F.chanceLead(cr) : '', like = F.likeHtml ? F.likeHtml(cr) : '';
+    var top = im ? answer(cr, im, wt, lvh, flag, ch) : ch + '<p class="frv-lv">' + lvh + ' ' + esc(said.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>';
     var p = s.price, price = p && p.change_pct != null ? '<b>Staple price ' + esc(sgn(p.change_pct, 1)) + '%</b> on the year. <span class="frv-meta">FAO FPMA' + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ', observed.</span>' : '';
     var wy = readings(cr, h), fl = era + (nx.state ? '<li><em>ENSO now</em><span>' + nx.state + '</span></li>' : '');
-    return top +
+    return top + (like ? sec('Seasons like this one', like) : '') +
       (function () {
         var x = (FSCrop.country(cr.iso) || []).filter(function (y) { return y.crop === cr.crop; })[0], t = (cr.driver || {}).tested, own = t && t.mean_pct != null ? Object.assign({ stage_label: (cr.driver || {}).stage_label }, t) : null;
         var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own, region: cr }) : '';

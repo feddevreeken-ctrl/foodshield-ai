@@ -145,7 +145,7 @@
       var pc = function (v) { return (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1)) + '%'; };
       return ' · covered box' + (rs.length > 1 ? 'es' : '') + ': ' + (lap ? 'at least ' + pc(mx) : pc(t)) + ' of harvested area';
     };
-    var html = on.length ? '<ul class="fsr-ul">' + on.map(function (x) { return '<li>' + cropA(x.c, cropName(x.c)) + ': <b>' + esc(x.st) + '</b><span class="fsr-s">' + esc(share(x.c)) + '</span></li>'; }).join('') + '</ul>'
+    var html = on.length ? '<ul class="fsr-ul">' + on.map(function (x) { return '<li>' + cropA(x.c, cropName(x.c)) + (cal[x.c].season ? ', ' + esc(cal[x.c].season) + ' only' : '') + ': <b>' + esc(x.st) + '</b><span class="fsr-s">' + esc(share(x.c)) + '</span></li>'; }).join('') + '</ul>'
       : '<p class="fsr-e">No calendar crop is in season in ' + MON[m - 1] + '.</p>';
     if (off.length) html += '<div class="fsr-s">Out of season in ' + MON[m - 1] + ': ' + esc(off.map(function (x) { return cropName(x.c); }).join(', ')) + '</div>';
     html += '<div class="fsr-src">Stage: USDA IPAD crop calendar months, reviewed ' + esc(fmt(D.calMeta.reviewed_at)) + ', read for ' + MON[m - 1] + ' ' + now.getUTCFullYear() + '. Area share: MIRCA2000 harvested area (about 2000) inside the 2° box, area not production.</div>';

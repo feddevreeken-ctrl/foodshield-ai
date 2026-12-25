@@ -116,7 +116,7 @@
     var rawCrop = crop === 'maize' ? 'corn' : crop;
     var satQ = ''; try { var lsp = links.satellite ? new URLSearchParams(String(links.satellite).split('?')[1] || '') : null; satQ = lsp ? lsp.get('region') || lsp.get('sat_q') || '' : ''; } catch (e) { satQ = ''; }
     return { raw: x, fs: true, crop: crop, label: x.crop_label || crop.replace(/_/g, ' '), level: lvl,
-      reason: String(x.reason || '').replace(/;\s*[^;]*\bharvest\b[^;]*\d{4}\.?\s*$/, '.').replace(/\.\.$/, '.'),
+      reason: String(noCh(x.reason) || '').replace(/;\s*[^;]*\bharvest\b[^;]*\d{4}\.?\s*$/, '.').replace(/\.\.$/, '.'),
       area: area, stage: stage, asOf: x.as_of, basis: (x.basis_mix || []).join(', '),
       next: x.next_harvest ? { label: nh && nh.inMonths === 0 ? 'Harvest now (' + x.next_harvest + ')' : x.next_harvest, inMonths: nh ? nh.inMonths : null } : nh,
       trade: fsTrade(x.trade) || tradeFor(c.iso, rawCrop),
@@ -166,7 +166,8 @@
   /* ── Crops at home (r9): the country map on the left, one row per flagged crop on the right, the quiet crops in a fold. ──
      A crop is one country_crops row of crop_signals. Its row names its worst growing region, and the level shown is that region's level
      when it is higher than the crop's own, so the row, the map label and the headline agree. One link per row: "Region report". */
-  var stripPlace = function (t) { return String(t || '').replace(/^[A-Z][^:;]{0,60}:\s+/, ''); };
+  var noCh = function (s) { return window.FSEffect && FSEffect.noChance ? FSEffect.noChance(s) : s; };
+  var stripPlace = function (t) { return String(noCh(t) || '').replace(/^[A-Z][^:;]{0,60}:\s+/, ''); };
   function homeCrops(c) {
     var state = /^US-/.test(c.iso || ''), crops = window.FSCrop && typeof FSCrop.country === 'function' ? (FSCrop.country(state ? 'USA' : c.iso) || []) : [];
     /* 2026-12-22: a US state shows its own growing regions, one row each (region.admin1 = the state's name). */
@@ -182,7 +183,7 @@
       var hm = src.harvest_months || x.harvest_months || (w && w.harvest_months), nh = nextHarvest(hm);
       return { key: x.crop, crop: cap(clean(x.crop_label || x.crop || (w && (w.crop_label || w.crop)) || '')), level: lvl, id: w ? w.id : '',
         place: w ? placeOf(w) + (more > 0 && (RANK[lvl] || 0) >= 1 ? ' +' + more + ' more' : '') : '',
-        why: firstClause(stripPlace(src.reason || x.reason)), one: !!((src.score && src.score.one_signal) || /rests on one signal/i.test(src.reason || '')),
+        chance: window.FSEffect && FSEffect.chanceText ? FSEffect.chanceText(regs) : '', why: firstClause(stripPlace(src.reason || x.reason)), one: !!((src.score && src.score.one_signal) || /rests on one signal/i.test(src.reason || '')),
         harvest: nh ? (nh.inMonths === 0 ? 'harvest now (' + monthsLabel(hm) + ')' : 'harvest ' + nh.label) : '', share: w ? w.share_of_national || 0 : 0 };
     }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0) || b.share - a.share; });
   }
@@ -212,7 +213,7 @@
   function homeRow(r) {
     var link = r.id ? '<a class="ctr-link" href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '" title="Open the satellite report for this growing region on the map">Region report</a>' : '';
     return '<li class="ch-row"><div class="ch-h"><b>' + esc(r.crop) + (r.place ? ', ' + esc(r.place) : '') + '</b><span class="ch-lv is-' + esc(r.level) + '"><i></i>' + esc(cap(lvlWord(r.level))) + '</span></div>'
-      + (r.why ? '<p class="ch-why">' + esc(r.why) + (r.one ? ' <span class="cn-tag">one signal</span>' : '') + '</p>' : '')
+      + (r.chance ? '<p class="ch-why"><b>' + esc(r.chance) + '</b></p>' : '') + (r.why ? '<p class="ch-why">' + esc(r.why) + (r.one ? ' <span class="cn-tag">one signal</span>' : '') + '</p>' : '')
       + '<p class="ch-m">' + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + link + '</p></li>';
   }
   /* Beet is not shipped, sugar is: where our trade file has no row for the crop, the country's sugar balance says what a loss means. */
@@ -242,7 +243,7 @@
         return '<li>' + (r.id ? '<a href="' + esc(regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '">' + nm + '</a>' : nm) + (r.harvest ? '<span>' + esc(cap(r.harvest)) + '</span>' : '') + '</li>';
       }).join('') + '</ul></details>' : '');
     /* 2026-12-24: each flagged crop with what it can do to the harvest, when, and who buys it: the row every tab shares (js/fs-effect.js). */
-    var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0); }) : [];
+    var ef = window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }).sort(function (a, b) { return FSEffect.hasChance && FSEffect.hasChance() ? 0 : (RANK[b.level] || 0) - (RANK[a.level] || 0); }) : [];   /* with a chance on file, flagged() already orders them */
     /* 2026-12-24 (owner: "doesnt have the map of the country regions"): the map stands first and open; it used to sit in a closed fold. */
     var mapBlock = map ? '<div class="ch-map is-lead">' + map + '</div>' : '';
     if (ef.length) return '<p class="ctr-lead ch-ans">' + cropsAnswer(c, M, rows) + '</p>' + mapBlock + '<h4 class="ch-sub">What it could do</h4>' + FSEffect.list(ef, { brief: true, max: isNarrow() ? 2 : 4, hideCountry: true, trade: function (x) { return sugar(c, M, x); } }) + FSEffect.key()
@@ -370,7 +371,7 @@
     var regs = window.CtrFlowMap ? CtrFlowMap.regionRows(c) : [];
     regs.filter(function (r) { return RANK[r.level] >= 1; }).forEach(function (r) {
       var id = rowRegion({ satQ: r.id, ewId: r.id }), area = clean(r.area), nh = nextHarvest(r.harvest_months), lvl = cap(lvlWord(r.level)), strong = RANK[r.level] >= 2;
-      var crop = cap(clean(r.crop_label || r.crop)), short = firstClause(r.reason), full = clean(r.reason);
+      var crop = cap(clean(r.crop_label || r.crop)), short = firstClause(noCh(r.reason)), full = clean(noCh(r.reason));
       var one = !!((r.score && r.score.one_signal) || /rests on one signal/i.test(r.reason || ''));
       var harv = nh ? (nh.inMonths === 0 ? 'harvest now (' + monthsLabel(r.harvest_months) + ')' : 'harvest ' + nh.label) : '';
       items.push({ kind: 'harvest', own: true, rid: id, rank: strong ? 2 : 4.5, impact: RANK[r.level] * 100 - (nh && nh.inMonths != null ? nh.inMonths : 12) + (one ? 0 : 20), type: 'Harvest',

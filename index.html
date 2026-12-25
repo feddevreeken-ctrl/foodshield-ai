@@ -11,7 +11,7 @@
      country page renders with that country's name + score in the link preview. -->
 <!-- Pipeline count is also derived at runtime by updatePageTitle(); keep this
      static copy in step with data/source_manifest.json summary.total_sources. -->
-<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 82 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 83 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta name="theme-color" content="#0b0b0d">
 <!-- middleware.js rewrites the title, description, og:* and twitter:* tags below and adds
      the canonical for each page path, from seo.json; updatePageTitle() keeps them in step
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoodShield">
 <meta property="og:title" content="FoodShield: food intelligence platform for global food risk">
-<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 82 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 83 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta property="og:url" content="https://www.foodshield.nl/">
 <meta property="og:image" content="https://www.foodshield.nl/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FoodShield: food intelligence platform for global food risk">
-<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 193 countries + 50 US states across 82 public pipelines.">
+<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 193 countries + 50 US states across 83 public pipelines.">
 <meta name="twitter:image" content="https://www.foodshield.nl/og-image.png">
 <meta name="twitter:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
 
@@ -47,7 +47,7 @@
       "@id": "https://www.foodshield.nl/#website",
       "url": "https://www.foodshield.nl/",
       "name": "FoodShield",
-      "description": "Open-data food-security risk dashboard tracking 193 countries + 50 US states across 82 public pipelines.",
+      "description": "Open-data food-security risk dashboard tracking 193 countries + 50 US states across 83 public pipelines.",
       "inLanguage": "en",
       "publisher": { "@id": "https://www.foodshield.nl/#org" }
     },
@@ -1581,7 +1581,9 @@ body {
 @media (min-width: 721px) { #fs-now .fsn-gl { width: 62px; } #fs-now .fsn-grp { gap: 4px; } }
 /* A laptop shows whole chips: the country goes first, then the text shortens with an ellipsis instead of being cut mid-word. */
 @media (min-width: 721px) { #fs-now .fsn-grp { overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; } #fs-now .fsn-grp .fsn-c { flex: 0 1 auto; min-width: 0; } #fs-now .fsn-grp .fsn-c > span:not(.fsn-ico):not(.fsn-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; } }
-@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp :is(.fsn-cty, .fsn-when) { display: none; } #fs-now .fsn-grp-e .fsn-c:last-child { flex-shrink: 0; } }
+@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp :is(.fsn-cty, .fsn-when) { display: none; }
+  /* a chip that does not fit drops to a second, hidden line instead of being cut in the middle of a word; focus scrolls it into view */
+  #fs-now .fsn-grp { flex-wrap: wrap; height: 24px; } #fs-now .fsn-grp .fsn-c { flex: 0 0 auto; max-width: calc(100% - 66px); } }
 #fs-now .fsn-c { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--b2); border-radius: 3px;
   background: var(--bg2); color: var(--t1); font: 400 11.5px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
 #fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }
@@ -22120,6 +22122,7 @@ const DATASTATUS_FEEDS = {
   eurostat_food: 'EU 27 monthly food HICP · food-inflation signal for European countries',
   faostat_food:  'FAOSTAT food CPI · steps 4 and 5 of the food-inflation chain (after RTFP, Eurostat and IMF)',
   reliefweb_alerts: 'Humanitarian alerts (Food & Nutrition theme) · Disturbances tab',
+  comtrade_exports: 'UN Comtrade export destinations by crop · buyers on the El Niño crop pages',
   comtrade_staples: 'UN Comtrade staples imports for {n|20} priority importers · USD values on the Commodities tab, supplier-concentration input to c[1]',
   feeding_america_states: 'US state food-insecurity % · 70% of each US state’s base score (annual, May)',
   openmeteo:     'Past-14-day precipitation + temperature anomaly · weather extremes signal',
@@ -28926,7 +28929,7 @@ function _curatedBalanceNote(c, commodity, dir) {
       const f = n => (n==null?'n/a':(Math.abs(n)>=1000?(n/1000).toFixed(1)+' million MT':(n * 1000).toLocaleString('en-GB') + ' MT'));
       const net = (typeof b.net==='number') ? b.net : (Array.isArray(b.net)?b.net[b.net.length-1]:null);
       const netTxt = (net==null)?'n/a':((net>0?'+':'')+f(net));
-      parts.push('Production <b>'+f(b.prod)+'</b> · Consumption <b>'+f(b.cons)+'</b> · Net <b>'+netTxt+'</b>');
+      parts.push((b.year ? b.year + ' · ' : '')+'Production <b>'+f(b.prod)+'</b> · Consumption <b>'+f(b.cons)+'</b> · Net <b>'+netTxt+'</b>');
     }
     const rk = com.rankings || {};
     const exR = (rk.exporters||[]).findIndex(e => e.iso === c.iso);
@@ -38235,7 +38238,7 @@ function _aboutMethodFill(tries) {
     /* Country-score check, one line from data/fdrs_validation.json. */
     const auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
     const aucLine = auc && isFinite(auc.auc)
-      ? `A country in IPC or FEWS NET crisis scores above one that is not ${Math.round(auc.auc * 100)}% of the time (AUC <b>${Number(auc.auc).toFixed(2)}</b>${auc.n_crisis != null ? `, ${auc.n_crisis} crisis countries of ${auc.n_total}` : ''}), measured at the same time, not ahead. <a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=methodology'}" onclick="event.preventDefault();showTab('methodology')">Score method</a>`
+      ? `A country in IPC or FEWS NET crisis scores above one that is not ${Math.round(auc.auc * 100)}% of the time (AUC <b>${Number(auc.auc).toFixed(2)}</b>${auc.n_crisis != null ? `, ${auc.n_crisis} crisis countries of ${auc.n_total}` : ''}), measured at the same time, not ahead. ${fsIpcEndedLine(val)} <a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=methodology'}" onclick="event.preventDefault();showTab('methodology')">Score method</a>`
       : '';
     $('ab-limits').innerHTML = [
       'A level is a flag to look closer, not a yield or price forecast. A scenario is never a forecast either.',
@@ -40199,8 +40202,8 @@ function _estimateVolume(country, commodity, supplierIdx, supplierName, supplier
               // The `usdM` key is historical — downstream consumers know it
               // carries raw USD; _fmtMoneyUSD() will format as $B/$M/$K.
               usdM: Math.round(supUsd),
-              kt: row.total_kt != null && match.share_pct != null
-                ? Math.round(row.total_kt * match.share_pct / 100) : null,
+              // Supplier weight as reported; never the total weight split by a value share.
+              kt: match.kt != null ? Math.round(match.kt) : null,
               provenance: 'observed',
               year: row.year || 2024,
             };
@@ -40212,7 +40215,7 @@ function _estimateVolume(country, commodity, supplierIdx, supplierName, supplier
         // total but knows we couldn't allocate to a specific supplier.
         return {
           usdM: Math.round(row.total_usd_m),
-          kt: row.total_kt != null ? Math.round(row.total_kt) : null,
+          kt: null,   // the country's whole tonnage is not this supplier's
           provenance: 'observed_aggregate',
           year: row.year || 2024,
         };
@@ -40732,6 +40735,12 @@ function computeDisplayedValidation(){
   }
 }
 
+/* How many of the IPC analyses in the score check are for a period that has ended. Read from data/fdrs_validation.json. */
+function fsIpcEndedLine(v){
+  const t = v && v.tests && v.tests.spearman_fdrs_vs_ipc_pct;
+  return t && typeof t.n_period_ended === 'number'
+    ? `${t.n_period_ended} of the ${t.n} IPC analyses used cover a period that has ended. Each is the latest one on file, and it is kept.` : '';
+}
 function fsValidationHTML(){
   const v = (typeof LIVE !== 'undefined') ? LIVE.fdrs_validation : null;
   if (!v || !v.tests) return '';
@@ -40751,6 +40760,7 @@ function fsValidationHTML(){
   // logSoftFail), every branch below collapses and the card renders exactly as before.
   const disp = (typeof computeDisplayedValidation === 'function') ? computeDisplayedValidation() : null;
   const f2 = x => (typeof x === 'number' ? x.toFixed(2) : 'n/a');
+  const endedLine = fsIpcEndedLine(v);
   const pct = x => (typeof x === 'number' ? Math.round(x * 100) + '%' : 'n/a');
   /* The headline is the structural AUC, the number the text below stands behind. */
   const headAuc = auc;
@@ -40777,7 +40787,7 @@ function fsValidationHTML(){
     <p class="fs-val-p">FDRS is checked against <b>independent</b> ground truth it does not use to compute itself: the IPC/CH classification (share of population in Phase&nbsp;3+ &ldquo;crisis or worse&rdquo;) and FEWS&nbsp;NET phase. A structural AUC of <b>${auc.toFixed(2)}</b> (0.5&nbsp;=&nbsp;chance, 1.0&nbsp;=&nbsp;perfect) means the structural score ranks the ${ac.n_crisis} countries in documented crisis above most of the other ${ac.n_total - ac.n_crisis}. Rank correlation: <b>${sgn(rhoI)}</b> vs IPC&nbsp;%, <b>${sgn(rhoF)}</b> vs FEWS phase.</p>
     <div class="fs-val-chips">${hits}</div>
     ${miss ? `<p class="fs-val-miss"><b>Misses:</b> ${miss}. These countries grow most of their own food, so a structural exposure score ranks them low; their crises are regional and acute, which the score is not built to catch.</p>` : ''}
-    <p class="fs-val-note">Concurrent structural validation, not an ex-ante backtest (reproducible point-in-time scores exist only from 2026-05). IPC/FEWS monitor already-stressed countries, so read the rank correlations alongside the AUC. Reproduce it: <a href="/data/fdrs_validation.json" target="_blank" rel="noopener">fdrs_validation.json&nbsp;&#8599;</a> · scripts/validate_fdrs.py${disp ? ': that file and that script cover the structural row only; the displayed row is computed in this page from /data/ipc.json and /data/fews.json.' : '.'}</p>
+    <p class="fs-val-note">Concurrent structural validation, not an ex-ante backtest (reproducible point-in-time scores exist only from 2026-05). IPC/FEWS monitor already-stressed countries, so read the rank correlations alongside the AUC. ${endedLine} Reproduce it: <a href="/data/fdrs_validation.json" target="_blank" rel="noopener">fdrs_validation.json&nbsp;&#8599;</a> · scripts/validate_fdrs.py${disp ? ': that file and that script cover the structural row only; the displayed row is computed in this page from /data/ipc.json and /data/fews.json.' : '.'}</p>
   </div>`;
 }
 function renderMethodologyTab() {
@@ -48823,7 +48833,7 @@ function fsReportMailHref() {
             (m === 12 || m <= 2 ? ' djf' : '') + (m === m0 ? ' now' : '') + '" title="' + esc(nameFor(r.iso) + ' ' + cropName(r.crop) + ' · ' + MON[m - 1] + (harvest ? ' · harvest' : plant ? ' · planting' : '') + (c.note ? ' · ' + c.note : '')) + '"></i>';
         }
         var when = o ? (o.in_season ? 'in the field now · ' + num(o.change_pct_observed, 0) + '%' : o.harvest + ' · ' + num(o.change_pct_record, 0) + '%') : '';
-        return '<div class="cal-row" data-iso="' + esc(r.iso) + '" data-crop="' + esc(r.crop) + '" data-st="' + esc(key) + '"' + (r.passes ? '' : ' data-extra="1"') + ' title="' + esc(c.note || '') + '"><span class="cal-k' + (r.passes ? '' : ' is-muted') + '">' + esc(nameFor(r.iso)) + ' <i>' + esc(cropName(r.crop)) + (r.why ? ' · ' + esc(r.why) : r.c.enso_specific === false ? ' · shared with IOD' : '') + '</i>' +
+        return '<div class="cal-row" data-iso="' + esc(r.iso) + '" data-crop="' + esc(r.crop) + '" data-st="' + esc(key) + '"' + (r.passes ? '' : ' data-extra="1"') + ' title="' + esc(c.note || '') + '"><span class="cal-k' + (r.passes ? '' : ' is-muted') + '">' + esc(nameFor(r.iso)) + ' <i>' + esc(cropName(r.crop) + (c.season ? ', ' + c.season : '')) + (r.why ? ' · ' + esc(r.why) : r.c.enso_specific === false ? ' · shared with IOD' : '') + '</i>' +
           '<span class="cal-mobile-stage">' + esc(key) + '</span>' + (when ? '<small class="cal-2027 is-' + (o.change_pct_record < 0 ? 'down' : 'up') + '">' + esc(when) + '</small>' : r.season.djf ? '<small class="cal-djf-marker">grows through Dec-Feb</small>' : '') + '</span>' + cells + '<span class="cal-s">' + esc(key) + '</span></div>';
       }).join('');
     }).join('');
@@ -58002,6 +58012,8 @@ function fsReportMailHref() {
     return '<svg class="enso-hvd-svg" viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="' + esc(nameFor(d.iso) + ' ' + cropName(d.crop) + ' production ' + y0 + ' to ' + y1 + ', FAOSTAT; latest ' + last[0] + ': ' + hvAmt(last[1])) + '">' +
       bands + ticksY + ticksX + '<path class="enso-hvd-line" d="' + path + '"/>' + pts + '</svg>';
   }
+  /* The calendar may hold one of two harvests (Brazil maize: the second crop). */
+  function hvSeason(d) { var c = ((S.calendars || {})[d.iso] || {})[d.crop]; return (c && c.season) || ''; }
   function hvMonths(d) {
     var h = d.harvest_months || [];
     return '<span class="enso-hvd-cal" role="img" aria-label="' + esc('Harvest months: ' + h.map(function (m) { return HV_MON[m - 1]; }).join(', ')) + '">' + HV_MON.map(function (m, i) { return '<i' + (h.indexOf(i + 1) >= 0 ? ' class="on"' : '') + '>' + m.charAt(0) + '</i>'; }).join('') + '</span>';
@@ -58022,7 +58034,7 @@ function fsReportMailHref() {
       bulletList([
         '<b>Fit:</b> ' + esc(sl) + '; ' + esc(qTxt) + '.' + (d.where === 'weak' && d.reason && !/^El Niño slope q /.test(d.reason) ? ' ' + esc(d.reason) + '.' : ''),
         (d.terciles && d.terciles[1] ? '<b>Strong El Niño winters:</b> lowest-third harvest in ' + d.terciles[0] + ' of ' + d.terciles[1] + ' (normal one in three).' : ''),
-        '<b>Harvest:</b> ' + hvMonths(d) + ' ' + calSrc,
+        '<b>Harvest' + (hvSeason(d) ? ', ' + hvSeason(d) + ' only' : '') + ':</b> ' + hvMonths(d) + ' ' + calSrc,
         (d.buyers || []).length ? '<b>Who buys it:</b> ' + buy : ''
       ], 'enso-hvd-facts') + '</div></div>';
   }

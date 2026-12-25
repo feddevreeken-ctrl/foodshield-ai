@@ -142,7 +142,7 @@ def pull(importers, dry_run=False, flow="M"):
                             "share_pct": round(v/total*100, 1) if total else 0}
                            for s, v in e["by_supplier"].items()),
                           key=lambda x: -x["value_usd"])[:40]
-            shaped[iso][cmd_name] = {"total_kt": None, "total_value_usd": round(total, 2),
+            shaped[iso][cmd_name] = {"year": C.YEAR, "total_kt": None, "total_value_usd": round(total, 2),
                 "total_usd_m": round(total, 2),
                 "n_partners": len(partners),
                 partner_key: partners,

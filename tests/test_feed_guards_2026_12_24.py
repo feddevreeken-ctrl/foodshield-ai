@@ -8,6 +8,7 @@ import refresh_comtrade as C  # noqa: E402
 import refresh_ew_weather as W  # noqa: E402
 import refresh_hapi_idps as H  # noqa: E402
 import refresh_openmeteo as M  # noqa: E402
+import validate_fdrs as V  # noqa: E402
 
 
 class Resp:
@@ -57,6 +58,41 @@ def test_comtrade_keeps_an_importer_that_last_reported_three_years_back():
     C.main()
     assert asked == [2026, 2025, 2024], asked
     assert saved[iso][name]["year"] == 2024, saved
+
+
+def test_comtrade_tonnage_is_read_from_netwgt_and_never_summed_short():
+    code, iso = next(iter(C.PRIORITY_IMPORTERS.items()))
+    cmd, name = next(iter(C.COMMODITIES.items()))
+    a, b = [k for k, v in C.M49_TO_ISO3.items() if v != iso][:2]
+    saved, weights = {}, {}
+
+    class Session:
+        headers = {}
+
+        def get(self, url, params=None, **kw):
+            return Resp({"data": [{"cmdCode": cmd, "partnerCode": p, "primaryValue": 5e6, "netWgt": w} for p, w in weights.items()]})
+
+    C.requests.Session, C.env = Session, lambda *a, **k: None
+    C.PRIORITY_IMPORTERS, C.COMMODITIES, C.THROTTLE_SECONDS = {code: iso}, {cmd: name}, 0
+    C._existing_coverage, C._existing_age_days = lambda: (1, 1), lambda: 0.1
+    C.write_json = lambda f, data, **k: saved.update(data)
+    weights.update({a: 2_000_000, b: 3_000_000})
+    C.main()
+    row = saved[iso][name]
+    assert row["total_kt"] == 5.0 and sorted(s["kt"] for s in row["top_suppliers"]) == [2.0, 3.0], row
+    weights[b] = None
+    C.main()
+    row = saved[iso][name]
+    assert row["total_kt"] is None and sorted((s["kt"] for s in row["top_suppliers"]), key=str) == [2.0, None], row
+
+
+def test_score_check_counts_the_ipc_analyses_that_have_ended():
+    out = {}
+    V.write_json = lambda f, data, **k: out.update(data)
+    V.main()
+    ipc = V._load("ipc")
+    got = out["tests"]["spearman_fdrs_vs_ipc_pct"]
+    assert 0 < got["n_period_ended"] <= got["n"] <= len(ipc), got
 
 
 def test_empty_hapi_answer_keeps_the_last_good_file():

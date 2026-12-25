@@ -80,6 +80,9 @@
   }
   var lv = function (l) { return '<span class="cp-lv" style="--c:' + ((window.FSCrop && FSCrop.colour[l]) || '#8a887e') + '">' + (/^(alert|warning|watch)$/.test(l) && window.FSEffect ? FSEffect.icon(l, 13) : '<i></i>') + esc((window.FSCrop && FSCrop.word[l]) || l) + '</span>'; };
 
+  /* The chance range of the flagged regions, small beside a level; empty where none is tested. */
+  var chance = function (regs) { var t = window.FSEffect && FSEffect.chanceText ? FSEffect.chanceText(regs) : ''; return t ? '<small class="cp-ch">' + esc(t) + '</small>' : ''; };
+
   /* Each input's state: loading, ok or failed. A failed input is named on the page, never shown as "none". */
   S.st = { tm: 'loading', cs: 'loading', fpma: 'loading', briefs: 'loading' };
   function ensure() {
@@ -199,7 +202,7 @@
     if (r.supWait) return '<span class="cp-mute">' + (r.supWait === 'failed' ? 'Did not load' : 'Loading') + '</span>';
     var sp = r.sup; if (!sp) return NONE;
     if (!sp.rows.length) return '<span class="cp-mute">Clear</span>';
-    return lv(sp.worst) + ' <a class="cp-cnt" href="' + esc(typeof fsCropHref === 'function' ? fsCropHref(r.m.dataKey) : '#') + '" data-cpgo="' + esc(r.m.dataKey) + '">' + isos(sp.rows).length + ' countr' + (isos(sp.rows).length > 1 ? 'ies' : 'y') + ' flagged</a>';
+    return lv(sp.worst) + ' <a class="cp-cnt" href="' + esc(typeof fsCropHref === 'function' ? fsCropHref(r.m.dataKey) : '#') + '" data-cpgo="' + esc(r.m.dataKey) + '">' + isos(sp.rows).length + ' countr' + (isos(sp.rows).length > 1 ? 'ies' : 'y') + ' flagged</a>' + chance(sp.regs);
   }
   var SORTS = { name: function (r) { return title(r.m); }, chg1: function (r) { return r.p ? r.p.chg1 : null; }, chg12: function (r) { return r.p ? r.p.chg12 : null; },
     sup: function (r) { return r.sup ? r.sup.rank : null; }, top: function (r) { return r.top ? r.top.share_pct : null; }, enso: function (r) { return r.enso && r.enso.min != null ? -r.enso.min : null; } };
@@ -262,7 +265,7 @@
       if (flagged.length) {
         var al = flagged.filter(function (r) { return r.sup.worst === 'alert'; });
         bl.push(flagged.length + ' commodities have flagged fields somewhere, as of ' + esc(day(csAsOf())) + '.');
-        if (al.length) bl.push('At Alert, where damage is likely: ' + names3(al.map(function (r) { var w = isos(r.sup.rows.filter(function (x) { return x.level === 'alert'; })); return link(r.m, lower(r.m)) + ' in ' + names3(w.slice(0, 2).map(function (i) { return esc(cname(i)); })) + (w.length > 2 ? ' and ' + (w.length - 2) + ' more' : ''); })) + '.');
+        if (al.length) bl.push('At Alert, under strong stress: ' + names3(al.map(function (r) { var w = isos(r.sup.rows.filter(function (x) { return x.level === 'alert'; })); return link(r.m, lower(r.m)) + ' in ' + names3(w.slice(0, 2).map(function (i) { return esc(cname(i)); })) + (w.length > 2 ? ' and ' + (w.length - 2) + ' more' : ''); })) + '.');
       }
     } else answer = S.st.cs === 'failed' ? 'The crop monitor did not load in this session, so no crop risk is shown; reload to retry.' : 'Loading the crop monitor.';
     bl.push(LIVE.pink_sheet ? 'World prices: ' + up + ' up and ' + down + ' down on the year to ' + esc(mon(asOf)) + (move[0] ? '. ' + title(move[0].m) + ' moved up most (' + pct(move[0].p.chg12, 0) + '), ' + lower(move[move.length - 1].m) + ' down most (' + pct(move[move.length - 1].p.chg12, 0) + ')' : '') + '.' : 'The World Bank price file did not load in this session; reload to retry.');
@@ -303,7 +306,7 @@
       var by = { alert: 0, warning: 0, watch: 0 }, a = r.sup.rows.slice().sort(function (x, y) { return FSEffect.stake(y) - FSEffect.stake(x) || FSEffect.stakeAll(y) - FSEffect.stakeAll(x) || LV_ORD[x.level] - LV_ORD[y.level]; });
       a.forEach(function (x) { var b = FSEffect.stakeBy(x); Object.keys(by).forEach(function (l) { by[l] += b[l]; }); });
       return { r: r, by: by, sum: by.alert + by.warning, watch: by.watch, top: a[0], n: isos(a).length, main: mainLevel(by.alert + by.warning > 0 ? { alert: by.alert, warning: by.warning } : by, r.sup.worst) };
-    }).sort(function (a, b) { return b.sum - a.sum || b.watch - a.watch; });
+    }).sort(function (a, b) { return (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? FSEffect.byRiskRow(a.top, b.top) : 0) || b.sum - a.sum || b.watch - a.watch; });
     /* Roots repeats cassava or potatoes when one of those is its largest flagged crop. */
     return L.filter(function (x) { return x.r.m.dataKey !== 'roots' || !L.some(function (y) { return y !== x && y.top.iso === x.top.iso && y.top.crop === x.top.crop; }); });
   }
@@ -313,7 +316,7 @@
     if (!L.length) return '';
     var tr = function (x) {
       var t = x.top, h = t.effect.harvest, tm = t.effect.timing || {}, p = x.r.p;
-      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + esc(FSCrop.word[x.main]) + '</span>' + (x.main !== x.r.sup.worst ? '<small class="cp-hi">' + esc(FSCrop.word[x.r.sup.worst]) + ' at the worst place</small>' : '') + '</th>'
+      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + esc(FSCrop.word[x.main]) + '</span>' + (x.main !== x.r.sup.worst ? '<small class="cp-hi">' + esc(FSCrop.word[x.r.sup.worst]) + ' at the worst place</small>' : '') + chance(x.r.sup.regs) + '</th>'
         + '<td class="cp-risk" data-l="World exports from flagged fields"><b>' + (x.sum < 1 ? 'under 1' : Math.round(x.sum)) + '%</b>' + (x.watch >= 0.5 ? '<small>+' + Math.round(x.watch) + '% on Watch</small>' : '') + '<span class="cp-rb" aria-hidden="true">' + ['alert', 'warning', 'watch'].map(function (l) { return x.by[l] ? '<i style="width:' + x.by[l].toFixed(1) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + '</span></td>'
         + '<td data-l="Where and why">' + whereLine(x) + '<small>' + esc(FSEffect.cause(t)) + '</small></td>'
         + '<td data-l="Harvest after past weak seasons there">' + (h && h.linked && h.fits === 'no' ? '<span class="cp-mute">Late rain: quality risk</span>' : h && h.linked ? '<b class="cp-num">' + Math.round(h.mean_pct) + '%</b><small>' + seasonNote(t.effect) + '</small>' : '<span class="cp-mute">' + (h ? 'No proven link' : 'Not tested') + '</span>') + '</td>'
@@ -473,6 +476,6 @@
   /* Shared with the commodity-page modules. */
   window.CmdKit = { STAKE: STAKE, mainLevel: mainLevel, seasonNote: seasonNote, S: S, ROOT: ROOT, PRICE: PRICE, LOCAL: LOCAL, ENSO: ENSO, BRIEF: BRIEF, NEWS: NEWS, GROUPS: GROUPS, GROUP_OF: GROUP_OF, MON: MON, LV_ORD: LV_ORD, FAIL: FAIL,
     LINE: LINE, BAND: BAND, PRIOR: PRIOR, esc: esc, dash: dash, mon: mon, day: day, pct: pct, tonnes: tonnes, cname: cname, clink: clink, meta: meta, all: all,
-    title: title, lower: lower, link: link, href: href, regLink: regLink, cleanPlace: cleanPlace, lv: lv, failed: failed, briefs: briefs, tm: tm, csAsOf: csAsOf, money: money, chg: chg,
+    title: title, lower: lower, link: link, href: href, regLink: regLink, cleanPlace: cleanPlace, lv: lv, chance: chance, failed: failed, briefs: briefs, tm: tm, csAsOf: csAsOf, money: money, chg: chg,
     row: row, isos: isos, neighbours: neighbours, adj: adj, harvest: harvest, ensoWhen: ensoWhen, names: names3 };
 })();

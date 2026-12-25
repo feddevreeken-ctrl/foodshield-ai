@@ -278,7 +278,7 @@ def main():
     # batching all commodities per importer; otherwise the keyless public preview.
     key = env("COMTRADE_API_KEY", required=False)
 
-    out = defaultdict(lambda: defaultdict(lambda: {"total_kt": 0, "total_value_usd": 0, "by_supplier": defaultdict(lambda: {"kt": 0, "value_usd": 0})}))
+    out = defaultdict(lambda: defaultdict(lambda: {"total_kt": 0, "total_value_usd": 0, "by_supplier": defaultdict(lambda: {"kt": 0, "value_usd": 0, "no_wgt": False})}))
     # 2025 is partly released: each importer-commodity call asks for 2025 first
     # and falls back one year at a time (2024, then 2023) for any commodity whose
     # answer is missing or truncated. A pair's rows always come from one year, never a mix.
@@ -406,10 +406,9 @@ def main():
         for row in rows:
             # Public preview endpoint returns partnerISO as null; only partnerCode
             # (numeric M49) is populated. Resolve to ISO3 via the reverse lookup.
-            # netWgt is also null on the public endpoint — primaryValue is the only
-            # value signal. We store it as raw USD in total_value_usd/value_usd and
-            # keep the legacy total_usd_m/usd_m aliases for backward compatibility.
-            # Skip the kt conversion that the paid endpoint supported.
+            # primaryValue is stored as raw USD in total_value_usd/value_usd, with the
+            # legacy total_usd_m/usd_m aliases. netWgt (kg) comes in the same row on the
+            # authenticated endpoint and is null on the public preview.
             p_code = row.get("partnerCode")
             if not p_code or p_code == 0:
                 continue
@@ -427,11 +426,14 @@ def main():
             entry = out[importer_iso][row_cmd]
             entry["year"] = period
             entry["total_value_usd"] += value_usd
-            # netWgt is null on public preview — we cannot compute kt. Set to 0
-            # so downstream code knows volumes aren't available; UI must label as
-            # "obs · aggregate (USD only)" rather than implying kt accuracy.
             s = entry["by_supplier"][sup]
             s["value_usd"] += value_usd
+            # A row without a weight makes its supplier and the total unknown (null), never a short sum.
+            wgt = row.get("netWgt") or 0
+            if wgt > 0:
+                s["kt"] += wgt / 1e6
+            else:
+                s["no_wgt"] = True
 
     print(f"  Fetched {succeeded}/{total_calls} commodity-importer combos; "
           f"re-queued {requeued}; {fell_back} year fallbacks; skipped {skipped}; "
@@ -441,7 +443,7 @@ def main():
               f"({len(exhausted)}): {', '.join(exhausted[:20])}"
               + (" ..." if len(exhausted) > 20 else ""))
 
-    # v20.8: public preview endpoint does not return netWgt — share_pct is USD-based.
+    # share_pct is USD-based on both endpoints.
     # Top-5 suppliers per (importer, commodity), ranked by USD value.
     final = {}
     for imp, commodities in out.items():
@@ -451,13 +453,16 @@ def main():
             suppliers = [
                 {"iso3": s, "value_usd": round(v["value_usd"], 2),
                  "usd_m": round(v["value_usd"], 2),
+                 "kt": None if v["no_wgt"] else round(v["kt"], 3),
                  "share_pct": round(v["value_usd"] / total_usd * 100, 1) if total_usd else 0}
                 for s, v in e["by_supplier"].items()
             ]
             suppliers.sort(key=lambda x: -x["value_usd"])
             final[imp][cmd_name] = {
                 "year": e.get("year"),
-                "total_kt": None,   # not available on public preview endpoint
+                # tonnes of the partners named here, the same set as total_value_usd (areas without an ISO code are in neither)
+                "total_kt": (None if any(v["no_wgt"] for v in e["by_supplier"].values())
+                             else round(sum(v["kt"] for v in e["by_supplier"].values()), 3)),
                 "total_value_usd": round(total_usd, 2),
                 "total_usd_m": round(total_usd, 2),
                 "top_suppliers": suppliers[:5],

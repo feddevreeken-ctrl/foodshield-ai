@@ -128,6 +128,13 @@ SOURCES = [
         "mode": "trade",
     },
     {
+        "key": "comtrade_exports",
+        "file": "comtrade_exports.json",
+        "label": "UN Comtrade Plus exports",
+        "cadence": "pulled by hand (scripts/trade_pipeline)",
+        "mode": "manual",
+    },
+    {
         "key": "feeding_america_states",
         "file": "feeding_america_states.json",
         "label": "Feeding America",
