@@ -36,27 +36,27 @@
     '.fsrl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;}' +
     '.fsrl-h2,.fsrl-card h2{margin:0;font:600 16px/1.3 Geist,sans-serif;color:var(--t1);text-wrap:balance;}' +
     '.fsrl-sub{font:11px/1.4 Geist,sans-serif;color:var(--t-meta);}' +
-    '.fsrl-lede{margin:7px 0 0;font-size:12.5px;line-height:1.45;color:var(--t1);}' +
+    '.fsrl-lede{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--t1);}' +
     '.fsrl-list{list-style:none;margin:6px 0 0;padding:0;counter-reset:fsrl;}' +
-    '.fsrl-it{padding:10px 0 9px;border-top:1px solid var(--b1);}' +
-    '.fsrl-t{display:flex;align-items:center;gap:7px;}.fsrl-t .ewm-ic{flex:none;}.fsrl-sq{flex:none;width:11px;height:11px;border-radius:2px;background:var(--c);}' +
-    '.fsrl-lw{flex:none;margin-left:auto;padding-left:6px;font-size:11.5px;font-weight:600;color:var(--c);text-align:right;}' +
-    '.fsrl-go{background:none;border:0;padding:0;color:var(--t1);font:600 13px/1.3 Geist,sans-serif;text-align:left;cursor:pointer;}' +
+    '.fsrl-it{padding:12px 0;border-top:1px solid var(--b1);transition:background-color .3s;}.fsrl-it.fsrl-flash{background:var(--accent-bg,rgba(122,184,255,.12));}' +   /* a map label click lands here */
+    '.fsrl-t{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:baseline;gap:0 8px;}.fsrl-t>:first-child{align-self:center;justify-self:center;}.fsrl-sq{width:11px;height:11px;border-radius:2px;background:var(--c);}' +
+    '.fsrl-lw{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--t2);}' +
+    '.fsrl-go{background:none;border:0;padding:0;color:var(--t1);font:600 14px/1.3 Geist,sans-serif;text-align:left;cursor:pointer;}' +
     '.fsrl-go:hover{text-decoration:underline;text-underline-offset:3px;}' +
-    '.fsrl-row{padding-left:21px;}' +
+    '.fsrl-row{padding-left:22px;}' +
+    /* The same facts in the same place on every row, so the eye runs down one column. */
+    '.fsrl-dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 8px;margin:8px 0 0;font-size:12px;line-height:1.35;}.fsrl-dl dt{color:var(--t3);}.fsrl-dl dd{margin:0;color:var(--t2);}.fsrl-dl b{font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums;}' +
     /* Gauges: one bar per observed reading, with the line it is judged against (VHI 40 = stress; 100% = normal rain). */
     '.fsrl-g{display:grid;grid-template-columns:68px minmax(0,1fr) 44px;align-items:center;gap:0 8px;margin-top:6px;font-size:11px;color:var(--t2);}.fsrl-g b{font:500 11px/1 "Geist Mono",monospace;color:var(--t1);text-align:right;white-space:nowrap;}' +
     '.fsrl-b{position:relative;height:6px;border-radius:3px;background:var(--bg4,#2a2d33);}.fsrl-b i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c);}.fsrl-b u{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:#f4f1ea;}' +
-    '.fsrl-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;}.fsrl-tile{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 7px;text-align:left;background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:7px 8px;color:var(--t2);font:11px/1.2 Geist,sans-serif;cursor:pointer;}' +
-    '.fsrl-tile b{font:600 17px/1.1 "Geist Mono",monospace;color:var(--t1);}.fsrl-tile span{grid-column:1/-1;}.fsrl-tile:hover{border-color:var(--b3);}.fsrl-tile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);}' +
-    '.fsrl-f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}.fsrl-f select{width:100%;min-width:0;min-height:32px;background:var(--bg1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:12px Geist,sans-serif;padding:5px 6px;}' +
+    '.fsrl-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}.fsrl-f select{width:100%;min-width:0;min-height:32px;background-color:var(--bg1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:12px Geist,sans-serif;padding:5px 22px 5px 8px;text-overflow:ellipsis;}.fsrl-f select:first-child{grid-column:1/-1;}' +
     '.fsrl-all{width:100%;margin-top:8px;min-height:34px;background:none;border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:500 12px Geist,sans-serif;cursor:pointer;}.fsrl-all:hover{border-color:var(--b3);}' +
-    '.fsrl-sea{display:grid;gap:8px;margin-top:10px;}.fsrl-sea b{display:block;white-space:nowrap;font:500 28px/1.1 "Geist Mono",monospace;color:#ff8a66;}.fsrl-sea span{font-size:11px;color:var(--t2);}.fsrl-sea svg{flex:none;}' +
+    '.fsrl-sea{display:grid;gap:8px;margin-top:10px;}.fsrl-sea b{display:block;white-space:nowrap;font:600 24px/1.2 Geist,sans-serif;color:var(--t1);}.fsrl-sea span{font-size:11px;color:var(--t2);}.fsrl-sea svg{flex:none;}' +
     '.fsrl-nb{display:grid;grid-template-columns:76px minmax(0,1fr) 54px;align-items:center;gap:0 8px;margin-top:7px;font-size:11.5px;color:var(--t2);}.fsrl-nb b{font:500 12px/1 "Geist Mono",monospace;color:var(--t1);text-align:right;}' +
-    '.fsrl-c{margin-top:5px;}.fsrl-m{font-size:11px;color:var(--t2);margin-top:2px;}.fsrl-m a{color:var(--accent);}' +
-    '.fsrl-l{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:3px;font-size:11.5px;line-height:1.35;color:var(--t1);}' +
+    '.fsrl-c{margin-top:5px;}.fsrl-m{font-size:12px;color:var(--t2);margin-top:2px;}.fsrl-m a{color:var(--accent);}' +
+    '.fsrl-l{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:8px;font-size:12px;line-height:1.4;color:var(--t1);}' +
     '.fsrl-k{color:var(--t1);}' +
-    '.fsrl-why{margin-top:2px;font-size:11px;color:var(--t2);}.fsrl-why summary{cursor:pointer;color:var(--t-meta);font-size:10.5px;line-height:1.3;}' +
+    '.fsrl-why{margin-top:8px;font-size:12px;color:var(--t2);}.fsrl-why summary{cursor:pointer;color:var(--t2);line-height:1.35;}.fsrl-why summary:hover{color:var(--t1);}' +
     '.fsrl-why ul{margin:4px 0 0;padding-left:14px;line-height:1.45;}.fsrl-why li{margin-top:2px;}.fsrl-why em{font-style:normal;color:var(--t-meta);}' +
     '.fsrl-i{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:5px;}' +
     '.fsrl-s{font-size:11.5px;line-height:1.45;color:var(--t1);margin-top:6px;}.fsrl-sl{display:inline-block;margin-right:2px;vertical-align:1px;}' +
@@ -67,7 +67,6 @@
     '.fsrl-src{font-size:11px;line-height:1.45;color:var(--t-meta);margin:6px 0 0;}' +
     '.fsrl-src a{color:var(--accent);}' +
     '.fsrl-hd{font:500 11.5px/1.3 Geist,sans-serif;color:var(--t2);margin:12px 0 2px;}' +
-    '.fsrl-it{transition:background-color .6s;}.fsrl-it.fsrl-flash{background:var(--accent-bg,rgba(122,184,255,.12));}' +   /* a map label click lands here */
     '.fsrl-enso{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;align-items:baseline;}' +
     '.fsrl-enso b{font:500 20px/1.1 "Geist Mono",monospace;color:#f08a6a;}.fsrl-enso span{font-size:11px;color:var(--t2);}' +
     '.fsrl-rv{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px;align-items:center;gap:0 8px;width:100%;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:inherit;text-align:left;cursor:pointer;}' +
@@ -180,9 +179,16 @@
     var h = e.harvest, m = h && h.linked && h.fits !== 'no' ? Math.round(h.mean_pct) : null, p = e.exports && e.exports.world_pct >= 1 ? Math.round(e.exports.world_pct) : 0;
     return [m != null ? 'Weak seasons here cost the national harvest <b>' + m + '%</b> on average' : '', p ? (m != null ? 'it ships ' : 'The country ships ') + '<b>' + p + '%</b> of world exports' : ''].filter(Boolean).join('; ') + (m != null || p ? '.' : '');
   }
+  /* The facts a reader needs per place, always in this order: what the country ships, this place's part of the crop, the harvest. */
+  function facts(r, c, timing) {
+    var x = c && FSCrop.country(c.iso).filter(function (y) { return y.crop === c.crop; })[0], w = x && x.effect && x.effect.exports, sh = r.production_share, who = cname(r);
+    var row = function (k, v) { return '<dt>' + k + '</dt><dd>' + v + '</dd>'; };
+    return '<dl class="fsrl-dl">' + (w && w.world_pct >= 1 ? row('Exports', esc(who) + ' <b>' + Math.round(w.world_pct) + '%</b> of world') : '') +
+      (sh != null ? row('Area', '<b>' + pct(sh) + '</b> of national area') : '') + (timing ? row('Harvest', esc(up1(timing.replace(/^harvest(ing)? /, '')))) : '') + '</dl>';
+  }
   /* The first clause of the crop-signal reason, without its long bracketed method text. */
   function clause(t) {
-    var c = String(t || '').split(/;\s+/)[0].trim();
+    var all = String(t || '').split(/;\s+/), c = (all.filter(function (x) { return !/no longer counts/.test(x); })[0] || all[0]).trim();   /* a cause the plants have recovered from is not the headline */
     if (c.length > 70) c = c.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, '').trim();
     return human(c);
   }
@@ -207,18 +213,19 @@
     var r = rs[0], c = (window.FSCrop && FSCrop.region(r.id)) || r._c || null, flagged = c && ORD[c.level] != null;
     var ctry = typeof fsCountryLink === 'function' ? fsCountryLink(r.iso, cname(r)) : esc(cname(r)), W = (window.FSCrop && FSCrop.word) || {};
     var names = rs.map(function (x) { return cropName(x.crop); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var timing = [r.stage_now && r.stage_now !== 'year-round' ? (c && c.stage && r.stage_now !== 'out of season' ? c.stage : r.stage_now) : '', harvest(r)].filter(Boolean).join(', ');
+    var timing = harvest(r);
     var place = String((c && c.place) || r.area).replace(/\s*\([^()]*\)\s*$/, ''), one = flagged && c.score && c.score.one_signal;
-    var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '', why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? effectLine(c) : '';
-    var more = vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (flagged && c.reason ? '<li>' + esc(human(c.reason)) + '</li>' : '') +
+    var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '', why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? plain(effectLine(c)) : '';
+    var more = (why ? '<li>' + esc(why) + '</li>' : '') + (fx ? '<li>' + esc(fx) + '</li>' : '') + vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (flagged && c.reason ? '<li>' + esc(human(c.reason)) + '</li>' : '') +
       (one ? '<li>The level rests on one kind of signal, so treat it with care.</li>' : '') + (c && c.approximate_place ? '<li>Approximate place: the crop map has no area per region for this country.</li>' : '') + [].concat(impl || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var mark = !chip && flagged && window.FSWarnMap ? FSWarnMap.icon(c.level, 14) : '<i class="fsrl-sq" style="--c:' + esc(chip ? chip[0] : '#888') + '"></i>';
-    return '<li class="fsrl-it"' + (rs.length > 1 ? ' data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"' : '') + '><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(place) + '</button>' +
-      (!chip && flagged ? '<span class="fsrl-lw" style="--c:' + esc(FSCrop.colour[c.level]) + '">' + esc(W[c.level] || c.level) + '</span>' : '') + '</div><div class="fsrl-row">' +
-      '<div class="fsrl-m">' + ctry + ' · ' + esc(names.join(', ')) + (timing ? ' · ' + esc(timing) : '') + '</div>' +
-      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? (why ? '<div class="fsrl-l" style="color:var(--t1)">' + esc(why) + '</div>' : '') + '<div class="fsrl-l">' + esc(say) + '.</div>' + (fx ? '<div class="fsrl-l"><span>' + fx + '</span></div>' : '') : '') + (chip && !/^(ndvi|rain|sst|fires)$/.test(FSSat.overlay || '') || !chip ? (!chip && flagged && c.driver && c.driver.when === 'earlier' ? '<div class="fsrl-m">Readings today. The level comes from ' + esc(c.driver.stage_label || 'earlier in the season') + '.</div>' : '') + gauges(c) : '') +
-      (chip && flagged ? '<div class="fsrl-l">' + FSCrop.chip(c) + '</div>' : '') +
-      '<details class="fsrl-why"><summary>Why it matters</summary>' + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
+    var early = !chip && flagged && c.driver && c.driver.when === 'earlier' ? '<div class="fsrl-m">Readings today. The level comes from ' + esc(c.driver.stage_label || 'earlier in the season') + '.</div>' : '';
+    return '<li class="fsrl-it" data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(up1(place)) + '</button>' +
+      '<span class="fsrl-lw">' + (flagged ? (chip && window.FSWarnMap ? FSWarnMap.icon(c.level, 12) + ' ' : '') + esc(W[c.level] || c.level) : '') + '</span></div><div class="fsrl-row">' +
+      '<div class="fsrl-m">' + esc(up1(names.join(', '))) + ', ' + ctry + '</div>' +
+      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? '<div class="fsrl-l">' + esc(say) + '.</div>' : '') +
+      facts(r, c, timing) +
+      '<details class="fsrl-why"><summary>Readings and trade</summary>' + early + gauges(c) + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
   }
   /* The first (worst) region of each crop in a card. */
   function oneEach(rs) { var seen = {}; return rs.filter(function (r) { return seen[r.crop] ? false : (seen[r.crop] = true); }); }
@@ -394,11 +401,12 @@
     hit.forEach(function (r) { n[r._c.level]++; crops[r._c.crop] = (crops[r._c.crop] || 0) + 1; var z = zoneOf(r.iso); zones[z] = (zones[z] || 0) + 1; });
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.crop) : null, shown = hit.filter(function (r) { return pass(r._c); });
     var opt = function (o, cur, t) { return '<option value="">' + t + '</option>' + Object.keys(o).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(up1(k.replace(/_/g, ' '))) + ' (' + o[k] + ')</option>'; }).join(''); };
-    var tools = hit.length ? FSWarnMap.levels(n, { attr: 'data-fsrl-lv', on: F.lv }) +
-      '<div class="fsrl-f"><select data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
+    /* 2026-12-25 (owner, on the count tiles: "still dont like the design of these overlay buttons"): the levels are a list like the other
+       two filters. The counts already stand in the bar above the map. */
+    var tools = hit.length ? '<div class="fsrl-f"><select class="fs-select" data-fsrl-f="lv" aria-label="Level"><option value="">All levels (' + hit.length + ')</option>' + Object.keys(n).map(function (k) { return '<option value="' + k + '"' + (k === F.lv ? ' selected' : '') + '>' + esc(W[k] || up1(k)) + ' (' + n[k] + ')</option>'; }).join('') + '</select><select class="fs-select" data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select class="fs-select" data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
     var items = byPlace(shown).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
-    return { title: 'Where harvests are in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
-      lede: hit.length ? (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? 'Most world exports at risk first.' : 'Worst first.') + ' Pick a level, a crop or a part of the world to narrow the list.' : 'No growing region is flagged (' + all.length + ' tracked).',
+    return { title: 'Harvests in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
+      lede: hit.length ? (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? 'Most world exports at risk first.' : 'Worst first.') : 'No growing region is flagged (' + all.length + ' tracked).',
       body: tools + (F.lv || F.crop || F.zone ? '<p class="fsrl-more">' + shown.length + ' of ' + hit.length + ' flagged regions match, here and on the map. <button type="button" class="fsrl-clr" data-fsrl-clear>Clear</button></p>' : '') + list(items) +
         '<p class="fsrl-more"><a href="/?tab=warning" data-tabgo="warning" style="color:var(--accent)">Every crop and the written rules</a></p>',
       src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5, with modelled forecasts as support. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };
@@ -441,11 +449,13 @@
   function refilter(focus) { X.all = false; if (window.FSSatDots && FSSatDots.filter) FSSatDots.filter(F.lv || F.crop || F.zone ? pass : null); render(); var e = focus && document.querySelector('#sat-rail ' + focus); if (e) e.focus(); }
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-fsrl-f'); if (k) { F[k] = ev.target.value; refilter('[data-fsrl-f="' + k + '"]'); } });
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('#sat-rail [data-fsrl-lv],#sat-rail [data-fsrl-clear],#sat-rail [data-fsrl-all]'); if (!b) return;
+    var b = ev.target.closest && ev.target.closest('#sat-rail [data-fsrl-clear],#sat-rail [data-fsrl-all]'); if (!b) return;
     if (b.hasAttribute('data-fsrl-all')) { X.all = !X.all; render(); var a = document.querySelector('#sat-rail .fsrl-all'); if (a) a.focus({ preventScroll: true }); return; }
-    if (b.hasAttribute('data-fsrl-clear')) { F.lv = F.crop = F.zone = ''; refilter('[data-fsrl-lv]'); return; }
-    var lv = b.getAttribute('data-fsrl-lv'); F.lv = F.lv === lv ? '' : lv; refilter('[data-fsrl-lv="' + lv + '"]');
+    if (b.hasAttribute('data-fsrl-clear')) { F.lv = F.crop = F.zone = ''; refilter('[data-fsrl-f="lv"]'); }
   });
+  /* The row under the pointer or the keyboard is ringed on the map. */
+  function ring(ev) { var it = ev.target.closest && ev.target.closest('#sat-rail .fsrl-it'), id = it ? (it.getAttribute('data-ids') || '').split(' ')[0] : ''; if (id !== X.ring) { X.ring = id; if (window.FSSatDots && FSSatDots.point) FSSatDots.point(id); } }
+  document.addEventListener('mouseover', ring); document.addEventListener('focusin', ring);
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-fsriver]'); if (!t) return;
     var g = ((X.flood && X.flood.data) || {})[t.getAttribute('data-fsriver')], m = window.Globe && Globe.state && Globe.state.map;
@@ -471,7 +481,7 @@
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops, or far above last year, point to wildfire.'],
       flood: ['Bright blue is flood water the satellite saw in the last three days; grey-blue is land that floods most years. A blue box is a growing region with flood water near it. River dots run brown (low flow) through grey to blue (high flow).',
               'A river rising into a harvest region is the case to watch: flooded fields cannot be harvested and roads to market close.'] };
-    var t = tx[key] || ['Each mark is a growing region flagged by the crop-signal rules: a ring is Watch, a filled dot is Warning, a triangle is Alert. Regions with no flag are small dots when you zoom in. Zoomed out, a mark also stands for flagged regions right beside it and shows the highest level; wave icons are GDACS flood alerts. Fires have their own layer.', 'The right rail ranks the flagged regions. Pick one layer to see the reading behind a flag.'];
+    var t = tx[key] || ['Each filled mark is one growing region with a flag: a small yellow dot is Watch, an orange dot is Warning, a red triangle is Alert. White line marks are news and conflict; they never change a crop level.', 'the list on the right, which puts the most world exports at risk first. Pick one layer above to see the reading behind a flag.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = 'Watch: ' + t[1];

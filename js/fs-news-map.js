@@ -201,12 +201,17 @@
   }
   function ll(iso) { try { if (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]) return COUNTRY_LL[iso]; } catch (e) {} return null; }
 
-  var PIN = 16;   /* a flat plate centred on its place: most pins stand for a whole country, so none points at a spot */
-  /* The kinds of event on the map now, icon and word, for the legend: one word per icon. */
-  var KEY = { export_restriction: 'Export curb', labour_action: 'Strike', conflict_logistics: 'Shipping', crop_weather: 'Weather', disease_pest: 'Pest', policy_tariff: 'Policy', demand_tender: 'Import tender', price_spike: 'Price', harvest_revision: 'Harvest estimate' };
+  var PIN = 16;   /* centred on its place: most marks stand for a whole country, so none points at a spot */
+  /* 2026-12-25 (owner: "icons are still unprofessional"): on the map an event is one of three line marks, white on a dark casing: a cross
+     for conflict, an open diamond for shipping, an open square for other news. A pictogram at 12 px was a grey smudge in a box and
+     competed with the crop marks. The lists and cards keep their pictograms. */
+  var SHAPE = { conflict: 'M3.200 3.200 10.800 10.800M10.800 3.200 3.200 10.800', logistics: 'M7 1.800 12.200 7 7 12.200 1.800 7Z', news: 'M2.800 2.800H11.200V11.200H2.800Z' }, KIND = { conflict: 'Conflict', logistics: 'Shipping', news: 'Other news' };
+  var kindOf = function (rec, top) { var g = rec ? rec.kind : groupOf(top); return SHAPE[g] ? g : 'news'; };
+  function mark(k) { return '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="' + SHAPE[k] + '" stroke="#0b0d10" stroke-width="4.400" stroke-linejoin="round" stroke-linecap="round"/><path d="' + SHAPE[k] + '" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+  /* The kinds of event on the map now, mark and word, for the legend. */
   function key() {
-    var k = S.kinds || {}, n = Object.keys(k); if (!isOn() || !n.length) return '';
-    return '<b>Events</b>' + n.map(function (l) { return '<span>' + k[l] + esc(l) + '</span>'; }).join('');
+    var k = S.kinds || {}; if (!isOn()) return '';
+    return Object.keys(KIND).filter(function (g) { return k[g]; }).map(function (g) { return '<span>' + mark(g) + KIND[g] + '</span>'; }).join('');
   }
   function draw() {
     var m = mapObj(); if (!m || typeof L === 'undefined') return;
@@ -225,10 +230,10 @@
     Object.keys(at).forEach(function (key) {
       var pl = at[key], list = pl.list.sort(function (a, b) { return tierRank(a.tier) - tierRank(b.tier) || b.score - a.score; });
       var rec = pl.recs[0], top = list[0], n = pl.recs.length + list.length, what = rec ? recTitle(rec) : top.tier + ', ' + (TYPES[top.event_type] || TYPES.other).label;
-      S.kinds[rec ? (rec.kind === 'conflict' ? 'Conflict' : 'Shipping') : KEY[top.event_type] || 'Other news'] = rec ? recIcon(rec.kind) : icon(top.event_type);
+      var kd = kindOf(rec, top); S.kinds[kd] = 1;
       var mk = L.marker(pl.ll, {
         pane: 'fsNews', keyboard: true, riseOnHover: true,
-        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + esc(rec ? rec.kind : top.tier.toLowerCase()) + '">' + (rec ? recIcon(rec.kind) : icon(top.event_type)) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: [PIN, PIN], iconAnchor: [PIN / 2, PIN / 2], popupAnchor: [0, -PIN / 2] }),
+        icon: L.divIcon({ className: 'fsn-pin-wrap', html: '<span class="fsn-pin is-' + kd + '">' + mark(kd) + (n > 1 ? '<i class="fsn-count">' + n + '</i>' : '') + '</span>', iconSize: [PIN, PIN], iconAnchor: [PIN / 2, PIN / 2], popupAnchor: [0, -PIN / 2] }),
         alt: pl.name + ': ' + what + (list.length ? ', ' + list.length + ' news ' + (list.length === 1 ? 'story' : 'stories') : '')
       });
       /* 2026-12-24: the card docks at the side of the map, like the region report; a popup was cut off under the toolbar near the top. */
@@ -338,7 +343,7 @@
   function reveal(key) {
     var m = mapObj(), mk = S.pins[key], cv = document.getElementById('map-canvas'), p = document.getElementById('fsn-panel'); if (!m || !mk || !cv || !p) return;
     mk.closeTooltip();
-    var b = cv.getBoundingClientRect(), side = document.querySelector('.fssat-panel'), q = m.latLngToContainerPoint(mk.getLatLng()), r = p.getBoundingClientRect().left - b.left - 60;
+    var b = cv.getBoundingClientRect(), side = document.querySelector('.fssat-panel[open] .fssat-body'), q = m.latLngToContainerPoint(mk.getLatLng()), r = p.getBoundingClientRect().left - b.left - 60;
     var sb = side && side.getBoundingClientRect(), l = sb && sb.width ? sb.right - b.left + 40 : 60; if (r - l < 80) l = Math.max(20, r - 80);
     var dx = q.x > r ? q.x - r : q.x < l ? q.x - l : 0, dy = q.y < 130 ? q.y - 130 : q.y > b.height - 60 ? q.y - b.height + 60 : 0;
     if (dx || dy) m.panBy([dx, dy], { animate: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) });

@@ -66,8 +66,9 @@
   function showGroup(slot) { var g = slot && slot.closest && slot.closest('.fsn-grp'); if (g) g.hidden = false; }
 
   /* ---------- answer (2026-12-21 round 8b: "this top bar needs to be better") ----------
-     The bar is an instrument row: the answer (big count, level tags, "of 641", the crop count), "Most at stake" (the top 3 country crops by
-     the part of world exports at Warning or Alert), "Also moving" (the event chips), the selects and the as-of date.
+     The bar is an instrument row: the answer (big count, level counts, as-of date), "Most at stake" (the top 3 country crops by
+     the part of world exports at Warning or Alert), "Also moving" (the events) and the selects. 2026-12-25: plain text, no boxed
+     chips; the crop count stays in the link's title, so the bar counts one thing, growing regions.
      Counts are crop_signals regions[] (the boxes the map draws); the crop count comes from fsFlaggedHarvests(). */
   var ORD = { alert: 3, warning: 2, watch: 1 };
   var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch' };
@@ -84,7 +85,7 @@
       ((+sb.observed || 0) - (+sa.observed || 0)) || ((+b.share_of_national || 0) - (+a.share_of_national || 0)) || String(a.id).localeCompare(String(b.id));
   }
   window.fsRankFlagged = rankFlagged;
-  function answerLine(line, worstSlot, asofEl) {
+  function answerLine(line, worstSlot) {
     var tries = 0;
     (function go() {
       if (!window.FSCrop || typeof FSCrop.load !== 'function' || typeof fsFlaggedHarvests !== 'function') {
@@ -110,10 +111,9 @@
         top.appendChild(el('span', 'fsn-of', 'of ' + R.length.toLocaleString('en-GB')));
         line.appendChild(top);
         var sub = el('div', 'fsn-sub'); sub.appendChild(tags);
-        sub.appendChild(el('span', 'fsn-crops', f.n + ' ' + plural(f.n, 'crop', 'crops') + ' in ' + f.countries + ' ' + plural(f.countries, 'country', 'countries')));
+        var on = el('span', 'fsn-asof'); on.appendChild(el('span', 'fsn-pre', 'as of ')); on.appendChild(document.createTextNode(f.asOf)); sub.appendChild(on);
         line.appendChild(sub);
         line.hidden = false;
-        if (asofEl) { asofEl.textContent = 'As of ' + f.asOf; asofEl.hidden = false; }
         /* Most at stake: the three country crops with the largest part of world exports growing at Warning or Alert. A chip
            opens the region that weighs most there. */
         var byId = {}, worst = []; hit.forEach(function (r) { byId[r.id] = r; });
@@ -127,7 +127,7 @@
         if (worstSlot && worst.length) {
           worstSlot.textContent = '';
           worstSlot.appendChild(el('span', 'fsn-gl', 'Most at stake'));
-          worst.forEach(function (o) {
+          worst.forEach(function (o, i) {
             /* The level shown is the country's, as in the Commodities table; a higher one is named as the region's. */
             var r = o.r, lv = ORD[o.x.level] ? o.x.level : r.level, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
             var w = el('a', 'fsn-c fsn-worst');
@@ -137,7 +137,8 @@
             if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(lv, 13);   /* the map's own mark */
             w.appendChild(dot);
             w.appendChild(document.createTextNode(cap(cropWord(r)) + ', ' + (r.country || r.iso)));
-            w.appendChild(el('span', 'fsn-cty', Math.round(o.pct) + '% of exports'));
+            w.appendChild(document.createTextNode(' '));
+            w.appendChild(el('span', 'fsn-cty', Math.round(o.pct) + '%' + (i ? '' : ' of world exports')));   /* the first one names the unit, the rest repeat it */
             w.setAttribute('aria-label', cap(cropWord(r)) + ', ' + (r.country || r.iso) + ': ' + WORD[lv] + ', ' + share);
             w.addEventListener('click', function (e) {
               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.FSSatReport || !FSSatReport.go) return;
@@ -160,7 +161,7 @@
     a.className = 'fsn-c fsn-ev';
     var i = el('span', 'fsn-ico'); i.innerHTML = ICON[icon]; a.appendChild(i);
     var t = el('span', 'fsn-evt'); fill(t, text); a.appendChild(t);
-    if (when) a.appendChild(el('span', 'fsn-when', when));
+    if (when) { a.appendChild(document.createTextNode(' ')); a.appendChild(el('span', 'fsn-when', when)); }
     return a;
   }
   /* "Mon D" without the year when it is this year; the full human date otherwise. */
@@ -331,7 +332,7 @@
         var g = el('div', 'fsn-grp fsn-grp-e'); g.hidden = true; g.appendChild(el('span', 'fsn-gl', 'Also moving')); chips.appendChild(g);
         also = [0, 1].map(function () { var s = el('span'); s.style.display = 'contents'; g.appendChild(s); return s; });
       }
-      if (line) answerLine(line, worst, document.getElementById('fsn-asof'));
+      if (line) answerLine(line, worst);
       countrySelect(document.getElementById('fsn-country'));
       commoditySelect(document.getElementById('fsn-commodity'));
       if (also) { chipRestrictions(also[0]); chipChokepoint(also[1]); }
