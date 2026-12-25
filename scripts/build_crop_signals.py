@@ -20,12 +20,14 @@ import gzip
 import json
 import math
 import re
+import zlib
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 
 from _common import DATA_DIR, file_age_days, keep_last_good, kept_but_fresh, load_input, write_json
 import _crop_disruption as CD
 import _crop_effect as CE
+import _harvest_chance as HC
 import _level_history as CH
 import _crop_regions as CR
 import _crop_stress as CS
@@ -68,8 +70,18 @@ MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
-RULES_VERSION = "2026-12-24"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
-RULES = """Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
+RULES_VERSION = "2026-12-25"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES = """The level (2026-12-25): where the chance of a poor harvest is tested, the chance sets it. Poor = a yield more than 10% below the
+  region's own trend. Watch = 28% or more, Warning = 36%, Alert = 50%, and a Warning or Alert
+  also stands 10 points or more above the usual chance there (these lines were set before the test). The chance reads
+  weekly satellite plant health since sowing, compares it with the seasons of 1983-2024 in 400+ regions with official yields,
+  and stops at the start of harvest. More than 2 months ahead, or in a country without harvest records
+  in the test, the level stops at Warning; more than 4 months ahead no chance is given.
+  Record, crops and countries without skill: data.chance_record; test: scripts/build_harvest_chance.py.
+  The rules below still read every region and give the reason. Where the chance is tested and shows no flag but the rules reach
+  Warning, the level is Watch. Where it is not tested (tree crops, crops or countries without a proven record) the rules
+  set the level and stop at Warning, and at Watch more than 4 months before harvest.
+Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
   Autumn-sown cereals, rapeseed and pulses north of 34N: a month between sowing and harvest whose 1991-2020 mean
@@ -971,6 +983,44 @@ def own_series(veg, rid, copies):
     return None if not k or k in copies or str(k).endswith(":0") else k
 
 
+def chance_series(veg, rid, iso, copies, vcache):
+    """NOAA key the chance is read from: the region's own series, else the national one; never a copy of another country's."""
+    k = (((veg or {}).get("regions") or {}).get(rid) or {}).get("series_key")
+    k = k if k and k not in copies else f"{iso}:0"
+    return k if k not in copies and (vcache.get(k) or {}).get("rows") else None
+
+
+def load_chance():
+    """The fitted chance model and its record, or (None, why)."""
+    try:
+        with gzip.open(DATA_DIR / "ref" / "harvest_chance.json.gz", "rt", encoding="utf-8") as fh:
+            ref = json.load(fh)
+        return (ref, None) if ref["models"] and ref["record"] else (None, "empty")
+    except (OSError, EOFError, zlib.error, ValueError, KeyError) as e:
+        return None, f"unreadable ({type(e).__name__})"
+
+
+def chance_record(ref):
+    """What the page may claim about the chance: figures of the 1-month test, and of every other lead."""
+    if not ref:
+        return None
+    one, past, m = ref["record"]["1"], ref["past_only"], ref["_meta"]
+    fig = lambda x: {k: x[k] for k in ("seasons", "right_pct", "flags_usual_pct", "caught_pct")}   # noqa: E731
+    return {"years": ref["years"], "regions": ref["regions"], "seasons": one["seasons"], "usual_pct": one["usual_pct"], "right_pct": one["right_pct"],
+            "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "levels": one["levels"],
+            "past_only": {"years": past["years"], "crops": len(past["crops"]), **fig(past["1"])}, "every_crop": fig(ref["every_crop"]), "by_months": [{"months": int(k), **fig(v)} for k, v in ref["record"].items()],
+            "by_crop": {CROP_KEY.get(k, k): {a: b for a, b in v.items() if a != "usual"} for k, v in ref["by_crop"].items()},
+            "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}
+
+
+def public_level(rule, ch):
+    """The level on the page from the rules' level and the chance block (RULES, first paragraph)."""
+    if ch and ch["tested"]:
+        return "watch" if ch["level"] == "none" and RANK[rule] >= RANK["warning"] else ch["level"]
+    cap = "watch" if ch and ch["why"] == "too_early" else "warning"
+    return cap if RANK[rule] > RANK[cap] else rule
+
+
 def crop_stress(sig, crop, cal, lat, lon, today, season, refs, rain_rec, series, flood):
     """Add what this crop is known to suffer from at its present stage, the daily heat and frost, flood water, and what
     earlier stages of this season still mean (all rules: _crop_stress.py)."""
@@ -1164,6 +1214,10 @@ def main() -> int:
     if flp:
         problems["flood_hotspots.json"] = flp
     flooded = {} if flp else {x["id"]: x["flood_px"] for x in floods.get("crop_regions") or []}
+    chances, chp = load_chance()
+    if chp:
+        keep_last_good(OUT, f"ref/harvest_chance.json.gz {chp}: the levels rest on it")
+    anomalies = {}
     regions, dropped = [], []
     eo_asof = str(eom.get("generated_at", ""))[:10] or None
     pub_asof = str(pubm.get("reviewed_at") or pubm.get("generated_at", ""))[:10] or None
@@ -1193,7 +1247,21 @@ def main() -> int:
                     vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": flooded.get(rid), "as_of": floods.get("date")})
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
         fam, modelled = score(sst, sig, crop)
-        lvl = level_of(sst, sig, fam, modelled)
+        ch = None
+        if chances:
+            key = chance_series(veg, rid, iso, copies, vcache)
+            if key and key not in anomalies:
+                anomalies[key] = HC.anomalies(vcache[key]["rows"])
+            ch = ({"tested": False, "why": "season_disputed"} if cal.get("disputed") else
+                  {"tested": False, "why": "no_reading"} if sig["vhi"].get("basis") != "observed" and not cal["perennial"] else
+                  HC.chance(chances, anomalies.get(key) or {}, cal, {m for m in range(1, 13) if CS.stage_of(cal, m, EW._months_between) in ("middle", "filling")}, today, iso, crop, rid))
+        tested = bool(ch and ch["tested"])
+        modelled = modelled and not tested   # a forecast or El Niño moves the rules only, never a tested chance
+        rule = level_of(sst, sig, fam, modelled)
+        lvl = public_level(rule, ch)
+        if tested:
+            y, m = map(int, ch["read_to"].split("-"))   # the reading stops at harvest start: its own month, not today's week
+            ch["as_of"] = min(sig["vhi"]["as_of"][:10], (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat())
         if cal.get("disputed") and RANK[lvl] > RANK["watch"]:   # sources disagree on the season: the stage may be wrong
             lvl, sig["season_disputed"] = "watch", True
         shr = shares.get(rid) or {}   # share of the admin-1 unit that holds the point (locate_crop_regions.py)
@@ -1211,15 +1279,16 @@ def main() -> int:
             "approximate_place": rid in approx,
             "stage": st, "stage_raw": raw, "dormant": raw == "dormant", "dormant_basis": cal.get("dormant_basis"), "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "harvest_from": harvest_start(cal, today, season)[0], "harvest_in_months": harvest_start(cal, today, season)[1],
-            "calendar_source": cal.get("source"), "level": lvl,
+            "calendar_source": cal.get("source"), "level": lvl, "rule_level": rule, "chance": ch,
             # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and lvl != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
+            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and rule != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
                       "one_signal": lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1},
             "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
-            "signals": sig, "reason": reason(crop, sst, sig, fam, lvl, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
+            "signals": sig, "reason": (f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. " if tested else "")
+            + reason(crop, sst, sig, fam, rule, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
             # and the reason is stated; an early-warning point that is not a row this run says so too
             "early_warning_row": None if ewprob else rid in ew_rows,
@@ -1243,7 +1312,7 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": track_record(), "changes": changes,
+                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": track_record(), "chance_record": chance_record(chances), "changes": changes,
                             "stress": {CROP_KEY.get(c, c): CS.table(c, panel, shist, c in CR.YEAR_ROUND) for c in sorted(panel)}, "dropped": dropped, "market": market_tag(fpma, cpi if not cpip else None, today),
                             "market_status": market_status,
                             "unmonitored": unmonitored(cals, regions)}),
@@ -1318,9 +1387,9 @@ def _down(lvl, steps, fired):
     return LEVELS[min(i, RANK[lvl])]
 
 
-MEANING = {"watch": "One early reading is off. On its own it has not meant a poor harvest.",
-           "warning": "Stress that costs this crop yield at this stage. A loss is possible.",
-           "alert": "Damage is likely: strong stress, and separate readings agree.",
+MEANING = {"watch": "A little more risk than usual, or one early reading is off. Context, not a flag.",
+           "warning": "A clearly higher chance of a poor harvest, or stress that costs this crop yield at this stage.",
+           "alert": "At least an even chance of a poor harvest.",
            "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading."}
 
 
