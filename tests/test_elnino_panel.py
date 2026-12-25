@@ -1161,7 +1161,7 @@ def main() -> int:
             // One fact, one number: the Harvests step quotes the Harvests lead's first figure.
             const tabs = [...document.querySelectorAll('#enso-view-nav [role="tab"]')], figures = tabs.map(t => t.querySelector('.ch-n').textContent.trim());
             const folds = [...document.querySelectorAll('#tab-elnino .subview > details.enso-evfold')];
-            return { wfp: W.added_m + ' million', figures, harv: (document.querySelector('#enso-lead-ensoharvest [data-fig="loss"]') /* 2026-12-24: the lead answers in sentences, the figure sits in the first */ || {}).textContent || '',
+            return { wfp: W.added_m + ' million', figures, harv: (document.querySelector('#enso-facts-ensoharvest [data-fig="loss"]') /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it */ /* 2026-12-24: the lead answers in sentences, the figure sits in the first */ || {}).textContent || '',
                      gone: !f || !f.getClientRects().length, noRail: !document.getElementById('enso-onpage'),
                      folds: folds.length, closed: folds.every(d => !d.open), named: folds.every(d => (d.querySelector(':scope > summary .ev-t') || {}).textContent === 'Evidence and method'),
                      fsmore: document.querySelectorAll('.enso-evfold details.enso-fs-more').length, leads: document.querySelectorAll('#tab-elnino .enso-story-lead').length,
@@ -1187,12 +1187,12 @@ def main() -> int:
             // 2026-09-29 (audit, owner: "second block should be ... 'What is El Nino'"): map, the Pacific explainer, CPC's odds,
             // the dated twelve months, then the ONI record. Round 2 (owner: "switch position of This El Niño against the five
             // strongest since 1950 with The next twelve months"): the ONI record is fourth, the twelve months fifth.
-            const second = first && first.nextElementSibling, third = second && second.nextElementSibling, fourth = third && third.nextElementSibling, fifth = fourth && fourth.nextElementSibling;
+            const second = first && first.nextElementSibling, facts = second && second.nextElementSibling /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it */, third = facts && facts.nextElementSibling, fourth = third && third.nextElementSibling, fifth = fourth && fourth.nextElementSibling;
             // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Ocean answers where the event is and when it ends: map, CPC's odds, the run against past events;
             // the explainer and the twelve months sit, in that order, in the one evidence fold that follows.
             document.querySelectorAll('#tab-elnino .enso-evfold').forEach(d => d.open = false);
             const ev = document.getElementById('enso-evfold-elnino'), evk = ev ? [...ev.children].map(c => c.id) : [];
-            return first && first.id === 'enso-lead-elnino' && second && second.classList.contains('enso-mapgrid') && third && third.classList.contains('enso-oni-plate') && fourth && fourth.id === 'enso-strengths' && fifth === ev && !ev.open  /* 2026-12-24 (owner: Ocean first, think what opens it): the sea map leads, then the run against past events and the odds */  /* 2026-12-22 (coordinator round 2): the run against past events opens Ocean, unfolded, above the odds table */  /* 2026-12-16 (owner: "too much duplicate info" on Ocean): the where-rain-shifts table moved to the Rain lens */
+            return first && first.id === 'enso-lead-elnino' && second && second.classList.contains('enso-mapgrid') && facts && facts.id === 'enso-facts-elnino' && facts.querySelectorAll('.sta-list li').length > 0 && third && third.classList.contains('enso-oni-plate') && fourth && fourth.id === 'enso-strengths' && fifth === ev && !ev.open  /* 2026-12-24 (owner: Ocean first, think what opens it): the sea map leads, then the run against past events and the odds */  /* 2026-12-22 (coordinator round 2): the run against past events opens Ocean, unfolded, above the odds table */  /* 2026-12-16 (owner: "too much duplicate info" on Ocean): the where-rain-shifts table moved to the Rain lens */
                 && evk.indexOf('enso-hero') > 0 && evk.indexOf('enso-pacific') > 0 && evk.indexOf('enso-next12') > evk.indexOf('enso-pacific')
                 && items.length >= 6 && items.every(li => /^is-(forecast|published|modelled|precedent)$/.test(li.className) && li.querySelector('[data-goto-lens]'))
                 // 2026-09-27: the fitted harvests are one pointer row naming each (sizes live on Harvests).
@@ -1442,6 +1442,13 @@ def main() -> int:
         # carry values with dates; the 10 African gateway ports are small solid marks; no harvest story, no view toggle.
         page.wait_for_function("() => document.querySelectorAll('#enso-map path.enso-corridor').length > 0", timeout=20_000)
         page.wait_for_timeout(1200)
+        # 2026-12-25 design round (owner: the Shipping map is crowded): the ports start off; the chip turns them on, and everything below is still checked with them on.
+        check("Shipping opens on the lanes alone; the African ports are one click away", page.evaluate("""() => {
+            const t = document.getElementById('enso-tog-ports'), off = document.querySelectorAll('#enso-map .enso-portmk').length;
+            if (!t || t.checked || off) return false;
+            t.checked = true; t.dispatchEvent(new Event('change', {bubbles: true})); return document.querySelectorAll('#enso-map .enso-portmk').length > 0;
+        }"""))
+        page.wait_for_timeout(700)
         ship_map = page.evaluate("""async () => {
             const J = async f => (await (await fetch('data/' + f)).json()).data;
             const L = (await J('enso_lanes.json')).lanes, C = (await J('enso_corridors.json')).corridors, F = (await J('enso_freight.json')).series.ocean_gulf_pnw_spread;
@@ -1792,7 +1799,7 @@ def main() -> int:
             const ev = document.getElementById('enso-evfold-ensoharvest');
             // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): lead, crop table and change bars open the lens; in the fold the answer plate comes first, the replay after it.
             const hk = ev ? [...ev.children].map(c => c.id) : [];
-            return !!pl && kids[0] === 'enso-lead-ensoharvest' && kids[1] === 'enso-hvbars' && kids[2] === 'enso-whopays' && kids[3] === 'enso-hitlist' && hk.indexOf('enso-outlook') === 1 && hk.indexOf('enso-hindcast') > 1
+            return !!pl && kids[0] === 'enso-lead-ensoharvest' && kids[1] === 'enso-hvbars' && /enso-mapgrid/.test(kids[2]) && kids[3] === 'enso-facts-ensoharvest' && kids[4] === 'enso-whopays' && kids[5] === 'enso-hitlist' /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it; the map follows the bars (it stood four screens down) */ && hk.indexOf('enso-outlook') === 1 && hk.indexOf('enso-hindcast') > 1
                 && !document.querySelector('#enso-dist .enso-plate') && /is-modelled/.test(pl.className);
         }"""))
         # 2026-10-01 consolidation: forecast percentiles, extrapolation share and optional capped response live in the answer plate.
@@ -2550,7 +2557,7 @@ def main() -> int:
         for width, height in ((1280, 800), (1440, 900)):
             page.set_viewport_size({'width': width, 'height': height})
             for tab, labels in (
-                ('ensowater', ['No land layer', 'Shipping', 'African ports']),
+                ('ensowater', ['Shipping', 'African ports']),  # 2026-12-25 design round: the lone 'No land layer' button chose nothing; it moved into All layers
                 # 2026-09-29 round 2 (owner picked one map): the past sits on the chips, so the stage switch is gone; the
                 # chips compare with one past El Niño, picked by a 2023-24 / 2015-16 switch.
                 ('ensomoney', ['Staple prices', 'Grain imports', 'Since MarchWho paysYear on year', '2023-242015-16']),
@@ -2692,10 +2699,10 @@ def main() -> int:
             // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Prices answers "did prices move" with the verdict; "who can supply the loss" moved to open Shipping (the
             // replace-or-move link), and the past price paths (still open) sit in the Prices evidence fold.
             // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the lead header opens each lens and is skipped here.
-            const order = [...document.querySelectorAll('#subview-ensomoney > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-lead-/.test(i));
+            const order = [...document.querySelectorAll('#subview-ensomoney > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-(lead|facts)-/.test(i));
             // 2026-12-16 round 4 (owner: lanes "restricted now ... which to watch" prominent, "keep the gatun lake model unfolded"): Shipping opens
             // lanes, then Gatún, then the absorb table; the absorb plate is still the first answer after the two water views.
-            const shipFirst = [...document.querySelectorAll('#subview-ensowater > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-lead-/.test(i)).slice(0, 3).join('|');
+            const shipFirst = [...document.querySelectorAll('#subview-ensowater > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-(lead|facts)-/.test(i)).slice(0, 3).join('|');
             const sub = document.querySelector('.enso-whopays-plate .enso-plate-sub').textContent;
             const titles = [...document.querySelectorAll('#enso-priceanalog > figure .enso-plate-t, #enso-whopays > figure .enso-plate-t, #enso-pricewatch > figure .enso-plate-t, #enso-pricewatch > details.pr2-past figure .enso-plate-t')].map(x => x.textContent);
             return order.slice(0, 2).join('|') === 'enso-priceanalog|enso-evfold-ensomoney' && shipFirst === 'enso-lanes-open|enso-gatun-open|enso-evfold-ensowater' && [...document.querySelectorAll('#subview-ensoharvest > *')].map(e => e.id).filter(i => /hvbars|whopays|hitlist/.test(i)).join('|') === 'enso-hvbars|enso-whopays|enso-hitlist'  // 2026-12-24 court 2: who runs short follows the harvests  // 2026-12-24: the lake that sets the draft follows the lanes  // 2026-12-22 (coordinator round 2): the importer table moves up
@@ -2864,9 +2871,9 @@ def main() -> int:
             const h2 = (document.querySelector('#enso-lead-ensomoney .enso-story-h') || {}).textContent || '';
             // 2026-12-22 (coordinator round 2): the headline names the largest rise too, so it cannot contradict its map.
             const now = P.rows.filter(r => r.aftermath.now && typeof r.aftermath.now.pct === 'number'), top = now.slice().sort((a, b) => b.aftermath.now.pct - a.aftermath.now.pct)[0];
-            const kpi = (document.querySelector('#enso-lead-ensomoney .enso-kpi-v') || {}).textContent || '';
+            const kpi = (document.querySelector('#enso-facts-ensomoney .enso-kpi-v') || {}).textContent || '';
             // 2026-12-24: the headline is the finding; the largest rise stands in the line under it, so it still cannot contradict its map.
-            const sub = (document.querySelector('#enso-lead-ensomoney') || {}).textContent || '';
+            const sub = ['lead', 'facts'].map(k => (document.getElementById('enso-' + k + '-ensomoney') || {}).textContent || '').join(' ');  // 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it
             // 2026-12-24: the headline also says when the last strong event's surge peaked, from the file's own median peak month.
             const Q = A.summary['2015-16'], pm = new Date(Date.UTC(+Q.peak_month.slice(0, 4), +Q.peak_month.slice(5, 7) - 1 + Q.median_peak_k, 1));
             const viaHead = h2 === 'No El Niño price surge in southern Africa yet. In 2015-16 it came later and peaked around ' + pm.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) && kpi === up + ' of ' + sa.length && (top.aftermath.now.pct < 10
@@ -3191,10 +3198,10 @@ def main() -> int:
             const order = document.getElementById('enso-outlook').parentElement.id === 'enso-evfold-ensoharvest';
             // 2026-12-15 pass 3 (owner: "add more crops ... link everything"): the crops-El-Niño-can-hit list sits between the answer's track record and the map.
             // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the crop table follows the answer directly (the track record moved into the evidence fold), then the map.
-            const mapAfter = kids[0].id === 'enso-lead-ensoharvest' && kids[1].id === 'enso-hvbars' && kids[2].id === 'enso-whopays' && kids[3].id === 'enso-hitlist' && kids[4] === pn.querySelector(':scope > .enso-mapgrid');
+            const mapAfter = kids[0].id === 'enso-lead-ensoharvest' && kids[1].id === 'enso-hvbars' && kids[2] === pn.querySelector(':scope > .enso-mapgrid') && kids[3].id === 'enso-facts-ensoharvest' && kids[4].id === 'enso-whopays' && kids[5].id === 'enso-hitlist' /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it; the map follows the bars (it stood four screens down) */;
             return {ok: grain === pairs && lede.includes(fk(D.total.change_kt.p50)) && order && mapAfter, grain, pairs, order, mapAfter};
         }""")
-        check("Harvests total sums only the main table's grain rows, printed in the answer lede; the crop table and change bars lead, the map follows", tot["ok"], str(tot))
+        check("Harvests total sums only the main table's grain rows, printed in the answer lede; the change bars lead, the map follows, then the crop table", tot["ok"], str(tot))
         # 2026-12-15 (owner: "make sure the harvest part of el nino is improved with more crops and links to the satellite data"):
         # exploratory pairs sit in a closed weak-evidence fold with tier, q and n, never in the table; every table row with a
         # satellite area carries chips linking to /?tab=map&sat_q=<region id>; the map has the Sentinel-2 ground and its credit.
