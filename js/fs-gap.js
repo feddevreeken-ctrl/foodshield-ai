@@ -101,7 +101,7 @@
   var pc = function (v) { return v > 0 && v < 1 ? 'under 1%' : Math.round(v) + '%'; };
   var cropWord = function (x) { return dash(x.crop_label || String(x.crop).replace(/_/g, ' ')); };
   var one = function (s) { return s.replace(/(bean|nut|pea|lentil|banana|chickpea|cowpea)s$/, '$1').replace(/potatoes$/, 'potato'); };
-  var none = '<span class="gap-none">not on file</span>';
+  var none = '<span class="gap-none">no data</span>';
 
   /* Presets come from the fitted past link only; without one the size is the reader's own. */
   function presets(x) {
@@ -270,7 +270,7 @@
   function css() {
     if (document.getElementById('fs-gap-css')) return;
     var st = document.createElement('style'); st.id = 'fs-gap-css';
-    st.textContent = '.gap{color:var(--t1);margin:0 0 26px;font-size:13.5px;line-height:1.45;min-width:0}.gap h2{margin:0 0 4px;font-size:20px;font-weight:600}.gap h3{margin:24px 0 6px;font-size:16px;font-weight:600}.gap p{margin:0}' +
+    st.textContent = '.gap{color:var(--t1);margin:0 0 26px;font-size:13.5px;line-height:1.45;min-width:0}.gap h2{margin:0 0 4px;font-size:30px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gap h3{margin:24px 0 6px;font-size:18px;font-weight:600}.gap p{margin:0}' +
       '.gap .gap-s,.gap .gap-lede{font-size:12.5px;color:var(--t2)}.gap .gap-lede{font-size:13.5px}.gap .gap-s{margin:6px 0}' +
       '.gap-ctl{display:flex;flex-wrap:wrap;gap:16px 36px;margin:16px 0;align-items:flex-start}.gap-f{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 260px;max-width:420px}.gap fieldset.gap-f{border:0;margin:0;padding:0}' +
       '.gap label,.gap legend{font-size:12.5px;color:var(--t2);padding:0}.gap fieldset label{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--t1);min-height:24px;cursor:pointer}.gap output{color:var(--t1);font-weight:600;font-size:14px}' +

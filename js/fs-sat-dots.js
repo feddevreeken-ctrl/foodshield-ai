@@ -309,7 +309,7 @@
     var rows = heat ? [n[2] ? dot(C.strong, 'Long run of hot days', n[2]) : '', dot(C.mod, 'Run of hot days', n[1]), dot('#9aa0a8', 'No run of hot days', n[0])]
       : [dot(C.strong, 'Very dry root zone', n[2]), dot(C.mod, 'Dry root zone', n[1]), dot(C.better, 'Wetter than usual', n['-1']), dot('#9aa0a8', 'Near normal', n[0])];
     return { pts: pts, count: n[1] + n[2] + n['-1'], rank: rk, stat: { read: read, flagged: n[1] + n[2] + n['-1'], dry: n[1] + n[2], wet: n['-1'], total: total },
-      line: legend(rows, 'Modelled (ERA5), read at ' + read + ' points, not per region. ' + (heat ? 'Season days at or above the heat limit (33 C rice, 35 C others)' : 'Root-zone soil moisture, 0-100 cm') +
+      line: legend(rows, 'Modelled (ERA5), read at ' + read + ' points, not per region. ' + (heat ? 'Season days at or above the heat limit (33 °C rice, 35 °C others)' : 'Root-zone soil moisture, 0-100 cm') +
         ', ERA5 via Open-Meteo, to ' + dmy(last) + '. No dot: no reading at that point this run.') };
   }
   /* All signals (court, 21 Dec 2026): flagged growing regions only, coloured by level; no normal ticks and no fire pills

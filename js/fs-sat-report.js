@@ -333,7 +333,7 @@
   function searchBox() {
     var wrap = document.getElementById('map-mode'); if (!wrap || document.getElementById('sat-search')) return;
     var el = document.createElement('div'); el.id = 'sat-search'; el.setAttribute('role', 'search');
-    el.innerHTML = '<input type="search" id="sat-q" placeholder="' + (window.matchMedia && window.matchMedia('(max-width:600px)').matches ? 'Search' : 'Find a region, country or crop') + '" aria-label="Find a region, country, crop or place" autocomplete="off" aria-controls="sat-sugg" aria-expanded="false">' +
+    el.innerHTML = '<input type="search" id="sat-q" placeholder="' + 'Find a region, country or crop' + '" aria-label="Find a region, country, crop or place" autocomplete="off" aria-controls="sat-sugg" aria-expanded="false">' +
       '<div id="sat-sugg" role="listbox" hidden></div>';
     wrap.appendChild(el);
     var inp = el.querySelector('input'), box = el.querySelector('#sat-sugg');

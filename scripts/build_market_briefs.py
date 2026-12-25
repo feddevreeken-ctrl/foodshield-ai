@@ -399,7 +399,7 @@ def _crop_brief(key, meta, pink, cpi, cpi_month, psd, psd_info, snaps, tm, ew_ro
 def _headline(b):
     p, bal = b["price"], b["balance"]
     mon = datetime.strptime(p["month"], "%Y-%m").strftime("%b %Y")
-    unit = p["unit"].replace("$/mt", "/t").replace("$/kg", "/kg")
+    unit = p["unit"].replace("$/mt", "/MT").replace("$/kg", "/kg")
     name = b["label"] if p["series"].lower() == b["label"].lower() else f"{b['label']} ({p['series']})"
     s = (f"{name} averaged ${p['value']:,}{unit} in {mon}, "
          f"{_ord(p['percentile_10y'])} percentile of the last 10 years")

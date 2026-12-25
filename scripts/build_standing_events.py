@@ -232,8 +232,7 @@ def build(today: date | None = None) -> list:
             "id": f"standing_{iso}", "type": typ, "severity": sev, "title": title,
             "country": name, "iso": iso, "lat": lat, "lng": lng,
             "detail": " ".join(s["line"] for s in ss),
-            "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA "
-                      "(scripts/build_standing_events.py)",
+            "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
             "date": today.isoformat(), "live": True, "derived": True,
             "affectedISOs": [iso],
             "affectedLabels": [f"{name}: {', '.join(sorted(keys))} ({pts} points under the written rules)"],

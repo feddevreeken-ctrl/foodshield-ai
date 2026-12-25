@@ -49,7 +49,7 @@ RULES = """Indicators fire on these thresholds:
   forecast dry     share of EC46 runs below the driest fifth of 1991-2020 for the same in-season days >= 40% (strong >= 60%; normal 20%)
   forecast wet     share of runs above the wettest fifth >= 40% (strong >= 60%; normal 20%)
   forecast heat    share of runs with more days at or above the crop heat limit than the hottest tenth of 1991-2020 >= 30% (strong >= 50%; normal 10%)
-  forecast frost   share of runs with a day below 0 C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)
+  forecast frost   share of runs with a day below 0 °C >= 30% and at least 20 points above the 1991-2020 share of years with one (strong >= 60%)
   season rain      rain since planting drier than 90% of 1991-2020 seasons on the same days (strong: drier than 95%); wetter than 90% fires as wet
   season heat      more heat-limit days so far than 90% of 1991-2020 seasons (field-outlook points only)
   root-zone soil   7-day mean 0-100 cm soil moisture (ERA5) drier than 90% of the same week in 1991-2020 (strong: 95%); wetter than 90% fires as wet
@@ -236,7 +236,7 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
         wet = (cs.get("wet") or {}).get("share_members_above_history_p80")
         heat = (cs.get("heat") or {}).get("share_members_above_history_p90") if cs.get("heat_status", "ok") == "ok" else None
         heat_thr = ((cs.get("heat") or cs.get("heat_degenerate") or {}).get("threshold_c"))
-        heat_note = None if heat is not None else ("not computed: the hottest tenth of 1991-2020 had no day at the limit" if cs.get("heat_status") == "degenerate" else ("withheld: model and history temperatures differ by more than 2 C" if cs.get("heat_withheld") else None))
+        heat_note = None if heat is not None else ("not computed: the hottest tenth of 1991-2020 had no day at the limit" if cs.get("heat_status") == "degenerate" else ("withheld: model and history temperatures differ by more than 2 °C" if cs.get("heat_withheld") else None))
         dry_txt = f"{_pct(dry)} of runs below the driest fifth (median {cs['dry']['forecast_rain_mm']['p50']:g} mm vs normal {cs['dry']['history_rain_mm']['p50']:g} mm)"
     elif fc.get("status") == "ok":
         src, url, as_of, hist = "ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020", "https://open-meteo.com/en/docs/seasonal-forecast-api", issued, "NASA POWER"
@@ -246,7 +246,7 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
         heat = h.get("share") if h.get("status") == "ok" else None
         heat_thr = h.get("threshold_c")
         heat_note = {"degenerate": "not computed: the hottest tenth of 1991-2020 had no day at the limit",
-                     "withheld_bias": "withheld: model and history temperatures differ by more than 2 C"}.get(h.get("status"))
+                     "withheld_bias": "withheld: model and history temperatures differ by more than 2 °C"}.get(h.get("status"))
         dry_txt = f"{_pct(dry)} of runs below the driest fifth (median {fc['dry']['forecast_rain_mm_p50']:g} mm vs normal {fc['dry']['history_rain_mm_p50']:g} mm)"
     else:
         src = None
@@ -262,19 +262,19 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
                              source=src, url=url, as_of=as_of, threshold="40% of runs (strong 60%)", near=(wet, 0.4), stage_ok=fc_ok("wet")))
         if heat is not None:
             inds.append(_ind("fc_heat", "Forecast heat", "forecast", "heat",
-                             f"{_pct(heat)} of runs with more days at or above {heat_thr:g} C than the hottest tenth",
+                             f"{_pct(heat)} of runs with more days at or above {heat_thr:g} °C than the hottest tenth",
                              fired=heat >= 0.3, strong=heat >= 0.5, percentile=f"10% normal ({hist} 1991-2020)", lead=lead,
                              source=src, url=url, as_of=as_of, threshold="30% of runs (strong 50%)", near=(heat, 0.3), stage_ok=fc_ok("heat")))
         elif heat_note and heat_thr:
             inds.append(_ind("fc_heat", "Forecast heat", "forecast", "heat", heat_note, lead=lead, source=src, url=url, as_of=as_of,
-                             threshold=f"limit {heat_thr:g} C", stage_ok=fc_ok("heat")))
+                             threshold=f"limit {heat_thr:g} °C", stage_ok=fc_ok("heat")))
     fr = fc.get("frost") if fc.get("status") == "ok" else None
     if fr:
         if fr["status"] == "ok":
             fs, hs = fr["share"], fr["history_share_years"]
             fired = fs >= 0.3 and fs >= hs + 0.2
             inds.append(_ind("fc_frost", "Forecast frost", "forecast", "frost",
-                             f"{_pct(fs)} of runs with a day below 0 C (lowest Tmin, median run {fr['forecast_tmin_c_min_p50']:g} C)",
+                             f"{_pct(fs)} of runs with a day below 0 °C (lowest Tmin, median run {fr['forecast_tmin_c_min_p50']:g} °C)",
                              fired=fired, strong=fired and fs >= 0.6,
                              percentile=f"{_pct(hs)} of 1991-2020 years had one on the same days (NASA POWER)",
                              lead=f"{fc['window']['from']} to {fc['window']['to']}", source="ECMWF EC46 via Open-Meteo, against NASA POWER 1991-2020",
@@ -282,7 +282,7 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
                              threshold="30% of runs and 20 points above history", near=(fs, max(0.3, hs + 0.2)), stage_ok=fc_ok("frost")))
         else:
             inds.append(_ind("fc_frost", "Forecast frost", "forecast", "frost",
-                             f"withheld: model and history minimum temperatures differ by {fr['model_minus_history_c']:g} C",
+                             f"withheld: model and history minimum temperatures differ by {fr['model_minus_history_c']:g} °C",
                              source="ECMWF EC46 via Open-Meteo", as_of=issued, stage_ok=fc_ok("frost")))
     # observed season rain: crop_stress (ERA5) where present, else POWER
     so = (cs or {}).get("observed") or {}
@@ -302,7 +302,7 @@ def weather_indicators(row, ew, cs, today, horizon_to, issued):
         if sh.get("share_years_hotter") is not None:
             fired = sh["share_years_hotter"] <= 0.1 and sh["days"] > sh["history_mean"]
             inds.append(_ind("obs_heat", "Hot days so far", "observed", "heat",
-                             f"{sh['days']} days at or above {sh['threshold_c']:g} C (mean {sh['history_mean']:g})", fired=fired,
+                             f"{sh['days']} days at or above {sh['threshold_c']:g} °C (mean {sh['history_mean']:g})", fired=fired,
                              percentile=f"{_years_text(sh['share_years_hotter'], yrs)} hotter in 1991-2020 (ERA5)",
                              lead=f"now (to {so['to']})", source="ERA5 reanalysis via Open-Meteo", url="https://open-meteo.com/en/docs/historical-weather-api",
                              as_of=so["to"], threshold="hotter than 90% of 1991-2020", stage_ok=ob_ok("heat")))

@@ -59,7 +59,7 @@
   var clink = function (iso, label) { return typeof fsCountryLink === 'function' ? fsCountryLink(iso, label) : esc(label || cname(iso)); };
   var meta = function (dk) { return all().find(function (m) { return m.dataKey === dk || m.key === dk; }); };
   var all = function () { return typeof COMMODITY_META !== 'undefined' ? COMMODITY_META : []; };
-  var title = function (m) { return m.key === 'Corn' ? 'Maize' : m.key; };
+  var title = function (m) { return m.key === 'Corn' ? 'Maize' : m.key.replace(/ ([A-Z])(?=[a-z])/g, function (_, c) { return ' ' + c.toLowerCase(); }); };
   var lower = function (m) { return title(m).toLowerCase(); };
   /* "soybeans" the crop, "soybean exports" the trade in it. */
   var adj = function (m) { var n = lower(m); return / & |citrus$/.test(n) ? n : n.replace(/oes$/, 'o').replace(/s$/, ''); };
@@ -318,7 +318,7 @@
         + '<td data-l="Where and why">' + whereLine(x) + '<small>' + esc(FSEffect.cause(t)) + '</small></td>'
         + '<td data-l="Harvest after past weak seasons there">' + (h && h.linked && h.fits === 'no' ? '<span class="cp-mute">Late rain: quality risk</span>' : h && h.linked ? '<b class="cp-num">' + Math.round(h.mean_pct) + '%</b><small>' + seasonNote(t.effect) + '</small>' : '<span class="cp-mute">' + (h ? 'No proven link' : 'Not tested') + '</span>') + '</td>'
         + '<td data-l="Next harvest there">' + (tm.harvest ? esc(harvest(tm.harvest)) + (tm.months === 0 ? '<small>on now</small>' : tm.months > 0 ? '<small>in ' + tm.months + ' month' + (tm.months > 1 ? 's' : '') + '</small>' : '') : '<span class="cp-mute">Not on file</span>') + '</td>'
-        + '<td class="n" data-l="Price, 12 months">' + (p ? pct(p.chg12) + '<small>' + (p.place == null ? '' : p.place >= 80 ? 'near its 5-year high' : p.place <= 20 ? 'near its 5-year low' : '') + '</small>' : '<span class="cp-mute">none</span>') + '</td><td class="cp-goc" aria-hidden="true">' + GO + '</td></tr>';
+        + '<td class="n" data-l="Price, 12 months">' + (p ? pct(p.chg12) + '<small>' + (p.place == null ? '' : p.place >= 80 ? 'near its 5-year high' : p.place <= 20 ? 'near its 5-year low' : '') + '</small>' : '<span class="cp-mute">no data</span>') + '</td><td class="cp-goc" aria-hidden="true">' + GO + '</td></tr>';
     };
     return '<section class="cp-ar" aria-labelledby="cp-ar-h"><div class="cp-arh"><h3 id="cp-ar-h">Supply at risk now</h3><p>' + STAKE + '</p></div>' + FSEffect.key() + '<div class="cp-tblw"><table class="cp-tbl cp-art"><thead><tr><th scope="col">Commodity</th><th scope="col">World exports from flagged fields</th><th scope="col">Where and why</th><th scope="col">Harvest after past weak seasons</th><th scope="col">Next harvest there</th><th scope="col" class="n">World price, year to ' + esc(mon((LIVE.pink_sheet || {}).as_of_month)) + '</th><td class="cp-goc"></td></tr></thead><tbody>'
       + L.map(tr).join('') + '</tbody></table></div>' + (more.length ? '<p class="cp-quiet">Also flagged, with a smaller share of world exports or none on file: ' + more.map(function (x) { return link(x.r.m, lower(x.r.m)) + (x.r.sup.worst === 'alert' ? ' (Alert in ' + esc(cname(x.r.sup.rows[0].iso)) + ')' : ''); }).join(', ') + '.</p>' : '')

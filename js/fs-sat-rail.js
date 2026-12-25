@@ -277,7 +277,7 @@
       lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' early-warning points with a heat reading had a run of hot days.' : 'None of the ' + st.read + ' early-warning points with a heat reading had a run of hot days.') +
         ' Modelled (ERA5) at points, not per region.',
       body: list(items),
-      src: 'Season days at or above the crop’s heat limit (33 C for rice, 35 C for the others), ERA5 reanalysis via Open-Meteo, read only at the early-warning points and joined to their growing region by id. The map colours are MODIS land surface temperature, the ground, not the air.' };
+      src: 'Season days at or above the crop’s heat limit (33 °C for rice, 35 °C for the others), ERA5 reanalysis via Open-Meteo, read only at the early-warning points and joined to their growing region by id. The map colours are MODIS land surface temperature, the ground, not the air.' };
   }
   /* The feed's reading in plain words; the raw text stays when it does not parse. */
   function soilWords(t) {
@@ -285,7 +285,7 @@
     var d = Math.round(100 * (m[1] / m[4] - 1));
     return Math.abs(d) + '% ' + (d < 0 ? 'less' : 'more') + ' soil water than normal, week to ' + m[3] + ' (' + m[1] + ' against ' + m[4] + ' m³/m³)';
   }
-  function heatWords(t) { return String(t).replace(/^(\d+) days at or above (\d+) C \(mean ([\d.]+)\)$/, '$1 days of $2 °C or more this season, against $3 in a normal one'); }
+  function heatWords(t) { return String(t).replace(/^(\d+) days at or above (\d+) (?:°)?C \(mean ([\d.]+)\)$/, '$1 days of $2 °C or more this season, against $3 in a normal one'); }
   function soilLayer() {
     var all = rows(), sub = 'ERA5 week to ' + day((all.map(function (r) { return ind(r, 'soil'); }).filter(Boolean)[0] || {}).as_of || ''), rk = ranked('soil'); if (!rk) return pending('soil', sub); if (failed(rk)) return missing('soil', sub, failed(rk));
     var st = rk.stat || {}, items = mapItems(rk, function (r) {
