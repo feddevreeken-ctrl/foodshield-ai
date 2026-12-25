@@ -1581,7 +1581,9 @@ body {
 @media (min-width: 721px) { #fs-now .fsn-gl { width: 62px; } #fs-now .fsn-grp { gap: 4px; } }
 /* A laptop shows whole chips: the country goes first, then the text shortens with an ellipsis instead of being cut mid-word. */
 @media (min-width: 721px) { #fs-now .fsn-grp { overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; } #fs-now .fsn-grp .fsn-c { flex: 0 1 auto; min-width: 0; } #fs-now .fsn-grp .fsn-c > span:not(.fsn-ico):not(.fsn-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; } }
-@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp :is(.fsn-cty, .fsn-when) { display: none; } #fs-now .fsn-grp-e .fsn-c:last-child { flex-shrink: 0; } }
+@media (min-width: 721px) and (max-width: 1599px) { #fs-now .fsn-grp :is(.fsn-cty, .fsn-when) { display: none; }
+  /* a chip that does not fit drops to a second, hidden line instead of being cut in the middle of a word; focus scrolls it into view */
+  #fs-now .fsn-grp { flex-wrap: wrap; height: 24px; } #fs-now .fsn-grp .fsn-c { flex: 0 0 auto; max-width: calc(100% - 66px); } }
 #fs-now .fsn-c { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 6px; box-sizing: border-box; border: 1px solid var(--b2); border-radius: 3px;
   background: var(--bg2); color: var(--t1); font: 400 11.5px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; transition: border-color .15s, color .15s; }
 #fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }

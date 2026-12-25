@@ -121,13 +121,13 @@
     var none = (R.no_skill_countries || []).map(function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && c.name) || iso; });
     var table = function (head, rows, label) { return '<div class="ew-tr-w"><table class="ew-tr" aria-label="' + label + '"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>'; };
     var crops = Object.keys(R.by_crop || {}).sort().map(function (k) { var c = R.by_crop[k]; return '<tr><th scope="row">' + esc(nm(k)) + '</th><td>' + (c.right_pct != null ? c.right_pct + '%' : '-') + '</td><td>' + (c.usual_pct != null ? c.usual_pct + '%' : '-') + '</td><td>' + (c.flags != null ? c.flags.toLocaleString('en-GB') : '-') + '</td><td>' + (c.works ? 'Yes' : 'No') + '</td></tr>'; }).join('');
-    return '<h3 class="ew-cl-h3">How often it was right</h3><ul class="ew-bul ew-tr-l">' +
-      '<li>After a flag, the harvest was poor <b>' + R.right_pct + ' times in 100</b>.' + usual(R) + '</li>' +
+    return '<h3 class="ew-cl-h3" id="ew-record">How often it was right</h3><ul class="ew-bul ew-tr-l">' +
+      '<li>After a Warning or Alert one month before harvest, the harvest was poor <b>' + R.right_pct + ' times in 100</b>.' + usual(R) + '</li>' +
       '<li><b>About ' + n10(R.caught_pct) + ' in 10 poor harvests got no flag.</b></li>' +
       (past ? '<li>Stricter test, using only earlier seasons: right ' + past.right_pct + ' times in 100' + (past.flags_usual_pct != null ? ', where ' + past.flags_usual_pct + ' is usual' : '') + ', and about ' + n10(past.caught_pct) + ' in 10 poor harvests got no flag.</li>' : '') +
       '<li>Poor means a yield more than 10% below the region\'s trend. ' + R.regions.toLocaleString('en-GB') + ' regions, ' + R.seasons.toLocaleString('en-GB') + ' seasons, ' + R.years[0] + '-' + R.years[1] + '.</li></ul>' +
-      (mon.length ? table(['Months before harvest', 'Flags right', 'Poor harvests flagged'], mon.map(function (m) { return '<tr><th scope="row">' + (m.months ? m.months : 'Harvest under way') + '</th><td>' + m.right_pct + '%</td><td>' + m.caught_pct + '%</td></tr>'; }).join(''), 'Record by months before harvest') : '') +
-      (crops ? '<details class="ew-fold"><summary>The record by crop</summary>' + table(['Crop', 'Flags right', 'Usual', 'Flags', 'Works'], crops, 'Record by crop') + '<p class="ew-cl-lead">Works: the flags did better than the usual chance.' + (none.length ? ' No better than usual in ' + esc(none.join(', ')) + '.' : '') + '</p></details>' : '') +
+      '<details class="ew-fold"><summary>The record by months and by crop</summary>' + (mon.length ? table(['Months before harvest', 'Flags right', 'Usual there', 'Poor harvests flagged'], mon.map(function (m) { return '<tr><th scope="row">' + (m.months ? m.months : 'Harvest under way') + '</th><td>' + m.right_pct + '%</td><td>' + (m.flags_usual_pct != null ? m.flags_usual_pct + '%' : '-') + '</td><td>' + m.caught_pct + '%</td></tr>'; }).join(''), 'Record by months before harvest') : '') +
+      (crops ? table(['Crop', 'Flags right', 'Usual', 'Flags', 'Works'], crops, 'Record by crop') + '<p class="ew-cl-lead">Works: the flags did better than the usual chance.' + (none.length ? ' No better than usual in ' + esc(none.join(', ')) + '.' : '') + '</p>' : '') + '</details>' +
       '<p class="ew-tr-src">' + (R.source ? esc(R.source) + '. ' : '') + (R.built ? 'Built ' + esc(fmtDate(R.built)) + '.' : '') + '</p>';
   }
   function renderCropList() {
@@ -180,9 +180,9 @@
       /* 2026-12-24: first what it can do to world supply (one row per crop and country), then every flagged place. */
       var big = window.FSEffect && !F.lv && !F.crop && !F.zone ? FSEffect.flagged(function (x) { return FSEffect.stake(x) >= 1; }) : [];
       var effects = big.length ? '<h3 class="ew-cl-h3">What it could do to world supply</h3><p class="ew-cl-lead">' + (chance ? 'Ordered by the share of world exports at stake times the chance of a poor harvest. Where no chance is tested, the usual chance counts.' : 'The flagged crops with the largest share of world exports, largest first. The level describes the crop, not the size of the market.') + '</p>' + FSEffect.list(big, { max: 6, mark: true }) + '<h3 class="ew-cl-h3">Every flagged place</h3>' : '';
-      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + tiles + changesHtml(d) + (CR ? recordHtml(CR) : trackHtml(TR)) + effects + tools + groups + quietHtml +
+      el.innerHTML = '<p class="ew-cl-lead">' + lead + '</p>' + (CR ? '<p class="ew-cl-lead">After a flag, ' + CR.right_pct + ' of 100 past harvests were poor, where ' + CR.flags_usual_pct + ' is usual. About ' + Math.round((100 - CR.caught_pct) / 10) + ' in 10 poor harvests got no flag. <a href="#ew-record" data-ew-rec>The record</a></p>' : '') + tiles + changesHtml(d) + (CR ? '' : trackHtml(TR)) + effects + tools + groups + (CR ? recordHtml(CR) : '') + quietHtml +
         '<details class="ew-fold"><summary>How a level is set</summary><p class="ew-cl-lead">Crops where satellites and weather records already show a problem, one written rule per level.</p><ul class="ew-bul">' +
-        '<li>Levels come from observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
+        (CR ? '<li>Where the chance of a poor harvest is tested, that chance sets the level: Watch from 28%, Warning from 36%, Alert from 50%. A Warning or Alert must also stand 10 points above the usual chance there. More than 2 months before harvest the level stops at Warning.</li><li>Where it is not tested, the written rules set the level and it stops at Warning.</li>' : '') + '<li>' + (CR ? 'The rules use' : 'Levels come from') + ' observed satellite and reanalysis readings. Forecasts and El Niño can raise a level by at most one step; they never set one. Prices are shown separately and never set a level.</li>' +
         '<li>Each growing region is checked against its own 1991-2020 normal for the week: NOAA vegetation health, CHIRPS 30-day rain, ERA5 root-zone soil and heat days.</li>' +
         '<li>The count here and on the map is growing regions. Country pages give one level per crop. A level counts in full when its regions hold 25% or more of the national crop area together. At 10-25% it drops one step, under 10% two steps, but never below Watch. "One signal" means the level rests on one reading family.</li>' +
         '<li>Off-season regions are read but not scored. Winter crops at rest can reach Watch at most: very wet ground, or a dry start that the Copernicus indicator or the US Drought Monitor confirms.</li></ul>' +
@@ -192,6 +192,8 @@
 
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-ewf'); if (k) { F[k] = ev.target.value; F.all = false; redo('[data-ewf="' + k + '"]'); } });
   document.addEventListener('click', function (ev) {
+    var j = ev.target.closest && ev.target.closest('[data-ew-rec]'), h = j && document.getElementById('ew-record');
+    if (h) { ev.preventDefault(); h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true }); return; }
     var b = ev.target.closest && ev.target.closest('#ew-crop-list [data-ewf-lv],#ew-crop-list [data-ewf-clear],#ew-crop-list [data-ewf-all]'); if (!b) return;
     if (b.hasAttribute('data-ewf-all')) { F.all = !F.all; redo('[data-ewf-all]'); return; }
     F.all = false;
