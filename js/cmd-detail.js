@@ -67,7 +67,7 @@
     var srcs = [], yrs = []; out.forEach(function (x) { if (srcs.indexOf(x.src) < 0) srcs.push(x.src); if (x.yr && yrs.indexOf(x.yr) < 0) yrs.push(x.yr); });
     yrs.sort(); var yrTxt = yrs.length ? ' (' + (yrs.length > 1 ? yrs.slice(0, -1).join(', ') + ' or ' + yrs[yrs.length - 1] : yrs[0]) + ')' : '';
     var wy = g.years[g.years.length - 1];
-    return { rows: out, year: over && yrs.length ? yrTxt.slice(2, -1) : String(wy), src: SRC(g.src) + ' and national sources', over: over, partial: true, mod: out.some(function (x) { return x.mod; }),
+    return { rows: out, year: yrs.length ? yrTxt.slice(2, -1) : String(wy), src: SRC(g.src) + ' and national sources', over: over, partial: true, mod: out.some(function (x) { return x.mod; }),
       note: 'Production map: country rows from ' + list(srcs.slice(0, 5)) + yrTxt + (over
         ? '. They add up to more than the ' + SRC(g.src) + ' world total for ' + wy + ' (' + (Math.round(sum) * 1000).toLocaleString('en-GB') + ' MT against ' + (Math.round(wt) * 1000).toLocaleString('en-GB') + ' MT: different years and definitions), so each share is of their sum'
         : '; shares of the ' + SRC(g.src) + ' world total, ' + wy) + '. Countries missing from these rows are blank, not zero; rows the file marks modelled are drawn lighter and dashed.' };
@@ -399,5 +399,5 @@
     root.querySelectorAll('.cx-sec').forEach(function (s) { S._io.observe(s); });
   }
 
-  window.CmdDetail = { render: render, coverage: coverage, strip: strip, exporters: exporters, buyers: buyers, atRisk: atRisk, reading: reading };
+  window.CmdDetail = { render: render, coverage: coverage, strip: strip, exporters: exporters, buyers: buyers, atRisk: atRisk, reading: reading, production: production };
 })();

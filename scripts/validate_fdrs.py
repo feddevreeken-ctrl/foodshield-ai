@@ -272,6 +272,9 @@ def main():
     # position and its meaning, so anything already reading this file keeps working.
     tests, ranked, labels = tier_metrics(fdrs, ipc_pct, fews_phase)
     report["tests"] = tests
+    # Ended analyses stay in (the latest one published per country); the page states how many.
+    tests["spearman_fdrs_vs_ipc_pct"]["n_period_ended"] = sum(
+        1 for i in set(fdrs) & set(ipc_pct) if ipc[i].get("period_ended"))
     n_pos = tests["auc_crisis_vs_noncrisis"]["n_crisis"]
 
     # ── TIER 2: structural + nowcast — approximation of the DISPLAYED score. ──
