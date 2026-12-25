@@ -100,7 +100,7 @@
   /* What each importer buys from countries with a flagged crop. Shares are of the importer's own imports, over the flows on file. */
   function buyers(r) {
     var bad = {}, by = {}; if (!r.mx || !r.sup) return [];
-    r.sup.rows.forEach(function (x) { bad[x.iso] = 1; });
+    r.sup.rows.forEach(function (x) { if (x.level !== 'watch') bad[x.iso] = 1; });   /* a Watch alone is no reason to look for another seller */
     (r.mx.flows || []).forEach(function (f) {
       if (!bad[f.from]) return;
       var b = by[f.to] = by[f.to] || { iso: f.to, t: 0, share: 0, from: [] };
@@ -111,8 +111,8 @@
   /* The part of world exports in flagged fields. The parts are rounded so that they add up to the rounded total. */
   function atRisk(r, X) {
     var by = { alert: 0, warning: 0, watch: 0 }; X.forEach(function (o) { LVS.forEach(function (l) { by[l] += o.by[l]; }); });
-    var sum = by.alert + by.warning + by.watch, total = Math.round(sum), big = LVS.slice().sort(function (a, b) { return by[b] - by[a]; })[0], show = {}, rest = total;
-    LVS.forEach(function (l) { if (l !== big) { show[l] = Math.round(by[l]); rest -= show[l]; } }); show[big] = rest;
+    var LV2 = ['alert', 'warning'], sum = by.alert + by.warning, total = Math.round(sum), big = LV2.slice().sort(function (a, b) { return by[b] - by[a]; })[0], show = {}, rest = total;
+    LV2.forEach(function (l) { if (l !== big) { show[l] = Math.round(by[l]); rest -= show[l]; } }); show[big] = rest; show.watch = Math.round(by.watch);
     return { by: by, show: show, sum: sum, total: total };
   }
   var bal = function (r) { var B = K.briefs(), k = K.BRIEF[r.m.dataKey], c = k && B && B.crops && B.crops[k]; return (c && c.balance) || null; };
@@ -135,11 +135,11 @@
     if (!sp.rows.length) return 'No ' + esc(n) + ' field is flagged today: ' + many(sp.areas, 'growing region', 'growing regions') + ' checked, as of ' + esc(day(K.csAsOf())) + '.';
     var c = K.isos(sp.rows), names = function (L) { return list(L.map(word)).replace(/ and /, ' or '); };
     if (r.m.dataKey === 'pulses') return 'Beans, peas, chickpeas, lentils or cowpeas are flagged in ' + many(c.length, 'country', 'countries') + '. Trade is on file for all pulses together, so the share of exports at risk is not known.';
-    if (A.sum < 1) return 'Little of world trade is at risk: ' + esc(n) + ' is flagged in ' + many(c.length, 'country', 'countries') + ' that together ship under 1% of world exports from the flagged fields.';
+    if (A.sum < 1) return 'Little of world trade is at risk: under 1% of world exports grows at Warning or Alert.' + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch: one early reading is off, which on its own has not meant a poor harvest.' : '');
     /* The largest part leads; a level that covers under 1% of exports comes second, with that share. */
-    var on = LVS.filter(function (l) { return A.show[l] >= 1; }).sort(function (a, b) { return A.show[b] - A.show[a]; }), few = LVS.filter(function (l) { return on.indexOf(l) < 0 && sp.rows.some(function (x) { return x.level === l; }); });
+    var on = ['alert', 'warning'].filter(function (l) { return A.show[l] >= 1; }).sort(function (a, b) { return A.show[b] - A.show[a]; }), few = ['alert', 'warning'].filter(function (l) { return on.indexOf(l) < 0 && sp.rows.some(function (x) { return x.level === l; }); });
     return 'Fields behind <b>' + A.total + '%</b> of world ' + esc(K.adj(r.m)) + ' exports are under stress' + (on.length > 1 ? ': ' + list(on.map(function (l) { return A.show[l] + '% at ' + word(l); })) : (few.length ? ', almost all at ' : ', all at ') + word(on[0])) + '.'
-      + (on.length === 1 && on[0] === 'watch' ? ' Something is off, but no crop loss is likely yet.' : '') + (few.length ? ' Under 1% is at ' + names(few) + '.' : '');
+      + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch.' : '') + (few.length ? ' Under 1% is at ' + names(few) + '.' : '');
   }
   /* The highest level never stands without its place: one small country can hold it. */
   function level(r, A) {
@@ -148,7 +148,8 @@
     return at(sp, main, main === sp.worst ? '' : 'Mostly') + (main === sp.worst ? '' : at(sp, sp.worst, 'Highest level:'));
   }
   function at(sp, l, lead) {
-    var c = K.isos(sp.rows.filter(function (x) { return x.level === l; }).sort(function (a, b) { return FSEffect.stake(b) - FSEffect.stake(a); }));
+    /* A country stands under every level part of its fields is at, the one with most exports at that level first. */
+    var by = function (x) { return FSEffect.stakeBy(x)[l] || 0; }, c = K.isos(sp.rows.filter(function (x) { return x.level === l || by(x) > 0; }).sort(function (a, b) { return by(b) - by(a); }));
     return '<span class="cx-lv">' + (lead ? '<span>' + lead + '</span> ' : '') + K.lv(l) + '<span>in ' + (c.length > 3 ? c.slice(0, 2).map(function (i) { return clink(i); }).join(', ') + ' and ' + (c.length - 2) + ' more' : list(c.map(function (i) { return clink(i); }))) + '</span></span>';
   }
   var unread = function (o) { return o.level == null || o.level === 'no_data'; };
@@ -170,7 +171,7 @@
     return '<figure class="cx-exp"><figcaption>Who ships the world\'s ' + esc(K.lower(r.m)) + ' (share of exports, ' + r.mx.year + ')' + (key ? ' and how much grows in flagged fields' : '') + key + '</figcaption><ol>' + big.map(function (o) { return seg(o, clink(o.iso)); }).join('') + (oth ? seg(oth, 'Others') : '') + '</ol></figure>';
   }
   function meaning(r, X, B) {
-    var L = [], sp = r.sup, F = sp ? sp.rows.slice().sort(function (a, b) { return FSEffect.stake(b) - FSEffect.stake(a) || RANK[a.level] - RANK[b.level]; }) : [], add = function (k, t) { L.push('<li><b>' + k + '.</b> ' + t + '</li>'); };
+    var L = [], sp = r.sup, F = sp ? sp.rows.slice().sort(function (a, b) { return FSEffect.stake(b) - FSEffect.stake(a) || FSEffect.stakeAll(b) - FSEffect.stakeAll(a) || RANK[a.level] - RANK[b.level]; }) : [], add = function (k, t) { L.push('<li><b>' + k + '.</b> ' + t + '</li>'); };
     if (F.length) {
       var x = F[0], e = x.effect || {}, h = e.harvest, p = e.record, t = e.timing || {}, c = clink(x.iso);
       if (h && h.linked && h.fits !== 'no') add('Harvest', c + ' is the largest seller with flagged fields. In past seasons, not this one, its ' + h.low_n + ' harvests with the weakest fields ended ' + Math.abs(Math.round(h.mean_pct)) + '% ' + (h.mean_pct < 0 ? 'below' : 'above') + ' trend on average, ' + h.below + ' of them below it. ' + (e.season ? cap(K.seasonNote(e)) : 'It is ' + K.seasonNote(e)) + '.');
@@ -181,7 +182,7 @@
       if (t.harvest) add('Timing', /^all year$/i.test(t.harvest) ? c + ' harvests all year.' : c + ' harvests ' + esc(t.harvest) + (!on && t.months > 0 ? ', in ' + many(t.months, 'month', 'months') : on ? ', which is on now' : '') + (now && !on ? '; ' + now : '') + '.');
       var free = X.filter(function (o) { return o.level === 'none' && o.share >= 1; }).slice(0, 3);
       if (free.length) add('Other sellers', list(free.map(function (o) { var hv = harvestOf(r, o.iso); return clink(o.iso) + ' (' + Math.round(o.share) + '%' + (hv ? ', harvest ' + esc(hv.replace(/^A/, function (x) { return /^All/.test(hv) ? 'a' : x; })) : '') + ')'; })) + (free.length > 1 ? ' have' : ' has') + ' no flag. The % is the share of world exports.');
-      if (B[0] && r.m.dataKey !== 'pulses') add('Buyers', clink(B[0].iso) + ' buys most from flagged countries: ' + K.tonnes(B[0].t) + ' in ' + r.mx.year + ', ' + Math.round(Math.min(100, B[0].share)) + '% of its imports.');
+      if (B[0] && r.m.dataKey !== 'pulses') add('Buyers', clink(B[0].iso) + ' buys most from countries at Warning or Alert: ' + K.tonnes(B[0].t) + ' in ' + r.mx.year + ', ' + Math.round(Math.min(100, B[0].share)) + '% of its imports.');
     } else if (X.length) {
       add('Sellers', clink(X[0].iso) + ' ships ' + Math.round(X[0].share) + '% of world exports' + (X.length > 2 ? '; the three largest ' + Math.round(X[0].share + X[1].share + X[2].share) + '%' : '') + '.');
       var one = singles(r).filter(function (f) { var it = r.mx.top_importers.find(function (q) { return q.iso === f.to; }), cv = coverage(f.to, r.m.dataKey, it ? it.t : null); return cv == null || cv >= 0.5; })[0];

@@ -291,28 +291,30 @@
   /* "Brazil: Watch. United Kingdom: Alert. 21 more countries." */
   function whereLine(x) {
     var t = x.top, w = x.r.sup.rows[0], two = x.r.sup.worst !== t.level && w.iso !== t.iso, left = x.n - (two ? 2 : 1);
-    return clink(t.iso) + ': ' + esc(FSCrop.word[t.level]) + '.' + (two ? ' ' + clink(w.iso) + ': ' + esc(FSCrop.word[w.level]) + '.' : '') + (left > 0 ? ' <span class="cp-mute">' + left + ' more countr' + (left > 1 ? 'ies' : 'y') + '.</span>' : '');
+    /* The level of the whole country, and the higher one of a part of it where there is one. */
+    var lv = function (y) { return clink(y.iso) + ': ' + (y.national && y.national !== y.level && LV_ORD[y.national] != null ? esc(FSCrop.word[y.national]) + ', ' + esc(FSCrop.word[y.level]) + ' in part of it.' : esc(FSCrop.word[y.level]) + '.'); };
+    return lv(t) + (two ? ' ' + lv(w) : '') + (left > 0 ? ' <span class="cp-mute">' + left + ' more countr' + (left > 1 ? 'ies' : 'y') + '.</span>' : '');
   }
   /* What the record of past weak seasons says about this one. It never becomes this season's estimate. */
   var seasonNote = function (e) { return !e.season ? 'too early to rank this season' : e.season.weak ? 'this season is as weak so far' : 'this season is not that weak so far'; };
   function risk(rows) {
     if (S.st.cs !== 'ok' || !window.FSEffect) return [];
     var L = rows.filter(function (r) { return r.sup && r.sup.rows.length && (!TRADE_ONLY[r.m.dataKey] || r.m.dataKey === 'roots'); }).map(function (r) {
-      var by = { alert: 0, warning: 0, watch: 0 }, a = r.sup.rows.slice().sort(function (x, y) { return FSEffect.stake(y) - FSEffect.stake(x) || LV_ORD[x.level] - LV_ORD[y.level]; });
+      var by = { alert: 0, warning: 0, watch: 0 }, a = r.sup.rows.slice().sort(function (x, y) { return FSEffect.stake(y) - FSEffect.stake(x) || FSEffect.stakeAll(y) - FSEffect.stakeAll(x) || LV_ORD[x.level] - LV_ORD[y.level]; });
       a.forEach(function (x) { var b = FSEffect.stakeBy(x); Object.keys(by).forEach(function (l) { by[l] += b[l]; }); });
-      return { r: r, by: by, sum: by.alert + by.warning + by.watch, top: a[0], n: isos(a).length, main: mainLevel(by, r.sup.worst) };
-    }).sort(function (a, b) { return b.sum - a.sum; });
+      return { r: r, by: by, sum: by.alert + by.warning, watch: by.watch, top: a[0], n: isos(a).length, main: mainLevel(by.alert + by.warning > 0 ? { alert: by.alert, warning: by.warning } : by, r.sup.worst) };
+    }).sort(function (a, b) { return b.sum - a.sum || b.watch - a.watch; });
     /* Roots repeats cassava or potatoes when one of those is its largest flagged crop. */
     return L.filter(function (x) { return x.r.m.dataKey !== 'roots' || !L.some(function (y) { return y !== x && y.top.iso === x.top.iso && y.top.crop === x.top.crop; }); });
   }
-  var STAKE = 'Share of exports, weighted by the flagged part of each country\'s fields. Not a loss estimate.';
+  var STAKE = 'Share of exports, by the part of each country\'s fields at Warning or Alert. Not a loss estimate.';
   function atRisk(R) {
     var L = R.filter(function (x) { return x.sum >= 0.5; }).slice(0, 8), more = R.filter(function (x) { return L.indexOf(x) < 0; });
     if (!L.length) return '';
     var tr = function (x) {
       var t = x.top, h = t.effect.harvest, tm = t.effect.timing || {}, p = x.r.p;
-      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + (x.main !== x.r.sup.worst ? 'Mostly ' : '') + esc(FSCrop.word[x.main]) + (x.main !== x.r.sup.worst ? ', highest ' + esc(FSCrop.word[x.r.sup.worst]) : '') + '</span></th>'
-        + '<td class="cp-risk" data-l="World exports from flagged fields"><b>' + (x.sum < 1 ? 'under 1' : Math.round(x.sum)) + '%</b><span class="cp-rb" aria-hidden="true">' + ['alert', 'warning', 'watch'].map(function (l) { return x.by[l] ? '<i style="width:' + x.by[l].toFixed(1) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + '</span></td>'
+      return '<tr data-cpopen="' + esc(x.r.m.dataKey) + '"><th scope="row">' + link(x.r.m, null, 'cp-rowlink') + '<span class="cp-lvl">' + FSEffect.icon(x.main, 13) + esc(FSCrop.word[x.main]) + '</span>' + (x.main !== x.r.sup.worst ? '<small class="cp-hi">' + esc(FSCrop.word[x.r.sup.worst]) + ' at the worst place</small>' : '') + '</th>'
+        + '<td class="cp-risk" data-l="World exports from flagged fields"><b>' + (x.sum < 1 ? 'under 1' : Math.round(x.sum)) + '%</b>' + (x.watch >= 0.5 ? '<small>+' + Math.round(x.watch) + '% on Watch</small>' : '') + '<span class="cp-rb" aria-hidden="true">' + ['alert', 'warning', 'watch'].map(function (l) { return x.by[l] ? '<i style="width:' + x.by[l].toFixed(1) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + '</span></td>'
         + '<td data-l="Where and why">' + whereLine(x) + '<small>' + esc(FSEffect.cause(t)) + '</small></td>'
         + '<td data-l="Harvest after past weak seasons there">' + (h && h.linked && h.fits === 'no' ? '<span class="cp-mute">Late rain: quality risk</span>' : h && h.linked ? '<b class="cp-num">' + Math.round(h.mean_pct) + '%</b><small>' + seasonNote(t.effect) + '</small>' : '<span class="cp-mute">' + (h ? 'No proven link' : 'Not tested') + '</span>') + '</td>'
         + '<td data-l="Next harvest there">' + (tm.harvest ? esc(harvest(tm.harvest)) + (tm.months === 0 ? '<small>on now</small>' : tm.months > 0 ? '<small>in ' + tm.months + ' month' + (tm.months > 1 ? 's' : '') + '</small>' : '') : '<span class="cp-mute">Not on file</span>') + '</td>'
@@ -320,7 +322,7 @@
     };
     return '<section class="cp-ar" aria-labelledby="cp-ar-h"><div class="cp-arh"><h3 id="cp-ar-h">Supply at risk now</h3><p>' + STAKE + '</p></div>' + FSEffect.key() + '<div class="cp-tblw"><table class="cp-tbl cp-art"><thead><tr><th scope="col">Commodity</th><th scope="col">World exports from flagged fields</th><th scope="col">Where and why</th><th scope="col">Harvest after past weak seasons</th><th scope="col">Next harvest there</th><th scope="col" class="n">World price, year to ' + esc(mon((LIVE.pink_sheet || {}).as_of_month)) + '</th><td class="cp-goc"></td></tr></thead><tbody>'
       + L.map(tr).join('') + '</tbody></table></div>' + (more.length ? '<p class="cp-quiet">Also flagged, with a smaller share of world exports or none on file: ' + more.map(function (x) { return link(x.r.m, lower(x.r.m)) + (x.r.sup.worst === 'alert' ? ' (Alert in ' + esc(cname(x.r.sup.rows[0].iso)) + ')' : ''); }).join(', ') + '.</p>' : '')
-      + '<p class="cp-src">Share = a country\'s part of world exports (FAOSTAT) times the part of its crop area that is flagged. The full width of a bar is all world exports; it is split by the level of each growing region. The harvest column is the average of past seasons with the weakest fields, against trend; it is not an estimate for this season. Prices moved before these flags and are not their effect. Pulses have no share: trade lists them as one product. "There" is the country named first. Crop readings to ' + esc(day(csAsOf())) + '.</p></section>';
+      + '<p class="cp-src">Share = a country\'s part of world exports (FAOSTAT) times the part of its crop area at Warning or Alert, as if exports came evenly from all its fields. The lighter count is on Watch. The full width of a bar is all world exports; it is split by the level of each growing region. The harvest column is the average of past seasons with the weakest fields, against trend; it is not an estimate for this season. Prices moved before these flags and are not their effect. Pulses have no share: trade lists them as one product. "There" is the country named first. Crop readings to ' + esc(day(csAsOf())) + '.</p></section>';
   }
 
   /* Price map: one square per live World Bank series (observed). Across = change on 12 months, up = place in its own 5-year

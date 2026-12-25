@@ -1584,6 +1584,7 @@ body {
 #fs-now .fsn-c:hover { border-color: var(--b3); color: #fff; }
 #fs-now .fsn-c:focus-visible, #fs-now .fsn-big:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #fs-now .fsn-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+#fs-now .fsn-dot:has(svg) { width: 13px; height: 13px; border-radius: 0; background: none; display: inline-flex; }
 #fs-now .fsn-cty, #fs-now .fsn-ico { color: var(--t2); } #fs-now .fsn-cty { margin-left: -5px; } @media (max-width: 720px) { #fs-now .fsn-crops { display: none; } }
 #fs-now .fsn-ico svg { display: block; }
 #fs-now .fsn-when { color: var(--t-meta); font-size: 11px; }
@@ -6531,8 +6532,9 @@ button.scn-bar-row:focus-visible { outline: 2px solid var(--accent); outline-off
   margin-bottom: 8px;
 }
 .signal-headline {
-  font-family: 'Instrument Serif', serif;
-  font-size: 16px;
+  font-family: 'Geist', sans-serif;
+  font-weight: 600;
+  font-size: 14.5px;
   line-height: 1.3;
   color: var(--t1);
   margin-bottom: 6px;
@@ -11774,8 +11776,16 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 
 /* Map block, laptop first (2026-09-23): search and zoom sit on the map, the
    layer row is compact, and the map takes the height the chrome gave up. */
-#tab-elnino #enso-map .enso-map-tools { position:absolute; top:10px; right:10px; z-index:800; display:flex; flex-wrap:nowrap; align-items:center; gap:4px; }
-#tab-elnino #enso-map .enso-map-tools button { min-height:28px; height:28px; padding:0 8px; font:11px/1 'Geist Mono',monospace; background:rgba(11,16,23,.88); border:1px solid var(--b3); color:var(--t2); }
+/* The same block as the main map's (.leaflet-control-zoom): plus, minus, reset, bottom right. "Save image" sits left of it. */
+#tab-elnino #enso-map .enso-map-tools { position:absolute; right:18px; bottom:18px; z-index:800; display:grid; grid-template-columns:auto auto; gap:0; align-items:end; }
+#tab-elnino #enso-map .enso-map-tools [data-z] { grid-column:2; }
+#tab-elnino #enso-map .enso-map-tools .enso-share-b { grid-column:1; grid-row:3; margin-right:8px; }
+#tab-elnino #enso-map .enso-map-tools .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#tab-elnino #enso-map .enso-map-tools [data-z] i { font:500 18px/1 'Geist',sans-serif; }
+#tab-elnino #enso-map .enso-map-tools button { min-height:32px; height:32px; padding:0 8px; font:12px/1 'Geist',sans-serif; background:var(--bg2); border:1px solid var(--b2); border-radius:3px; color:var(--t1); }
+#tab-elnino #enso-map .enso-map-tools [data-z] { position:relative; width:32px; min-width:32px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:0; }
+#tab-elnino #enso-map .enso-map-tools [data-z]:hover { background:var(--bg3); }
+#tab-elnino #enso-map .enso-map-tools [data-z="1"] { border-radius:3px 3px 0 0; border-bottom:0; } #tab-elnino #enso-map .enso-map-tools [data-z="0"] { border-radius:0 0 3px 3px; border-top:0; }
 #tab-elnino #enso-mapwrap .enso-plate-h { padding:12px 24px 4px; }
 #tab-elnino .enso-control-deck .enso-instrument-row button, #tab-elnino .enso-all-layers > summary { min-height:30px; padding-top:0; padding-bottom:0; }
 #tab-elnino #enso-maptag { margin:4px 24px 8px; }
@@ -12800,7 +12810,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
    shown); a shorter map on short laptop screens keeps the scrubber's labels in view. */
 @media (min-width:1024px) and (max-height:820px) { #tab-elnino #enso-map { height:clamp(400px, calc(100vh - 402px), 640px); } }
 @media(max-width:600px) {
-  #tab-elnino #enso-map .enso-map-tools { top:8px; right:8px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 16px); }
+  #tab-elnino #enso-map .enso-map-tools { right:18px; bottom:18px; }
+  #tab-elnino #enso-map .enso-map-tools [data-z] { width:44px; min-width:44px; }
   #tab-elnino #enso-map .enso-map-tools .enso-country-search { flex:1 1 100%; width:auto; }
   #tab-elnino .enso-control-deck .enso-instrument-row button, #tab-elnino .enso-all-layers > summary, #tab-elnino #enso-controls :is(button,.enso-overlay-face) { min-height:44px; }
 }
@@ -53238,9 +53249,9 @@ function fsReportMailHref() {
     head.innerHTML =
       '<div><span class="enso-plate-t">' + esc(state.title) + '</span><span class="enso-forecast-tag"' + (forecast ? '' : ' hidden') + '>FORECAST</span><span class="enso-plate-sub">' + esc(state.source) + '</span></div>' +
       '<div class="enso-plate-z">' +
-        '<button type="button" aria-label="Zoom in" data-z="1">Zoom in</button>' +
-        '<button type="button" aria-label="Zoom out" data-z="-1">Zoom out</button>' +
-        '<button type="button" aria-label="Reset view" data-z="0">Reset</button>' +
+        '<button type="button" title="Zoom in" data-z="1"><span class="sr-only">Zoom in</span><i aria-hidden="true">+</i></button>' +
+        '<button type="button" title="Zoom out" data-z="-1"><span class="sr-only">Zoom out</span><i aria-hidden="true">\u2212</i></button>' +
+        '<button type="button" title="Back to the full map" aria-label="Back to the full map" data-z="0"><span class="sr-only">Reset</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5"/></svg></button>' +
       '</div>';
     wrap.insertBefore(head, wrap.firstChild);
     /* Search and zoom sit on the map's top-right corner, so the header above
@@ -59215,7 +59226,7 @@ function fsReportMailHref() {
 #map-canvas:not(.fs-mode-risk) .leaflet-control{display:block !important;}
 /* Risk score over the Sentinel-2 ground (2026-12-14, owner): credits show in every mode; the dark vector ground and the
    hillshade step aside and the score fills go 72% opaque over the imagery. Legend swatches below use the same alpha. */
-#map-canvas.fs-mode-risk .leaflet-control-attribution{display:block !important;}
+#map-canvas.fs-mode-risk :is(.leaflet-control-attribution,.leaflet-control-zoom){display:block !important;}
 #map-canvas.fs-mode-risk .leaflet-gl-layer,#map-canvas.fs-mode-risk .leaflet-tile-pane>canvas,#map-canvas.fs-mode-risk .leaflet-exploreLand-pane,#map-canvas.fs-mode-risk .leaflet-exploreRelief-pane{visibility:hidden;}
 #map-canvas{--fs-risk-alpha:.85;--fs-img-tone:#3a3d30;}
 #map-canvas.fs-mode-risk .leaflet-overlay-pane{opacity:var(--fs-risk-alpha);}
@@ -59323,7 +59334,8 @@ function fsReportMailHref() {
 #map-canvas .leaflet-control-attribution a{color:var(--accent);}
 #map-canvas:not(.fs-mode-risk) .leaflet-bottom.leaflet-right{bottom:22px;}
 #map-canvas .leaflet-control-zoom{border:1px solid var(--b2) !important;border-radius:3px;box-shadow:none !important;}
-#map-canvas .leaflet-control-zoom a{background:var(--bg2);color:var(--t1);border-color:var(--b2);}
+#map-canvas .leaflet-control-zoom a{width:30px;height:30px;line-height:30px;background:var(--bg2);color:var(--t1);border-color:var(--b2);}
+#map-canvas .leaflet-control-zoom .fs-map-reset{display:flex;align-items:center;justify-content:center;}
 #map-canvas .leaflet-control-zoom a:hover{background:var(--bg3);}
 #map-canvas .leaflet-bar:not(.leaflet-control-zoom){border:1px solid var(--b2);border-radius:3px;box-shadow:none;}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button){background:var(--bg2);color:var(--t1);}#map-canvas .leaflet-bar:not(.leaflet-control-zoom) :is(a,button):hover{background:var(--bg3);}
 .fssat-flash{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color 1.5s;}
@@ -59337,6 +59349,13 @@ function fsReportMailHref() {
 .ew-cl-lead b{font-weight:600;}
 .ew-cl-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px;}
 .ew-cl-tiles button{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:0 10px;text-align:left;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:10px 14px;color:var(--t1);font:500 13px/1.3 'Geist',sans-serif;cursor:pointer;}
+/* 2026-12-24 court: what changed, and the record of the rules */
+.cp-hi{display:block;font-size:12px;font-weight:400;color:var(--t2);margin:2px 0 0;}
+.ew-tr-l{font-size:13.5px;line-height:1.5;color:var(--t1);max-width:78ch;}
+.ew-chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;margin:0 0 14px;font-size:13px;}.ew-chg ul{list-style:none;margin:4px 0 0;padding:0;}.ew-chg li{display:flex;gap:7px;align-items:center;padding:4px 0;color:var(--t2);}.ew-chg li a{color:var(--t1);}
+.ew-tr-w{overflow-x:auto;}.ew-tr{width:100%;max-width:760px;border-collapse:collapse;font-size:13px;margin:4px 0 12px;}.ew-tr th,.ew-tr td{text-align:left;font-weight:400;padding:5px 12px 5px 0;border-bottom:1px solid var(--b1);font-variant-numeric:tabular-nums;}.ew-tr thead th{color:var(--t2);font-size:12px;vertical-align:bottom;}
+.ew-tr-b{position:relative;display:block;height:8px;min-width:140px;background:var(--bg3,#24242c);}.ew-tr-b i{position:absolute;inset:0 auto 0 0;background:#d98a3d;}.ew-tr-b u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--t1);}
+@media (max-width:720px){.ew-chg{grid-template-columns:1fr;}.ew-tr-b{min-width:80px;}}
 .ew-cl-tiles button:hover{border-color:var(--b3);}.ew-cl-tiles button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);}
 .ew-cl-tiles b{font:600 24px/1 'Geist Mono',monospace;}.ew-cl-tiles small{display:block;font-size:12px;font-weight:400;color:var(--t2);}
 .ew-cl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;font-size:12.5px;color:var(--t2);}.ew-cl-tools a{margin-left:auto;color:var(--accent);}
@@ -59410,7 +59429,8 @@ function fsReportMailHref() {
   #sat-key .fssat-asof{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;}
   #sat-key .fssat-newest{margin:0;padding:2px 6px;}
   #sat-key .fssat-sw{grid-template-columns:1fr 1fr;margin-top:6px;}
-  #map-canvas .leaflet-control.leaflet-control-zoom,#map-canvas:not(.fs-mode-risk) .leaflet-control.leaflet-control-zoom{display:none !important;}
+  /* All three stay on a phone: zooming out must not need two fingers. */
+  #map-canvas .leaflet-control-zoom a{width:42px;height:42px;line-height:42px;}
   #map-canvas .leaflet-bottom.leaflet-right .leaflet-control-attribution{max-height:1.4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   #map-canvas .leaflet-bottom.leaflet-right .leaflet-control-attribution:hover,#map-canvas .leaflet-bottom.leaflet-right .leaflet-control-attribution:focus-within{max-height:none;white-space:normal;}
   #map-canvas .leaflet-control-attribution{max-width:calc(100vw - 30px);}

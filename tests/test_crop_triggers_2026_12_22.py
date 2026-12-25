@@ -17,7 +17,7 @@ import refresh_eurostat_crops as E  # noqa: E402
 import refresh_ew_weather as EW  # noqa: E402
 
 ND = {"basis": "no_data"}
-VHI_OK = {"basis": "observed", "value": 55, "pct": 60, "weeks_stressed": 0, "as_of": "2026-12-16"}
+VHI_OK = {"basis": "observed", "value": 48, "pct": 45, "weeks_stressed": 0, "as_of": "2026-12-16"}
 
 
 def rain(spi, mm=None, pct=None, season_mm=None, normal=None, window="since Oct 2026"):
@@ -81,7 +81,7 @@ def test_winter_rule_gives_a_watch_and_never_more():
 
 # ---- excess wetness
 def test_too_wet_scores_with_the_rain_floor():
-    assert level("growing", sig(r=rain(2.3, mm=190))) == "warning"
+    assert level("growing", sig(r=rain(2.3, mm=190))) == "watch"      # rain alone (2026-12-24)
     assert level("planting", sig(r=rain(1.6, mm=130))) == "watch"
     assert level("growing", sig(r=rain(2.3, mm=60))) == "none"        # wet for a dry month, not waterlogging
     assert level("growing", sig(r=rain(2.3, mm=400)), "rice") == "none"
@@ -104,11 +104,44 @@ def test_modelled_agreement_must_point_the_same_way():
     assert level("growing", sig(r=rain(0.0), edo={"fired": True})) == "none"      # the index alone sets nothing
 
 
-def test_one_short_dry_spell_is_a_watch():
+def test_rain_alone_is_a_watch_unless_extremely_dry():
     assert level("growing", sig(r=rain(-1.7))) == "watch"
-    assert level("growing", sig(r=rain(-2.1))) == "warning"
-    assert level("growing", sig(r=rain(-1.7, pct=35))) == "warning"
-    assert level("planting", sig(r=rain(-2.1))) == "warning"          # drought at planting counts
+    assert level("growing", sig(r=rain(-2.1))) == "watch"
+    assert level("growing", sig(r=rain(-1.7, pct=35))) == "watch"
+    assert level("growing", sig(r=rain(-2.6))) == "warning"
+    assert level("planting", sig(r=rain(-2.1), forecast={"dry": {"fired": True}})) == "warning"
+
+
+def test_green_plants_hold_a_dry_spell_down():
+    green, hot = {**VHI_OK, "pct": 79}, {"hot_days": {"points": 2}}
+    dry = {"r": rain(-2.6), "forecast": {"dry": {"fired": True}}}
+    assert level("growing", sig(vhi=green, **dry)) == "watch"
+    assert level("growing", {**sig(vhi=green, **dry), **hot}) == "warning"
+    assert level("growing", {**sig(vhi={**green, "pct": 40}, **dry), **hot}) == "alert"
+    assert level("growing", {**sig(vhi={**green, "basis_scope": "national"}, **dry), **hot}) == "alert"    # not this region's plants
+
+
+def test_one_drought_seen_twice_is_not_an_alert():
+    soil = {"basis": "observed", "fired": True, "direction": "dry", "strong": True, "value_text": "low"}
+    weak = {"basis": "observed", "value": 20, "pct": 5, "weeks_stressed": 4, "label": "x", "as_of": "2026-12-16", "normal": 40}
+    assert level("growing", sig(r=rain(-2.1), soil=soil), "wheat") == "warning"
+    assert level("growing", sig(r=rain(-2.1), vhi=weak), "wheat") == "alert"
+    some = {**weak, "value": 30}
+    assert level("growing", sig(r=rain(-2.1), vhi=some, edo={"fired": True}), "wheat") == "warning"     # the index mixes the same readings
+    assert level("growing", sig(r=rain(-2.1), vhi=some, forecast={"dry": {"fired": True}}), "wheat") == "alert"
+
+
+def test_a_strong_reading_counts_without_rain_and_greenness():
+    soil = {"basis": "observed", "fired": True, "direction": "dry", "strong": True, "value_text": "low"}
+    s = sig(r={"basis": "no_data"}, vhi={"basis": "no_data"}, soil=soil)
+    assert level("growing", s, "wheat") == "warning"
+    assert level("growing", sig(r={"basis": "no_data"}, vhi={"basis": "no_data"}), "wheat") == "no_data"
+
+
+def test_a_dry_forecast_never_confirms_frost():
+    weak = {"basis": "observed", "value": 30, "pct": 5, "weeks_stressed": 4, "label": "x", "as_of": "2026-12-16", "normal": 40}
+    s = {**sig(r=rain(0.0), vhi=weak, forecast={"dry": {"fired": True}}), "cold_nights": {"points": 2}}
+    assert level("growing", s, "wheat") == "warning"
 
 
 def test_rain_not_read_is_never_normal():

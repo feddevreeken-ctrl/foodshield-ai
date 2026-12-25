@@ -36,7 +36,20 @@ test('an old or partial file says so, a fresh one does not', () => {
 });
 test('links to the gap tool open the right harvest in a new tab too', () => assert.match(ctx.FSExposed.html(d.exposed, d), /href="\/\?tab=gap#gap=[A-Z]{3}-[a-z_]+"/));
 test('the export share split by region level adds up to the country share', () => {
-  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.watch - ctx.FSEffect.stake(x)) < 1e-6, x.iso + ' ' + x.crop); }
+  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.watch - ctx.FSEffect.stakeAll(x)) < 1e-6, x.iso + ' ' + x.crop); }
+});
+test('exports at stake count Warning and Alert only, and page and file agree', () => {
+  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x), s = ctx.FSEffect.stake(x); assert(Math.abs(b.alert + b.warning - s) <= 0.6, `${x.iso} ${x.crop} ${b.alert + b.warning} ${s}`); }
+});
+test('every column of the effect table has text', () => {
+  for (const x of ctx.FSEffect.all().slice(0, 200)) assert.doesNotMatch(html(x), /\b(null|undefined|NaN)\b/, x.iso + ' ' + x.crop);
+});
+test('the record is shown only for what the replay tested', () => {
+  const x = ctx.FSEffect.all()[0], say = (crop, families, level = 'warning') => ctx.FSEffect.means(x, { flagged: true, region: { crop, level, score: { families } } });
+  assert.match(say('wheat', ['rain', 'veg']), /ended more than 5% below trend/);
+  assert.match(say('wheat', ['rain', 'soil']), /Not tested: this level rests partly on dry or wet soil/);
+  assert.match(say('rice', ['rain']), /No proven record/);
+  assert.doesNotMatch(say('wheat', ['rain'], 'watch'), /How often right/);
 });
 test('a country dry in one region and wet in another names both', () => {
   const keep = ctx.FSCrop.region, R = { a: { level: 'warning', place: 'North', share_of_national: 0.4, driver: { side: 'dry' } }, b: { level: 'watch', place: 'South', share_of_national: 0.3, driver: { side: 'flood' } }, c: { level: 'none', place: 'East', share_of_national: 0.3, driver: { side: 'wet' } } };

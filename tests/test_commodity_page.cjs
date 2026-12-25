@@ -35,7 +35,7 @@ const ORD = { alert: 0, warning: 1, watch: 2 };
   });
   test('the levels in the header add up, and no country has more in flagged fields than it exports', () => rows.filter(r => r.mx).forEach(r => {
     const X = D.exporters(r), A = D.atRisk(r, X);
-    assert.equal(A.show.alert + A.show.warning + A.show.watch, A.total, r.m.dataKey);
+    assert.equal(A.show.alert + A.show.warning, A.total, r.m.dataKey);   // Watch is told beside the total, never in it
     assert(A.sum <= 100.5, r.m.dataKey + ' ' + A.sum);
     X.forEach(o => assert(o.flagged <= o.share + 0.6, r.m.dataKey + ' ' + o.iso + ' ' + o.flagged + ' of ' + o.share));
   }));

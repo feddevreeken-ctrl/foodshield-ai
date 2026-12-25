@@ -328,6 +328,7 @@
     } else make(b.url);
     setLabels();
   }
+  var RESET_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5"/></svg>';
   function setLabels() {
     var m = map(); if (!m) return;
     var want = S.mode !== 'risk' && S.labels && S.base !== 'osm';
@@ -336,13 +337,25 @@
     refreshAttr();
   }
   function pacific(fly) { map()[fly ? 'flyToBounds' : 'fitBounds']([[-35, -200], [40, -60]], { duration: 0.8, animate: !!fly, paddingTopLeft: [320, 60] }); }
+  /* 2026-12-25 (owner): leaving Sea temperature puts the map back where it was before the layer moved it to the Pacific. */
+  function backFromPacific() {
+    var m = map(), b = S.before; S.before = null;
+    if (S.focus || S.applying) return;
+    if (b) { S.userMoved = b.moved; m.flyTo(b.c, b.z, { duration: 0.8 }); } else home();
+  }
+  /* The view the map opens with: the crop belt in Satellite, the whole choropleth in Risk score. */
+  function home() {
+    var m = map(); S.userMoved = false;
+    if (S.mode === 'risk') m.setView(m.options.center, m.options.zoom, { animate: false }); else fitCropBelt();
+  }
   function setOverlay(key) {
     var m = map(); if (!m) return;
     if (S.layers.data) { m.removeLayer(S.layers.data); S.layers.data = null; }
-    S.overlay = OVERLAYS[key] ? key : null;
+    var was = S.overlay; S.overlay = OVERLAYS[key] ? key : null;
     floodEvents(); ninoBox();
     /* Sea temp: bring the Pacific in, with Niño 3.4 clear of the left panel, unless it is already in view. */
-    if (S.overlay === 'sst' && !S.applying) pacific(true);
+    if (S.overlay === 'sst' && !S.applying) { if (was !== 'sst' && !S.focus) S.before = { c: m.getCenter(), z: m.getZoom(), moved: S.userMoved }; pacific(true); }
+    else if (was === 'sst' && S.overlay !== 'sst') backFromPacific();
     renderPanel(); syncUrl(); refreshAttr(); flatGround();
     try { document.dispatchEvent(new CustomEvent('fssat:layer', { detail: S.overlay })); } catch (e) {}  /* the right rail (fs-sat-rail.js) follows the layer */
     if (!S.overlay) return;
@@ -689,7 +702,17 @@
     if (mode === 'risk') S.fitDone = false;
     else if (!S.fitDone) { S.fitDone = true; S.fitPending = !(S.applying && new URLSearchParams(location.search).get('sat_q')); }
     var cv = canvas(); if (cv) { cv.classList.remove('fs-mode-risk', 'fs-mode-satellite'); cv.classList.add('fs-mode-' + mode); cv.classList.toggle('fs-score-off', S.score === 0); }
-    if (!S.zoom) S.zoom = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' });
+    if (!S.zoom) {   /* plus, minus and reset are one block in one corner, in Satellite and in Risk score; the El Niño map uses the same block */
+      S.zoom = L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' });
+      var addZoom = S.zoom.onAdd;
+      S.zoom.onAdd = function (mm) {
+        var d = addZoom.call(this, mm), b = L.DomUtil.create('a', 'fs-map-reset', d);
+        b.href = '#'; b.title = 'Back to the full map'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Back to the full map'); b.innerHTML = RESET_ICON;
+        L.DomEvent.on(b, 'click', function (e) { L.DomEvent.stop(e); S.before = null; S.focus = null; home(); });
+        return d;
+      };
+      S.zoom.addTo(m);
+    }
     if (mode === 'risk') {
       ['base', 'data', 'labels'].forEach(function (k) { if (S.layers[k] && m.hasLayer(S.layers[k])) m.removeLayer(S.layers[k]); });
       S.layers.base = S.layers.data = null;
@@ -698,24 +721,12 @@
       var g = BASES.s2; S.baseTok = (S.baseTok || 0) + 1;  /* a pending NASA-daily switch must not land on the risk map */
       S.layers.base = L.tileLayer(g.url, { pane: 'fsSatBase', maxNativeZoom: g.maxNative, maxZoom: 19, attribution: g.attribution,
                                            crossOrigin: true, keepBuffer: 1, updateWhenIdle: true, updateWhenZooming: false }).addTo(m);
-      try { m.removeControl(S.zoom); } catch (e) {}
-      try { if (S.reset) m.removeControl(S.reset); } catch (e) {}
       m.getPane('overlayPane').style.opacity = ''; m.getPane('overlayPane').style.zIndex = '';
       if (m.getZoom() > RISK_MAX) m.setZoom(RISK_MAX);
       m.setMaxZoom(RISK_MAX);
+      if (S.overlay === 'sst') backFromPacific();   /* the risk score never opens on the sea-temperature view */
       if (m.closePopup) m.closePopup();
     } else {
-      S.zoom.addTo(m);
-      /* 2026-12-21 (owner: "needs a reset to size button when zoomed in"): one button back to the crop-belt framing. */
-      if (!S.reset) S.reset = new (L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () {
-        var d = L.DomUtil.create('div', 'leaflet-bar leaflet-control fssat-reset'), b = L.DomUtil.create('a', '', d);
-        b.href = '#'; b.title = 'Reset view'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Reset view to the whole crop belt');
-        b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-        L.DomEvent.disableClickPropagation(d);
-        L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); S.userMoved = false; fitCropBelt(); });
-        return d;
-      } }))();
-      S.reset.addTo(m);
       if (opts.base && BASES[opts.base]) { S.base = opts.base; S.imgUnder = true; }
       if (opts.date && opts.layer) S.date[opts.layer] = opts.date;
       setBase(S.base);
@@ -1039,6 +1050,11 @@
     var r = document.querySelector('#sat-key [data-fsdate="' + key + '"], #sat-panel [data-fsdate="' + key + '"]'); if (r) r.focus();
   }
   var dateTimer = 0;
+  /* A report or news card needs the map: the layer panel folds to its title until the reader opens it again. */
+  document.addEventListener('fs:card', function (ev) {
+    var d = document.querySelector('#sat-panel > .fssat-panel');
+    if (ev.detail !== 'shocks' && d && d.open) { d.open = false; S.open = false; }
+  });
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t.closest || !t.closest('#sat-panel, #sat-key')) return;
     if (t.hasAttribute('data-fsdate')) {
@@ -1075,7 +1091,7 @@
     m.getContainer().addEventListener('wheel', function () { S.userMoved = true; }, { passive: true });
     m.getContainer().addEventListener('touchstart', function (e) { if (e.touches.length > 1) S.userMoved = true; }, { passive: true });
     m.getContainer().addEventListener('keydown', function (e) { if (/^(Arrow.*|[+\-=])$/.test(e.key)) S.userMoved = true; });
-    m.getContainer().addEventListener('click', function (e) { if (e.target.closest('.leaflet-control-zoom')) S.userMoved = true; }, true);
+    m.getContainer().addEventListener('click', function (e) { if (e.target.closest('.leaflet-control-zoom a:not(.fs-map-reset)')) S.userMoved = true; }, true);
     m.getContainer().addEventListener('dblclick', function () { S.userMoved = true; });
     /* showTab toggles #tab-global.active without dispatching an event. */
     var page = document.getElementById('tab-global'), visible = page && page.classList.contains('active');
