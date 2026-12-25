@@ -831,7 +831,7 @@ body {
    a statement about where a number came from, not a system label. The kind word
    carries the colour so the modeled/sourced split is legible at a glance
    without reading the sentence, and the same two colours are used for it
-   everywhere on the site — #e58a78 already means "sourced tonnage" on the news
+   everywhere on the site — var(--t1) already means "sourced tonnage" on the news
    ledger, #c9a957 already means modeled/warning. */
 .prov-line {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
@@ -1769,7 +1769,7 @@ body {
 .news-prov-body .prov-modeled {
   font-style: normal; color: var(--t3); border-bottom: 1px dotted var(--b3);
 }
-.news-prov-body .prov-sourced { font-style: normal; color: #e58a78; font-weight: 600; }
+.news-prov-body .prov-sourced { font-style: normal; color: var(--t1); font-weight: 600; }
 
 /* ── v47 — the control bar ────────────────────────────────────────────────
    Was 26 chips in one flex row: a wall, and 26 tab stops between the header
@@ -1887,14 +1887,14 @@ body {
    background-image on the container has no such dependency on track counts. */
 .news-stream {
   display: grid;
-  grid-template-columns: 76px 1px minmax(0, 1fr);
+  grid-template-columns: 116px 1px minmax(0, 1fr);
   gap: 0; min-width: 0; align-content: start;
   background-image:
     linear-gradient(180deg,
       transparent 0, var(--b2) 48px, var(--b2) calc(100% - 96px), transparent 100%),
     radial-gradient(120% 60% at 8% -8%, rgba(138,166,196,.04) 0%, transparent 58%);
   background-size: 1px 100%, 100% 100%;
-  background-position: 76px 0, 0 0;
+  background-position: 116px 0, 0 0;
   background-repeat: no-repeat, no-repeat;
 }
 /* Rows participate in the parent grid so every tonnage figure stays aligned. */
@@ -1903,7 +1903,7 @@ body {
   grid-column: 1; justify-self: end; align-self: start;
   padding: 12px 12px 0 0; position: relative;
   font: 700 12px/1.1 Geist, sans-serif;
-  font-variant-numeric: tabular-nums; color: #e58a78; white-space: nowrap;
+  font-variant-numeric: tabular-nums; color: var(--t1); white-space: nowrap;
 }
 .news-kt.is-empty { color: var(--t3); font-weight: 400; }
 /* Magnitude bleed — a hairline whose width is this row's share of the largest
@@ -1913,7 +1913,7 @@ body {
   /* 3px floor: below that a bar is not a bar, it is a speck that reads as a
      rendering artefact. --share is already square-rooted in the template. */
   width: max(3px, calc(var(--share, 0) * 46px));
-  background: linear-gradient(90deg, rgba(229,138,120,.12), rgba(229,138,120,.55));
+  background: var(--b3);
 }
 .news-kt.is-empty::after { display: none; }
 /* v49 — the rule belongs to the ITEM, not the gap (FT's _small theme), and it
@@ -1976,6 +1976,8 @@ body {
   display: flex; align-items: baseline; gap: 6px;
 }
 .news-kicker .news-kick-word { color: var(--t2); }
+.news-kick-word::first-letter { text-transform: uppercase; }
+.news-kick-word { display: inline-block; }
 .news-kicker .news-kick-time { text-transform: none; }        /* FT claret-80, lifted for dark */
 .news-kicker .news-kick-sep  { color: var(--t3); opacity: .6; }
 .news-kicker .news-kick-time { color: var(--t3); font-weight: 400; letter-spacing:normal; }
@@ -2022,7 +2024,7 @@ body {
 }
 .news-item.tier-lead .news-exposure { font-size: 16px; margin: 0 0 12px; }
 .news-item.tier-lead .news-exposure .news-exp-kt { font-size: 14px; }
-.news-item.tier-lead .news-kt { font-size: 18px; padding-top: 6px; }
+.news-item.tier-lead .news-kt { font-size: 14px; padding-top: 6px; }
 .news-item.tier-mid .news-kt { font-size: 14px; padding-top: 4px; }
 /* The hero footer was four stacked fragments — production line, interpretation
    toggle, publisher, tag. Tightened into one quiet band under the text column. */
@@ -2092,7 +2094,7 @@ body {
   text-transform:none; color: var(--t3); margin-bottom: 5px; opacity: .8;
 }
 .news-synth .nsv-iso { color: var(--t2); margin-right: 6px; letter-spacing:normal; }
-.news-synth .nsv-kt  { color: #e58a78; }
+.news-synth .nsv-kt  { color: var(--t1); }
 .news-synth .nsv-route > * + * { margin-left: 0; }
 .news-synth .nsv-dot { color: var(--t3); margin: 0 3px; }
 /* v49 — DEMOTED TO LEAD-ONLY, on the evidence.
@@ -2194,6 +2196,7 @@ body {
      the middle of the text. */
   .news-stream { grid-template-columns: 54px 1px minmax(0, 1fr);
                  background-position: 54px 0, 0 0; }
+  .news-kt { white-space: normal; text-align: right; }
   .news-body-wrap { padding-left: 11px; }
 }
 
@@ -2222,7 +2225,7 @@ body {
 .news-exposure .news-exp-verb { color: var(--t3); }
 .news-exposure .news-exp-iso { color: var(--t1); font-weight: 600; }
 .news-exposure .news-exp-kt {
-  color: #e58a78; font-variant-numeric: tabular-nums; font-weight: 700;
+  color: var(--t1); font-variant-numeric: tabular-nums; font-weight: 700;
   font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 12px;
 }
 /* The hop that makes a downstream corridor legible. Deliberately quiet: it is
@@ -2272,7 +2275,7 @@ body {
 /* ── v51 — the per-country headline block ─────────────────────────────────
    Same vocabulary as the news tab so a reader moving between them is not
    learning a second visual language: serif headline, claret commodity kicker,
-   sourced tonnage in #e58a78, thumbnail at the row's left. */
+   sourced tonnage in var(--t1), thumbnail at the row's left. */
 
 /* v50 — the per-article note. One sentence, inline, with a two-letter
    provenance mark rather than a badge: at one per row a badge is noise, but the
@@ -2372,7 +2375,7 @@ body {
 .news-lb-name { font-size: 12px; color: var(--t1); }
 .news-lb-sub { font-size: 11px; color: var(--t3); }
 .news-lb-kt {
-  font-size: 12px; color: #e58a78; font-variant-numeric: tabular-nums;
+  font-size: 12px; color: var(--t1); font-variant-numeric: tabular-nums;
   font-weight: 600; white-space: nowrap;
 }
 .news-rail-foot {
@@ -4604,7 +4607,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 }
 .scn-bp::before {           /* the margin rule — spine of the certificate */
   content: ''; position: absolute; top: 0; bottom: 0; left: 30px;
-  width: 1px; background: #e58a78; opacity: .85;
+  width: 1px; background: var(--t1); opacity: .85;
   transform-origin: top; animation: scn-bp-rule .25s ease-out both;
 }
 @keyframes scn-bp-rule { from { transform: scaleY(0); } }
@@ -4639,7 +4642,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
   font: 500 11px/1.55 Geist, sans-serif;
   letter-spacing:normal; text-transform:none; color: var(--t3);
 }
-.scn-bp-cap b { color: #e58a78; font-weight: 500; }
+.scn-bp-cap b { color: var(--t1); font-weight: 500; }
 /* Verdict + response share one ruled band: judgement left, action right. */
 .scn-bp-foot {
   display: grid;
@@ -4699,7 +4702,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
   font: 500 11px/1 Geist, sans-serif; font-style: normal;
   letter-spacing:normal; text-transform:none; color: var(--t3);
 }
-.scn-read a { color: #e58a78; text-decoration: none; border-bottom: 1px dotted #e58a7860; }
+.scn-read a { color: var(--t1); text-decoration: none; border-bottom: 1px dotted var(--t1)60; }
 .scn-read .scn-read-inference {
   font-style: normal; font-family: Geist, sans-serif; font-variant-numeric: tabular-nums;
   font-size: 11px; letter-spacing:normal; text-transform:none;
@@ -4749,13 +4752,13 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 .scn-bpsw-chip:hover,
 .scn-bpsw-chip:focus {
   color: var(--t1);
-  border-color: #e58a78;
+  border-color: var(--t1);
   outline: none;
 }
 .scn-bpsw-chip[aria-pressed="true"] {
-  color: #e58a78;
-  border-color: #e58a78;
-  background: #e58a7814;
+  color: var(--t1);
+  border-color: var(--t1);
+  background: var(--t1)14;
 }
 .scn-bpsw-muted {
   color: var(--t3);
@@ -4794,7 +4797,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 }
 .scn-bpsw-input::placeholder { color: var(--t3); }
 .scn-bpsw-input:focus {
-  outline: 1px solid #e58a78;
+  outline: 1px solid var(--t1);
   outline-offset: 1px;
 }
 .scn-bpsw-dropdown {
@@ -4868,7 +4871,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
   cursor: pointer;
 }
 .scn-cmp-toggle::before { content: 'Compare countries \2192'; }
-.scn-cmp-toggle[aria-expanded="true"] { color: #e58a78; border-color: #e58a78; }
+.scn-cmp-toggle[aria-expanded="true"] { color: var(--t1); border-color: var(--t1); }
 .scn-cmp-wrap {
   margin: 0 0 18px;
   padding: 12px;
@@ -4900,7 +4903,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 }
 .scn-cmp-input::placeholder { color: var(--t3); }
 .scn-cmp-input:focus {
-  outline: 1px solid #e58a78;
+  outline: 1px solid var(--t1);
   outline-offset: 1px;
 }
 .scn-cmp-dropdown {
@@ -4975,8 +4978,8 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 }
 .scn-cmp-chip button:hover,
 .scn-cmp-chip button:focus {
-  color: #e58a78;
-  border-color: #e58a78;
+  color: var(--t1);
+  border-color: var(--t1);
   outline: none;
 }
 .scn-cmp-limit {
@@ -5037,7 +5040,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
   letter-spacing: 0;
   text-transform:none;
 }
-.scn-cmp-cap b { color: #e58a78; font-weight: 500; }
+.scn-cmp-cap b { color: var(--t1); font-weight: 500; }
 .scn-cmp-verdict {
   color: #c9a957;
   text-transform:none;
@@ -9109,7 +9112,7 @@ body::before {
 
 /* Badges — one tier per kind of claim, never blended */
 .enso-badge { display:inline-block; font-family:Geist, sans-serif; font-variant-numeric: tabular-nums; font-size:var(--enso-fs-chip); letter-spacing:var(--enso-tr-caps); text-transform:none; padding:2px 6px; border-radius:var(--rad-chip); border:1px solid; vertical-align:middle; }
-.eb-measured  { color:#e58a78; border-color:#6d3a30; background:rgba(229,138,120,.08); }
+.eb-measured  { color:var(--t1); border-color:#6d3a30; background:rgba(229,138,120,.08); }
 .eb-published { color:#8aa6c4; border-color:#3a5470; background:rgba(138,166,196,.08); }
 .eb-modeled   { color:#c9a957; border-color:#6b5828; background:rgba(201,169,87,.08); }
 .eb-contested { color:#e0796a; border-color:#6d2a22; background:rgba(196,75,60,.10); }
@@ -9578,7 +9581,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
      make room for the border is what produced a fourth left edge the first time. */
   border-left:1px solid var(--b2);
   margin:9px 0 0 calc(-1 * (var(--enso-inset) - 1px));
-  padding:9px 0 9px calc(var(--enso-inset) - 3px);
+  padding:9px 0 9px calc(var(--enso-inset) - 2px);
 }
 .enso-idx-cmp-bad { border-left-color:#6b5a52; }
 .enso-idx-cmp-h { font-size:var(--enso-fs-body); color:var(--t1); }
@@ -15556,7 +15559,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #bottom-bar #bb-atlas-stat { gap: 12px; }
 #bb-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #6ba36b; box-shadow: none !important; }
 @media (max-width: 1500px) { #bottom-bar #bb-flow-link { display: none; } }
-@media (max-width: 1320px) { #bottom-bar .bb-tag, #bottom-bar #bb-health-link { display: none; } }
+@media (max-width: 1500px) { #bottom-bar .bb-tag, #bottom-bar #bb-health-link { display: none; } }
 @media (max-width: 1080px) { #bottom-bar .bb-center { display: flex; } #bottom-bar #bb-atlas-stat, #bottom-bar .bb-report-q { display: none; } }
 @media (max-width: 760px) {
   #bottom-bar .bb-right, #bottom-bar .bb-contact { display: none; }
@@ -21017,7 +21020,7 @@ function chartSourceFooter(sourceLabel, refreshedTime, kind) {
   const k = _provKind(sourceLabel, kind);
   const isModeled = k === 'modeled';
   const word = isModeled ? 'Modelled' : 'Source';
-  const wcol = isModeled ? '#c9a957' : '#e58a78';
+  const wcol = isModeled ? '#c9a957' : 'var(--t1)';
   return `<div class="prov-line">`
     + `<span class="prov-kind" style="color:${wcol}">${word}</span>`
     + `<span class="prov-dash">·</span>`
@@ -23337,7 +23340,7 @@ function riskColor(s) {
   if (s <= 25) return '#6ba36b';
   if (s <= 50) return '#c9a957';
   if (s <= 75) return '#d27a3e';
-  if (s <= 88) return '#e58a78';  /* vulnerable: was #c44b3c (4.1:1) */
+  if (s <= 88) return 'var(--t1)';  /* vulnerable: was #c44b3c (4.1:1) */
   return '#ef7fb0';               /* severe: a hue step (red → magenta) so it reads apart from vulnerable; >=4.5:1 on --bg0 */
 }
 
@@ -31508,7 +31511,8 @@ function renderNewsTab() {
       <div class="news-card-body">
         <div class="news-kicker">${_kicker}</div>
         ${(() => { const st = _imp && _imp.storyFor(it); if (!st) return '';
-            const why = (st.reasons || []).filter(r => r.points > 0).slice(0, 3).map(r => r.text).join(' · ');
+            const why = (st.reasons || []).filter(r => r.points > 0).slice(0, 3).map(r => r.text).join(' · ')
+              .replace(/\b[A-Z]{3}\b/g, k => (byISO(k) || {}).name || k).replace(/usdaPSD/g, 'USDA');   // the feed writes country codes
             return `<div class="news-imp">${_imp.tierBadge(st)}</div>`
               + (_tier !== 'tier-tail' && why ? `<div class="news-imp-why">${_escFeed(why)}</div>` : ''); })()}
         ${(() => { const href = _safeUrl(it.url); const t = _escFeed(it.title);
@@ -33256,7 +33260,7 @@ function _cnLive(r) {
 }
 function _cnSec(title) { return `<div class="ctr-sec"><span class="ctr-sec-h">${title}</span></div>`; }
 function _cnProv(kind, text) {
-  const col = kind === 'modelled' ? '#c9a957' : kind === 'claim' ? '#e58a78' : 'var(--t2)';
+  const col = kind === 'modelled' ? '#c9a957' : kind === 'claim' ? 'var(--t1)' : 'var(--t2)';
   return `<div class="prov-line"><span class="prov-kind" style="color:${col}">${kind}</span><span class="prov-dash">-</span><span class="prov-body">${text}</span></div>`;
 }
 function _cnSrc(label, url) {
@@ -36495,7 +36499,7 @@ function _scnCertificateHTML(iso) {
       </div>
       ${_scnAnalystNote(bp, c)}
       <div class="prov-line">
-        <span class="prov-kind" style="color:#e58a78">Source</span>
+        <span class="prov-kind" style="color:var(--t1)">Source</span>
         <span class="prov-dash">·</span>
         <span class="prov-body">USDA PSD ${bp.year || ''} supply balance${
           bp.priceMonth ? ` · World Bank Pink Sheet ${bp.priceMonth}` : ''}. ${

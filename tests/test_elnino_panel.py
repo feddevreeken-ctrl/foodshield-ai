@@ -464,7 +464,8 @@ def main() -> int:
         check("El Nino tab bar uses the panel register",
               style["elnino"] and style["elnino"]["tt"] == "none", str(style["elnino"]))
         check("site type tokens are untouched",
-              (style["fsBody"], style["fsMeta"], style["fsHead"]) == ("12px", "10px", "18px"),
+              # 2026-12-25 (owner: one consistent design throughout): the smallest site size is 11px, was 10px
+              (style["fsBody"], style["fsMeta"], style["fsHead"]) == ("12px", "11px", "18px"),
               f'{style["fsBody"]}/{style["fsMeta"]}/{style["fsHead"]}')
 
         print("\nHarvests map: outlook and now on one map, one ONI, no lines until a click (2026-09-30 court)")
@@ -3170,7 +3171,8 @@ def main() -> int:
               and "bFires().pts.filter(function (p) { return p.flag; })" in _dots)
         check("All signals requires only crop data and counts current GDACS alerts through the shared loader",
               "none: ['crop']" in _dots and "FSSat.loadGdacs()" in _dots
-              and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' (GDACS), '" in _dots and "need.push(FSSat.loadGdacs()" in _dots
+              and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' on ' + dm(X.m.gdacs.generated_at) + ' (GDACS).'" in _dots  # shorter note, 2026-12-25
+              and "need.push(FSSat.loadGdacs()" in _dots
               and "sat_fires feed missing" in _dots and "Flood feed missing (GDACS), so no floods are shown" in _dots)
         page.evaluate("showTab('ensoharvest')")
         page.wait_for_selector('#subview-ensoharvest.active .enso-subview-meta')
