@@ -79,8 +79,8 @@
      (js/fs-sat-rail.js) and the All signals map labels (js/fs-sat-dots.js): highest level, then the larger part of world exports that grows there, then the most signal families
      agreeing (vegetation, rain, heat, soil), then the most observed signals, then the larger share of the national crop. */
   function rankFlagged(a, b) {
-    var sa = a.score || {}, sb = b.score || {};
-    return (ORD[b.level] || 0) - (ORD[a.level] || 0) || ((+b.exports_pct || 0) - (+a.exports_pct || 0)) || ((sb.families || []).length - (sa.families || []).length) ||
+    var sa = a.score || {}, sb = b.score || {}, E = window.FSEffect;
+    return (E && E.hasChance && E.hasChance() ? E.byRisk(a, b) : 0) || (ORD[b.level] || 0) - (ORD[a.level] || 0) || ((+b.exports_pct || 0) - (+a.exports_pct || 0)) || ((sb.families || []).length - (sa.families || []).length) ||
       ((+sb.observed || 0) - (+sa.observed || 0)) || ((+b.share_of_national || 0) - (+a.share_of_national || 0)) || String(a.id).localeCompare(String(b.id));
   }
   window.fsRankFlagged = rankFlagged;
@@ -120,22 +120,25 @@
         Object.keys(d.country_crops || {}).forEach(function (iso) { d.country_crops[iso].forEach(function (x) {
           var s = window.FSEffect ? FSEffect.stake(x) : 0; if (s < 1) return;
           var r = x.regions.map(function (i) { return byId[i]; }).filter(Boolean).sort(rankFlagged)[0];
-          if (r) worst.push({ r: r, pct: s });
+          if (r) worst.push({ r: r, pct: s, x: Object.assign({ iso: iso }, x) });
         }); });
-        worst = worst.sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
+        var ch = window.FSEffect && FSEffect.hasChance && FSEffect.hasChance();
+        worst = worst.sort(function (a, b) { return (ch ? FSEffect.byRiskRow(a.x, b.x) : 0) || b.pct - a.pct; }).slice(0, 3);
         if (worstSlot && worst.length) {
           worstSlot.textContent = '';
           worstSlot.appendChild(el('span', 'fsn-gl', 'Most at stake'));
           worst.forEach(function (o) {
-            var r = o.r, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
+            /* The level shown is the country's, as in the Commodities table; a higher one is named as the region's. */
+            var r = o.r, lv = ORD[o.x.level] ? o.x.level : r.level, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
             var w = el('a', 'fsn-c fsn-worst');
             w.href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(r.id) : '?tab=map&region=' + encodeURIComponent(r.id);
-            w.title = share + ' grows at Warning or Alert in ' + (r.country || r.iso) + ' (by crop area, not a loss). ' + WORD[r.level] + ' in ' + (r.place || r.area) + ': ' + (r.reason || '') + ' Open the region on the map.';
-            var dot = el('i', 'fsn-dot is-' + r.level); dot.setAttribute('aria-hidden', 'true');
-            if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(r.level, 13);   /* the map's own mark */
+            w.title = share + ' grows at Warning or Alert in ' + (r.country || r.iso) + ' (by crop area, not a loss). ' + (r.country || r.iso) + ': ' + WORD[lv] + '. ' + WORD[r.level] + ' in the region ' + (r.place || r.area) + ': ' + (r.reason || '') + ' Open the region on the map.';
+            var dot = el('i', 'fsn-dot is-' + lv); dot.setAttribute('aria-hidden', 'true');
+            if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(lv, 13);   /* the map's own mark */
             w.appendChild(dot);
             w.appendChild(document.createTextNode(cap(cropWord(r)) + ', ' + (r.country || r.iso)));
             w.appendChild(el('span', 'fsn-cty', Math.round(o.pct) + '% of exports'));
+            w.setAttribute('aria-label', cap(cropWord(r)) + ', ' + (r.country || r.iso) + ': ' + WORD[lv] + ', ' + share);
             w.addEventListener('click', function (e) {
               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.FSSatReport || !FSSatReport.go) return;
               e.preventDefault(); FSSatReport.go(r.id);
