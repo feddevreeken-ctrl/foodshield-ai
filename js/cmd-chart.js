@@ -41,7 +41,7 @@
       var f = String(r.effective_date || r.announced_date || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(f)) return null;
       var e = String(r.lifted_date || r.ends_date || '').slice(0, 7), on = live(r), cf = String(r.confirmed_date || '').slice(0, 7);
       /* A measure no longer in force is drawn only up to its end, lift or last confirmation; the lane says which. */
-      var to = /^\d{4}-\d{2}$/.test(e) ? e : on ? last : /^\d{4}-\d{2}$/.test(cf) ? cf : f, why = on ? ', in force' : r.lifted_date ? ', lifted' : e ? ', ended' : ', not reconfirmed';
+      var to = /^\d{4}-\d{2}$/.test(e) ? e : on ? last : /^\d{4}-\d{2}$/.test(cf) ? cf : f, why = on ? ', in force' : window.FSRules && FSRules.startsLater && FSRules.startsLater(r, Date.now()) ? ', starts later' : r.lifted_date ? ', lifted' : e ? ', ended' : ', not reconfirmed';
       if (to < f) to = f;
       return { from: f, to: to, open: on && !e, on: on, label: (r.country || K.cname(r.iso)) + ' ' + String(r.measure || 'measure').replace(/\s*\(.*\)$/, ''), why: why, r: r };
     }).filter(Boolean) };
@@ -97,7 +97,9 @@
     lab.sort(function (a, b2) { return a.y - b2.y; }).forEach(function (l, i, a) { if (i && l.y - a[i - 1].y < 14) l.y = a[i - 1].y + 14; });
     var pid = 'cph' + Math.random().toString(36).slice(2, 7);
     var lanes = ms.map(function (s, i) { var q = xs(s), a = clamp(q[0]), bx = clamp(q[1]), yy = Hp + 2 + i * 24;
-      return '<text class="ms-t" x="' + (a > W / 2 ? bx : a).toFixed(1) + '" y="' + (yy + 9) + '" text-anchor="' + (a > W / 2 ? 'end' : 'start') + '">' + esc(s.label + (s.why || '')) + '</text><rect class="ms' + (s.on ? '' : ' is-off') + '" x="' + a.toFixed(1) + '" y="' + (yy + 13) + '" width="' + Math.max(4, bx - a).toFixed(1) + '" height="6"/>'; }).join('');
+      /* a name too long for the room left of its end starts at the edge instead of running off it */
+      var txt = s.label + (s.why || ''), end = a > W / 2 && bx > txt.length * 6.3, at = end ? bx : Math.max(0, Math.min(a, W - txt.length * 6.3));
+      return '<text class="ms-t" x="' + at.toFixed(1) + '" y="' + (yy + 9) + '" text-anchor="' + (end ? 'end' : 'start') + '">' + esc(txt) + '</text><rect class="ms' + (s.on ? '' : ' is-off') + '" x="' + a.toFixed(1) + '" y="' + (yy + 13) + '" width="' + Math.max(4, bx - a).toFixed(1) + '" height="6"/>'; }).join('');
     fig.querySelector('.cp-svg').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" width="' + W + '" height="' + Ht + '" role="img" aria-label="' + esc(c.p.label + ', monthly average, ' + mon(first) + ' to ' + mon(last) + (five ? '' : ', against the ' + c.from + '-' + c.to + ' range for each month')) + '">'
       + '<defs><pattern id="' + pid + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(168,165,152,.14)"/><line x1="0" y1="0" x2="0" y2="5" stroke="#a8a598" stroke-width="2"/></pattern></defs>'
       + en + tk + band + '<path class="ln" d="' + path('v') + '"/>'
@@ -119,7 +121,7 @@
     svg.addEventListener('mouseleave', function () { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); });
     var lg = fig.querySelector('.cp-legend');
     if (lg) lg.innerHTML = '<span><i class="k-ln"></i>Price, $ per MT, observed</span>' + (five ? '' : '<span><i class="k-band"></i>' + c.from + '-' + c.to + ', lowest to highest for the month</span>')
-      + (en ? '<span><i class="k-en"></i>El Niño threshold (ONI +0.5)</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure</span>' : '');
+      + (en ? '<span><i class="k-en"></i>El Niño months</span>' : '') + (ms.length ? '<span><i class="k-ms"></i>Export measure</span>' : '');
   }
   function mode(btn) {
     var fig = btn.closest('.cx-sec') && btn.closest('.cx-sec').querySelector('[data-cpchart]'); if (!fig) return;

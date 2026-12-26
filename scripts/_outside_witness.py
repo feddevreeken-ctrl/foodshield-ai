@@ -68,7 +68,7 @@ def lift(lad, r, asap, reports, today):
         say = f"{got['source']} reported on {date.fromisoformat(got['date']):%-d %b %Y}: \"{got['text']}\""
     if step == own:
         return lad
-    ours = str(lad["step_reason"] or "").replace("One reading only, so it stops at Watch.", "").strip()
+    ours = re.sub(r"\s*(One reading only, so it stops at Watch\.|Not a warning: [^.]*\.)", "", str(lad["step_reason"] or "")).strip()
     text = f"{say} {'Our own reading agrees: ' + ours if own else 'Our own readings show no trouble here, so it is a Watch.'}".strip()
     new = {**lad, "own": {"level": lad["level"], "step_reason": lad["step_reason"], "hazard": lad["hazard"]}, "witness": {"source": who, **({"url": got["url"], "date": got["date"]} if got and who == got["source"] else {"url": JRC_URL, "date": str(a.get("assessment_date"))[:10]})},
            "step_reason": text, "hazard": lad["hazard"] or "report", "one_signal": own == 0}

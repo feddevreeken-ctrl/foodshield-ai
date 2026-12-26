@@ -374,7 +374,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                     say.append(f"Rain was short. {months}: {nums}.")
                 else:
                     more = w["short_mm"] - w["usual_mm"] >= DRIER_MM and w["short_mm"] >= 1.5 * w["usual_mm"]
-                    say.append(f"{'Drier than usual, but not rare enough for a level' if more else 'No unusual water shortage'}. {months}: {nums}.")
+                    say.append(f"{'Drier than usual, but not rare enough for a level' if more else 'No unusual water shortage'}" + (f". {months}: {nums}." if round(w["short_mm"]) else f" in {months}: the {word} got the water {'they need' if word.endswith('s') else 'it needs'}."))
                 if dry:
                     say.append(dry)
                 elif deep and out["tested"]:

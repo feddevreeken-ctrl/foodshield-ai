@@ -133,6 +133,17 @@ def _iri_quick_look() -> dict:
     }
 
 
+def _iri_probs(text: str) -> dict:
+    """El Niño odds per season from the issue's own sentences: "probability of El Niño falls to 97% in April-June and 69% in May-July".
+    Empty when the wording changes; the page then leaves the comparison out."""
+    out = {}
+    s = re.search(r"probability of El Ni\S+o (?:falls|drops|declines|rises|decreases|increases) to ([^.]{5,200})\.", text)
+    for pct, a, b in re.findall(r"(\d{1,3})% in ([A-Z][a-z]+)[\u2013\u2014-]([A-Z][a-z]+)", s.group(1) if s else ""):
+        if a.lower() in MONTHS and b.lower() in MONTHS and int(pct) <= 100:
+            out[f"{a[:3]}-{b[:3]}"] = int(pct)
+    return out
+
+
 def _iri_ccsr() -> dict:
     """The CCSR/IRI forecast site. It names the issue month ("Issued November 2026") but no day; the page
     states issues are "Released on or about the 19th of each month", and that stated day is used, read
@@ -154,6 +165,7 @@ def _iri_ccsr() -> dict:
         "published": pub.isoformat(),
         "date_precision": "month",
         "url": IRI_NEW_URL,
+        "probs": {"el_nino": _iri_probs(text)},
     }
 
 

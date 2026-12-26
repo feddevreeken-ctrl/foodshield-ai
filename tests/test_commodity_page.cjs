@@ -11,7 +11,7 @@ const ctx = vm.createContext({ console, Date, COMMODITY_META: META, LIVE: { trad
 ctx.window = ctx; ctx.loadTradeMatrix = () => Promise.resolve();
 const names = {}; cs.regions.forEach(r => { names[r.iso] = r.country; });
 ctx.CC_NAME = names;
-for (const f of ['fs-crop-signal', 'fs-effect', 'cmd-page', 'cmd-chart', 'cmd-risk', 'cmd-detail']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
+for (const f of ['fs-rules', 'fs-crop-signal', 'fs-effect', 'cmd-page', 'cmd-chart', 'cmd-risk', 'cmd-detail']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
 ctx.FSCrop.load = () => Promise.resolve(cs);
 let passed = 0; const test = (n, fn) => { fn(); passed++; console.log('ok - ' + n); };
 test('every monitored crop reaches a product page that lists it back, except the four without one', () => {
@@ -79,6 +79,40 @@ const ORD = { alert: 0, warning: 1, monitor: 2, watch: 3 };
     ctx._beefData = () => J('commodity_flows').commodities;
     const P = D.production({ dataKey: 'sugar' });
     assert.match(P.year, /2024\/25/); assert.match(P.note, /2024\/25/);
+  });
+  test('a water shortfall keeps its figure when none is usual, and a shortfall of 0 is not printed', () => {
+    const say = reason => D.reading({ reason, driver: { side: 'dry', when: 'earlier' } });
+    const dry = say('allAfrica reported on 10 Dec 2026: "Deliveries fell 48%." Our own reading agrees: Jul-Nov 2026: rain and soil water fell 71 mm short of the 575 mm the cocoa needs; none is usual. No year in 1991-2020 was as dry in these months. The harvest of Mar-Jun 2027 is the one that can suffer. From space the plants do not look weaker than usual. Not a warning: past harvests hold only 20 such dry spells, too few to show how often a poor crop follows.');
+    assert.equal(dry, 'Jul-Nov 2026: 71 mm short of the 575 mm the crop needs; usually none. No year in 1991-2020 was as dry in these months.');
+    assert.match(say('Jan-Mar 2026: rain and soil water fell 40 mm short of the 300 mm the palm needs; 6 mm short is usual. Only 2 of 30 years in 1991-2020 were as dry or drier in these months.'), /40 mm short of the 300 mm.*usually 6 mm short.*Only 2 of 30/);
+    assert.doesNotMatch(say('No unusual water shortage. May-Sep 2026: rain and soil water fell 0 mm short of the 609 mm the cocoa needs; none is usual.'), /0 mm|none is usual/i);
+    cs.regions.filter(g => g.level in ORD).forEach(g => assert.doesNotMatch(D.reading(g), /^None is usual|fell 0 mm|Not a warning/, g.id));
+  });
+  test('a news report that raised a level is named with its figure and the harvest it hits', () => {
+    const url = 'https://example.org/a', rep = { iso: 'CIV', crops: ['cocoa'], source: 'allAfrica', url, date: '2026-12-10', title: 'Deliveries plunge', text: 'Cocoa deliveries to ports fell 48% in November 2026 as drought cut output.' };
+    const reg = (id, months, witness) => ({ id, iso: 'CIV', level: 'warning', months_of_effect: months, witness });
+    const sup = { crops: ['cocoa'], regs: [reg('a', 'Mar-Jun 2027', { url }), reg('b', 'Feb-May 2027'), reg('c', 'Jul 2027-Feb 2028')] };
+    K.S.reports = [rep, { ...rep, url: 'https://example.org/unnamed' }];
+    assert.deepEqual(D.reported({ sup }).map(x => x.url), [url]);   // only the report a flagged region names as its witness
+    assert.equal(D.claim(rep), 'Cocoa deliveries to ports fell 48% in November 2026');
+    assert.equal(D.claim({ title: 'No figure here', text: 'Rain was poor.' }), 'No figure here');
+    assert.equal(D.hit(sup.regs.slice(0, 2)), 'Feb-Jun 2027');
+    assert.equal(D.hit(sup.regs), 'Feb 2027-Feb 2028');
+    assert.equal(D.hit([reg('d', null)]), '');
+    K.S.reports = [];
+  });
+  test('a measure with a start date ahead is announced, not in force', () => {
+    const R = ctx.FSRules, now = Date.parse('2026-12-26T00:00:00Z'), x = { source_url: 'https://example.org', commodity: 'wheat', effective_date: '2027-01-08', ends_date: '2027-07-08' };
+    assert(R.startsLater(x, now)); assert(!R.restrictionInForce(x, now));
+    assert(R.restrictionInForce({ ...x, effective_date: '2026-07-08' }, now));
+  });
+  test('the overview and the commodity page print the same flagged shares', () => {
+    const R = K.risk(rows);
+    assert(R.length > 10);
+    R.filter(x => x.r.mx).forEach(x => {
+      const A = D.atRisk(x.r, D.exporters(x.r));
+      assert(Math.abs(A.sum - x.sum) < 1e-6 && Math.abs(A.by.watch - x.watch) < 1e-6, x.r.m.dataKey + ' page ' + A.sum + '/' + A.by.watch + ' overview ' + x.sum + '/' + x.watch);
+    });
   });
   console.log(passed + ' passed');
 })().catch(e => { console.error(e); process.exit(1); });
