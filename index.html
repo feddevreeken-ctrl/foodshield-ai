@@ -3454,174 +3454,11 @@ body {
   color: var(--t2); width: 30px; height: 30px;
   border-radius: 7px; cursor: pointer; font-size: 14px;
 }
-.instr-eyebrow {
-  font-size: 11px; color: var(--accent); font-weight: 600;
-  text-transform:none; letter-spacing:normal; margin-bottom: 8px;
-}
-.instr-title { font-size: 24px; font-weight: 500; color: var(--t1); line-height: 1.2; letter-spacing: -0.01em; font-family: Geist, sans-serif; font-weight: 400; }
-.instr-title em { color: var(--accent); font-style: italic; }
-.instr-sub { font-size: 12px; color: var(--t2); margin-top: 8px; line-height: 1.6; max-width: 560px; }
-
-
-/* ════════════ v30.8 — ASYMMETRIC SPLIT-HERO LANDING (frontend-design skill) ════════════ */
-/* The sheet becomes a wide split canvas with atmosphere, not a stacked column. */
-#instructions-modal .instr-sheet {
-  max-width: 920px !important;
-  padding: 0 !important;
-  overflow: hidden;
-  background:
-    radial-gradient(90% 120% at 100% -10%, rgba(196,75,60,0.07), transparent 50%),
-    radial-gradient(80% 100% at -10% 110%, rgba(138,166,196,0.10), transparent 55%),
-    linear-gradient(150deg, var(--bg1), var(--bg0)) !important;
-  position: relative;
-}
-#instructions-modal .instr-sheet::before {
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background-image:radial-gradient(rgba(255,255,255,.016) 1px,transparent 1px);
-  background-size:24px 24px;
-}
-.instr-rev { animation: instrIn .55s cubic-bezier(.2,.75,.2,1) backwards; animation-delay: var(--d, 0s); }
-@keyframes instrIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
-
-.instr-split {
-  display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  position: relative; z-index: 1;
-}
-/* v42 fix — .instr-split creates a z-index:1 stacking context that painted OVER
-   the absolutely-positioned .instr-close (z-index:auto), so the ✕ was visible
-   but every click landed on .instr-left behind it. Users had to use "Skip".
-   Lift the close control above the split grid. */
+.instr-title { font-weight: 500; color: var(--t1); font-family: Geist, sans-serif; }
 #instructions-modal .instr-close { z-index: 4; }
-.instr-left {
-  padding: 44px 38px 34px;
-  border-right: 1px solid var(--b1);
-  display: flex; flex-direction: column;
-}
-.instr-eyebrow {
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--accent);
-  font-weight: 600; text-transform:none; letter-spacing:normal; margin-bottom: 18px;
-}
-.instr-title {
-  font-family: Geist, sans-serif; font-weight: 400;
-  font-size: 44px; line-height: 1.0; letter-spacing: -0.015em;
-  color: var(--t1); margin: 0 0 18px;
-}
-.instr-title em { font-style: italic; color: var(--accent); }
-.instr-sub { font-size: 13px; color: var(--t2); line-height: 1.65; margin-bottom: 22px; max-width: 42ch; }
-.instr-sub b { color: var(--t1); }
-/* live stat ribbon */
-.instr-stats {
-  display: flex; flex-wrap: wrap; gap: 10px 26px;
-  padding: 16px 0; margin-bottom: 22px;
-  border-top: 1px solid var(--b1); border-bottom: 1px solid var(--b1);
-}
-.instr-stat { display: flex; flex-direction: column; gap: 2px; }
-.instr-stat .v { font-family: Geist, sans-serif; font-size: 24px; line-height: .9; color: var(--t1); font-variant-numeric: tabular-nums; }
-.instr-stat .l { font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 11px; text-transform:none; letter-spacing:normal; color: var(--t3); }
-/* primary CTA — the type-as-hero action */
-.instr-cta-primary {
-  display: flex; align-items: center; gap: 14px; width: 100%;
-  background: var(--accent); border: none; border-radius: 11px;
-  padding: 15px 18px; cursor: pointer; text-align: left; font-family: inherit;
-  color: #0b0b0d; margin-bottom: auto;
-  box-shadow: 0 6px 24px rgba(138,166,196,0.22);
-  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
-}
-.instr-cta-primary:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 32px rgba(138,166,196,0.32); }
-.instr-cta-primary:focus-visible { outline:2px solid var(--accent); outline-offset: 3px; }
-.instr-cta-play {
-  width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px;
-  background: rgba(11,11,13,0.14); display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-}
-.instr-cta-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.instr-cta-lead { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
-.instr-cta-sub { font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 11px; letter-spacing:normal; opacity: .7; }
-.instr-cta-arrow { font-size: 18px; transition: transform .16s ease; }
-.instr-cta-primary:hover .instr-cta-arrow { transform: translateX(3px); }
-.instr-left-foot { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
-
-/* RIGHT — numbered path rail */
-.instr-right { padding: 44px 32px 30px; display: flex; flex-direction: column; }
-.instr-right-label {
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 11px; text-transform:none;
-  letter-spacing:normal; color: var(--t3); margin-bottom: 16px;
-}
-.instr-row {
-  display: flex; align-items: flex-start; gap: 14px; width: 100%;
-  background: transparent; border: none; border-top: 1px solid var(--b1);
-  padding: 16px 4px; cursor: pointer; text-align: left; font-family: inherit;
-  transition: background .15s ease, padding-left .15s ease;
-}
-.instr-row:hover { background: rgba(255,255,255,0.025); padding-left: 10px; }
-.instr-row:focus-visible { outline:2px solid var(--accent); outline-offset: -2px; }
-.instr-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.instr-row-title { font-family: Geist, sans-serif; font-size: 18px; font-weight: 400; color: var(--t1); letter-spacing: -.01em; line-height: 1.1; }
-.instr-row-desc { font-size: var(--fs-prose); color: var(--t3); line-height: 1.45; }
-.instr-row-arrow { color: var(--t-meta); font-size: 16px; transition: transform .15s ease, color .15s ease; }
-.instr-row:hover .instr-row-arrow { color: var(--accent); transform: translateX(3px); }
-.instr-right-foot { margin-top: auto; padding-top: 18px; }
-.instr-full-guide { margin-bottom: 14px; }
-.instr-right-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.instr-right-actions .instr-skip-label { margin-right: auto; }
-
-@media (max-width: 760px) {
-  #instructions-modal .instr-sheet { max-width: 520px !important; }
-  .instr-split { grid-template-columns: 1fr; }
-  .instr-left { border-right: none; border-bottom: 1px solid var(--b1); padding: 32px 26px 26px; }
-  .instr-right { padding: 26px 26px 24px; }
-  .instr-title { font-size: 30px; }
-}
-@media (prefers-reduced-motion: reduce){ .instr-rev{animation:none} .instr-cta-primary:hover,.instr-row:hover{transform:none} }
-
-/* "What's new" updates button */
-.instr-updates-btn {
-  display:inline-flex; align-items:center; gap:7px;
-  background: var(--bg2); border:1px solid var(--b2); border-radius: 3px;
-  color: var(--t2); font-family:inherit; font-size:12px; font-weight:500;
-  padding:8px 13px; cursor:pointer; margin-right:auto;
-  transition: border-color .15s ease, color .15s ease, background .15s ease;
-}
-.instr-updates-btn:hover { color: var(--t1); border-color: var(--accent); background: var(--bg3); }
-.instr-updates-dot {
-  width:7px; height:7px; border-radius:50%; background:#6ba36b;
-  box-shadow:none; 
-}
-@media (prefers-reduced-motion: reduce){ .instr-updates-dot{animation:none} }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@media (max-width:560px){ .instr-title {font-size:24px !important} }
 
 /* v21 — First-visit hint tooltip. Shown after the user closes the Quick
-   Start modal, ONCE per browser. Points at the map with a small wave +
-   directs them to either click or search. Auto-dismisses after 8s. */
+   Start modal, ONCE per browser. Directs them to click a country or search. Auto-dismisses after 8s. */
 .first-hint {
   position: fixed;
   bottom: 80px; left: 50%;
@@ -3643,20 +3480,7 @@ body {
   transform: translateX(-50%) translateY(0);
   pointer-events: auto;
 }
-.first-hint-wave {
-  font-size: 18px;
-  animation: hintWave 1.8s ease-in-out 2;
-  transform-origin: 70% 70%;
-}
-@keyframes hintWave {
-  0%, 100% { transform: rotate(0deg); }
-  20% { transform: rotate(14deg); }
-  40% { transform: rotate(-8deg); }
-  60% { transform: rotate(10deg); }
-  80% { transform: rotate(-4deg); }
-}
 .first-hint-text { line-height: 1.4; }
-.first-hint-text b { color: var(--accent); font-weight: 500; }
 .first-hint-close {
   background: transparent; border: 0; cursor: pointer;
   color: var(--t3); font-size: 14px; padding: 2px 6px; margin-left: 4px;
@@ -3776,65 +3600,6 @@ abbr.ac:hover, .ac:hover {
   .tour-card { max-width: calc(100vw - 32px); }
   .tour-card-title { font-size: 18px; }
 }
-
-.instr-linkedin {
-  display: inline-flex; align-items: center; gap: 5px;
-  margin-top: 10px;
-  padding: 4px 12px;
-  background: #0A66C2;
-  color: #fff; font-size: 11px; font-weight: 600;
-  border-radius: 5px; text-decoration: none;
-}
-.instr-body {
-  padding: 24px 28px;
-  display: flex; flex-direction: column; gap: 20px;
-  flex: 1; overflow-y: auto;
-}
-.instr-skip-label {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12px; color: var(--t3); cursor: pointer;
-}
-.instr-skip-label input { accent-color: var(--accent); }
-.instr-start-btn {
-  padding: 9px 22px;
-  background: var(--accent)22; border: 1px solid var(--accent)55;
-  color: var(--accent); border-radius: 8px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
-}
-.instr-start-btn:hover { background: var(--accent)44; }
-
-/* v21 (#20/#21) — collapsible full-guide + restructured footer */
-.instr-full-guide {
-  margin: 0 28px 14px;
-  border-top: 1px solid var(--b1);
-  padding-top: 14px;
-}
-.instr-full-summary {
-  cursor: pointer;
-  font-size: 12px; color: var(--t2); font-weight: 500;
-  letter-spacing:normal; text-transform:none;
-  padding: 6px 0;
-  list-style: none;
-  user-select: none;
-  outline: none;
-}
-.instr-full-summary::-webkit-details-marker { display: none; }
-.instr-full-summary:hover { color: var(--t1); }
-.instr-full-guide[open] .instr-full-summary {
-  color: var(--t1); margin-bottom: 12px;
-}
-
-.instr-skip-btn {
-  padding: 9px 18px;
-  background: transparent;
-  border: 1px solid var(--b3);
-  color: var(--t2); border-radius: 8px;
-  font-size: 12px; font-weight: 500; cursor: pointer;
-  font-family: inherit;
-  transition: color .15s, border-color .15s;
-}
-.instr-skip-btn:hover { color: var(--t1); border-color: var(--t3); }
-
 
 /* ── Bottom bar ─────────────────────────────────── */
 #bottom-bar {
@@ -5474,39 +5239,6 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
 }
 /* v22.2 — responsive overrides moved into per-component @media blocks */
 
-/* Methodology — visual weight bar */
-.meth-weight-bar {
-  display: flex;
-  height: 36px;
-  border-radius: 6px;
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-.meth-weight-bar > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(11,11,13,0.8);
-  transition: opacity .15s;
-  cursor: default;
-}
-.meth-weight-bar > div:hover { filter: brightness(1.1); }
-.meth-weight-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 18px;
-  font-size: 11px;
-  color: var(--t3);
-}
-.meth-weight-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.mwl-dot {
-  width: 8px; height: 8px; border-radius: 2px;
-}
-
 /* v21 — Methodology page accordions. Collapse the long sections (Live data
    pipeline, Source health, Primary sources, Forecasting steps, Limitations,
    v14 features) so the page opens at ~1 viewport instead of 6. */
@@ -5536,11 +5268,6 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
 .meth-acc summary:hover { background: rgba(255,255,255,.02); }
 .meth-acc summary:focus-visible { outline:2px solid var(--accent); outline-offset: -2px; }
 .meth-acc[open] summary { border-bottom: 1px solid var(--b1); }
-.meth-acc-marker {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--meth-rail, var(--accent));
-  flex-shrink: 0;
-}
 .meth-acc-title {
   font-size: 11px; font-weight: 700;
   color: var(--t1);
@@ -10045,29 +9772,6 @@ table.enso-tbl thead th:first-child { z-index:3; }
 .ct-brief-btn{margin-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb, var(--accent) 14%, transparent);border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);color:var(--accent);font-size:12px;font-weight:600;letter-spacing:normal;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;transition:background .12s;}
 .ct-brief-btn:hover{background:color-mix(in srgb, var(--accent) 24%, transparent);}
 .ct-brief-btn:disabled{opacity:.6;cursor:wait;}
-/* FDRS validation callout (Methodology page) */
-.fs-val{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--bg1)),var(--bg1));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--b2));border-radius:6px;padding:20px 22px;margin:0 0 4px;}
-.fs-val-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
-.fs-val-eyebrow{font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;letter-spacing:normal;color:var(--accent);font-weight:600;padding-top:6px;}
-.fs-val-auc{display:flex;align-items:center;gap:9px;flex:none;}
-.fs-val-auc-num{font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:30px;font-weight:700;color:var(--accent);line-height:1;}
-.fs-val-auc-lbl{font-size:11px;color:var(--t3);text-transform:none;letter-spacing:normal;line-height:1.35;}
-.fs-val-p {font-size: var(--fs-prose);color:var(--t2);line-height:1.6;margin:12px 0 8px;}
-.fs-val-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
-.fs-val-chip{font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:var(--t2);background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:3px 8px;}
-.fs-val-chip b{color:#c44b3c;}
-.fs-val-miss {font-size: var(--fs-prose);color:var(--t3);line-height:1.55;margin:8px 0;border-left:1px solid var(--b2);padding-left:10px;}
-.fs-val-note {font-size: var(--fs-prose);color:var(--t3);line-height:1.5;margin-top:10px;}
-.fs-val-note a{color:var(--accent);text-decoration:none;}
-/* Two-tier comparison (displayed score vs structural score) */
-.fs-val-tiers{width:100%;border-collapse:collapse;margin:10px 0 4px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;}
-.fs-val-tiers th{text-align:right;font-weight:600;color:var(--t3);text-transform:none;letter-spacing:normal;font-size:11px;padding:0 0 5px;border-bottom:1px solid var(--b1);}
-.fs-val-tiers th:first-child{text-align:left;}
-.fs-val-tiers td{text-align:right;color:var(--t2);padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--b1) 60%,transparent);}
-.fs-val-tiers td:first-child{text-align:left;color:var(--t1);}
-.fs-val-tiers tr.is-displayed td{color:var(--t1);font-weight:600;}
-.fs-val-tier-sub{display:block;font-family:'Geist',system-ui,sans-serif;font-size:11px;font-weight:400;color:var(--t3);letter-spacing:0;margin-top:2px;}
-.fs-val-circ {font-size: var(--fs-prose);color:var(--t2);line-height:1.55;margin:10px 0 0;}
 .fs-spark{display:flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer;}
 .fs-spark--block{flex-direction:column;align-items:flex-start;gap:6px;}
 .fs-spark--block svg{width:100%;height:auto;}
@@ -14468,8 +14172,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 @media (prefers-reduced-motion:reduce){#fs-boot{transition:none}.fsb-band,.fsb-scanlit{display:none}.fsb-hits circle,.fsb-steps li i{animation:none!important;opacity:1}}
 </style>
 <div class="fsb-wrap">
-  <div class="fsb-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5v6c0 5 3.5 8.5 8 10.5 4.5-2 8-5.5 8-10.5V5l-8-2.5z"/><path d="M9 12.2l2 2 4-4.4"/></svg><b>FoodShield</b><span>Food intelligence platform</span></div>
-  <p class="fsb-title">Reading the latest <em>satellite</em> and trade data</p>
+  <div class="fsb-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5v6c0 5 3.5 8.5 8 10.5 4.5-2 8-5.5 8-10.5V5l-8-2.5z"/><path d="M9 12.2l2 2 4-4.4"/></svg><b>Loading today's readings</b></div>
+  <p class="fsb-title">FoodShield watches the world's harvests and shows who depends on them</p>
   <div class="fsb-map"><svg viewBox="0 0 120 46" preserveAspectRatio="xMidYMid meet">
     <defs>
       <linearGradient id="fsb-g" x1="0" x2="1"><stop offset="0" stop-color="#8aa6c4" stop-opacity="0"/><stop offset=".85" stop-color="#8aa6c4" stop-opacity=".16"/><stop offset="1" stop-color="#8aa6c4" stop-opacity=".55"/></linearGradient>
@@ -14527,6 +14231,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     setTimeout(function () { try { boot.classList.add('fsb-out'); } catch (e) {} }, 250);
     setTimeout(function () { try { boot.remove(); } catch (e) {} }, 800);
   }
+  window.fsBootDone = finish;   /* the welcome panel ends this screen as soon as it can be used */
   setTimeout(finish, 8000);
   window.addEventListener('error', finish);
   if (document.readyState === 'complete') setTimeout(finish, 0);
@@ -15225,9 +14930,10 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
        narrative surface. Each sub-view keeps its own editorial header and,
        critically, its own sourcing/limitations prose in full. -->
   <style id="fs-about-r8">
-  /* 2026-12-21 round 8: About = answer, pipeline, levels, sources, limits, maker. Tokens only. */
-  #tab-about .about-head h2.editorial-headline { margin: 0 0 14px; max-width: 30ch; text-wrap: balance; }
-  #tab-about .about-head .editorial-standfirst { margin: 0 0 12px; }
+  /* 2026-12-26: About = what it can and cannot tell you, how a level is set, the country score, sources, maker. Tokens only. */
+  #tab-about h2.editorial-headline { margin: 0 0 14px; max-width: 30ch; text-wrap: balance; }
+  #tab-about .editorial-standfirst { margin: 0 0 12px; }
+  #tab-about .editorial-standfirst a { color: var(--accent); }
   @media (max-width: 640px) { #tab-about .viewswitch-btn { padding: 9px 10px; font-size: 14px; } }
   #tab-about .ab-sec { margin: 0 0 32px; }
   #tab-about .ab-lede a, #tab-about .ab-limits a, #tab-about .ab-note a { color: var(--accent); text-underline-offset: 3px; }
@@ -15242,27 +14948,38 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-lede { font-size: 14px; color: var(--t2); line-height: 1.6; margin: 0 0 18px; max-width: 70ch; }
   #tab-about .ab-lede b { color: var(--t1); font-weight: 500; }
   #tab-about .ab-num { font-variant-numeric: tabular-nums; }
-  /* Pipeline: five steps joined by solid arrows. */
-  #tab-about .ab-pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; counter-reset: none; }
-  #tab-about .ab-step { position: relative; border: 1px solid var(--b2); background: var(--bg2); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  #tab-about .ab-step::after { content: ""; position: absolute; top: 34px; right: -29px; width: 28px; height: 0; border-top: 1px solid var(--t3); }
-  #tab-about .ab-step::before { content: ""; position: absolute; top: 30px; right: -29px; border: 4px solid transparent; border-left:1px solid var(--b2); border-right: 0; }
-  #tab-about .ab-step:last-child::after, #tab-about .ab-step:last-child::before { display: none; }
-  #tab-about .ab-big { font-size: 30px; line-height: 1; color: var(--t1); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; min-height: 30px; }
-  #tab-about .ab-big small { font-size: 13px; font-weight: 400; color: var(--t2); letter-spacing: 0; margin-left: 4px; }
-  #tab-about .ab-name { font-size: 14px; color: var(--t1); font-weight: 500; line-height: 1.3; }
-  #tab-about .ab-sub { font-size: 12px; color: var(--t2); line-height: 1.5; }
+  /* Two lists: can and cannot. */
+  #tab-about .ab-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px 48px; }
+  /* Weights and level record: one hue, one scale, the usual rate as a line. */
+  #tab-about .ab-bar { position: relative; display: block; height: 10px; min-width: 90px; background: var(--b1); }
+  #tab-about .ab-bar i { position: absolute; inset: 0 auto 0 0; width: auto; height: auto; margin: 0; background: var(--accent); }
+  #tab-about .ab-bar u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--t1); }
+  #tab-about .ab-w { list-style: none; margin: 0 0 20px; padding: 0; max-width: 860px; }
+  #tab-about .ab-w li { display: grid; grid-template-columns: 210px minmax(0, 1fr) 200px 40px; gap: 4px 18px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--b1); font-size: 13px; color: var(--t2); }
+  #tab-about .ab-w b { color: var(--t1); font-weight: 500; font-size: 14px; }
+  #tab-about .ab-w em { font-style: normal; text-align: right; color: var(--t1); font-variant-numeric: tabular-nums; }
+  /* Methodology: plain folds on one rule each. */
+  #tab-about #methodology-body .meth-acc { background: none; border: 0; border-top: 1px solid var(--b1); border-radius: 0; margin: 0; }
+  #tab-about #methodology-body .meth-acc summary { padding: 14px 0; gap: 10px; border: 0; }
+  #tab-about #methodology-body .meth-acc-title { font-size: 16px; font-weight: 500; line-height: 1.35; }
+  #tab-about #methodology-body .meth-acc-chev { font-size: 16px; line-height: 1; color: var(--t2); }
+  #tab-about #methodology-body .meth-acc-body { padding: 0 0 24px; max-width: 960px; }
+  #tab-about #methodology-body .meth-acc .meth-acc .meth-acc-title { font-size: 14px; }
+  #tab-about .mth-dl { margin: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr); font-size: 13px; line-height: 1.6; }
+  #tab-about .mth-dl > * { margin: 0; padding: 10px 0; border-top: 1px solid var(--b1); }
+  #tab-about .mth-dl dt { color: var(--t1); font-weight: 500; padding-right: 20px; }
+  #tab-about .mth-dl dd { color: var(--t2); max-width: 75ch; }
+  #tab-about .mth-tbl { border-collapse: collapse; font-size: 13px; margin: 0 0 14px; font-variant-numeric: tabular-nums; }
+  #tab-about .mth-tbl :is(th, td) { text-align: left; padding: 6px 24px 6px 0; border-bottom: 1px solid var(--b1); color: var(--t2); font-weight: 400; }
+  #tab-about .mth-tbl thead th { color: var(--t3); font-size: 12px; }
   #tab-about .ab-rules i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; }
-  #tab-about .ab-links { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
-  #tab-about .ab-links a { color: var(--accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  #tab-about .ab-links a:hover { color: var(--t1); }
   #tab-about a:focus-visible, #tab-about summary:focus-visible { outline:2px solid var(--accent); outline-offset: 3px; }
-  #tab-about .ab-big:empty { display: none; }
   /* Level rules table. */
-  #tab-about .ab-rules { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.55; }
+  #tab-about .ab-rules { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 13px; line-height: 1.55; }
   #tab-about .ab-rules th { text-align: left; font-weight: 500; color: var(--t3); font-size: 12px; padding: 0 14px 8px 0; border-bottom: 1px solid var(--b2); }
-  #tab-about .ab-rules td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--b1); vertical-align: top; color: var(--t2); }
+  #tab-about .ab-rules td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--b1); vertical-align: middle; color: var(--t2); }
   #tab-about .ab-rules td:first-child { color: var(--t1); font-weight: 500; white-space: nowrap; }
+  #tab-about .ab-rules td.n small { font-size: 12px; color: var(--t3); }
   #tab-about .ab-rules td.n { text-align: right; color: var(--t1); font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
   #tab-about .ab-rules th.n { text-align: right; padding-right: 0; white-space: nowrap; }
   #tab-about .ab-rules .n { padding-left: 24px; }
@@ -15292,19 +15009,22 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-limits b { color: var(--t1); font-weight: 500; }
   #tab-about .ab-nodata { color: var(--t3); font-size: 13px; }
   @media (max-width: 1100px) {
-    #tab-about .ab-pipe { grid-template-columns: 1fr; gap: 22px; }
-    #tab-about .ab-step::after { top: auto; bottom: -22px; right: auto; left: 28px; width: 0; height: 21px; border-top: 0; border-left: 1px solid var(--t3); }
-    #tab-about .ab-step::before { top: auto; bottom: -23px; right: auto; left: 24px; border: 4px solid transparent; border-top: 6px solid var(--t3); border-bottom: 0; }
     #tab-about .ab-srcs { columns: 1; }
   }
   @media (max-width: 600px) {
     #tab-about .ab-h { font-size: 18px; }
-    #tab-about .ab-rules thead { display: none; }
-    #tab-about .ab-rules tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 12px; border-bottom: 1px solid var(--b1); padding: 8px 0; }
+    #tab-about .ab-two { grid-template-columns: 1fr; }
+    #tab-about .ab-rules { font-size: 12px; }
+    #tab-about .ab-rules :is(th, td) { padding-right: 8px; }
+    #tab-about .ab-rules .n { padding-left: 4px; }
+    #tab-about .ab-bar { min-width: 48px; }
+    #tab-about .ab-w li { grid-template-columns: minmax(0, 1fr) 40px; }
+    #tab-about .ab-w li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+    #tab-about .ab-w li > .ab-bar { grid-row: 3; grid-column: 1 / -1; }
+    #tab-about .mth-dl { grid-template-columns: 1fr; }
+    #tab-about .mth-dl dd { border-top: 0; padding-top: 0; }
     #tab-about .ab-grp > summary { flex-wrap: wrap; }
     #tab-about .ab-grp > summary .meta { font-size: 12px; }
-    #tab-about .ab-rules td { border: 0; padding: 2px 0; }
-    #tab-about .ab-rules td.rule { grid-column: 1 / -1; grid-row: 2; }
   }
   </style>
   <div id="tab-about" class="tab-page">
@@ -15318,8 +15038,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <!-- 2026-12-21 round 8: answer first. What FoodShield is, then the live counts (filled by _aboutMethodFill
              from crop_signals via fsFlaggedHarvests, and by the manifest block near line 22713 for the source ids). -->
         <div class="editorial-header about-head">
-          <h2 class="editorial-headline">FoodShield uses live satellite and trade data to flag food-supply trouble early, <em>by crop region and by country</em>.</h2>
-          <p class="editorial-standfirst">For sourcing, trading and country-risk desks: a fast, sourced first read before a deeper dive.</p>
+          <h2 class="editorial-headline">FoodShield flags harvests in trouble and shows which countries depend on them</h2>
+          <p class="editorial-standfirst">It is a first read for commodity buyers, food-security analysts and journalists. Check the primary source before you act on it.</p>
         </div>
         <div id="about-body" class="fade-in"></div>
       </div>
@@ -15327,28 +15047,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
       <div class="subview" id="subview-methodology" role="tabpanel" aria-labelledby="viewbtn-methodology">
         <!-- v22.1 — editorial header -->
         <div class="editorial-header">
-          <div class="editorial-headline">The score, its weights and its inputs, <em>on one page</em>.</div>
-          <div class="editorial-dateline">
-            <span class="dot"></span>
-            <span id="methodology-dateline">Dated from the data manifest</span>
-          </div>
-          <div class="editorial-standfirst">
-            The <b>Food Disruption Risk Score</b> is one 0-100 composite per country, built from <b>nine components drawn from public data</b>. The score on a country page is that composite plus a bounded live adjustment. The weights, the inputs and the formula are below, so any score can be recomputed by hand.
-          </div>
-          <div class="editorial-colophon">
-            <span class="src">Built from</span>
-            <span class="sep">·</span>
-            <span>FAO</span><span class="sep">·</span>
-            <span>USDA PSD</span><span class="sep">·</span>
-            <span>World Bank</span><span class="sep">·</span>
-            <span>IMF</span><span class="sep">·</span>
-            <span>IPC</span><span class="sep">·</span>
-            <span>FEWS NET</span><span class="sep">·</span>
-            <span>HDX HAPI (ACLED)</span><span class="sep">·</span>
-            <span>ND-GAIN</span><span class="sep">·</span>
-            <span>INFORM</span><span class="sep">·</span>
-            <span>UN Comtrade</span>
-          </div>
+          <h2 class="editorial-headline">How the country risk score is calculated</h2>
+          <p class="editorial-standfirst">Each country gets one number from 0 to 100, built from nine parts, plus a limited adjustment for what is happening now. The weights are a judgement. How crop levels are set is on <a href="/?tab=about" onclick="event.preventDefault();showTab('about')">About</a>.</p>
         </div>
         <div id="methodology-body" class="fade-in"></div>
       </div>
@@ -15535,43 +15235,44 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 /* Brand: one wordmark, the tagline under it. */
 #topbar .brand-sub { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--t3); }
 
-/* Landing */
-#instructions-modal .instr-sheet { max-width: 880px !important; max-height: calc(100dvh - 40px); overflow-y: auto !important; overscroll-behavior: contain;
-  background: var(--bg1) !important; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+/* Landing (2026-12-26): one column. What the site is, for whom, a map of the regions at risk, three dated facts,
+   one main action. Filled by _fillLanding(). */
+#instructions-modal .instr-sheet { max-width: 860px !important; max-height: calc(100dvh - 40px); overflow-y: auto !important; overscroll-behavior: contain;
+  display: block; padding: 32px 36px 28px !important; border-radius: 10px; background: var(--bg1) !important; }
 #instructions-modal .instr-sheet::before { display: none; }
-#instructions-modal .instr-split { grid-template-columns: 1.15fr 1fr; }
-#instructions-modal .instr-left { padding: 40px 36px 30px; gap: 0; }
-#instructions-modal .instr-brandline { font-size: 13px; color: var(--t2); margin-bottom: 22px; }
-#instructions-modal .instr-brandline b { color: var(--t1); font-weight: 600; }
-#instructions-modal .instr-brandline span { color: var(--t3); margin-left: 6px; }
-#instructions-modal .instr-title { font-size: 40px; line-height: 1.04; letter-spacing: -0.012em; margin: 0 0 16px; text-wrap: balance; }
-#instructions-modal .instr-sub { font-size: 14px; line-height: 1.6; color: var(--t2); max-width: 46ch; margin: 0 0 18px; }
-#instructions-modal .instr-proof { font-size: 14px; line-height: 1.55; color: var(--t2); margin: 0 0 26px; padding: 12px 0; border-top: 1px solid var(--b1); border-bottom: 1px solid var(--b1); font-variant-numeric: tabular-nums; }
-#instructions-modal .instr-proof b { color: var(--t1); font-weight: 600; }
-#instructions-modal .instr-proof a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-#instructions-modal .instr-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: auto; }
-#instructions-modal .instr-open { background: var(--accent); color: #0b0b0d; border: 0; border-radius: 6px; padding: 11px 20px; font-weight: 600; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; transition: filter .15s ease; }
+#instructions-modal .instr-title { font-size: 30px; line-height: 1.12; letter-spacing: -.01em; margin: 0 48px 8px 0; max-width: 36ch; text-wrap: balance; }
+#instructions-modal .instr-for { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0 0 20px; }
+#instructions-modal .instr-map { margin: 0; }
+#instructions-modal .instr-map-box { position: relative; }
+#instructions-modal .instr-map svg { display: block; width: 100%; height: auto; aspect-ratio: 120 / 36; }
+#instructions-modal .instr-map-land { fill: var(--b3); }
+#instructions-modal .instr-map-hits circle { animation: none; }
+#instructions-modal .instr-map-lab { position: absolute; transform: translateY(-50%); font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; padding: 0 8px; text-shadow: 0 0 3px var(--bg1), 0 0 3px var(--bg1), 0 0 3px var(--bg1); }
+#instructions-modal .instr-map-lab.is-left { transform: translate(-100%, -50%); }
+#instructions-modal .instr-map figcaption { font-size: 12px; line-height: 1.5; color: var(--t2); margin-top: 8px; min-height: 18px; }
+#instructions-modal .instr-map figcaption i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+#instructions-modal .instr-map figcaption span { margin-right: 14px; white-space: nowrap; }
+#instructions-modal .instr-facts { list-style: none; margin: 16px 0 24px; padding: 0; min-height: 132px; font-size: 14px; line-height: 1.5; color: var(--t2); }
+#instructions-modal .instr-facts li { display: grid; grid-template-columns: minmax(0, 1fr) 212px; gap: 4px 28px; padding: 10px 0; border-top: 1px solid var(--b1); }
+#instructions-modal .instr-facts li:first-child { font-size: 16px; line-height: 1.45; color: var(--t1); }
+#instructions-modal .instr-facts b { color: var(--t1); font-weight: 600; }
+#instructions-modal .instr-facts small { font-size: 12px; line-height: 1.5; color: var(--t3); padding-top: 2px; }
+#instructions-modal .instr-actions { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
+#instructions-modal .instr-open { background: var(--accent); color: var(--bg0); border: 0; border-radius: 6px; padding: 0 20px; min-height: 44px; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer; }
 #instructions-modal .instr-open:hover { filter: brightness(1.08); }
-#instructions-modal .instr-open:focus-visible, #instructions-modal .instr-tour-link:focus-visible { outline:2px solid var(--accent); outline-offset: 3px; }
-#instructions-modal .instr-tour-link { background: none; border: 0; padding: 6px 0; color: var(--t1); font-weight: 500; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--b3); }
-#instructions-modal .instr-tour-link:hover { text-decoration-color: var(--t1); }
-#instructions-modal .instr-tour-link span { color: var(--t3); text-decoration: none; display: inline-block; margin-left: 4px; font-weight: 400; }
-#instructions-modal .instr-skip-label { margin-top: 18px; font-size: 12px; color: var(--t3); display: inline-flex; gap: 7px; align-items: center; }
-#instructions-modal .instr-right { padding: 40px 32px 30px; display: flex; flex-direction: column; justify-content: center; }
-#instructions-modal .instr-right-h { font-size: 13px; color: var(--t3); margin: 0 0 6px; padding: 0 4px; }
-#instructions-modal .instr-row { padding: 15px 4px; }
-#instructions-modal .instr-row:last-child { border-bottom: 1px solid var(--b1); }
-#instructions-modal .instr-row-title { font-size: 18px; }
-#instructions-modal .instr-row-desc { font-size: 13px; color: var(--t2); }
+#instructions-modal .instr-link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--t1); font-size: 14px; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--t4); }
+#instructions-modal .instr-link:hover { text-decoration-color: var(--t1); }
+#instructions-modal :is(.instr-open, .instr-link, .instr-close):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 760px) {
-  #instructions-modal { padding: 12px; align-items: flex-start; }
-  #instructions-modal .instr-sheet { max-height: calc(100dvh - 24px); }
-  #instructions-modal .instr-split { grid-template-columns: 1fr; }
-  #instructions-modal .instr-left { padding: 26px 22px 22px; }
-  #instructions-modal .instr-right { padding: 8px 22px 22px; }
-  #instructions-modal .instr-title { font-size: 30px; }
-  #instructions-modal .instr-actions { margin-top: 0; }
-  #instructions-modal .instr-row { min-height: 44px; }
+  #instructions-modal { padding: 12px; }
+  #instructions-modal .instr-sheet { max-height: calc(100dvh - 24px); padding: 20px 18px 16px !important; }
+  #instructions-modal .instr-title { font-size: 24px; margin-right: 40px; }
+  #instructions-modal .instr-map-lab { display: none; }
+  #instructions-modal .instr-for { margin-bottom: 14px; }
+  #instructions-modal .instr-facts { margin: 12px 0 14px; font-size: 13px; }
+  #instructions-modal .instr-facts li { grid-template-columns: 1fr; gap: 0; padding: 8px 0; }
+  #instructions-modal .instr-facts li:first-child { font-size: 14px; }
+  #instructions-modal .instr-actions .instr-open { width: 100%; }
 }
 
 /* Footer: brand + tagline | links and the report request | trust figures. */
@@ -15617,39 +15318,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 .tour-card-step .tour-keys { color: var(--t3); margin-left: 8px; font-weight: 400; }
 @media (max-width: 700px) { .tour-card-step .tour-keys { display: none; } }
 
-/* 2026-12-21 round 8b: welcome panel. One lede, the live count, a dot snapshot of flagged growing regions,
-   three ways in by visitor type, then the tour. */
-#instructions-modal .instr-title { font-size: 30px; line-height: 1.08; letter-spacing: -.01em; margin: 0 0 18px; max-width: 19ch; }
-#instructions-modal .instr-proof { margin: 0; border-bottom: 0; padding: 12px 0 10px; }
-#instructions-modal .instr-snap { margin: 0 0 24px; padding: 0 0 12px; border-bottom: 1px solid var(--b1); }
-#instructions-modal .instr-snap svg { display: block; width: 100%; height: auto; aspect-ratio: 120 / 46; }
-#instructions-modal .instr-snap-land { fill: #3d3d4a; }
-#instructions-modal .instr-snap-hits circle { opacity: 0; animation: instrHit .7s cubic-bezier(.16,1,.3,1) forwards; }
-@keyframes instrHit { from { opacity: 0; } to { opacity: 1; } }
-#instructions-modal .instr-snap figcaption { margin-top: 8px; font-size: 12px; color: var(--t3); display: flex; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; }
-#instructions-modal .instr-snap-key { display: inline-flex; align-items: center; gap: 5px; color: var(--t2); }
-#instructions-modal .instr-snap-key i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-#instructions-modal .instr-open span { font-weight: 400; opacity: .7; margin-left: 6px; }
-#instructions-modal .instr-skip-btn { color: var(--t2); text-decoration-color: var(--b2); }
-#instructions-modal .instr-right { padding: 64px 30px 30px; }
-#instructions-modal a.instr-row { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; padding: 18px 4px; }
-#instructions-modal a.instr-row:last-child { border-bottom: 1px solid var(--b1); }
-#instructions-modal .instr-row-desc { color: var(--t2); }
-#instructions-modal .instr-row-to { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); white-space: nowrap; transition: color .15s ease; }
-#instructions-modal .instr-row-to svg { width: 14px; height: 14px; transition: transform .2s cubic-bezier(.16,1,.3,1); }
-#instructions-modal a.instr-row:hover .instr-row-to { color: var(--accent); }
-#instructions-modal a.instr-row:hover .instr-row-to svg { transform: translateX(3px); }
-@media (max-width: 760px) {
-  #instructions-modal .instr-title { font-size: 24px; max-width: none; }
-  #instructions-modal .instr-snap { margin-bottom: 18px; }
-  #instructions-modal .instr-right { padding: 4px 22px 22px; }
-  #instructions-modal a.instr-row { padding: 14px 2px; }
-  #instructions-modal .instr-row-to { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { #instructions-modal .instr-snap-hits circle { animation: none; opacity: 1; } }
-
-/* 2026-12-21 round 8b: tour. Segmented progress, one live figure per step, a spotlight that glides between
-   targets, and a bottom sheet on phones. */
+/* 2026-12-21 round 8b: tour. Segmented progress, a spotlight that glides between targets, and a bottom sheet on phones. */
 #tour-overlay .tour-card { width: 384px; padding: 14px 20px 16px; border-radius: 10px; background: var(--bg1); border: 1px solid var(--b2);
   box-shadow: 0 24px 60px -18px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.35); }
 #tour-overlay .tour-card-progress { display: flex; gap: 3px; margin: 0 0 12px; }
@@ -15664,11 +15333,9 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tour-overlay .tour-x svg { width: 14px; height: 14px; }
 #tour-overlay .tour-card-main.tour-in { animation: tourIn .4s cubic-bezier(.16,1,.3,1); }
 @keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-#tour-overlay .tour-card-title { font-size: 24px; margin-bottom: 10px; }
-#tour-overlay .tour-card-fig { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; padding: 9px 0; border-top: 1px solid var(--b1); border-bottom: 1px solid var(--b1); }
-#tour-overlay .tour-card-fig b { font: 400 30px/1 Geist, sans-serif; color: var(--t1); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-#tour-overlay .tour-card-fig span { font-size: 12px; line-height: 1.4; color: var(--t2); }
-#tour-overlay .tour-card-body { font-size: 13px; line-height: 1.55; color: var(--t2); margin-bottom: 16px; max-width: 46ch; }
+#tour-overlay .tour-card-title { font-size: 18px; font-weight: 500; line-height: 1.3; margin-bottom: 8px; }
+#tour-overlay .tour-card-body { font-size: 14px; line-height: 1.55; color: var(--t2); margin-bottom: 16px; max-width: 46ch; }
+#tour-overlay .tour-card-body b { color: var(--t1); font-weight: 600; }
 #tour-overlay .tour-card-actions { justify-content: space-between; }
 #tour-overlay .tour-btn { min-height: 32px; padding: 6px 14px; }
 #tour-overlay .tour-skip { border-color: transparent; padding-left: 0; color: var(--t3); }
@@ -15680,8 +15347,6 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 @keyframes tourPing { from { box-shadow: 0 0 0 0 rgba(138,166,196,.5); } to { box-shadow: 0 0 0 12px rgba(138,166,196,0); } }
 #tour-overlay .tour-card.tour-sheet { width: auto; max-width: none !important; max-height: 52dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
 #tour-overlay .tour-card.tour-sheet.tour-sheet-top { border-radius: 0 0 14px 14px; border-width: 0 0 1px; padding-top: calc(12px + env(safe-area-inset-top)); }
-#tour-overlay .tour-sheet .tour-card-title { font-size: 24px; margin-bottom: 8px; }
-#tour-overlay .tour-sheet .tour-card-fig b { font-size: 24px; }
 #tour-overlay .tour-sheet .tour-card-body { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) {
   #tour-overlay .tour-spotlight { transition: none; }
@@ -15689,54 +15354,22 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 }
 </style>
 <!-- Instructions modal -->
-<!-- 2026-12-16 landing rebuild: one line on what FoodShield does, one live proof point read from
-     data/crop_signals.json by _fillLandingProof() (no number in this markup), four ways in, one
-     primary action. The old stat ribbon, What's new chip, LinkedIn button and full-guide fold are gone:
-     the footer carries the links and the figures. -->
+<!-- 2026-12-26 landing: what the site is, for whom, and what is happening today. No number in this markup: the map and the
+     facts are written by _fillLanding() from the data files, and a fact whose data is missing is left out. -->
 <div id="instructions-modal" class="instr-modal-hidden">
   <div class="instr-sheet" onclick="event.stopPropagation()">
-    <button class="instr-close" onclick="closeInstructions()" aria-label="Close" title="Close (Esc)">✕</button>
-    <div class="instr-split">
-      <div class="instr-left">
-        <div class="instr-brandline instr-rev" style="--d:0s"><b>FoodShield</b> <span>Food intelligence platform</span></div>
-        <!-- 2026-12-21 round 8b: one lede, the live count, a snapshot of the flagged regions, three ways in by
-             visitor type, then the tour. Count and dots come from crop_signals via fsFlaggedHarvests and FSDotMap. -->
-        <h1 class="instr-title instr-rev" id="instr-title-id" style="--d:.05s">Live satellite and trade data that flag food-supply trouble early, by crop region and by country.</h1>
-        <p class="instr-proof instr-rev" id="instr-proof" style="--d:.12s" hidden></p>
-        <figure class="instr-snap instr-rev" id="instr-snap" style="--d:.18s" hidden>
-          <svg viewBox="0 0 120 46" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="instr-snap-cap"><g class="instr-snap-land"></g><g class="instr-snap-hits"></g></svg>
-          <figcaption id="instr-snap-cap"></figcaption>
-        </figure>
-        <div class="instr-actions instr-rev" style="--d:.24s">
-          <button class="instr-start-btn instr-open" onclick="closeInstructions(); setTimeout(startTour, 250);">Take the tour <span id="instr-tour-n"></span></button>
-          <button class="instr-tour-link instr-skip-btn" onclick="closeInstructions()">Skip</button>
-        </div>
-        <label class="instr-skip-label instr-rev" style="--d:.3s"><input type="checkbox" id="instr-skip"> Don't show this again</label>
-      </div>
-      <nav class="instr-right" aria-label="Start where your work is">
-        <p class="instr-right-h instr-rev" style="--d:.16s">Start where your work is</p>
-        <a class="instr-row instr-rev" style="--d:.2s" href="/?tab=commodities" onclick="event.preventDefault(); closeInstructions(); showTab('commodities');">
-          <span class="instr-row-main">
-            <span class="instr-row-title">Sourcing and trading</span>
-            <span class="instr-row-desc">Prices, supply flags and top exporters for each staple.</span>
-          </span>
-          <span class="instr-row-to">Commodities<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="instr-row instr-rev" style="--d:.26s" href="/?tab=ensowater" onclick="event.preventDefault(); closeInstructions(); showTab('ensowater');">
-          <span class="instr-row-main">
-            <span class="instr-row-title">Logistics</span>
-            <span class="instr-row-desc">Canals, grain ports and shipping lanes under El Niño.</span>
-          </span>
-          <span class="instr-row-to">El Niño shipping<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a class="instr-row instr-rev" style="--d:.32s" href="/?tab=country" onclick="event.preventDefault(); closeInstructions(); showTab('country');">
-          <span class="instr-row-main">
-            <span class="instr-row-title">Strategy and analysis</span>
-            <span class="instr-row-desc">Risk score, suppliers, crops and live shocks for any country.</span>
-          </span>
-          <span class="instr-row-to">Country reports<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-      </nav>
+    <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)">✕</button>
+    <h1 class="instr-title" id="instr-title-id">FoodShield watches the world's harvests and shows who depends on them</h1>
+    <p class="instr-for">For commodity buyers, food-security analysts and journalists.</p>
+    <figure class="instr-map" id="instr-map">
+      <div class="instr-map-box"><svg viewBox="0 6 120 36" role="img" aria-labelledby="instr-map-cap"><g class="instr-map-land"></g><g class="instr-map-hits"></g></svg><div id="instr-map-labs" aria-hidden="true"></div></div>
+      <figcaption id="instr-map-cap"></figcaption>
+    </figure>
+    <ul class="instr-facts" id="instr-facts" aria-label="Today"><li>Reading today's data…</li></ul>
+    <div class="instr-actions">
+      <button class="instr-start-btn instr-open" onclick="closeInstructions(); showTab('warning');">See the harvests at risk</button>
+      <button class="instr-link" onclick="closeInstructions(true); startTour();">Take the tour<span id="instr-tour-n"></span></button>
+      <button class="instr-link" onclick="closeInstructions()">Explore the map</button>
     </div>
   </div>
 </div>
@@ -22915,7 +22548,6 @@ async function loadLiveData() {
   // v41 — keep the methodology dateline honest (real data date, not a hardcoded month).
   // No viewer-facing staleness banner: freshness is fixed at the source (data refresh),
   // not surfaced as an alarm on the live site.
-  try { if (typeof updateMethodologyDateline === 'function') updateMethodologyDateline(); } catch(e) {}
   // v34 — live data mutates c.fdrs; drop the featured-preview memo so the card recomputes.
   try { window.__featuredPreviewCache = undefined; } catch(e) {}
 
@@ -34295,7 +33927,7 @@ function scrollTradeMethod(){
   if (typeof showTab === 'function') showTab('methodology');
   setTimeout(()=>{
     const el = document.getElementById('method-trade-formulas');
-    if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    if (el) { el.open = true; el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }, 180);
 }
 
@@ -37935,24 +37567,31 @@ function renderAboutTab() {
   const el = document.getElementById('about-body');
   if (!el || el.dataset.rendered) return;
   el.dataset.rendered = '1';
-  /* 2026-12-21 round 8: the method sections (pipeline, levels, check, sources, limits) are drawn by
-     _aboutMethodFill from the data files; the maker's note, licenses and contact below are kept as they were. */
+  /* The sections with figures are drawn by _aboutMethodFill from the data files; the maker's note, licenses and contact
+     are fixed text. */
   el.innerHTML = `
-    <section class="ab-sec" aria-labelledby="ab-pipe-h">
-      <h3 class="ab-h" id="ab-pipe-h">How a warning is made</h3>
-      <ol class="ab-pipe" id="ab-pipe" aria-label="From satellite readings to reports, in five steps"><li class="ab-step"><span class="ab-nodata">Loading the crop levels…</span></li></ol>
+    <section class="ab-sec" id="ab-know">
+      <div class="ab-two">
+        <div><h3 class="ab-h">What it can tell you</h3><ul class="ab-limits" id="ab-can"><li>Loading the crop levels…</li></ul></div>
+        <div><h3 class="ab-h">What it cannot tell you</h3><ul class="ab-limits" id="ab-limits"><li>Whether a harvest will fail or where a price will go. A level says where to look.</li></ul></div>
+      </div>
     </section>
 
     <section class="ab-sec" aria-labelledby="ab-rules-h">
-      <h3 class="ab-h" id="ab-rules-h">Three levels, each a written rule</h3>
-      <p class="ab-lede" id="ab-rules-lede">The rule text below is read from the crop-signal file itself.</p>
+      <h3 class="ab-h" id="ab-rules-h">How a crop level is set</h3>
       <div id="ab-rules"></div>
+    </section>
+
+    <section class="ab-sec" aria-labelledby="ab-score-h">
+      <h3 class="ab-h" id="ab-score-h">How the country score works</h3>
+      <p class="ab-lede">The score runs from 0 to 100 and measures how exposed a country's food supply is to trade, climate, conflict and price shocks. It does not measure hunger, so a country with a low score can still have people in crisis.</p>
+      <ul class="ab-limits" id="ab-score"></ul>
     </section>
 
     <section class="ab-sec" aria-labelledby="ab-src-h">
       <h3 class="ab-h" id="ab-src-h">Where the data comes from</h3>
       <p class="ab-lede" id="ab-src-lede">Loading the source count…</p>
-      <details class="ab-fold ab-allsrc"><summary>See every source, by kind</summary>
+      <details class="ab-fold ab-allsrc"><summary>Every source and its latest date</summary>
         <p class="ab-note">The date is the newest data the source states, else the last fetch. No feed charges money: OpenAQ needs a free API key, and ACLED is read through HDX HAPI.</p>
         <div class="ab-srcs" id="ab-srcs"><span class="ab-nodata">Loading the source list…</span></div>
       </details>
@@ -37995,13 +37634,6 @@ function renderAboutTab() {
       </details>
     </section>
 
-    <section class="ab-sec" aria-labelledby="ab-lim-h">
-      <h3 class="ab-h" id="ab-lim-h">What it cannot tell you</h3>
-      <ul class="ab-limits" id="ab-limits">
-        <li>A level is a flag to look closer, not a yield or price forecast.</li>
-      </ul>
-    </section>
-
     <section class="ab-sec ab-who" aria-labelledby="ab-who-h">
       <h3 class="ab-h" id="ab-who-h">Who built it</h3>
       <p class="ab-lede">Fedde Vreeken, a student at Erasmus University Rotterdam. Where does the score over- or under-state what you see on your desk? Tell me on <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener">LinkedIn</a> or at <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
@@ -38026,7 +37658,7 @@ function renderAboutTab() {
    Waits for each file; a section whose file never arrives says so instead of showing a number. */
 function _aboutMethodFill(tries) {
   const $ = id => document.getElementById(id);
-  if (!$('ab-pipe')) return;
+  if (!$('ab-rules')) return;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const hd = s => {
     if (!s) return null; const t = String(s);
@@ -38038,7 +37670,7 @@ function _aboutMethodFill(tries) {
   const val = (typeof LIVE !== 'undefined' && LIVE && LIVE.fdrs_validation) || null;
   const haveCrop = window.FSCrop && typeof FSCrop.load === 'function';
   if ((!haveCrop || !man || !val) && tries < 40) { setTimeout(() => _aboutMethodFill(tries + 1), 400); if (tries) return; }
-  if (tries && $('ab-pipe').dataset.done) return;
+  if (tries && $('ab-rules').dataset.done) return;
 
   /* Sources grouped by kind. The manifest has no kind field, so the source id decides; first match wins. */
   const KINDS = [
@@ -38060,58 +37692,53 @@ function _aboutMethodFill(tries) {
   const nKind = id => (groups[id] || []).length;
 
   const draw = d => {
-    const f = d ? fsFlaggedHarvests(d) : null;
-    const meta = (d && d._meta) || {}, asof = meta.as_of || {};
-    const regions = d && Array.isArray(d.regions) ? d.regions.length : null;
-    const nCountries = d && d.country_crops ? Object.keys(d.country_crops).length : null;
-    const nCrops = d && d.crops ? Object.keys(d.crops).length : null;
-    const COL = (window.FSCrop && FSCrop.colour) || { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a' };
+    const meta = (d && d._meta) || {}, asof = meta.as_of || {}, regs = (d && d.regions) || [], R = (d && d.chance_record) || null;
+    const gb = n => Number(n).toLocaleString('en-GB'), go = (t, l) => `<a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=' + t}" onclick="event.preventDefault();showTab('${t}')">${l}</a>`;
+    const li = a => a.filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    const COL = (window.FSCrop && FSCrop.colour) || {};
     const sq = k => window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(k, 13) + ' ' : `<i style="background:${COL[k]}" aria-hidden="true"></i>`;
+    if (!d) { $('ab-can').innerHTML = '<li>The crop levels did not load, so today\'s counts are missing.</li>'; $('ab-rules').innerHTML = '<p class="ab-nodata">The level rules did not load from the crop-signal file.</p>'; }
 
-    /* Pipeline. */
-    const feeds = srcOk ? nKind('sat') + nKind('wx') : null;
-    const lag = [asof.vhi && `vegetation to ${hd(asof.vhi)}`, asof.rain && `rain to ${hd(asof.rain)}`, asof.soil && `soil and heat to ${hd(asof.soil)}`].filter(Boolean).join(', ');
-    const href = t => (location.protocol === 'file:' ? '' : '/') + '?tab=' + t;
-    const step = (big, small, name, sub, extra) => `<li class="ab-step"><div class="ab-big">${big == null ? '' : `<span class="ab-num">${big}</span>`}${small ? `<small>${small}</small>` : ''}</div><div class="ab-name">${name}</div>${sub ? `<div class="ab-sub">${sub}</div>` : ''}${extra || ''}</li>`;
-    $('ab-pipe').innerHTML = [
-      step(feeds, feeds == null ? '' : 'feeds', 'Satellites and stations', 'Vegetation, rain, soil and heat.'),
-      step(regions == null ? null : regions.toLocaleString('en-GB'), regions == null ? '' : 'growing regions', 'Mapped crop areas', nCrops && nCountries ? `${nCrops} crop types in ${nCountries} countries.` : ''),
-      step(3, 'levels', 'Written rules', 'Only observed readings set a level. Forecasts can lift it one step.'),
-      step(f ? f.n : (d ? 0 : null), d ? 'crops flagged' : '', f ? `in ${f.countries} countries` : 'Flagged crops',
-        f ? `A crop is one crop in one country. As of ${esc(f.asOf)}.` : (d ? 'None flagged in the latest crop levels.' : 'The crop levels did not load.')),
-      step(null, '', 'Reports', 'Each flag opens its readings, rule and source.',
-        `<div class="ab-links"><a href="${href('warning')}" onclick="event.preventDefault();showTab('warning')">Early warning list</a><a href="${href('commodities')}" onclick="event.preventDefault();showTab('commodities')">Commodity pages</a><a href="${href('global')}" onclick="event.preventDefault();showTab('global')">Map and country reports</a></div>`)
-    ].join('');
-
-    /* Level rules, read from data.rules ("Levels: alert = ...; warning = ...; watch = ..."). */
-    const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
-    const lvBlock = (rulesTxt.match(/Levels:([\s\S]*?)(?:\n\S|$)/) || [])[1] || '';
-    const flat = lvBlock.replace(/\s+/g, ' ');
-    const rule = {}; let m; const re = /\b(alert|warning|watch)\s*=\s*([^;]+)/g;
-    while ((m = re.exec(flat))) if (!rule[m[1]]) rule[m[1]] = m[2].trim().replace(/\.$/, '');
-    const counts = (d && d.counts) || {};
-    if (rule.alert || rule.warning || rule.watch) {
-      $('ab-rules-lede').innerHTML = 'Where the chance of a poor harvest is tested, it sets the level: Watch from 28%, Warning from 36%, Alert from 50%. Elsewhere each observed reading (vegetation, rain, soil, heat) scores 1 or 2 points, and the points decide, up to Warning.';
-      $('ab-rules').innerHTML = `<table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Rule where no chance is tested</th><th scope="col" class="n">Crops now</th><th scope="col" class="n">Growing regions now</th></tr></thead><tbody>${
-        ['watch', 'warning', 'alert'].map(k => `<tr><td>${sq(k)}${k[0].toUpperCase() + k.slice(1)}</td><td class="rule">${esc((rule[k] || 'not stated').replace(/^./, c => c.toUpperCase()))}.</td><td class="n">${f ? f.levels[k] + ' crops' : ''}</td><td class="n">${counts[k] != null ? counts[k] + ' growing regions' : ''}</td></tr>`).join('')
-      }</tbody></table><details class="ab-fold"><summary>Read every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
-    } else {
-      $('ab-rules').innerHTML = '<p class="ab-nodata">The rule text did not load from the crop-signal file.</p>';
-    }
-
-    /* Limits, live where the data states them. */
+    /* Can and cannot. */
+    if (d) $('ab-can').innerHTML = li([
+      `Which of ${gb(regs.length)} growing regions in ${Object.keys(d.country_crops || {}).length} countries have a crop in trouble, and which reading says so: ${go('warning', 'Early warning')}.`,
+      `Which countries buy a crop, from whom and how much: ${go('commodities', 'Commodities')} and ${go('country', 'Country reports')}.`,
+      `How exposed each country's food supply is, on one scale: ${go('ranks', 'Rankings')}.`
+    ]);
+    const lag = [asof.vhi && `plant health to ${hd(asof.vhi)}`, asof.rain && `rain to ${hd(asof.rain)}`, asof.soil && `soil and heat to ${hd(asof.soil)}`].filter(Boolean).join(', ');
     const unmon = d && Array.isArray(d.unmonitored) ? d.unmonitored.length : null;
-    /* Country-score check, one line from data/fdrs_validation.json. */
-    const auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
-    const aucLine = auc && isFinite(auc.auc)
-      ? `A country in IPC or FEWS NET crisis scores above one that is not ${Math.round(auc.auc * 100)}% of the time (AUC <b>${Number(auc.auc).toFixed(2)}</b>${auc.n_crisis != null ? `, ${auc.n_crisis} crisis countries of ${auc.n_total}` : ''}), measured at the same time, not ahead. ${fsIpcEndedLine(val)} <a href="${(location.protocol === 'file:' ? '' : '/') + '?tab=methodology'}" onclick="event.preventDefault();showTab('methodology')">Score method</a>`
-      : '';
-    $('ab-limits').innerHTML = [
-      'A level is a flag to look closer, not a yield or price forecast. A scenario is never a forecast either.',
-      lag ? `Satellite readings lag: ${esc(lag)}. A reading over 21 days old counts as no reading.` : '',
-      unmon != null ? `<b>${unmon}</b> crop-country pairs are not watched yet: no cited crop calendar or no mapped crop area. Area shares come from the national statistics office where it publishes area by province, else CROPGRIDS (about 2020), and, for the US, USDA NASS: harvested area and not production.` : '',
-      aucLine
-    ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    $('ab-limits').innerHTML = li([
+      'Whether a harvest will fail or where a price will go. A level says where to look.',
+      R && R.caught_pct != null ? `That a place without a flag is safe. <b>About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests got no flag</b> in the test on ${R.years[0]}-${R.years[1]}.` : '',
+      lag ? `What happened in the last few days. The readings run to different dates: ${esc(lag)}. One more than 21 days old is not used.` : '',
+      unmon ? `Anything about ${unmon} country crops that have no cited crop calendar or no mapped area yet.` : ''
+    ]);
+
+    /* Levels: the lines come from the rule text in the file, the record from data.chance_record. */
+    const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
+    const line = /Watch = (\d+)% or more, Warning = (\d+)%, Alert = (\d+)%/.exec(rulesTxt), pts = /stands (\d+) points or more above/.exec(rulesTxt.replace(/\s+/g, ' '));
+    const at = line ? { watch: +line[1], warning: +line[2], alert: +line[3] } : {};
+    const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
+    const flagged = regs.filter(r => ['alert', 'warning', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
+    if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
+      <table class="ab-rules"><thead><tr><th scope="col">Level</th>${line ? '<th scope="col">Chance needed</th>' : ''}${R ? `<th scope="col">Past seasons that ended poor (line: ${R.usual_pct}% is usual)</th><th scope="col" class="n"></th>` : ''}<th scope="col" class="n">Regions now</th></tr></thead><tbody>${
+      ['alert', 'warning', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + k[0].toUpperCase() + k.slice(1)}</td>${line ? `<td>${at[k] ? at[k] + '% or more' : 'lower'}</td>` : ''}${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
+    }</tbody></table>
+      <ul class="ab-limits" style="margin-top:14px">${li([
+        R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
+        pts ? `A Warning or Alert must also stand ${pts[1]} points above the usual chance in that region.` : '',
+        flagged.length ? `<b>${tested} of today's ${flagged.length} flags have a tested chance.</b> The others follow written rules on plant health, rain, soil and heat, and those stop at Warning.` : '',
+        'A forecast or El Niño can raise a level by one step, and only where no chance is tested.'
+      ])}</ul>
+      <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
+
+    /* Country score: weights from js/fdrs.js, the check from data/fdrs_validation.json. */
+    const W = FoodShieldScore.weights, pc = i => Math.round(W[i] * 100) + '%', auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
+    $('ab-score').innerHTML = li([
+      `Nine parts make the score. The largest are dependence on imported staples (${pc(0)}), how few countries supply its imports (${pc(1)}) and the ability to pay (${pc(7)}).`,
+      auc && isFinite(auc.auc) ? `Against hunger data it does not use: pick one country in crisis and one that is not, and the one in crisis has the higher base score ${Math.round(auc.auc * 100)} times in 100. That describes the present and is no test of prediction.` : '',
+      go('methodology', 'Weights, formula and known weak points')
+    ]);
   };
 
   /* Sources. */
@@ -38135,97 +37762,13 @@ function _aboutMethodFill(tries) {
   }
 
   if (haveCrop) {
-    FSCrop.load().then(d => { draw(d); $('ab-pipe').dataset.done = man && val ? '1' : ''; }).catch(() => draw(null));
+    FSCrop.load().then(d => { draw(d); $('ab-rules').dataset.done = man && val ? '1' : ''; }).catch(() => draw(null));
   } else if (tries >= 40) draw(null);
 }
 
 // ════════════════════════════════════════════════════
-// INSTRUCTIONS
+// WELCOME PANEL
 // ════════════════════════════════════════════════════
-const INSTRUCTIONS = [
-  {
-    icon: '🗺️', title: 'Global Map',
-    body: 'The main screen shows every tracked country coloured by its Food Disruption Risk Score (FDRS). Click any country to open its full profile: score components, suppliers, imports, AI narrative and 2030 modelled outlook. Use the filter panel (top-right) to narrow by region or risk band.'
-  },
-  {
-    icon: '📡', title: 'Trade Flow Atlas',
-    body: 'With a country profile open, scroll down to the <b>Trade Flow Atlas</b> panel. Choose a direction (Imports or Exports), optionally select a specific commodity chip, then click <b>Show flows on map</b>. Arcs animate on the map and a breakdown panel appears showing source countries, volumes and trading companies.'
-  },
-  {
-    icon: '⚡', title: 'Live Disturbances',
-    body: 'The <b>Disturbances</b> tab pulls real-time events from GDACS, ReliefWeb, IPC/Cadre Harmonisé phase analyses and FEWS NET outlooks. Turn on <b>Conflict and shocks</b> in the Risk score map layers to see conflict outlines and hazard markers. Click any event card to see affected countries (each clickable to open its profile), expected duration, food impact and commodities at risk.'
-  },
-  {
-    icon: '⚗️', title: 'Scenario Stress Test',
-    body: 'Go to <b>Scenario Stress Test</b> and pick one or more shocks (drought, conflict, fertilizer spike…). Tune severity with the slider. Switch to <b>Single country</b> mode to focus on specific nations. Hit <b>Run scenario analysis</b> to see which countries cross risk thresholds and by how much.'
-  },
-  {
-    icon: '📈', title: '2030 Modelled Outlook',
-    body: 'The <b>2030 Modelled Outlook</b> tab projects FDRS to 2030 from two measured trends, population growth and food output (no new shock, current climate trajectory, current trade policy). These are <em>modelled scenarios: not predictions</em>: they show what the model produces if today\'s trends continue. Use them to identify worsening trajectories before conditions deteriorate, then stress them in the Scenario Stress Test.'
-  },
-  {
-    icon: '⚖️', title: 'Country Comparison',
-    body: 'The <b>Compare</b> tab lets you select up to 4 countries and view them side-by-side. You get overlaid radar charts, a component breakdown table, and a shared modelled FDRS backcast since 2018, anchored at the current data date.'
-  },
-  {
-    icon: '🌾', title: 'Commodity Drill-Down',
-    body: 'The <b>Commodities</b> tab shows live price and change data for 10 key food commodities. Click any card to see which countries depend on it as importers and which produce and export it: each clickable to open the full country profile.'
-  },
-  {
-    icon: '🏢', title: 'Company Risk Tracker',
-    body: 'The <b>Companies</b> tab lets you search any food company or supplier by name. Each company gets an <b>Exposure Score</b>: a weighted average of the FDRS scores across every country it sources from. Drill into a company to see a full breakdown: which countries, which commodities, and what risk tier each represents.'
-  },
-  {
-    icon: '📊', title: 'Live Market Data',
-    body: 'The <b>Sources</b> tab is the market-benchmark layer: the FAO Food Price Index and the World Bank Pink Sheet commodity references, read from the JSON snapshots this build ships with. Both upstreams publish monthly; the data cron re-commits the snapshots and the page reloads them on each visit. Nothing is fetched from an API while you are looking at the tab, so there is no refresh button to press.'
-  },
-  {
-    icon: '📉', title: 'Illustrative FDRS reconstruction since 2018',
-    body: 'Country profiles carry a <b>modelled backcast</b> of the risk score from 2018 to today, reconstructed from the current score and known global shock years (2020 COVID-19, 2022 Ukraine war, 2023 El Niño), not observed historical FDRS values. It is labelled "modeled" everywhere in the UI.'
-  },
-  {
-    icon: '🤖', title: 'AI Risk Narratives',
-    body: 'Each country profile includes a <b>deterministic risk brief</b> that synthesises FDRS components, historical trend, active live shocks, and 2030 outlook from the actual sourced data layer: no LLM, no API call. Every claim in the narrative is traceable to a specific signal in the source-health table.'
-  },
-  {
-    icon: '🔬', title: 'Methodology',
-    body: 'The <b>Methodology</b> tab explains exactly how the FDRS is computed: formula, component weights, data sources and validation approach. Accessible from the nav bar or the bottom bar at any time.'
-  },
-];
-
-function renderInstructionsBody() {
-  const el = document.getElementById('instructions-body');
-  if (!el) return;
-  const tabMap = {
-    'Global Map': 'global',
-    'Trade Flow Atlas': 'trade',
-    'Live Disturbances': 'livedata',
-    'Scenario Simulator': 'scenario',   // legacy alias — keep for old deep links
-    'Scenario Stress Test': 'scenario',
-    'Forecast 2030': 'forecast',
-    '2030 Modelled Outlook': 'forecast',
-    'Country Comparison': 'compare',
-    'Commodity Drill-Down': 'commodities',
-    'Company Risk Tracker': 'companies',
-    'Live Market Data': 'livedata',
-    'Illustrative FDRS reconstruction since 2018': 'country',
-  };
-  el.innerHTML = INSTRUCTIONS.map((item, i) => {
-    const tab = tabMap[item.title];
-    return `
-    <div style="display:flex;gap:14px;align-items:flex-start;">
-      <div style="width:36px;height:36px;border-radius:3px;background:var(--accent-bg);border:1px solid var(--accent-dim);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${item.icon}</div>
-      <div style="flex:1;">
-        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:5px;">
-          <div style="font-size:12px;font-weight:700;color:var(--t1);">${i+1}. ${item.title}</div>
-          ${tab ? `<button onclick="closeInstructions();showTab('${tab}');" style="margin-left:auto;background:transparent;border:none;color:var(--accent);font-size:11px;font-weight:500;font-family:inherit;cursor:pointer;padding:0;">Try it →</button>` : ''}
-        </div>
-        <div style="font-size:var(--fs-prose);color:var(--t2);line-height:1.75;">${item.body}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
 // v21 (#9) — focus-trap state for the onboarding modal (and reusable for other
 // dialogs). Stores the element that opened the modal so we can return focus on
 // close, plus a keydown handler that traps Tab inside the dialog.
@@ -38264,53 +37807,7 @@ function _releaseFocusTrap(modal) {
   _modalReturnFocus = null;
 }
 
-// v30.9 — ECC fix: landing stat ribbon was hardcoded (183/41/3,991/34) and would
-// go stale. Compute the live figures from the actual dataset on open.
-function _fillLandingStats(){
-  try {
-    const set = (id,val)=>{ const el=document.getElementById(id); if(el&&val!=null) el.textContent = val; };
-    const d = (typeof _beefData==='function') ? _beefData() : null;
-    if (d) {
-      const keys = Object.keys(d).filter(k => d[k] && Array.isArray(d[k].flows));
-      let flows = 0; const ctry = new Set();
-      keys.forEach(k => d[k].flows.forEach(f => { flows++; if(f.from)ctry.add(f.from); if(f.to)ctry.add(f.to); }));
-      ctry.delete('EU');
-      set('instr-stat-commodities', keys.length);
-      set('instr-stat-flows', flows.toLocaleString('en-US'));
-    }
-    // v30.11 — use the SAME canonical sovereign count as the map rail (UN members,
-    // excluding US states, non-UN territories, and dups) so the landing headline
-    // matches "Countries tracked" everywhere (193), not the raw 214 non-US rows.
-    if (typeof COUNTRIES !== 'undefined' && COUNTRIES.length) {
-      const seen = new Set();
-      const terr = (typeof NON_UN_TERRITORIES !== 'undefined') ? NON_UN_TERRITORIES : new Set();
-      const sov = COUNTRIES.filter(c => {
-        if (!c || !c.iso) return false;
-        if (String(c.iso).startsWith('US-')) return false;
-        if (terr.has(c.iso)) return false;
-        if (seen.has(c.iso)) return false;
-        seen.add(c.iso); return true;
-      }).length;
-      set('instr-stat-countries', sov);
-    }
-    // live pipelines from the source manifest if present.
-    // v79 — this read two things that never existed: LIVE.source_manifest (the
-    // loader assigns LIVE.manifest) and an array-shaped `sources` (it is a dict
-    // keyed by source id). Both fell through, so the stat stayed pinned at the
-    // hardcoded 34 no matter what the manifest said. Read summary.total_sources.
-    try {
-      const man = (typeof LIVE!=='undefined' && LIVE) ? LIVE.manifest : null;
-      const n = (man && man.summary && Number(man.summary.total_sources))
-        || (man && man.sources ? Object.keys(man.sources).length : null);
-      if (n) set('instr-stat-pipelines', n);
-    } catch(e){}
-  } catch(e){}
-}
-
-/* 2026-12-16 landing proof point: flagged crop-country pairs from data/crop_signals.json via FSCrop, with
-   the file's own as-of date. FSCrop loads at the end of the body, so wait for it; hide the line if the data
-   does not come, never show a fallback number. */
-/* One count of flagged crop-country pairs, shared by the welcome modal and the "Now" strip (js/fs-now-strip.js).
+/* One count of flagged crop-country pairs, shared by the boot screen, About and the "Now" strip (js/fs-now-strip.js).
    d = FSCrop.load() result. Returns null when nothing is flagged or the file has no as-of date. */
 function fsFlaggedHarvests(d) {
   const lv = { alert: 0, warning: 0, watch: 0 }, isos = new Set(); let n = 0;
@@ -38325,50 +37822,84 @@ function fsFlaggedHarvests(d) {
   return n && asOf ? { n, countries: isos.size, levels: lv, asOf, regions } : null;
 }
 window.fsFlaggedHarvests = fsFlaggedHarvests;
-function _fillLandingProof(tries) {
-  const el = document.getElementById('instr-proof');
-  if (!el) return;
-  if (!window.FSCrop || typeof FSCrop.load !== 'function') {
-    if ((tries || 0) < 20) setTimeout(() => _fillLandingProof((tries || 0) + 1), 250);
-    return;
+/* Landing (2026-12-26). Map and first fact: data/crop_signals.json regions[] at Alert and Warning, and their tested chance.
+   Pacific: data/enso_outlook.json cases.observed (NOAA CPC). Prices: data/fao_ffpi.json, latest month against the same month
+   a year earlier. A fact whose data is missing is left out; there is no fallback number. */
+function _landingFacts(d) {
+  const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+  const name = r => { const c = byISO(r.iso); return (c && c.name) || r.country || r.iso; };
+  const day = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+  const out = [];
+  if (d && Array.isArray(d.regions) && d.as_of_date) {
+    const al = d.regions.filter(r => r.level === 'alert'), wa = d.regions.filter(r => r.level === 'warning').length;
+    const by = new Map(); al.forEach(r => { const c = name(r), k = String(r.crop_label || r.crop).toLowerCase(); by.has(c) || by.set(c, new Set()); by.get(c).add(k); });
+    const where = and([...by].slice(0, 4).map(([c, k]) => and([...k]) + ' in ' + c)) + (by.size > 4 ? ' and ' + (by.size - 4) + ' more countries' : '');
+    /* "even chance" only when every Alert carries a tested chance of 50% or more */
+    const even = al.length && al.every(r => r.chance && r.chance.tested && r.chance.pct >= 50), one = al.length === 1;
+    const total = d.regions.length.toLocaleString('en-GB');
+    out.push([al.length
+      ? `<b>${al.length} growing region${one ? ' has' : 's have'} ${even ? 'at least an even chance of a poor harvest' : (one ? 'a crop' : 'crops') + ' at Alert, the highest level'}</b>: ${where}. ${wa} more are at Warning, of ${total} watched.`
+      : `<b>No growing region is at Alert.</b> ${wa} of the ${total} watched ${wa === 1 ? 'is' : 'are'} at Warning.`, 'FoodShield crop levels, ' + day(d.as_of_date)]);
   }
-  FSCrop.load().then(d => {
-    const f = fsFlaggedHarvests(d);
-    if (!f) { el.hidden = true; return; }
-    const { n, countries, asOf, regions } = f;
-    el.innerHTML = `<b>${n} crop${n === 1 ? '' : 's'} flagged in ${countries} countr${countries === 1 ? 'y' : 'ies'}</b> (${regions} growing region${regions === 1 ? '' : 's'}), as of ${asOf}. ` +
-      `<a href="/?tab=warning" onclick="event.preventDefault(); closeInstructions(); showTab('warning');">See the list</a>`;
-    el.hidden = false;
-    /* 2026-12-21 round 8b: snapshot of the flagged growing regions, fixed-size dots on the boot screen's land mask. */
-    const snap = document.getElementById('instr-snap');
-    if (snap && window.FSDotMap) {
-      snap.querySelector('.instr-snap-land').innerHTML = FSDotMap.land(.3);
-      snap.querySelector('.instr-snap-hits').innerHTML = FSDotMap.hits(d.regions, .7, FSCrop.colour);
-      const rl = { alert: 0, warning: 0, watch: 0 };
-      (d.regions || []).forEach(r => { if (r && rl[r.level] != null) rl[r.level]++; });
-      document.getElementById('instr-snap-cap').innerHTML = 'Flagged growing regions, as of ' + asOf + ': ' + ['alert', 'warning', 'watch'].filter(k => rl[k])
-        .map(k => `<span class="instr-snap-key"><i style="background:${FSCrop.colour[k]}"></i>${FSCrop.word[k]} ${rl[k]}</span>`).join(' ');
-      snap.hidden = false;
-    }
-  }).catch(() => { el.hidden = true; });
+  const o = LIVE.enso_outlook && LIVE.enso_outlook.cases && LIVE.enso_outlook.cases.observed;
+  const q = /^([A-Z]{3}) (\d{4})/.exec((o && o.label) || '');
+  if (o && typeof o.oni_raw === 'number' && q) {
+    const v = o.oni_raw, a = Math.abs(v), val = (v > 0 ? '+' : '') + v.toFixed(1) + ' °C';
+    const say = a < 0.5 ? `<b>The tropical Pacific is neutral</b>: ${val} against normal, inside the 0.5 °C that would mark El Niño or La Niña.`
+      : `<b>${v > 0 ? 'El Niño' : 'La Niña'} is ${a >= 2 ? 'very strong' : a >= 1.5 ? 'strong' : a >= 1 ? 'moderate' : 'weak'}</b>: the tropical Pacific is ${a.toFixed(1)} °C ${v > 0 ? 'warmer' : 'cooler'} than normal. ${v > 0 ? 'El Niño' : 'La Niña'} starts at 0.5 °C.`;
+    const MON3 = { DJF: 'Dec-Feb', JFM: 'Jan-Mar', FMA: 'Feb-Apr', MAM: 'Mar-May', AMJ: 'Apr-Jun', MJJ: 'May-Jul', JJA: 'Jun-Aug', JAS: 'Jul-Sep', ASO: 'Aug-Oct', SON: 'Sep-Nov', OND: 'Oct-Dec', NDJ: 'Nov-Jan' };
+    out.push([say, `NOAA CPC, ${MON3[q[1]] || q[1]} ${q[2]}`]);
+  }
+  const p = LIVE.ffpi && LIVE.ffpi.latest, ser = (LIVE.ffpi && LIVE.ffpi.series) || [];
+  const prev = p && ser.find(x => x.month === (+p.month.slice(0, 4) - 1) + p.month.slice(4));
+  if (p && p.fpi && prev && prev.fpi) {
+    const ch = (p.fpi / prev.fpi - 1) * 100;
+    out.push([`<b>World food prices are ${Math.abs(ch) < 0.5 ? 'about level with' : Math.abs(ch).toFixed(0) + '% ' + (ch > 0 ? 'higher' : 'lower') + ' than'} a year ago</b>, on the FAO Food Price Index (${p.fpi.toFixed(1)}).`,
+      'FAO, ' + new Date(p.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })]);
+  }
+  return out;
+}
+function _landingMap(d) {
+  const box = document.getElementById('instr-map'); if (!box || !window.FSDotMap) return;
+  const at = lv => d.regions.filter(r => r.level === lv && isFinite(r.lat) && isFinite(r.lon)), al = at('alert'), wa = at('warning');
+  box.querySelector('.instr-map-land').innerHTML = FSDotMap.land(.3);
+  box.querySelector('.instr-map-hits').innerHTML = FSDotMap.hits(al.concat(wa), .75, FSCrop.colour);
+  /* Alert countries by name; neighbours share one label so names never overlap. */
+  const groups = [];
+  al.forEach(r => { const [x, y] = FSDotMap.xy(r.lat, r.lon), c = byISO(r.iso), n = (c && c.name) || r.country || r.iso;
+    let g = groups.find(q => Math.abs(q.x - x) < 12 && Math.abs(q.y - y) < 7);
+    if (!g) groups.push(g = { x, y, x0: x, x1: x, ys: [], names: new Set() });
+    g.x0 = Math.min(g.x0, x); g.x1 = Math.max(g.x1, x); g.ys.push(y); g.names.add(n); });
+  /* step past the Warning dots beside the group, so a name does not cover them */
+  const dots = wa.map(r => FSDotMap.xy(r.lat, r.lon));
+  groups.forEach(g => { const y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length; dots.forEach(([x, dy]) => { if (Math.abs(dy - y) < 2 && x > g.x1 && x - g.x1 < 5) g.x1 = x; }); });
+  document.getElementById('instr-map-labs').innerHTML = groups.slice(0, 5).map(g => { const left = g.x1 > 84, y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length;
+    return `<span class="instr-map-lab${left ? ' is-left' : ''}" style="left:${((left ? g.x0 : g.x1) / 120 * 100).toFixed(1)}%;top:${((y - 6) / 36 * 100).toFixed(1)}%">${[...g.names].join(', ')}</span>`; }).join('');
+  document.getElementById('instr-map-cap').innerHTML = [['alert', al], ['warning', wa]].filter(x => x[1].length)
+    .map(([k, a]) => `<span><i style="background:${FSCrop.colour[k]}"></i>${FSCrop.word[k]}, ${a.length} growing region${a.length === 1 ? '' : 's'}</span>`).join('') + 'Poor harvest: more than 10% below the region\'s trend.';
+}
+function _fillLanding(tries) {
+  const el = document.getElementById('instr-facts'), t = tries || 0;
+  if (!el || document.getElementById('instructions-modal').classList.contains('instr-modal-hidden')) return;
+  const again = () => { if (t < 60) setTimeout(() => _fillLanding(t + 1), 250); };
+  if (!window.FSCrop || typeof FSCrop.load !== 'function') return again();
+  const show = d => {
+    const f = _landingFacts(d);
+    if (f.length) el.innerHTML = f.map(x => `<li><span>${x[0]}</span><small>${x[1]}</small></li>`).join('');
+    else if (t >= 60) el.innerHTML = '<li>Today\'s figures did not load.</li>';
+    if (f.length < 3) again();   /* El Niño and price files arrive after the crop levels */
+  };
+  FSCrop.load().then(d => { if (!t || !document.querySelector('#instr-map .instr-map-hits').childElementCount) _landingMap(d); show(d); }).catch(() => show(null));
 }
 
 function openInstructions() {
   const modal = document.getElementById('instructions-modal');
   if (!modal) return;
-  // v21 (#22) — restore "Don't show again" checkbox state from localStorage,
-  // so the user sees their previous choice next time the modal is re-opened
-  // (e.g. via the bottom-bar Quick Start button).
-  try {
-    const sk = document.getElementById('instr-skip');
-    if (sk) sk.checked = localStorage.getItem('foodshield_skip_intro') === '1';
-  } catch (e) {}
-  renderInstructionsBody();
-  _fillLandingStats();
-  _fillLandingProof();
-  try { document.getElementById('instr-tour-n').textContent = TOUR_STEPS.length + ' steps'; } catch (e) {}
+  try { document.getElementById('instr-tour-n').textContent = ' (' + TOUR_STEPS.length + ' steps)'; } catch (e) {}
   _modalReturnFocus = document.activeElement;
   modal.classList.remove('instr-modal-hidden');
+  try { if (window.fsBootDone) fsBootDone(); } catch (e) {}
+  _fillLanding();
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'instr-title-id');
@@ -38377,23 +37908,16 @@ function openInstructions() {
   _trapFocusInModal(modal);
 }
 
-function closeInstructions() {
+/* Closing it any way marks it as seen: it introduces the site once per browser. The tour stays in the footer. */
+function closeInstructions(toTour) {
   const modal = document.getElementById('instructions-modal');
   if (!modal) return;
   modal.classList.add('instr-modal-hidden');
   _releaseFocusTrap(modal);
   try {
-    if (document.getElementById('instr-skip')?.checked) {
-      localStorage.setItem('foodshield_skip_intro', '1');
-    } else {
-      // Don't persist — show again next time unless explicitly skipped
-      localStorage.removeItem('foodshield_skip_intro');
-    }
-  } catch(e) {}
-  // v21 — first-visit hint. Show once per browser, only on first close
-  // (not when re-opening the modal from the bottom-bar Quick Start button).
-  try {
-    if (!localStorage.getItem('foodshield_hint_shown')) {
+    localStorage.setItem('foodshield_skip_intro', '1');
+    /* The map hint shows once, and not on top of the tour. */
+    if (!toTour && !localStorage.getItem('foodshield_hint_shown')) {
       localStorage.setItem('foodshield_hint_shown', '1');
       setTimeout(showFirstHint, 400);
     }
@@ -38411,8 +37935,7 @@ function showFirstHint() {
     el.id = 'first-hint';
     el.className = 'first-hint';
     el.innerHTML = `
-      <span class="first-hint-wave" aria-hidden="true">👋</span>
-      <span class="first-hint-text">Try <b>clicking a country</b> on the map, or use the <b>search bar</b> to look one up.</span>
+      <span class="first-hint-text">Click a country on the map, or search for one, to open its report.</span>
       <button class="first-hint-close" onclick="dismissFirstHint()" aria-label="Dismiss hint">×</button>
     `;
     document.body.appendChild(el);
@@ -38483,70 +38006,38 @@ function ac(code) {
 //   title, body    — plain-English copy
 //   before()       — optional setup (switch tab, open panel) before spotlight
 //                    can return a Promise or number ms-delay before spotlight
-/* 2026-12-16 — cut from 17 steps to 6, one per thing a visitor comes for: the map modes, early warning,
-   a country report, a commodity, El Niño, and the report request. Steps that switched map layers on (live
-   disturbances, trade flows) are gone, so the tour no longer has overlays to undo; endTour still resets them. */
-/* 2026-12-21 round 8b: retargeted to the round 8 surfaces (Now strip, map modes, map rail, the crop list on
-   Early warning, country report, commodity table, El Niño lead, report button). selector may be a list: the
-   first match with a visible box wins. fig(F) returns one live figure { v, l } from _tourFacts, or null when
-   the data is not there (never a fallback number). Body copy stays at two short sentences. */
+/* 2026-12-26: five steps, in the order a reader needs them: what is happening, which harvests, what it means for a
+   country, how the commodities compare, how far to trust it. selector may be a list: the first match with a visible box
+   wins. body(F) is one or two plain sentences; F comes from _tourFacts, and a sentence whose figure is missing is left
+   out (never a fallback number). */
 const _tourFacts = {};
 function _tourLoadFacts() {
   try {
     if (window.FSCrop && typeof FSCrop.load === 'function') FSCrop.load().then(d => {
-      const f = fsFlaggedHarvests(d);
-      _tourFacts.tracked = (d.regions || []).length;
-      if (f) Object.assign(_tourFacts, { n: f.n, countries: f.countries, regions: f.regions, asOf: f.asOf, levels: f.levels });
-      const crops = new Set();
-      Object.keys(d.country_crops || {}).forEach(iso => (d.country_crops[iso] || []).forEach(r => { if (r && f && f.levels[r.level] != null) crops.add(r.crop); }));
-      if (f) _tourFacts.crops = crops.size;
-      _tourRefreshFig();
+      const R = d.chance_record || {};
+      Object.assign(_tourFacts, { tracked: (d.regions || []).length, high: (d.regions || []).filter(r => r.level === 'alert' || r.level === 'warning').length,
+        right: R.right_pct, usual: R.flags_usual_pct, missed: R.caught_pct != null ? Math.round((100 - R.caught_pct) / 10) : null });
+      _tourRefreshBody();
     }).catch(() => {});
   } catch (e) {}
 }
-const _tourPl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const TOUR_STEPS = [
   {
     selector: '#fs-now',
-    title: 'Start with what changed',
-    fig: F => F.n ? { v: F.n, l: `crops flagged in ${_tourPl(F.countries, 'country', 'countries')}, as of ${F.asOf}` } : null,
-    body: 'This strip leads with the live count and the biggest open shocks. Each item opens the list or report behind it.',
+    title: 'Start with today',
+    body: F => (F.tracked ? `<b>${F.high} of ${F.tracked.toLocaleString('en-GB')}</b> growing regions are at Warning or Alert now. ` : '') + 'Click anything in this strip to open the list or report behind it.',
     before: () => {
       try { showTab('global'); } catch(e){}
       closePanelIfOpen();
-      try { if (window.FSSat && typeof FSSat.setMode === 'function') FSSat.setMode('satellite'); } catch(e) {}
       return 300;
     },
   },
   {
-    // js/fs-satellite.js builds #map-mode. 2026-12-20 owner: the map opens on Satellite, and the tour stays there.
-    selector: '#map-mode',
-    title: 'Three ways to read the map',
-    fig: F => F.tracked ? { v: F.tracked, l: 'growing regions read from satellite' } : null,
-    body: '<em>Satellite</em> shows the readings, <em>Risk score</em> colours each country 0-100, and <em>Early warning</em> marks the crop regions in trouble.',
-    before: () => {
-      try { showTab('global'); } catch(e){}
-      closePanelIfOpen();
-      return 250;
-    },
-  },
-  {
-    // the map rail (js/fs-sat-rail.js #sat-rail inside #global-rail); hidden on phones, where #global-rail stands in.
-    selector: ['#sat-rail', '#global-rail'],
-    title: 'What the satellite says now',
-    fig: F => F.regions ? { v: F.regions, l: 'growing regions flagged on the map' } : null,
-    body: 'The rail sums up the latest readings, each with its source and date. Click a region on the map for its full report.',
-    before: () => {
-      try { showTab('global'); } catch(e){}
-      closePanelIfOpen();
-      return 250;
-    },
-  },
-  {
     selector: '#ew-crop-list',
-    title: 'Crops in trouble now',
-    fig: F => F.levels ? { v: F.n, l: ['alert', 'warning', 'watch'].filter(k => F.levels[k]).map(k => F.levels[k] + ' ' + k).join(', ') } : null,
-    body: 'One row per crop and country, with the reading that set its level. Levels come from observed satellite data; forecasts can raise them one step at most.',
+    title: 'The harvests at risk',
+    body: F => F.right != null && F.usual != null && F.missed != null
+      ? `Of past Warnings and Alerts, <b>${F.right} in 100</b> ended in a poor harvest, where ${F.usual} is usual. About ${F.missed} in 10 poor harvests got no flag, so no flag does not mean safe.`
+      : 'Each row gives the reading behind the level and, where it is tested, the chance of a poor harvest.',
     before: () => {
       closePanelIfOpen();
       try { showTab('warning'); } catch(e){}
@@ -38557,9 +38048,8 @@ const TOUR_STEPS = [
   },
   {
     selector: '#sidepanel',
-    title: 'A country report',
-    fig: () => { try { const c = byISO('EGY'); if (c && c.fdrs != null) return { v: c.fdrs, l: `Egypt's risk score out of 100 (${riskLabel(c.fdrs)})` }; } catch (e) {} return null; },
-    body: 'We opened Egypt; click any country or search for one. The report shows what drives the score, where the staples come from and the shocks hitting it now.',
+    title: 'What it means for a country',
+    body: () => { let c = null; try { c = byISO('EGY'); } catch (e) {} return `This is Egypt${c && c.fdrs != null ? `, with a risk score of <b>${c.fdrs} out of 100</b>` : ''}: what drives the score, who supplies its staples and which crops are in trouble. Click any country on the map to open its report.`; },
     before: () => {
       try { showTab('global'); } catch(e){}
       try { selectCountry('EGY'); } catch(e){}
@@ -38569,9 +38059,8 @@ const TOUR_STEPS = [
   {
     // the commodity table (js/cmd-page.js) on Commodities.
     selector: ['#commodities-grid table', '#commodities-grid'],
-    title: 'Every staple in one table',
-    fig: F => F.crops ? { v: F.crops, l: 'commodities with a flagged crop somewhere' } : null,
-    body: 'Price, supply flag and top exporter per staple. Open one for its full brief, with each driver sourced and dated.',
+    title: 'Compare commodities',
+    body: 'Price, stocks and the share of world exports that grows in flagged fields, side by side. Click a commodity for its own page.',
     before: () => {
       closePanelIfOpen();
       try { showTab('commodities'); } catch(e){}
@@ -38580,25 +38069,13 @@ const TOUR_STEPS = [
     },
   },
   {
-    selector: ['#enso-lead-elnino', '#tab-elnino'],
-    title: 'El Niño 2026-27',
-    fig: () => { try { const o = LIVE.enso_outlook.cases.observed; if (o && o.oni_raw != null) return { v: (o.oni_raw > 0 ? '+' : '') + Number(o.oni_raw).toFixed(1), l: `Oceanic Niño Index, ${String(o.label || '').replace(/ observed$/, '')} (NOAA CPC)` }; } catch (e) {} return null; },
-    body: 'Follows the Pacific reading to harvests, shipping lanes and prices. Solid lines are observed, dashed lines modelled.',
+    selector: '#ab-know',
+    title: 'Check how far to trust it',
+    body: 'About lists what the site can and cannot tell you, how a level is set and every source. You can restart this tour from the footer.',
     before: () => {
-      closePanelIfOpen();
-      try { showTab('elnino'); } catch(e){}
+      try { showTab('about'); } catch(e){}
       try { window.scrollTo({ top: 0 }); } catch(e) {}
-      return 700;
-    },
-  },
-  {
-    selector: '#bb-report',
-    title: 'Get a report by email',
-    body: 'Ask for a brief on one country or crop; the email opens with your current view filled in. The tour stays in this footer.',
-    before: () => {
-      closePanelIfOpen();
-      try { showTab('global'); } catch(e){}
-      return 400;
+      return 600;
     },
   },
 ];
@@ -38610,13 +38087,9 @@ function _tourTarget(step) {
   }
   return null;
 }
-function _tourRefreshFig() {
-  const step = TOUR_STEPS[_tourIdx], el = document.getElementById('tour-card-fig');
-  if (!step || !el) return;
-  let f = null;
-  try { f = typeof step.fig === 'function' ? step.fig(_tourFacts) : null; } catch (e) { f = null; }
-  if (f && f.v != null && f.v !== '') { el.innerHTML = `<b>${f.v}</b><span>${f.l}</span>`; el.hidden = false; }
-  else { el.hidden = true; el.innerHTML = ''; }
+function _tourRefreshBody() {
+  const step = TOUR_STEPS[_tourIdx], el = document.getElementById('tour-card-body');
+  if (step && el) el.innerHTML = typeof step.body === 'function' ? step.body(_tourFacts) : step.body;
 }
 
 // Helper used by tour: close country side-panel without leaving any state behind
@@ -38630,6 +38103,7 @@ function closePanelIfOpen() {
 let _tourIdx = 0;
 let _tourResizeHandler = null;
 let _tourEscHandler = null;
+let _tourFollow = null;
 // v22 — track side-effects the tour caused so we can revert on end
 let _tourActivatedDisturbances = false;
 let _tourActivatedTFA = false;
@@ -38665,11 +38139,10 @@ function _ensureTourOverlay() {
         </div>
         <div class="tour-card-main" id="tour-card-main">
           <h2 class="tour-card-title" id="tour-card-title"></h2>
-          <div class="tour-card-fig" id="tour-card-fig" hidden></div>
           <div class="tour-card-body" id="tour-card-body"></div>
         </div>
         <div class="tour-card-actions">
-          <button class="tour-btn tour-skip" type="button" onclick="endTour()">Skip</button>
+          <button class="tour-btn tour-skip" type="button" onclick="endTour()">Skip tour</button>
           <div class="tour-card-buttons">
             <button class="tour-btn" type="button" id="tour-back" onclick="_tourGo(-1)">Back</button>
             <button class="tour-btn tour-btn-primary" type="button" id="tour-next" onclick="_tourGo(1)">Next</button>
@@ -38683,6 +38156,15 @@ function _ensureTourOverlay() {
     _tourResizeHandler = () => _positionTourStep();
     window.addEventListener('resize', _tourResizeHandler);
     window.addEventListener('scroll', _tourResizeHandler, true);
+  }
+  /* A target can still be sliding in or filling when the spotlight lands (the country report does): follow it. */
+  if (!_tourFollow) {
+    let last = '';
+    _tourFollow = setInterval(() => {
+      const el = TOUR_STEPS[_tourIdx] && _tourTarget(TOUR_STEPS[_tourIdx]); if (!el || _tourPinged !== _tourIdx) return;
+      const r = el.getBoundingClientRect(), k = [_tourIdx, r.left, r.top, r.width, r.height].map(Math.round).join();
+      if (k !== last) { last = k; _positionTourStep(); }
+    }, 250);
   }
   if (!_tourEscHandler) {
     _tourEscHandler = (e) => {
@@ -38709,8 +38191,7 @@ function _renderTourStep() {
   // Update the card copy immediately so users see progress while before() runs
   document.getElementById('tour-card-step').innerHTML = `Step ${_tourIdx + 1} of ${TOUR_STEPS.length}<span class="tour-keys">Arrow keys to move, Esc to close</span>`;
   document.getElementById('tour-card-title').textContent = step.title;
-  document.getElementById('tour-card-body').innerHTML = typeof step.body === 'function' ? step.body() : step.body;
-  _tourRefreshFig();
+  _tourRefreshBody();
   _tourScrollTry = 0;
   const main = document.getElementById('tour-card-main');
   if (main) { main.classList.remove('tour-in'); void main.offsetWidth; main.classList.add('tour-in'); }
@@ -38838,6 +38319,7 @@ function endTour() {
     window.removeEventListener('scroll', _tourResizeHandler, true);
     _tourResizeHandler = null;
   }
+  clearInterval(_tourFollow); _tourFollow = null;
   if (_tourEscHandler) {
     document.removeEventListener('keydown', _tourEscHandler);
     _tourEscHandler = null;
@@ -39047,19 +38529,17 @@ window.addEventListener('load',()=>{
     }
   }, 600);
 
-  // Show welcome modal — on a fresh load of the map, unless the user ticked "don't show".
-  // A deep link to another tab (?tab=methodology, ?country=…) goes straight to what was linked.
-  setTimeout(() => {
-    try {
-      const _qs = new URLSearchParams(location.search);
-      const _st = readURLState();
-      if ((_st.tab && _st.tab !== 'global') || _st.country || _st.commodity || _qs.get('company')) return;
-      const skipped = localStorage.getItem('foodshield_skip_intro') === '1';
-      if (!skipped) openInstructions();
-    } catch(e) {
-      openInstructions();
-    }
-  }, 900);
+});
+
+/* Welcome panel: once per browser, on a fresh load of the map. A deep link to another tab or country goes straight there.
+   DOMContentLoaded and not load, so a first visitor does not wait for map tiles and charts. */
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const _qs = new URLSearchParams(location.search), _st = readURLState();
+    if ((_st.tab && _st.tab !== 'global') || _st.country || _st.commodity || _qs.get('company')) return;
+    if (localStorage.getItem('foodshield_skip_intro') === '1') return;
+  } catch (e) {}
+  openInstructions();
 });
 
 /* Arrow keys, Home and End across every view switcher that declares role="tablist" (the El Niño
@@ -40613,48 +40093,23 @@ function fsValidationHTML(){
   const t = v.tests, ac = t.auc_crisis_vs_noncrisis;
   const auc = ac && ac.auc;
   if (typeof auc !== 'number') return '';
-  const rhoI = (t.spearman_fdrs_vs_ipc_pct || {}).rho, rhoF = (t.spearman_fdrs_vs_fews_phase || {}).rho;
-  const sgn = x => (typeof x === 'number' ? (x >= 0 ? '+' : '') + x.toFixed(2) : 'n/a');
-  // v41 — render country names, not raw ISO codes, on the credibility panel.
-  const _valName = iso => (typeof _nameFromISO === 'function' && _nameFromISO(iso)) || iso;
-  const hits = (v.hits_top_crisis || []).slice(0, 6)
-    .map(h => `<span class="fs-val-chip"><b>${_valName(h[0])}</b> FDRS ${h[1]} · IPC ${Math.round(h[2])}%</span>`).join('');
-  const miss = (v.misses_crisis_low_fdrs || [])
-    .map(m => `<b>${_valName(m[0])}</b> (FDRS ${m[1]}, yet ${m[2] >= 20 ? Math.round(m[2]) + '% in IPC Phase 3+' : 'FEWS NET Phase ' + m[3]})`).join(', ');
-  // v42 — the displayed tier, computed in-browser. See computeDisplayedValidation().
-  // If it returns null (data not loaded, or a thrown error already routed through
-  // logSoftFail), every branch below collapses and the card renders exactly as before.
-  const disp = (typeof computeDisplayedValidation === 'function') ? computeDisplayedValidation() : null;
+  const rhoI = (t.spearman_fdrs_vs_ipc_pct || {}).rho;
   const f2 = x => (typeof x === 'number' ? x.toFixed(2) : 'n/a');
-  const endedLine = fsIpcEndedLine(v);
-  const pct = x => (typeof x === 'number' ? Math.round(x * 100) + '%' : 'n/a');
-  /* The headline is the structural AUC, the number the text below stands behind. */
-  const headAuc = auc;
-  const headLbl = 'ROC-AUC<br>structural score<br>crisis vs non-crisis';
-
-  const tierTable = !disp ? '' : `
-    <table class="fs-val-tiers">
-      <thead><tr><th>Score tier</th><th>ROC-AUC</th><th>ρ vs IPC&nbsp;%</th><th>Precision@10</th></tr></thead>
-      <tbody>
-        <tr class="is-displayed"><td>Displayed<span class="fs-val-tier-sub">the number on the map: structural + live supply-chain exposure + nowcast</span></td>
-          <td>${f2(disp.auc)}</td><td>${sgn(disp.rho_ipc)} <span style="color:var(--t3)">n=${disp.n_ipc}</span></td><td>${pct(disp.precision_at_10)}</td></tr>
-        <tr><td>Structural<span class="fs-val-tier-sub">countries.json baseline: reproducible offline</span></td>
-          <td>${f2(auc)}</td><td>${sgn(rhoI)} <span style="color:var(--t3)">n=${(t.spearman_fdrs_vs_ipc_pct || {}).n ?? 'n/a'}</span></td><td>${pct(t.precision_at_10)}</td></tr>
-      </tbody>
-    </table>
-    <p class="fs-val-circ"><b>Why two numbers, and why the lower one is the claim.</b> The score you read off the map is the <b>displayed</b> score: the structural baseline, plus live supply-chain exposure, plus the nowcast adjustment. Only the structural tier can be reproduced offline: <code>scripts/validate_fdrs.py</code> cannot recompute the displayed score, because live supply-chain exposure is calculated in your browser and never written to <code>countries.json</code>. The displayed row above is therefore computed in-browser from the same public files (<code>/data/ipc.json</code>, <code>/data/fews.json</code>), on the same crisis definition (national IPC share where the analysis covered under 60% of the country); open devtools and call <code>computeDisplayedValidation()</code> to check it yourself. ${disp && disp.auc > auc ? 'The displayed tier scores higher, and part of that is <b>circular</b>' : 'Part of any displayed-tier result is <b>circular</b>'}: the nowcast <i>ingests IPC</i>, so the displayed score partly re-uses the ground truth it is being graded against. The structural tier does not touch IPC or FEWS at all. That is why the structural <b>${f2(auc)}</b> stays the number we stand behind, and the displayed figure is reported for transparency rather than sold as an improvement.</p>`;
-
-  return `<div class="fs-val">
-    <div class="fs-val-head">
-      <div class="fs-val-eyebrow">VALIDATION · DOES THE SCORE CORRESPOND TO REALITY?</div>
-      <div class="fs-val-auc"><span class="fs-val-auc-num">${headAuc.toFixed(2)}</span><span class="fs-val-auc-lbl">${headLbl}</span></div>
-    </div>
-    ${tierTable}
-    <p class="fs-val-p">FDRS is checked against <b>independent</b> ground truth it does not use to compute itself: the IPC/CH classification (share of population in Phase&nbsp;3+ &ldquo;crisis or worse&rdquo;) and FEWS&nbsp;NET phase. A structural AUC of <b>${auc.toFixed(2)}</b> (0.5&nbsp;=&nbsp;chance, 1.0&nbsp;=&nbsp;perfect) means the structural score ranks the ${ac.n_crisis} countries in documented crisis above most of the other ${ac.n_total - ac.n_crisis}. Rank correlation: <b>${sgn(rhoI)}</b> vs IPC&nbsp;%, <b>${sgn(rhoF)}</b> vs FEWS phase.</p>
-    <div class="fs-val-chips">${hits}</div>
-    ${miss ? `<p class="fs-val-miss"><b>Misses:</b> ${miss}. These countries grow most of their own food, so a structural exposure score ranks them low; their crises are regional and acute, which the score is not built to catch.</p>` : ''}
-    <p class="fs-val-note">Concurrent structural validation, not an ex-ante backtest (reproducible point-in-time scores exist only from 2026-05). IPC/FEWS monitor already-stressed countries, so read the rank correlations alongside the AUC. ${endedLine} Reproduce it: <a href="/data/fdrs_validation.json" target="_blank" rel="noopener">fdrs_validation.json&nbsp;&#8599;</a> · scripts/validate_fdrs.py${disp ? ': that file and that script cover the structural row only; the displayed row is computed in this page from /data/ipc.json and /data/fews.json.' : '.'}</p>
-  </div>`;
+  const name = iso => (typeof _nameFromISO === 'function' && _nameFromISO(iso)) || iso;
+  const miss = (v.misses_crisis_low_fdrs || []).map(m => `${name(m[0])} (score ${m[1]}, ${m[2] >= 20 ? Math.round(m[2]) + '% of people in IPC Phase 3 or worse' : 'FEWS NET Phase ' + m[3]})`).join(', ');
+  const disp = computeDisplayedValidation();
+  const row = (l, a, i, n, p) => `<tr><td>${l}</td><td>${f2(a)}</td><td>${f2(i)} (${n ?? 'n/a'} countries)</td><td>${typeof p === 'number' ? Math.round(p * 10) + ' of 10' : 'n/a'}</td></tr>`;
+  return `<p class="ab-lede">Take one country in food crisis and one that is not. The base score is higher for the one in crisis <b>${Math.round(auc * 100)} times in 100</b>, where a coin toss gives 50. Crisis means 20% or more of people in IPC Phase 3 or worse, or FEWS NET Phase 3: ${ac.n_crisis} of ${ac.n_total} countries.</p>
+    <table class="mth-tbl"><thead><tr><th scope="col">Score</th><th scope="col">Higher for the country in crisis (AUC)</th><th scope="col">Rank match with IPC share</th><th scope="col">In crisis among the 10 highest scores</th></tr></thead><tbody>
+      ${row('Base score', auc, rhoI, (t.spearman_fdrs_vs_ipc_pct || {}).n, t.precision_at_10)}${disp ? row('Displayed score', disp.auc, disp.rho_ipc, disp.n_ipc, disp.precision_at_10) : ''}
+    </tbody></table>
+    <ul class="ab-limits">
+      <li>The displayed score is partly graded on its own input: the live adjustment reads IPC and FEWS NET. The base score uses neither, so it is the one to judge by.</li>
+      ${miss ? `<li>Countries in crisis with a low score: ${miss}. The score measures exposure to imports and shocks, and these crises are regional.</li>` : ''}
+      <li>This compares score and crisis at the same moment. It is no test of prediction, because stored daily scores start in May 2026.</li>
+      ${fsIpcEndedLine(v) ? `<li>${fsIpcEndedLine(v)}</li>` : ''}
+      <li>Base row: <a href="/data/fdrs_validation.json" target="_blank" rel="noopener">fdrs_validation.json</a>, made by scripts/validate_fdrs.py. Displayed row: worked out in this page from ipc.json and fews.json with the same definition.</li>
+    </ul>`;
 }
 function renderMethodologyTab() {
   const el = document.getElementById('methodology-body');
@@ -40675,291 +40130,146 @@ function renderMethodologyTab() {
   const _mthFmt = n => n == null ? 'n/a' : n >= 1000 ? n.toLocaleString('en-US') : String(n);
   const _tmN = (function(){ try { return Object.keys((LIVE && LIVE.trade_matrix) || {}).filter(k => !k.startsWith('_')).length || null; } catch (e) { return null; } })();
   const _sum = (typeof LIVE !== 'undefined' && LIVE.manifest && LIVE.manifest.summary) || {};
-  const _nSrc = Number(_sum.total_sources) || null;
   const code = t => `<code style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;background:var(--bg1);padding:1px 5px;border-radius:3px;">${t}</code>`;
   const eq = rows => `<div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:14px 18px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:12px;line-height:1.95;margin:0 0 14px;overflow-x:auto;">${rows}</div>`;
   const note = t => `<span style="color:var(--t3);font-family:'Geist',sans-serif;font-size:11px;">${t}</span>`;
   const fold = (title, body, tone, id) => `<details class="meth-acc" data-tone="${tone || 'data'}"${id ? ` id="${id}"` : ''} style="grid-column:1/-1;margin:0;">
-      <summary><span class="meth-acc-marker"></span><span class="meth-acc-title">${title}</span><span class="meth-acc-chev">▾</span></summary>
+      <summary><span class="meth-acc-title">${title}</span><span class="meth-acc-chev">▾</span></summary>
       <div class="meth-acc-body">${body}</div></details>`;
-  const P = 'font-size:13px;color:var(--t2);line-height:1.8;margin:0 0 12px;';
-  const sections = [
-    ['mth-fdrs', 'The score'], ['mth-formula', 'Formula'], ['mth-dual', 'Live adjustment'], ['mth-validation', 'Validation'],
-    ['mth-2030', '2030'], ['mth-scenario', 'Scenarios'], ['method-trade-formulas', 'Trade data'], ['mth-companies', 'Companies'],
-    ['mth-sourced', 'Provenance'], ['mth-limits', 'Limitations'], ['mth-sources', 'Sources'],
+  const P = 'font-size:14px;color:var(--t2);line-height:1.6;margin:0 0 12px;max-width:75ch;';
+  const S = 'font-size:13px;color:var(--t2);line-height:1.6;margin:0 0 12px;max-width:85ch;';
+  const dl = rows => `<dl class="mth-dl">${rows.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
+  const W = FoodShieldScore.weights, wp = k => Math.round(W[k] * 100);
+  /* [index in the score vector, name, what it asks, definition] */
+  const PARTS = [
+    [0, 'Staple import dependence', 'How much wheat, rice and maize comes from abroad', `Wheat, rice and maize imports ÷ domestic supply, from ${ac('FAO')} Food Balance Sheets (2024 for most countries), 0-100. 60% this reading, 40% baseline.`],
+    [1, 'Supplier concentration', 'How few countries supply its imports', `Concentration (Herfindahl-Hirschman index) of the five largest import partners on file, UN Comtrade 2024, reduced where the country imports little. 100 = one supplier. It is measured on one product per country, which is not always a staple: for some it is coffee, beef or fertilizer. 60% this reading, 40% baseline.`],
+    [2, 'Production trend', 'Whether food output is falling', `Yearly change in ${ac('FAO')}STAT's gross food production index over 2015-2024. Flat or growing scores 0, -1% a year scores 20, -5% a year or worse scores 100. 60% this reading, 40% baseline.`],
+    [3, 'Food inflation', 'How fast food prices rise', 'Food prices against a year earlier. The first fresh source counts: World Bank Real-Time Food Prices, Eurostat, IMF, FAOSTAT. 0% scores 15, 15% scores 50, 60% scores 85, 250% or more scores 100.'],
+    [4, 'Climate', 'Climate vulnerability, and the crops now', `The average of what is on file of ${ac('ND-GAIN')} food vulnerability (weight 0.45), Aqueduct water stress (0.20) and river flood (0.15), JRC crop stress (0.20) and World Bank observed warming (0.20). It needs ND-GAIN and one more. 60% this composite, 40% baseline. Crop condition now is added on top, see below.`],
+    [5, 'Conflict and logistics', 'Governance, hazards and transport', `${ac('INFORM')} Risk (0.30), ${ac('WGI')} rule of law (0.20) and ${ac('LPI')} logistics (0.15), at least two of the three. 60% this composite, 40% baseline. Live conflict counts in the live adjustment only.`],
+    [6, 'Supply-chain exposure', 'Imports in the latest harvest year', `Imports ÷ (use + exports) for wheat (0.45), rice (0.30) and maize (0.25), from ${ac('USDA')} ${ac('PSD')} 2022 or later, plus (supplier concentration - 50) × 0.08. EU members without their own row carry the EU-27 balance. Without any row it is estimated and marked modelled.`],
+    [7, 'Economic access', 'Whether it can pay for imports', `Currency loss over 12 months, reserves in months of imports, debt service as a share of exports, and income per person, averaged over what is on file. Below about three months of reserves the score climbs steeply. High-income and reserve-currency economies are exempt from the reserves part.`],
+    [8, 'Grain reserve buffer', 'How thin the stocks are', `${ac('USDA')} ${ac('PSD')} ending stocks ÷ use for wheat, rice and maize. A thin buffer scores high.`],
   ];
+  const bands = [[0, 25, 'Low exposure'], [26, 50, 'Exposed'], [51, 75, 'Dependent'], [76, 88, 'Vulnerable'], [89, 100, 'Severe']];
 
   el.innerHTML = `
-  <div class="grid-2">
+    <section class="ab-sec" id="mth-fdrs">
+      <h3 class="ab-h">The nine parts and their weights</h3>
+      <ul class="ab-w">${PARTS.slice().sort((a, b) => W[b[0]] - W[a[0]]).map(p => `<li><b>${p[1]}</b><span>${p[2]}</span><span class="ab-bar" aria-hidden="true"><i style="width:${(wp(p[0]) / 25 * 100).toFixed(0)}%"></i></span><em>${wp(p[0])}%</em></li>`).join('')}</ul>
+      <p style="${P}">${bands.map(([a, b, l]) => `<span style="white-space:nowrap;margin-right:16px;"><i style="display:inline-block;width:9px;height:9px;margin-right:6px;background:${riskColor(Math.round((a + b) / 2))}"></i>${a}-${b} ${l}</span>`).join('')}</p>
+      <p style="${P}margin:0;">A part without data is left out and the other weights are scaled up to fill its place. Each country page says how many of its inputs come from a named source.</p>
+    </section>
 
-    <nav aria-label="Methodology sections" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px;">
-      ${sections.map(([id, lbl]) => `<button type="button" onclick="const t=document.getElementById('${id}');if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}" style="background:var(--bg2);border:1px solid var(--b1);color:var(--t2);font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;text-transform:none;letter-spacing:normal;padding:6px 11px;cursor:pointer;border-radius:3px;">${lbl}</button>`).join('')}
-    </nav>
-
-    <!-- 1 · What the score measures -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-fdrs"><span class="card-marker"></span> What the score measures</div>
-      <p style="${P}">
-        The <b style="color:var(--t1)">Food Disruption Risk Score (FDRS)</b> rates how exposed a country's food supply is to trade,
-        climate, conflict and price shocks, from 0 (least exposed) to 100. It measures exposure, not hunger: a country can score low and
-        still have people in crisis, which is why every country page shows the IPC and FEWS NET figures beside it.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;">
-        ${[[0, 25, 'Low exposure'], [26, 50, 'Exposed'], [51, 75, 'Dependent'], [76, 88, 'Vulnerable'], [89, 100, 'Severe']].map(([a, b, l]) =>
-          `<span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;padding:4px 9px;border-radius:3px;border:1px solid var(--b1);background:var(--bg0);color:var(--t2);"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:${typeof riskColor === 'function' ? riskColor(Math.round((a + b) / 2)) : 'var(--t3)'}"></i>${a}-${b} ${l}</span>`).join('')}
-      </div>
-      <p style="${P}margin:0;">
-        <b style="color:var(--t1)">Missing inputs.</b> A component without data is left out and the weights of the others are rescaled to sum to 1;
-        the amplifier is left out when either of its inputs is missing. The confidence pill on each country names what is missing. A true zero
-        (a wealthy importer's economic-access risk) counts as data.
-      </p>
-    </div>
-
-    <!-- 2 · The formula -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-formula"><span class="card-marker"></span> The formula</div>
-      <p style="${P}">Nine components, each scored 0-100, weighted to sum to 1, plus one capped interaction term. The code is ${code('js/fdrs.js')}, shared by this page and the build scripts, and pinned by regression fixtures.</p>
-      <div class="meth-weight-bar">
-        <div style="width:23%;background:#c44b3c" title="Staple import dependence 23%"><span>23%</span></div>
-        <div style="width:16%;background:#c47a3c" title="Supplier concentration 16%"><span>16%</span></div>
-        <div style="width:11%;background:#c9a957" title="Production trend 11%"><span>11%</span></div>
-        <div style="width:9%;background:#c9a957;opacity:.75" title="Food inflation 9%"><span>9%</span></div>
-        <div style="width:9%;background:#6ba36b" title="Climate vulnerability 9%"><span>9%</span></div>
-        <div style="width:8%;background:#6ba36b;opacity:.75" title="Conflict and logistics 8%"><span>8%</span></div>
-        <div style="width:6%;background:#8aa6c4" title="Supply-chain exposure 6%"><span>6%</span></div>
-        <div style="width:12%;background:#7c9fcf" title="Economic access 12%"><span>12%</span></div>
-        <div style="width:6%;background:#b08bd6" title="Grain reserve buffer 6%"><span>6%</span></div>
-      </div>
-      <div class="meth-weight-legend">
-        <span><span class="mwl-dot" style="background:#c44b3c"></span> Import dependence</span>
-        <span><span class="mwl-dot" style="background:#c47a3c"></span> Supplier conc.</span>
-        <span><span class="mwl-dot" style="background:#c9a957"></span> Production trend</span>
-        <span><span class="mwl-dot" style="background:#c9a957;opacity:.75"></span> Food inflation</span>
-        <span><span class="mwl-dot" style="background:#6ba36b"></span> Climate</span>
-        <span><span class="mwl-dot" style="background:#6ba36b;opacity:.75"></span> Conflict / logistics</span>
-        <span><span class="mwl-dot" style="background:#8aa6c4"></span> Supply-chain exposure</span>
-        <span><span class="mwl-dot" style="background:#7c9fcf"></span> Economic access</span>
-        <span><span class="mwl-dot" style="background:#b08bd6"></span> Grain buffer</span>
-      </div>
-      ${eq(`<div><span style="color:var(--accent)">base</span> = Σ wᵢ·cᵢ ÷ Σ wᵢ ${note('over the components present; w = 0.23 · 0.16 · 0.11 · 0.09 · 0.09 · 0.08 · 0.06 · 0.12 · 0.06')}</div>
-        <div><span style="color:var(--accent)">amp</span> = min(6, 6 × c₀/100 × c₇/100) ${note('import dependence and weak economic access compound; 0 when either is missing')}</div>
-        <div><span style="color:var(--accent)">structural</span> = round(base + amp), clipped to 0-100</div>
-        <div><span style="color:var(--accent)">displayed</span> = structural + Δ<sub>nowcast</sub> ${note('Δ clamped to -10…+35; see "Live adjustment"')}</div>
-        <div style="margin-top:4px;">${note('US states: base = round(0.7 × MMG + 0.3 × structural), MMG = clip(round((Feeding America food insecurity % - 5) ÷ 15 × 75 + 10)).')}</div>`)}
+    ${fold('The formula, with Egypt worked out', `
+      ${eq(`<div>base = sum of (weight × part) ÷ sum of weights present</div>
+        <div>interaction = 6 × import dependence ÷ 100 × economic access ÷ 100 ${note('at most 6 points: buying much abroad is worse when it is hard to pay')}</div>
+        <div>base score = base + interaction, rounded, 0 to 100</div>
+        <div>displayed score = base score + live adjustment</div>`)}
       ${(function(){
         try {
           const ex = (typeof byISO === 'function') ? byISO('EGY') : null;
           if (!ex || !Array.isArray(ex.c)) return '';
           const d = FoodShieldScore.decomposition(ex.c, ex._sce);
-          const names = ['Import dependence','Supplier conc.','Production trend','Food inflation','Climate','Conflict / logistics','Supply-chain exp.','Economic access','Grain buffer'];
+          const names = PARTS.map(p => p[1]);
           const rows = d.components.map((v, k) => `<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--t3)">${names[k]}</span><span>${v === null ? 'no data, left out' : v.toFixed(1) + ' × ' + d.weights[k] + ' ÷ ' + d.observedWeight.toFixed(2) + ' = <b>' + d.contributions[k].toFixed(1) + '</b>'}</span></div>`).join('');
-          return `<div style="padding:12px 14px;background:var(--bg0);border:1px solid var(--b1);border-radius:3px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;line-height:1.9;margin-bottom:14px;overflow-x:auto;">
-            <div style="font-family:'Geist',sans-serif;font-size:11px;color:var(--accent);letter-spacing:normal;text-transform:none;margin-bottom:6px;">Worked example: ${ex.name}, from the data on this page</div>
+          return `<div style="max-width:620px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:13px;line-height:1.9;margin-bottom:14px;overflow-x:auto;">
             ${rows}
-            <div style="display:flex;justify-content:space-between;border-top:1px dashed var(--b1);margin-top:6px;padding-top:6px;"><span style="color:var(--t3)">base</span><b style="color:var(--t1)">${d.base.toFixed(1)}</b></div>
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--t3)">+ amp = min(6, 6 × ${d.components[0] == null ? 'n/a' : (d.components[0] / 100).toFixed(2)} × ${d.components[7] == null ? 'n/a' : (d.components[7] / 100).toFixed(2)})</span><b style="color:var(--accent)">+${d.amp.toFixed(1)}</b></div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--t2)">structural</span><b style="color:${typeof riskColor === 'function' ? riskColor(d.score) : 'var(--t1)'}">${d.score}</b></div>
-            <div style="display:flex;justify-content:space-between;"><span style="color:var(--t3)">+ Δ<sub>nowcast</sub> → displayed</span><b>${typeof ex._fdrsAdj === 'number' ? (ex._fdrsAdj >= 0 ? '+' : '') + ex._fdrsAdj : 'n/a'} → ${ex.fdrs}</b></div>
+            <div style="display:flex;justify-content:space-between;border-top:1px dashed var(--b1);margin-top:6px;padding-top:6px;"><span style="color:var(--t3)">weighted sum</span><b style="color:var(--t1)">${d.base.toFixed(1)}</b></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--t3)">+ interaction = 6 × ${d.components[0] == null ? 'n/a' : (d.components[0] / 100).toFixed(2)} × ${d.components[7] == null ? 'n/a' : (d.components[7] / 100).toFixed(2)}</span><b style="color:var(--accent)">+${d.amp.toFixed(1)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--t2)">base score</span><b style="color:${typeof riskColor === 'function' ? riskColor(d.score) : 'var(--t1)'}">${d.score}</b></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--t3)">live adjustment, then displayed score</span><b>${typeof ex._fdrsAdj === 'number' ? (ex._fdrsAdj >= 0 ? '+' : '') + ex._fdrsAdj : 'n/a'}, ${ex.fdrs}</b></div>
           </div>`;
         } catch (e) { return ''; }
       })()}
-      ${fold('Component definitions', `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;">
-        ${[
-          ['23%', 'Staple import dependence', '#c44b3c', `60% sourced, 40% heritage. The sourced term is ${ac('FAO')}'s cereal import-dependency ratio from the Food Balance Sheets: wheat, rice and maize imports ÷ domestic supply (2023), 0-100. It counts grain bought abroad, not all calories.`],
-          ['16%', 'Supplier concentration', '#c47a3c', 'Herfindahl-Hirschman index of staple import origins (UN Comtrade 2024), damped by how much the country imports, blended 60/40 with the heritage value. 100 = one supplier; 0 = evenly spread.'],
-          ['11%', 'Production trend', '#c9a957', `60% sourced, 40% heritage. The sourced term is the least-squares slope of ${ac('FAO')}STAT's gross food production index over 2015-2024: flat or growing scores 0, -1%/yr scores 20, -5%/yr or worse 100.`],
-          ['9%', 'Food inflation', '#c9a957', 'Year-on-year food prices, first available: World Bank RTFP, Eurostat food HICP, IMF food CPI (under 400 days old and not older than FAOSTAT’s month), FAOSTAT food CPI for the latest month against a year earlier, then a complete FAOSTAT year no older than last year. All-items CPI is never scored. Scale: 0% → 15, 15% → 50, 60% → 85, 250%+ → 100. Price stress only: the ability to pay sits in Economic access.'],
-          ['9%', 'Climate vulnerability', '#6ba36b', `60% sourced composite, 40% heritage. The composite averages what is present of ${ac('ND-GAIN')} food vulnerability (0.45), Aqueduct water stress (0.20, drought risk where missing), Aqueduct river flood (0.15), JRC ASAP crop stress (0.20) and World Bank ${ac('CCKP')} observed warming (0.20). Needs ND-GAIN and two more terms. Then crop condition now is added where the country has a reading (next card).`],
-          ['in Climate', 'Crop condition now (early warning + satellite)', '#6ba36b', `<ul style="margin:0;padding-left:16px;">
-            <li>Rows: every food-crop row of the early-warning table for the country (cotton, coffee and cocoa left out). No row: not scored, never 0.</li>
-            <li>Level points: none 0, watch 1, warning 2, alert 3, scaled to 0-100. The level is the public crop-signal level: observed readings set it, a forecast or El Niño raises it one step at most, prices never.</li>
-            <li>Satellite: 2 × (50 - VHI percentile), clipped 0-100, ${ac('NOAA')} STAR, only readings up to 21 days old.</li>
-            <li>Weights: each region's share of national harvested area of its crop, from the statistics office's latest year where it publishes area by province, else CROPGRIDS (about 2020). An area share, not an output share. Equal within a crop where no share is on file (badged partial); crops weigh equally.</li>
-            <li>crop = 0.75 × early warning + 0.25 × satellite (early warning alone without a fresh VHI).</li>
-            <li>Climate' = Climate + crop × (100 - Climate) ÷ 100. It only adds stress, so a calm season never lowers the score.</li>
-            <li>Bound: Climate weighs 9%, so at most 9 points (10 when 90% of the weight is observed). A single season cannot rewrite the structural score.</li>
-            <li>Overlap: JRC ASAP crop stress already sits in Climate at 0.20; both read the same seasons from different sensors and rules.</li>
-          </ul>`],
-          ['8%', 'Conflict and logistics', '#6ba36b', `60% sourced composite, 40% heritage: ${ac('INFORM')} Risk (0.30), ${ac('WGI')} rule of law (0.20), ${ac('LPI')} overall (0.15), needs two of the three. Live conflict (ACLED via HDX HAPI) is counted once, in the live adjustment, not here.`],
-          ['6%', 'Supply-chain exposure', '#8aa6c4', 'Net imports ÷ use for wheat (0.45), rice (0.30) and maize (0.25) from the country’s USDA PSD balance (2022 or later), plus (supplier concentration - 50) × 0.08. EU members without a national row carry the EU-27 bloc balance (extra-EU trade), labelled on the Country tab. Without a PSD row a menu rule applies and the component is badged modelled.'],
-          ['12%', 'Economic access', '#7c9fcf', `The capacity to pay for imported food: structural 12-month FX depreciation (one-sided), reserves in months of imports (a convex curve below about three months; high-income and reserve-currency economies exempt), external debt service as a share of exports, and income (${ac('HDI')} GNI per capita, log-scaled), averaged over what is present. With only income available the component is badged partial.`],
-          ['6%', 'Grain reserve buffer', '#b08bd6', `${ac('USDA')} ${ac('PSD')} ending stocks ÷ consumption for staple grains. A thin buffer scores higher. Heritage value where PSD has no row.`],
-        ].map(([w, l, c, d]) => `<div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:12px 14px;">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:700;color:${c}">${w}</span><span style="font-size:12px;font-weight:600;color:var(--t1)">${l}</span></div>
-            <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.6;">${d}</div></div>`).join('')}
-        </div>`)}
-      ${fold('Judgement calls in the formula', `<p style="${P}">
-        The weights are judgement, not regression coefficients, and so are two shapes: the amplifier's ceiling of 6 points, and the reserves
-        curve inside Economic access that treats falling below about three months of import cover as much worse than the gap between nine and
-        twelve (the IMF adequacy floor). The amplifier fires only when a country both imports much of its staples and cannot easily pay for them,
-        because those two fail together in a balance-of-payments crisis. FX enters twice from one file, in two forms that do not overlap: a slow
-        12-month level here and a 90-day shock in the live adjustment.</p>
-        <p style="${P}margin:0;">What guards the formula: regression fixtures in ${code('scripts/test_fdrs_v2.py')} and ${code('scripts/test_fdrs_v2_js.mjs')}, a parity check between the published and the displayed score on every build, and the validation below. There is no back-test on past crises: point-in-time scores exist only from May 2026.</p>`, 'model')}
-    </div>
+      <p style="${S}">The code is ${code('js/fdrs.js')}. US states use another base: 0.7 × food insecurity (Feeding America, rescaled) + 0.3 × the base score.</p>`, 'data', 'mth-formula')}
 
-    <!-- 3 · Live adjustment -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-dual"><span class="card-marker"></span> The live adjustment (nowcast)</div>
-      <p style="${P}">
-        The structural score moves when a new annual vintage lands (FAOSTAT, USDA PSD, ND-GAIN, INFORM, World Bank). The live adjustment,
-        scheduled every six hours via ${code('scripts/build_nowcast.py')}, adds points for what is happening now. Each term fades with the age of
-        the observation behind it, and the total is clamped to -10…+35 so live noise never outweighs the structure.
-      </p>
-      ${eq(`<div>Δ<sub>nowcast</sub> = [ ipc_pressure (0-12) + caseload (0-5) + fews (0-6) + displacement (0-4) + conflict (0-5) ] ${note('crisis cluster, capped at +18')}</div>
-        <div style="padding-left:14px;">+ world_food_price (0-2) × c₀/100 ${note('FAO Food Price Index move, scaled by the country’s import dependence')}</div>
-        <div style="padding-left:14px;">+ fx_shock (0-3) + weather (0-4) + flood (0-3) + air_quality (0-1) + us_water (0-2, US states)</div>
-        <div style="padding-left:14px;">+ psd_shortfall (0-3) ${note('a USDA PSD staple harvest down 10% or more on the previous year')}</div>`)}
-      <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.7;">
-        Sources: IPC Phase 3+ share and headcount; FEWS NET current and projected phases where IPC is absent; internal displacement (IOM DTM via HDX HAPI);
-        ACLED events via HDX HAPI over 90 days, per capita; the FAO Food Price Index; 90-day FX change; Open-Meteo weather and river flood; OpenAQ;
-        USGS river flow; USDA PSD. Five terms are kept in the file at zero so the breakdown stays complete: inflation_shock (the level is already in
-        Food inflation), inform_amp and governance_drag (already in Conflict and logistics), relief_damp and us_fi_kick. GDACS alerts, ReliefWeb reports
-        and news headlines on the Disturbances tab are context only and never change a score. Each country's breakdown is one click from its score.
-      </div>
-    </div>
+    ${fold('What each part measures', `
+      <p style="${S}">"Baseline" is the site's own estimate from May 2026, kept at 40% in five parts so that the ranking does not jump when a source is added. Where a part has no reading, the baseline counts in full or the part is left out.</p>
+      ${dl(PARTS.map(p => [`${p[1]}, ${wp(p[0])}%`, p[3]]))}
+      <h4 class="ab-h" style="font-size:14px;margin-top:20px;">Crop condition now, inside Climate</h4>
+      <ul class="ab-limits" style="font-size:13px;">
+        <li>Every food-crop growing region of the country counts: no flag 0, Watch 1, Warning 2, Alert 3, scaled to 0-100 and weighted by its share of the crop's harvested area. Cotton, coffee and cocoa are left out.</li>
+        <li>A quarter comes from ${ac('NOAA')} plant health while the crop grows, from readings up to 21 days old. Three quarters come from the levels.</li>
+        <li>Climate then rises by crop condition × (100 - Climate) ÷ 100. It never falls, so a good season does not lower a score.</li>
+        <li>Climate weighs ${wp(4)}%, so one bad season adds about ${wp(4)} points at the very most.</li>
+      </ul>`, 'data', 'mth-parts')}
 
-    <!-- 4 · Validation -->
-    <div id="mth-validation" style="grid-column:1/-1;height:0;"></div>
-    ${fsValidationHTML()}
+    ${fold('The live adjustment', `
+      <p style="${P}">Yearly data misses what is happening now. Every six hours the site adds points for current events, limited to between -10 and +35. Every term but the harvest one shrinks as its reading gets older.</p>
+      ${dl([
+        ['Food crisis and conflict, up to 18', `IPC share of people in Phase 3 or worse (up to 12) and their number (5), FEWS NET phase (6), displacement (4), conflict events over 90 days per person (5). Together they stop at 18. FEWS NET's current phase counts only where there is no IPC figure; a worse outlook can count beside it.`],
+        ['World food prices, up to 2', "A move in the FAO Food Price Index, scaled by the country's import dependence."],
+        ['Currency, up to 3', 'Loss of value over 90 days.'],
+        ['Weather and flood, up to 4 and 3', 'Open-Meteo weather and river flood.'],
+        ['Harvest shortfall, up to 3', 'A USDA staple harvest down 10% or more on the year before.'],
+        ['Air quality up to 1, US river flow up to 2', 'OpenAQ, and USGS for US states only.'],
+      ])}
+      <p style="${S}margin-top:12px;">Disaster alerts, ReliefWeb reports and news headlines never change a score. The code is ${code('scripts/build_nowcast.py')}.</p>`, 'data', 'mth-dual')}
 
-    <!-- 5 · 2030 -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-2030"><span class="card-marker"></span> 2030: a trend projection, not a forecast</div>
-      <p style="${P}">
-        Only staple import dependence is projected. Staple use grows with population (World Bank ${code('SP.POP.GROW')}, g), food output at its
-        FAOSTAT 2015-2024 production-index trend (r). The net-import share of staple use n then moves to
-      </p>
-      ${eq(`<div>n₂₀₃₀ = 1 - (1 - n) × ((1 + r) ÷ (1 + g))⁶</div><div>c₀,₂₀₃₀ = c₀ + 100 × (n₂₀₃₀ - n), and the score is recomputed with js/fdrs.js</div>`)}
-      <p style="${P}margin:0;">
-        Every other component is held at today's value, so the 2030 figure isolates one question: does domestic output keep pace with demand?
-        Countries missing g, r or n show "no projection". There is no uncertainty band. If the trade-matrix file fails to load, the page falls back to
-        the May 2026 heritage value and says so.
-      </p>
-    </div>
+    ${fold('Does the score match reality?', fsValidationHTML() || '<p class="ab-nodata">The check did not load from fdrs_validation.json.</p>', 'data', 'mth-validation')}
 
-    <!-- 6 · Scenario stress test -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-scenario"><span class="card-marker" style="background:#c44b3c"></span> Scenario stress test</div>
-      <p style="${P}">
-        A shock is sized as a share of a country's staple use (wheat, rice, maize and soybeans: FAOSTAT 2024 trade over USDA PSD use; EU members
-        get the EU-27 use shared by population) and turned into points on one scale: a country importing all of its staples, facing a doubling of
-        their price, moves <b style="color:var(--t1)">24 points</b>. Points are weighted by ability to pay, 0.5 + 0.5 × economic access ÷ 100
-        (0.75 where unknown), so Qatar and Yemen buying the same rice are not scored alike. Components saturate smoothly at 100, and the amplifier is recomputed.
-      </p>
-      ${eq(`<div>price spike: net imports ÷ use × 24 × shock × pay</div>
-        <div>export ban: share of use supplied by the banning origin(s) × 24 × shock × pay</div>
-        <div style="padding-left:14px;">+ every importer: net-import share × world export share lost × 24 × 0.5 × shock × pay ${note('capped at 6')}</div>
-        <div>chokepoint: share of use whose sea lane crosses it × 1.6 if no alternative × 24 × 0.9 × shock × pay</div>
-        <div>shipping: (1 + 4 × net-import share) × shock ÷ 0.25</div>
-        <div>El Niño: own fitted harvest loss ÷ use × 24 × shock + net-import share × (fitted world loss ÷ world exports) × 24 × 0.5 × shock</div>`)}
-      <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.7;margin-bottom:12px;">
-        Where an exporter files no trade statistics (Russia since 2022), its sales are invisible in the matrix; its share is taken from the curated
-        trade atlas and the basis says so. The El Niño preset uses the crop losses the El Niño tab fits (${code('enso_outlook.json')}) at the observed ONI.
-        Other presets scale a single component (conflict, climate, water, logistics, inflation) and are labelled modelled.
-      </div>
-      <div style="font-weight:600;color:var(--t1);margin:4px 0 6px;font-size:13px;">Break point in real units</div>
-      ${eq(`<div>import bill = imports × benchmark price ${note('World Bank Pink Sheet; no price, no bill')}</div>
-        <div>bill after = price × (1 + shock) × imports × (1 - 0.2 × shock) ${note('staple import demand is inelastic, not fixed')}</div>
-        <div>stock cover (months) = 12 × stocks ÷ use ${note('physical grain, not FX reserves')}</div>`)}
-      <div style="font-size:var(--fs-prose);color:var(--t2);line-height:1.8;">
-        Which constraint binds first, in order: imports under 35% of use → <b style="color:#6ba36b">domestic production</b>;
-        under 2 months of cover and a weak position → <b style="color:#c44b3c">physical supply</b>; a weak position → <b style="color:#d27a3e">import cost</b>;
-        otherwise <b style="color:#c9a957">absorbed</b>. A weak position means reserves under three months of imports (World Bank ${code('FI.RES.TOTL.MO')});
-        where no reserve figure exists, economic access of 50 or more. The thresholds are stated judgements, not fitted values.
-      </div>
-      ${fold('Sea lanes and the written read', `<p style="${P}">Lane rules decide which origin → destination staple flows cross each chokepoint: Suez, Bab el-Mandeb, Hormuz, the Turkish Straits, the Black Sea ports, Malacca, Panama, Gibraltar and Dover. Hormuz and the Black Sea therefore move different countries. Where no lane rule matches, a small freight-repricing term applies instead.</p>
-        <p style="${P}margin:0;">The short read beneath a break point takes its severity from the binding constraint and its history from a small cited table of precedents (${code('precedents.json')}: 2007-08, the 2010 Russian ban, the 2022 Black Sea blockade, the 2023 India rice measures, the 2022 Indonesia palm ban). A model-phrased sentence is used only when it contains no digits.</p>`, 'model')}
-    </div>
+    ${fold('Known weak points', dl([
+      ['The weights are a judgement', 'They were not fitted to past crises. The same holds for the 6-point interaction, the reserves curve and the scenario scale.'],
+      ['Inputs are late', 'Food balances and trade data run one to two years behind.'],
+      ['Baseline values remain', 'Five parts are 40% baseline. Small territories outside FAO and trade reporting rely on it more.'],
+      ['Supplier concentration is uneven', 'It is measured on one product per country, and for some countries that is not a staple.'],
+      ['EU members', 'USDA reports the EU as one balance, so a member without its own row carries the figure of the bloc.'],
+      ['Two readings overlap', 'JRC crop stress and crop condition now both sit in Climate and see the same seasons.'],
+    ]), 'warn', 'mth-limits')}
 
-    <!-- 7 · Trade data -->
-    <div class="card" id="method-trade-formulas" style="grid-column:1/-1">
-      <div class="card-title" id="mth-provenance"><span class="card-marker" style="background:#c44b3c"></span> Trade data</div>
-      <p style="${P}">
-        Partner shares come from FAOSTAT's <b style="color:var(--t1)">Detailed Trade Matrix, 2024</b> (${_tmN || 36} commodities, MT, product weight):
-        the importer's reported quantity, and the exporter's report where the importer filed none. Two checks keep the shares honest. Exporters that file
-        nothing (Russia since 2022, Vietnam for rice, and others) are invisible to it, so their share is added from the curated atlas and flagged. And
-        where the matrix covers under 60% of USDA's import estimate, the shares are marked partial and no dependency score is given.
-      </p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:12px;">
-        ${[
-          ['Partner share', 'shareᵢ = tᵢ ÷ Σ t', 'A partner’s volume over the country’s total for that commodity.'],
-          ['Supplier concentration', 'HHI = Σ (100 × shareᵢ)²', '0-10,000. Under 1,500 unconcentrated, 1,500-2,500 moderate, over 2,500 high (US DOJ bands).'],
-          ['Dependency risk, 0-100', '100 × food weight × (0.6 × HHI ÷ 10,000 + 0.4 × top share)', 'Food weight: staples 1.0 down to about 0.1 for wine or spices. No score for one known corridor or partial coverage.'],
-          ['Export concentration', 'HHI over exporters', 'Grains: all USDA PSD exporters, marketing-year projection, EU-27 as one. Others: FAOSTAT’s top exporters, a lower bound.'],
-        ].map(([t, f, d]) => `<div style="background:var(--bg0);border:1px solid var(--b1);border-radius:3px;padding:12px 14px;">
-            <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:6px;">${t}</div>
-            <div style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:var(--t1);background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:6px 8px;margin-bottom:6px;overflow-x:auto;">${f}</div>
-            <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.55;">${d}</div></div>`).join('')}
-      </div>
-      <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.7;">
-        USD import values on the Commodities tab come from UN Comtrade (${code('comtrade_staples.json')}, authenticated API, aggregate rows only).
-      </div>
-      ${fold('The curated atlas, used where the matrix cannot see', `<p style="${P}">
-        ${_mthFmt(_mthStats.flows)} hand-cited bilateral flows across ${_mthFmt(_mthStats.commodities)} commodities and ${_mthFmt(_mthStats.countries)} countries (${_mthStats.obsPct != null ? _mthStats.obsPct + '%' : 'n/a'} importer-observed),
-        each with a tonnage, a named source, a year and a tier: <b style="color:#6ba36b">observed</b> (a published figure) or <b style="color:#c47a3c">modelled</b>
-        (a route with its basis stated). It supplies the shares of exporters the matrix cannot see and the rows for countries whose reports cover under 60% of
-        USDA's estimate. Beef was built first, from USDA FAS, RaboResearch, ABIEC, MLA and ITC sources; the others followed the same method.</p>
-        <p style="${P}margin:0;"><b style="color:var(--t2)">Correction, 18 Jul 2026.</b> UN Comtrade's endpoint returns the same trade several times (aggregate, by transport mode, by second partner).
-        Until then the pipeline summed every row, overstating USD totals for some importers by 3-11×. It now keeps aggregate rows only (${code('motCode = 0, partner2Code = 0')}). Tonnage shares were never affected.</p>`)}
-    </div>
+    ${fold('The 2030 projection', `
+      <p style="${P}">It asks one question: does food output keep up with population? Only staple import dependence changes; everything else stays at today's value. It is no forecast and has no uncertainty band.</p>
+      ${eq(`<div>n 2030 = 1 - (1 - n) × ((1 + r) ÷ (1 + g))⁶</div><div>import dependence 2030 = import dependence + 100 × (n 2030 - n)</div>`)}
+      <p style="${S}">n = net imports as a share of staple use, r = FAOSTAT food output trend 2015-2024, g = World Bank population growth. A country without one of these shows "no projection".</p>`, 'data', 'mth-2030')}
 
-    <!-- 8 · Companies -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-companies"><span class="card-marker"></span> Company scores</div>
-      <p style="${P}margin:0;">
-        A company's score is its <b style="color:var(--t1)">buyer-side dependence</b>: how fragile the countries are that depend on the origins it trades from.
-        For each active, disclosed origin and commodity, the importers buying from that origin (FAOSTAT 2024) are averaged by volume, each weighted by its
-        dependence on the origin and its FDRS; the origins are then averaged by their share of world exports. Claims the company has exited are shown but not
-        scored, and commodities outside the trade matrix (fertilizer, fish) are left out and named. Firms without researched filings are listed with modelled
-        footprints and no score.
-      </p>
-    </div>
+    ${fold('The scenario test', `
+      <p style="${P}">A shock is measured as a share of the wheat, rice, maize and soybeans a country uses. One scale turns it into points: a country that imports all its staples and sees their price double moves by up to 24 points.</p>
+      <p style="${S}">pay = 0.5 + 0.5 × economic access ÷ 100, or 0.75 where unknown, so a poor importer is hit harder than a rich one. EU members carry the balance of the EU-27.</p>
+      ${eq(`<div>price rise: net imports ÷ use × 24 × shock × pay</div>
+        <div>export ban: share of use from the banning countries × 24 × shock × pay</div>
+        <div style="padding-left:14px;">+ every other importer: net-import share × share of world exports lost × 24 × 0.5 × shock × pay ${note('at most 6')}</div>
+        <div>closed sea route: share of use that crosses it × 24 × 0.9 × shock × pay ${note('× 1.6 if there is no other route')}</div>
+        <div>fuel and freight: (1 + 4 × net-import share) × shock ÷ 0.25</div>
+        <div>El Niño: own fitted harvest loss ÷ use × 24 × shock; importers without a loss of their own: net-import share × (world loss ÷ world exports) × 24 × 0.5 × shock</div>`)}
+      <p style="${S}">Russia has filed no trade figures since 2022, so its share comes from the site's own trade atlas and is marked. The other presets (conflict, climate, water, inflation) move one part of the score and are marked modelled.</p>
+      ${fold('Which limit a country hits first', `
+        ${eq(`<div>import bill = imports × World Bank benchmark price</div>
+          <div>bill after = price × (1 + shock) × imports × (1 - 0.2 × shock)</div>
+          <div>stock cover in months = 12 × stocks ÷ use</div>`)}
+        ${dl([
+          ['Own harvest', 'Imports are under 35% of use.'],
+          ['Physical supply', 'Under 2 months of stock, and a weak position to pay.'],
+          ['Import cost', 'More stock, but a weak position to pay.'],
+          ['Absorbed', 'The country can pay the higher bill.'],
+        ])}
+        <p style="${S}margin-top:12px;">A weak position is under three months of reserves (World Bank), or economic access of 50 or more where no reserves figure exists. These lines are judgements.</p>`, 'model')}`, 'data', 'mth-scenario')}
 
-    <!-- 9 · Provenance -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-sourced"><span class="card-marker"></span> Provenance classes</div>
-      <p style="${P}">Every figure on a country page carries one of these badges, stored with its source, date and method in ${code('data/countries.json')}.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
-        ${[
-          ['sourced', '#6ba36b', 'Read from a named public dataset, with the query or file and the as-of date.'],
-          ['partial', '#c9a957', 'Real data with incomplete coverage or lineage (a truncated partner list, a stale input). Shown with reduced confidence.'],
-          ['manual', '#7c9fcf', 'A hand-kept snapshot of an official release (Feeding America, each May).'],
-          ['modelled', '#c9a957', 'Computed from sourced inputs by a stated rule: supply-chain exposure without PSD, the 2030 projection, scenarios.'],
-          ['heritage', '#d27a3e', 'A value from the May 2026 baseline not yet replaced by a feed; mostly micro-territories outside FAO and trade reporting.'],
-        ].map(([f, c, d]) => `<div style="background:var(--bg0);border:1px solid var(--b1);border-left:1px solid var(--b2)};border-radius:3px;padding:9px 11px;">
-            <div style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:700;color:${c};text-transform:none;letter-spacing:normal;margin-bottom:4px;">${f}</div>
-            <div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.55;">${d}</div></div>`).join('')}
-      </div>
-    </div>
+    ${fold('Trade data and dependency risk', `
+      <p style="${P}">Who buys from whom comes from FAOSTAT's Detailed Trade Matrix for 2024${_tmN ? `, ${_tmN} commodities` : ''}, in MT. The importer's figure counts, or the exporter's where the importer filed none.</p>
+      ${dl([
+        ['Partner share', "A partner's volume ÷ the country's total for that commodity."],
+        ['Supplier concentration', 'Sum of the squared shares, 0 to 10,000. Under 1,500 is spread out and over 2,500 is concentrated (US Department of Justice guidelines of 2010).'],
+        ['Dependency risk, 0-100', '100 × food weight × (0.6 × concentration ÷ 10,000 + 0.4 × top share). Food weight runs from 1.0 for staples to 0.06 for wine. There is no score for a single known supplier or partial coverage.'],
+        ['Export concentration', 'Grains: all USDA exporters, with the EU-27 as one. Other products: the largest exporters in FAOSTAT, so a lower bound.'],
+        ['Where a country files nothing', "Its share is added from the site's own atlas and marked. Under 60% of USDA's import estimate, shares are marked partial and get no score."],
+      ])}
+      ${fold("The site's own trade atlas", `<p style="${S}">${_mthFmt(_mthStats.flows)} flows entered by hand across ${_mthFmt(_mthStats.commodities)} commodities and ${_mthFmt(_mthStats.countries)} countries, each with a volume, source and year; ${_mthStats.obsPct != null ? _mthStats.obsPct + '%' : 'n/a'} are published figures and the rest are modelled.</p>
+        <p style="${S}margin:0;"><b>Correction, 18 Jul 2026.</b> US dollar totals from UN Comtrade had been overstated 3 to 11 times for some importers, because the same trade was counted more than once. MT shares were not affected.</p>`)}`, 'data', 'method-trade-formulas')}
 
-    <!-- 10 · Limitations -->
-    ${fold('Limitations', `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;">
-      ${[
-        ['A composite, not a headcount', 'FDRS ranks exposure. The IPC, FEWS NET and undernourishment figures beside it say what a score means in people.'],
-        ['Annual inputs lag', 'Food balance sheets and trade data trail by 6-18 months. The live adjustment covers what has happened since.'],
-        ['Heritage values remain', 'Some components blend 40% heritage values; territories outside FAO and trade reporting rely on them more.'],
-        ['Judgement in the weights', 'Weights, the amplifier ceiling and scenario scales are stated judgements. Validation checks the ranking, not the weights.'],
-        ['EU members', 'USDA reports the EU as one balance, so members without a national row carry the bloc’s extra-EU figure, labelled as such.'],
-        ['Sub-national detail', 'Where IPC publishes admin-1 analyses the country page shows them; elsewhere only national figures exist.'],
-      ].map(([t, b]) => `<div style="background:var(--bg1);border:1px solid var(--b1);border-radius:3px;padding:12px 14px;"><div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:5px;">${t}</div><div style="font-size:var(--fs-prose);color:var(--t3);line-height:1.6;">${b}</div></div>`).join('')}
-      </div>`, 'warn', 'mth-limits')}
+    ${fold('Company scores', `<p style="${S}margin:0;">The score says how fragile the countries are that depend on the places a company buys from. For each origin and product in the company's own filings, its buyers' risk scores are averaged by volume and by how much each buyer relies on that origin. Origins count by their share of world exports. Products outside the trade matrix, such as fertilizer and fish, are left out and named. A company without researched filings gets no score.</p>`, 'data', 'mth-companies')}
 
-    <!-- 11 · Sources -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-title" id="mth-sources"><span class="card-marker"></span> Sources</div>
-      <p style="${P}">
-        Observations and operational feeds refresh automatically through the day; fitted research models are versioned and rebuilt separately when inputs or methodology change, each with its own review date.
-        Hand-curated files are marked as such. A failed fetch keeps the last good file and is reported, never silently dropped.
-        Each source's status, refresh age, data date and what it feeds are on the Data Status page, read from ${code('data/source_manifest.json')}.
-      </p>
-      <a href="#" onclick="event.preventDefault();showTab('datastatus',document.querySelector('.subnav-btn[data-tab=&quot;livedata&quot;]'));" style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;background:var(--accent);color:var(--bg0);font-size:12px;font-weight:600;border-radius:3px;text-decoration:none;">Open Data Status ↗</a>
-      <div style="font-size:11px;color:var(--t3);line-height:1.7;margin-top:14px;border-top:1px solid var(--b1);padding-top:10px;">
-        FoodShield · data as of ${(() => { try { const d = new Date(_sum.loaded_at); return isNaN(d) ? 'n/a' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return 'n/a'; } })()} ·
-        193 countries and 50 US states. FDRS is a judgement-weighted composite, not a back-tested forecast; check primary sources before acting on it.
-      </div>
-    </div>
-
-  </div>`;
+    ${fold('Sources and what the labels mean', `
+      ${dl([
+        ['Sourced', 'Read from a named public dataset, with its date.'],
+        ['Partial', 'Real data with a gap, such as a short partner list or an old input.'],
+        ['Manual', 'Copied by hand from an official release.'],
+        ['Modelled', 'Calculated from sourced inputs by a stated rule.'],
+        ['Heritage', "The site's own May 2026 baseline, not yet replaced by a source."],
+      ])}
+      <p style="${S}margin:12px 0 0;">When a download fails, the last good file stays and the failure is shown. <a href="/?tab=datastatus" onclick="event.preventDefault();showTab('datastatus')" style="color:var(--accent)">Status and date of every source</a>.</p>`, 'data', 'mth-sources')}
+    <p class="ab-disc">Data loaded ${(() => { const d = new Date(_sum.loaded_at); return isNaN(d) ? 'n/a' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); })()}. The score covers ${COUNTRIES.filter(c => c && c.iso && !c.iso.startsWith('US-')).length} countries and territories and ${COUNTRIES.filter(c => c && c.iso && c.iso.startsWith('US-')).length} US states.</p>`;
 }
 
 </script>
@@ -41119,17 +40429,6 @@ Object.defineProperty(window, 'disturbanceEvents', {
   get() { return disturbanceEvents; },
   configurable: true,
 });
-
-// v41 — replace the hardcoded "Updated June 2026" dateline with the real data date
-// derived from the loaded manifest, so it can never silently rot.
-function updateMethodologyDateline() {
-  const el = document.getElementById('methodology-dateline');
-  if (!el) return;
-  const t = LIVE.meta && LIVE.meta.loaded_at;
-  const d = t ? new Date(t) : null;
-  const when = d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'recent';
-  el.textContent = `Data as of ${when}`;
-}
 
 // v20.29 — daily summary banner. Built from LIVE.daily_summary (output of
 // scripts/build_daily_summary.py). Deterministic text — no LLM. If the
@@ -45821,7 +45120,7 @@ function fsReportMailHref() {
       <h4>What is stored on your device</h4>
       <p>Four values in your browser's <code>localStorage</code>, which never leave your device and are not readable by anyone else:</p>
       <ul>
-        <li><code>foodshield_skip_intro</code>: whether you ticked "don't show again" on the welcome panel</li>
+        <li><code>foodshield_skip_intro</code>: that you have seen the welcome panel, so it opens once</li>
         <li><code>foodshield_hint_shown</code>: whether you have seen the first-visit map hint</li>
         <li><code>fs-rail-collapsed</code>: whether you collapsed the side rail</li>
         <li><code>fs_signups</code>: a local copy of any email address you submit to the updates form, kept so the form can tell it has already been sent</li>
