@@ -43,6 +43,9 @@
     [/^vegetation down (\d+) points in (\d+) weeks \(VHI (\d+), normal (\d+) for the week\)$/i, function (m) {
       return { head: 'Plant health is falling fast', k: 'Plant health', v: m[3] + ' of 100', u: m[4], a: +m[3], b: +m[4], max: 100, n: 'Down ' + m[1] + ' points in ' + m[2] + ' weeks' }; }],
     [/^flood water seen by satellite near the crop area, (.+)$/i, function (m) { return { head: 'Flood water near the crop', k: 'Flood water seen by satellite', v: m[1] }; }],
+    [/^A (weak|strong) El Niño is on: with one, (\d+) of 100 harvests in (.+?) were poor in (\d+) harvest years, against (\d+) without one$/, function (m) {
+      return { head: 'El Niño often cuts this harvest', k: 'Poor harvests with an El Niño', v: m[2] + ' in 100', u: m[5] + ' in 100', a: +m[2], b: +m[5], max: 100, n: 'Summer crops in ' + m[3] + ', ' + m[4] + ' harvest years with ' + (m[1] === 'weak' ? 'a weak' : 'a strong') + ' El Niño' };
+    }],
     [/^El Niño (published|modelled) effect( \(all cereals\))? (-?[\d.]+)% \((agrees|raises)[^)]*\)$/i, function (m) {
       return { head: 'El Niño usually cuts this harvest', k: 'El Niño effect on the harvest, ' + m[1].toLowerCase() + (m[2] ? ', all cereals' : ''), v: m[3] + '%', n: m[4] === 'raises' ? 'Raises the level one step' : 'Points the same way; does not change the level' }; }]
   ];

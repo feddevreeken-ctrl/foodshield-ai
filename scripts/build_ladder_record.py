@@ -13,12 +13,17 @@ from datetime import date, timedelta
 import numpy as np
 
 import _crop_ladder as CL
+import _enso_shift as E
+import build_enso_shift as BE
 from _common import DATA_DIR
 
 REF = DATA_DIR / "ref"
 LEAD = 1                      # the page quotes the level as it stood one month before harvest
 ERAS = {"1983-2012": (1983, 2012), "2013-2024": (2013, 2024)}
 BANDS = {"usual under 18%": (0, 0.18), "usual 18-28%": (0.18, 0.28), "usual 28% or more": (0.28, 1.1)}
+
+
+SHIFT = {}                    # {(region, crop, harvest year): {months before harvest: what El Nino adds}}, filled by read_nino()
 
 
 def step_of(row, lead, late, route):
@@ -30,11 +35,12 @@ def step_of(row, lead, late, route):
     crop = "corn" if crop == "maize" else crop
     if route == "a":
         k = 2 if late else 0
-        got = [None if r is None or r[k] is None else (r[k] / 1000, r[k + 1] / 1000) for r in seen]
+        moved = SHIFT.get((row[0], row[1], row[2]), {})
+        got = [None if r is None or r[k] is None else (E.move(r[k] / 1000, moved.get(lead + n, 0)), r[k + 1] / 1000, *([r[k] / 1000] if moved.get(lead + n) else [])) for n, r in zip(range(len(seen) - 1, -1, -1), seen)]
         if got[-1] is None:
             return None
-        step = CL.route_a(got, before_harvest=lead > 0, lead=lead)
-        p, u = got[-1]
+        step = CL.route_a(got, before_harvest=lead > 0)
+        p, u = got[-1][:2]
         c = reads[lead]
         return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
@@ -42,7 +48,8 @@ def step_of(row, lead, late, route):
     if lead == 0:
         return None                 # in its harvest month a crop shows the season's result, never a new route B step
     step = CL.route_b(got, crop, not no_skill)
-    return 2 if step == 3 and CL.KEY[crop] != "p" and not CL.in_key(crop, lead, 0) else step      # as _crop_ladder_live.assess: outside the key months the crop can recover
+    step = 2 if step == 3 and CL.KEY[crop] != "p" and not CL.in_key(crop, lead, 0) else step
+    return CL.nino_step(step, lead, irr / 100) if SHIFT.get((row[0], row[1], row[2]), {}).get(lead) else step      # as _crop_ladder_live.assess: outside the key months the crop can recover
 
 
 def table(cases):
@@ -99,7 +106,7 @@ LOSS = ((10, 20), (20, 30), (30, 50), (50, 100), (20, 100))
 def page(rows, lead, late=False):
     """The figures the page prints for route A at one lead, in the shape of chance_record (build_crop_signals.py)."""
     k = 2 if late else 0
-    got = [(step_of(r, lead, late, "a"), r[7], r[10][lead][k] / 1000, r[10][lead][k + 1] / 1000, r[10][lead][8])
+    got = [(step_of(r, lead, late, "a"), r[7], E.move(r[10][lead][k] / 1000, SHIFT.get((r[0], r[1], r[2]), {}).get(lead, 0)), r[10][lead][k + 1] / 1000, r[10][lead][8])
            for r in rows if r[10][lead] and r[10][lead][k] is not None and (r[2] >= 2013 or not late)]
     s, off, p, u, green = (np.array(x, float) for x in zip(*got))
     y, w = off < -10, s >= CL.STEP["warning"]
@@ -114,14 +121,19 @@ def page(rows, lead, late=False):
 def for_page(rows):
     own = [r for r in rows if r[8]]
     crops = {c: page([r for r in own if r[1] == c], LEAD) for c in sorted({r[1] for r in own})}
-    return {"record": {str(n): page(own, n) for n in range(5)}, "past_only": page(own, LEAD, True), "every_crop": page(rows, LEAD),
+    return {"record": {str(n): page(own, n) for n in range(5)}, "past_only": page(own, LEAD, True),
             "by_crop": {c: {"flags": sum(x["levels"][n]["seasons"] for n in ("warning", "alert")), "right_pct": x["right_pct"], "usual_pct": x["flags_usual_pct"] if x["right_pct"] is not None else x["usual_pct"],
                             "seasons": x["seasons"]} for c, x in crops.items()}}
+
+
+def read_nino(rows):
+    SHIFT.update(BE.held_out(BE.seasons(rows)))
 
 
 def main():
     with gzip.open(REF / "ladder_cases.json.gz", "rt") as fh:
         doc = json.load(fh)
+    read_nino(doc["rows"])
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
                      "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting"},

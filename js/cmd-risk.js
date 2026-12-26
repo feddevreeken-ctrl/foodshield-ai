@@ -122,7 +122,7 @@
   /* ---------- Sources and method ---------- */
   function method(r, P) {
     var mx = r.mx, li = [], brief = (function () { var B = K.briefs(), k = K.BRIEF[r.m.dataKey]; return B && k && B.crops && B.crops[k] ? _mbHtml(B, B.crops[k]) : ''; })();
-    if (r.sup) li.push('Level of a place: satellite greenness and rain, observed, read against the stage the crop is in. Forecasts, El Niño and prices add weight but never set a level alone. A country stands at the level of its worst tracked region. ' + r.sup.areas + ' regions, as of ' + esc(day(K.csAsOf())) + '.');
+    if (r.sup) li.push('Level of a place: satellite greenness and rain, observed, read against the stage the crop is in. El Niño counts where past harvests prove its harm; forecasts and prices never set a level. A country stands at the level of its worst tracked region. ' + r.sup.areas + ' regions, as of ' + esc(day(K.csAsOf())) + '.');
     if (r.sup && mx) li.push('Exports in flagged fields: a country\'s share of world exports times the flagged share of its crop area. It shows what is exposed, not what will be lost.');
     if (P && P.note) li.push(esc(P.note));
     li.push('Price: World Bank Pink Sheet, monthly averages in nominal US dollars, observed. There is no futures feed.' + (r.lost.length ? ' Not in the latest workbook: ' + esc(r.lost.join(', ').replace(/_/g, ' ')) + '.' : ''));

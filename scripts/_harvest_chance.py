@@ -11,6 +11,8 @@ from datetime import date, timedelta
 
 import numpy as np
 
+import _enso_shift
+
 LEADS = range(0, 5)          # months from the newest reading to the month the harvest starts; no chance is given further ahead
 CLIP = 3.5
 N_LIKE, SPAN = 40, 5         # look-alikes: the 40 nearest past seasons on the last five months
@@ -134,7 +136,7 @@ def live_season(cal, today, z):
     return "too_early" if first - newest not in LEADS else (first // 12, first - newest, left)
 
 
-def _judge(ref, z, cal, sensitive, year, lead, crop, rid):
+def _judge(ref, z, cal, sensitive, year, lead, crop, rid, nino=None):
     """(chance, its two parts, look-alikes, their library, last month read) of one season `lead` months before harvest, or None."""
     ms = months(cal, year, lead)
     x = reading(z, ms, sensitive)
@@ -145,15 +147,17 @@ def _judge(ref, z, cal, sensitive, year, lead, crop, rid):
     i = nearest(x[1], np.asarray(lib["t"], float) / 100)
     poor = [lib["y"][j] < ref["poor_below_pct"] for j in i]
     parts = float(prob(m, design(x[0], ref["usual"].get(rid) or c["usual"]))[0]), float(like_chance(poor, c["usual"]))
-    return float(blend(*parts)), parts, i, poor, lib, ms[-1]
+    p = float(blend(*parts))
+    return _enso_shift.move(p, nino(*ms[-1])) if nino else p, parts, i, poor, lib, ms[-1], p
 
 
-def season_reads(ref, z, cal, sensitive, year, lead, crop, rid):
-    """[(chance, usual chance) or None] of one season from 4 months before harvest to `lead`, oldest first: the chance as it stood
-    at each month's newest week, from the same weekly series, so no stored log is needed."""
+def season_reads(ref, z, cal, sensitive, year, lead, crop, rid, nino=None):
+    """[(chance, usual chance[, chance from the plants alone where El Nino counts]) or None] of one season from 4 months before harvest to `lead`, oldest first: the chance as it stood
+    at each month's newest week, from the same weekly series, so no stored log is needed. nino(year, month) = what El Nino adds then
+    (_enso_shift.py), 0 where it is off or proved nothing."""
     usual = ref["usual"].get(rid) or ref["by_crop"][crop]["usual"]
-    got = [_judge(ref, z, cal, sensitive, year, n, crop, rid) for n in range(LEADS[-1], lead - 1, -1)]
-    return [g and (g[0], usual) for g in got]
+    got = [_judge(ref, z, cal, sensitive, year, n, crop, rid, nino) for n in range(LEADS[-1], lead - 1, -1)]
+    return [g and (g[0], usual, *([g[6]] if nino and nino(*g[5]) else [])) for g in got]
 
 
 def closed_year(cal, today):
@@ -161,7 +165,7 @@ def closed_year(cal, today):
     return today.year - (today.month < cal["harvest"][0])
 
 
-def chance(ref, z, cal, sensitive, today, iso, crop, rid):
+def chance(ref, z, cal, sensitive, today, iso, crop, rid, nino=None):
     """The chance block of one region for data/crop_signals.json (see build_harvest_chance.py for the test behind it)."""
     no = lambda why: {"tested": False, "why": why}   # noqa: E731
     if cal.get("perennial") or not cal.get("plant") or not cal.get("harvest"):
@@ -177,13 +181,13 @@ def chance(ref, z, cal, sensitive, today, iso, crop, rid):
     if isinstance(s, str):
         return {**no(s), "here": f"{iso}|{crop}" in ref["tested_here"]}
     year, lead, left = s
-    got = _judge(ref, z, cal, sensitive, year, lead, crop, rid)
+    got = _judge(ref, z, cal, sensitive, year, lead, crop, rid, nino)
     if got is None:
         return no("no_reading")
-    p, parts, i, poor, lib, x_end = got
+    p, parts, i, poor, lib, x_end, _plants = got
     own, here = ref["usual"].get(rid), f"{iso}|{crop}" in ref["tested_here"]
     usual = own or c["usual"]
     top = [{"year": lib["yr"][j], **dict(zip(("place", "iso"), ref["places"][lib["r"][j]])), "yield_pct": round(lib["y"][j])} for j in i[:5]]
     return {"tested": True, "p": round(p, 3), "pct": round5(p), "usual_pct": round5(usual), "usual_basis": "region" if own else "crop", "months": left, "lead": lead, "year": year, "read_to": f"{x_end[0]}-{x_end[1]:02d}",
-            "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "usual_pct": round5(c["usual"]), "top": top},
+            "without_nino_pct": round5(float(blend(*parts))) if nino and nino(*x_end) else None, "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "usual_pct": round5(c["usual"]), "top": top},
             "parts": {"model_pct": round5(parts[0]), "model_weight": 2, "like_pct": round5(parts[1]), "like_weight": 1}}

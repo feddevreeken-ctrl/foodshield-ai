@@ -14,38 +14,35 @@ LEVELS = [*STATES, *STEPS]                                  # rising; the page c
 STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
-           "monitor": "The crop is under stress, not yet confirmed. Follow it at each update and ask the origin. Where the chance is not tested, it is an early sign and not a prediction.",
-           "warning": "A loss is likely: two readings in a row say so, one says it strongly, or a killing frost passed. Check your cover and look for a second origin.",
-           "alert": "A clearly poor harvest is likely, and two readings say so. Act before the harvest starts: cover, switch origin or reprice.",
+           "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is not tested, it is an early sign and not a prediction.",
+           "warning": "A poor harvest is about twice as likely as usual, or a killing frost passed. Check your cover and look for a second origin.",
+           "alert": "A clearly poor harvest is likely, and two readings say so. Act now: cover, switch origin or reprice.",
            "none": "Readings are in, and they do not add up to a step. A single dry or wet month can still be named beside it.", "no_data": "No usable reading.",
-           "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The harvest has started or is over. This is where the level stood, as an estimate of the result."}
+           "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The season is closed. This is where the level stood, as an estimate of the result."}
 
-# Route A. Chosen on the harvests of 1983-2012 (court of 2026-12-26), then looked at once on 2013-2024.
-SIGNAL, SIGNAL_RATIO = 0.36, 1.5      # chance, and times the usual chance there
-WATCH, WATCH_RATIO = 0.28, 1.2
-DOUBT = 0.8       # bad plain readings give a Watch while the chance is above this part of usual: then 34-36 in 100 harvests were poor, usual 19 (630 seasons to 2012; 37-38 and 20 in 231 since). Under it 9-25 were.
-ALERT = 0.55
-ALONE = 3         # months before harvest from which one reading of 55% or more is enough: at 4 months 5 of 12 came true since 2013, at 1-3 months 14 of 17
+# Route A. The lines were chosen on the harvests of 1983-2012 and then set against 2013-2024 (build_ladder_record.py). They are set to
+# miss fewer poor harvests: a Warning comes true about twice as often as usual there, not always.
+LINES = {4: (0.50, 1.8), 3: (0.33, 1.4), 2: (0.27, 1.2), 1: (0.23, 1.1)}      # step: chance, and times the usual chance there
+DOUBT = 0.8       # bad plain readings give a Watch while the chance is above this part of usual (looks_bad)
 UNDER = 0.04                          # a step is left only this far under its own line
 
 
-def signal(p, u):
-    return p >= SIGNAL and p >= SIGNAL_RATIO * u
+def over(step, p, u):
+    return p >= LINES[step][0] and p >= LINES[step][1] * u
 
 
 def raw_a(read, prev):
-    """Step of one read; prev = the read about four weeks earlier or None."""
-    p, u = read[:2]
-    if signal(p, u):
-        sure, near = prev and signal(*prev[:2]), len(read) < 3 or read[2]       # near: within ALONE months of harvest
-        # one reading of 55% or more there came true in 71 of 100 (76 seasons to 2012), a Warning by two readings in 57
-        return (4 if sure else 3 if near else 2) if p >= ALERT else 3 if sure else 2
-    return 1 if p >= WATCH and p >= WATCH_RATIO * u else 0
+    """Step of one read; prev = the read about four weeks earlier or None. read: (chance, usual chance[, chance from the plants alone
+    where El Nino is counted in]). An Alert needs two witnesses: the plants themselves over the Warning line, and beside them the read
+    before or an El Nino. Plants and El Nino together: 70-84 of 100 poor to 2012, 62-79 since; El Nino with normal plants 40-43 to 2012."""
+    p, u, plants = (*read, read[0])[:3]
+    if over(4, p, u) and over(3, plants, u) and (len(read) > 2 or prev and over(3, *prev[:2])):
+        return 4
+    return next((n for n in (3, 2, 1) if over(n, p, u)), 0)
 
 
 def line(step, u):
-    base, ratio = {4: (ALERT, SIGNAL_RATIO), 3: (SIGNAL, SIGNAL_RATIO), 2: (SIGNAL, SIGNAL_RATIO), 1: (WATCH, WATCH_RATIO)}[step]
-    return max(base, ratio * u)
+    return max(LINES[step][0], LINES[step][1] * u)
 
 
 def walk(reads, raw, stay, early=False):
@@ -69,10 +66,8 @@ def walk(reads, raw, stay, early=False):
     return step
 
 
-def route_a(reads, here=True, early=False, before_harvest=True, lead=0):
-    """reads: [(chance, usual chance) or None], oldest first, one a month. lead: months from the newest to the harvest. here: the crop has its own record in this country."""
-    reads = [r and (r[0], r[1], lead + len(reads) - 1 - i <= ALONE) for i, r in enumerate(reads)]
-
+def route_a(reads, here=True, early=False, before_harvest=True):
+    """reads: [what raw_a() reads, or None], oldest first, one a month. here: the crop has its own record in this country."""
     def stay(step, r):
         return r[0] > r[1] if step is None else r[0] > line(step, r[1]) - UNDER
     step = walk(reads, raw_a, stay, early)
@@ -91,6 +86,7 @@ KEY = {"wheat": (1, 4), "barley": (1, 4), "rye": (1, 4), "oats": (1, 4), "corn":
 # only serves places or weeks without that chance; the replay holds no such Warning, so it is unproven there.
 # Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams did not or have too few cases: they stop at Monitor.
 SHOWN = {"wheat", "barley", "rye", "oats", "corn", "sorghum", "millet", "soybeans", "groundnuts", "peas", "sunflower", "rapeseed", "potatoes", "sugar_beet"}
+NINO_MONTHS = 6                       # El Nino is read up to this long before harvest
 IRRIGATED = 0.70                      # from this share of the crop's land on, rain and soil say nothing about its water
 KC = {"planting": 0.5, "early": 0.8, "middle": 1.15, "filling": 0.9, "harvest": 0.5}   # crop water use against reference (FAO-56, rounded)
 
@@ -150,6 +146,15 @@ def route_b(reads, crop, proven_country=True, planting=False, early=False):
     return min(step, 3 if crop in SHOWN and proven_country and not planting else 2)
 
 
+def nino_step(step, months, irrigated, clear=False):
+    """El Nino as a second witness where its harm is proven (build_enso_shift.py) and this crop or month has no tested chance. Alone: a
+    Monitor. With stressed plants: a Warning. Up to four months ahead a Watch is stress enough. Further ahead no plant can be
+    read yet: there the record of such years counts itself, and a Warning follows where it is over the Warning line (clear)."""
+    if irrigated >= IRRIGATED or not 1 <= months <= NINO_MONTHS or step >= 3:
+        return step
+    return 3 if step == 2 or (clear if months > 4 else step == 1) else 2
+
+
 def year_round(c):
     """Route C, trees and other crops that stand all year: a shortage of water is set against the harvest it reaches months later
     (_perennial_stress.py). None for a region that module does not know."""
@@ -159,16 +164,18 @@ def year_round(c):
 
 def _self_check():
     a = lambda *p, **k: STEPS[route_a([x if x is None else (x, 0.2) for x in p], **k)]   # noqa: E731
-    assert [a(0.1), a(0.29), a(0.4), a(0.4, 0.4), a(0.4, 0.6), a(0.6)] == ["none", "watch", "monitor", "warning", "alert", "monitor"]
-    assert a(0.4, 0.4, 0.34) == "warning" and a(0.4, 0.4, 0.3, 0.3) == "monitor" and a(0.4, 0.4, 0.15) == "none"   # slow down, but never above usual
-    assert a(0.4, 0.6, early=True) == "monitor" and a(0.4, 0.3, 0.6, early=True) == "alert"
+    assert [a(0.1), a(0.24), a(0.29), a(0.4), a(0.4, 0.6), a(0.6)] == ["none", "watch", "monitor", "warning", "alert", "warning"]
+    assert a(0.4, 0.4, 0.3) == "warning" and a(0.4, 0.4, 0.28, 0.28) == "monitor" and a(0.4, 0.4, 0.15) == "none"   # slow down, but never above usual
+    assert a(0.4, 0.6, early=True) == "warning" and a(0.4, 0.3, 0.6, early=True) == "alert"
     assert a(0.4, 0.6, here=False) == "warning" and a(0.4, 0.6, before_harvest=False) == "warning" and a(0.4, 0.6, 0.6, before_harvest=False) == "alert"
-    assert STEPS[route_a([(0.5, 0.4)])] == "watch" and route_a([(0.4, 0.4)]) == 0      # poor harvests are common there
+    assert [STEPS[route_a([x])] for x in ((0.6, 0.2, 0.4), (0.6, 0.2, 0.25))] == ["alert", "warning"]      # plants and El Nino; El Nino with normal plants
+    assert STEPS[route_a([(0.5, 0.4)])] == "monitor" and route_a([(0.4, 0.4)]) == 0      # poor harvests are common there
     ok = {"plants": 50, "dry_now": 0, "dry_key": 0, "hot": 0, "cold": 0, "wet": 0, "frost": False, "humid": False, "irrigated": 0.0}
     b = lambda *r, crop="corn", **k: STEPS[route_b([{**ok, **x} for x in r], crop, **k)]   # noqa: E731
     dry = {"plants": 8, "dry_now": 2, "dry_key": 2}
     assert [b({}), b({"dry_now": 2, "dry_key": 2}), b(dry), b(dry, dry), b(dry, dry, crop="rice"), b(dry, dry, planting=True)] == ["none", "watch", "monitor", "warning", "monitor", "monitor"]
     assert b({"plants": 5, "irrigated": 0.9}) == "watch" and b({"dry_now": 2, "dry_key": 2, "irrigated": 0.9}) == "none" and b({"plants": 15, "irrigated": 0.9}) == "none" and b({"frost": True}) == "warning"
+    assert [nino_step(*x, 0.0) for x in ((0, 6), (1, 3), (1, 5), (2, 6), (3, 2), (0, 8))] == [2, 3, 2, 3, 3, 0] and nino_step(1, 3, 0.9) == 1
     assert dry_points(-2, 160, 140) == 0 and dry_points(-2, 60, 140) == 2 and dry_points(None, 0, 9) == 0
     assert 4 < et0(30, 18, 40, 7) < 7 and et0(5, -3, 52, 1) < 1
 

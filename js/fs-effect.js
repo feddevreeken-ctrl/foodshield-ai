@@ -65,7 +65,7 @@
     if (!tested(r)) return '<p class="fe-chw">' + (WHY[c.why] || 'No chance of a poor harvest is given for this crop here.') + '</p>';
     var src = ((data() || {}).chance_record || {}).source;
     return '<div class="fe-ch"><p class="fe-chn">' + (c.pct <= 0 ? 'Under 5%' : c.pct >= 100 ? 'Over 95%' : 'About ' + c.pct + '%') + ' chance of a poor harvest.' + (c.usual_pct != null ? (c.usual_basis === 'crop' ? ' Usual for this crop is ' : ' Usual here is ') + pctWord(c.usual_pct) + '.' : '') + '</p>' +
-      '<p>Poor means a yield more than 10% below this region\'s trend.</p>' + (c.here === false ? '<p>Tested on this crop in other countries, not in this one.</p>' : '') +
+      (c.without_nino_pct != null && c.without_nino_pct !== c.pct ? '<p>The plants alone say ' + pctWord(c.without_nino_pct) + '; the El Niño adds the rest.</p>' : '') + '<p>Poor means a yield more than 10% below this region\'s trend.</p>' + (c.here === false ? '<p>Tested on this crop in other countries, not in this one.</p>' : '') +
       '<p class="fe-chs">From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + '.' + (src ? ' ' + esc(src) + '.' : '') + '</p></div>';
   }
   function likeHtml(r) {
@@ -74,7 +74,7 @@
       var v = Math.round(t.yield_pct), ctry = t.iso ? cname(t.iso) : '';
       return '<tr><td>' + esc(t.year) + '</td><th scope="row">' + esc(t.place) + (ctry && ctry !== t.place ? ', ' + esc(ctry) : '') + '</th><td>' + (v > 0 ? '+' : '') + v + '%</td></tr>';
     }).join('');
-    return '<p class="fe-lkn">' + L.poor + ' of the ' + L.n + ' most similar past seasons, from all countries, ended in a poor harvest.' + (c.parts && c.parts.like_weight ? ' They count for a third of the chance.' : '') + '</p>' +
+    return '<p class="fe-lkn">' + L.poor + ' of the ' + L.n + ' most similar past seasons, from all countries, ended in a poor harvest.' + (c.parts && c.parts.like_weight ? ' They count for a third of the chance' + (c.without_nino_pct != null ? ' before El Niño is added.' : '.') : '') + '</p>' +
       (rows ? '<table class="fe-lk"><caption>The nearest ' + Math.min(5, L.top.length) + ', yield against trend</caption><thead class="fe-sr"><tr><th scope="col">Year</th><th scope="col">Place</th><th scope="col">Yield against trend</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
       '<p class="fe-s">Same crop, similar plant health, any region on record. A similar season does not have to end the same way.</p>';
   }
@@ -168,7 +168,7 @@
   /* The clauses of a reason that set the level: a spell the plants recovered from, greener plants, the harvest date and "one signal" notes are left out. */
   /* The step's own sentence and the readings, one clause each. The water balance of a year-round crop stays one clause up to the harvest it reaches.
      "Less rain than usual" and its like fall away when a clause with the numbers says the same. */
-  var STEPNOTE = /^(Not yet confirmed by a second reading|One reading only, so it stops at Watch|One strong reading, not yet confirmed by a second|The reading before said so too|Better at this reading.*|Such readings have no proven record.*)$/i, VAGUE = { 'less rain than usual, and less than the crop uses': /\bmm of rain in the last|^rain \d+% below/i, 'too much water': /^too wet|^(very|unusually) wet/i, "more days than usual above this crop's heat limit": /^\d+ days of \d+ °C/i };
+  var STEPNOTE = /^(Not yet confirmed by a second reading|One reading only, so it stops at Watch|One reading so far|Two separate signs agree.*|El Niño is counted in.*|The harvest is being brought in|The reading before said so too|Better at this reading.*|Such readings have no proven record.*)$/i, VAGUE = { 'less rain than usual, and less than the crop uses': /\bmm of rain in the last|^rain \d+% below/i, 'too much water': /^too wet|^(very|unusually) wet/i, "more days than usual above this crop's heat limit": /^\d+ days of \d+ °C/i };
   function split(reason) {
     var whole = [], t = noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').replace(/[A-Z][a-z]{2}(?: \d{4})?(?:-[A-Z][a-z]{2})? \d{4}: rain and soil water fell .*?(?:is the one that can suffer|$)/, function (m) { whole.push(m); return '\u0001'; })
       .replace(/ (?=(?:better at this reading|Better at this reading); )/, ' ').replace(/(Better at this reading); /i, '$1, ');

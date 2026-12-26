@@ -36086,7 +36086,7 @@ function _aboutMethodFill(tries) {
 
     /* Levels: the lines come from the rule text in the file, the record from data.chance_record. */
     const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
-    const need = { alert: '55% or more, before harvest', warning: 'The same as Monitor, twice in four weeks', monitor: '36% or more, and 1.5 times usual', watch: '28% or more, and 1.2 times usual', none: 'lower' };
+    const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '33% or more, and 1.4 times usual', monitor: '27% or more, and 1.2 times usual', watch: '23% or more, and 1.1 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
     const flagged = regs.filter(r => ['alert', 'warning', 'monitor', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
     if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
@@ -36096,7 +36096,8 @@ function _aboutMethodFill(tries) {
       <ul class="ab-limits" style="margin-top:14px">${li([
         R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
         flagged.length ? `<b>${tested} of today's ${flagged.length} flags have a tested chance.</b> The others follow written rules on plants, water, heat and frost, with limits per crop. Those stop at Warning, and at Monitor where such readings have not proved themselves.` : '',
-        'Forecasts, El Niño, conflict, floods and prices are shown beside a level. They do not set it.'
+        'An El Niño raises the level where past harvests prove its harm: summer crops in Africa south of 15°S and in northern Brazil.',
+        'Forecasts, conflict, floods and prices are shown beside a level. They do not set it.'
       ])}</ul>
       <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
 

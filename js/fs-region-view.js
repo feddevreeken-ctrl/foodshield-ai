@@ -149,7 +149,7 @@
     var c = cr.chance || {}, F = window.FSEffect || {}; if (!c.tested || c.pct == null) return F.chanceLead ? F.chanceLead(cr) : '';
     var w = function (p) { return p <= 0 ? 'Under 5%' : p >= 100 ? 'Over 95%' : Math.round(p) + '%'; }, u = c.usual_pct, why = window.FSEvidence ? esc(FSEvidence.held(cr)) : '', src = String(((FSCrop.data() || {}).chance_record || {}).source || '').split(' (')[0];
     return '<div class="frv-ch"><div class="frv-chn"><p><b>' + w(c.pct) + '</b>chance of a poor harvest</p>' + (u != null ? '<p class="is-usual"><b>' + w(u) + '</b>' + (c.usual_basis === 'crop' ? 'usual for this crop' : 'usual here') + '</p>' : '') + '</div>' + (why ? '<p class="frv-chw">' + why + '</p>' : '') +
-      '<p class="frv-meta">Poor means a yield more than 10% below this region\'s trend.' + (c.here === false ? ' Tested on this crop in other countries, not in this one.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
+      (c.without_nino_pct != null && c.without_nino_pct !== c.pct ? '<p class="frv-chw">The plants alone say ' + w(c.without_nino_pct) + '; El Niño adds the rest.</p>' : '') + '<p class="frv-meta">Poor means a yield more than 10% below this region\'s trend.' + (c.here === false ? ' Tested on this crop in other countries, not in this one.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
   }
   /* The same three facts as a row of the side panel: what the country ships, this place's part of the crop, the harvest. */
   function facts(cr) {

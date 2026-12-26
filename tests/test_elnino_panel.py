@@ -1192,7 +1192,7 @@ def main() -> int:
               bool(band) and band['gone'] and band['noRail'] and len(band['figures']) == 6 and all(band['figures'])
               and (not tested or bool(band['harv']) and band['harv'] in band['figures'][2]) and band['figures'][5].startswith(band['wfp'])
               and band['folds'] == 6 and band['closed'] and band['named'] and band['fsmore'] == 1 and band['leads'] == 6  # 2026-12-16 (owner: Rain step "doesnt open anything"): Rain is a sixth lens with its own lead and fold
-              and 'A scenario, not a forecast' in band['scen'], str({k: band[k] for k in band if k != 'scen'})[:400])
+              and (not tested or 'A scenario, not a forecast' in band['scen']), str({k: band[k] for k in band if k != 'scen'})[:400])
         check("the tonnage copy never says grain has to be found elsewhere, and east-based is east-weighted", page.evaluate("""() => !/to find from other exporters|Grain to find|east-based/i.test(document.getElementById('tab-elnino').innerText)"""))
         # 2026-09-24: the Ocean lens leads with a dated calendar joined from the other lenses' data.
         page.evaluate("showTab('elnino')")
@@ -2602,7 +2602,7 @@ def main() -> int:
                 # chips compare with one past El Niño, picked by a 2023-24 / 2015-16 switch.
                 ('ensomoney', ['Staple prices', 'Grain imports', 'Since MarchWho paysYear on year', '2023-242015-16']),
                 ('elnino', []),  # 2026-09-29 round 2 (owner: "remove Sea-surface"): one layer, no chip
-                ('ensoharvest', ['2027 harvests', 'Crop warnings now', 'Satellite now']),  # 2026-12-15 (owner: "overlay important satellite data"): NOAA VHI chip; source in its legend row
+                ('ensoharvest', ['2027 harvests', 'Crop warnings now', 'Satellite now'] if tested else ['Usual effect', 'Crop warnings now', 'Satellite now']),  # 2026-12-15 (owner: "overlay important satellite data"): NOAA VHI chip; source in its legend row
                 ('ensolive', ['Hazards', 'Corroborated event reports'])):  # 2026-12-16 (coordinator: "8 layer chips ... default view: hazards plus confirmed only"; the rest in All layers)
                 # was 2026-12-15:  # 2026-12-15: CHIRPS SPI chip, short label so the row fits one line at 1280
                 page.evaluate('tab => showTab(tab)', tab)
@@ -2735,7 +2735,7 @@ def main() -> int:
                 && !document.querySelector('.enso-pchip-f, .enso-pchip-bar, .enso-est-block, .enso-pa-miss, .is-est, #enso-pchip-hatch, #enso-pchip-key-h');
         }"""))
         # 2026-10-01 consolidation: verdict and market absorption lead, followed by the open historical price paths.
-        check("Prices leads with verdict, market absorption and open historical price paths in that order", page.evaluate("""async () => {
+        check("Prices leads with verdict, market absorption and open historical price paths in that order", page.evaluate("""async tested => {
             // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): Prices answers "did prices move" with the verdict; "who can supply the loss" moved to open Shipping (the
             // replace-or-move link), and the past price paths (still open) sit in the Prices evidence fold.
             // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the lead header opens each lens and is skipped here.
@@ -2743,16 +2743,16 @@ def main() -> int:
             // 2026-12-16 round 4 (owner: lanes "restricted now ... which to watch" prominent, "keep the gatun lake model unfolded"): Shipping opens
             // lanes, then Gatún, then the absorb table; the absorb plate is still the first answer after the two water views.
             const shipFirst = [...document.querySelectorAll('#subview-ensowater > *')].map(e => e.id || e.className).filter(i => i !== 'enso-mapgrid' && !/^enso-(lead|facts)-/.test(i)).slice(0, 3).join('|');
-            const sub = document.querySelector('.enso-whopays-plate .enso-plate-sub').textContent;
+            const plate = document.querySelector('.enso-whopays-plate .enso-plate-sub'), sub = plate ? plate.textContent : '';  // no plate while no harvest model passes its test
             const titles = [...document.querySelectorAll('#enso-priceanalog > figure .enso-plate-t, #enso-whopays > figure .enso-plate-t, #enso-pricewatch > figure .enso-plate-t, #enso-pricewatch > details.pr2-past figure .enso-plate-t')].map(x => x.textContent);
             return order.slice(0, 2).join('|') === 'enso-priceanalog|enso-evfold-ensomoney' && shipFirst === 'enso-lanes-open|enso-gatun-open|enso-evfold-ensowater' && [...document.querySelectorAll('#subview-ensoharvest > *')].map(e => e.id).filter(i => /hvbars|whopays|hitlist/.test(i)).join('|') === 'enso-hvbars|enso-whopays|enso-hitlist'  // 2026-12-24 court 2: who runs short follows the harvests  // 2026-12-24: the lake that sets the draft follows the lanes  // 2026-12-22 (coordinator round 2): the importer table moves up
-                && document.querySelector('#enso-evfold-ensomoney > #enso-pricewatch')
+                && !!plate === tested && document.querySelector('#enso-evfold-ensomoney > #enso-pricewatch')
                 // 2026-12-16: Shipping comes before Prices in the page, so the absorb title now reads first in document order.
-                && titles.join('|') === 'Who runs short if the harvest fails|Maize prices now against the last two El Niños|Is the shock in prices yet?|Maize prices in southern Africa through the last two El Niños, and now'
-                && sub.includes('FAOSTAT trade matrix') && sub.includes('FoodShield access scores') && !document.querySelector('#enso-replace .enso-plate')
+                && titles.join('|') === (plate ? 'Who runs short if the harvest fails|' : '') + 'Maize prices now against the last two El Niños|Is the shock in prices yet?|Maize prices in southern Africa through the last two El Niños, and now'
+                && (!plate || sub.includes('FAOSTAT trade matrix') && sub.includes('FoodShield access scores')) && !document.querySelector('#enso-replace .enso-plate')
                 && document.querySelector('#enso-pricewatch > details.pr2-past').open
                 && [...document.querySelectorAll('#enso-priceanalog > details, #enso-pricewatch > details:not(.pr2-past), #enso-money > details, #enso-people > details')].every(d => !d.open);
-        }"""))
+        }""", tested))
         check("maize panels keep their own y-axes and carry the normal-season benchmark (median, dashed); replay lines and ± badges are gone", page.evaluate("""() => {
             const tops = [...document.querySelectorAll('.enso-pa-svg')].map(s => Math.max(...[...s.querySelectorAll('text.enso-hw-t')].map(t => +t.textContent).filter(Number.isFinite)));
             return tops.length >= 6 && new Set(tops).size >= 3
@@ -3228,7 +3228,8 @@ def main() -> int:
         # 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"): the distribution total sums exactly the
         # grain rows of the main table (no exploratory BRA rice, no in-season or cash rows); the lede prints it; the answer
         # opens the lens and the map follows the track-record fold.
-        tot = page.evaluate("""async () => {
+        if tested:   # no plate and no total while no harvest model passes: the untested checks are at the top of the Harvests part
+            tot = page.evaluate("""async () => {
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             const grain = [...document.querySelectorAll('#enso-outlook .enso-hv-row[data-k]:not(.is-cash)')].map(r => r.dataset.k).sort().join(',');
             const pairs = D.total.pairs.slice().sort().join(',');
@@ -3242,7 +3243,7 @@ def main() -> int:
             const mapAfter = kids[0].id === 'enso-lead-ensoharvest' && kids[1].id === 'enso-hvbars' && kids[2] === pn.querySelector(':scope > .enso-mapgrid') && kids[3].id === 'enso-facts-ensoharvest' && kids[4].id === 'enso-whopays' && kids[5].id === 'enso-hitlist' /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it; the map follows the bars (it stood four screens down) */;
             return {ok: grain === pairs && lede.includes(fk(D.total.change_kt.p50)) && order && mapAfter, grain, pairs, order, mapAfter};
         }""")
-        check("Harvests total sums only the main table's grain rows, printed in the answer lede; the change bars lead, the map follows, then the crop table", tot["ok"], str(tot))
+            check("Harvests total sums only the main table's grain rows, printed in the answer lede; the change bars lead, the map follows, then the crop table", tot["ok"], str(tot))
         # 2026-12-15 (owner: "make sure the harvest part of el nino is improved with more crops and links to the satellite data"):
         # exploratory pairs sit in a closed weak-evidence fold with tier, q and n, never in the table; every table row with a
         # satellite area carries chips linking to /?tab=map&sat_q=<region id>; the map has the Sentinel-2 ground and its credit.

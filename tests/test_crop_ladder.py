@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import _crop_ladder as CL  # noqa: E402
+import _crop_ladder as CL
+import _enso_shift as NS  # noqa: E402
 import _crop_ladder_live as LL  # noqa: E402
 import _harvest_chance as H  # noqa: E402
 import _level_history as LH  # noqa: E402
@@ -94,11 +95,43 @@ def test_flood_water_never_sets_a_step():
         assert level(c, FINE, flood={"fired": True}, sens={"flood": 2}) == "none", c
 
 
-def test_one_strong_reading_is_a_warning_only_near_harvest():
+def test_an_alert_needs_two_witnesses():
     weak, strong = (0.2, 0.2), (0.6, 0.25)
-    assert CL.route_a([weak, strong], lead=3) == 3 and CL.route_a([weak, strong], lead=4) == 2
-    assert CL.route_a([strong, strong], lead=3) == 4, "a second one confirms it"
-    assert CL.route_a([strong, strong], here=False, lead=3) == 3, "no harvest record here: never an Alert"
+    assert CL.route_a([weak, strong]) == 3 and CL.route_a([strong, strong]) == 4, "a second reading confirms the first"
+    assert CL.route_a([strong, strong], here=False) == 3, "no harvest record here: never an Alert"
+    assert CL.route_a([(0.6, 0.25, 0.4)]) == 4, "weak plants and an El Nino"
+    assert CL.route_a([(0.6, 0.25, 0.25)] * 2) == 3, "an El Nino over normal plants is one sign, however often it is read"
+
+
+def test_el_nino_counts_only_where_it_passed():
+    doc = json.loads((ROOT / "data/ref/enso_shift.json").read_text())
+    used = {(g, s) for g, x in doc["groups"].items() for s in ("weak", "strong") if x[s]["used"]}
+    assert used == {("southern_africa_south", "weak"), ("southern_africa_south", "strong"), ("southern_africa_north", "weak"), ("brazil_north", "strong")}
+    for g, s in used:
+        for era, x in doc["groups"][g][s]["eras"].items():
+            assert x["poor_pct"] >= 1.5 * doc["groups"][g]["without"][era]["poor_pct"], (g, s, era)
+        assert doc["groups"][g][s]["shift"] > 0
+    assert NS.live(doc, "ZAF", "maize", -27, 2.7) and not NS.live(doc, "ZAF", "wheat", -33, 2.7), "winter wheat is not a summer crop"
+    assert not NS.live(doc, "ZAF", "maize", -27, 0.3) and not NS.live(doc, "ZAF", "maize", -27, None) and not NS.live(doc, "IDN", "rice", -7, 2.7)
+    assert NS.known({(2026, 10): 2.7, (2026, 11): 9.0}, 2026, 12) == 2.7, "never a month that was not out yet"
+    assert [NS.group("MOZ", "corn", y) for y in (-15, -14.9)] == ["southern_africa_south", "southern_africa_north"]
+
+
+def test_far_ahead_the_record_of_el_nino_years_counts_itself():
+    assert CL.nino_step(0, 5, 0, clear=True) == 3 and CL.nino_step(0, 5, 0) == 2 and CL.nino_step(0, 4, 0, clear=True) == 2 and CL.nino_step(0, 7, 0, clear=True) == 0
+
+
+def test_a_rounding_error_is_no_witness():
+    assert CL.route_a([(NS.move(0.518, 0), 0.2)]) == 3
+
+
+def test_el_nino_in_a_region_without_a_tested_chance():
+    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}}
+    r = lambda **k: LL.assess({**region("corn", FINE), "nino": nino, **k})   # noqa: E731
+    alone = r()
+    assert alone["level"] == "monitor" and alone["nino"] == "alone" and alone["one_signal"] and "49 of 100" in alone["step_reason"]
+    assert LL.assess({**region("corn", WEAK, now=DRY), "nino": nino})["level"] == "warning"
+    assert LL.assess({**region("corn", FINE, irrigated_pct=90), "nino": nino})["level"] == "none", "watered by canals"
 
 
 def test_bad_plain_readings_give_a_watch_beside_a_usual_chance():
@@ -133,9 +166,13 @@ def test_a_held_level_runs_out(tmp=None):
         LH.save(p, LH.compare(p, day + timedelta(days=n), [{"id": "a", "level": got[0] if got else "no_data", "held_from": got and got[1]}], "1")[1])
 
 
-def test_the_harvest_closes_the_level():
+def test_a_poor_harvest_stands_until_it_is_in():
     got = LL.assess(region("corn", WEAK, july=DRY, now=DRY, stage="harvest", day=date(2026, 9, 5)))
-    assert got["level"] == "season_result" and got["step"] is None and got["result"] in S
+    assert got["level"] == "warning" and got["result"] is None and "being brought in" in got["step_reason"]
+    fine = LL.assess(region("corn", FINE, july=(0.0, 100, 100), stage="harvest", day=date(2026, 9, 5)))
+    assert fine["level"] == "season_result" and fine["step"] is None and fine["result"] == "none"
+    d, cal = {"result": "alert", "step_reason": "x"}, {"harvest": [9, 10, 11, 12]}
+    assert [LL.at_harvest(d, "harvest", cal, date(2026, m, 5))["level"] for m in (9, 11, 12)] == ["alert", "alert", "season_result"], "three months at most"
     assert LL.assess(region("corn", WEAK, july=DRY, now=DRY, stage="off season", raw="dormant"))["level"] == "winter_rest"
 
 
@@ -151,6 +188,7 @@ def test_the_chance_reads_no_later_week():
 
 def test_the_published_record_is_the_replay_of_this_rule():
     doc = json.load(gzip.open(ROOT / "data/ref/ladder_cases.json.gz", "rt"))
+    BL.read_nino(doc["rows"])
     got = json.loads(json.dumps({**BL.record(doc["rows"]), "page": BL.for_page(doc["rows"])}))
     old = json.loads((ROOT / "data/ref/ladder_record.json").read_text())
     assert {k: v for k, v in old.items() if k != "_meta"} == got
@@ -163,8 +201,8 @@ def test_the_published_record_is_the_replay_of_this_rule():
 def test_todays_file():
     for r in REG:
         assert r["level"] in CL.LEVELS and r["step"] == S.get(r["level"]) and r["confirmed"] == ((r["step"] or 0) >= 3), r["id"]
-        assert r["level"] != "alert" or r["route"] == "A" and r["stage"] != "harvest" and r["chance"]["here"] and r["chance"]["p"] >= CL.ALERT - CL.UNDER, r["id"]
-        assert r["level"] != "warning" or r["route"] != "B" or r["crop"].replace("maize", "corn") in CL.SHOWN, r["id"]
+        assert r["level"] != "alert" or r["route"] == "A" and (r["stage"] == "harvest" or r["chance"]["here"] and r["chance"]["p"] >= CL.LINES[4][0] - CL.UNDER), r["id"]
+        assert r["level"] != "warning" or r["route"] != "B" or r["level_by_nino"] or r["crop"].replace("maize", "corn") in CL.SHOWN, r["id"]
         assert not r["step"] or r["event"] and r["reason"], r["id"]
         assert (r["result"] is not None) == (r["level"] == "season_result"), r["id"]
         assert r["perennial"] == (r["route"] == "C") and not (r["perennial"] and r["tested"]), r["id"]
