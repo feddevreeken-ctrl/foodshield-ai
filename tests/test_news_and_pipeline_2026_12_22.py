@@ -84,6 +84,14 @@ class Importance(unittest.TestCase):
             self.assertEqual(imp.food_route_terms(t), [], t)
         self.assertEqual(imp.classify_event("War cuts wheat exports from Ukraine")[0], "conflict_logistics")
 
+    def test_famine_is_an_event_type(self):
+        t = "Famine projected in three areas of South Sudan"
+        self.assertEqual(imp.classify_event(t)[::2], ("food_crisis", 30))
+        self.assertEqual(imp.news_group("food_crisis", t), "hunger")
+        self.assertEqual(imp.classify_event("War pushes Sudan towards famine")[0], "conflict_logistics")
+        for past in ("Ukraine remembers Holodomor famine", "Great Famine memorial opens in Dublin"):
+            self.assertNotEqual(imp.classify_event(past)[0], "food_crisis", past)
+
     def test_war_near_grain_ports_and_famine_are_admitted(self):
         for t in ("Russian drones hit Odesa port", "Famine looms in Sudan", "Gaza aid convoys blocked, hunger spreads"):
             self.assertGreaterEqual(news.classify(t)[1], news.MIN_RELEVANCE, t)
