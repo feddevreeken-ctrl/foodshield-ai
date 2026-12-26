@@ -63,8 +63,11 @@
       return top + (rs.length > 1 ? '<p class="frv-w fcr-else">' + esc(cap(name(x))) + ' elsewhere: ' + also(rs.slice(1)) + '.</p>' : '') +
         (n > 1 ? sec(fl.length > 1 ? 'Other flagged crops' : 'Other crops', '<p class="fcr-n">' + (fl.length > 1 ? 'With ' + esc(name(x)) + ', ' + fl.length + ' of the ' + n + ' crops checked are flagged.' : 'None of the ' + (n - 1 > 1 ? n - 1 + ' other crops' : 'others') + ' checked is flagged.') + '</p>' + (fl.length > 1 ? rowsHtml(fl.slice(1), 3) : '')) : '');
     }
+    /* A harvest that went badly is told where nothing is flagged now: the level it stood at when the harvest began (region.result). */
+    var ended = ['alert', 'warning'].map(function (lv) { var L = rows.filter(function (x) { return x.state === 'season_result' && x.result === lv; }); return L.length ? 'ended at ' + word(lv) + ': ' + L.map(name).join(', ') : ''; }).filter(Boolean);
     var on = rows.filter(function (x) { return !S().offSeason(x); }), as = rows.map(function (x) { return x.as_of || ''; }).sort().pop();
     return '<div class="frv-top">' + FSRegionView.chip('none') + '<span>as of ' + esc(day(as)) + '</span></div><p class="frv-ans">' + (n > 1 ? 'None of the ' + n + ' crops checked is flagged.' : esc(cap(name(rows[0]))) + ', the one crop checked, is not flagged.') + '</p>' +
+      (ended.length ? '<p class="frv-when">The last season ' + esc(ended.join('; ')) + '. That is our estimate; official yields come later.</p>' : '') +
       (on.length ? sec('In the field now', rowsHtml(on, 3)) : '<p class="frv-when">' + esc(S().restWords(rows)) + '.</p>' + S().strips(rows, 6));
   }
 

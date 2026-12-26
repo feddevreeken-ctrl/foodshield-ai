@@ -61,7 +61,7 @@
       '.fsd-fl{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#0e1218;border:2px solid var(--c);color:var(--c);box-shadow:0 0 0 1px #0b0d10;}.fsd-fl.is-much{background:var(--c);border-color:#f4f1ea;color:#fff;}' +
       '.fsdot:focus-visible .fsd-sq,.fsdot:focus-visible .fsd-fl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}.fsdot:hover .fsd-sq,.fsdot:hover .fsd-fl{filter:brightness(1.2);}' +
       '.fsd-q{display:block;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:#8f99a3;border:1px solid #0b0f14;opacity:.8;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}' +
-      '.fs-all-signals .leaflet-fsSatLabels-pane{opacity:.6;}.fsd-w{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(8,11,15,.9);}.fsdot.is-point{z-index:9000 !important;}.fsdot.is-point::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0b0d10,inset 0 0 0 1.5px #0b0d10;pointer-events:none;}#map-canvas:not(.fs-near) .fsk-near{display:none;}.fsdot:has(.fsd-w){display:flex;align-items:center;justify-content:center;}.fsdot:hover .fsd-w{box-shadow:0 0 0 1px #0b0d10,0 0 0 2.5px #f2efe6;}' +
+      '.fs-all-signals .leaflet-fsSatLabels-pane{opacity:.6;}.fsd-w.is-monitor{background:#0b0d10 !important;border:2.200px solid var(--c);box-sizing:border-box;}.fsd-w{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(8,11,15,.9);}.fsdot.is-point{z-index:9000 !important;}.fsdot.is-point::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0b0d10,inset 0 0 0 1.5px #0b0d10;pointer-events:none;}#map-canvas:not(.fs-near) .fsk-near{display:none;}.fsdot:has(.fsd-w){display:flex;align-items:center;justify-content:center;}.fsdot:hover .fsd-w{box-shadow:0 0 0 1px #0b0d10,0 0 0 2.5px #f2efe6;}' +
       '.fsd-t{display:block;width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.55;}' +
       '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
       '.fsd-nlw{overflow:visible;}.fsd-nl{position:absolute;left:0;white-space:nowrap;padding:1px 5px;border-radius:2px;background:rgba(14,18,24,.82);color:#f2f2f2;font:600 11px/15px Geist,sans-serif;}' +
@@ -115,6 +115,8 @@
   /* ---------- data ---------- */
   function get(k) {
     if (X.d[k] || X.err[k]) return Promise.resolve();
+    /* The crop file is shared: the loader gives one name per country and reads a season state as "no flag". */
+    if (k === 'crop' && window.FSCrop && FSCrop.load) return FSCrop.load().then(function (d) { X.d.crop = d; X.m.crop = d._meta || {}; }).catch(function (e) { X.err.crop = String((e && e.message) || e); });
     return fetch('data/' + FILES[k] + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { X.d[k] = (j && j.data) || j || {}; X.m[k] = (j && j._meta) || {}; })
       .catch(function (e) { X.err[k] = String((e && e.message) || e); console.warn('[FoodShield] sat-dots feed failed', k, e); });
@@ -440,7 +442,7 @@
   /* 24 Dec 2026 (owner, on the count pills: "dont think these dots are grouped together and the best yet"; map court the same day):
      nothing is left out and no pill stands for several. Every flagged region is one mark and the size follows the level only, so a
      stressed belt reads as a belt. From zoom 4 two marks at one place stand side by side (fan); below it they settle by country (settle). */
-  var MARK = { alert: 18, warning: 9, monitor: 7, watch: 5 }, GAP = 12, BESIDE = 9;
+  var MARK = { alert: 18, warning: 9, monitor: 9, watch: 5 }, GAP = 12, BESIDE = 9;
   /* pts: [{ x, y }], the most serious first. Returns [dx, dy] per point, so that no two are closer than GAP px. */
   function fan(pts, gap) {
     var put = [], GAP_ = gap || GAP;

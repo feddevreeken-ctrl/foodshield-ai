@@ -36063,7 +36063,7 @@ function _aboutMethodFill(tries) {
     const unmon = d && Array.isArray(d.unmonitored) ? d.unmonitored.length : null;
     $('ab-limits').innerHTML = li([
       'Whether a harvest will fail or where a price will go. A level says where to look.',
-      R && R.caught_pct != null ? `That a place without a flag is safe. <b>About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests came without a Warning or Alert</b> a month before, in the test on ${R.years[0]}-${R.years[1]}.` : '',
+      R && R.caught_pct != null ? (() => { const L = (R.by_loss || []).find(x => x.from_pct === 20 && x.to_pct === 100), t = `in the test on ${R.years[0]}-${R.years[1]}`; return 'That a place without a flag is safe. ' + (L ? `Of harvests more than 20% below normal, <b>${100 - L.flag_pct - (L.monitor_pct || 0) - L.watch_pct} in 100 had no flag</b> a month before and ${L.flag_pct} had a Warning or Alert, ${t}.` : `<b>About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests came without a Warning or Alert</b>, ${t}.`); })() : '',
       lag ? `What happened in the last few days. The readings run to different dates: ${esc(lag)}. One more than 21 days old is not used.` : '',
       unmon ? `Anything about ${unmon} country crops that have no cited crop calendar or no mapped area yet.` : ''
     ]);
@@ -56717,7 +56717,7 @@ function fsReportMailHref() {
 .is-ew .c-why b{display:block;font-weight:500;color:var(--t1);}.is-ew .c-why .fe-m{height:6px;max-width:220px;margin:6px 0 4px;}.is-ew .ew-r .c-hv small{display:inline;margin-left:6px;}
 .ew-hl{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;max-width:192px;margin:6px 0 4px;}.ew-hl i{height:8px;font-style:normal;background:var(--bg2);}.ew-hl .g{background:var(--b3);}.ew-hl .h{background:var(--t1);}.ew-hl.is-ax{margin:4px 0 0;}.ew-hl.is-ax i{height:auto;background:none;font-size:11px;line-height:1.2;}
 .ew-hl.is-key{display:inline-block;width:12px;margin:0 2px 0 0;}.ew-hl.is-key i{display:block;}.ew-hl.is-key+*{margin-left:8px;}
-.ew-tl1{margin-top:4px;}.ew-tl1 a{color:var(--t1);text-underline-offset:3px;}#ew-crop-list>.ew-chf{margin-top:16px;}.ew-trust .ew-top{grid-template-columns:420px minmax(0,1fr);margin-bottom:8px;}.ew-trust .ew-tr-l{margin:0;}.ew-trust .ew-tr-l li{margin-bottom:8px;}
+.ew-ansl{padding-left:16px;}.ew-ansl li{margin:0 0 4px;}.ew-tl1 a{color:var(--t1);text-underline-offset:3px;}#ew-crop-list>.ew-chf{margin-top:16px;}.ew-trust .ew-top{grid-template-columns:420px minmax(0,1fr);margin-bottom:8px;}.ew-trust .ew-tr-l{margin:0;}.ew-trust .ew-tr-l li{margin-bottom:8px;}
 @media (max-width:1100px){.ew-trust .ew-top{grid-template-columns:minmax(0,1fr);}}
 @media (max-width:860px){.is-ew .ew-r .c-hv,.is-ew .ew-r .c-feel{grid-column:1/-1;margin-left:22px;order:3;}.is-ew .ew-hl:not(.is-key){max-width:none;}.is-ew .ew-hl i{height:18px;text-align:center;}.is-ew .ew-hl i::before{content:attr(data-m);font-size:11px;line-height:18px;color:var(--t2);}.is-ew .ew-hl .g::before{color:var(--t1);}.is-ew .ew-hl .h::before{color:var(--bg1);font-weight:600;}.is-ew .c-why .fe-m{max-width:none;}}
 .cp-hi{display:block;font-size:12px;font-weight:400;color:var(--t2);margin:2px 0 0;}

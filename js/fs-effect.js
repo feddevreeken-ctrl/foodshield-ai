@@ -226,7 +226,7 @@
     var lead = '';
     if (o.flagged) {
       var at = when && when !== 'all year' ? ((cr || {}).stage === 'harvest' ? ' now under way' : ' of ' + esc(when)) : '', of = esc(crop) + ' harvest' + at;
-      lead = level === 'alert' ? 'The ' + esc(crop) + ' crop here is under strong stress. The chance of a poor harvest is not tested.' : level === 'warning' ? 'The ' + of + ' here could be smaller.' : level === 'monitor' ? 'The crop is under stress, but a second reading has not confirmed it yet.' : 'One early reading is off. On its own that has not meant a poor ' + of + '.';
+      lead = level === 'alert' ? 'The ' + esc(crop) + ' crop here is under strong stress. The chance of a poor harvest is not tested.' : level === 'warning' ? 'The ' + of + ' here could be smaller.' : level === 'monitor' ? (cr && cr.perennial ? 'The crop is under stress. How often a poor harvest follows is not tested for year-round crops.' : 'The crop is under stress, but a second reading has not confirmed it yet.') : 'One early reading is off. On its own that has not meant a poor ' + of + '.';
       if (lift && level !== 'watch') lead += cr.driver.side === 'dry' ? ' Good rain soon can still limit it.' : '';
       if (tested(cr)) lead = '';   /* with a chance, the number speaks */
       if (h && h.linked && h.fits !== 'no') add('How much', 'In ' + esc(poss(x.iso)) + ' weakest seasons the national harvest ended <b>' + Math.abs(Math.round(h.mean_pct)) + '% ' + (h.mean_pct > 0 ? 'above' : 'below') + '</b> normal on average' + (h.fits === 'if_weak' ? '. This counts only if the plants stay weak.' : '.'),

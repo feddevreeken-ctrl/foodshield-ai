@@ -125,22 +125,23 @@
     var lead = al.length ? al.length + ' growing region' + (one ? ' is' : 's are') + ' at Alert, a poor harvest is likely: ' + byCountry(al) + '.' : wa.length ? 'No growing region is at Alert. ' + wa.length + (wa.length === 1 ? ' is' : ' are') + ' at Warning: ' + byCountry(wa.slice(0, 6)) + (wa.length > 6 ? ' and more' : '') + '.'
       : 'No growing region is at Warning or Alert now. ' + (n.monitor ? n.monitor + (n.monitor === 1 ? ' is' : ' are') + ' at Monitor: under stress, not yet confirmed.' : '');
     var inF = d.regions.filter(function (r) { return !r.state; }).length;
-    return '<p class="ew-ans">' + lead + '</p>' +
-      (!al.length && !wa.length && inF < d.regions.length ? '<p class="ew-ans2">Of ' + d.regions.length.toLocaleString('en-GB') + ' regions, ' + inF.toLocaleString('en-GB') + ' have a crop growing now. The rest are harvested, between seasons or resting for winter.</p>' : '') +
-      (likely.length ? '<p class="ew-ans2">Highest tested chance of a poor harvest: ' + byCountry(likely) + ', <b>' + likely[0].chance.pct + '%</b> where ' + likely[0].chance.usual_pct + '% is usual. If it stays this high for four weeks it becomes ' + (likely[0].chance.pct >= 55 ? 'an Alert.' : 'a Warning.') + '</p>' : '') +
-      (big.length ? '<p class="ew-ans2">The largest world exports from fields under stress: ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '.</p>' : warnHtml(flagged, n, chance && al.length)) + trustLine();
+    var li = function (h) { return h ? '<li>' + h + '</li>' : ''; };
+    return '<p class="ew-ans">' + lead + '</p><ul class="ew-ans2 ew-ansl">' +
+      li(!al.length && !wa.length && inF < d.regions.length ? 'Of ' + d.regions.length.toLocaleString('en-GB') + ' regions, ' + inF.toLocaleString('en-GB') + ' have a crop growing now. The rest are harvested, between seasons or resting for winter.' : '') +
+      li(likely.length ? 'Highest tested chance of a poor harvest: ' + byCountry(likely) + ', <b>' + likely[0].chance.pct + '%</b> where ' + likely[0].chance.usual_pct + '% is usual. If it stays this high for four weeks it becomes ' + (likely[0].chance.pct >= 55 ? 'an Alert.' : 'a Warning.') : '') +
+      (big.length ? li('Largest world exports from fields under stress: ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join(', ') + '.') : li(warnHtml(flagged, n, chance && al.length))) + li(trustLine()) + '</ul>';
   }
   /* No region with 1% of world exports is flagged: say how many stand at Warning and which of them the world buys most from. */
   function warnHtml(flagged, n, on) {
     var W = on ? flagged.filter(function (r) { return r.level === 'warning'; }) : [], top = W.filter(function (r) { var x = effectOf(r), w = x && x.effect && x.effect.exports; return w && w.t >= 10000 && FSEffect.regionStake(r) >= 0.1; }).sort(function (a, b) { return FSEffect.regionStake(b) - FSEffect.regionStake(a); }).slice(0, 2);
     if (!W.length) return '';
-    return '<p class="ew-ans2">' + W.length + ' more ' + (W.length === 1 ? 'region is' : 'regions are') + ' at Warning.' + (top.length ? ' The largest shares of world exports among them: ' + top.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '.' : '') + '</p>';
+    return W.length + ' more ' + (W.length === 1 ? 'region is' : 'regions are') + ' at Warning.' + (top.length ? ' The largest shares of world exports among them: ' + top.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '.' : '');
   }
   /* Both tests in one line, the stricter one first, with the misses. */
   function trustLine() {
     var R = (CS.d || {}).chance_record; if (!R) return '';
     var P = R.past_only, v = P ? [P.right_pct, R.right_pct].sort(function (a, b) { return a - b; }) : [R.right_pct];
-    return '<p class="ew-ans2 ew-tl1">Where the chance is tested, past Warnings and Alerts were right ' + v.join(' to ') + ' times in 100 (' + R.flags_usual_pct + ' is usual)' + (R.caught_pct < 50 ? ' and missed most poor harvests' : '') + '. <a href="#ew-trust" data-ew-trust>How far to trust this</a></p>';
+    return '<span class="ew-tl1">Where the chance is tested, past Warnings and Alerts were right ' + v.join(' to ') + ' times in 100 (' + R.flags_usual_pct + ' is usual)' + (R.caught_pct < 50 ? ' and missed most poor harvests' : '') + '. <a href="#ew-trust" data-ew-trust>How far to trust this</a></span>';
   }
   /* What the flags miss, from the tested record (chance_record.by_loss: one month before harvest, by how far the yield fell). */
   function missText(R) {

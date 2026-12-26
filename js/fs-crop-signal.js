@@ -61,7 +61,8 @@
       var d = j && j.data;
       if (!d || !Array.isArray(d.regions) || !d.country_crops || typeof d.country_crops !== 'object' || !d.crops || typeof d.crops !== 'object') throw new Error('crop_signals.json malformed');
       d._meta = j._meta || {}; S.data = d; S.byId = {};
-      d.regions.forEach(function (r) { settle(r); S.byId[r.id] = r; });
+      var nameOf = function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return c && c.name; };   /* one name per country on every page */
+      d.regions.forEach(function (r) { settle(r); r.country = nameOf(r.iso) || r.country; S.byId[r.id] = r; });
       Object.keys(d.country_crops).forEach(function (iso) { d.country_crops[iso].forEach(settle); });
       /* wording never costs the reader the data */
       try { d.regions.forEach(function (r) { plain(r, r.crop); }); Object.keys(d.country_crops).forEach(function (iso) { d.country_crops[iso].forEach(function (x) { plain(x, x.crop); }); }); } catch (e) { console.warn('[FoodShield] crop wording failed', e); }
