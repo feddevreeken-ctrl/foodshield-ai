@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T12:03:52.625947+00:00",
+    "generated_at": "2026-12-26T17:26:20.318247+00:00",
     "source": "UN Comtrade Plus (comtradeapi.un.org, authenticated data/v1/get) — HS6, 2025 where reported, else 2024, else 2023",
-    "notes": "Each importer-commodity carries its own 'year': 2025 when that year's answer was complete, otherwise 2024 or 2023 (pairs this run: 2023: 30, 2024: 30, 2025: 169). Top 5 suppliers per importer-commodity. ~25 priority importers (free-tier quota). Endpoint: authenticated data/v1/get (COMTRADE_API_KEY), one call per importer. Succeeded: 31/29, re-queued: 0, skipped: 0. Coverage this run: 23 importers / 229 importer-commodity pairs (previous file: 23 / 229). Rate-limited (429) calls are re-queued up to 3 times rather than dropped, and a coverage regression caused by failed calls keeps the previous file instead of overwriting it. v45: values count Comtrade aggregate rows only (motCode=0 AND partner2Code=0). The public-preview endpoint also returns per-transport-mode and per-second-partner copies of the same trade; summing all rows overstated USD totals for a subset of importers by ~3-11x (GBR 4.00x, DEU 3.05x, ESP ~11x; EGY/ITA/NLD were unaffected). Dropped 52263 breakout rows this run. Values are raw USD despite the legacy usd_m / total_usd_m field names.",
+    "notes": "Each importer-commodity carries its own 'year': 2025 when that year's answer was complete, otherwise 2024 or 2023 (pairs this run: 2023: 30, 2024: 30, 2025: 169). Top 5 suppliers per importer-commodity. ~25 priority importers (free-tier quota). Endpoint: authenticated data/v1/get (COMTRADE_API_KEY), one call per importer. Succeeded: 31/29, re-queued: 0, skipped: 0. Coverage this run: 23 importers / 229 importer-commodity pairs (previous file: 23 / 229). Rate-limited (429) calls are re-queued up to 3 times rather than dropped, and a coverage regression caused by failed calls keeps the previous file instead of overwriting it. Values count Comtrade aggregate rows only (motCode=0, partner2Code=0, customsCode=C00). The API also returns per-transport-mode, per-second-partner and per-customs-procedure copies of the same trade; until 2026-12-26 the last kind was not removed and doubled every value of TUR, NGA, DEU and ESP. source_total_usd is the source's own all-partners total; quality_flags marks values the source reports but that should not be read at face value. Dropped 54372 breakout rows this run. Values are raw USD despite the legacy usd_m / total_usd_m field names.",
     "version": "v23"
   },
   "data": {
@@ -12,6 +12,7 @@
         "total_kt": null,
         "total_value_usd": 2916133378.41,
         "total_usd_m": 2916133378.41,
+        "source_total_usd": 2916177077.731,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -49,13 +50,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 251.007,
         "total_value_usd": 77710685.09,
         "total_usd_m": 77710685.09,
+        "source_total_usd": 77710685.092,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -93,13 +95,14 @@
             "share_pct": 6.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 941.678,
         "total_value_usd": 1495479646.54,
         "total_usd_m": 1495479646.54,
+        "source_total_usd": 1495538296.303,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -137,13 +140,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 0.004,
         "total_value_usd": 34090.24,
         "total_usd_m": 34090.24,
+        "source_total_usd": 34090.245,
         "top_suppliers": [
           {
             "iso3": "GHA",
@@ -160,13 +164,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 62.795,
         "total_value_usd": 432482853.51,
         "total_usd_m": 432482853.51,
+        "source_total_usd": 432967900.303,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -204,13 +209,14 @@
             "share_pct": 4.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 586.319,
         "total_value_usd": 561321302.1,
         "total_usd_m": 561321302.1,
+        "source_total_usd": 561321302.104,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -248,13 +254,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 11683.09,
         "total_value_usd": 3720719163.06,
         "total_usd_m": 3720719163.06,
+        "source_total_usd": 3720719163.06,
         "top_suppliers": [
           {
             "iso3": "RUS",
@@ -292,13 +299,14 @@
             "share_pct": 2.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 107.397,
         "total_value_usd": 129906665.1,
         "total_usd_m": 129906665.1,
+        "source_total_usd": 129906665.1,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -336,13 +344,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 3785.245,
         "total_value_usd": 2180090721.06,
         "total_usd_m": 2180090721.06,
+        "source_total_usd": 2180090721.063,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -380,13 +389,14 @@
             "share_pct": 0.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 0.162,
         "total_value_usd": 1961516.92,
         "total_usd_m": 1961516.92,
+        "source_total_usd": 1961516.921,
         "top_suppliers": [
           {
             "iso3": "ZAF",
@@ -417,7 +427,7 @@
             "share_pct": 10.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "IDN": {
@@ -426,6 +436,7 @@
         "total_kt": null,
         "total_value_usd": 3281095482.08,
         "total_usd_m": 3281095482.08,
+        "source_total_usd": 3281095506.076,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -463,13 +474,14 @@
             "share_pct": 9.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 189132749.34,
         "total_usd_m": 189132749.34,
+        "source_total_usd": 192557543.145,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -507,13 +519,14 @@
             "share_pct": 0.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 0.453,
         "total_value_usd": 750186.36,
         "total_usd_m": 750186.36,
+        "source_total_usd": 751908.362,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -551,13 +564,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 194.735,
         "total_value_usd": 1728175359.03,
         "total_usd_m": 1728175359.03,
+        "source_total_usd": 1729340094.434,
         "top_suppliers": [
           {
             "iso3": "ECU",
@@ -595,13 +609,14 @@
             "share_pct": 6.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 30.006,
         "total_value_usd": 151249222.39,
         "total_usd_m": 151249222.39,
+        "source_total_usd": 151447972.389,
         "top_suppliers": [
           {
             "iso3": "VNM",
@@ -639,13 +654,14 @@
             "share_pct": 2.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 2557.477,
         "total_value_usd": 1186822907.35,
         "total_usd_m": 1186822907.35,
+        "source_total_usd": 1187150132.216,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -683,13 +699,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 3927.967,
         "total_value_usd": 1901532995.93,
         "total_usd_m": 1901532995.93,
+        "source_total_usd": 1901533925.925,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -727,13 +744,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 454.163,
         "total_value_usd": 217668451.35,
         "total_usd_m": 217668451.35,
+        "source_total_usd": 217668457.35,
         "top_suppliers": [
           {
             "iso3": "MMR",
@@ -771,13 +789,14 @@
             "share_pct": 9.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 895.686,
         "total_value_usd": 229207054.11,
         "total_usd_m": 229207054.11,
+        "source_total_usd": 229207110.105,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -815,13 +834,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 2.911,
         "total_value_usd": 48101964.49,
         "total_usd_m": 48101964.49,
+        "source_total_usd": 48101964.486,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -845,7 +865,7 @@
             "share_pct": 2.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "CHN": {
@@ -854,6 +874,7 @@
         "total_kt": 8.991,
         "total_value_usd": 69144986.0,
         "total_usd_m": 69144986.0,
+        "source_total_usd": 69144986.0,
         "top_suppliers": [
           {
             "iso3": "TGO",
@@ -891,13 +912,14 @@
             "share_pct": 5.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 3102.115,
         "total_value_usd": 1437706890.0,
         "total_usd_m": 1437706890.0,
+        "source_total_usd": 1437706890.0,
         "top_suppliers": [
           {
             "iso3": "MMR",
@@ -935,13 +957,14 @@
             "share_pct": 7.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 4935.645,
         "total_value_usd": 2182609157.0,
         "total_usd_m": 2182609157.0,
+        "source_total_usd": 2182609157.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -979,13 +1002,14 @@
             "share_pct": 2.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 230.649,
         "total_value_usd": 1681802846.0,
         "total_usd_m": 1681802846.0,
+        "source_total_usd": 1681947278.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -1023,13 +1047,14 @@
             "share_pct": 6.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 3850.84,
         "total_value_usd": 1140705473.0,
         "total_usd_m": 1140705473.0,
+        "source_total_usd": 1140705473.0,
         "top_suppliers": [
           {
             "iso3": "CAN",
@@ -1067,13 +1092,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 3307.605,
         "total_value_usd": 3502925410.0,
         "total_usd_m": 3502925410.0,
+        "source_total_usd": 3504060035.0,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -1111,13 +1137,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 19.705,
         "total_value_usd": 12272165.0,
         "total_usd_m": 12272165.0,
+        "source_total_usd": 13149376.0,
         "top_suppliers": [
           {
             "iso3": "NOR",
@@ -1155,13 +1182,14 @@
             "share_pct": 6.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 2647.808,
         "total_value_usd": 695126502.0,
         "total_usd_m": 695126502.0,
+        "source_total_usd": 695126502.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -1199,13 +1227,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 111819.847,
         "total_value_usd": 50409394435.0,
         "total_usd_m": 50409394435.0,
+        "source_total_usd": 50409394435.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -1243,13 +1272,14 @@
             "share_pct": 1.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 68.718,
         "total_value_usd": 759913891.0,
         "total_usd_m": 759913891.0,
+        "source_total_usd": 759913891.0,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -1287,856 +1317,882 @@
             "share_pct": 0.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "TUR": {
-      "sugar": {
-        "year": 2025,
-        "total_kt": 257.81,
-        "total_value_usd": 153036712.0,
-        "total_usd_m": 153036712.0,
-        "top_suppliers": [
-          {
-            "iso3": "BRA",
-            "value_usd": 94625972.0,
-            "usd_m": 94625972.0,
-            "kt": 165.867,
-            "share_pct": 61.8
-          },
-          {
-            "iso3": "FRA",
-            "value_usd": 14296462.0,
-            "usd_m": 14296462.0,
-            "kt": 22.38,
-            "share_pct": 9.3
-          },
-          {
-            "iso3": "POL",
-            "value_usd": 13854110.0,
-            "usd_m": 13854110.0,
-            "kt": 23.414,
-            "share_pct": 9.1
-          },
-          {
-            "iso3": "UKR",
-            "value_usd": 13000686.0,
-            "usd_m": 13000686.0,
-            "kt": 22.031,
-            "share_pct": 8.5
-          },
-          {
-            "iso3": "DEU",
-            "value_usd": 6185608.0,
-            "usd_m": 6185608.0,
-            "kt": 8.631,
-            "share_pct": 4.0
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "wheat": {
-        "year": 2025,
-        "total_kt": 9137.09,
-        "total_value_usd": 2318104162.0,
-        "total_usd_m": 2318104162.0,
-        "top_suppliers": [
-          {
-            "iso3": "RUS",
-            "value_usd": 2183075854.0,
-            "usd_m": 2183075854.0,
-            "kt": 8617.812,
-            "share_pct": 94.2
-          },
-          {
-            "iso3": "UKR",
-            "value_usd": 88081704.0,
-            "usd_m": 88081704.0,
-            "kt": 342.49,
-            "share_pct": 3.8
-          },
-          {
-            "iso3": "MDA",
-            "value_usd": 22021870.0,
-            "usd_m": 22021870.0,
-            "kt": 89.496,
-            "share_pct": 0.9
-          },
-          {
-            "iso3": "BGR",
-            "value_usd": 12361874.0,
-            "usd_m": 12361874.0,
-            "kt": 47.875,
-            "share_pct": 0.5
-          },
-          {
-            "iso3": "ROU",
-            "value_usd": 5678274.0,
-            "usd_m": 5678274.0,
-            "kt": 20.053,
-            "share_pct": 0.2
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
       "maize": {
         "year": 2025,
-        "total_kt": 10150.417,
-        "total_value_usd": 2576148960.0,
-        "total_usd_m": 2576148960.0,
+        "total_kt": 5075.208,
+        "total_value_usd": 1288074480.0,
+        "total_usd_m": 1288074480.0,
+        "source_total_usd": 1288074480.0,
         "top_suppliers": [
           {
             "iso3": "UKR",
-            "value_usd": 1843361630.0,
-            "usd_m": 1843361630.0,
-            "kt": 7482.684,
+            "value_usd": 921680815.0,
+            "usd_m": 921680815.0,
+            "kt": 3741.342,
             "share_pct": 71.6
           },
           {
             "iso3": "RUS",
-            "value_usd": 240650384.0,
-            "usd_m": 240650384.0,
-            "kt": 947.807,
+            "value_usd": 120325192.0,
+            "usd_m": 120325192.0,
+            "kt": 473.903,
             "share_pct": 9.3
           },
           {
             "iso3": "ROU",
-            "value_usd": 171214170.0,
-            "usd_m": 171214170.0,
-            "kt": 660.373,
+            "value_usd": 85607085.0,
+            "usd_m": 85607085.0,
+            "kt": 330.187,
             "share_pct": 6.6
           },
           {
             "iso3": "USA",
-            "value_usd": 57771648.0,
-            "usd_m": 57771648.0,
-            "kt": 189.529,
+            "value_usd": 28885824.0,
+            "usd_m": 28885824.0,
+            "kt": 94.764,
             "share_pct": 2.2
           },
           {
             "iso3": "BRA",
-            "value_usd": 56202764.0,
-            "usd_m": 56202764.0,
-            "kt": 235.254,
+            "value_usd": 28101382.0,
+            "usd_m": 28101382.0,
+            "kt": 117.627,
             "share_pct": 2.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
-      "cocoa": {
+      "sugar": {
         "year": 2025,
-        "total_kt": 270.554,
-        "total_value_usd": 2059799904.0,
-        "total_usd_m": 2059799904.0,
+        "total_kt": 128.905,
+        "total_value_usd": 76518356.0,
+        "total_usd_m": 76518356.0,
+        "source_total_usd": 76518356.0,
         "top_suppliers": [
           {
-            "iso3": "CIV",
-            "value_usd": 997438482.0,
-            "usd_m": 997438482.0,
-            "kt": 124.786,
-            "share_pct": 48.4
+            "iso3": "BRA",
+            "value_usd": 47312986.0,
+            "usd_m": 47312986.0,
+            "kt": 82.934,
+            "share_pct": 61.8
           },
           {
-            "iso3": "GHA",
-            "value_usd": 551423390.0,
-            "usd_m": 551423390.0,
-            "kt": 77.503,
-            "share_pct": 26.8
+            "iso3": "FRA",
+            "value_usd": 7148231.0,
+            "usd_m": 7148231.0,
+            "kt": 11.19,
+            "share_pct": 9.3
           },
           {
-            "iso3": "CMR",
-            "value_usd": 245221090.0,
-            "usd_m": 245221090.0,
-            "kt": 39.02,
-            "share_pct": 11.9
+            "iso3": "POL",
+            "value_usd": 6927055.0,
+            "usd_m": 6927055.0,
+            "kt": 11.707,
+            "share_pct": 9.1
           },
           {
-            "iso3": "NGA",
-            "value_usd": 140395942.0,
-            "usd_m": 140395942.0,
-            "kt": 13.052,
-            "share_pct": 6.8
+            "iso3": "UKR",
+            "value_usd": 6500343.0,
+            "usd_m": 6500343.0,
+            "kt": 11.015,
+            "share_pct": 8.5
           },
           {
-            "iso3": "ECU",
-            "value_usd": 39019598.0,
-            "usd_m": 39019598.0,
-            "kt": 5.864,
-            "share_pct": 1.9
+            "iso3": "DEU",
+            "value_usd": 3092804.0,
+            "usd_m": 3092804.0,
+            "kt": 4.316,
+            "share_pct": 4.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
-        "total_kt": 249.904,
-        "total_value_usd": 1818397750.0,
-        "total_usd_m": 1818397750.0,
+        "total_kt": 124.952,
+        "total_value_usd": 909198875.0,
+        "total_usd_m": 909198875.0,
+        "source_total_usd": 909199937.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
-            "value_usd": 1137027276.0,
-            "usd_m": 1137027276.0,
-            "kt": 173.367,
+            "value_usd": 568513638.0,
+            "usd_m": 568513638.0,
+            "kt": 86.683,
             "share_pct": 62.5
           },
           {
             "iso3": "NLD",
-            "value_usd": 87040898.0,
-            "usd_m": 87040898.0,
-            "kt": 5.765,
+            "value_usd": 43520449.0,
+            "usd_m": 43520449.0,
+            "kt": 2.882,
             "share_pct": 4.8
           },
           {
             "iso3": "COL",
-            "value_usd": 78096022.0,
-            "usd_m": 78096022.0,
-            "kt": 9.283,
+            "value_usd": 39048011.0,
+            "usd_m": 39048011.0,
+            "kt": 4.642,
             "share_pct": 4.3
           },
           {
             "iso3": "DEU",
-            "value_usd": 70060666.0,
-            "usd_m": 70060666.0,
-            "kt": 7.337,
+            "value_usd": 35030333.0,
+            "usd_m": 35030333.0,
+            "kt": 3.668,
             "share_pct": 3.9
           },
           {
             "iso3": "ETH",
-            "value_usd": 67575716.0,
-            "usd_m": 67575716.0,
-            "kt": 11.75,
+            "value_usd": 33787858.0,
+            "usd_m": 33787858.0,
+            "kt": 5.875,
             "share_pct": 3.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
-      "palm_oil": {
+      "cocoa": {
         "year": 2025,
-        "total_kt": 1543.863,
-        "total_value_usd": 1691847254.0,
-        "total_usd_m": 1691847254.0,
+        "total_kt": 135.277,
+        "total_value_usd": 1029899952.0,
+        "total_usd_m": 1029899952.0,
+        "source_total_usd": 1029899952.0,
         "top_suppliers": [
           {
-            "iso3": "MYS",
-            "value_usd": 1544869914.0,
-            "usd_m": 1544869914.0,
-            "kt": 1412.576,
-            "share_pct": 91.3
+            "iso3": "CIV",
+            "value_usd": 498719241.0,
+            "usd_m": 498719241.0,
+            "kt": 62.393,
+            "share_pct": 48.4
           },
           {
-            "iso3": "IDN",
-            "value_usd": 141467200.0,
-            "usd_m": 141467200.0,
-            "kt": 127.621,
-            "share_pct": 8.4
+            "iso3": "GHA",
+            "value_usd": 275711695.0,
+            "usd_m": 275711695.0,
+            "kt": 38.751,
+            "share_pct": 26.8
           },
           {
-            "iso3": "SAU",
-            "value_usd": 3486692.0,
-            "usd_m": 3486692.0,
-            "kt": 3.001,
-            "share_pct": 0.2
+            "iso3": "CMR",
+            "value_usd": 122610545.0,
+            "usd_m": 122610545.0,
+            "kt": 19.51,
+            "share_pct": 11.9
           },
           {
-            "iso3": "NLD",
-            "value_usd": 1955226.0,
-            "usd_m": 1955226.0,
-            "kt": 0.636,
-            "share_pct": 0.1
+            "iso3": "NGA",
+            "value_usd": 70197971.0,
+            "usd_m": 70197971.0,
+            "kt": 6.526,
+            "share_pct": 6.8
           },
           {
-            "iso3": "PNG",
-            "value_usd": 30302.0,
-            "usd_m": 30302.0,
-            "kt": 0.012,
-            "share_pct": 0.0
+            "iso3": "ECU",
+            "value_usd": 19509799.0,
+            "usd_m": 19509799.0,
+            "kt": 2.932,
+            "share_pct": 1.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "wheat": {
+        "year": 2025,
+        "total_kt": 4568.545,
+        "total_value_usd": 1159052081.0,
+        "total_usd_m": 1159052081.0,
+        "source_total_usd": 1159052081.0,
+        "top_suppliers": [
+          {
+            "iso3": "RUS",
+            "value_usd": 1091537927.0,
+            "usd_m": 1091537927.0,
+            "kt": 4308.906,
+            "share_pct": 94.2
+          },
+          {
+            "iso3": "UKR",
+            "value_usd": 44040852.0,
+            "usd_m": 44040852.0,
+            "kt": 171.245,
+            "share_pct": 3.8
+          },
+          {
+            "iso3": "MDA",
+            "value_usd": 11010935.0,
+            "usd_m": 11010935.0,
+            "kt": 44.748,
+            "share_pct": 0.9
+          },
+          {
+            "iso3": "BGR",
+            "value_usd": 6180937.0,
+            "usd_m": 6180937.0,
+            "kt": 23.938,
+            "share_pct": 0.5
+          },
+          {
+            "iso3": "ROU",
+            "value_usd": 2839137.0,
+            "usd_m": 2839137.0,
+            "kt": 10.027,
+            "share_pct": 0.2
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
-        "total_kt": 910.753,
-        "total_value_usd": 586036410.0,
-        "total_usd_m": 586036410.0,
+        "total_kt": 455.376,
+        "total_value_usd": 293018205.0,
+        "total_usd_m": 293018205.0,
+        "source_total_usd": 293132856.0,
         "top_suppliers": [
           {
             "iso3": "IND",
-            "value_usd": 124759826.0,
-            "usd_m": 124759826.0,
-            "kt": 207.423,
+            "value_usd": 62379913.0,
+            "usd_m": 62379913.0,
+            "kt": 103.712,
             "share_pct": 21.3
           },
           {
             "iso3": "CHN",
-            "value_usd": 118952356.0,
-            "usd_m": 118952356.0,
-            "kt": 185.567,
+            "value_usd": 59476178.0,
+            "usd_m": 59476178.0,
+            "kt": 92.783,
             "share_pct": 20.3
           },
           {
             "iso3": "ARG",
-            "value_usd": 61090526.0,
-            "usd_m": 61090526.0,
-            "kt": 75.616,
+            "value_usd": 30545263.0,
+            "usd_m": 30545263.0,
+            "kt": 37.808,
             "share_pct": 10.4
           },
           {
             "iso3": "GRC",
-            "value_usd": 59348984.0,
-            "usd_m": 59348984.0,
-            "kt": 99.229,
+            "value_usd": 29674492.0,
+            "usd_m": 29674492.0,
+            "kt": 49.614,
             "share_pct": 10.1
           },
           {
             "iso3": "URY",
-            "value_usd": 57498028.0,
-            "usd_m": 57498028.0,
-            "kt": 98.758,
+            "value_usd": 28749014.0,
+            "usd_m": 28749014.0,
+            "kt": 49.379,
             "share_pct": 9.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
-        "total_kt": 7704.147,
-        "total_value_usd": 2597883084.0,
-        "total_usd_m": 2597883084.0,
+        "total_kt": 3852.074,
+        "total_value_usd": 1298941542.0,
+        "total_usd_m": 1298941542.0,
+        "source_total_usd": 1299031182.0,
         "top_suppliers": [
           {
             "iso3": "OMN",
-            "value_usd": 763551060.0,
-            "usd_m": 763551060.0,
-            "kt": 1908.184,
+            "value_usd": 381775530.0,
+            "usd_m": 381775530.0,
+            "kt": 954.092,
             "share_pct": 29.4
           },
           {
             "iso3": "EGY",
-            "value_usd": 573432458.0,
-            "usd_m": 573432458.0,
-            "kt": 1322.141,
+            "value_usd": 286716229.0,
+            "usd_m": 286716229.0,
+            "kt": 661.071,
             "share_pct": 22.1
           },
           {
             "iso3": "CHN",
-            "value_usd": 410308654.0,
-            "usd_m": 410308654.0,
-            "kt": 2394.185,
+            "value_usd": 205154327.0,
+            "usd_m": 205154327.0,
+            "kt": 1197.092,
             "share_pct": 15.8
           },
           {
             "iso3": "RUS",
-            "value_usd": 298382632.0,
-            "usd_m": 298382632.0,
-            "kt": 799.54,
+            "value_usd": 149191316.0,
+            "usd_m": 149191316.0,
+            "kt": 399.77,
             "share_pct": 11.5
           },
           {
             "iso3": "TKM",
-            "value_usd": 172189026.0,
-            "usd_m": 172189026.0,
-            "kt": 428.347,
+            "value_usd": 86094513.0,
+            "usd_m": 86094513.0,
+            "kt": 214.174,
             "share_pct": 6.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
-        "total_kt": 8011.97,
-        "total_value_usd": 3487765538.0,
-        "total_usd_m": 3487765538.0,
+        "total_kt": 4005.985,
+        "total_value_usd": 1743882769.0,
+        "total_usd_m": 1743882769.0,
+        "source_total_usd": 1743882769.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
-            "value_usd": 1533695740.0,
-            "usd_m": 1533695740.0,
-            "kt": 3659.753,
+            "value_usd": 766847870.0,
+            "usd_m": 766847870.0,
+            "kt": 1829.877,
             "share_pct": 44.0
           },
           {
             "iso3": "UKR",
-            "value_usd": 918028464.0,
-            "usd_m": 918028464.0,
-            "kt": 2039.493,
+            "value_usd": 459014232.0,
+            "usd_m": 459014232.0,
+            "kt": 1019.746,
             "share_pct": 26.3
           },
           {
             "iso3": "USA",
-            "value_usd": 914779902.0,
-            "usd_m": 914779902.0,
-            "kt": 2041.268,
+            "value_usd": 457389951.0,
+            "usd_m": 457389951.0,
+            "kt": 1020.634,
             "share_pct": 26.2
           },
           {
             "iso3": "CAN",
-            "value_usd": 86099004.0,
-            "usd_m": 86099004.0,
-            "kt": 200.573,
+            "value_usd": 43049502.0,
+            "usd_m": 43049502.0,
+            "kt": 100.287,
             "share_pct": 2.5
           },
           {
             "iso3": "PRY",
-            "value_usd": 28946644.0,
-            "usd_m": 28946644.0,
-            "kt": 60.223,
+            "value_usd": 14473322.0,
+            "usd_m": 14473322.0,
+            "kt": 30.111,
             "share_pct": 0.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "palm_oil": {
+        "year": 2025,
+        "total_kt": 771.932,
+        "total_value_usd": 845923627.0,
+        "total_usd_m": 845923627.0,
+        "source_total_usd": 845923627.0,
+        "top_suppliers": [
+          {
+            "iso3": "MYS",
+            "value_usd": 772434957.0,
+            "usd_m": 772434957.0,
+            "kt": 706.288,
+            "share_pct": 91.3
+          },
+          {
+            "iso3": "IDN",
+            "value_usd": 70733600.0,
+            "usd_m": 70733600.0,
+            "kt": 63.811,
+            "share_pct": 8.4
+          },
+          {
+            "iso3": "SAU",
+            "value_usd": 1743346.0,
+            "usd_m": 1743346.0,
+            "kt": 1.5,
+            "share_pct": 0.2
+          },
+          {
+            "iso3": "NLD",
+            "value_usd": 977613.0,
+            "usd_m": 977613.0,
+            "kt": 0.318,
+            "share_pct": 0.1
+          },
+          {
+            "iso3": "PNG",
+            "value_usd": 15151.0,
+            "usd_m": 15151.0,
+            "kt": 0.006,
+            "share_pct": 0.0
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
-        "total_kt": 126.744,
-        "total_value_usd": 1025391096.0,
-        "total_usd_m": 1025391096.0,
+        "total_kt": 63.372,
+        "total_value_usd": 512695548.0,
+        "total_usd_m": 512695548.0,
+        "source_total_usd": 512695548.0,
         "top_suppliers": [
           {
             "iso3": "POL",
-            "value_usd": 738399562.0,
-            "usd_m": 738399562.0,
-            "kt": 90.885,
+            "value_usd": 369199781.0,
+            "usd_m": 369199781.0,
+            "kt": 45.443,
             "share_pct": 72.0
           },
           {
             "iso3": "FRA",
-            "value_usd": 112868354.0,
-            "usd_m": 112868354.0,
-            "kt": 14.38,
+            "value_usd": 56434177.0,
+            "usd_m": 56434177.0,
+            "kt": 7.19,
             "share_pct": 11.0
           },
           {
             "iso3": "ITA",
-            "value_usd": 84831966.0,
-            "usd_m": 84831966.0,
-            "kt": 10.49,
+            "value_usd": 42415983.0,
+            "usd_m": 42415983.0,
+            "kt": 5.245,
             "share_pct": 8.3
           },
           {
             "iso3": "HUN",
-            "value_usd": 75248808.0,
-            "usd_m": 75248808.0,
-            "kt": 9.336,
+            "value_usd": 37624404.0,
+            "usd_m": 37624404.0,
+            "kt": 4.668,
             "share_pct": 7.3
           },
           {
             "iso3": "UKR",
-            "value_usd": 14038020.0,
-            "usd_m": 14038020.0,
-            "kt": 1.653,
+            "value_usd": 7019010.0,
+            "usd_m": 7019010.0,
+            "kt": 0.826,
             "share_pct": 1.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "NGA": {
       "wheat": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 2579188958.24,
-        "total_usd_m": 2579188958.24,
+        "total_value_usd": 1289594479.12,
+        "total_usd_m": 1289594479.12,
+        "source_total_usd": 1289594479.119,
         "top_suppliers": [
           {
             "iso3": "RUS",
-            "value_usd": 569932285.05,
-            "usd_m": 569932285.05,
+            "value_usd": 284966142.52,
+            "usd_m": 284966142.52,
             "kt": null,
             "share_pct": 22.1
           },
           {
             "iso3": "USA",
-            "value_usd": 521931447.59,
-            "usd_m": 521931447.59,
+            "value_usd": 260965723.79,
+            "usd_m": 260965723.79,
             "kt": null,
             "share_pct": 20.2
           },
           {
             "iso3": "CAN",
-            "value_usd": 394652524.36,
-            "usd_m": 394652524.36,
+            "value_usd": 197326262.18,
+            "usd_m": 197326262.18,
             "kt": null,
             "share_pct": 15.3
           },
           {
             "iso3": "LTU",
-            "value_usd": 281775060.62,
-            "usd_m": 281775060.62,
+            "value_usd": 140887530.31,
+            "usd_m": 140887530.31,
             "kt": null,
             "share_pct": 10.9
           },
           {
             "iso3": "ARG",
-            "value_usd": 185457978.09,
-            "usd_m": 185457978.09,
+            "value_usd": 92728989.05,
+            "usd_m": 92728989.05,
             "kt": null,
             "share_pct": 7.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 244065897.21,
-        "total_usd_m": 244065897.21,
+        "total_value_usd": 122032948.6,
+        "total_usd_m": 122032948.6,
+        "source_total_usd": 122032948.604,
         "top_suppliers": [
           {
             "iso3": "MYS",
-            "value_usd": 161464304.03,
-            "usd_m": 161464304.03,
-            "kt": 123.138,
+            "value_usd": 80732152.02,
+            "usd_m": 80732152.02,
+            "kt": 61.569,
             "share_pct": 66.2
           },
           {
             "iso3": "LBR",
-            "value_usd": 31652876.0,
-            "usd_m": 31652876.0,
-            "kt": 19.8,
+            "value_usd": 15826438.0,
+            "usd_m": 15826438.0,
+            "kt": 9.9,
             "share_pct": 13.0
           },
           {
             "iso3": "GHA",
-            "value_usd": 30435238.19,
-            "usd_m": 30435238.19,
-            "kt": 27.405,
+            "value_usd": 15217619.09,
+            "usd_m": 15217619.09,
+            "kt": 13.702,
             "share_pct": 12.5
           },
           {
             "iso3": "CIV",
-            "value_usd": 20365348.22,
-            "usd_m": 20365348.22,
+            "value_usd": 10182674.11,
+            "usd_m": 10182674.11,
             "kt": null,
             "share_pct": 8.3
           },
           {
             "iso3": "TGO",
-            "value_usd": 65859.28,
-            "usd_m": 65859.28,
-            "kt": 0.16,
+            "value_usd": 32929.64,
+            "usd_m": 32929.64,
+            "kt": 0.08,
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 163087064.81,
-        "total_usd_m": 163087064.81,
+        "total_value_usd": 81543532.41,
+        "total_usd_m": 81543532.41,
+        "source_total_usd": 81543532.407,
         "top_suppliers": [
           {
             "iso3": "CHN",
-            "value_usd": 105839805.4,
-            "usd_m": 105839805.4,
-            "kt": 405.231,
+            "value_usd": 52919902.7,
+            "usd_m": 52919902.7,
+            "kt": 202.616,
             "share_pct": 64.9
           },
           {
             "iso3": "RUS",
-            "value_usd": 20724846.85,
-            "usd_m": 20724846.85,
-            "kt": 38.332,
+            "value_usd": 10362423.42,
+            "usd_m": 10362423.42,
+            "kt": 19.166,
             "share_pct": 12.7
           },
           {
             "iso3": "KAZ",
-            "value_usd": 17259056.68,
-            "usd_m": 17259056.68,
+            "value_usd": 8629528.34,
+            "usd_m": 8629528.34,
             "kt": null,
             "share_pct": 10.6
           },
           {
             "iso3": "ARE",
-            "value_usd": 10112223.32,
-            "usd_m": 10112223.32,
-            "kt": 22.478,
+            "value_usd": 5056111.66,
+            "usd_m": 5056111.66,
+            "kt": 11.239,
             "share_pct": 6.2
           },
           {
             "iso3": "EGY",
-            "value_usd": 3854658.98,
-            "usd_m": 3854658.98,
-            "kt": 7.02,
+            "value_usd": 1927329.49,
+            "usd_m": 1927329.49,
+            "kt": 3.51,
             "share_pct": 2.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 4018.31,
-        "total_usd_m": 4018.31,
+        "total_value_usd": 2009.16,
+        "total_usd_m": 2009.16,
+        "source_total_usd": 2009.156,
         "top_suppliers": [
           {
             "iso3": "ZAF",
-            "value_usd": 3755.45,
-            "usd_m": 3755.45,
-            "kt": 0.005,
+            "value_usd": 1877.73,
+            "usd_m": 1877.73,
+            "kt": 0.003,
             "share_pct": 93.5
           },
           {
             "iso3": "CHN",
-            "value_usd": 262.86,
-            "usd_m": 262.86,
+            "value_usd": 131.43,
+            "usd_m": 131.43,
             "kt": null,
             "share_pct": 6.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 144540955.36,
-        "total_usd_m": 144540955.36,
+        "total_value_usd": 72270477.68,
+        "total_usd_m": 72270477.68,
+        "source_total_usd": 72270477.68,
         "top_suppliers": [
           {
             "iso3": "BRA",
-            "value_usd": 66698597.62,
-            "usd_m": 66698597.62,
+            "value_usd": 33349298.81,
+            "usd_m": 33349298.81,
             "kt": null,
             "share_pct": 46.1
           },
           {
             "iso3": "USA",
-            "value_usd": 59326726.61,
-            "usd_m": 59326726.61,
+            "value_usd": 29663363.3,
+            "usd_m": 29663363.3,
             "kt": null,
             "share_pct": 41.0
           },
           {
             "iso3": "TUR",
-            "value_usd": 15123800.15,
-            "usd_m": 15123800.15,
+            "value_usd": 7561900.07,
+            "usd_m": 7561900.07,
             "kt": null,
             "share_pct": 10.5
           },
           {
             "iso3": "CHN",
-            "value_usd": 3077626.82,
-            "usd_m": 3077626.82,
-            "kt": 4.4,
+            "value_usd": 1538813.41,
+            "usd_m": 1538813.41,
+            "kt": 2.2,
             "share_pct": 2.1
           },
           {
             "iso3": "GBR",
-            "value_usd": 272397.22,
-            "usd_m": 272397.22,
-            "kt": 0.102,
+            "value_usd": 136198.61,
+            "usd_m": 136198.61,
+            "kt": 0.051,
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
-        "total_kt": 1522.392,
-        "total_value_usd": 1468548659.97,
-        "total_usd_m": 1468548659.97,
+        "total_kt": 761.196,
+        "total_value_usd": 734274329.99,
+        "total_usd_m": 734274329.99,
+        "source_total_usd": 734274329.986,
         "top_suppliers": [
           {
             "iso3": "BRA",
-            "value_usd": 1466734806.14,
-            "usd_m": 1466734806.14,
-            "kt": 1518.973,
+            "value_usd": 733367403.07,
+            "usd_m": 733367403.07,
+            "kt": 759.486,
             "share_pct": 99.9
           },
           {
             "iso3": "NLD",
-            "value_usd": 1813374.79,
-            "usd_m": 1813374.79,
-            "kt": 3.419,
+            "value_usd": 906687.39,
+            "usd_m": 906687.39,
+            "kt": 1.709,
             "share_pct": 0.1
           },
           {
             "iso3": "USA",
-            "value_usd": 310.88,
-            "usd_m": 310.88,
+            "value_usd": 155.44,
+            "usd_m": 155.44,
             "kt": 0.0,
             "share_pct": 0.0
           },
           {
             "iso3": "DEU",
-            "value_usd": 168.16,
-            "usd_m": 168.16,
+            "value_usd": 84.08,
+            "usd_m": 84.08,
             "kt": 0.0,
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
-        "total_kt": 350.28,
-        "total_value_usd": 149350595.1,
-        "total_usd_m": 149350595.1,
+        "total_kt": 175.14,
+        "total_value_usd": 74675297.55,
+        "total_usd_m": 74675297.55,
+        "source_total_usd": 74675297.552,
         "top_suppliers": [
           {
             "iso3": "ARE",
-            "value_usd": 88188054.58,
-            "usd_m": 88188054.58,
-            "kt": 250.861,
+            "value_usd": 44094027.29,
+            "usd_m": 44094027.29,
+            "kt": 125.43,
             "share_pct": 59.0
           },
           {
             "iso3": "USA",
-            "value_usd": 24317258.99,
-            "usd_m": 24317258.99,
-            "kt": 92.655,
+            "value_usd": 12158629.49,
+            "usd_m": 12158629.49,
+            "kt": 46.327,
             "share_pct": 16.3
           },
           {
             "iso3": "ARG",
-            "value_usd": 19456197.52,
-            "usd_m": 19456197.52,
-            "kt": 2.716,
+            "value_usd": 9728098.76,
+            "usd_m": 9728098.76,
+            "kt": 1.358,
             "share_pct": 13.0
           },
           {
             "iso3": "BRA",
-            "value_usd": 11532708.0,
-            "usd_m": 11532708.0,
-            "kt": 0.093,
+            "value_usd": 5766354.0,
+            "usd_m": 5766354.0,
+            "kt": 0.047,
             "share_pct": 7.7
           },
           {
             "iso3": "ZAF",
-            "value_usd": 3604945.34,
-            "usd_m": 3604945.34,
-            "kt": 1.383,
+            "value_usd": 1802472.67,
+            "usd_m": 1802472.67,
+            "kt": 0.691,
             "share_pct": 2.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
-        "total_kt": 34.148,
-        "total_value_usd": 55921419.42,
-        "total_usd_m": 55921419.42,
+        "total_kt": 17.074,
+        "total_value_usd": 27960709.71,
+        "total_usd_m": 27960709.71,
+        "source_total_usd": 27960709.712,
         "top_suppliers": [
           {
             "iso3": "THA",
-            "value_usd": 49350128.93,
-            "usd_m": 49350128.93,
-            "kt": 31.022,
+            "value_usd": 24675064.46,
+            "usd_m": 24675064.46,
+            "kt": 15.511,
             "share_pct": 88.2
           },
           {
             "iso3": "IND",
-            "value_usd": 5294376.01,
-            "usd_m": 5294376.01,
-            "kt": 0.126,
+            "value_usd": 2647188.01,
+            "usd_m": 2647188.01,
+            "kt": 0.063,
             "share_pct": 9.5
           },
           {
             "iso3": "ITA",
-            "value_usd": 985864.88,
-            "usd_m": 985864.88,
-            "kt": 2.687,
+            "value_usd": 492932.44,
+            "usd_m": 492932.44,
+            "kt": 1.343,
             "share_pct": 1.8
           },
           {
             "iso3": "CHN",
-            "value_usd": 241275.96,
-            "usd_m": 241275.96,
-            "kt": 0.163,
+            "value_usd": 120637.98,
+            "usd_m": 120637.98,
+            "kt": 0.082,
             "share_pct": 0.4
           },
           {
             "iso3": "USA",
-            "value_usd": 31469.31,
-            "usd_m": 31469.31,
-            "kt": 0.12,
+            "value_usd": 15734.65,
+            "usd_m": 15734.65,
+            "kt": 0.06,
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)",
+        "quality_flags": [
+          {
+            "code": "customs_record_incomplete",
+            "reason": "NGA customs recorded 17 thousand tonnes of rice in 2025, USDA PSD estimates 2,865; most of this trade is missing from the customs record, so the value and the supplier shares cover only a small part of it"
+          }
+        ]
       },
       "coffee": {
         "year": 2025,
-        "total_kt": 1.29,
-        "total_value_usd": 2191311.68,
-        "total_usd_m": 2191311.68,
+        "total_kt": 0.645,
+        "total_value_usd": 1095655.84,
+        "total_usd_m": 1095655.84,
+        "source_total_usd": 1095655.841,
         "top_suppliers": [
           {
             "iso3": "CHN",
-            "value_usd": 583292.95,
-            "usd_m": 583292.95,
-            "kt": 0.658,
+            "value_usd": 291646.48,
+            "usd_m": 291646.48,
+            "kt": 0.329,
             "share_pct": 26.6
           },
           {
             "iso3": "IND",
-            "value_usd": 386518.54,
-            "usd_m": 386518.54,
-            "kt": 0.164,
+            "value_usd": 193259.27,
+            "usd_m": 193259.27,
+            "kt": 0.082,
             "share_pct": 17.6
           },
           {
             "iso3": "DEU",
-            "value_usd": 360823.62,
-            "usd_m": 360823.62,
-            "kt": 0.025,
+            "value_usd": 180411.81,
+            "usd_m": 180411.81,
+            "kt": 0.012,
             "share_pct": 16.5
           },
           {
             "iso3": "ITA",
-            "value_usd": 256229.94,
-            "usd_m": 256229.94,
-            "kt": 0.021,
+            "value_usd": 128114.97,
+            "usd_m": 128114.97,
+            "kt": 0.01,
             "share_pct": 11.7
           },
           {
             "iso3": "KOR",
-            "value_usd": 153172.84,
-            "usd_m": 153172.84,
-            "kt": 0.028,
+            "value_usd": 76586.42,
+            "usd_m": 76586.42,
+            "kt": 0.014,
             "share_pct": 7.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2024,
-        "total_kt": 0.249,
-        "total_value_usd": 1000926.3,
-        "total_usd_m": 1000926.3,
+        "total_kt": 0.125,
+        "total_value_usd": 500463.15,
+        "total_usd_m": 500463.15,
+        "source_total_usd": 500463.148,
         "top_suppliers": [
           {
             "iso3": "GHA",
-            "value_usd": 859648.71,
-            "usd_m": 859648.71,
-            "kt": 0.201,
+            "value_usd": 429824.35,
+            "usd_m": 429824.35,
+            "kt": 0.101,
             "share_pct": 85.9
           },
           {
             "iso3": "CHN",
-            "value_usd": 141239.82,
-            "usd_m": 141239.82,
-            "kt": 0.048,
+            "value_usd": 70619.91,
+            "usd_m": 70619.91,
+            "kt": 0.024,
             "share_pct": 14.1
           },
           {
             "iso3": "USA",
-            "value_usd": 21.61,
-            "usd_m": 21.61,
+            "value_usd": 10.8,
+            "usd_m": 10.8,
             "kt": 0.0,
             "share_pct": 0.0
           },
           {
             "iso3": "BEL",
-            "value_usd": 16.16,
-            "usd_m": 16.16,
+            "value_usd": 8.08,
+            "usd_m": 8.08,
             "kt": 0.0,
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "AGO": {
@@ -2145,6 +2201,7 @@
         "total_kt": null,
         "total_value_usd": 470361251.0,
         "total_usd_m": 470361251.0,
+        "source_total_usd": 470361251.0,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -2182,13 +2239,20 @@
             "share_pct": 2.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)",
+        "quality_flags": [
+          {
+            "code": "declared_value_high",
+            "reason": "AGO customs declared 718 USD per tonne of wheat (2025), 2.5 times the median of 15 other importers that year (284); the value or the weight in the source is doubtful"
+          }
+        ]
       },
       "maize": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 122481875.87,
         "total_usd_m": 122481875.87,
+        "source_total_usd": 122481875.87,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -2226,13 +2290,20 @@
             "share_pct": 1.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)",
+        "quality_flags": [
+          {
+            "code": "declared_value_high",
+            "reason": "AGO customs declared 539 USD per tonne of maize (2025), 2.0 times the median of 16 other importers that year (266); the value or the weight in the source is doubtful"
+          }
+        ]
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 104834085.75,
         "total_usd_m": 104834085.75,
+        "source_total_usd": 104834085.75,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -2270,13 +2341,14 @@
             "share_pct": 0.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 273.896,
         "total_value_usd": 161159377.87,
         "total_usd_m": 161159377.87,
+        "source_total_usd": 161159377.87,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -2314,13 +2386,14 @@
             "share_pct": 0.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 396.212,
         "total_value_usd": 271695126.64,
         "total_usd_m": 271695126.64,
+        "source_total_usd": 271695126.64,
         "top_suppliers": [
           {
             "iso3": "THA",
@@ -2358,13 +2431,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 0.2,
         "total_value_usd": 625230.1,
         "total_usd_m": 625230.1,
+        "source_total_usd": 625230.1,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -2402,13 +2476,14 @@
             "share_pct": 0.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 97.847,
         "total_value_usd": 46209523.43,
         "total_usd_m": 46209523.43,
+        "source_total_usd": 46209523.43,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -2446,13 +2521,14 @@
             "share_pct": 3.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 0.002,
         "total_value_usd": 3669.76,
         "total_usd_m": 3669.76,
+        "source_total_usd": 3669.76,
         "top_suppliers": [
           {
             "iso3": "STP",
@@ -2490,13 +2566,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 0.409,
         "total_value_usd": 4402888.64,
         "total_usd_m": 4402888.64,
+        "source_total_usd": 4402888.64,
         "top_suppliers": [
           {
             "iso3": "PRT",
@@ -2534,13 +2611,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 0.017,
         "total_value_usd": 51716.87,
         "total_usd_m": 51716.87,
+        "source_total_usd": 51716.87,
         "top_suppliers": [
           {
             "iso3": "PRT",
@@ -2578,7 +2656,7 @@
             "share_pct": 3.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "RWA": {
@@ -2587,6 +2665,7 @@
         "total_kt": 0.346,
         "total_value_usd": 169182.97,
         "total_usd_m": 169182.97,
+        "source_total_usd": 169182.965,
         "top_suppliers": [
           {
             "iso3": "TZA",
@@ -2624,13 +2703,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 292.209,
         "total_value_usd": 163036634.34,
         "total_usd_m": 163036634.34,
+        "source_total_usd": 163036634.344,
         "top_suppliers": [
           {
             "iso3": "TZA",
@@ -2668,13 +2748,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 195.579,
         "total_value_usd": 145969298.44,
         "total_usd_m": 145969298.44,
+        "source_total_usd": 145969298.44,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -2712,13 +2793,14 @@
             "share_pct": 4.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 1.544,
         "total_value_usd": 1014057.59,
         "total_usd_m": 1014057.59,
+        "source_total_usd": 1014057.593,
         "top_suppliers": [
           {
             "iso3": "UGA",
@@ -2756,13 +2838,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 0.001,
         "total_value_usd": 16137.97,
         "total_usd_m": 16137.97,
+        "source_total_usd": 16137.971,
         "top_suppliers": [
           {
             "iso3": "ZAF",
@@ -2793,13 +2876,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 249.563,
         "total_value_usd": 80740640.49,
         "total_usd_m": 80740640.49,
+        "source_total_usd": 80740640.491,
         "top_suppliers": [
           {
             "iso3": "RUS",
@@ -2837,13 +2921,14 @@
             "share_pct": 4.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 210.973,
         "total_value_usd": 54804821.63,
         "total_usd_m": 54804821.63,
+        "source_total_usd": 54804821.632,
         "top_suppliers": [
           {
             "iso3": "TZA",
@@ -2881,13 +2966,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 220.909,
         "total_value_usd": 251749790.38,
         "total_usd_m": 251749790.38,
+        "source_total_usd": 251749790.384,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -2925,13 +3011,14 @@
             "share_pct": 0.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 32.797,
         "total_value_usd": 19824484.53,
         "total_usd_m": 19824484.53,
+        "source_total_usd": 19824484.531,
         "top_suppliers": [
           {
             "iso3": "SAU",
@@ -2969,13 +3056,14 @@
             "share_pct": 3.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 0.007,
         "total_value_usd": 3665.54,
         "total_usd_m": 3665.54,
+        "source_total_usd": 3665.541,
         "top_suppliers": [
           {
             "iso3": "NGA",
@@ -2999,7 +3087,7 @@
             "share_pct": 12.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "SAU": {
@@ -3008,6 +3096,7 @@
         "total_kt": null,
         "total_value_usd": 926371059.05,
         "total_usd_m": 926371059.05,
+        "source_total_usd": 926371059.046,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -3045,13 +3134,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 58.575,
         "total_value_usd": 370857970.77,
         "total_usd_m": 370857970.77,
+        "source_total_usd": 370857970.769,
         "top_suppliers": [
           {
             "iso3": "PAK",
@@ -3089,13 +3179,14 @@
             "share_pct": 7.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 0.122,
         "total_value_usd": 1483946.15,
         "total_usd_m": 1483946.15,
+        "source_total_usd": 1483946.152,
         "top_suppliers": [
           {
             "iso3": "GHA",
@@ -3133,13 +3224,14 @@
             "share_pct": 8.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 110.158,
         "total_value_usd": 799750880.66,
         "total_usd_m": 799750880.66,
+        "source_total_usd": 800086879.601,
         "top_suppliers": [
           {
             "iso3": "ETH",
@@ -3177,13 +3269,14 @@
             "share_pct": 2.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 2161.153,
         "total_value_usd": 1199015113.92,
         "total_usd_m": 1199015113.92,
+        "source_total_usd": 1199130164.589,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -3221,13 +3314,14 @@
             "share_pct": 0.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 4841.93,
         "total_value_usd": 1387786391.48,
         "total_usd_m": 1387786391.48,
+        "source_total_usd": 1387786391.481,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -3265,13 +3359,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 1789.097,
         "total_value_usd": 1693716894.24,
         "total_usd_m": 1693716894.24,
+        "source_total_usd": 1693716894.238,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -3309,13 +3404,14 @@
             "share_pct": 1.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 98.342,
         "total_value_usd": 48944660.88,
         "total_usd_m": 48944660.88,
+        "source_total_usd": 48944660.878,
         "top_suppliers": [
           {
             "iso3": "EGY",
@@ -3353,13 +3449,14 @@
             "share_pct": 5.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 3593.141,
         "total_value_usd": 982474878.42,
         "total_usd_m": 982474878.42,
+        "source_total_usd": 982474878.414,
         "top_suppliers": [
           {
             "iso3": "ROU",
@@ -3397,13 +3494,14 @@
             "share_pct": 3.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 249.129,
         "total_value_usd": 110590166.18,
         "total_usd_m": 110590166.18,
+        "source_total_usd": 110625551.516,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -3441,7 +3539,7 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "PHL": {
@@ -3450,6 +3548,7 @@
         "total_kt": 1302.634,
         "total_value_usd": 432122719.0,
         "total_usd_m": 432122719.0,
+        "source_total_usd": 432122719.0,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -3487,13 +3586,14 @@
             "share_pct": 10.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 459.521,
         "total_value_usd": 254914974.0,
         "total_usd_m": 254914974.0,
+        "source_total_usd": 254915053.0,
         "top_suppliers": [
           {
             "iso3": "THA",
@@ -3531,13 +3631,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 43.087,
         "total_value_usd": 250731009.0,
         "total_usd_m": 250731009.0,
+        "source_total_usd": 250845090.0,
         "top_suppliers": [
           {
             "iso3": "VNM",
@@ -3575,13 +3676,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 0.281,
         "total_value_usd": 2136845.0,
         "total_usd_m": 2136845.0,
+        "source_total_usd": 2136845.0,
         "top_suppliers": [
           {
             "iso3": "MDG",
@@ -3605,13 +3707,14 @@
             "share_pct": 9.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 1857.046,
         "total_value_usd": 540023710.0,
         "total_usd_m": 540023710.0,
+        "source_total_usd": 540023710.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -3649,13 +3752,14 @@
             "share_pct": 3.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 3504.505,
         "total_value_usd": 1717816641.0,
         "total_usd_m": 1717816641.0,
+        "source_total_usd": 1717816641.0,
         "top_suppliers": [
           {
             "iso3": "VNM",
@@ -3693,13 +3797,14 @@
             "share_pct": 2.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 6679.579,
         "total_value_usd": 1896570229.0,
         "total_usd_m": 1896570229.0,
+        "source_total_usd": 1896570229.0,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -3737,13 +3842,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 115.827,
         "total_value_usd": 60765643.0,
         "total_usd_m": 60765643.0,
+        "source_total_usd": 60765643.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -3774,13 +3880,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 1445.632,
         "total_value_usd": 1482517774.0,
         "total_usd_m": 1482517774.0,
+        "source_total_usd": 1482517774.0,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -3818,13 +3925,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 0.011,
         "total_value_usd": 343875.0,
         "total_usd_m": 343875.0,
+        "source_total_usd": 343875.0,
         "top_suppliers": [
           {
             "iso3": "JPN",
@@ -3834,7 +3942,7 @@
             "share_pct": 100.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "MYS": {
@@ -3843,6 +3951,7 @@
         "total_kt": 96.045,
         "total_value_usd": 599319474.45,
         "total_usd_m": 599319474.45,
+        "source_total_usd": 601001632.439,
         "top_suppliers": [
           {
             "iso3": "VNM",
@@ -3880,13 +3989,14 @@
             "share_pct": 1.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 992.326,
         "total_value_usd": 274544626.15,
         "total_usd_m": 274544626.15,
+        "source_total_usd": 282166519.629,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -3924,13 +4034,14 @@
             "share_pct": 2.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 455.667,
         "total_value_usd": 3905128636.08,
         "total_usd_m": 3905128636.08,
+        "source_total_usd": 3905128636.075,
         "top_suppliers": [
           {
             "iso3": "ECU",
@@ -3968,13 +4079,14 @@
             "share_pct": 5.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 1743.325,
         "total_value_usd": 553536884.03,
         "total_usd_m": 553536884.03,
+        "source_total_usd": 553536884.029,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -4012,13 +4124,14 @@
             "share_pct": 3.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 1897.932,
         "total_value_usd": 942085922.35,
         "total_usd_m": 942085922.35,
+        "source_total_usd": 942108197.391,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -4056,13 +4169,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 3978.037,
         "total_value_usd": 1073217571.58,
         "total_usd_m": 1073217571.58,
+        "source_total_usd": 1073219704.029,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -4100,13 +4214,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 719.469,
         "total_value_usd": 341750809.62,
         "total_usd_m": 341750809.62,
+        "source_total_usd": 342132491.808,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4144,13 +4259,14 @@
             "share_pct": 0.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 709.732,
         "total_value_usd": 790922191.47,
         "total_usd_m": 790922191.47,
+        "source_total_usd": 790922191.472,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -4188,13 +4304,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 1494.508,
         "total_value_usd": 774462353.31,
         "total_usd_m": 774462353.31,
+        "source_total_usd": 774713536.108,
         "top_suppliers": [
           {
             "iso3": "VNM",
@@ -4232,13 +4349,14 @@
             "share_pct": 7.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 3.079,
         "total_value_usd": 53836148.06,
         "total_usd_m": 53836148.06,
+        "source_total_usd": 53836148.054,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -4276,7 +4394,7 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "KOR": {
@@ -4285,6 +4403,7 @@
         "total_kt": 368.867,
         "total_value_usd": 275190979.0,
         "total_usd_m": 275190979.0,
+        "source_total_usd": 275190979.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4322,13 +4441,14 @@
             "share_pct": 5.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 600.854,
         "total_value_usd": 658828641.0,
         "total_usd_m": 658828641.0,
+        "source_total_usd": 658828641.0,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -4366,13 +4486,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 309176032.0,
         "total_usd_m": 309176032.0,
+        "source_total_usd": 312681317.0,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -4410,13 +4531,14 @@
             "share_pct": 7.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 764122932.0,
         "total_usd_m": 764122932.0,
+        "source_total_usd": 764153726.0,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -4454,13 +4576,14 @@
             "share_pct": 0.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 4598.651,
         "total_value_usd": 1307738458.0,
         "total_usd_m": 1307738458.0,
+        "source_total_usd": 1307738458.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4498,13 +4621,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 5.305,
         "total_value_usd": 58729549.0,
         "total_usd_m": 58729549.0,
+        "source_total_usd": 58729549.0,
         "top_suppliers": [
           {
             "iso3": "GHA",
@@ -4542,13 +4666,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 97.584,
         "total_value_usd": 1259141647.0,
         "total_usd_m": 1259141647.0,
+        "source_total_usd": 1259141647.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4586,13 +4711,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 201.294,
         "total_value_usd": 1699122716.0,
         "total_usd_m": 1699122716.0,
+        "source_total_usd": 1699151318.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -4630,13 +4756,14 @@
             "share_pct": 9.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 2807061320.0,
         "total_usd_m": 2807061320.0,
+        "source_total_usd": 2807061320.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4674,13 +4801,14 @@
             "share_pct": 3.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 1129.608,
         "total_value_usd": 617948138.0,
         "total_usd_m": 617948138.0,
+        "source_total_usd": 617948174.0,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4718,7 +4846,7 @@
             "share_pct": 1.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "JPN": {
@@ -4727,6 +4855,7 @@
         "total_kt": 418.157,
         "total_value_usd": 203390288.53,
         "total_usd_m": 203390288.53,
+        "source_total_usd": 203435157.909,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -4764,13 +4893,14 @@
             "share_pct": 3.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 3312.082,
         "total_value_usd": 1785791956.85,
         "total_usd_m": 1785791956.85,
+        "source_total_usd": 1785791956.853,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4808,13 +4938,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 15575.553,
         "total_value_usd": 4010079201.99,
         "total_usd_m": 4010079201.99,
+        "source_total_usd": 4010079201.986,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4852,13 +4983,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 365.807,
         "total_value_usd": 2554419352.34,
         "total_usd_m": 2554419352.34,
+        "source_total_usd": 2554507507.347,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -4896,13 +5028,14 @@
             "share_pct": 4.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 1175.141,
         "total_value_usd": 617830202.4,
         "total_usd_m": 617830202.4,
+        "source_total_usd": 617867529.571,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -4940,13 +5073,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 850.672,
         "total_value_usd": 655819899.28,
         "total_usd_m": 655819899.28,
+        "source_total_usd": 669168662.451,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -4984,13 +5118,14 @@
             "share_pct": 1.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 173.479,
         "total_value_usd": 1444249311.12,
         "total_usd_m": 1444249311.12,
+        "source_total_usd": 1444249311.119,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -5028,13 +5163,14 @@
             "share_pct": 1.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 5338.907,
         "total_value_usd": 1606916610.56,
         "total_usd_m": 1606916610.56,
+        "source_total_usd": 1606916610.563,
         "top_suppliers": [
           {
             "iso3": "CAN",
@@ -5072,13 +5208,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 58.196,
         "total_value_usd": 557479576.53,
         "total_usd_m": 557479576.53,
+        "source_total_usd": 557502026.202,
         "top_suppliers": [
           {
             "iso3": "GHA",
@@ -5116,13 +5253,14 @@
             "share_pct": 6.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 648.475,
         "total_value_usd": 746564827.86,
         "total_usd_m": 746564827.86,
+        "source_total_usd": 746564827.861,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -5160,7 +5298,7 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "GBR": {
@@ -5169,6 +5307,7 @@
         "total_kt": null,
         "total_value_usd": 1096068044.7,
         "total_usd_m": 1096068044.7,
+        "source_total_usd": 1096068044.701,
         "top_suppliers": [
           {
             "iso3": "NLD",
@@ -5206,13 +5345,14 @@
             "share_pct": 7.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 490527253.85,
         "total_usd_m": 490527253.85,
+        "source_total_usd": 490565402.913,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -5250,13 +5390,14 @@
             "share_pct": 5.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 152.282,
         "total_value_usd": 1652683887.65,
         "total_usd_m": 1652683887.65,
+        "source_total_usd": 1652683887.653,
         "top_suppliers": [
           {
             "iso3": "IRL",
@@ -5294,13 +5435,14 @@
             "share_pct": 2.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 67.594,
         "total_value_usd": 520095666.64,
         "total_usd_m": 520095666.64,
+        "source_total_usd": 520095666.642,
         "top_suppliers": [
           {
             "iso3": "CIV",
@@ -5338,13 +5480,14 @@
             "share_pct": 1.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 381.852,
         "total_value_usd": 515336881.25,
         "total_usd_m": 515336881.25,
+        "source_total_usd": 515336881.25,
         "top_suppliers": [
           {
             "iso3": "PNG",
@@ -5382,13 +5525,14 @@
             "share_pct": 7.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 216.093,
         "total_value_usd": 2071600660.87,
         "total_usd_m": 2071600660.87,
+        "source_total_usd": 2071611892.961,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -5426,13 +5570,14 @@
             "share_pct": 8.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 680554609.31,
         "total_usd_m": 680554609.31,
+        "source_total_usd": 680850489.949,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -5470,13 +5615,14 @@
             "share_pct": 6.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 2865.873,
         "total_value_usd": 823355012.41,
         "total_usd_m": 823355012.41,
+        "source_total_usd": 823370239.842,
         "top_suppliers": [
           {
             "iso3": "FRA",
@@ -5514,13 +5660,14 @@
             "share_pct": 8.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 791564613.96,
         "total_usd_m": 791564613.96,
+        "source_total_usd": 791564613.965,
         "top_suppliers": [
           {
             "iso3": "CAN",
@@ -5558,13 +5705,14 @@
             "share_pct": 4.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 994.236,
         "total_value_usd": 462147593.49,
         "total_usd_m": 462147593.49,
+        "source_total_usd": 462581462.679,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -5602,449 +5750,459 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "DEU": {
       "fertilizer": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 2625155494.42,
-        "total_usd_m": 2625155494.42,
+        "total_value_usd": 1312577747.21,
+        "total_usd_m": 1312577747.21,
+        "source_total_usd": 1313358125.314,
         "top_suppliers": [
           {
             "iso3": "NLD",
-            "value_usd": 512390812.76,
-            "usd_m": 512390812.76,
-            "kt": 1825.602,
+            "value_usd": 256195406.38,
+            "usd_m": 256195406.38,
+            "kt": 912.801,
             "share_pct": 19.5
           },
           {
             "iso3": "POL",
-            "value_usd": 407462472.33,
-            "usd_m": 407462472.33,
-            "kt": 1102.953,
+            "value_usd": 203731236.17,
+            "usd_m": 203731236.17,
+            "kt": 551.477,
             "share_pct": 15.5
           },
           {
             "iso3": "BEL",
-            "value_usd": 383958738.72,
-            "usd_m": 383958738.72,
-            "kt": 1138.371,
+            "value_usd": 191979369.36,
+            "usd_m": 191979369.36,
+            "kt": 569.185,
             "share_pct": 14.6
           },
           {
             "iso3": "CZE",
-            "value_usd": 383727853.42,
-            "usd_m": 383727853.42,
-            "kt": 1139.768,
+            "value_usd": 191863926.71,
+            "usd_m": 191863926.71,
+            "kt": 569.884,
             "share_pct": 14.6
           },
           {
             "iso3": "RUS",
-            "value_usd": 279468795.12,
-            "usd_m": 279468795.12,
-            "kt": 792.104,
+            "value_usd": 139734397.56,
+            "usd_m": 139734397.56,
+            "kt": 396.052,
             "share_pct": 10.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "coffee": {
-        "year": 2025,
-        "total_kt": 2313.658,
-        "total_value_usd": 15614145683.84,
-        "total_usd_m": 15614145683.84,
-        "top_suppliers": [
-          {
-            "iso3": "BRA",
-            "value_usd": 4864269851.12,
-            "usd_m": 4864269851.12,
-            "kt": 732.313,
-            "share_pct": 31.2
-          },
-          {
-            "iso3": "VNM",
-            "value_usd": 2276984118.47,
-            "usd_m": 2276984118.47,
-            "kt": 434.95,
-            "share_pct": 14.6
-          },
-          {
-            "iso3": "ITA",
-            "value_usd": 1171773678.34,
-            "usd_m": 1171773678.34,
-            "kt": 115.259,
-            "share_pct": 7.5
-          },
-          {
-            "iso3": "COL",
-            "value_usd": 968737963.1,
-            "usd_m": 968737963.1,
-            "kt": 124.792,
-            "share_pct": 6.2
-          },
-          {
-            "iso3": "HND",
-            "value_usd": 934841761.99,
-            "usd_m": 934841761.99,
-            "kt": 122.255,
-            "share_pct": 6.0
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "rice": {
-        "year": 2025,
-        "total_kt": 935.883,
-        "total_value_usd": 1236635951.76,
-        "total_usd_m": 1236635951.76,
-        "top_suppliers": [
-          {
-            "iso3": "ITA",
-            "value_usd": 369243769.46,
-            "usd_m": 369243769.46,
-            "kt": 261.225,
-            "share_pct": 29.9
-          },
-          {
-            "iso3": "IND",
-            "value_usd": 181142031.77,
-            "usd_m": 181142031.77,
-            "kt": 140.258,
-            "share_pct": 14.6
-          },
-          {
-            "iso3": "NLD",
-            "value_usd": 179039016.29,
-            "usd_m": 179039016.29,
-            "kt": 133.964,
-            "share_pct": 14.5
-          },
-          {
-            "iso3": "BEL",
-            "value_usd": 150433877.57,
-            "usd_m": 150433877.57,
-            "kt": 111.131,
-            "share_pct": 12.2
-          },
-          {
-            "iso3": "PAK",
-            "value_usd": 61902168.21,
-            "usd_m": 61902168.21,
-            "kt": 44.322,
-            "share_pct": 5.0
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
-        "total_kt": 359.59,
-        "total_value_usd": 3268886476.94,
-        "total_usd_m": 3268886476.94,
+        "total_kt": 179.795,
+        "total_value_usd": 1634443238.47,
+        "total_usd_m": 1634443238.47,
+        "source_total_usd": 1636460380.47,
         "top_suppliers": [
           {
             "iso3": "CIV",
-            "value_usd": 1331051970.37,
-            "usd_m": 1331051970.37,
-            "kt": 140.804,
+            "value_usd": 665525985.19,
+            "usd_m": 665525985.19,
+            "kt": 70.402,
             "share_pct": 40.7
           },
           {
             "iso3": "BEL",
-            "value_usd": 754076000.19,
-            "usd_m": 754076000.19,
-            "kt": 96.401,
+            "value_usd": 377038000.09,
+            "usd_m": 377038000.09,
+            "kt": 48.201,
             "share_pct": 23.1
           },
           {
             "iso3": "GHA",
-            "value_usd": 226208590.77,
-            "usd_m": 226208590.77,
-            "kt": 21.976,
+            "value_usd": 113104295.38,
+            "usd_m": 113104295.38,
+            "kt": 10.988,
             "share_pct": 6.9
           },
           {
             "iso3": "CMR",
-            "value_usd": 225810568.96,
-            "usd_m": 225810568.96,
-            "kt": 22.248,
+            "value_usd": 112905284.48,
+            "usd_m": 112905284.48,
+            "kt": 11.124,
             "share_pct": 6.9
           },
           {
             "iso3": "NLD",
-            "value_usd": 162305545.58,
-            "usd_m": 162305545.58,
-            "kt": 22.04,
+            "value_usd": 81152772.79,
+            "usd_m": 81152772.79,
+            "kt": 11.02,
             "share_pct": 5.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "maize": {
-        "year": 2025,
-        "total_kt": 3734.776,
-        "total_value_usd": 1596192804.14,
-        "total_usd_m": 1596192804.14,
-        "top_suppliers": [
-          {
-            "iso3": "POL",
-            "value_usd": 572069345.47,
-            "usd_m": 572069345.47,
-            "kt": 2257.677,
-            "share_pct": 35.8
-          },
-          {
-            "iso3": "FRA",
-            "value_usd": 511511406.07,
-            "usd_m": 511511406.07,
-            "kt": 535.198,
-            "share_pct": 32.0
-          },
-          {
-            "iso3": "AUT",
-            "value_usd": 139336449.63,
-            "usd_m": 139336449.63,
-            "kt": 97.571,
-            "share_pct": 8.7
-          },
-          {
-            "iso3": "UKR",
-            "value_usd": 81162841.09,
-            "usd_m": 81162841.09,
-            "kt": 250.238,
-            "share_pct": 5.1
-          },
-          {
-            "iso3": "NLD",
-            "value_usd": 60515434.55,
-            "usd_m": 60515434.55,
-            "kt": 216.116,
-            "share_pct": 3.8
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
-        "total_kt": 1164.022,
-        "total_value_usd": 1728997085.58,
-        "total_usd_m": 1728997085.58,
+        "total_kt": 582.011,
+        "total_value_usd": 864498542.79,
+        "total_usd_m": 864498542.79,
+        "source_total_usd": 866408799.007,
         "top_suppliers": [
           {
             "iso3": "NLD",
-            "value_usd": 692383485.48,
-            "usd_m": 692383485.48,
-            "kt": 441.649,
+            "value_usd": 346191742.74,
+            "usd_m": 346191742.74,
+            "kt": 220.825,
             "share_pct": 40.0
           },
           {
             "iso3": "MYS",
-            "value_usd": 277306326.53,
-            "usd_m": 277306326.53,
-            "kt": 209.057,
+            "value_usd": 138653163.26,
+            "usd_m": 138653163.26,
+            "kt": 104.528,
             "share_pct": 16.0
           },
           {
             "iso3": "ITA",
-            "value_usd": 253133010.9,
-            "usd_m": 253133010.9,
-            "kt": 122.924,
+            "value_usd": 126566505.45,
+            "usd_m": 126566505.45,
+            "kt": 61.462,
             "share_pct": 14.6
           },
           {
             "iso3": "PNG",
-            "value_usd": 201353738.37,
-            "usd_m": 201353738.37,
-            "kt": 160.037,
+            "value_usd": 100676869.19,
+            "usd_m": 100676869.19,
+            "kt": 80.019,
             "share_pct": 11.6
           },
           {
             "iso3": "IDN",
-            "value_usd": 114928563.34,
-            "usd_m": 114928563.34,
-            "kt": 97.125,
+            "value_usd": 57464281.67,
+            "usd_m": 57464281.67,
+            "kt": 48.562,
             "share_pct": 6.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
-      "beef": {
+      "rice": {
         "year": 2025,
-        "total_kt": 618.704,
-        "total_value_usd": 6348032107.19,
-        "total_usd_m": 6348032107.19,
+        "total_kt": 467.942,
+        "total_value_usd": 618317975.88,
+        "total_usd_m": 618317975.88,
+        "source_total_usd": 619331102.912,
         "top_suppliers": [
           {
+            "iso3": "ITA",
+            "value_usd": 184621884.73,
+            "usd_m": 184621884.73,
+            "kt": 130.612,
+            "share_pct": 29.9
+          },
+          {
+            "iso3": "IND",
+            "value_usd": 90571015.88,
+            "usd_m": 90571015.88,
+            "kt": 70.129,
+            "share_pct": 14.6
+          },
+          {
             "iso3": "NLD",
-            "value_usd": 1548776030.15,
-            "usd_m": 1548776030.15,
-            "kt": 163.442,
-            "share_pct": 24.4
+            "value_usd": 89519508.15,
+            "usd_m": 89519508.15,
+            "kt": 66.982,
+            "share_pct": 14.5
           },
           {
-            "iso3": "ARG",
-            "value_usd": 898743437.06,
-            "usd_m": 898743437.06,
-            "kt": 59.272,
-            "share_pct": 14.2
+            "iso3": "BEL",
+            "value_usd": 75216938.79,
+            "usd_m": 75216938.79,
+            "kt": 55.565,
+            "share_pct": 12.2
           },
           {
-            "iso3": "POL",
-            "value_usd": 835412213.32,
-            "usd_m": 835412213.32,
-            "kt": 98.016,
-            "share_pct": 13.2
-          },
-          {
-            "iso3": "FRA",
-            "value_usd": 628476267.62,
-            "usd_m": 628476267.62,
-            "kt": 68.483,
-            "share_pct": 9.9
-          },
-          {
-            "iso3": "AUT",
-            "value_usd": 460004981.37,
-            "usd_m": 460004981.37,
-            "kt": 47.714,
-            "share_pct": 7.2
+            "iso3": "PAK",
+            "value_usd": 30951084.11,
+            "usd_m": 30951084.11,
+            "kt": 22.161,
+            "share_pct": 5.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
-        "total_kt": 7752.421,
-        "total_value_usd": 2054922766.94,
-        "total_usd_m": 2054922766.94,
+        "total_kt": 3876.211,
+        "total_value_usd": 1027461383.47,
+        "total_usd_m": 1027461383.47,
+        "source_total_usd": 1030437583.084,
         "top_suppliers": [
           {
             "iso3": "CZE",
-            "value_usd": 681116719.0,
-            "usd_m": 681116719.0,
-            "kt": 2686.824,
+            "value_usd": 340558359.5,
+            "usd_m": 340558359.5,
+            "kt": 1343.412,
             "share_pct": 33.1
           },
           {
             "iso3": "POL",
-            "value_usd": 634023151.95,
-            "usd_m": 634023151.95,
-            "kt": 2463.418,
+            "value_usd": 317011575.98,
+            "usd_m": 317011575.98,
+            "kt": 1231.709,
             "share_pct": 30.9
           },
           {
             "iso3": "FRA",
-            "value_usd": 216650918.68,
-            "usd_m": 216650918.68,
-            "kt": 893.664,
+            "value_usd": 108325459.34,
+            "usd_m": 108325459.34,
+            "kt": 446.832,
             "share_pct": 10.5
           },
           {
             "iso3": "SVK",
-            "value_usd": 114295903.08,
-            "usd_m": 114295903.08,
-            "kt": 326.738,
+            "value_usd": 57147951.54,
+            "usd_m": 57147951.54,
+            "kt": 163.369,
             "share_pct": 5.6
           },
           {
             "iso3": "HUN",
-            "value_usd": 106190948.0,
-            "usd_m": 106190948.0,
-            "kt": 356.817,
+            "value_usd": 53095474.0,
+            "usd_m": 53095474.0,
+            "kt": 178.409,
             "share_pct": 5.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "coffee": {
+        "year": 2025,
+        "total_kt": 1156.829,
+        "total_value_usd": 7807072841.92,
+        "total_usd_m": 7807072841.92,
+        "source_total_usd": 7809132953.307,
+        "top_suppliers": [
+          {
+            "iso3": "BRA",
+            "value_usd": 2432134925.56,
+            "usd_m": 2432134925.56,
+            "kt": 366.157,
+            "share_pct": 31.2
+          },
+          {
+            "iso3": "VNM",
+            "value_usd": 1138492059.24,
+            "usd_m": 1138492059.24,
+            "kt": 217.475,
+            "share_pct": 14.6
+          },
+          {
+            "iso3": "ITA",
+            "value_usd": 585886839.17,
+            "usd_m": 585886839.17,
+            "kt": 57.63,
+            "share_pct": 7.5
+          },
+          {
+            "iso3": "COL",
+            "value_usd": 484368981.55,
+            "usd_m": 484368981.55,
+            "kt": 62.396,
+            "share_pct": 6.2
+          },
+          {
+            "iso3": "HND",
+            "value_usd": 467420880.99,
+            "usd_m": 467420880.99,
+            "kt": 61.127,
+            "share_pct": 6.0
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
-        "total_kt": 6797.899,
-        "total_value_usd": 3112409623.32,
-        "total_usd_m": 3112409623.32,
+        "total_kt": 3398.949,
+        "total_value_usd": 1556204811.66,
+        "total_usd_m": 1556204811.66,
+        "source_total_usd": 1556656571.855,
         "top_suppliers": [
           {
             "iso3": "USA",
-            "value_usd": 1927579506.32,
-            "usd_m": 1927579506.32,
-            "kt": 4372.029,
+            "value_usd": 963789753.16,
+            "usd_m": 963789753.16,
+            "kt": 2186.015,
             "share_pct": 61.9
           },
           {
             "iso3": "BRA",
-            "value_usd": 472065250.76,
-            "usd_m": 472065250.76,
-            "kt": 1123.394,
+            "value_usd": 236032625.38,
+            "usd_m": 236032625.38,
+            "kt": 561.697,
             "share_pct": 15.2
           },
           {
             "iso3": "UKR",
-            "value_usd": 298915632.69,
-            "usd_m": 298915632.69,
-            "kt": 596.489,
+            "value_usd": 149457816.35,
+            "usd_m": 149457816.35,
+            "kt": 298.244,
             "share_pct": 9.6
           },
           {
             "iso3": "POL",
-            "value_usd": 92855834.14,
-            "usd_m": 92855834.14,
-            "kt": 181.45,
+            "value_usd": 46427917.07,
+            "usd_m": 46427917.07,
+            "kt": 90.725,
             "share_pct": 3.0
           },
           {
             "iso3": "AUT",
-            "value_usd": 80290401.09,
-            "usd_m": 80290401.09,
-            "kt": 115.251,
+            "value_usd": 40145200.55,
+            "usd_m": 40145200.55,
+            "kt": 57.626,
             "share_pct": 2.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
-        "total_kt": 980.153,
-        "total_value_usd": 751663732.94,
-        "total_usd_m": 751663732.94,
+        "total_kt": 490.076,
+        "total_value_usd": 375831866.47,
+        "total_usd_m": 375831866.47,
+        "source_total_usd": 376251606.114,
         "top_suppliers": [
           {
             "iso3": "FRA",
-            "value_usd": 201405072.76,
-            "usd_m": 201405072.76,
-            "kt": 303.767,
+            "value_usd": 100702536.38,
+            "usd_m": 100702536.38,
+            "kt": 151.884,
             "share_pct": 26.8
           },
           {
             "iso3": "POL",
-            "value_usd": 177665730.09,
-            "usd_m": 177665730.09,
-            "kt": 262.113,
+            "value_usd": 88832865.04,
+            "usd_m": 88832865.04,
+            "kt": 131.056,
             "share_pct": 23.6
           },
           {
             "iso3": "NLD",
-            "value_usd": 106459455.34,
-            "usd_m": 106459455.34,
-            "kt": 161.323,
+            "value_usd": 53229727.67,
+            "usd_m": 53229727.67,
+            "kt": 80.661,
             "share_pct": 14.2
           },
           {
             "iso3": "COL",
-            "value_usd": 43714332.19,
-            "usd_m": 43714332.19,
-            "kt": 40.786,
+            "value_usd": 21857166.1,
+            "usd_m": 21857166.1,
+            "kt": 20.393,
             "share_pct": 5.8
           },
           {
             "iso3": "CZE",
-            "value_usd": 43433197.55,
-            "usd_m": 43433197.55,
-            "kt": 55.537,
+            "value_usd": 21716598.77,
+            "usd_m": 21716598.77,
+            "kt": 27.768,
             "share_pct": 5.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "beef": {
+        "year": 2025,
+        "total_kt": 309.352,
+        "total_value_usd": 3174016053.6,
+        "total_usd_m": 3174016053.6,
+        "source_total_usd": 3183333615.998,
+        "top_suppliers": [
+          {
+            "iso3": "NLD",
+            "value_usd": 774388015.07,
+            "usd_m": 774388015.07,
+            "kt": 81.721,
+            "share_pct": 24.4
+          },
+          {
+            "iso3": "ARG",
+            "value_usd": 449371718.53,
+            "usd_m": 449371718.53,
+            "kt": 29.636,
+            "share_pct": 14.2
+          },
+          {
+            "iso3": "POL",
+            "value_usd": 417706106.66,
+            "usd_m": 417706106.66,
+            "kt": 49.008,
+            "share_pct": 13.2
+          },
+          {
+            "iso3": "FRA",
+            "value_usd": 314238133.81,
+            "usd_m": 314238133.81,
+            "kt": 34.242,
+            "share_pct": 9.9
+          },
+          {
+            "iso3": "AUT",
+            "value_usd": 230002490.68,
+            "usd_m": 230002490.68,
+            "kt": 23.857,
+            "share_pct": 7.2
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "maize": {
+        "year": 2025,
+        "total_kt": 1867.388,
+        "total_value_usd": 798096402.07,
+        "total_usd_m": 798096402.07,
+        "source_total_usd": 800392702.38,
+        "top_suppliers": [
+          {
+            "iso3": "POL",
+            "value_usd": 286034672.74,
+            "usd_m": 286034672.74,
+            "kt": 1128.839,
+            "share_pct": 35.8
+          },
+          {
+            "iso3": "FRA",
+            "value_usd": 255755703.04,
+            "usd_m": 255755703.04,
+            "kt": 267.599,
+            "share_pct": 32.0
+          },
+          {
+            "iso3": "AUT",
+            "value_usd": 69668224.82,
+            "usd_m": 69668224.82,
+            "kt": 48.785,
+            "share_pct": 8.7
+          },
+          {
+            "iso3": "UKR",
+            "value_usd": 40581420.55,
+            "usd_m": 40581420.55,
+            "kt": 125.119,
+            "share_pct": 5.1
+          },
+          {
+            "iso3": "NLD",
+            "value_usd": 30257717.27,
+            "usd_m": 30257717.27,
+            "kt": 108.058,
+            "share_pct": 3.8
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "ITA": {
@@ -6053,6 +6211,7 @@
         "total_kt": 720.264,
         "total_value_usd": 988595505.87,
         "total_usd_m": 988595505.87,
+        "source_total_usd": 988595505.875,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -6090,13 +6249,14 @@
             "share_pct": 3.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2025,
         "total_kt": 1919.939,
         "total_value_usd": 1168770955.95,
         "total_usd_m": 1168770955.95,
+        "source_total_usd": 1169234090.843,
         "top_suppliers": [
           {
             "iso3": "DEU",
@@ -6134,13 +6294,14 @@
             "share_pct": 2.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 2855843326.61,
         "total_usd_m": 2855843326.61,
+        "source_total_usd": 2855843326.611,
         "top_suppliers": [
           {
             "iso3": "CAN",
@@ -6178,13 +6339,14 @@
             "share_pct": 6.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 667.343,
         "total_value_usd": 4559385740.54,
         "total_usd_m": 4559385740.54,
+        "source_total_usd": 4559392564.504,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -6222,13 +6384,14 @@
             "share_pct": 5.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 7007.952,
         "total_value_usd": 1951961308.68,
         "total_usd_m": 1951961308.68,
+        "source_total_usd": 1951961308.672,
         "top_suppliers": [
           {
             "iso3": "UKR",
@@ -6266,13 +6429,14 @@
             "share_pct": 9.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 377.656,
         "total_value_usd": 356340455.52,
         "total_usd_m": 356340455.52,
+        "source_total_usd": 356427855.201,
         "top_suppliers": [
           {
             "iso3": "PAK",
@@ -6310,13 +6474,14 @@
             "share_pct": 4.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 102.985,
         "total_value_usd": 934037986.47,
         "total_usd_m": 934037986.47,
+        "source_total_usd": 934037986.475,
         "top_suppliers": [
           {
             "iso3": "CIV",
@@ -6354,13 +6519,14 @@
             "share_pct": 7.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 2394.363,
         "total_value_usd": 1079229986.82,
         "total_usd_m": 1079229986.82,
+        "source_total_usd": 1079229986.816,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -6398,13 +6564,14 @@
             "share_pct": 4.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 316.285,
         "total_value_usd": 3082036002.17,
         "total_usd_m": 3082036002.17,
+        "source_total_usd": 3082038429.37,
         "top_suppliers": [
           {
             "iso3": "POL",
@@ -6442,13 +6609,14 @@
             "share_pct": 10.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": null,
         "total_value_usd": 685156597.54,
         "total_usd_m": 685156597.54,
+        "source_total_usd": 685156597.539,
         "top_suppliers": [
           {
             "iso3": "EGY",
@@ -6486,449 +6654,459 @@
             "share_pct": 4.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "ESP": {
+      "fertilizer": {
+        "year": 2025,
+        "total_kt": null,
+        "total_value_usd": 780044186.61,
+        "total_usd_m": 780044186.61,
+        "source_total_usd": 780050782.401,
+        "top_suppliers": [
+          {
+            "iso3": "EGY",
+            "value_usd": 219879809.9,
+            "usd_m": 219879809.9,
+            "kt": 500.228,
+            "share_pct": 28.2
+          },
+          {
+            "iso3": "DZA",
+            "value_usd": 71130004.85,
+            "usd_m": 71130004.85,
+            "kt": 152.851,
+            "share_pct": 9.1
+          },
+          {
+            "iso3": "RUS",
+            "value_usd": 68071907.46,
+            "usd_m": 68071907.46,
+            "kt": 160.458,
+            "share_pct": 8.7
+          },
+          {
+            "iso3": "NLD",
+            "value_usd": 66958887.13,
+            "usd_m": 66958887.13,
+            "kt": 218.765,
+            "share_pct": 8.6
+          },
+          {
+            "iso3": "PRT",
+            "value_usd": 54844471.98,
+            "usd_m": 54844471.98,
+            "kt": 155.129,
+            "share_pct": 7.0
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "rice": {
+        "year": 2025,
+        "total_kt": null,
+        "total_value_usd": 291117647.65,
+        "total_usd_m": 291117647.65,
+        "source_total_usd": 291314078.691,
+        "top_suppliers": [
+          {
+            "iso3": "ARG",
+            "value_usd": 52502645.96,
+            "usd_m": 52502645.96,
+            "kt": 86.304,
+            "share_pct": 18.0
+          },
+          {
+            "iso3": "MMR",
+            "value_usd": 44733317.1,
+            "usd_m": 44733317.1,
+            "kt": 85.343,
+            "share_pct": 15.4
+          },
+          {
+            "iso3": "IND",
+            "value_usd": 38417552.1,
+            "usd_m": 38417552.1,
+            "kt": 37.452,
+            "share_pct": 13.2
+          },
+          {
+            "iso3": "URY",
+            "value_usd": 34630166.72,
+            "usd_m": 34630166.72,
+            "kt": 58.228,
+            "share_pct": 11.9
+          },
+          {
+            "iso3": "PAK",
+            "value_usd": 25133054.41,
+            "usd_m": 25133054.41,
+            "kt": 22.95,
+            "share_pct": 8.6
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "palm_oil": {
+        "year": 2025,
+        "total_kt": null,
+        "total_value_usd": 593323314.01,
+        "total_usd_m": 593323314.01,
+        "source_total_usd": 593324741.542,
+        "top_suppliers": [
+          {
+            "iso3": "IDN",
+            "value_usd": 200830778.38,
+            "usd_m": 200830778.38,
+            "kt": 161.162,
+            "share_pct": 33.8
+          },
+          {
+            "iso3": "GTM",
+            "value_usd": 65126902.45,
+            "usd_m": 65126902.45,
+            "kt": 53.341,
+            "share_pct": 11.0
+          },
+          {
+            "iso3": "MYS",
+            "value_usd": 60870080.27,
+            "usd_m": 60870080.27,
+            "kt": 48.066,
+            "share_pct": 10.3
+          },
+          {
+            "iso3": "COL",
+            "value_usd": 59099747.64,
+            "usd_m": 59099747.64,
+            "kt": 49.649,
+            "share_pct": 10.0
+          },
+          {
+            "iso3": "NLD",
+            "value_usd": 55159085.08,
+            "usd_m": 55159085.08,
+            "kt": 33.037,
+            "share_pct": 9.3
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "cocoa": {
+        "year": 2025,
+        "total_kt": 110.917,
+        "total_value_usd": 1027394164.71,
+        "total_usd_m": 1027394164.71,
+        "source_total_usd": 1027394164.711,
+        "top_suppliers": [
+          {
+            "iso3": "CIV",
+            "value_usd": 405664339.8,
+            "usd_m": 405664339.8,
+            "kt": 44.715,
+            "share_pct": 39.5
+          },
+          {
+            "iso3": "ECU",
+            "value_usd": 114056894.71,
+            "usd_m": 114056894.71,
+            "kt": 12.235,
+            "share_pct": 11.1
+          },
+          {
+            "iso3": "CMR",
+            "value_usd": 103260356.2,
+            "usd_m": 103260356.2,
+            "kt": 10.7,
+            "share_pct": 10.1
+          },
+          {
+            "iso3": "PER",
+            "value_usd": 68261566.81,
+            "usd_m": 68261566.81,
+            "kt": 7.161,
+            "share_pct": 6.6
+          },
+          {
+            "iso3": "GHA",
+            "value_usd": 65969016.95,
+            "usd_m": 65969016.95,
+            "kt": 6.646,
+            "share_pct": 6.4
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "coffee": {
+        "year": 2025,
+        "total_kt": 359.442,
+        "total_value_usd": 2574244565.33,
+        "total_usd_m": 2574244565.33,
+        "source_total_usd": 2574419433.782,
+        "top_suppliers": [
+          {
+            "iso3": "VNM",
+            "value_usd": 672560766.33,
+            "usd_m": 672560766.33,
+            "kt": 115.157,
+            "share_pct": 26.1
+          },
+          {
+            "iso3": "BRA",
+            "value_usd": 569285435.33,
+            "usd_m": 569285435.33,
+            "kt": 86.0,
+            "share_pct": 22.1
+          },
+          {
+            "iso3": "FRA",
+            "value_usd": 279346133.88,
+            "usd_m": 279346133.88,
+            "kt": 9.519,
+            "share_pct": 10.9
+          },
+          {
+            "iso3": "DEU",
+            "value_usd": 168447667.36,
+            "usd_m": 168447667.36,
+            "kt": 27.843,
+            "share_pct": 6.5
+          },
+          {
+            "iso3": "COL",
+            "value_usd": 149321414.14,
+            "usd_m": 149321414.14,
+            "kt": 18.297,
+            "share_pct": 5.8
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
       "sugar": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 1561849977.0,
-        "total_usd_m": 1561849977.0,
+        "total_value_usd": 780924988.5,
+        "total_usd_m": 780924988.5,
+        "source_total_usd": 780926984.115,
         "top_suppliers": [
           {
             "iso3": "FRA",
-            "value_usd": 685736641.37,
-            "usd_m": 685736641.37,
+            "value_usd": 342868320.68,
+            "usd_m": 342868320.68,
             "kt": null,
             "share_pct": 43.9
           },
           {
             "iso3": "BRA",
-            "value_usd": 286779808.9,
-            "usd_m": 286779808.9,
-            "kt": 602.517,
+            "value_usd": 143389904.45,
+            "usd_m": 143389904.45,
+            "kt": 301.259,
             "share_pct": 18.4
           },
           {
             "iso3": "PRT",
-            "value_usd": 163413995.97,
-            "usd_m": 163413995.97,
-            "kt": 223.887,
+            "value_usd": 81706997.98,
+            "usd_m": 81706997.98,
+            "kt": 111.943,
             "share_pct": 10.5
           },
           {
             "iso3": "NLD",
-            "value_usd": 110944829.4,
-            "usd_m": 110944829.4,
-            "kt": 171.377,
+            "value_usd": 55472414.7,
+            "usd_m": 55472414.7,
+            "kt": 85.689,
             "share_pct": 7.1
           },
           {
             "iso3": "ZAF",
-            "value_usd": 61429754.02,
-            "usd_m": 61429754.02,
-            "kt": 143.049,
+            "value_usd": 30714877.01,
+            "usd_m": 30714877.01,
+            "kt": 71.524,
             "share_pct": 3.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "fertilizer": {
-        "year": 2025,
-        "total_kt": null,
-        "total_value_usd": 1560088373.22,
-        "total_usd_m": 1560088373.22,
-        "top_suppliers": [
-          {
-            "iso3": "EGY",
-            "value_usd": 439759619.8,
-            "usd_m": 439759619.8,
-            "kt": 1000.457,
-            "share_pct": 28.2
-          },
-          {
-            "iso3": "DZA",
-            "value_usd": 142260009.69,
-            "usd_m": 142260009.69,
-            "kt": 305.702,
-            "share_pct": 9.1
-          },
-          {
-            "iso3": "RUS",
-            "value_usd": 136143814.91,
-            "usd_m": 136143814.91,
-            "kt": 320.916,
-            "share_pct": 8.7
-          },
-          {
-            "iso3": "NLD",
-            "value_usd": 133917774.26,
-            "usd_m": 133917774.26,
-            "kt": 437.529,
-            "share_pct": 8.6
-          },
-          {
-            "iso3": "PRT",
-            "value_usd": 109688943.96,
-            "usd_m": 109688943.96,
-            "kt": 310.259,
-            "share_pct": 7.0
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "maize": {
-        "year": 2025,
-        "total_kt": 17797.486,
-        "total_value_usd": 4436012012.33,
-        "total_usd_m": 4436012012.33,
-        "top_suppliers": [
-          {
-            "iso3": "USA",
-            "value_usd": 1524637148.68,
-            "usd_m": 1524637148.68,
-            "kt": 6536.709,
-            "share_pct": 34.4
-          },
-          {
-            "iso3": "FRA",
-            "value_usd": 877338592.0,
-            "usd_m": 877338592.0,
-            "kt": 3017.787,
-            "share_pct": 19.8
-          },
-          {
-            "iso3": "UKR",
-            "value_usd": 817065344.91,
-            "usd_m": 817065344.91,
-            "kt": 3406.833,
-            "share_pct": 18.4
-          },
-          {
-            "iso3": "BRA",
-            "value_usd": 653406223.75,
-            "usd_m": 653406223.75,
-            "kt": 2946.821,
-            "share_pct": 14.7
-          },
-          {
-            "iso3": "CAN",
-            "value_usd": 298115213.76,
-            "usd_m": 298115213.76,
-            "kt": 1229.315,
-            "share_pct": 6.7
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "coffee": {
-        "year": 2025,
-        "total_kt": 718.884,
-        "total_value_usd": 5148489130.66,
-        "total_usd_m": 5148489130.66,
-        "top_suppliers": [
-          {
-            "iso3": "VNM",
-            "value_usd": 1345121532.65,
-            "usd_m": 1345121532.65,
-            "kt": 230.314,
-            "share_pct": 26.1
-          },
-          {
-            "iso3": "BRA",
-            "value_usd": 1138570870.66,
-            "usd_m": 1138570870.66,
-            "kt": 172.001,
-            "share_pct": 22.1
-          },
-          {
-            "iso3": "FRA",
-            "value_usd": 558692267.76,
-            "usd_m": 558692267.76,
-            "kt": 19.039,
-            "share_pct": 10.9
-          },
-          {
-            "iso3": "DEU",
-            "value_usd": 336895334.73,
-            "usd_m": 336895334.73,
-            "kt": 55.686,
-            "share_pct": 6.5
-          },
-          {
-            "iso3": "COL",
-            "value_usd": 298642828.29,
-            "usd_m": 298642828.29,
-            "kt": 36.593,
-            "share_pct": 5.8
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "palm_oil": {
-        "year": 2025,
-        "total_kt": null,
-        "total_value_usd": 1186646628.01,
-        "total_usd_m": 1186646628.01,
-        "top_suppliers": [
-          {
-            "iso3": "IDN",
-            "value_usd": 401661556.77,
-            "usd_m": 401661556.77,
-            "kt": 322.323,
-            "share_pct": 33.8
-          },
-          {
-            "iso3": "GTM",
-            "value_usd": 130253804.9,
-            "usd_m": 130253804.9,
-            "kt": 106.681,
-            "share_pct": 11.0
-          },
-          {
-            "iso3": "MYS",
-            "value_usd": 121740160.53,
-            "usd_m": 121740160.53,
-            "kt": 96.131,
-            "share_pct": 10.3
-          },
-          {
-            "iso3": "COL",
-            "value_usd": 118199495.28,
-            "usd_m": 118199495.28,
-            "kt": 99.297,
-            "share_pct": 10.0
-          },
-          {
-            "iso3": "NLD",
-            "value_usd": 110318170.17,
-            "usd_m": 110318170.17,
-            "kt": 66.074,
-            "share_pct": 9.3
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": null,
-        "total_value_usd": 3266467370.73,
-        "total_usd_m": 3266467370.73,
+        "total_value_usd": 1633233685.36,
+        "total_usd_m": 1633233685.36,
+        "source_total_usd": 1633235419.937,
         "top_suppliers": [
           {
             "iso3": "FRA",
-            "value_usd": 793492734.13,
-            "usd_m": 793492734.13,
-            "kt": 2992.175,
+            "value_usd": 396746367.07,
+            "usd_m": 396746367.07,
+            "kt": 1496.088,
             "share_pct": 24.3
           },
           {
             "iso3": "UKR",
-            "value_usd": 610588001.41,
-            "usd_m": 610588001.41,
-            "kt": 2519.67,
+            "value_usd": 305294000.7,
+            "usd_m": 305294000.7,
+            "kt": 1259.835,
             "share_pct": 18.7
           },
           {
             "iso3": "CAN",
-            "value_usd": 572868727.98,
-            "usd_m": 572868727.98,
-            "kt": 1898.907,
+            "value_usd": 286434363.99,
+            "usd_m": 286434363.99,
+            "kt": 949.454,
             "share_pct": 17.5
           },
           {
             "iso3": "LVA",
-            "value_usd": 264905044.05,
-            "usd_m": 264905044.05,
-            "kt": 1149.335,
+            "value_usd": 132452522.02,
+            "usd_m": 132452522.02,
+            "kt": 574.667,
             "share_pct": 8.1
           },
           {
             "iso3": "BGR",
-            "value_usd": 216592234.0,
-            "usd_m": 216592234.0,
-            "kt": 851.849,
+            "value_usd": 108296117.0,
+            "usd_m": 108296117.0,
+            "kt": 425.924,
             "share_pct": 6.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "rice": {
-        "year": 2025,
-        "total_kt": null,
-        "total_value_usd": 582235295.29,
-        "total_usd_m": 582235295.29,
-        "top_suppliers": [
-          {
-            "iso3": "ARG",
-            "value_usd": 105005291.92,
-            "usd_m": 105005291.92,
-            "kt": 172.608,
-            "share_pct": 18.0
-          },
-          {
-            "iso3": "MMR",
-            "value_usd": 89466634.2,
-            "usd_m": 89466634.2,
-            "kt": 170.686,
-            "share_pct": 15.4
-          },
-          {
-            "iso3": "IND",
-            "value_usd": 76835104.2,
-            "usd_m": 76835104.2,
-            "kt": 74.904,
-            "share_pct": 13.2
-          },
-          {
-            "iso3": "URY",
-            "value_usd": 69260333.44,
-            "usd_m": 69260333.44,
-            "kt": 116.456,
-            "share_pct": 11.9
-          },
-          {
-            "iso3": "PAK",
-            "value_usd": 50266108.82,
-            "usd_m": 50266108.82,
-            "kt": 45.901,
-            "share_pct": 8.6
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "cocoa": {
-        "year": 2025,
-        "total_kt": 221.834,
-        "total_value_usd": 2054788329.42,
-        "total_usd_m": 2054788329.42,
-        "top_suppliers": [
-          {
-            "iso3": "CIV",
-            "value_usd": 811328679.61,
-            "usd_m": 811328679.61,
-            "kt": 89.43,
-            "share_pct": 39.5
-          },
-          {
-            "iso3": "ECU",
-            "value_usd": 228113789.42,
-            "usd_m": 228113789.42,
-            "kt": 24.469,
-            "share_pct": 11.1
-          },
-          {
-            "iso3": "CMR",
-            "value_usd": 206520712.41,
-            "usd_m": 206520712.41,
-            "kt": 21.401,
-            "share_pct": 10.1
-          },
-          {
-            "iso3": "PER",
-            "value_usd": 136523133.62,
-            "usd_m": 136523133.62,
-            "kt": 14.322,
-            "share_pct": 6.6
-          },
-          {
-            "iso3": "GHA",
-            "value_usd": 131938033.91,
-            "usd_m": 131938033.91,
-            "kt": 13.292,
-            "share_pct": 6.4
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
-      },
-      "beef": {
-        "year": 2025,
-        "total_kt": 247.638,
-        "total_value_usd": 2556258194.89,
-        "total_usd_m": 2556258194.89,
-        "top_suppliers": [
-          {
-            "iso3": "NLD",
-            "value_usd": 712090452.61,
-            "usd_m": 712090452.61,
-            "kt": 52.348,
-            "share_pct": 27.9
-          },
-          {
-            "iso3": "POL",
-            "value_usd": 408864506.0,
-            "usd_m": 408864506.0,
-            "kt": 46.106,
-            "share_pct": 16.0
-          },
-          {
-            "iso3": "DEU",
-            "value_usd": 345011694.99,
-            "usd_m": 345011694.99,
-            "kt": 33.335,
-            "share_pct": 13.5
-          },
-          {
-            "iso3": "ITA",
-            "value_usd": 255128958.72,
-            "usd_m": 255128958.72,
-            "kt": 34.009,
-            "share_pct": 10.0
-          },
-          {
-            "iso3": "PRT",
-            "value_usd": 149963195.53,
-            "usd_m": 149963195.53,
-            "kt": 19.045,
-            "share_pct": 5.9
-          }
-        ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
-        "total_kt": 6385.075,
-        "total_value_usd": 2793254957.67,
-        "total_usd_m": 2793254957.67,
+        "total_kt": 3192.537,
+        "total_value_usd": 1396627478.83,
+        "total_usd_m": 1396627478.83,
+        "source_total_usd": 1396719330.059,
         "top_suppliers": [
           {
             "iso3": "BRA",
-            "value_usd": 1702740391.51,
-            "usd_m": 1702740391.51,
-            "kt": 3953.43,
+            "value_usd": 851370195.75,
+            "usd_m": 851370195.75,
+            "kt": 1976.715,
             "share_pct": 61.0
           },
           {
             "iso3": "USA",
-            "value_usd": 1041118155.49,
-            "usd_m": 1041118155.49,
-            "kt": 2356.441,
+            "value_usd": 520559077.75,
+            "usd_m": 520559077.75,
+            "kt": 1178.221,
             "share_pct": 37.3
           },
           {
             "iso3": "PRT",
-            "value_usd": 15919123.89,
-            "usd_m": 15919123.89,
-            "kt": 31.256,
+            "value_usd": 7959561.95,
+            "usd_m": 7959561.95,
+            "kt": 15.628,
             "share_pct": 0.6
           },
           {
             "iso3": "FRA",
-            "value_usd": 11510417.66,
-            "usd_m": 11510417.66,
-            "kt": 15.538,
+            "value_usd": 5755208.83,
+            "usd_m": 5755208.83,
+            "kt": 7.769,
             "share_pct": 0.4
           },
           {
             "iso3": "CAN",
-            "value_usd": 6917815.95,
-            "usd_m": 6917815.95,
-            "kt": 10.318,
+            "value_usd": 3458907.98,
+            "usd_m": 3458907.98,
+            "kt": 5.159,
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "maize": {
+        "year": 2025,
+        "total_kt": 8898.743,
+        "total_value_usd": 2218006006.16,
+        "total_usd_m": 2218006006.16,
+        "source_total_usd": 2224487640.693,
+        "top_suppliers": [
+          {
+            "iso3": "USA",
+            "value_usd": 762318574.34,
+            "usd_m": 762318574.34,
+            "kt": 3268.355,
+            "share_pct": 34.4
+          },
+          {
+            "iso3": "FRA",
+            "value_usd": 438669296.0,
+            "usd_m": 438669296.0,
+            "kt": 1508.893,
+            "share_pct": 19.8
+          },
+          {
+            "iso3": "UKR",
+            "value_usd": 408532672.45,
+            "usd_m": 408532672.45,
+            "kt": 1703.417,
+            "share_pct": 18.4
+          },
+          {
+            "iso3": "BRA",
+            "value_usd": 326703111.87,
+            "usd_m": 326703111.87,
+            "kt": 1473.41,
+            "share_pct": 14.7
+          },
+          {
+            "iso3": "CAN",
+            "value_usd": 149057606.88,
+            "usd_m": 149057606.88,
+            "kt": 614.657,
+            "share_pct": 6.7
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
+      },
+      "beef": {
+        "year": 2025,
+        "total_kt": 123.819,
+        "total_value_usd": 1278129097.44,
+        "total_usd_m": 1278129097.44,
+        "source_total_usd": 1278304223.654,
+        "top_suppliers": [
+          {
+            "iso3": "NLD",
+            "value_usd": 356045226.31,
+            "usd_m": 356045226.31,
+            "kt": 26.174,
+            "share_pct": 27.9
+          },
+          {
+            "iso3": "POL",
+            "value_usd": 204432253.0,
+            "usd_m": 204432253.0,
+            "kt": 23.053,
+            "share_pct": 16.0
+          },
+          {
+            "iso3": "DEU",
+            "value_usd": 172505847.49,
+            "usd_m": 172505847.49,
+            "kt": 16.667,
+            "share_pct": 13.5
+          },
+          {
+            "iso3": "ITA",
+            "value_usd": 127564479.36,
+            "usd_m": 127564479.36,
+            "kt": 17.004,
+            "share_pct": 10.0
+          },
+          {
+            "iso3": "PRT",
+            "value_usd": 74981597.76,
+            "usd_m": 74981597.76,
+            "kt": 9.522,
+            "share_pct": 5.9
+          }
+        ],
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "NLD": {
@@ -6937,6 +7115,7 @@
         "total_kt": 366.41,
         "total_value_usd": 273856591.56,
         "total_usd_m": 273856591.56,
+        "source_total_usd": 273948359.753,
         "top_suppliers": [
           {
             "iso3": "FRA",
@@ -6974,13 +7153,14 @@
             "share_pct": 3.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2025,
         "total_kt": 251.865,
         "total_value_usd": 2200808103.17,
         "total_usd_m": 2200808103.17,
+        "source_total_usd": 2201855632.574,
         "top_suppliers": [
           {
             "iso3": "DEU",
@@ -7018,13 +7198,14 @@
             "share_pct": 5.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2025,
         "total_kt": 2137.602,
         "total_value_usd": 968941937.38,
         "total_usd_m": 968941937.38,
+        "source_total_usd": 970893367.411,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -7062,13 +7243,14 @@
             "share_pct": 1.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2025,
         "total_kt": 1419.98,
         "total_value_usd": 1822908198.74,
         "total_usd_m": 1822908198.74,
+        "source_total_usd": 1850287917.347,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -7106,13 +7288,14 @@
             "share_pct": 6.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2025,
         "total_kt": 673.51,
         "total_value_usd": 6160827609.17,
         "total_usd_m": 6160827609.17,
+        "source_total_usd": 6177975523.673,
         "top_suppliers": [
           {
             "iso3": "CIV",
@@ -7150,13 +7333,14 @@
             "share_pct": 6.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2025,
         "total_kt": 383.736,
         "total_value_usd": 395683183.6,
         "total_usd_m": 395683183.6,
+        "source_total_usd": 395832369.623,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -7194,13 +7378,14 @@
             "share_pct": 9.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2025,
         "total_kt": 3682.951,
         "total_value_usd": 1049695478.5,
         "total_usd_m": 1049695478.5,
+        "source_total_usd": 1049697267.262,
         "top_suppliers": [
           {
             "iso3": "FRA",
@@ -7238,13 +7423,14 @@
             "share_pct": 5.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2025,
         "total_kt": 3735.912,
         "total_value_usd": 963243701.34,
         "total_usd_m": 963243701.34,
+        "source_total_usd": 963244009.824,
         "top_suppliers": [
           {
             "iso3": "FRA",
@@ -7282,13 +7468,14 @@
             "share_pct": 1.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2025,
         "total_kt": 292.706,
         "total_value_usd": 2705592748.83,
         "total_usd_m": 2705592748.83,
+        "source_total_usd": 2705604459.971,
         "top_suppliers": [
           {
             "iso3": "DEU",
@@ -7326,13 +7513,14 @@
             "share_pct": 6.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2025,
         "total_kt": 1328.501,
         "total_value_usd": 345588984.6,
         "total_usd_m": 345588984.6,
+        "source_total_usd": 345602590.73,
         "top_suppliers": [
           {
             "iso3": "BEL",
@@ -7370,7 +7558,7 @@
             "share_pct": 4.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "JOR": {
@@ -7379,6 +7567,7 @@
         "total_kt": 352.629,
         "total_value_usd": 245941697.17,
         "total_usd_m": 245941697.17,
+        "source_total_usd": 245941697.164,
         "top_suppliers": [
           {
             "iso3": "SAU",
@@ -7416,13 +7605,14 @@
             "share_pct": 1.8
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2024,
         "total_kt": 18.692,
         "total_value_usd": 110908057.94,
         "total_usd_m": 110908057.94,
+        "source_total_usd": 110908057.935,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -7460,13 +7650,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2024,
         "total_kt": 67.071,
         "total_value_usd": 29171025.14,
         "total_usd_m": 29171025.14,
+        "source_total_usd": 29171025.138,
         "top_suppliers": [
           {
             "iso3": "EGY",
@@ -7504,13 +7695,14 @@
             "share_pct": 2.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2024,
         "total_kt": 274.136,
         "total_value_usd": 284146707.67,
         "total_usd_m": 284146707.67,
+        "source_total_usd": 284147286.542,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -7548,13 +7740,14 @@
             "share_pct": 2.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2024,
         "total_kt": 1138.642,
         "total_value_usd": 301956653.11,
         "total_usd_m": 301956653.11,
+        "source_total_usd": 301956653.108,
         "top_suppliers": [
           {
             "iso3": "ROU",
@@ -7592,13 +7785,14 @@
             "share_pct": 7.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2024,
         "total_kt": 731.889,
         "total_value_usd": 188964091.34,
         "total_usd_m": 188964091.34,
+        "source_total_usd": 188964091.335,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -7636,13 +7830,14 @@
             "share_pct": 1.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2024,
         "total_kt": 55.184,
         "total_value_usd": 209263791.68,
         "total_usd_m": 209263791.68,
+        "source_total_usd": 213087201.995,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -7680,13 +7875,14 @@
             "share_pct": 4.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2024,
         "total_kt": 47.207,
         "total_value_usd": 56797382.89,
         "total_usd_m": 56797382.89,
+        "source_total_usd": 56797382.886,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -7724,13 +7920,14 @@
             "share_pct": 2.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2024,
         "total_kt": 10.379,
         "total_value_usd": 6637250.87,
         "total_usd_m": 6637250.87,
+        "source_total_usd": 6679552.276,
         "top_suppliers": [
           {
             "iso3": "UKR",
@@ -7768,13 +7965,14 @@
             "share_pct": 0.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2024,
         "total_kt": 0.0,
         "total_value_usd": 2237.93,
         "total_usd_m": 2237.93,
+        "source_total_usd": 2237.93,
         "top_suppliers": [
           {
             "iso3": "TZA",
@@ -7784,7 +7982,7 @@
             "share_pct": 100.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "LBN": {
@@ -7793,6 +7991,7 @@
         "total_kt": 43.964,
         "total_value_usd": 14531742.0,
         "total_usd_m": 14531742.0,
+        "source_total_usd": 14531742.0,
         "top_suppliers": [
           {
             "iso3": "TUR",
@@ -7830,13 +8029,14 @@
             "share_pct": 9.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2024,
         "total_kt": 66.931,
         "total_value_usd": 83632001.0,
         "total_usd_m": 83632001.0,
+        "source_total_usd": 83653666.0,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -7874,13 +8074,14 @@
             "share_pct": 6.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2024,
         "total_kt": 76.075,
         "total_value_usd": 44556610.0,
         "total_usd_m": 44556610.0,
+        "source_total_usd": 44556610.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -7918,13 +8119,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2024,
         "total_kt": 145.759,
         "total_value_usd": 130018537.0,
         "total_usd_m": 130018537.0,
+        "source_total_usd": 130018537.0,
         "top_suppliers": [
           {
             "iso3": "MAR",
@@ -7962,13 +8164,14 @@
             "share_pct": 12.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2024,
         "total_kt": null,
         "total_value_usd": 146220885.0,
         "total_usd_m": 146220885.0,
+        "source_total_usd": 146220885.0,
         "top_suppliers": [
           {
             "iso3": "UKR",
@@ -8006,13 +8209,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2024,
         "total_kt": 7.945,
         "total_value_usd": 84187858.0,
         "total_usd_m": 84187858.0,
+        "source_total_usd": 84187858.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -8050,13 +8254,14 @@
             "share_pct": 0.7
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2024,
         "total_kt": 19.647,
         "total_value_usd": 103160575.0,
         "total_usd_m": 103160575.0,
+        "source_total_usd": 103185449.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -8094,13 +8299,14 @@
             "share_pct": 2.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2024,
         "total_kt": 25.349,
         "total_value_usd": 35378623.0,
         "total_usd_m": 35378623.0,
+        "source_total_usd": 35378623.0,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -8138,13 +8344,14 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2024,
         "total_kt": 0.005,
         "total_value_usd": 26753.0,
         "total_usd_m": 26753.0,
+        "source_total_usd": 26753.0,
         "top_suppliers": [
           {
             "iso3": "GTM",
@@ -8182,13 +8389,14 @@
             "share_pct": 8.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2024,
         "total_kt": null,
         "total_value_usd": 117438358.0,
         "total_usd_m": 117438358.0,
+        "source_total_usd": 117438358.0,
         "top_suppliers": [
           {
             "iso3": "UKR",
@@ -8226,7 +8434,7 @@
             "share_pct": 3.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "YEM": {
@@ -8235,6 +8443,7 @@
         "total_kt": 1.604,
         "total_value_usd": 387508.88,
         "total_usd_m": 387508.88,
+        "source_total_usd": 387508.88,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -8265,13 +8474,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2024,
         "total_kt": 142.315,
         "total_value_usd": 28941020.08,
         "total_usd_m": 28941020.08,
+        "source_total_usd": 29238518.049,
         "top_suppliers": [
           {
             "iso3": "MYS",
@@ -8309,13 +8519,14 @@
             "share_pct": 1.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2024,
         "total_kt": 1114.702,
         "total_value_usd": 313044948.31,
         "total_usd_m": 313044948.31,
+        "source_total_usd": 313044948.305,
         "top_suppliers": [
           {
             "iso3": "RUS",
@@ -8353,13 +8564,14 @@
             "share_pct": 1.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2024,
         "total_kt": 0.008,
         "total_value_usd": 6197.5,
         "total_usd_m": 6197.5,
+        "source_total_usd": 16012.752,
         "top_suppliers": [
           {
             "iso3": "DEU",
@@ -8390,13 +8602,14 @@
             "share_pct": 2.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2024,
         "total_kt": 56.296,
         "total_value_usd": 5774193.89,
         "total_usd_m": 5774193.89,
+        "source_total_usd": 6201476.425,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -8434,13 +8647,14 @@
             "share_pct": 2.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2024,
         "total_kt": 206.832,
         "total_value_usd": 97602872.07,
         "total_usd_m": 97602872.07,
+        "source_total_usd": 98159700.127,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -8478,13 +8692,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2024,
         "total_kt": 17.025,
         "total_value_usd": 3015520.74,
         "total_usd_m": 3015520.74,
+        "source_total_usd": 3015520.744,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -8501,13 +8716,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2024,
         "total_kt": 301.859,
         "total_value_usd": 269854185.35,
         "total_usd_m": 269854185.35,
+        "source_total_usd": 272806875.353,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -8545,13 +8761,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2024,
         "total_kt": 0.027,
         "total_value_usd": 20817.0,
         "total_usd_m": 20817.0,
+        "source_total_usd": 20817.0,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -8561,7 +8778,7 @@
             "share_pct": 100.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "ETH": {
@@ -8570,6 +8787,7 @@
         "total_kt": 772.019,
         "total_value_usd": 495778410.23,
         "total_usd_m": 495778410.23,
+        "source_total_usd": 495778410.234,
         "top_suppliers": [
           {
             "iso3": "EGY",
@@ -8607,13 +8825,14 @@
             "share_pct": 0.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2023,
         "total_kt": 428.36,
         "total_value_usd": 491789665.7,
         "total_usd_m": 491789665.7,
+        "source_total_usd": 491789665.703,
         "top_suppliers": [
           {
             "iso3": "DJI",
@@ -8651,13 +8870,14 @@
             "share_pct": 2.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2023,
         "total_kt": 0.026,
         "total_value_usd": 111519.56,
         "total_usd_m": 111519.56,
+        "source_total_usd": 111519.554,
         "top_suppliers": [
           {
             "iso3": "ITA",
@@ -8695,13 +8915,14 @@
             "share_pct": 1.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2023,
         "total_kt": 4.585,
         "total_value_usd": 5672852.92,
         "total_usd_m": 5672852.92,
+        "source_total_usd": 5672852.922,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -8739,13 +8960,14 @@
             "share_pct": 5.1
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2023,
         "total_kt": null,
         "total_value_usd": 157185.12,
         "total_usd_m": 157185.12,
+        "source_total_usd": 157185.123,
         "top_suppliers": [
           {
             "iso3": "DNK",
@@ -8783,13 +9005,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2023,
         "total_kt": 609.172,
         "total_value_usd": 277927442.73,
         "total_usd_m": 277927442.73,
+        "source_total_usd": 277927442.726,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -8827,13 +9050,14 @@
             "share_pct": 1.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2023,
         "total_kt": 566.791,
         "total_value_usd": 337763139.32,
         "total_usd_m": 337763139.32,
+        "source_total_usd": 337763139.314,
         "top_suppliers": [
           {
             "iso3": "USA",
@@ -8871,13 +9095,14 @@
             "share_pct": 2.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2023,
         "total_kt": 431.346,
         "total_value_usd": 226215993.56,
         "total_usd_m": 226215993.56,
+        "source_total_usd": 226215993.562,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -8915,13 +9140,14 @@
             "share_pct": 0.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2023,
         "total_kt": 0.006,
         "total_value_usd": 77693.05,
         "total_usd_m": 77693.05,
+        "source_total_usd": 77693.055,
         "top_suppliers": [
           {
             "iso3": "ZAF",
@@ -8931,13 +9157,14 @@
             "share_pct": 100.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2023,
         "total_kt": 0.0,
         "total_value_usd": 524.34,
         "total_usd_m": 524.34,
+        "source_total_usd": 524.338,
         "top_suppliers": [
           {
             "iso3": "ITA",
@@ -8947,7 +9174,7 @@
             "share_pct": 100.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "ARE": {
@@ -8956,6 +9183,7 @@
         "total_kt": 51.813,
         "total_value_usd": 300734330.28,
         "total_usd_m": 300734330.28,
+        "source_total_usd": 300746860.059,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -8993,13 +9221,14 @@
             "share_pct": 6.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2023,
         "total_kt": null,
         "total_value_usd": 397614857.96,
         "total_usd_m": 397614857.96,
+        "source_total_usd": 397614857.961,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -9037,13 +9266,14 @@
             "share_pct": 0.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2023,
         "total_kt": 583.195,
         "total_value_usd": 200210839.4,
         "total_usd_m": 200210839.4,
+        "source_total_usd": 200210839.398,
         "top_suppliers": [
           {
             "iso3": "ARG",
@@ -9081,13 +9311,14 @@
             "share_pct": 6.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "fertilizer": {
         "year": 2023,
         "total_kt": 104.871,
         "total_value_usd": 65736312.41,
         "total_usd_m": 65736312.41,
+        "source_total_usd": 65736312.416,
         "top_suppliers": [
           {
             "iso3": "CHL",
@@ -9125,13 +9356,14 @@
             "share_pct": 8.4
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2023,
         "total_kt": 2.331,
         "total_value_usd": 1469476.16,
         "total_usd_m": 1469476.16,
+        "source_total_usd": 1469476.163,
         "top_suppliers": [
           {
             "iso3": "CAN",
@@ -9169,13 +9401,14 @@
             "share_pct": 2.6
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2023,
         "total_kt": null,
         "total_value_usd": 641376537.68,
         "total_usd_m": 641376537.68,
+        "source_total_usd": 641593358.133,
         "top_suppliers": [
           {
             "iso3": "IND",
@@ -9213,13 +9446,14 @@
             "share_pct": 1.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2023,
         "total_kt": 1228.105,
         "total_value_usd": 740811927.66,
         "total_usd_m": 740811927.66,
+        "source_total_usd": 740834602.152,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -9257,13 +9491,14 @@
             "share_pct": 1.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2023,
         "total_kt": 1554.474,
         "total_value_usd": 547073707.38,
         "total_usd_m": 547073707.38,
+        "source_total_usd": 547073707.383,
         "top_suppliers": [
           {
             "iso3": "RUS",
@@ -9301,13 +9536,14 @@
             "share_pct": 3.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2023,
         "total_kt": 81.218,
         "total_value_usd": 485734159.92,
         "total_usd_m": 485734159.92,
+        "source_total_usd": 485734159.914,
         "top_suppliers": [
           {
             "iso3": "PAK",
@@ -9345,13 +9581,14 @@
             "share_pct": 6.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2023,
         "total_kt": 7.053,
         "total_value_usd": 17367070.21,
         "total_usd_m": 17367070.21,
+        "source_total_usd": 17367070.208,
         "top_suppliers": [
           {
             "iso3": "CIV",
@@ -9389,7 +9626,7 @@
             "share_pct": 0.3
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     },
     "VNM": {
@@ -9398,6 +9635,7 @@
         "total_kt": 1421.102,
         "total_value_usd": 332467476.05,
         "total_usd_m": 332467476.05,
+        "source_total_usd": 347358465.026,
         "top_suppliers": [
           {
             "iso3": "CHN",
@@ -9435,13 +9673,14 @@
             "share_pct": 4.5
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "maize": {
         "year": 2023,
         "total_kt": 9286.323,
         "total_value_usd": 2866993791.09,
         "total_usd_m": 2866993791.09,
+        "source_total_usd": 2866993791.085,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -9479,13 +9718,14 @@
             "share_pct": 1.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "soybeans": {
         "year": 2023,
         "total_kt": 1804.844,
         "total_value_usd": 1169234013.44,
         "total_usd_m": 1169234013.44,
+        "source_total_usd": 1169234013.441,
         "top_suppliers": [
           {
             "iso3": "BRA",
@@ -9523,13 +9763,14 @@
             "share_pct": 0.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "wheat": {
         "year": 2023,
         "total_kt": 4504.36,
         "total_value_usd": 1557075251.36,
         "total_usd_m": 1557075251.36,
+        "source_total_usd": 1557075251.356,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -9567,13 +9808,14 @@
             "share_pct": 6.2
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "coffee": {
         "year": 2023,
         "total_kt": 29.268,
         "total_value_usd": 139444741.15,
         "total_usd_m": 139444741.15,
+        "source_total_usd": 139460073.449,
         "top_suppliers": [
           {
             "iso3": "LAO",
@@ -9611,13 +9853,14 @@
             "share_pct": 1.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "sugar": {
         "year": 2023,
         "total_kt": 509.359,
         "total_value_usd": 455491179.26,
         "total_usd_m": 455491179.26,
+        "source_total_usd": 455588095.422,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -9655,13 +9898,14 @@
             "share_pct": 12.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "palm_oil": {
         "year": 2023,
         "total_kt": 736.005,
         "total_value_usd": 1033709908.46,
         "total_usd_m": 1033709908.46,
+        "source_total_usd": 1033709908.459,
         "top_suppliers": [
           {
             "iso3": "IDN",
@@ -9699,13 +9943,14 @@
             "share_pct": 0.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "rice": {
         "year": 2023,
         "total_kt": 967.733,
         "total_value_usd": 887737139.27,
         "total_usd_m": 887737139.27,
+        "source_total_usd": 887787032.272,
         "top_suppliers": [
           {
             "iso3": "KHM",
@@ -9743,13 +9988,14 @@
             "share_pct": 0.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "beef": {
         "year": 2023,
         "total_kt": 2.106,
         "total_value_usd": 20348594.83,
         "total_usd_m": 20348594.83,
+        "source_total_usd": 20348594.828,
         "top_suppliers": [
           {
             "iso3": "AUS",
@@ -9787,13 +10033,14 @@
             "share_pct": 1.9
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       },
       "cocoa": {
         "year": 2023,
         "total_kt": 0.169,
         "total_value_usd": 515224.09,
         "total_usd_m": 515224.09,
+        "source_total_usd": 515224.09,
         "top_suppliers": [
           {
             "iso3": "PHL",
@@ -9831,7 +10078,7 @@
             "share_pct": 5.0
           }
         ],
-        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0; v45 dedup)"
+        "value_basis": "USD (primaryValue, aggregate rows only: motCode=0 AND partner2Code=0 AND customsCode=C00)"
       }
     }
   }
