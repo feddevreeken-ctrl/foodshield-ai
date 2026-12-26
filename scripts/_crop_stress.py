@@ -32,6 +32,27 @@ SIDES = ("dry", "wet", "hot", "cold", "flood")
 SEE_DAYS = 45
 
 
+JUMP = 150      # tenths of a degree
+
+
+def drop_spikes(days):
+    """Take out a reading more than 15 C above or below both the day before and the day after: the daily file carries such
+    errors in the tropics (-11 C in Suriname on 30 Nov 2026 between nights of 26 and 28 C). The newest day has no day after:
+    a jump that large waits one day for the next reading."""
+    keys = sorted(days)
+    for var in (0, 1):
+        rows = [days[k][var] for k in keys]
+        bad = []
+        for a, row in enumerate(rows[1:], 1):
+            near = rows[a - 1:a] + rows[a + 1:a + 2]
+            for i, v in enumerate(row):
+                gap = [v - n[i] for n in near if n[i] is not None] if v is not None else []
+                if gap and (min(gap) > JUMP or max(gap) < -JUMP):
+                    bad.append((row, i))
+        for row, i in bad:
+            row[i] = None
+
+
 def load():
     """(panel crops, {(crop, stage, climate, side): row}, day counts, day temperatures or None)"""
     panel = json.loads((DATA_DIR / "ref" / "crop_stress_panel.json").read_text())["crops"]
@@ -41,6 +62,7 @@ def load():
     try:
         temps = json.loads((DATA_DIR / "ref" / "crop_temp_days.json").read_text())
         temps["at"] = {tuple(c): i for i, c in enumerate(temps["_meta"]["cells"])}
+        drop_spikes(temps["days"])
     except (OSError, ValueError, KeyError) as e:
         print(f"[WARN] crop_stress: crop_temp_days.json unreadable ({type(e).__name__}); no daily heat or frost this run")
         temps = None
@@ -88,6 +110,7 @@ def weight(crop, st, side, humid, panel, hist):
           and (r["stage"] == "any" or r["stage"] in PANEL_STAGE.get(st, ()) or st == "planting" and side in ("wet", "flood") and r["stage"] == "growing" or perennial and r["stage"] not in ("harvest", "dormancy"))]
     rule = max(pr, key=lambda r: (not r.get("extreme_only"), r["status"] == "accepted", r["severity"]), default=None)
     sev = max((r["severity"] for r in pr), default=0)
+    frost = ((panel.get(crop) or {}).get("limits") or {}).get("cold")
     contrary = not tested and any(r["mean_pct"] > 0 and r["cases"] >= 40 for r in cands)
     if bad and tested["mean_pct"] <= -1:
         w = 2
@@ -99,6 +122,8 @@ def weight(crop, st, side, humid, panel, hist):
         w = 1
     elif sev == 1 and not contrary:
         w = 1
+    elif side == "cold" and frost and ("any" in frost["stages"] or st in frost["stages"]):
+        w = 2 if frost["evidence"] == "accepted" else 1      # a cited frost limit for this stage (coffee, maize, soybeans, potatoes)
     elif side == "dry" and not contrary and st not in ("harvest", "dormant"):
         w = 1          # every crop needs water while it grows; without evidence it stays a watch
     else:
@@ -228,6 +253,9 @@ def table(crop, panel, hist, perennial=False):
 
 
 def _self_check():
+    d = {f"2026-07-0{i}": [[300, 200], [v, 50]] for i, v in ((1, 260), (2, -108), (3, 270), (4, 180), (5, -20))}
+    drop_spikes(d)
+    assert [x[1][0] for x in d.values()] == [260, None, 270, 180, None] and d["2026-07-02"][1][1] == 50 and d["2026-07-02"][0] == [300, 200]
     assert past_usual(57, 49, 90 * .25) == 0 and past_usual(31, 2, 2) == 2 and past_usual(6, 1, 1) == 1
     mb = lambda a, b: [(a - 1 + i) % 12 + 1 for i in range((b - a) % 12 + 1)]  # noqa: E731
     corn = {"plant": [4, 5], "harvest": [9, 10]}

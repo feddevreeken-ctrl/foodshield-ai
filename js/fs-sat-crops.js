@@ -224,8 +224,8 @@
   function weight(r) {
     var row = (FSCrop.country(r.iso) || []).filter(function (x) { return x.crop === r.crop; })[0] || {}, t = row.trade, crop = r.crop_label || r.crop, us = r.iso === 'USA', cn = us ? 'the US' : r.country || cty(r.iso), out = [];
     if (r.share_of_national != null) out.push(pcs(r.share_of_national) + ' of ' + (us ? 'the US' : cn + '\'s') + ' ' + crop + ' area');
-    if (t && t.exports_share >= 1) out.push(cn + ' ships ' + pcs(t.exports_share) + ' of world ' + crop + ' exports');
-    else if (t && t.imports_dependency >= 10) out.push(cn + ' imports ' + Math.round(t.imports_dependency) + '% of its ' + crop + ' use');
+    if (t && t.exports_share >= 1) out.push(cn + ' ships ' + pcs(t.exports_share) + ' of world ' + (t.group || crop) + ' exports');
+    else if (t && t.imports_dependency >= 10) out.push(cn + ' imports ' + Math.round(t.imports_dependency) + '% of its ' + (t.group || crop) + ' use');
     else if (t) out.push('little traded, so a domestic supply question');
     return { text: out.join('; '), src: t ? (TSRC[t.source] || 'USDA') + (t.year ? ' ' + t.year : '') : '' };
   }

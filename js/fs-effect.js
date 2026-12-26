@@ -287,7 +287,7 @@
   }
   /* The part of world exports in flagged fields, split by the level of each region. */
   function stakeBy(x) {
-    var by = { alert: 0, warning: 0, watch: 0 }, R = regionsOf(x), sum = R.reduce(function (a, r) { return a + (r.share_of_national || 0); }, 0), s = stakeAll(x);
+    var by = { alert: 0, warning: 0, monitor: 0, watch: 0 }, R = regionsOf(x), sum = R.reduce(function (a, r) { return a + (r.share_of_national || 0); }, 0), s = stakeAll(x);
     if (!sum) by[x.level] = s; else R.forEach(function (r) { by[r.level] += s * (r.share_of_national || 0) / sum; });
     return by;
   }

@@ -227,9 +227,10 @@ def _region_row(rid, name, kind, isos, crops, psd, ew_rows, restr, names, tms, f
         "source": "FAO GIEWS FPMA (staple prices); World Bank RTFP / WFP via HDX (food prices)",
         "basis": "observed, median across countries with data",
     }
-    ews = [r for r in ew_rows if r.get("iso") in members and r.get("level") in ("alert", "warning", "watch")]
+    ews = [r for r in ew_rows if r.get("iso") in members and r.get("level") in ("alert", "warning", "monitor", "watch")]
     row["warnings"] = {"alert": sum(1 for r in ews if r["level"] == "alert"),
                        "warning": sum(1 for r in ews if r["level"] == "warning"),
+                       "monitor": sum(1 for r in ews if r["level"] == "monitor"),
                        "watch": sum(1 for r in ews if r["level"] == "watch"),
                        "rows": [{"id": r["id"], "iso": r["iso"], "country": r.get("country"), "crop": r.get("crop_label"),
                                  "area": r.get("area"), "level": r["level"]} for r in ews],

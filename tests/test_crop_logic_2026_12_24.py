@@ -167,7 +167,7 @@ def test_published_file_agrees_with_itself():
     ids = [r["id"] for r in d["regions"]]
     assert len(ids) == len(set(ids)) and set(d["meaning"]) >= {"watch", "warning", "alert"}
     for r in d["regions"]:
-        assert r["level"] in ("none", "watch", "warning", "alert", "no_data"), r["id"]
+        assert r["level"] in B.LEVELS, r["id"]
         assert r["level"] == "none" or r["reason"], r["id"]
     for x in d["exposed"]:
         assert 0 < x["exposed_pct"] <= 100 and x["exposed_t"] <= x["imports_t"], x["iso"]

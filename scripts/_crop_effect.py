@@ -94,7 +94,7 @@ def exposed(country_crops, imports_of, ipc=None, limit=25):
     for iso, rows in country_crops.items():
         for x in rows:
             key, sh = (TRADE.get("corn" if x["crop"] == "maize" else x["crop"]) or [None])[0], (x.get("effect") or {}).get("flagged_share_pct")
-            if key in FOOD and sh and x["level"] in ("watch", "warning", "alert"):
+            if key in FOOD and sh and x["level"] in ("watch", "monitor", "warning", "alert"):
                 flag[iso, key] = (sh, x["level"], x["crop"])
     out, unknown = [], []
     for iso, imp in imports_of.items():

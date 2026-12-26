@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Hand-run: what followed each step of the level in past harvests (data/ref/ladder_record.json).
+
+Reads data/ref/ladder_cases.json.gz (one row per region, crop and harvest of 1983-2024, with the readings as they stood 0 to 4
+months before harvest) and walks every season through scripts/_crop_ladder.py, the same functions the live run uses.
+Poor = a yield more than 10% below the region's own trend. Steps were chosen on 1983-2012. 2013-2024 was looked at before the
+court wrote the rule, so it is a check, not a clean test. "range" is the middle 90% when whole years are drawn again 1,000 times.
+"""
+import gzip
+import json
+from datetime import date, timedelta
+
+import numpy as np
+
+import _crop_ladder as CL
+from _common import DATA_DIR
+
+REF = DATA_DIR / "ref"
+LEAD = 1                      # the page quotes the level as it stood one month before harvest
+ERAS = {"1983-2012": (1983, 2012), "2013-2024": (2013, 2024)}
+BANDS = {"usual under 18%": (0, 0.18), "usual 18-28%": (0.18, 0.28), "usual 28% or more": (0.28, 1.1)}
+
+
+def step_of(row, lead, late, route):
+    """The step of one past season `lead` months before harvest, by the live rule; None where it was not read."""
+    crop, humid, irr, no_skill, reads = row[1], row[5], row[6], row[9], row[10]
+    seen = reads[lead:][::-1]
+    if not seen or seen[-1] is None:
+        return None
+    crop = "corn" if crop == "maize" else crop
+    if route == "a":
+        k = 2 if late else 0
+        got = [None if r is None or r[k] is None else (r[k] / 1000, r[k + 1] / 1000) for r in seen]
+        return None if got[-1] is None else CL.route_a(got, before_harvest=lead > 0)
+    got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
+                                   "humid": bool(humid), "irrigated": irr / 100} for r in seen]
+    return CL.route_b(got, crop, not no_skill)
+
+
+def table(cases):
+    """[(step, poor, usual chance, year)] -> per step: harvests, poor and usual per 100, range; and the share of poor harvests caught."""
+    if not cases:
+        return None
+    s, y, u, yr = (np.array(x) for x in zip(*cases))
+    years = np.unique(yr)
+    draw = np.random.default_rng(1).integers(0, len(years), (1000, len(years)))
+    out = {}
+    for k, name in enumerate(CL.STEPS):
+        q = s == k
+        if not q.any():
+            continue
+        per = np.array([[y[q & (yr == t)].sum(), (q & (yr == t)).sum()] for t in years])[draw].sum(1)
+        r = per[:, 0] / np.maximum(per[:, 1], 1)
+        out[name] = {"harvests": int(q.sum()), "poor_pct": round(100 * float(y[q].mean())), "usual_pct": round(100 * float(u[q].mean())),
+                     "range": [round(100 * float(np.percentile(r, 5))), round(100 * float(np.percentile(r, 95)))]}
+    up = s >= CL.STEP["warning"]
+    return {"steps": out, "caught_pct": round(100 * float((up & y).sum() / y.sum())) if y.any() else None,
+            "false_pct": round(100 * float((up & ~y).sum() / (~y).sum()), 1)}
+
+
+def record(rows):
+    out = {}
+    for route in "ab":
+        got = {}
+        for era, (a, b) in ERAS.items():
+            late, k = a == 2013, 2 if a == 2013 else 0
+            use = [r for r in rows if a <= r[2] <= b and bool(r[8]) == (route == "a")]
+            def cut(keep=lambda r: True, lead=LEAD):   # noqa: E306
+                c = [(step_of(r, lead, late, route), r[7] < -10, r[10][lead][k + 1] / 1000, r[2]) for r in use if r[10][lead] and r[10][lead][k + 1] is not None and keep(r)]
+                return table([x for x in c if x[0] is not None])
+            usual = lambda r: r[10][LEAD][k + 1] / 1000 if r[10][LEAD] and r[10][LEAD][k + 1] is not None else -1   # noqa: E731
+            got[era] = {"all": cut(), "by_months": {str(n): cut(lead=n) for n in range(5)},
+                        "by_group": {g: cut(lambda r, g=g: r[4] == g) for g in sorted({r[4] for r in use})},
+                        "by_usual": {n: cut(lambda r, lo=lo, hi=hi: lo <= usual(r) < hi) for n, (lo, hi) in BANDS.items()}}
+        whole = {}
+        for crop in sorted({r[1] for r in rows if bool(r[8]) == (route == "a")}):
+            c = []
+            for r in rows:
+                late = r[2] >= 2013
+                x = r[10][LEAD]
+                if r[1] == crop and bool(r[8]) == (route == "a") and x and x[3 if late else 1] is not None:
+                    c.append((step_of(r, LEAD, late, route), r[7] < -10, x[3 if late else 1] / 1000, r[2]))
+            whole[crop] = table([x for x in c if x[0] is not None])
+        out[route] = {"eras": got, "by_crop": whole}
+    return out
+
+
+LOSS = ((10, 20), (20, 30), (30, 50), (50, 100), (20, 100))
+
+
+def page(rows, lead, late=False):
+    """The figures the page prints for route A at one lead, in the shape of chance_record (build_crop_signals.py)."""
+    k = 2 if late else 0
+    got = [(step_of(r, lead, late, "a"), r[7], r[10][lead][k] / 1000, r[10][lead][k + 1] / 1000, r[10][lead][8])
+           for r in rows if r[10][lead] and r[10][lead][k] is not None and (r[2] >= 2013 or not late)]
+    s, off, p, u, green = (np.array(x, float) for x in zip(*got))
+    y, w = off < -10, s >= CL.STEP["warning"]
+    pct = lambda x: round(100 * float(np.mean(x))) if len(x) else None   # noqa: E731
+    return {"seasons": len(s), "usual_pct": pct(y), "right_pct": pct(y[w]), "flags_usual_pct": pct(u[w]), "caught_pct": pct(w[y]),
+            "by_loss": [{"from_pct": a, "to_pct": b, "poor": int(q.sum()), "flag_pct": pct(w[q]), "monitor_pct": pct(s[q] == 2), "watch_pct": pct(s[q] == 1)}
+                        for a, b in LOSS for q in [(off < -a) & (off >= -b)]],
+            "missed_green_pct": pct(green[y & (s == 0) & ~np.isnan(green)]),
+            "levels": {n: {"poor_pct": pct(y[s == i]), "usual_pct": pct(u[s == i]), "said_pct": pct(p[s == i]), "seasons": int((s == i).sum())} for i, n in enumerate(CL.STEPS)}}
+
+
+def for_page(rows):
+    own = [r for r in rows if r[8]]
+    crops = {c: page([r for r in own if r[1] == c], LEAD) for c in sorted({r[1] for r in own})}
+    return {"record": {str(n): page(own, n) for n in range(5)}, "past_only": page(own, LEAD, True), "every_crop": page(rows, LEAD),
+            "by_crop": {c: {"flags": sum(x["levels"][n]["seasons"] for n in ("warning", "alert")), "right_pct": x["right_pct"], "usual_pct": x["flags_usual_pct"] if x["right_pct"] is not None else x["usual_pct"],
+                            "seasons": x["seasons"]} for c, x in crops.items()}}
+
+
+def main():
+    with gzip.open(REF / "ladder_cases.json.gz", "rt") as fh:
+        doc = json.load(fh)
+    out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
+                     "poor": "yield more than 10% below the region's own trend",
+                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days"},
+           **record(doc["rows"]), "page": for_page(doc["rows"])}
+    (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
+    for route in "ab":
+        for era, x in out[route]["eras"].items():
+            print(route, era, {k: f"{v['poor_pct']}/{v['usual_pct']} n{v['harvests']} {v['range']}" for k, v in x["all"]["steps"].items()}, x["all"]["caught_pct"], x["all"]["false_pct"])
+
+
+if __name__ == "__main__":
+    main()

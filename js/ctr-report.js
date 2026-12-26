@@ -105,7 +105,7 @@
     var p = [];
     if (t.exports_kt > 0) p.push('exports ' + _ctrKt(t.exports_kt));
     if (t.imports_kt > 0) p.push('imports ' + _ctrKt(t.imports_kt));
-    return p.length ? p.join(', ') + ' (USDA PSD ' + (t.year || '') + ')' : '';
+    return p.length ? p.join(', ') + ' (' + (t.group ? t.group + ', ' : '') + (/^usda/.test(t.source) ? 'USDA' : t.source === 'wits' ? 'WITS' : 'FAOSTAT') + ' ' + (t.year || '') + ')' : '';
   }
   function normFs(c, x) {
     var links = x.links || {}, crop = String(x.crop || '');

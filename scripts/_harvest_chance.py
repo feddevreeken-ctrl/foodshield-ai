@@ -134,6 +134,33 @@ def live_season(cal, today, z):
     return "too_early" if first - newest not in LEADS else (first // 12, first - newest, left)
 
 
+def _judge(ref, z, cal, sensitive, year, lead, crop, rid):
+    """(chance, its two parts, look-alikes, their library, last month read) of one season `lead` months before harvest, or None."""
+    ms = months(cal, year, lead)
+    x = reading(z, ms, sensitive)
+    if x is None:
+        return None
+    c = ref["by_crop"][crop]
+    m, lib = ref["models"][str(lead)], ref["library"][str(lead)][crop]
+    i = nearest(x[1], np.asarray(lib["t"], float) / 100)
+    poor = [lib["y"][j] < ref["poor_below_pct"] for j in i]
+    parts = float(prob(m, design(x[0], ref["usual"].get(rid) or c["usual"]))[0]), float(like_chance(poor, c["usual"]))
+    return float(blend(*parts)), parts, i, poor, lib, ms[-1]
+
+
+def season_reads(ref, z, cal, sensitive, year, lead, crop, rid):
+    """[(chance, usual chance) or None] of one season from 4 months before harvest to `lead`, oldest first: the chance as it stood
+    at each month's newest week, from the same weekly series, so no stored log is needed."""
+    usual = ref["usual"].get(rid) or ref["by_crop"][crop]["usual"]
+    got = [_judge(ref, z, cal, sensitive, year, n, crop, rid) for n in range(LEADS[-1], lead - 1, -1)]
+    return [g and (g[0], usual) for g in got]
+
+
+def closed_year(cal, today):
+    """The year of the newest harvest that has started."""
+    return today.year - (today.month < cal["harvest"][0])
+
+
 def chance(ref, z, cal, sensitive, today, iso, crop, rid):
     """The chance block of one region for data/crop_signals.json (see build_harvest_chance.py for the test behind it)."""
     no = lambda why: {"tested": False, "why": why}   # noqa: E731
@@ -148,18 +175,15 @@ def chance(ref, z, cal, sensitive, today, iso, crop, rid):
         return no("no_skill_country")
     s = live_season(cal, today, z)
     if isinstance(s, str):
-        return no(s)
+        return {**no(s), "here": f"{iso}|{crop}" in ref["tested_here"]}
     year, lead, left = s
-    ms = months(cal, year, lead)
-    x, x_end = reading(z, ms, sensitive), ms[-1] if ms else None
-    if x is None:
+    got = _judge(ref, z, cal, sensitive, year, lead, crop, rid)
+    if got is None:
         return no("no_reading")
+    p, parts, i, poor, lib, x_end = got
     own, here = ref["usual"].get(rid), f"{iso}|{crop}" in ref["tested_here"]
     usual = own or c["usual"]
-    m, lib = ref["models"][str(lead)], ref["library"][str(lead)][crop]
-    i = nearest(x[1], np.asarray(lib["t"], float) / 100)
-    poor = [lib["y"][j] < ref["poor_below_pct"] for j in i]
-    p = float(blend(prob(m, design(x[0], usual))[0], like_chance(poor, c["usual"])))
     top = [{"year": lib["yr"][j], **dict(zip(("place", "iso"), ref["places"][lib["r"][j]])), "yield_pct": round(lib["y"][j])} for j in i[:5]]
-    return {"tested": True, "p": round(p, 3), "pct": round5(p), "usual_pct": round5(usual), "usual_basis": "region" if own else "crop", "months": left, "lead": lead, "level": level(p, usual, lead, here), "read_to": f"{x_end[0]}-{x_end[1]:02d}",
-            "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "top": top}}
+    return {"tested": True, "p": round(p, 3), "pct": round5(p), "usual_pct": round5(usual), "usual_basis": "region" if own else "crop", "months": left, "lead": lead, "year": year, "read_to": f"{x_end[0]}-{x_end[1]:02d}",
+            "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "usual_pct": round5(c["usual"]), "top": top},
+            "parts": {"model_pct": round5(parts[0]), "model_weight": 2, "like_pct": round5(parts[1]), "like_weight": 1}}

@@ -27,6 +27,8 @@ TABLES = {
     "cotton": ("Cotton Area Planted and Harvested", "All"),
     "rice": ("Rice Area Planted and Harvested", "All rice"),
     "barley": ("Barley Area Planted and Harvested", None),
+    "oats": ("Oat Area", None),
+    "rye": ("Rye Area", None),
     "potatoes": ("Potato Area Planted and Harvested", None),
     "sugar_beet": ("Sugarbeet Area Planted and Harvested", None),
     "sugarcane": ("Sugarcane Area Harvested", "For sugar and seed"),

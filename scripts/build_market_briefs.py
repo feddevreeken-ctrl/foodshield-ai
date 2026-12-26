@@ -263,7 +263,7 @@ def exporter_block(crop_key, meta, psd, tm, ew_rows, restr, enso_rows, names, un
     return conc, {**({"unavailable": gone} if gone else {}),"label": "Exports from origins with an active flag", "rows": risk, "by_type": by_type,
                   "enso_gains": gains, "volume_kt": vol, "share_pct": round(100 * vol / world, 1) if world else None,
                   "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an "
-                          "early-warning Alert or Warning (Watch does not count), an export measure in force, or a "
+                          "early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a "
                           "modelled El Niño loss (headline rows only). Each origin is counted once in the total and "
                           "once per flag type. A weather flag rates one point in one growing area, not the national "
                           "crop, and is not area-weighted, so this is the export volume of origins where something "
