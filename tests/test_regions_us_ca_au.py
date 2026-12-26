@@ -58,7 +58,19 @@ def test_australian_states_keep_their_own_season():
     assert stage("aus-wheat-vic", new_year) == stage("aus-wheat-nsw", new_year) == stage("aus-barley", new_year) == "harvest"
     assert stage("aus-wheat-wa", new_year) == "off season"            # WA is done by the end of December
     assert stage("aus-rapeseed-m", date(2026, 12, 26)) == "harvest"   # canola had no region before
-    assert stage("aus-oats-m2", date(2026, 3, 15)) == "planting"
+    assert stage("aus-oats-nsw", date(2026, 3, 15)) == "planting"
+
+
+def test_every_main_australian_state_is_watched():
+    """A 60% stopping rule left out Queensland and South Australia for wheat, so a failed state crop there was invisible."""
+    stats = json.loads((ROOT / "data" / "ref" / "subnational_area.json").read_text())["rows"]
+    pts = json.loads((ROOT / "data" / "ref" / "crop_region_points.json").read_text())["rows"]
+    ew = json.loads((ROOT / "data" / "ref" / "ew_area_share.json").read_text())["rows"].values()
+    have = {(r["iso"], r["crop"], r["admin1_ne"]) for r in pts} | {(r["iso"], r["crop"], r["unit"]) for r in ew}
+    for crop in ("wheat", "barley", "rapeseed", "sorghum", "cotton", "oats", "lentils", "chickpeas"):
+        units = stats[f"AUS|{crop}"]["units"]
+        gaps = [u for u, ha in units.items() if ha >= 0.05 * sum(units.values()) and ("AUS", crop, u) not in have]
+        assert not gaps, (crop, gaps)
 
 
 def test_cane_states_carry_their_cutting_months():
@@ -82,7 +94,7 @@ def test_a_group_figure_says_it_is_a_group_and_psd_fills_the_gap():
 
 def test_no_dormant_or_unsown_region_is_flagged_by_the_rules():
     out = json.loads((ROOT / "data" / "crop_signals.json").read_text())["data"]["regions"]
-    assert {"aus-rapeseed-m", "usa-canola-nd", "usa-oats-nd"} <= {r["id"] for r in out}
+    assert {"aus-rapeseed-m", "aus-wheat-qld", "usa-canola-nd", "usa-oats-nd"} <= {r["id"] for r in out}
     for r in out:
         if r["iso"] in ("USA", "CAN", "AUS") and r["stage"] == "off season":
             assert r["level"] in (("none", "no_data", "watch") if r["dormant"] else ("none", "no_data")), r["id"]
