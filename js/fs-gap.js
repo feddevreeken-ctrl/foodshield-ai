@@ -55,7 +55,7 @@
     var exp = e.exports && e.exports.t > 0 ? e.exports.t : null, out = e.output && e.output.t > 0 ? e.output.t : null;
     var converted = !!(e.product || OTHER_FORM[sel.crop]);
     var m = { iso: sel.iso, crop: sel.crop, pct: pct, mode: mode, key: key, row: row, converted: converted, exports: exp, output: out,
-      year: (e.exports && e.exports.year) || (mx && mx.year) || null, loss: null, gap: null, home: null, usedUp: false,
+      year: (mx && mx.year) || (e.exports && e.exports.year) || null, season: (e.exports && e.exports.season) || null, base: null, loss: null, gap: null, home: null, usedUp: false,
       importers: [], suppliers: [], listed: null, psdCovers: !!PSD[key] };
     if (converted) {
       if (exp) m.gap = exp * pct / 100;
@@ -73,10 +73,15 @@
     if (exp) {
       /* Buyers: the matrix flows of this exporter; where it has none among the largest, the four in `effect`. */
       var flows = ((mx && mx.flows) || []).filter(function (f) { return f.from === sel.iso; })
-        .map(function (f) { return { iso: f.to, t: f.t, need: f.share_of_importer_pct }; });
+        .map(function (f) { return { iso: f.to, t: f.t, need: f.share_of_importer_pct }; }), base = e.exports.matrix_t;
+      if (!flows.length) { base = e.exports.buyers_t; m.year = e.exports.year || m.year; }
+      /* A buyer's part is its tonnes over the total of the same table and year. The season total (USDA) only takes over where the
+         seller files nothing and the table misses buyers. */
+      base = e.exports.buyers_partial || !base ? Math.max(exp, base || 0) : base;
+      m.base = base;
       if (!flows.length) flows = (e.exports.top || []).map(function (b) { return { iso: b.iso, t: b.t, need: b.need_pct }; });
       m.importers = flows.sort(function (a, b) { return b.t - a.t; }).slice(0, 8).map(function (f) {
-        var missing = m.gap == null ? null : m.gap * f.t / exp, s = stocks(psd, f.iso, key);
+        var missing = m.gap == null ? null : m.gap * f.t / base, s = stocks(psd, f.iso, key);
         return { iso: f.iso, bought: f.t, missing: missing,
           share: missing == null || !(f.need > 0) ? null : Math.min(f.need, 100) * m.gap / exp,
           days: s ? s.days : null, year: s ? s.year : null };
@@ -188,7 +193,7 @@
   function method(m) {
     var li = [
       'Each buyer loses in proportion to what it bought from this exporter (pro rata).',
-      'Trade is the FAOSTAT trade matrix' + (m.year ? ' for ' + m.year : '') + '. Production is the FAOSTAT average of recent years.',
+      (m.season ? 'Exports are USDA PSD, season ' + m.season + '. ' : '') + 'Buyers and other sellers are from the FAOSTAT trade matrix' + (m.year ? ' for ' + m.year : '') + '. Production is the FAOSTAT average of recent years.',
       'The percentage is a fall in the harvest. A flagged share of crop area is not the same as lost production.',
       'Stocks cover is USDA PSD ending stocks divided by yearly consumption.',
       'Crop levels and weak seasons come from FoodShield crop signals.',

@@ -81,9 +81,14 @@ FOOD = {"wheat", "maize", "rice", "soybeans", "barley", "sorghum", "millet", "pa
 MIN_IMPORTS_T = 200_000   # below this a share says little about a country's food
 
 
+MAX_BLIND = 20            # % of the basket in rows that miss a large silent exporter: above this the share is not known
+
+
 def exposed(country_crops, imports_of, ipc=None, limit=25):
-    """Countries by the share of their staple imports that comes from flagged fields: tonnes from each supplier times the
-    part of that supplier's crop area that is flagged. The partner list holds the eight largest, so this is a floor.
+    """(ranked, unknown). ranked: countries by the share of their staple imports that comes from flagged fields: tonnes from
+    each supplier times the part of that supplier's crop area that is flagged. The partner list holds the largest suppliers,
+    so this is a floor. unknown: countries where more than MAX_BLIND % of the basket is an exporters' count that leaves out a
+    large exporter (Russia, Vietnam): their total and their shares are not known, so they are named and not ranked.
     Pulses are left out: trade lists them as one product, the crop monitor as five."""
     flag = {}
     for iso, rows in country_crops.items():
@@ -91,30 +96,40 @@ def exposed(country_crops, imports_of, ipc=None, limit=25):
             key, sh = (TRADE.get("corn" if x["crop"] == "maize" else x["crop"]) or [None])[0], (x.get("effect") or {}).get("flagged_share_pct")
             if key in FOOD and sh and x["level"] in ("watch", "warning", "alert"):
                 flag[iso, key] = (sh, x["level"], x["crop"])
-    out = []
+    out, unknown = [], []
     for iso, imp in imports_of.items():
         basket = {k: v for k, v in imp.items() if k in FOOD and v.get("t")}
         total, links = sum(v["t"] for v in basket.values()), []
         if total < MIN_IMPORTS_T:
             continue
+        blind = {k: v for k, v in basket.items() if v.get("missing")}
+        if 100 * sum(v["t"] for v in blind.values()) > MAX_BLIND * total:
+            unknown.append({"iso": iso, "at_least_t": round(total), "missing": sorted({m for v in blind.values() for m in v["missing"]}), "crops": sorted(blind)})
+            continue
         for k, v in basket.items():
             for p in v.get("partners") or []:
                 f = flag.get((p["iso"], k))
                 if f and p["iso"] != iso:
-                    links.append({"from": p["iso"], "crop": f[2], "key": k, "level": f[1], "t": round(p["t"]), "need_pct": p["share_pct"],
+                    links.append({"from": p["iso"], "crop": f[2], "key": k, "level": f[1], "t": round(p["t"]), "need_pct": None if v.get("missing") else p["share_pct"],
                                   "area_pct": f[0], "exposed_t": round(p["t"] * f[0] / 100), "year": v["year"]})
         t = sum(x["exposed_t"] for x in links)
         if t:
             links.sort(key=lambda x: -x["exposed_t"])
             i = (ipc or {}).get(iso) or {}
             out.append({"iso": iso, "imports_t": round(total), "exposed_t": t, "exposed_pct": round(100 * t / total, 1), "links": links[:3], "n_links": len(links),
+                        "years": sorted({v["year"] for v in basket.values() if v.get("year")}), "declared": all(v.get("basis") != "mirror" for v in basket.values()),
                         "ipc_people": i.get("phase3plus_count"), "ipc_period": i.get("period")})
-    return sorted(out, key=lambda x: -x["exposed_pct"])[:limit]
+    return sorted(out, key=lambda x: -x["exposed_pct"])[:limit], sorted(unknown, key=lambda x: -x["at_least_t"])
 
 
 def mt(t):
     """Tonnes as text: 34.4 million MT, 820,000 MT."""
     return f"{t / 1e6:.1f} million MT" if t >= 999_500 else f"{round(t, -3 if t >= 10_000 else -2):,.0f} MT"
+
+
+def when(x):
+    """The period and standing of a trade total: "in season 2026/27 (USDA forecast)" or "in 2024"."""
+    return f"in season {x['season']} (USDA {x['kind']})" if x.get("season") else f"in {x['total_year']}"
 
 
 def season_now(ref, cal, vcache, today, months_cache):
@@ -150,10 +165,11 @@ def routes(iso, crop, buyers, flows, watch):
     return out
 
 
-def effect(crop, ref, now, flagged_share, export_share, driver, price, rts, names, timing, warned_share=0):
-    """One country and crop. Every figure is measured or published except `flagged_t`, which is output times area share."""
+def effect(crop, ref, now, flagged_share, sells, buys, driver, price, rts, names, timing, warned_share=0):
+    """One country and crop. Every figure is measured or published except `flagged_t`, which is output times area share.
+    sells, buys: _trade_sources.Trade.exports() and .imports() of the traded product."""
     ref = ref or {}
-    ln, out, buy = ref.get("link") or {}, ref.get("output"), ref.get("buyers") or {}
+    ln, out, export_share = ref.get("link") or {}, ref.get("output"), (sells or {}).get("world_pct")
     e = {"harvest": None, "record": None, "season": now, "output": out, "price": price, "routes": rts, "timing": timing}
     if ln:
         e["harvest"] = {k: ln.get(k) for k in ("linked", "low_n", "below", "mean_pct", "min_pct", "max_pct", "years", "q")}
@@ -168,16 +184,15 @@ def effect(crop, ref, now, flagged_share, export_share, driver, price, rts, name
     if out and flagged_share:
         e["flagged_t"], e["flagged_share_pct"] = round(out["t"] * min(flagged_share, 100) / 100), round(min(flagged_share, 100))
         e["flagged_world_pct"] = round(out["world_pct"] * min(flagged_share, 100) / 100, 2)
-    if buy.get("t"):
-        e["exports"] = {"t": buy["t"], "year": buy["year"], "world_pct": export_share, "top": [
-            {"iso": b["iso"], "name": names.get(b["iso"]) or b["iso"], "t": b["t"], "share_pct": b["share_pct"], "need_pct": b.get("need_pct")} for b in buy["top"][:4]]}
+    named = lambda top: [{**p, "name": names.get(p["iso"]) or p["iso"]} for p in top]
+    if sells:
+        e["exports"] = {**sells, "top": named(sells["top"])}
         e["stake"] = round((export_share or 0) * min(flagged_share or 0, 100) / 100, 2)   # % of world exports from flagged areas: sort key only
         if warned_share:   # exports times the crop area at warning or alert: what is exposed, not a loss
             w = min(warned_share, 100) / 100
-            e["at_stake"] = {"t": round(buy["t"] * w), "world_pct": round((export_share or 0) * w, 2), "area_pct": round(100 * w)}
-    sell = ref.get("sellers") or {}
-    if sell.get("t"):
-        e["imports"] = {"t": sell["t"], "year": sell["year"], "top": [{**p, "name": names.get(p["iso"]) or p["iso"]} for p in sell["top"]]}
+            e["at_stake"] = {"t": round(sells["t"] * w), "world_pct": round((export_share or 0) * w, 2), "area_pct": round(100 * w)}
+    if buys:
+        e["imports"] = {**buys, "top": named(buys["top"]), "missing_names": [names.get(m) or m for m in buys["missing"]]}
     # sentences
     if ln.get("linked") and e["harvest"]["fits"] == "no":
         h = "Rain this late mostly costs quality. The harvest record here measures weak plants, not late rain, so no loss is estimated."
@@ -203,9 +218,12 @@ def effect(crop, ref, now, flagged_share, export_share, driver, price, rts, name
     e["product"], e["grown"] = PRODUCT.get(crop), GROWN.get(crop)
     say = {"harvest": h}
     if e.get("exports"):
-        top = e["exports"]["top"]
-        say["trade"] = (f"Exported {mt(buy['t'])}{' of ' + PRODUCT[crop] if crop in PRODUCT else ''} in {buy['year']}" + (f", {export_share:.0f}% of world exports" if export_share and export_share >= 1 else "") + ". Main buyers: "
-                        + ", ".join(f"{x['name']} {x['share_pct']:.0f}%" + (f" ({min(x['need_pct'], 100):.0f}% of its imports)" if x.get("need_pct") else "") for x in top[:3]) + ".")
+        x = e["exports"]
+        say["trade"] = (f"{'Exports' if x['season'] else 'Exported'} {mt(x['t'])}{' of ' + PRODUCT[crop] if crop in PRODUCT else ''} {when(x)}"
+                        + (f", {export_share:.0f}% of world exports" if export_share and export_share >= 1 else "") + "."
+                        + (f" {'Buyers that filed' if x['buyers_partial'] else 'Main buyers'} in {x['year']}: " + ", ".join(
+                            f"{b['name']}" + ("" if x["buyers_partial"] else f" {b['share_pct']:.0f}%") + (f" ({min(b['need_pct'], 100):.0f}% of its imports)" if b.get("need_pct") else "")
+                            for b in x["top"][:3]) + "." if x["top"] else ""))
     elif out and crop not in TRADE:
         say["trade"] = f"Grows {mt(out['t'])}{' of ' + GROWN[crop] if crop in GROWN else ''} a year ({out['world_pct']:.1f}% of the world). Its trade is not in our trade file."
     elif out:
