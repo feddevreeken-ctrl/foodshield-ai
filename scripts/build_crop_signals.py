@@ -103,13 +103,14 @@ Year-round crops (trees, sugarcane, cassava, bananas; scripts/_perennial_stress.
   more flood water than in the same two weeks of the last five years seen again a week or more later under very heavy rain on bananas, plantains and cassava, can give
   a Warning; after such a flood it stands for 90 days. A region without a water record uses the readings below and also stops at Monitor.
 Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
-  the line, and it ends at once when the chance is back at usual. A level from plain readings also stands for 14 days after the last day that met it, so one week does not switch it on and off. A missing reading keeps the last level for 21 days and never raises it. From the first harvest month to the next planting the
+  the line, and it ends at once when the chance is back at usual. A level from plain readings also stands for 14 days after the last day that met it, so one week does not switch it on and off; a year-round crop has only that rule and then goes straight to its new level. A missing reading keeps the last level for 21 days and never raises it. From the first harvest month to the next planting the
   level is closed as "season result", an estimate, not a new flag; with more than one season a year it is the result of the harvest
   that started last. A second season has no tested chance and uses plain readings. A calendar that sources dispute stops at Watch. No
   season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give a Watch. Steps of regions on one
   satellite series with the same hazard and season are one event (data.events).
 Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
-  2013-2024 is a check. A watch where the chance is not tested came before a poor harvest hardly more often than usual.
+  2013-2024 is a check. Where the chance is not tested, a Watch came before a poor harvest no more often than usual, and a Monitor
+  33 times in 100 up to 2012 (usual 24) but only 23 since (usual 23): an early sign, not a prediction.
 Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
@@ -145,7 +146,7 @@ Observed signals score at planting, growing and grain fill, under those weights.
   vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
               severe or worse (< 26), also at or below its 20th percentile (or no percentile on file): 2; VHI under 40 for 3+ weeks in a row while at or below its 30th percentile
               for the week: at least 1 (chronically low VHI that is normal for the place does not count). Not scored
-              at planting.
+              at planting; the ladder does read the plant cover around the fields then, and stops at Monitor.
   rain        CHIRPS 30-day SPI <= -1: 1, <= -1.5: 2; season rain 60% of normal or less after 6+ pentads: 1, 40% or
               less: 2 (1 while the last 30 days are above SPI -0.5; not scored when under 25 mm is missing). Dry planting counts (seed needs a moist bed). At harvest only excess rain counts (SPI >= +1.5: 1).
   too wet     at planting, growing and grain fill, for crops with a wet weight at that stage:
@@ -1038,10 +1039,11 @@ def chance_record(ref, ladder):
         return None
     one, past, m = ladder["record"]["1"], ladder["past_only"], ref["_meta"]
     fig = lambda x: {k: x[k] for k in ("seasons", "right_pct", "flags_usual_pct", "caught_pct")}   # noqa: E731
+    few = lambda x: {**x, "right_pct": None} if x.get("flags", 99) < 10 else x   # noqa: E731  no percentage of a handful
     return {"years": ref["years"], "regions": ref["regions"], "seasons": one["seasons"], "usual_pct": one["usual_pct"], "right_pct": one["right_pct"],
             "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "by_loss": one.get("by_loss"), "missed_green_pct": one.get("missed_green_pct"), "levels": one["levels"],
             "past_only": {"years": ref["past_only"]["years"], "crops": len(ladder["by_crop"]), **fig(past)}, "every_crop": fig(ladder["every_crop"]), "by_months": [{"months": int(k), **fig(v)} for k, v in ladder["record"].items() if v["right_pct"] is not None],
-            "by_crop": {CROP_KEY.get(k, k): {**{a: b for a, b in v.items() if a != "usual"}, **ladder["by_crop"].get(k, {})} for k, v in ref["by_crop"].items()},
+            "by_crop": {CROP_KEY.get(k, k): few({**{a: b for a, b in v.items() if a != "usual"}, **ladder["by_crop"].get(k, {})}) for k, v in ref["by_crop"].items()},
             "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}
 
 

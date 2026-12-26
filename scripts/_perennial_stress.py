@@ -194,7 +194,7 @@ def watered(doc, crop, iso, irr, missed):
     if f"{iso}|{crop}" in doc["watered"]:
         return "Most fields here are irrigated in the dry season, so rain counts for a watch at most."
     if missed is not None and missed > 0.5:
-        return "In a normal year rain covers under half of what this crop needs, so it must be irrigated. Local rain is not scored."
+        return "In a normal year rain covers under half of what this crop needs, so it is probably irrigated or our rain reading is too low here. Local rain is not scored."
     return None
 
 

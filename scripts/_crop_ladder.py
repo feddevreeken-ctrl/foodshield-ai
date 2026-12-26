@@ -14,10 +14,10 @@ LEVELS = [*STATES, *STEPS]                                  # rising; the page c
 STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
-           "monitor": "The crop is under stress, not yet confirmed. Follow it at each update and ask the origin.",
+           "monitor": "The crop is under stress, not yet confirmed. Follow it at each update and ask the origin. Where the chance is not tested, it is an early sign and not a prediction.",
            "warning": "A loss is likely: two readings in a row say so, one says it strongly, or a killing frost passed. Check your cover and look for a second origin.",
            "alert": "A clearly poor harvest is likely, and two readings say so. Act before the harvest starts: cover, switch origin or reprice.",
-           "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading.",
+           "none": "Readings are in, and they do not add up to a step. A single dry or wet month can still be named beside it.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The harvest has started or is over. This is where the level stood, as an estimate of the result."}
 
 # Route A. Chosen on the harvests of 1983-2012 (court of 2026-12-26), then looked at once on 2013-2024.

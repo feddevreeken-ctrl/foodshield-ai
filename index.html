@@ -47404,7 +47404,7 @@ function fsReportMailHref() {
        cosmetic: the first says what a 64-year regression expects, the second
        says what feeds are reporting today. Mixing them in one flat list would
        invite exactly the conflation this page exists to prevent. */
-    var modelled = [['harvest27', 'Modelled 2027 harvests (' + (S.outlook && S.outlook.cases && S.outlook.cases.record ? 'ONI ' + num(S.outlook.cases.record.oni, 1) + ', fit ceiling' : 'the fit’s strongest winter') + ')'], ['rain', 'El Niño’s usual rainfall (published studies)'], ['impact', 'Modelled production shock'],
+    var modelled = [['harvest27', !hvTested() ? 'Usual effect on harvests (published studies)' : 'Modelled 2027 harvests (' + (S.outlook && S.outlook.cases && S.outlook.cases.record ? 'ONI ' + num(S.outlook.cases.record.oni, 1) + ', fit ceiling' : 'the fit’s strongest winter') + ')'], ['rain', 'El Niño’s usual rainfall (published studies)'], ['impact', 'Modelled production shock'],
                     ['crop', 'Strongest fitted crop'],
                     ['coverage', 'Model coverage']];
     var liveModes = [['asap', 'Agricultural hotspots (JRC ASAP)'],
@@ -50218,6 +50218,7 @@ function fsReportMailHref() {
      the number is the label, never the mark. The southern-Africa import need is text only, read from enso_outlook. */
   var PORT_NOTE = 'AIS-estimated dry-bulk imports against the 2019-2025 average; not grain availability or restrictions';
   function portScenarioText() {
+    if (!hvTested()) return '';   /* 2026-12-26: no harvest passed the past-winter test, so its import need is not quoted either */
     var O = S.outlook || {}, sa = (O.rows_all || []).filter(function (r) { return r.status === 'shown' && r.crop === 'corn' && /Southern Africa/.test(r.region || ''); }).map(function (r) { return r.iso; }), kt = 0, any = false;
     (O.who_pays || []).forEach(function (w) { if (w.crop === 'corn' && sa.indexOf(w.iso) >= 0 && w.extra_import_kt > 0) { kt += w.extra_import_kt; any = true; } });
     var wc = O.cases && O.cases[O.who_pays_case];
@@ -56022,6 +56023,7 @@ function fsReportMailHref() {
   window.__ensoLogic = { reportedFor: reportedFor, cmDirectionMatch: cmDirectionMatch, rptPriorityCompare: rptPriorityCompare, laneState: laneState, priceCfVerdict: priceCfVerdict, priceCfDirection: priceCfDirection, traceFacts: traceFacts };
   function renderChain() {
     var el = document.getElementById('enso-chain'), O = S.outlook, D = S.dist, R = S.repl;
+    if (el && O && !hvTested()) { el.innerHTML = ''; return; }   /* 2026-12-26: the head says no loss can be given, so no harvest model is traced below it */
     if (!el) return;
     if (!O || !D || !D.pairs || !D.target) { el.innerHTML = ''; return; }
     var rows = chainRows(); if (!rows.length) { el.innerHTML = ''; return; }

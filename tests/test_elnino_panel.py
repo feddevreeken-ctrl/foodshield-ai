@@ -184,6 +184,9 @@ def main() -> int:
 
         print("\nindex strip — comparability")
         open_panel(page, base)
+        # 2026-12-26: True once a harvest model passes the past-winter test. Until then the page gives no modelled harvest, and
+        # `if tested:` checks wait (the untested page has its own checks: no modelled number anywhere).
+        tested = page.evaluate("""async () => (await (await fetch('/data/enso_outlook.json')).json()).data.rows_all.some(r => r.status === 'shown' && !r.in_season && !(r.model_quality && r.model_quality.tier === 'exploratory') && Math.abs(r.change_kt_record || 0) >= 1)""")
         switcher = page.locator('#enso-view-nav')
         # The switcher is the tab's jump nav: first in the tab, ahead of the status
         # header, the map and every view, pinned as a translucent hairline bar
@@ -476,7 +479,6 @@ def main() -> int:
         page.select_option('#enso-mode', 'harvest27')   # the earlier scenario checks left the alternate layer picked on this view
         # 2026-12-26: no harvest passes the past-winter test at the moment (all rows exploratory). The map then shows the published
         # effect only and gives no modelled number; the callout checks below run again as soon as one row passes.
-        tested = page.evaluate("""async () => (await (await fetch('/data/enso_outlook.json')).json()).data.rows_all.some(r => r.status === 'shown' && !r.in_season && !(r.model_quality && r.model_quality.tier === 'exploratory') && Math.abs(r.change_kt_record || 0) >= 1)""")
         if not tested:
             page.wait_for_timeout(2500)
             plain = page.evaluate("""() => { const x = s => (document.querySelector(s) || {}).textContent || '';
@@ -1188,7 +1190,7 @@ def main() -> int:
         }""")
         check("the chain replaces the status band: band and rail gone, each step a live figure, every lens ends in one closed 'Evidence and method' fold that holds the trust notes",
               bool(band) and band['gone'] and band['noRail'] and len(band['figures']) == 6 and all(band['figures'])
-              and bool(band['harv']) and band['harv'] in band['figures'][2] and band['figures'][5].startswith(band['wfp'])
+              and (not tested or bool(band['harv']) and band['harv'] in band['figures'][2]) and band['figures'][5].startswith(band['wfp'])
               and band['folds'] == 6 and band['closed'] and band['named'] and band['fsmore'] == 1 and band['leads'] == 6  # 2026-12-16 (owner: Rain step "doesnt open anything"): Rain is a sixth lens with its own lead and fold
               and 'A scenario, not a forecast' in band['scen'], str({k: band[k] for k in band if k != 'scen'})[:400])
         check("the tonnage copy never says grain has to be found elsewhere, and east-based is east-weighted", page.evaluate("""() => !/to find from other exporters|Grain to find|east-based/i.test(document.getElementById('tab-elnino').innerText)"""))
@@ -1201,7 +1203,7 @@ def main() -> int:
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const items = [...document.querySelectorAll('.enso-next12 li')];
             const first = document.querySelector('#subview-elnino > *:not([hidden])');
-            const harv = O.rows_all.filter(r => r.status === 'shown' && !r.in_season && Math.abs(r.change_kt_record || 0) >= 150);
+            const harv = O.rows_all.filter(r => r.status === 'shown' && r.headline !== false && !r.in_season && Math.abs(r.change_kt_record || 0) >= 150);
             const text = document.querySelector('.enso-next12').textContent;
             // 2026-09-29 (audit, owner: "second block should be ... 'What is El Nino'"): map, the Pacific explainer, CPC's odds,
             // the dated twelve months, then the ONI record. Round 2 (owner: "switch position of This El Niño against the five
@@ -1216,7 +1218,7 @@ def main() -> int:
                 && items.length >= 6 && items.every(li => /^is-(forecast|published|modelled|precedent)$/.test(li.className) && li.querySelector('[data-goto-lens]'))
                 // 2026-09-27: the fitted harvests are one pointer row naming each (sizes live on Harvests).
                 && harv.every(r => text.includes(r.iso === 'USA' ? 'United States' : r.iso === 'ZAF' ? 'South Africa' : ''))
-                && (text.match(/harvests the model says El Niño moves/g) || []).length === 1
+                && (text.match(/harvests the model says El Niño moves/g) || []).length === (harv.length ? 1 : 0)
                 && (text.match(/more maize from abroad/g) || []).length <= 1;
         }"""))
         # The month-axis timeline: one bar per line, each bar inside its own row (the tab's 44px
@@ -1374,7 +1376,8 @@ def main() -> int:
 
         print("\nmodel quality tags (2026-09-30): tiers come from the file, exploratory rows are headline false and greyed")
         page.evaluate("showTab('ensoharvest')")
-        page.wait_for_selector('#enso-outlook .enso-mq', state='attached', timeout=25_000)
+        if tested:
+            page.wait_for_selector('#enso-outlook .enso-mq', state='attached', timeout=25_000)
         # 2026-10-01 consolidation: quality now belongs to the forecast-distribution answer rows, not the retired fixed-winter table.
         mq = page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
@@ -1386,12 +1389,14 @@ def main() -> int:
             return {match, n: rows.length, allHave: O.rows_all.every(r => r.model_quality && typeof r.headline === 'boolean' && r.headline === (r.model_quality.tier !== 'exploratory')),
                     explHeadline: expl.length > 0 && expl.every(r => r.headline === false), rule: !!O.model_quality_rule};
         }""")
-        check("outlook rows show the tier from the file and exploratory rows are greyed", mq["match"] and mq["n"] > 0, str(mq))
+        if tested:
+            check("outlook rows show the tier from the file and exploratory rows are greyed", mq["match"] and mq["n"] > 0, str(mq))
         check("every row carries model_quality and headline; exploratory rows are headline false", mq["allHave"] and mq["explHeadline"] and mq["rule"], str(mq))
 
         print("\nstage B instruments and consolidated plates")
         page.evaluate("showTab('ensoharvest')")
-        page.wait_for_selector('#subview-ensoharvest.active #enso-chain .enso-plate', state='attached')  # 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens)
+        if tested:
+            page.wait_for_selector('#subview-ensoharvest.active #enso-chain .enso-plate', state='attached')  # 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens)
         page.select_option('#enso-mode', 'impact')   # 2026-09-30: the rungs sit with the ONI-scaled layers; the default outlook is one fixed winter
         check("nine scenario rungs remain in All layers beside one instrument row",
               page.locator('[data-native="enso-level"]:not([data-value="observed"])').count() == 9
@@ -1523,7 +1528,7 @@ def main() -> int:
             return {off, on, labs, back: document.querySelectorAll('#enso-map path.enso-corridor').length};
         }""")
         check("Mississippi and Parana (the La Nina side) are an optional layer: off by default, two more corridors when on", lanina["off"] == 3 and lanina["on"] == 5 and lanina["labs"] and lanina["back"] == 3, str(lanina))
-        check("the southern-Africa import need is text in the ports key only, read from the outlook, never drawn or worded as a must", ports_key["want"] in ports_key["key"] and not ports_key["onMap"] and "must import" not in ports_key["key"], ports_key["want"])
+        check("the southern-Africa import need is text in the ports key only, read from the outlook, never drawn or worded as a must", (ports_key["want"] in ports_key["key"] if tested else "additional maize" not in ports_key["key"]) and not ports_key["onMap"] and "must import" not in ports_key["key"], ports_key["want"])
         check("Panama reads month by month, with the last twelve months day by day in a fold of the same plate", page.evaluate("""() => {
             const a = document.querySelector('.enso-pansince-plate'), b = document.querySelector('.enso-panama-daily');
             return !!a && !!b && a.contains(b) && b.tagName === 'DETAILS' && !document.querySelector('.enso-panama-pair');
@@ -1616,17 +1621,18 @@ def main() -> int:
         page.wait_for_selector('#subview-ensoharvest.active .enso-rp-plate', state='attached')
         # 2026-12-15 (owner: "el nino tabs need major improving", round 2): the answer plate states the track record in one
         # line, so the replay fold is closed by default to shorten Harvests.
-        check("Harvests keeps held-out performance in a closed fold under the answer", page.evaluate("""() => {
-            const answer = document.getElementById('enso-outlook'), hind = document.getElementById('enso-hindcast');
-            const fold = hind && hind.querySelector(':scope > details.enso-fold-plate');
-            return !!answer.querySelector('.enso-hv-answer') && !!fold && !fold.open
-                && fold.querySelector(':scope > summary').textContent.includes('How the model has performed')
-                // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the track record is the first item of the Harvests evidence fold; the answer is followed by the crop table.
-                // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the crop table opens the lens; the full answer plate and, after it, the track record sit in the evidence fold.
-                && document.querySelector('#subview-ensoharvest > :not(.enso-story-lead)').id === 'enso-hvbars'  // 2026-12-22 (coordinator round 2): the change bars come before the crop table
-                && answer.parentElement.id === 'enso-evfold-ensoharvest' && hind.parentElement === answer.parentElement
-                && [...hind.parentElement.children].indexOf(hind) > [...hind.parentElement.children].indexOf(answer);
-        }"""))
+        if tested:
+            check("Harvests keeps held-out performance in a closed fold under the answer", page.evaluate("""() => {
+                const answer = document.getElementById('enso-outlook'), hind = document.getElementById('enso-hindcast');
+                const fold = hind && hind.querySelector(':scope > details.enso-fold-plate');
+                return !!answer.querySelector('.enso-hv-answer') && !!fold && !fold.open
+                    && fold.querySelector(':scope > summary').textContent.includes('How the model has performed')
+                    // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the track record is the first item of the Harvests evidence fold; the answer is followed by the crop table.
+                    // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the crop table opens the lens; the full answer plate and, after it, the track record sit in the evidence fold.
+                    && document.querySelector('#subview-ensoharvest > :not(.enso-story-lead)').id === 'enso-hvbars'  // 2026-12-22 (coordinator round 2): the change bars come before the crop table
+                    && answer.parentElement.id === 'enso-evfold-ensoharvest' && hind.parentElement === answer.parentElement
+                    && [...hind.parentElement.children].indexOf(hind) > [...hind.parentElement.children].indexOf(answer);
+            }"""))
         # 2026-10-01 (round 2): the causal path stops at Trade; access and IPC remain a separate baseline.
         # Exposure keeps two same-scenario panels, now with rightward linear concern scales.
         # 2026-10-01 (final audit): regression checks for the logic fixed this day, run on the page's own pure functions.
@@ -1654,66 +1660,68 @@ def main() -> int:
                 && !L.reportedFor('ZWE', 'wetter', re, now, [T('f', 'drought', 3, 'active', '2026-10-01', 'Drought')]).hit;
             return dir && prio && vocab && price && move && rpt;
         }"""))
-        check("Harvests chain is one rule with five nodes and a two-column absorb bracket; exposure has two linear same-scenario panels", page.evaluate("""() => {
-            const ch = document.querySelector('#enso-chain .enso-plate'), ex = document.querySelector('#enso-exabs .enso-plate');
-            if (!ch || !ex) return false;
-            const shock = [...ch.querySelectorAll('.enso-cp-flow > .enso-cp-node')];
-            const baseline = [...ch.querySelectorAll('.enso-cp-absorb-list > .enso-cp-absorb-node')];
-            const cards = [...shock, ...baseline], states = cards.map(c => {
-                const s = c.querySelectorAll(':scope .enso-cp-state');
-                return s.length === 1 ? s[0].textContent.trim().toUpperCase() : 'INVALID';
-            });
-            const fixed = /^(SCENARIO|PUBLISHED|MODELLED|OBSERVED|BEYOND PAST WINTERS|NOT YET MEASURED)$/;
-            const answerBullets = document.querySelectorAll('#enso-outlook .enso-hv-answer .enso-ol-lead .enso-bullets > li');
-            const ownMarks = [...ex.querySelectorAll('[data-exabs-panel="own"]')];
-            const gapMarks = [...ex.querySelectorAll('[data-exabs-panel="gap"]')];
-            const key = ch.querySelector('.enso-cp-key'), absorb = ch.querySelector('.enso-cp-absorb');
-            return shock.length === 5 && baseline.length === 2 && states.every(s => fixed.test(s))
-                && states[0] === 'SCENARIO' && states[1] === 'PUBLISHED' && /^(MODELLED|BEYOND PAST WINTERS)$/.test(states[2]) && states[3] === 'SCENARIO'
-                && /^(SCENARIO|NOT YET MEASURED)$/.test(states[4]) && states[5] === 'MODELLED' && states[6] === 'OBSERVED'
-                && shock.every(n => n.querySelectorAll('.enso-cp-value').length === 1 && n.querySelectorAll('.enso-cp-dot').length === 1)
-                && ch.querySelectorAll('.enso-cp-flow > .enso-cp-node .enso-cp-segment').length === 4
-                && !!key && (() => { const cls = el => [...el.classList].find(c => /^is-/.test(c)), used = new Set([...ch.querySelectorAll('.enso-cp-flow .enso-cp-segment')].map(cls)), keyed = [...key.querySelectorAll('svg')].map(cls);
-                    const NAME = {'is-observed': 'Observed', 'is-published': 'Published', 'is-modelled': 'Modelled', 'is-scenario': 'Scenario', 'is-extrapolated': 'Beyond past winters', 'is-unmeasured': 'Not yet measured'};
-                    return used.size > 0 && keyed.length === used.size && [...used].every(c => keyed.includes(c) && key.textContent.includes(NAME[c])) && !/Modelled, published or scenario/.test(key.textContent); })()
-                && !!absorb && /Ability to absorb \(existing vulnerability, not the scenario's impact\)/.test(absorb.textContent)
-                && !ch.querySelector('.enso-chain-card, .enso-chain-shock, .enso-chain-baseline')
-                && ch.querySelectorAll('details.enso-cp-details').length === 1
-                && ch.querySelector('details.enso-cp-details > summary').textContent.trim() === 'Details by stage'
-                && ch.querySelectorAll('.enso-cp-picker select[data-chain-pick]').length === 1 && !ch.querySelector('.enso-chain-chip')
-                && /forecast/.test(ch.textContent) && !/—/.test(ch.textContent + ex.textContent)
-                && ex.querySelectorAll('svg.enso-exabs-svg g[data-exabs-iso]').length >= 4 && /Panel A/.test(ex.textContent) && /Panel B/.test(ex.textContent)
-                && gapMarks.every(m => !!m.dataset.exabsCrop) && new Set(gapMarks.map(m => m.dataset.exabsIso + '|' + m.dataset.exabsCrop)).size === gapMarks.length
-                && !/satellite confirmation/i.test(ch.textContent) && ch.querySelector('.enso-cp-scroll[tabindex="0"]')
-                && /Same harvest scenario in both panels/.test(ex.textContent) && /under the scenario/.test(ex.textContent)
-                && /Modelled harvest loss [(]%[)]/.test(ex.textContent) && /Gap as % of normal annual consumption/.test(ex.textContent)
-                && ownMarks.length > 0 && gapMarks.length > 0 && [...ownMarks, ...gapMarks].every(m => +m.dataset.exabsX >= 0 && m.querySelector('title'))
-                && ownMarks.every(m => m.querySelector('text') && !/[−-][0-9]/.test(m.querySelector('text').textContent))
-                && /Linear scales start at zero/.test(ex.textContent) && !/square-root|enso-exabs-whisk/i.test(ex.innerHTML)
-                && new Set([...ex.querySelectorAll('svg.enso-exabs-svg circle')].map(c => c.getAttribute('r'))).size === 1
-                && ex.querySelectorAll('.enso-exabs-ipc > li').length + (ex.querySelector('.enso-exabs-ipc-none') ? 1 : 0) > 0
-                && ex.querySelectorAll('.enso-exabs-zone').length === 2 && ex.querySelectorAll('.enso-exabs-line').length === 2
-                && answerBullets.length <= 3 && ex.querySelectorAll('.enso-bullets > li').length === 0
-                && ex.querySelector('.enso-exabs-scroll[tabindex="0"]')
-                ;
-        }"""))
+        if tested:
+            check("Harvests chain is one rule with five nodes and a two-column absorb bracket; exposure has two linear same-scenario panels", page.evaluate("""() => {
+                const ch = document.querySelector('#enso-chain .enso-plate'), ex = document.querySelector('#enso-exabs .enso-plate');
+                if (!ch || !ex) return false;
+                const shock = [...ch.querySelectorAll('.enso-cp-flow > .enso-cp-node')];
+                const baseline = [...ch.querySelectorAll('.enso-cp-absorb-list > .enso-cp-absorb-node')];
+                const cards = [...shock, ...baseline], states = cards.map(c => {
+                    const s = c.querySelectorAll(':scope .enso-cp-state');
+                    return s.length === 1 ? s[0].textContent.trim().toUpperCase() : 'INVALID';
+                });
+                const fixed = /^(SCENARIO|PUBLISHED|MODELLED|OBSERVED|BEYOND PAST WINTERS|NOT YET MEASURED)$/;
+                const answerBullets = document.querySelectorAll('#enso-outlook .enso-hv-answer .enso-ol-lead .enso-bullets > li');
+                const ownMarks = [...ex.querySelectorAll('[data-exabs-panel="own"]')];
+                const gapMarks = [...ex.querySelectorAll('[data-exabs-panel="gap"]')];
+                const key = ch.querySelector('.enso-cp-key'), absorb = ch.querySelector('.enso-cp-absorb');
+                return shock.length === 5 && baseline.length === 2 && states.every(s => fixed.test(s))
+                    && states[0] === 'SCENARIO' && states[1] === 'PUBLISHED' && /^(MODELLED|BEYOND PAST WINTERS)$/.test(states[2]) && states[3] === 'SCENARIO'
+                    && /^(SCENARIO|NOT YET MEASURED)$/.test(states[4]) && states[5] === 'MODELLED' && states[6] === 'OBSERVED'
+                    && shock.every(n => n.querySelectorAll('.enso-cp-value').length === 1 && n.querySelectorAll('.enso-cp-dot').length === 1)
+                    && ch.querySelectorAll('.enso-cp-flow > .enso-cp-node .enso-cp-segment').length === 4
+                    && !!key && (() => { const cls = el => [...el.classList].find(c => /^is-/.test(c)), used = new Set([...ch.querySelectorAll('.enso-cp-flow .enso-cp-segment')].map(cls)), keyed = [...key.querySelectorAll('svg')].map(cls);
+                        const NAME = {'is-observed': 'Observed', 'is-published': 'Published', 'is-modelled': 'Modelled', 'is-scenario': 'Scenario', 'is-extrapolated': 'Beyond past winters', 'is-unmeasured': 'Not yet measured'};
+                        return used.size > 0 && keyed.length === used.size && [...used].every(c => keyed.includes(c) && key.textContent.includes(NAME[c])) && !/Modelled, published or scenario/.test(key.textContent); })()
+                    && !!absorb && /Ability to absorb \(existing vulnerability, not the scenario's impact\)/.test(absorb.textContent)
+                    && !ch.querySelector('.enso-chain-card, .enso-chain-shock, .enso-chain-baseline')
+                    && ch.querySelectorAll('details.enso-cp-details').length === 1
+                    && ch.querySelector('details.enso-cp-details > summary').textContent.trim() === 'Details by stage'
+                    && ch.querySelectorAll('.enso-cp-picker select[data-chain-pick]').length === 1 && !ch.querySelector('.enso-chain-chip')
+                    && /forecast/.test(ch.textContent) && !/—/.test(ch.textContent + ex.textContent)
+                    && ex.querySelectorAll('svg.enso-exabs-svg g[data-exabs-iso]').length >= 4 && /Panel A/.test(ex.textContent) && /Panel B/.test(ex.textContent)
+                    && gapMarks.every(m => !!m.dataset.exabsCrop) && new Set(gapMarks.map(m => m.dataset.exabsIso + '|' + m.dataset.exabsCrop)).size === gapMarks.length
+                    && !/satellite confirmation/i.test(ch.textContent) && ch.querySelector('.enso-cp-scroll[tabindex="0"]')
+                    && /Same harvest scenario in both panels/.test(ex.textContent) && /under the scenario/.test(ex.textContent)
+                    && /Modelled harvest loss [(]%[)]/.test(ex.textContent) && /Gap as % of normal annual consumption/.test(ex.textContent)
+                    && ownMarks.length > 0 && gapMarks.length > 0 && [...ownMarks, ...gapMarks].every(m => +m.dataset.exabsX >= 0 && m.querySelector('title'))
+                    && ownMarks.every(m => m.querySelector('text') && !/[−-][0-9]/.test(m.querySelector('text').textContent))
+                    && /Linear scales start at zero/.test(ex.textContent) && !/square-root|enso-exabs-whisk/i.test(ex.innerHTML)
+                    && new Set([...ex.querySelectorAll('svg.enso-exabs-svg circle')].map(c => c.getAttribute('r'))).size === 1
+                    && ex.querySelectorAll('.enso-exabs-ipc > li').length + (ex.querySelector('.enso-exabs-ipc-none') ? 1 : 0) > 0
+                    && ex.querySelectorAll('.enso-exabs-zone').length === 2 && ex.querySelectorAll('.enso-exabs-line').length === 2
+                    && answerBullets.length <= 3 && ex.querySelectorAll('.enso-bullets > li').length === 0
+                    && ex.querySelector('.enso-exabs-scroll[tabindex="0"]')
+                    ;
+            }"""))
         # 2026-10-02: the confirmation rail under the pipeline: one current step from a fixed set, a rule fold, no 0-100 score.
-        check("Harvests state rail: exactly one current step from the fixed set, rule fold present, no 0-100 score", page.evaluate("""() => {
-            const rail = document.querySelector('#enso-chain #enso-confirm-rail'); if (!rail) return false;
-            const steps = [...rail.querySelectorAll('.enso-cf-rail > .enso-cf-step')], cur = rail.querySelectorAll('.enso-cf-rail [aria-current="step"]');
-            const word = rail.querySelector('.enso-cf-word'), fold = rail.querySelector('details.enso-cf-fold');
-            const SET = ['Scenario', 'Emerging', 'Corroborated', 'Outcome evidence'];
-            return steps.length === 4 && steps.map(x => x.querySelector('.enso-cf-name').textContent.trim()).join() === SET.join()
-                && cur.length === 1 && rail.querySelectorAll('.enso-cf-step.is-current').length === 1 && cur[0].classList.contains('is-current')
-                && !!word && SET.includes(word.textContent.trim()) && word.textContent.trim() === cur[0].querySelector('.enso-cf-name').textContent.trim()
-                && rail.getAttribute('data-cf-state') === cur[0].getAttribute('data-cf-step') && word.textContent.trim().toLowerCase().startsWith(rail.getAttribute('data-cf-state'))
-                && !!fold && fold.querySelector('summary').textContent.trim() === 'How the state is set' && !fold.open
-                && /Outcome evidence.*Not reached|Reached/.test(rail.textContent) && !rail.querySelector('[data-cf-step="observed"]') && !/\\b(Observed|Realised)\\b/.test(steps.map(x => x.textContent).join())
-                && (!/Reached:/.test(rail.textContent) || /magnitude not confirmed/.test(rail.textContent))
-                && rail.querySelector('.enso-cf-title').textContent.trim() === 'Crop-risk confirmation: ' + word.textContent.trim() && word.closest('.enso-cf-title')
-                && rail.querySelectorAll('.enso-cfk > li').length === 5 && /Reported hazard/.test(rail.querySelector('.enso-cfk').textContent) && /JRC ASAP/.test(rail.querySelector('.enso-cfk').textContent) && /Crop Monitor/.test(rail.querySelector('.enso-cfk').textContent) && [...rail.querySelectorAll('.enso-cfk > li')].every(li => /^[✓✕–-]$/.test(li.querySelector('.enso-cfk-g').textContent.trim()))
-                && !/(\d{1,3}\s*\/\s*100|\bscore of\b|\b\d{1,3}\s*%\s*(confidence|likely))/i.test(rail.textContent) && !/—/.test(rail.textContent) && !/as_of/.test(rail.textContent);
-        }"""))
+        if tested:
+            check("Harvests state rail: exactly one current step from the fixed set, rule fold present, no 0-100 score", page.evaluate("""() => {
+                const rail = document.querySelector('#enso-chain #enso-confirm-rail'); if (!rail) return false;
+                const steps = [...rail.querySelectorAll('.enso-cf-rail > .enso-cf-step')], cur = rail.querySelectorAll('.enso-cf-rail [aria-current="step"]');
+                const word = rail.querySelector('.enso-cf-word'), fold = rail.querySelector('details.enso-cf-fold');
+                const SET = ['Scenario', 'Emerging', 'Corroborated', 'Outcome evidence'];
+                return steps.length === 4 && steps.map(x => x.querySelector('.enso-cf-name').textContent.trim()).join() === SET.join()
+                    && cur.length === 1 && rail.querySelectorAll('.enso-cf-step.is-current').length === 1 && cur[0].classList.contains('is-current')
+                    && !!word && SET.includes(word.textContent.trim()) && word.textContent.trim() === cur[0].querySelector('.enso-cf-name').textContent.trim()
+                    && rail.getAttribute('data-cf-state') === cur[0].getAttribute('data-cf-step') && word.textContent.trim().toLowerCase().startsWith(rail.getAttribute('data-cf-state'))
+                    && !!fold && fold.querySelector('summary').textContent.trim() === 'How the state is set' && !fold.open
+                    && /Outcome evidence.*Not reached|Reached/.test(rail.textContent) && !rail.querySelector('[data-cf-step="observed"]') && !/\\b(Observed|Realised)\\b/.test(steps.map(x => x.textContent).join())
+                    && (!/Reached:/.test(rail.textContent) || /magnitude not confirmed/.test(rail.textContent))
+                    && rail.querySelector('.enso-cf-title').textContent.trim() === 'Crop-risk confirmation: ' + word.textContent.trim() && word.closest('.enso-cf-title')
+                    && rail.querySelectorAll('.enso-cfk > li').length === 5 && /Reported hazard/.test(rail.querySelector('.enso-cfk').textContent) && /JRC ASAP/.test(rail.querySelector('.enso-cfk').textContent) && /Crop Monitor/.test(rail.querySelector('.enso-cfk').textContent) && [...rail.querySelectorAll('.enso-cfk > li')].every(li => /^[✓✕–-]$/.test(li.querySelector('.enso-cfk-g').textContent.trim()))
+                    && !/(\d{1,3}\s*\/\s*100|\bscore of\b|\b\d{1,3}\s*%\s*(confidence|likely))/i.test(rail.textContent) && !/—/.test(rail.textContent) && !/as_of/.test(rail.textContent);
+            }"""))
         # 2026-10-04: a hand-run build is not on the cron; before its next_review_due it is never "collector has not run".
         check("feed review line skips hand-run builds before their review date", page.evaluate("""async () => {
             const F = {enso_model: 'Crop fit', enso_hindcast: 'Past-winter test', enso_portfolio_hindcast: 'Portfolio past-winter test', enso_forecast_skill: 'Forecast track record',
@@ -1728,27 +1736,28 @@ def main() -> int:
             return n >= 5;
         }"""))
         # 2026-10-01 consolidation: the answer joins outlook baselines to forecast percentiles; the record winter is one tick.
-        check("Harvests answer prints neutral, USDA and forecast percentiles with one record-winter tick per row", page.evaluate("""async () => {
-            const O = (await (await fetch('data/enso_outlook.json')).json()).data;
-            const D = (await (await fetch('data/enso_distribution.json')).json()).data;
-            // 2026-12-15 (owner: "more crops"): exploratory rows moved to the weak-evidence fold; the table is Supported and Moderate only.
-            const eligible = D.pairs.filter(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return !r.in_season && r.model_quality.tier !== 'exploratory'; });
-            const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'; };
-            // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
-            const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
-            const dom = [...document.querySelectorAll('.enso-hv-row[data-k]')];
-            const rowsOk = dom.length === eligible.length && dom.every(d => {
-                const p = D.pairs.find(x => x.key === d.dataset.k), r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop);
-                const lab = d.querySelector('.enso-hv-track').getAttribute('aria-label');
-                // owner verdict 2026-12-14 (new crops): palm fruit and cane have no USDA series; the cell then says so.
-                return r && d.textContent.includes(unit(r.neutral_kt)) && (r.usda_kt == null ? d.textContent.includes('no current figure') : d.textContent.includes(unit(r.usda_kt)))
-                    && d.textContent.includes(n0(p.change_pct.p50)) && lab.includes(n0(p.change_pct.p05)) && lab.includes(n0(p.change_pct.p95))
-                    && d.querySelectorAll('.enso-hv-record').length === 1;
-            });
-            const txt = document.querySelector('.enso-outlook-plate').textContent;
-            return rowsOk && /Neutral baseline/.test(txt) && /USDA now/.test(txt) && /Forecast-implied change/.test(txt)
-                && txt.includes('extrapolation: no fitted winter here') && !document.querySelector('#enso-dist .enso-plate');
-        }"""))
+        if tested:
+            check("Harvests answer prints neutral, USDA and forecast percentiles with one record-winter tick per row", page.evaluate("""async () => {
+                const O = (await (await fetch('data/enso_outlook.json')).json()).data;
+                const D = (await (await fetch('data/enso_distribution.json')).json()).data;
+                // 2026-12-15 (owner: "more crops"): exploratory rows moved to the weak-evidence fold; the table is Supported and Moderate only.
+                const eligible = D.pairs.filter(p => { const r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop); return !r.in_season && r.model_quality.tier !== 'exploratory'; });
+                const unit = kt => { const a = Math.abs(kt); return a >= 1000 ? (a / 1000).toFixed(1) + ' million MT' : (Math.round(a) * 1000).toLocaleString('en-GB') + ' MT'; };
+                // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
+                const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
+                const dom = [...document.querySelectorAll('.enso-hv-row[data-k]')];
+                const rowsOk = dom.length === eligible.length && dom.every(d => {
+                    const p = D.pairs.find(x => x.key === d.dataset.k), r = O.rows_all.find(x => x.iso === p.iso && x.crop === p.crop);
+                    const lab = d.querySelector('.enso-hv-track').getAttribute('aria-label');
+                    // owner verdict 2026-12-14 (new crops): palm fruit and cane have no USDA series; the cell then says so.
+                    return r && d.textContent.includes(unit(r.neutral_kt)) && (r.usda_kt == null ? d.textContent.includes('no current figure') : d.textContent.includes(unit(r.usda_kt)))
+                        && d.textContent.includes(n0(p.change_pct.p50)) && lab.includes(n0(p.change_pct.p05)) && lab.includes(n0(p.change_pct.p95))
+                        && d.querySelectorAll('.enso-hv-record').length === 1;
+                });
+                const txt = document.querySelector('.enso-outlook-plate').textContent;
+                return rowsOk && /Neutral baseline/.test(txt) && /USDA now/.test(txt) && /Forecast-implied change/.test(txt)
+                    && txt.includes('extrapolation: no fitted winter here') && !document.querySelector('#enso-dist .enso-plate');
+            }"""))
         check("Harvests neutral baseline is the trend yield without the El Niño term: neutral is not USDA times the change", page.evaluate("""async () => {
             const O = (await (await fetch('data/enso_outlook.json')).json()).data;
             const rows = O.rows_all.filter(r => r.status === 'shown' && !r.in_season);
@@ -1757,10 +1766,11 @@ def main() -> int:
                     const r = rows.find(x => x.iso === w.iso && x.crop === w.crop); return r && Math.abs(w.loss_kt + r.change_kt_record) <= 1; });
         }"""))
         # 2026-10-01 consolidation: the heading no longer repeats USDA, model tiers or loss figures from the answer plate.
-        check("Harvests lens head does not duplicate the answer plate", page.evaluate("""() =>
-            !document.querySelector('.enso-view-heading .enso-lens-lede')
-            && !!document.querySelector('.enso-outlook-plate .enso-hv-grid')
-        """))
+        if tested:
+            check("Harvests lens head does not duplicate the answer plate", page.evaluate("""() =>
+                !document.querySelector('.enso-view-heading .enso-lens-lede')
+                && !!document.querySelector('.enso-outlook-plate .enso-hv-grid')
+            """))
         check("the shared evidence fold states maturity by surface once", page.evaluate("""() => {
             const d = document.querySelector('#tab-elnino .enso-evfold .enso-maturity'); if (!d) return false;  // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the band's trust notes moved into the evidence fold
             const rows = [...d.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.textContent.trim()).join('|'));
@@ -1811,38 +1821,40 @@ def main() -> int:
             return rows.length === Object.keys(M).length && rows.every(r => { const [k, v] = r.dataset.maturity.split(':'); return M[k] === v && r.cells[1].textContent.trim().length > 0 && !/status not in the data/.test(r.textContent); });
         }"""))
         # 2026-10-01 consolidation: the retired distribution container is empty; hindcast now follows the joined answer directly.
-        check("the replay plate sits in the open fold directly after the answer", page.evaluate("""() => {
-            const pl = document.querySelector('.enso-rp-plate'), pn = document.getElementById('subview-ensoharvest');
-            const kids = [...pn.children].map(c => c.id || c.className);
-            // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the replay fold leads the Harvests evidence fold.
-            const ev = document.getElementById('enso-evfold-ensoharvest');
-            // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): lead, crop table and change bars open the lens; in the fold the answer plate comes first, the replay after it.
-            const hk = ev ? [...ev.children].map(c => c.id) : [];
-            return !!pl && kids[0] === 'enso-lead-ensoharvest' && kids[1] === 'enso-hvbars' && /enso-mapgrid/.test(kids[2]) && kids[3] === 'enso-facts-ensoharvest' && kids[4] === 'enso-whopays' && kids[5] === 'enso-hitlist' /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it; the map follows the bars (it stood four screens down) */ && hk.indexOf('enso-outlook') === 1 && hk.indexOf('enso-hindcast') > 1
-                && !document.querySelector('#enso-dist .enso-plate') && /is-modelled/.test(pl.className);
-        }"""))
+        if tested:
+            check("the replay plate sits in the open fold directly after the answer", page.evaluate("""() => {
+                const pl = document.querySelector('.enso-rp-plate'), pn = document.getElementById('subview-ensoharvest');
+                const kids = [...pn.children].map(c => c.id || c.className);
+                // 2026-12-16 (owner: "barely changed in logic and design"; one named evidence fold per lens): the replay fold leads the Harvests evidence fold.
+                const ev = document.getElementById('enso-evfold-ensoharvest');
+                // 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): lead, crop table and change bars open the lens; in the fold the answer plate comes first, the replay after it.
+                const hk = ev ? [...ev.children].map(c => c.id) : [];
+                return !!pl && kids[0] === 'enso-lead-ensoharvest' && kids[1] === 'enso-hvbars' && /enso-mapgrid/.test(kids[2]) && kids[3] === 'enso-facts-ensoharvest' && kids[4] === 'enso-whopays' && kids[5] === 'enso-hitlist' /* 2026-12-25 design round (owner: "think what should be first there"): the picture comes first, the figures behind the headline stand in their own block right under it; the map follows the bars (it stood four screens down) */ && hk.indexOf('enso-outlook') === 1 && hk.indexOf('enso-hindcast') > 1
+                    && !document.querySelector('#enso-dist .enso-plate') && /is-modelled/.test(pl.className);
+            }"""))
         # 2026-10-01 consolidation: forecast percentiles, extrapolation share and optional capped response live in the answer plate.
-        check("Harvests answer prints distribution ranges, extrapolation share and any capped-response ticks", page.evaluate("""async () => {
-            const D = (await (await fetch('data/enso_distribution.json')).json()).data;
-            const O = (await (await fetch('data/enso_outlook.json')).json()).data;
-            const plate = document.querySelector('.enso-hv-answer'); if (!plate) return false;
-            const rows = [...plate.querySelectorAll('.enso-hv-row[data-k]')];
-            // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
-            const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
-            // owner verdict 2026-12-14 (new crops): the 5-8 bound is for grain rows; cash and tree crops sit in their own folded group.
-            const grainN = rows.filter(r => !r.classList.contains('is-cash')).length;
-            return grainN >= 5 && grainN <= 8 && rows.every(r => {
-                const p = D.pairs.find(q => q.key === r.dataset.k); if (!p) return false;
-                const o = O.rows_all.find(q => q.iso === p.iso && q.crop === p.crop), c = p.change_pct;
-                const cp = p.change_pct_capped != null ? p.change_pct_capped : o.change_pct_capped;
-                const capped = typeof cp === 'number' || cp && (typeof cp.p50 === 'number' || typeof cp.median === 'number');
-                const lab = r.querySelector('.enso-hv-track').getAttribute('aria-label');
-                return r.textContent.includes(n0(c.p50)) && lab.includes(n0(c.p05)) && lab.includes(n0(c.p95))
-                    && (!!r.querySelector('.enso-hv-capped') === capped);
-            }) && plate.textContent.includes(Math.round(D.target.prob_oni_above_record * 100) + '% of simulated winters exceed ONI +' + D.target.record_oni.toFixed(1))
-                && plate.textContent.includes('extrapolation: no fitted winter here') && plate.dataset.kind !== 'observed'
-                && !!plate.querySelector('details.enso-evidence-note') && !document.querySelector('#enso-dist .enso-plate');
-        }"""))
+        if tested:
+            check("Harvests answer prints distribution ranges, extrapolation share and any capped-response ticks", page.evaluate("""async () => {
+                const D = (await (await fetch('data/enso_distribution.json')).json()).data;
+                const O = (await (await fetch('data/enso_outlook.json')).json()).data;
+                const plate = document.querySelector('.enso-hv-answer'); if (!plate) return false;
+                const rows = [...plate.querySelectorAll('.enso-hv-row[data-k]')];
+                // owner verdict 2026-12-14 (new crops): Malaysia palm p95 is -0.3, which the page prints as 0%; sign follows the rounded value.
+                const n0 = v => { const a = Math.abs(v).toFixed(0); return (a === '0' ? '' : v > 0 ? '+' : '-') + a + '%'; };
+                // owner verdict 2026-12-14 (new crops): the 5-8 bound is for grain rows; cash and tree crops sit in their own folded group.
+                const grainN = rows.filter(r => !r.classList.contains('is-cash')).length;
+                return grainN >= 5 && grainN <= 8 && rows.every(r => {
+                    const p = D.pairs.find(q => q.key === r.dataset.k); if (!p) return false;
+                    const o = O.rows_all.find(q => q.iso === p.iso && q.crop === p.crop), c = p.change_pct;
+                    const cp = p.change_pct_capped != null ? p.change_pct_capped : o.change_pct_capped;
+                    const capped = typeof cp === 'number' || cp && (typeof cp.p50 === 'number' || typeof cp.median === 'number');
+                    const lab = r.querySelector('.enso-hv-track').getAttribute('aria-label');
+                    return r.textContent.includes(n0(c.p50)) && lab.includes(n0(c.p05)) && lab.includes(n0(c.p95))
+                        && (!!r.querySelector('.enso-hv-capped') === capped);
+                }) && plate.textContent.includes(Math.round(D.target.prob_oni_above_record * 100) + '% of simulated winters exceed ONI +' + D.target.record_oni.toFixed(1))
+                    && plate.textContent.includes('extrapolation: no fitted winter here') && plate.dataset.kind !== 'observed'
+                    && !!plate.querySelector('details.enso-evidence-note') && !document.querySelector('#enso-dist .enso-plate');
+            }"""))
         check("Distribution percentiles are ordered and the aggregate sits inside its pairs' range", page.evaluate("""async () => {
             const D = (await (await fetch('data/enso_distribution.json')).json()).data;
             const ord = c => ['p05','p10','p25','p50','p75','p90','p95'].every((k, i, a) => i === 0 || c[a[i - 1]] <= c[k]) && c.prob_fall >= 0 && c.prob_fall <= 1;
@@ -1866,86 +1878,90 @@ def main() -> int:
         page.evaluate("showTab('ensomoney')")
         page.wait_for_selector('#subview-ensomoney.active #enso-c-record', state='attached')
         # 2026-10-01 consolidation: trade loss, replacement and access are one five-row country summary; full detail stays folded.
-        check("Market absorption answers for one selected country and crop with four labelled levels (need, usual suppliers on one need-scale bar, the crop's global headroom as a number from the file, confirmed deliverable not confirmed, with delivery checks from the loaded feeds) and a Prices link over three market columns, a five-column comparison table, the seven-column detail folded, and validated access lines", page.evaluate("""async () => {
-            const R = (await (await fetch('data/enso_replacement.json')).json()).data;
-            const T = (await (await fetch('data/ref/access_thresholds.json')).json()).data;
-            const pl = document.querySelector('.enso-absorb-plate'); if (!pl) return false;
-            const cmp = pl.querySelector('table.awb-table'), rows = cmp ? [...cmp.querySelectorAll('tbody tr')] : []; if (!cmp) return false;  // 2026-12-16 (owner: absorb block "as table/small chart per exposed importer"): one row per importer and crop
-            const want = new Set(R.pairs.flatMap(p => p.buyers.map(b => b.iso)));
-            const fold = pl.querySelector('details.pr2-calc');
-            const detail = [...pl.querySelectorAll('.enso-absorb-detail tbody tr')];
-            const groups = [...pl.querySelectorAll('.pr2-group-h')].map(x => x.textContent);
-            const labels = [...pl.querySelectorAll('.pr2-ladder .pr2-label')].map(x => x.textContent);
-            const bar = pl.querySelector('.pr2-absorb-track');
-            return !!fold && !fold.open && cmp.querySelectorAll('thead th').length === 6 && rows.length >= want.size
-                && groups.join('|') === 'Physical absorption|Market and households'
-                && labels.join('|') === 'Price signal|Economic access|People in IPC Phase 3+'
-                && !!bar && !!bar.querySelector('.pr2-absorb-full') && !bar.querySelector('.pr2-head-mark') && /Potential import need under a scenario/i.test(pl.querySelector('.pr2-absorb').textContent)
-                && [...pl.querySelectorAll('.pr2-absorb .pr2-lvl > .pr2-label')].map(x => x.textContent).join('|') === 'Needed|Plausible through usual suppliers|Available globally, shared by every buyer|Confirmed deliverable'
-                && (() => { const crop = (pl.querySelector('#pr2-pay-select').value || '').split('|')[1], G = R.aggregate[crop].mid.open, g = pl.querySelector('.pr2-lvl.is-global');
-                    const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
-                    return !!g && g.querySelector('.pr2-figure').textContent === kt(G.headroom_total_kt) && g.textContent.includes(G.headroom_exporters + ' exporters') && g.textContent.includes(kt(G.headroom_left_kt) + ' left after all buyers in the scenario'); })()
-                && pl.querySelector('.pr2-lvl.is-confirmed .pr2-figure').textContent === 'not confirmed'
-                // 2026-12-16 (owner: one chain across the lenses): the plate now opens Shipping, so its pointer goes on to Prices. 2026-12-24: on Harvests now.
-                && !!pl.querySelector('.pr2-absorb [data-goto-lens="ensomoney"]') && !!pl.closest('#subview-ensoharvest')
-                && !/capacity ceiling|capacity exists/i.test(pl.textContent)
-                && !!pl.querySelector('.pr2-answer') && !!pl.querySelector('.pr2-verdict-line') && !!pl.querySelector('#pr2-pay-select')
-                && fold.querySelector('.enso-absorb-table') && detail.length >= want.size && detail.every(r => r.cells.length === 7 && /Usual suppliers/.test(r.cells[2].textContent) && /Drawn from global headroom/.test(r.cells[2].textContent))
-                && !pl.querySelector(':scope > .plate-body > .enso-absorb-table')
-                && (() => { const t = pl.querySelector('.pr2-lvl.is-confirmed').textContent;  // 2026-10-04: checks, not a blanket "not modelled"
-                    return /Port of .+ dry bulk unloaded|No gateway port for .+ is monitored here/.test(t) && /Export measure in force|No export measure on/.test(t)
-                        && (!R.freight_signal || /Grain freight, .+\/MT/.test(t)) && t.includes('Not in the loaded feeds: contracts and tenders'); })()
-                && (() => { const u = pl.querySelector('.pr2-lvl.is-usual').textContent; return /From .+ \\d|usual suppliers cannot step up|No usual supplier of/.test(u); })()
-                && pl.textContent.includes('Theoretical export headroom: a ceiling on what exporters could ship, not a confirmed route: landlocked access, ports, contracts, grain type (white vs yellow maize) and freight are not modelled.')
-                && pl.textContent.includes('line ' + T.lines.economic_access.line + ' · validated')
-                && pl.textContent.includes('line ' + T.lines.ipc_phase3plus_pct.line + '% · validated')
-                && pl.textContent.includes('The scenario does not imply a food crisis.') && /own shortfall/.test(cmp.textContent)
-                && rows.every(r => /^(thin|exposed|covered|n\\/a)$/.test(r.cells[5].textContent.trim()) && /^\\d+$|^n\\/a$/.test(r.cells[3].textContent.trim()) && /% of .+ need|^n\\/a/.test(r.cells[4].textContent))
-                && (fold.textContent.match(/Display band, not a validated threshold/g) || []).length === 2
-                && !document.querySelector('#enso-replace .enso-plate, .enso-access-plate');
-        }"""))
-        check("Who absorbs the loss keeps context unflagged and the line evidence folded", page.evaluate("""async () => {
-            const T = (await (await fetch('data/ref/access_thresholds.json')).json()).data, pl = document.querySelector('.enso-absorb-plate');
-            const fold = [...pl.querySelectorAll('details.enso-evidence-note')].find(d => /Where the lines come from/.test(d.querySelector('summary').textContent));
-            return !!fold && !fold.open && fold.textContent.includes('AUC ' + T.price_shock_primary.economic_access.auc.toFixed(2))
-                && /Import dependence/.test(pl.textContent) && /Grain reserve/.test(pl.textContent)
-                && pl.querySelectorAll('.enso-absorb-table tbody tr .enso-acc-track u').length > 0;
-        }"""))
+        if tested:
+            check("Market absorption answers for one selected country and crop with four labelled levels (need, usual suppliers on one need-scale bar, the crop's global headroom as a number from the file, confirmed deliverable not confirmed, with delivery checks from the loaded feeds) and a Prices link over three market columns, a five-column comparison table, the seven-column detail folded, and validated access lines", page.evaluate("""async () => {
+                const R = (await (await fetch('data/enso_replacement.json')).json()).data;
+                const T = (await (await fetch('data/ref/access_thresholds.json')).json()).data;
+                const pl = document.querySelector('.enso-absorb-plate'); if (!pl) return false;
+                const cmp = pl.querySelector('table.awb-table'), rows = cmp ? [...cmp.querySelectorAll('tbody tr')] : []; if (!cmp) return false;  // 2026-12-16 (owner: absorb block "as table/small chart per exposed importer"): one row per importer and crop
+                const want = new Set(R.pairs.flatMap(p => p.buyers.map(b => b.iso)));
+                const fold = pl.querySelector('details.pr2-calc');
+                const detail = [...pl.querySelectorAll('.enso-absorb-detail tbody tr')];
+                const groups = [...pl.querySelectorAll('.pr2-group-h')].map(x => x.textContent);
+                const labels = [...pl.querySelectorAll('.pr2-ladder .pr2-label')].map(x => x.textContent);
+                const bar = pl.querySelector('.pr2-absorb-track');
+                return !!fold && !fold.open && cmp.querySelectorAll('thead th').length === 6 && rows.length >= want.size
+                    && groups.join('|') === 'Physical absorption|Market and households'
+                    && labels.join('|') === 'Price signal|Economic access|People in IPC Phase 3+'
+                    && !!bar && !!bar.querySelector('.pr2-absorb-full') && !bar.querySelector('.pr2-head-mark') && /Potential import need under a scenario/i.test(pl.querySelector('.pr2-absorb').textContent)
+                    && [...pl.querySelectorAll('.pr2-absorb .pr2-lvl > .pr2-label')].map(x => x.textContent).join('|') === 'Needed|Plausible through usual suppliers|Available globally, shared by every buyer|Confirmed deliverable'
+                    && (() => { const crop = (pl.querySelector('#pr2-pay-select').value || '').split('|')[1], G = R.aggregate[crop].mid.open, g = pl.querySelector('.pr2-lvl.is-global');
+                        const kt = v => v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : (Math.round(v) * 1000).toLocaleString('en-GB') + ' MT';
+                        return !!g && g.querySelector('.pr2-figure').textContent === kt(G.headroom_total_kt) && g.textContent.includes(G.headroom_exporters + ' exporters') && g.textContent.includes(kt(G.headroom_left_kt) + ' left after all buyers in the scenario'); })()
+                    && pl.querySelector('.pr2-lvl.is-confirmed .pr2-figure').textContent === 'not confirmed'
+                    // 2026-12-16 (owner: one chain across the lenses): the plate now opens Shipping, so its pointer goes on to Prices. 2026-12-24: on Harvests now.
+                    && !!pl.querySelector('.pr2-absorb [data-goto-lens="ensomoney"]') && !!pl.closest('#subview-ensoharvest')
+                    && !/capacity ceiling|capacity exists/i.test(pl.textContent)
+                    && !!pl.querySelector('.pr2-answer') && !!pl.querySelector('.pr2-verdict-line') && !!pl.querySelector('#pr2-pay-select')
+                    && fold.querySelector('.enso-absorb-table') && detail.length >= want.size && detail.every(r => r.cells.length === 7 && /Usual suppliers/.test(r.cells[2].textContent) && /Drawn from global headroom/.test(r.cells[2].textContent))
+                    && !pl.querySelector(':scope > .plate-body > .enso-absorb-table')
+                    && (() => { const t = pl.querySelector('.pr2-lvl.is-confirmed').textContent;  // 2026-10-04: checks, not a blanket "not modelled"
+                        return /Port of .+ dry bulk unloaded|No gateway port for .+ is monitored here/.test(t) && /Export measure in force|No export measure on/.test(t)
+                            && (!R.freight_signal || /Grain freight, .+\/MT/.test(t)) && t.includes('Not in the loaded feeds: contracts and tenders'); })()
+                    && (() => { const u = pl.querySelector('.pr2-lvl.is-usual').textContent; return /From .+ \\d|usual suppliers cannot step up|No usual supplier of/.test(u); })()
+                    && pl.textContent.includes('Theoretical export headroom: a ceiling on what exporters could ship, not a confirmed route: landlocked access, ports, contracts, grain type (white vs yellow maize) and freight are not modelled.')
+                    && pl.textContent.includes('line ' + T.lines.economic_access.line + ' · validated')
+                    && pl.textContent.includes('line ' + T.lines.ipc_phase3plus_pct.line + '% · validated')
+                    && pl.textContent.includes('The scenario does not imply a food crisis.') && /own shortfall/.test(cmp.textContent)
+                    && rows.every(r => /^(thin|exposed|covered|n\\/a)$/.test(r.cells[5].textContent.trim()) && /^\\d+$|^n\\/a$/.test(r.cells[3].textContent.trim()) && /% of .+ need|^n\\/a/.test(r.cells[4].textContent))
+                    && (fold.textContent.match(/Display band, not a validated threshold/g) || []).length === 2
+                    && !document.querySelector('#enso-replace .enso-plate, .enso-access-plate');
+            }"""))
+        if tested:
+            check("Who absorbs the loss keeps context unflagged and the line evidence folded", page.evaluate("""async () => {
+                const T = (await (await fetch('data/ref/access_thresholds.json')).json()).data, pl = document.querySelector('.enso-absorb-plate');
+                const fold = [...pl.querySelectorAll('details.enso-evidence-note')].find(d => /Where the lines come from/.test(d.querySelector('summary').textContent));
+                return !!fold && !fold.open && fold.textContent.includes('AUC ' + T.price_shock_primary.economic_access.auc.toFixed(2))
+                    && /Import dependence/.test(pl.textContent) && /Grain reserve/.test(pl.textContent)
+                    && pl.querySelectorAll('.enso-absorb-table tbody tr .enso-acc-track u').length > 0;
+            }"""))
         # 2026-09-30 replacement engine (data/enso_replacement.json, scripts/build_enso_replacement.py): the file's own
         # arithmetic is gated (conservation per buyer, no source past its headroom, no banned or short exporter used),
         # and the plate must print the file's numbers.
-        check("replacement file: replaced + residual = need for every buyer, case and scope; no source above its headroom; no banned or fitted-short exporter used", page.evaluate("""async () => {
-            const R = (await (await fetch('data/enso_replacement.json')).json()).data;
-            const O = (await (await fetch('data/enso_outlook.json')).json()).data, X = (await (await fetch('data/trade_restrictions.json')).json()).data;
-            const rx = c => c === 'corn' ? /maize|corn/i : new RegExp(c, 'i'), today = new Date().toISOString().slice(0, 10);
-            let bad = [];
-            const used = {};
-            R.pairs.forEach(p => p.buyers.forEach(b => Object.keys(b.cases).forEach(k => ['usual', 'open'].forEach(sc => {
-                const c = b.cases[k][sc];
-                if (Math.abs(c.replaced_kt + c.residual_kt - b.need_kt) > 0.06 || c.residual_kt < -0.001) bad.push('conserve ' + p.iso + '>' + b.iso + ' ' + k + sc);
-                c.replaced.forEach(l => {
-                    const q = p.crop + k + sc + l.from; used[q] = (used[q] || 0) + l.kt;
-                    if (X.some(m => m.iso === l.from && /ban/i.test(m.measure) && rx(p.crop).test(m.commodity) && m.status !== 'historical' && (!m.ends_date || m.ends_date >= today))) bad.push('banned ' + l.from);
-                    if (O.rows_all.some(r => r.iso === l.from && r.crop === p.crop && r.status === 'shown' && r.change_pct_record < 0)) bad.push('short ' + l.from);
-                });
-            }))));
-            R.exporters.forEach(e => Object.keys(e.cases).forEach(ck => {
-                const [k, sc] = ck.split('_'), u = used[e.crop + k + sc + e.iso] || 0;
-                if (u > e.cases[ck].headroom_kt + 0.5 * R.pairs.length) bad.push('headroom ' + e.iso + ' ' + ck);
-            }));
-            window.__replBad = bad;
-            return R.pairs.length > 0 && bad.length === 0;
-        }"""), str(page.evaluate("window.__replBad")))
+        if tested:
+            check("replacement file: replaced + residual = need for every buyer, case and scope; no source above its headroom; no banned or fitted-short exporter used", page.evaluate("""async () => {
+                const R = (await (await fetch('data/enso_replacement.json')).json()).data;
+                const O = (await (await fetch('data/enso_outlook.json')).json()).data, X = (await (await fetch('data/trade_restrictions.json')).json()).data;
+                const rx = c => c === 'corn' ? /maize|corn/i : new RegExp(c, 'i'), today = new Date().toISOString().slice(0, 10);
+                let bad = [];
+                const used = {};
+                R.pairs.forEach(p => p.buyers.forEach(b => Object.keys(b.cases).forEach(k => ['usual', 'open'].forEach(sc => {
+                    const c = b.cases[k][sc];
+                    if (Math.abs(c.replaced_kt + c.residual_kt - b.need_kt) > 0.06 || c.residual_kt < -0.001) bad.push('conserve ' + p.iso + '>' + b.iso + ' ' + k + sc);
+                    c.replaced.forEach(l => {
+                        const q = p.crop + k + sc + l.from; used[q] = (used[q] || 0) + l.kt;
+                        if (X.some(m => m.iso === l.from && /ban/i.test(m.measure) && rx(p.crop).test(m.commodity) && m.status !== 'historical' && (!m.ends_date || m.ends_date >= today))) bad.push('banned ' + l.from);
+                        if (O.rows_all.some(r => r.iso === l.from && r.crop === p.crop && r.status === 'shown' && r.change_pct_record < 0)) bad.push('short ' + l.from);
+                    });
+                }))));
+                R.exporters.forEach(e => Object.keys(e.cases).forEach(ck => {
+                    const [k, sc] = ck.split('_'), u = used[e.crop + k + sc + e.iso] || 0;
+                    if (u > e.cases[ck].headroom_kt + 0.5 * R.pairs.length) bad.push('headroom ' + e.iso + ' ' + ck);
+                }));
+                window.__replBad = bad;
+                return R.pairs.length > 0 && bad.length === 0;
+            }"""), str(page.evaluate("window.__replBad")))
         # 2026-10-01 consolidation: replacement cases are summaries in the market-absorption plate, not a second plate.
-        check("Market absorption prints usual and global-capacity outcomes from the replacement file", page.evaluate("""async () => {
-            const R = (await (await fetch('data/enso_replacement.json')).json()).data;
-            const pl = document.querySelector('#enso-whopays .enso-absorb-plate'); if (!pl) return false;
-            const txt = pl.textContent, open = Object.values(R.aggregate).reduce((n, c) => n + c.mid.open.residual_kt, 0);
-            return pl.classList.contains('is-modelled') && txt.includes('Who runs short if the harvest fails') && txt.includes('Who absorbs the loss')
-                && txt.includes('Usual suppliers') && txt.includes('Global export headroom') && txt.includes('usual suppliers')
-                && (open >= 1 || txt.includes('nothing short')) && /export headroom/.test(txt)
-                && !document.querySelector('#enso-replace .enso-plate') && getComputedStyle(pl).borderTopLeftRadius === '0px';
-        }"""))
+        if tested:
+            check("Market absorption prints usual and global-capacity outcomes from the replacement file", page.evaluate("""async () => {
+                const R = (await (await fetch('data/enso_replacement.json')).json()).data;
+                const pl = document.querySelector('#enso-whopays .enso-absorb-plate'); if (!pl) return false;
+                const txt = pl.textContent, open = Object.values(R.aggregate).reduce((n, c) => n + c.mid.open.residual_kt, 0);
+                return pl.classList.contains('is-modelled') && txt.includes('Who runs short if the harvest fails') && txt.includes('Who absorbs the loss')
+                    && txt.includes('Usual suppliers') && txt.includes('Global export headroom') && txt.includes('usual suppliers')
+                    && (open >= 1 || txt.includes('nothing short')) && /export headroom/.test(txt)
+                    && !document.querySelector('#enso-replace .enso-plate') && getComputedStyle(pl).borderTopLeftRadius === '0px';
+            }"""))
         # 2026-09-24: past El Niños and world prices are one dot plot; food inflation by country is the
         # map and its ranked list only (the bar chart and 37-row table repeated it).
         # 2026-09-30 court verdict: the world-price event study, the published models and the other drivers are one fold,
@@ -2138,13 +2154,18 @@ def main() -> int:
                 m.options[k] === false && !m[k].enabled()) && m.dragging.enabled();
         }"""))
         page.locator('#enso-mapwrap [data-z="0"]').click()
+        page.wait_for_timeout(500)
         initial_zoom = page.evaluate("_stageHMap.getZoom()")
         page.locator('#enso-mapwrap [data-z="1"]').click()
+        page.wait_for_timeout(500)
         zoomed = page.evaluate("_stageHMap.getZoom()")
         page.locator('#enso-mapwrap [data-z="-1"]').click()
+        page.wait_for_timeout(500)
         zoomed_out = page.evaluate("_stageHMap.getZoom()")
         page.locator('#enso-mapwrap [data-z="1"]').click()
+        page.wait_for_timeout(500)
         page.locator('#enso-mapwrap [data-z="0"]').click()
+        page.wait_for_timeout(500)
         check("Stage H plate buttons zoom in, zoom out and reset", zoomed == initial_zoom + 1
               and zoomed_out == initial_zoom and page.evaluate("_stageHMap.getZoom()") == initial_zoom)  # 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): reset returns to the fitted zoom, which follows the wider column (no rail gutter)
         # The controls sentence lives in the Ocean fold only (2026-09-22); the
@@ -3243,7 +3264,8 @@ def main() -> int:
                 && /Sentinel-2 cloudless 2024 by EOX/.test(credit.textContent) && /CC BY-NC-SA 4\.0/.test(credit.textContent);
             return ok ? true : JSON.stringify({weakOk, apart, chipsOk, dashed, img: !!img, credit: !!credit});
         }""")
-        check("Harvests weak-evidence fold, satellite chips linking to the map report, Sentinel-2 ground with credit", weak is True, str(weak))
+        if tested:
+            check("Harvests weak-evidence fold, satellite chips linking to the map report, Sentinel-2 ground with credit", weak is True, str(weak))
         check("published direction and coverage distinctions share one closed fold", page.evaluate("""() => {
             const fold = document.querySelector('#enso-pubfx > details.enso-pubfx-fold');
             return !!fold && !fold.open && fold.querySelector(':scope > summary').textContent.includes('Regions where published studies expect an effect, direction only')
@@ -3307,8 +3329,9 @@ def main() -> int:
                     calOpen: !document.querySelector('#enso-calendar details.enso-cal-fold') && shortRows === calRows && allRows === cal.querySelectorAll('.cal-row:not(.cal-head)').length && allRows > shortRows,
                     calH: Math.round(plateH)};
         }""")
-        check("2027 plate: short lede, at most three bullets and one range key",
-              audit["lede"] and audit["bullets"] and audit["key"], str(audit))
+        if tested:
+            check("2027 plate: short lede, at most three bullets and one range key",
+                  audit["lede"] and audit["bullets"] and audit["key"], str(audit))
         check("no per-country fold remains; the calendar is open with the outlook's pairs first",
               # 2026-12-15 (round 2 leftover: basis tag on the calendar): the "2027 change at ONI +2.5" tag adds one key line, so 520 -> 545.
               audit["noCoefPlate"] and audit["calOpen"] and audit["calH"] <= 545, str(audit))

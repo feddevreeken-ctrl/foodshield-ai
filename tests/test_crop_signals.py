@@ -386,6 +386,11 @@ def test_how_often_is_the_share_of_years_this_dry_or_drier():
     assert B.how_often(-2.9, "dry") == ", as dry as this less than once in 40 years"
 
 
+def test_no_percentage_of_a_handful_of_flags():
+    by = json.loads((B.DATA_DIR / "crop_signals.json").read_text())["data"]["chance_record"]["by_crop"]
+    assert by and all((v["right_pct"] is None) == (v["flags"] < 10) for v in by.values())
+
+
 if __name__ == "__main__":   # plain `python3 tests/test_crop_signals.py` runs every test (no pytest needed)
     fails = 0
     for _n, _f in sorted(globals().items()):
