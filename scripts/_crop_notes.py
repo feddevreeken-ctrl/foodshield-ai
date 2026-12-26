@@ -7,7 +7,7 @@ import _crop_ladder as CL
 
 ASAP_DAYS = 75          # JRC judges once a month; two rounds missed is too old to stand beside today's levels
 ASAP_NEEDS = {1: 2, 2: 3}      # hotspot: our Monitor or higher agrees; major hotspot: Warning or higher
-TROUBLE = re.compile(r"deficit|below[- ]average|below average|poor (?!house)|failure|drought|dryness|dry spell|flood|reduced|delay|low (yield|productiv|biomass)", re.I)
+TROUBLE = re.compile(r"deficit|below[- ]average|below average|poor\b(?! house)|failure|drought|dryness|dry spell|flood|reduced|delay|low (yield|productiv|biomass)", re.I)
 JRC_URL = "https://agricultural-production-hotspots.ec.europa.eu/"
 
 
@@ -48,6 +48,7 @@ def outside(asap, regions, today):
             continue
         said = re.split(r"(?<=[a-z)%]\.)\s+", " ".join(re.sub(r"\[?https?://[^\s\]]+\]?", "", str(a.get("comment") or "")).split()))
         first = next((x for x in said if TROUBLE.search(x)), "")
+        first = first.replace("dekads", "ten-day periods")
         first = re.sub(r"^(However|Moreover|In addition|Additionally|Furthermore), (.)", lambda m: m[2].upper(), first)      # the sentence that says why; without one, the label and the link do
         out[iso] = {"code": code, "label": "major hotspot" if code == 2 else "hotspot", "date": day, "text": first[:320].rstrip() + ("..." if len(first) > 320 else ""),
                     "our_level": CL.STEPS[best[iso]] if iso in best else None, "gap": best.get(iso, 0) < ASAP_NEEDS[code],
