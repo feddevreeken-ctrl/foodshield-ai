@@ -76,7 +76,7 @@ WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 DRY_SEASON_MM = 25        # a season shortfall under this many mm is a large percentage of very little rain: not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45, "storm_regions.json": 3, "trade_policy_reports.json": 45,
+MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "asap.json": 75, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45, "storm_regions.json": 3, "trade_policy_reports.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 # a share of the crop map that a national source contradicts: the region then carries no share
@@ -1097,6 +1097,8 @@ def crop_stress(sig, crop, cal, lat, lon, today, season, refs, rain_rec, series,
     if sig.get("irrigated_pct") is not None:   # canals and wells water this crop: neither rain nor soil modelled from rain shows its shortage
         (sig.get("sens") or {}).pop("dry", None)
         earlier = [e for e in earlier if e["side"] != "dry"]
+    heat = CS.limit(crop, "heat", panel)
+    sig["heat_limit_c"] = heat[0] if heat else None      # so the page can tell "no limit published" from "not read now"
     if temps:
         newest = date.fromisoformat(temps["_meta"]["newest"])
         cell = (int((lat + 90) * 2), int(((lon + 360) % 360) * 2))   # as build_temp_day_counts.cell
@@ -1552,6 +1554,8 @@ def add_disruption(today, problems, regions, country_crops):
             print(f"[WARN] crop_signals: {name} {p}; its disruptions are left out this run")
         got[name] = None if p else (d or {}).get(key) if key else d
     c, s, r, reports, storms = got.values()
+    if c and not any(isinstance(v, dict) and "crop_trigger" in v for v in c.values()):
+        problems["hapi_conflict.json"] = "written by an older collector without crop_trigger; no conflict shows this run"
     shares = {(iso, x["crop"]): (x.get("trade") or {}).get("exports_share") for iso, xs in country_crops.items() for x in xs}
     return CD.build(today, c, s, r, regions, reports, storms, shares)
 

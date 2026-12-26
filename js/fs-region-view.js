@@ -192,7 +192,7 @@
   /* Readings that set no level, and what is never read for this crop. */
   function seen(cr) {
     var hd = (cr.signals || {}).hot_days;
-    return (FSCrop.notedHtml ? FSCrop.notedHtml(cr) : '') + (hd || cr.state ? '' : '<p class="frv-meta">Heat is not read for ' + esc(crLabel(cr)) + ': we have no published limit for it.</p>');
+    return (FSCrop.notedHtml ? FSCrop.notedHtml(cr) : '') + (hd || cr.state ? '' : '<p class="frv-meta">' + ((cr.signals || {}).heat_limit_c == null ? 'Heat is not read for ' + esc(crLabel(cr)) + ': we have no published limit for it.' : 'Heat is not read now. For ' + esc(crLabel(cr)) + ' days above ' + cr.signals.heat_limit_c + ' °C count in the stages where they do harm.') + '</p>');
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */
   function causes(parts) {

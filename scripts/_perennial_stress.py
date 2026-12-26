@@ -51,6 +51,7 @@ DAYS = (31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 FIRST = 1981 * 12                    # month number = year * 12 + month - 1
 BASE = range(1991, 2021)
 WATCH, MONITOR = (0.20, 0.05), (0.10, 0.10)   # (rank among 1991-2020, extra shortage as a share of the need)
+DRIER_MM = 25                        # this much more shortage than usual, and half as much again, is named as drier than usual; it sets no level (our choice)
 FAR = 0.20                           # a shortage this far beyond usual, in no year of 1991-2020 seen before, is a Monitor without weak plants (our choice)
 FLOOD_MEMORY = 90                    # days a long flood keeps its Warning: killed plants do not come back when the water leaves (our choice)
 MIN_SEEN = 0.5                       # share of the deciding months that must be over before they are judged (our choice)
@@ -372,7 +373,8 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                 elif top and dry:
                     say.append(f"Rain was short. {months}: {nums}.")
                 else:
-                    say.append(f"No unusual water shortage. {months}: {nums}.")
+                    more = w["short_mm"] - w["usual_mm"] >= DRIER_MM and w["short_mm"] >= 1.5 * w["usual_mm"]
+                    say.append(f"{'Drier than usual, but not rare enough for a level' if more else 'No unusual water shortage'}. {months}: {nums}.")
                 if dry:
                     say.append(dry)
                 elif deep and out["tested"]:

@@ -259,6 +259,8 @@ def main() -> None:
     need = set()
     for r in rows:
         cal, s = seasons[r["id"]]
+        if not (s and s["in_season"]) and cal:      # the season that just closed is read too: it says how the harvest ended
+            s = last_season(cal, today, EW)
         if s and s["in_season"] and cell[r["id"]] is not None and s["start"] <= end:
             need.update(_pentads(pentad_of(s["start"]), (y, p)))
     need.update(F._back(y, p, 9))   # every cell: the 30-day SPI three pentads back, for the trend

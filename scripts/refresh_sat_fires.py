@@ -125,6 +125,25 @@ def load_cache() -> tuple[dict, str | None]:
         return {}, note
 
 
+def drop_moved(cache: dict, rows: list) -> list[str]:
+    """Counts are stored by region id. When a region's point moves, the old counts are of another place: drop them, here and in
+    FIRE_USUAL. cache["boxes"] keeps the point each history belongs to. 2026-12-26: 100 boxes held the higher counts of their old place."""
+    at = {r["id"]: [r["lat"], r["lon"]] for r in rows}
+    old = cache.get("boxes") or {}
+    moved = [i for i, p in at.items() if i in old and old[i] != p]
+    keys = {k for i in moved for k in (i, "own:" + i)} | {"iso:" + r["iso"] for r in rows if r["id"] in set(moved)}
+    for h in (v for k, v in cache.items() if k not in ("boxes", "archive_cover")):
+        for k in keys:
+            h.pop(k, None)
+    if moved and FIRE_USUAL.exists():
+        store = json.loads(FIRE_USUAL.read_text())
+        for i in moved:
+            store.get("regions", {}).pop(i, None)
+        FIRE_USUAL.write_text(json.dumps(store, indent=0, sort_keys=True))
+    cache["boxes"] = at
+    return moved
+
+
 def history_start(c: dict, sat: str) -> str | None:
     """First date stored for this satellite (after pruning): the real start of the comparison history."""
     ds = [d for h in (c.get(sat) or {}).values() for d in h if d >= (date.today() - timedelta(days=60)).isoformat()]
@@ -134,7 +153,7 @@ def history_start(c: dict, sat: str) -> str | None:
 def save_cache(c: dict, today: date) -> None:
     cut = (today - timedelta(days=KEEP_DAYS)).isoformat()
     for name, sat in c.items():
-        if name == "archive_cover":
+        if name in ("archive_cover", "boxes"):
             continue
         for key in sat:
             sat[key] = {d: n for d, n in sat[key].items() if d >= cut}
@@ -453,6 +472,9 @@ def main() -> None:
     for iso in {r["iso"] for r in rows}:
         cross["iso:" + iso] = any(cross[r["id"]] for r in rows if r["iso"] == iso)
     cache, cache_note = load_cache()
+    moved = drop_moved(cache, rows)
+    if moved:
+        print(f"[sat_fires] {len(moved)} boxes moved since their counts were stored: their history starts again")
     for sat, (per, high, per_iso, ds, n_rows, own_per, url) in res.items():
         cs = cache.setdefault(sat, {})
         for (r, *_), byday in zip(bx, per):
@@ -494,7 +516,7 @@ def main() -> None:
         print(f"[WARN] sat_fires: no crop stages ({e}); crop_risk is unknown this run")
         stages = {}
     try:
-        steps = {k: v.get("ladder") for k, v in json.loads((DATA_DIR / OUT).read_text())["data"]["regions"].items()}
+        steps = {k: v.get("ladder") for k, v in json.loads((DATA_DIR / OUT).read_text())["data"]["regions"].items() if k not in moved}      # a step of the old place does not carry over
     except (OSError, ValueError, KeyError):
         steps = {}
 

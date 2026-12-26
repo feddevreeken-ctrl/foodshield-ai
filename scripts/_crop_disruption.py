@@ -88,15 +88,16 @@ def build(today, conflict, stories, restrictions, regions=(), reports=None, stor
             continue
         if not restriction_in_force(r, today):      # open-ended, never lifted, not confirmed for 90 days: say so for a year
             seen = str(r.get("confirmed_date") or "")[:10]
-            if seen and not r.get("ends_date") and not r.get("lifted_date") and (today - date.fromisoformat(seen)).days <= 365:
+            if seen and r.get("source_url") and r.get("commodity") and not r.get("ends_date") and not r.get("lifted_date") and (today - date.fromisoformat(seen)).days <= 365:
                 add(r["iso"], kind="curb", crops=_crops([r.get("commodity")]) or [str(r.get("commodity")).lower()], level="monitor", export_share=None,
                     text=f"{r.get('commodity')}: {r.get('measure')} last confirmed on {date.fromisoformat(seen):%-d %b %Y}, never reported as lifted", source=r.get("source_name"), url=r["source_url"], date=start, checked=seen)
             continue
         ahead = bool(start) and start[:10] > today.isoformat()[: len(start)]
         named = _crops([r.get("commodity")]) or [str(r.get("commodity")).lower()]
-        share = max((shares or {}).get((r["iso"], c)) or 0 for c in named)
+        known = [x for c in named if (x := (shares or {}).get((r["iso"], c))) is not None]      # an export share of 0 is known, a missing one is not
+        share = max(known) if known else None
         add(r["iso"], kind="curb", crops=named, text=f"{r.get('commodity')}: {r.get('measure')} " + (f"announced for {start}" if ahead else "in force"),
-            level=HL.trade("announced" if ahead else "in_force", r.get("measure"), share or None), export_share=share or None,
+            level=HL.trade("announced" if ahead else "in_force", r.get("measure"), share), export_share=share,
             source=r.get("source_name"), url=r["source_url"], date=start, checked=r.get("confirmed_date"))
     for r in reports or []:
         if r.get("crops") and r.get("direction") == "tighter" and (today - date.fromisoformat(r["date"])).days <= REPORT_DAYS:
@@ -108,7 +109,8 @@ def build(today, conflict, stories, restrictions, regions=(), reports=None, stor
             by.setdefault((where[rid]["iso"], h["name"], h["to"]), []).append((where[rid], h))
     for (iso, name, to), hit in by.items():
         top = max(h["wind_kmh"] for _, h in hit)
-        add(iso, kind="storm", level="warning", crops=sorted({r["crop"] for r, _ in hit}), regions=sorted(r["id"] for r, _ in hit),
+        add(iso, kind="storm", level="monitor" if min(h["from"] for _, h in hit)[:10] > today.isoformat() else "warning",      # winds still to come are a forecast
+             crops=sorted({r["crop"] for r, _ in hit}), regions=sorted(r["id"] for r, _ in hit),
             text=f"{name}: winds of {top} km/h or more over {', '.join(sorted({r['area'] for r, _ in hit})[:3])}", source="GDACS wind field",
             url=hit[0][1].get("url"), date=to, since=hit[0][1]["from"])
     for s in sorted(stories or [], key=lambda x: str(x.get("last_seen")), reverse=True):

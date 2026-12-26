@@ -40,7 +40,9 @@ def outside(asap, regions, today):
     """{iso: {...}} for countries the JRC lists as a hotspot. gap: our highest level, now or at the last harvest, is lower than theirs."""
     best = {}
     for r in regions:
-        best[r["iso"]] = max(best.get(r["iso"], 0), CL.STEP.get(r["level"]) or 0, CL.STEP.get(r["result"]) or 0)
+        steps = [CL.STEP[x] for x in (r["level"], r["result"]) if x in CL.STEP]      # a region that was not judged says nothing
+        if steps:
+            best[r["iso"]] = max(best.get(r["iso"], 0), *steps)
     out = {}
     for iso, a in sorted((asap or {}).items()):
         code, day = a.get("hotspot_code"), str(a.get("assessment_date") or "")[:10]

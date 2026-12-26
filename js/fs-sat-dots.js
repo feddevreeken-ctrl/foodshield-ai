@@ -402,7 +402,7 @@
     var O = (X.d.crop || {}).outside || {};
     return Object.keys(O).filter(function (iso) { return O[iso].gap; }).map(function (iso) {
       var r = R.filter(function (x) { return x.iso === iso && ok(x.lat) && ok(x.lon); }).sort(function (a, b) { return (b.share_of_national || 0) - (a.share_of_national || 0); })[0], o = O[iso]; if (!r) return null;
-      var ours = (window.FSCrop && FSCrop.word && FSCrop.word[o.our_level]) || 'No flag';
+      var ours = (window.FSCrop && FSCrop.word && FSCrop.word[o.our_level]) || (o.our_level ? 'No flag' : 'not judged');
       return { id: r.id, row: r, lat: r.lat - 0.6, lon: r.lon + 0.6, quiet: 'jrc', col: '#c3cbd3', pri: -1, plain: r.country + ': the EU crop monitor lists a ' + o.label + ', our highest level is ' + ours,
         tip: '<div class="fsbx"><div class="fsbx-h"><b>' + esc(r.country) + '</b><span>EU crop monitor: ' + esc(o.label) + '</span></div><div class="fsbx-w">' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + '<p>Our own highest level there is ' + esc(ours) + '.</p></div><div class="fsbx-f">JRC ASAP, judged ' + dmy(o.date) + '.</div></div>' };
     }).filter(Boolean);

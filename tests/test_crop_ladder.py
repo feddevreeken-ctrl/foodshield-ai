@@ -148,7 +148,7 @@ def test_el_nino_in_a_region_without_a_tested_chance():
     nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}}
     r = lambda **k: LL.assess({**region("corn", FINE), "nino": nino, **k})   # noqa: E731
     alone = r()
-    assert alone["level"] == "monitor" and alone["nino"] == "alone" and alone["one_signal"] and "49 of 100" in alone["step_reason"]
+    assert alone["level"] == "monitor" and alone["nino"] == "alone" and alone["one_signal"] and "49% of the regional harvests" in alone["step_reason"]
     assert LL.assess({**region("corn", WEAK, now=DRY), "nino": nino})["level"] == "warning"
     assert LL.assess({**region("corn", FINE, irrigated_pct=90), "nino": nino})["level"] == "none", "watered by canals"
 
@@ -231,6 +231,13 @@ def test_a_closed_season_is_judged_on_its_own_rain():
     r["rain_rec"] = {"d30": r["rain_rec"]["d30"], "last_season": [{"to": "2026-08-31", "driest": spell("2026-07-20", *DRY)}]}
     got = LL.assess(r)
     assert got["level"] == "season_result" and got["result"] in ("monitor", "warning"), got
+
+
+def test_a_closed_tested_season_reads_its_saved_rain():
+    import inspect
+    src = inspect.getsource(LL.assess)
+    assert src.index("last_season") < src.index('ch["tested"]'), "both routes judge a closed season on its own rain"
+    assert "35%" not in LL.held_text(True, .3496).split(" against")[0]
 
 
 def test_todays_file():

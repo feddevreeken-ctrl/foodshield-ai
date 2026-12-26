@@ -25,7 +25,7 @@ STEPS = ("watch", "monitor", "warning", "alert")
 ACTION = {"watch": "Note it and check the crop calendar.", "monitor": "Ask the supplier or carrier every week.",
           "warning": "Line up a second origin or route.", "alert": "Use the second origin or route and check contracts."}
 # floods and fires hit a place, not a route: first find out how much of the crop was hit
-FIELD = {"flood": {"monitor": "Ask the supplier how much of the crop stood in water.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."},
+FIELD = {"flood": {"alert": "Count this crop as damaged until the supplier shows otherwise. Cover what you buy from this region.", "monitor": "Ask the supplier how much of the crop stood in water.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."},
          "fire": {"monitor": "Ask the supplier if fields or stores burned.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."}}
 
 
@@ -40,7 +40,7 @@ MEANING = {
                  "alert": "100 or more killed there while the crop is being planted or harvested."},
     "trade": {"watch": "News of an export measure on this crop. We have not seen the official text.",
               "monitor": "A measure reported by AMIS, or officially announced and not yet in force.",
-              "warning": "An official measure is in force in a country with 1% or more of world exports of the crop. Under that, Monitor.",
+              "warning": "An official measure is in force in a country with 1% or more of world exports of the crop. A smaller exporter is a Monitor, and so is a licence rule in a country with under 5%: exports go on.",
               "alert": "An export ban is in force in a country with 5% or more of world exports of the crop."},
     "route": {"watch": "Fewer ships than in any of the years 2019-2023, by less than 10% of the usual.",
               "monitor": "10% fewer ships than usual, or 15% fewer dry-bulk ships.",
@@ -48,7 +48,7 @@ MEANING = {
               "alert": "Half the usual ships or less."},
     "flood": {"watch": "More flood water than in these weeks of the last five years, but on under 120 km2 or by less than half.",
               "monitor": "Half as much again as the wettest of those years, on 120 km2 or more, with a crop in the field.",
-              "warning": "Twice the wettest of those years, on 240 km2 or more, with a crop in the field.",
+              "warning": "Twice the wettest of those years, on 240 km2 or more, with a crop in the field. Rice before its harvest stays at Monitor: it stands in water by design.",
               "alert": "Three times the wettest of those years, on 480 km2 or more, with a crop in the field."},
     "river": {"watch": "The highest day of the last week reached a flow seen every other year.",
               "monitor": "It reached a flow seen once in five years: a flood on this river, read at one point per country.",
@@ -110,6 +110,8 @@ def trade(state, measure="", export_share=None):
     ban = any(w in words for w in ("ban", "prohibit", "suspen")) and not any(w in words for w in ("duty", "tax", "tariff", "levy"))      # a duty suspended is an easing
     if ban and (export_share or 0) >= BIG_EXPORTER_PCT:
         return "alert"
+    if not ban and ("licen" in words or "permit" in words) and (export_share or 0) < BIG_EXPORTER_PCT:
+        return "monitor"                  # exports go on with a paper: slower, not stopped
     return "monitor" if export_share is not None and export_share < SMALL_EXPORTER_PCT else "warning"
 
 
@@ -131,11 +133,11 @@ def settled(step, day, year_on_year_pct):
     """A Warning or Alert of over a year in which passage is no longer falling (10% at most under last year) shows as Monitor."""
     if not step or rank(step["level"]) < 3 or year_on_year_pct is None or year_on_year_pct < -10:
         return step
-    old = (date.fromisoformat(day) - date.fromisoformat(step["since"])).days > OLD_ROUTE_DAYS
+    old = (date.fromisoformat(day) - date.fromisoformat(step.get("high_since") or step["since"])).days > OLD_ROUTE_DAYS
     return {**step, "level": "monitor", "action": action("monitor"), "long_running": True} if old else step
 
 
-def flood(flooded, water_px, usual_max_px, stage):
+def flood(flooded, water_px, usual_max_px, stage, crop=None):
     """flooded: build_flood_hotspots.judge(). usual_max_px: the wettest of the earlier years."""
     if not flooded:
         return None
@@ -144,6 +146,8 @@ def flood(flooded, water_px, usual_max_px, stage):
     times = water_px / max(usual_max_px or 0, 1)
     if water_px < FLOOD_SMALL_PX or times < 1.5:
         return "watch"
+    if crop == "rice" and stage != "harvest":
+        return "monitor"                  # paddy stands in water by design: more of it is a question, not yet damage
     if times >= 3 and water_px >= FLOOD_ALERT_PX:
         return "alert"
     return "warning" if times >= 2 and water_px >= FLOOD_WARN_PX else "monitor"
@@ -177,7 +181,11 @@ def carry(level, day: str, before: dict | None, kind=None) -> dict | None:
     if not level:
         return None
     # a higher step that has just run out keeps its start date; after a longer gap (no data) the count starts again
-    return {"level": level, "since": old["since"] if old and gap <= 2 * END_DAYS else day, "met": day, "action": action(level, kind)}
+    near = old if old and gap <= 2 * END_DAYS else None
+    out = {"level": level, "since": near["since"] if near else day, "met": day, "action": action(level, kind)}
+    if rank(level) >= 3:       # how long at Warning or higher: settled() may only call that old. Files from before this field held one start date
+        out["high_since"] = (near.get("high_since") or (near["since"] if rank(near["level"]) >= 3 or near.get("long_running") else None) if near else None) or day
+    return out
 
 
 def legend(kind) -> dict:

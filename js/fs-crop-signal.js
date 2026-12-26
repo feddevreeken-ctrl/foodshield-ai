@@ -78,7 +78,7 @@
   /* The European Commission's own verdict on a country's crops (data.outside, JRC ASAP), beside ours. */
   function outsideHtml(iso) {
     var o = S.data && S.data.outside && S.data.outside[iso]; if (!o) return '';
-    return '<div class="fsc-noted"><b>EU crop monitor: ' + esc(o.label) + '</b>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + '<p>' + (o.gap ? 'That is more serious than our own level (' + esc(WORD[o.our_level] || 'none') + ').' : 'Our own levels say so too.') + ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">JRC ASAP</a>, judged ' + esc(fmtDate(o.date)) + '.</p></div>';
+    return '<div class="fsc-noted"><b>EU crop monitor: ' + esc(o.label) + '</b>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + '<p>' + (o.gap ? 'That is more serious than our own level (' + esc(WORD[o.our_level] || 'none') + ').' : 'Our highest level in this country is ' + esc(WORD[o.our_level] || 'No flag') + ', now or at the last harvest.') + ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">JRC ASAP</a>, judged ' + esc(fmtDate(o.date)) + '.</p></div>';
   }
   function country(iso) { return (S.data && S.data.country_crops[String(iso || '').toUpperCase()]) || []; }
   function crop(name) {

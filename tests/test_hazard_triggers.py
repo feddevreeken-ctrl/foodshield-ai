@@ -27,6 +27,17 @@ def _river(peak):
     return days, flows
 
 
+
+def test_paddy_licences_and_moved_boxes():
+    assert HL.flood(True, 500, 50, "planting", "rice") == "monitor" and HL.flood(True, 500, 50, "harvest", "rice") == "alert"
+    assert HL.trade("in_force", "export licence needed", 4.7) == "monitor" and HL.trade("in_force", "export permits", 58.8) == "warning"
+    import refresh_sat_fires as F
+    keep, F.FIRE_USUAL = F.FIRE_USUAL, Path("/nonexistent")
+    c = {"N20": {"a": {"d": 9}, "own:a": {"d": 9}, "b": {"d": 1}, "iso:X": {"d": 9}, "iso:Y": {"d": 1}}, "boxes": {"a": [1, 1], "b": [2, 2]}}
+    got = F.drop_moved(c, [{"id": "a", "iso": "X", "lat": 1, "lon": 5}, {"id": "b", "iso": "Y", "lat": 2, "lon": 2}, {"id": "new", "iso": "Y", "lat": 3, "lon": 3}])
+    F.FIRE_USUAL = keep
+    assert got == ["a"] and set(c["N20"]) == {"b", "iso:Y"} and c["boxes"]["a"] == [1, 5]
+
 def test_river_monsoon_rise_is_not_a_flood():
     lv = R.levels_from(*_river(20000))
     assert 21000 < lv["rl5"] < 26000, lv          # an ordinary year peaks near 21,000: below the line
@@ -49,6 +60,10 @@ def test_route_small_change_and_quiet_strait_do_not_fire():
 def test_route_dry_bulk_alone_is_never_an_alert_and_an_old_level_settles():
     assert HL.route(-18.6, -58.6, 30, 12, True) == "warning" and HL.route(10.0, -30.0, 30, 12, False) != "warning"
     old = {"level": "alert", "since": "2024-01-28", "met": "2026-12-20", "action": ""}
+    fresh = HL.carry("alert", "2026-12-20", {"level": "watch", "since": "2024-01-28", "met": "2026-12-13"})
+    assert HL.settled(fresh, "2026-12-20", 5.2)["level"] == "alert", "a year of Watch is not a year of Alert"
+    again = HL.settled(HL.carry("warning", "2026-12-27", HL.settled({**old, "high_since": old["since"]}, "2026-12-20", 5.2)), "2026-12-27", 5.2)
+    assert again["level"] == "monitor" and again["since"] == "2024-01-28", "it stays settled in the next run"
     assert HL.settled(old, "2026-12-20", 5.2)["level"] == "monitor" and HL.settled(old, "2026-12-20", -17.2)["level"] == "alert"
 
 
