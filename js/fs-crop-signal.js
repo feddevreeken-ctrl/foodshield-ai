@@ -89,6 +89,8 @@
 
   /* basis of what drives the row: observed when an observed family scored, else modelled/published when only those speak */
   function basisOf(row) {
+    var lead = row && row.driver && row.regions ? region(row.driver) : row;
+    if (lead && lead.level_by_nino) return 'observed';   /* a level through El Niño rests on NOAA's measured ocean index and official past yields */
     var r = row && row.signals ? row : (row && S.byId[row.driver || (row.regions || [])[0]]);
     if (!r || lvOf(row) === 'no_data') return 'none';
     var fams = (r.score && r.score.families) || [];

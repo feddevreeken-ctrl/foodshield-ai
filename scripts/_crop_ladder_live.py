@@ -153,7 +153,7 @@ def assess(c):
             p, u = next(r for r in reversed(reads) if r)[:2]
             out = {**base, "route": "A", "tested": True, "year": year, "p": round(p, 3), "hazard": "plants" if step else None}
             if closed:
-                return at_harvest({**out, "result": CL.STEPS[min(step, 4 if CL.over(3, p, u) else 2)], "step_reason": f"The last reading {'at' if lead == 0 else 'before'} harvest gave a {round(100 * p)}% chance of a poor crop; usual is {round(100 * u)}%."}, st, cal, today)
+                return at_harvest({**out, "result": CL.STEPS[min(step, 4 if CL.over(3, p, u) else 2)], "step_reason": f"About {HC.round5(p)}% chance of a poor harvest, usual here is {HC.round5(u)}%. That is the last reading {'at' if lead == 0 else 'before'} harvest."}, st, cal, today)
             plain = reads_b(c, c["veg_day"], c["season_start"]) if not step and p > CL.DOUBT * u else None
             if plain and CL.looks_bad(CL.route_b(plain, c["crop"]), plain[-1]):
                 return finish({**out, "level": "watch", "hazard": "plants", "step_reason": f"Plants, water or heat look bad, but the tested chance of a poor harvest is {ch['pct']}%, near the usual {ch['usual_pct']}%. After such readings about 1 harvest in 3 was poor."})
@@ -163,7 +163,7 @@ def assess(c):
                 two = len(reads) > 1 and reads[-2] and CL.over(3, *reads[-2][:2])
                 seen = "The reading before said so too." if two and step >= 3 else f"Two separate signs agree: weak {'plant cover on the fields' if st == 'planting' else 'plants'} and an El Niño." if step == 4 else "One reading so far." if step == 3 else "Not yet confirmed by a second reading." if step == 2 else ""
             no = ch.get("without_nino_pct")
-            moved = f"El Niño is counted in; the plants alone say {no}%. " if no is not None and no != ch["pct"] else ""
+            moved = f"El Niño is counted in: from the plants alone it would be {no}%. " if no is not None and no != ch["pct"] else ""
             return finish({**out, "level": CL.STEPS[step], "nino": "counted in" if moved else False, "one_signal": False, "step_reason": f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. {moved}{seen}".strip() if step else None})
         if closed:
             return finish({**base, "level": "not_in_season"})
@@ -178,7 +178,11 @@ def assess(c):
             return finish({**base, "level": "not_in_season"})      # the rain record is of another season
         reads = reads_b(c, first - timedelta(days=1), None, live=False)
         step = min(CL.route_b(reads, c["crop"], c["proven_country"]), 1 if cal.get("disputed") else 4)
-        return at_harvest({**base, "result": CL.STEPS[step], "year": first.year, **dict(zip(("step_reason", "hazard"), why_b(reads, step, False)))}, st, cal, today)
+        text, side = why_b(reads, step, False)
+        if c.get("nino") and step in (1, 2) and side != "wet" and not cal.get("disputed"):      # the Warning of the month before does not end because the harvest starts
+            up = CL.nino_step(step, 1, reads[-1]["irrigated"])
+            step, text = up, text if up == step else f"{text} The El Niño is a second sign."
+        return at_harvest({**base, "result": CL.STEPS[step], "year": first.year, "step_reason": text, "hazard": side}, st, cal, today)
     reads = reads_b(c, c["veg_day"] or today, c["season_start"])
     step = CL.route_b(reads, c["crop"], c["proven_country"], st == "planting")
     if not c["rain_rec"] and c["last"] and (CL.STEP.get(c["last"][0]) or 0) > step:      # no rain reading is not a normal rain reading: the last level stands for 21 days
@@ -190,7 +194,8 @@ def assess(c):
     text, side = why_b(reads, step, step == 2 and st != "planting" and CL.route_b(reads, "corn") >= 3, st == "planting")
     nino, seen = c.get("nino"), step
     if nino and not cal.get("disputed"):
-        step = CL.nino_step(step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100))
+        step = CL.nino_step(0 if side == "wet" and step < 3 else step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100))
+        step = max(step, seen)
     if step > seen:
         rec = nino["record"]
         text = " ".join(x for x in (f"A {nino['state']} El Niño is on: with one, {rec['poor_pct']} of 100 harvests in {nino['name']} were poor in {rec['years']} harvest years, against {rec['without_pct']} without one.", text, "" if text else "It is too early to read this from the plants." if (cal["harvest"][0] - today.month) % 12 > 4 else "The plants do not show stress.") if x)

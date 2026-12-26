@@ -121,6 +121,16 @@ def test_far_ahead_the_record_of_el_nino_years_counts_itself():
     assert CL.nino_step(0, 5, 0, clear=True) == 3 and CL.nino_step(0, 5, 0) == 2 and CL.nino_step(0, 4, 0, clear=True) == 2 and CL.nino_step(0, 7, 0, clear=True) == 0
 
 
+def test_el_nino_and_the_harvest():
+    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}}
+    got = lambda day, stage, **k: LL.assess({**region("beans", WEAK, now=DRY, july=DRY, stage=stage, day=day), "nino": nino, **k})   # noqa: E731
+    assert got(date(2026, 8, 18), "growing")["level"] == "warning"
+    after = got(date(2026, 9, 5), "harvest")
+    assert after["level"] == "warning" and "second sign" in after["step_reason"], "a Warning does not end because the harvest starts"
+    wet = LL.assess({**region("corn", FINE, now=(2.2, 400, 100), sens={"dry": 1, "hot": 2, "cold": 2, "wet": 2}), "nino": nino})
+    assert wet["level"] in ("watch", "monitor"), "too much water is no sign of a dry El Nino"
+
+
 def test_a_rounding_error_is_no_witness():
     assert CL.route_a([(NS.move(0.518, 0), 0.2)]) == 3
 

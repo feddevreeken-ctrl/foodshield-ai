@@ -16,7 +16,7 @@ WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "W
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
            "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is not tested, it is an early sign and not a prediction.",
            "warning": "A poor harvest is about twice as likely as usual, or a killing frost passed. Check your cover and look for a second origin.",
-           "alert": "A clearly poor harvest is likely, and two readings say so. Act now: cover, switch origin or reprice.",
+           "alert": "A clearly poor harvest is likely, and two separate signs say so. Act now: cover, switch origin or reprice.",
            "none": "Readings are in, and they do not add up to a step. A single dry or wet month can still be named beside it.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The season is closed. This is where the level stood, as an estimate of the result."}
 

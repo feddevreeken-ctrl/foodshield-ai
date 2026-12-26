@@ -41,6 +41,8 @@ def step_of(row, lead, late, route):
             return None
         step = CL.route_a(got, before_harvest=lead > 0)
         p, u = got[-1][:2]
+        if not lead and step >= 3 and not CL.over(3, p, u):
+            step = 2                # as _crop_ladder_live.assess: at harvest only a chance over the line itself still counts
         c = reads[lead]
         return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
@@ -136,7 +138,7 @@ def main():
     read_nino(doc["rows"])
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
-                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting"},
+                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting; El Nino 5 or 6 months before harvest, where it can give a Warning by itself: that rests on the counts in enso_shift.json"},
            **record(doc["rows"]), "page": for_page(doc["rows"])}
     (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
     for route in "ab":

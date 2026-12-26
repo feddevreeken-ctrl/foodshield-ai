@@ -223,7 +223,7 @@
     return '<li class="fsrl-it" data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(up1(place)) + '</button>' +
       '<span class="fsrl-lw">' + (flagged ? (chip && window.FSWarnMap ? FSWarnMap.icon(c.level, 12) + ' ' : '') + esc(W[c.level] || c.level) : '') + '</span></div><div class="fsrl-row">' +
       '<div class="fsrl-m">' + esc(up1(names.join(', '))) + ', ' + ctry + '</div>' +
-      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? '<div class="fsrl-l">' + esc(say) + '.</div>' : '') +
+      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? '<div class="fsrl-l">' + esc(say.replace(/\.$/, '')) + '.</div>' : '') +
       facts(r, c, timing) +
       '<details class="fsrl-why"><summary>Readings and trade</summary>' + early + gauges(c) + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
   }
