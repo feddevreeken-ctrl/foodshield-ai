@@ -61,5 +61,5 @@ for rid, iso, crop, _area, la, lo, *_ in [*EW.EW_POINTS, *CR.REGIONS]:
 old = PS._read("perennial_water.json.gz", {"none": 1})
 PS.save_store({"_meta": {"rain": "CHIRPS v3.0 monthly, 2.5-degree cell mean, mm, from January 1981", "rain_url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/",
                          "need": "NASA POWER climatology 1991-2020, Hargreaves-Samani radiation form, mm a day", "need_url": "https://power.larc.nasa.gov/", "irrigated": irrigated_src, "built": "2026-12-26"},
-               "regions": regions, "rain": series, "cold": old.get("cold") or {}, "flood": old.get("flood") or {}})
+               "regions": regions, "rain": series, "cold": old.get("cold") or {}, "unusual_flood": old.get("unusual_flood") or {}})
 print(f"[OK] {len(regions)} regions, {len(series)} cells, {len(months)} months to {PS.mon(months[-1])}; no rain at {off}")

@@ -58,7 +58,7 @@ def dry_spells(c):
 
 def reads_b(c, end, start, live=True):
     """Three reads four weeks apart, oldest first, for CL.route_b; None before the season began. end = the day of the newest.
-    live: soil, floods and a wet month are read today only; a closed season is judged on plants, dry spells, heat and frost."""
+    live: soil and a wet month are read today only; a closed season is judged on plants, dry spells, heat and frost."""
     days = [end - timedelta(days=STEP_DAYS * n) for n in (2, 1, 0)]
     sig, sens = c["sig"], c["sig"].get("sens") or {}
     ranks, spells = plant_ranks(c["rows"], days), dry_spells(c)
@@ -75,13 +75,12 @@ def reads_b(c, end, start, live=True):
         if n == 2:
             r["hot"], r["cold"] = max(now("hot_days", "hot"), past("hot")), max(now("cold_nights", "cold"), past("cold"))
             r["frost"] = r["cold"] >= 2
-            soil, flood, d30 = sig.get("soil") or {}, sig.get("flood") or {}, c["rain_rec"].get("d30") or {}
+            soil, d30 = sig.get("soil") or {}, c["rain_rec"].get("d30") or {}
             side = soil.get("direction") if live and soil.get("basis") == "observed" and soil.get("fired") else None
             if side == "dry" and sens.get("dry"):
                 r["dry_now"] = max(r["dry_now"], 1)
             wet_month = sens.get("wet") and (d30.get("spi") or 0) >= 1.5 and (d30.get("mm") or 0) >= 100
-            under_water = flood.get("fired") and sens.get("flood") and c["crop"] != "rice"      # water on a rice field is normal
-            r["wet"] = int(bool(live and (side == "wet" and sens.get("wet") or wet_month or under_water)))
+            r["wet"] = int(bool(live and (side == "wet" and sens.get("wet") or wet_month)))      # flood water is a hazard with its own steps (_hazard_ladder.py), never a point here
         out.append(r)
     return out
 

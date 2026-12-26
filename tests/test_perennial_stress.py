@@ -112,10 +112,10 @@ assert at(r, "tea", "CHN", lat=28.0)["level"] == "none", "tea at rest stands the
 r["water"]["cold"] = {"x": {"2026-04": -3.0}}
 assert at(r, "tea", "CHN", date(2026, 4, 20), 28.0, upto=2026 * 12 + 2)["level"] == "warning", "at the spring flush it does not"
 
-# flood: water that stays is a direct hit; one sighting is a watch; without heavy rain a pixel is no flood
+# flood: more water than usual that stays is a direct hit; one sighting is a hazard beside the level; without heavy rain a pixel is no flood
 r = refs("cassava", WET)
 assert at(r, "cassava", "NGA", flood=["2026-12-08", "2026-12-17"], spi=2.1)["level"] == "warning"
-assert at(r, "cassava", "NGA", flood=["2026-12-17"], spi=2.1)["level"] == "watch"
+assert at(r, "cassava", "NGA", flood=["2026-12-17"], spi=2.1)["level"] == "none"
 assert at(r, "cassava", "NGA", flood=["2026-12-08", "2026-12-17"], spi=0.2)["level"] == "none"
 assert at(r, "cassava", "NGA", flood=["2026-10-08", "2026-10-17"], spi=2.1)["level"] == "none", "old water"
 

@@ -239,7 +239,7 @@ def untested(row, iso):
 
 def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
     """The level of one region.
-    region: {id, iso, crop, lat}; refs: load(); flood: dates (ISO) with flood water near the crop; plants: VHI percentile or None;
+    region: {id, iso, crop, lat}; refs: load(); flood: dates (ISO) with more flood water near the crop than in these weeks of the last five years; plants: VHI percentile or None;
     spi: 30-day rain index; upto: last month to read, for replays. Returns level, reason (sentences), phase, months hit, evidence date, tested."""
     doc, store, test = refs["calendar"], refs["water"], refs["test"]
     crop, rid, iso = region["crop"], region["id"], region["iso"]
@@ -303,10 +303,11 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
     if days and crop in FLOOD_CROPS and spi is not None and spi >= FLOOD_SPI and (today - date.fromisoformat(days[-1])).days <= 10:
         first = next(d for d in days if (date.fromisoformat(days[-1]) - date.fromisoformat(d)).days <= 21)
         long = (date.fromisoformat(days[-1]) - date.fromisoformat(first)).days >= FLOOD_DAYS
-        if (3 if long else 1) > lvl:
-            lvl, hit = 3 if long else 1, (now, now + (11 if crop == "cassava" else 9))
-            out["as_of"] = days[-1]
-        say.insert(0, (f"Flood water stood near the crop from {first} to {days[-1]}." if long else f"Flood water was seen near the crop on {days[-1]}.") + " Standing water kills or rots this crop.")
+        if long:                     # one sighting is a hazard beside the level (_hazard_ladder.py); water that stays kills the roots
+            if lvl < 3:
+                lvl, hit = 3, (now, now + (11 if crop == "cassava" else 9))
+                out["as_of"] = days[-1]
+            say.insert(0, f"Flood water near the crop from {first} to {days[-1]}, more than in the same two weeks of any of the last five years. Standing water kills or rots this crop.")
     if out["as_of"] is None:
         out["reason"] = "No rain reading of the last months for this place, so there is no level."
         return out
@@ -342,7 +343,7 @@ def load():
 def update_store(store, pentads, temps, floods, today):
     """Add what the scheduled run has read since: full months of rain, each month's lowest night, flood dates. True when changed.
     pentads: sat_rain_pentads.json.gz "pentads" {"2026_70": {cell: mm}}; temps: crop_temp_days.json; floods: {id: date}."""
-    state = lambda: json.dumps([store.get("cold") or {}, store.get("flood") or {}, len(next(iter(store["rain"].values())))], sort_keys=True)   # noqa: E731
+    state = lambda: json.dumps([store.get("cold") or {}, store.get("unusual_flood") or {}, "flood" in store, len(next(iter(store["rain"].values())))], sort_keys=True)   # noqa: E731
     before = state()
     n = len(next(iter(store["rain"].values())))
     while True:                      # rain: the next month, when most cells have all six pentads
@@ -369,7 +370,8 @@ def update_store(store, pentads, temps, floods, today):
                     low[d[:7]] = min(low.get(d[:7], 99.0), v[k] / 10)
             for k in sorted(low)[:-30]:
                 del low[k]
-    log = store.setdefault("flood", {})
+    store.pop("flood", None)         # until 2026-12-26: any water in the box, not more than usual
+    log = store.setdefault("unusual_flood", {})
     for rid, d in (floods or {}).items():
         if rid in store["regions"]:
             log[rid] = sorted({*log.get(rid, []), d})
@@ -406,12 +408,12 @@ def year_round(c):
     if c["rid"] not in refs["water"]["regions"]:
         return None
     flood = sig.get("flood") or {}
-    if flood.get("fired") and flood.get("as_of") and c["crop"] in FLOOD_CROPS:
-        log = refs["water"].setdefault("flood", {})
+    if flood.get("fired") and flood.get("unusual") and flood.get("as_of") and c["crop"] in FLOOD_CROPS:
+        log = refs["water"].setdefault("unusual_flood", {})
         if flood["as_of"] not in log.get(c["rid"], []):
             log[c["rid"]] = sorted([*log.get(c["rid"], []), flood["as_of"]])
             save_store(refs["water"])
     vhi, rain = sig.get("vhi") or {}, sig.get("rain") or {}
-    got = assess({"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], refs, refs["water"].get("flood", {}).get(c["rid"]),
+    got = assess({"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], refs, refs["water"].get("unusual_flood", {}).get(c["rid"]),
                  vhi.get("pct") if vhi.get("basis") == "observed" else None, rain.get("spi_30d") if rain.get("basis") == "observed" else None)
     return {**got, "months_of_effect": (got["months_hit"] or {}).get("text")}

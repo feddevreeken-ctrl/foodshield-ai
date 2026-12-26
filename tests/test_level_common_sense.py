@@ -119,9 +119,9 @@ def test_every_cited_frost_limit_can_give_a_level():
             assert R[level(c, w, cold_nights={"points": 2, "basis": "observed"})] >= R["watch"], (c, w, lim["limit_c"])
 
 
-def test_standing_water_counts_where_it_kills_the_crop():
+def test_flood_water_is_a_hazard_beside_the_level():
     for c in CROPS:
-        assert (level(c, "middle", flood=True) != "none") == has(c, "middle", "flood"), c
+        assert level(c, "middle", flood=True) == "none", c
 
 
 def test_missing_readings_say_no_data_and_never_no_stress():

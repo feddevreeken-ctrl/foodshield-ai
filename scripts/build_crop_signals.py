@@ -94,7 +94,8 @@ Where the chance is not tested, plain readings set the step and stop at Warning.
   at Monitor. Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Monitor, and so do the countries where
   the test showed no skill (data.chance_record): there such readings have not proved themselves.
 Year-round crops (trees, sugarcane, cassava, bananas; scripts/_perennial_stress.py): a shortage of rain against what the crop uses is
-  set against the harvest it reaches months later, and stops at Monitor: the chance is not tested. Only frost or a long flood can give
+  set against the harvest it reaches months later, and stops at Monitor: the chance is not tested. Only frost, or more flood
+  water than in the same two weeks of the last five years seen again a week or more later under very heavy rain, can give
   a Warning. A region without a water record uses the readings below and also stops at Monitor.
 Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
   the line. A missing reading keeps the last level for 21 days and never raises it. From the first harvest month to the next planting the
@@ -128,11 +129,12 @@ Season memory: a very dry or very wet earlier stage still counts while the plant
   lowest fifth 1, lowest tenth 2.
   heat, cold  days beyond the crop's published limit in the last 30 days (NOAA CPC daily temperature) against the usual
               number: heat 4 days more and beyond the usual spread (about 1 year in 10) 1, 8 days more and about 1 year in 40 2; cold 3 nights more and beyond the usual spread 1, any night where it is rare 2.
-  flood       NASA VIIRS flood water near the crop area: 1, for crops with a flood weight.
+  flood       NASA VIIRS flood water near the crop area: shown, 0 points. It is a hazard with its own steps (scripts/_hazard_ladder.py);
+              only a long flood on bananas, plantains or cassava counts, by the year-round rule.
 Not scored: delayed effects on tree crops (palm bunches fall 5-12 and 22-30 months after a drought), hail, pests, disease.
   The yield record is national, so a loss in one province can be hidden in it. The day and SPI limits are FoodShield's.
 Where published sources disagree on the season, the level stops at Watch.
-Observed signals score at planting, growing and grain fill, under those weights. At harvest wet soil, rain, flood, cold,
+Observed signals score at planting, growing and grain fill, under those weights. At harvest wet soil, rain, cold,
   the season's greenness and earlier events that still count score too:
   vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
               severe or worse (< 26), also at or below its 20th percentile (or no percentile on file): 2; VHI under 40 for 3+ weeks in a row while at or below its 30th percentile
@@ -153,7 +155,7 @@ Dry and wet readings are never added together: the side with more points counts 
 Irrigated land (2026-12-26): where 70% or more of the crop's land is irrigated (MIRCA2000), a lack of rain, dry soil, a dry
   forecast and a drought index are not scored, and vegetation counts only in the lowest tenth. At 75% or more a poor harvest
   followed a moderate plant reading in 16 of 100 seasons and a dry month in 16, against 16 and 14 usually (1983-2012, 105 and 89
-  cases; no better in 2013-2024). Too much rain, flood, heat and cold still count.
+  cases; no better in 2013-2024). Too much rain, heat and cold still count.
 Frost (2026-12-26): a cited frost limit counts at the stage it is for, also without a published yield rule beside it (coffee, maize,
   soybeans, beans, potatoes, sugarcane had a limit that never gave a level). A temperature more than 15 C off both its
   neighbouring days is an error in the file and is left out.
@@ -161,7 +163,7 @@ A vegetation or rain reading older than 21 days counts as no reading. A NOAA ser
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Forecasts, the El Niño models, published El Niño effects and drought indices (Copernicus EDO, US Drought Monitor) are listed beside the level.
   They never set, raise or lower a step.
-  Rain, soil and flood water count as one family: they see the same drought or the same wet spell.
+  Rain and soil count as one family: they see the same drought or the same wet spell.
   no_data = nothing to judge: no vegetation and no rain reading, or planting without a rain or soil reading.
 Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
   the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
@@ -690,12 +692,10 @@ def score(st, sig, crop=None):
         p = _cap(sens, s["direction"], 2 if s.get("strong") else 1)
         if p:
             (wet if s["direction"] == "wet" else dry)["soil"] = p
-    h, hd, cn, fl = sig["heat"], sig.get("hot_days") or {}, sig.get("cold_nights") or {}, sig.get("flood") or {}
+    h, hd, cn = sig["heat"], sig.get("hot_days") or {}, sig.get("cold_nights") or {}
     p = max(1 if h.get("basis") == "observed" and h.get("fired") else 0, hd.get("points") or 0)
     if _cap(sens, "hot", p) and st in ("growing", "grain fill"):
         dry["heat"] = _cap(sens, "hot", p)
-    if fl.get("fired") and st in SENSITIVE | {"harvest"} and _cap(sens, "flood", 1):
-        wet["flood"] = 1
     if _cap(sens, "cold", cn.get("points") or 0) and st != "off season":
         fam["cold"] = _cap(sens, "cold", cn["points"])
     live = {"dry": bool(dry), "wet": bool(wet)}
@@ -705,7 +705,7 @@ def score(st, sig, crop=None):
             box = {"dry": dry, "hot": dry, "wet": wet}.get(e["side"], fam)
             k = {"dry": "rain", "wet": "rain", "hot": "heat", "cold": "cold", "season": "veg"}[e["side"]]
             box[k] = max(box.get(k, 0), e["points"])
-    is_wet = strength(wet) > strength(dry)   # rain, soil and flood water count once on either side
+    is_wet = strength(wet) > strength(dry)   # rain and soil count once on either side
     fam.update(wet if is_wet else dry)
     side = sig["side"] = "wet" if is_wet else "dry"
     if live[side]:
@@ -728,8 +728,6 @@ def score(st, sig, crop=None):
 
 def direction(st, sig, fam, crop):
     """'dry' or 'wet' for the readings that set the level; None when only vegetation (or nothing) fired."""
-    if "flood" in fam:
-        return "wet"
     if "rain" in fam:
         if sig.get("side"):
             return sig["side"]
@@ -745,18 +743,18 @@ def _no_reading(x):
     return x.get("basis") == "no_data" or bool(x.get("dry_season"))
 
 
-WATER = {"rain", "soil", "flood"}
+WATER = {"rain", "soil"}
 PRICE_INPUTS = {"fpma_prices.json", "worldbank_pink_sheet.json"}   # these never move a level
 PULSES = {"beans", "peas", "chickpeas", "lentils", "cowpeas"}   # traded as one product, so no share per crop
 
 
 def kinds(fam):
-    """The separate kinds of evidence: rain, soil and flood water are one."""
+    """The separate kinds of evidence: rain and soil are one."""
     return {"water" if f in WATER else f for f in fam}
 
 
 def strength(fam):
-    """Points behind a level: the strongest reading of each kind, so one drought seen as rain, soil and flood counts once."""
+    """Points behind a level: the strongest reading of each kind, so one drought seen as rain and soil counts once."""
     best = {}
     for f, p in fam.items():
         k = "water" if f in WATER else f
@@ -778,7 +776,7 @@ def level_of(st, sig, fam, modelled):
         # 2026-12-22: at planting and harvest vegetation is not scored, so without rain or soil there is nothing to judge
         if st in ("planting", "harvest") and "no_data" == sig["rain"].get("basis") and sig["soil"].get("basis") != "observed":
             return "no_data"
-    # 2026-12-24: rain, soil and flood water are one drought or one wet spell seen three ways, so they confirm each other once
+    # 2026-12-24: rain and soil are one drought or one wet spell seen twice, so they confirm each other once
     total, n = strength(fam), len(kinds(fam))
     if _green(st, sig, fam) and total:
         return "warning" if fam.get("heat", 0) >= 2 else "watch"
@@ -882,7 +880,7 @@ def notable(sig, fam, st, crop=None):
     return out
 
 
-FAM_WORD = {"veg": "vegetation", "rain": "rain", "soil": "root-zone soil", "heat": "heat", "cold": "frost or cold", "flood": "flood water"}
+FAM_WORD = {"veg": "vegetation", "rain": "rain", "soil": "root-zone soil", "heat": "heat", "cold": "frost or cold"}
 
 
 def _mon(iso):
@@ -952,8 +950,6 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False, plai
     if "cold" in fam and (sig.get("cold_nights") or {}).get("points"):
         c = sig["cold_nights"]
         bits.append(f"{c['days']} night{'s' if c['days'] != 1 else ''} of {c['limit_c']} °C or colder in the last {c['days_read']} days (lowest {c['extreme_c']:.0f} °C)")
-    if "flood" in fam:
-        bits.append(f"flood water seen by satellite near the crop area, {day_text(sig['flood']['as_of'])}")
     past = [earlier_text(e, st in SENSITIVE | {"harvest"}) for e in sig.get("earlier") or []]
     lost = ", and the crop cannot make that up later"        # said once, after the last event it holds for
     keep = max((i for i, s in enumerate(past) if s.endswith(lost)), default=None)
@@ -1106,7 +1102,7 @@ GENERIC = {"dry": "The crop is getting less water than it needs at this stage.",
            "hot": "More hot days than usual, above this crop's limit.", "cold": "Cold below this crop's limit.",
            "flood": "Standing water can kill plants within days."}
 
-PERENNIAL_SAY = {"dry": "Rain fell short of what the crop uses in the months that make its next harvest.", "wet": "Flood water stood near the crop.", "cold": "Frost beyond this crop's limit."}
+PERENNIAL_SAY = {"dry": "Rain fell short of what the crop uses in the months that make its next harvest.", "wet": "More flood water than in the same weeks of the last five years stood near the crop.", "cold": "Frost beyond this crop's limit."}
 
 
 PAST = {"dry": "The crop got too little rain during {}.", "wet": "The ground was too wet during {}."}
@@ -1115,7 +1111,7 @@ PAST = {"dry": "The crop got too little rain during {}.", "wet": "The ground was
 def driver_of(sig, fam, dirn, full):
     """The stress behind the level, with what the yield record and the literature say about it: the live reading first,
     else the earlier event that still counts."""
-    live = "cold" if "cold" in fam else "flood" if "flood" in fam else "hot" if "heat" in fam and (
+    live = "cold" if "cold" in fam else "hot" if "heat" in fam and (
         "rain" not in fam or fam["heat"] > fam["rain"]) else dirn   # the stronger reading names the cause
     past = next((e for e in sig.get("earlier") or [] if e["points"] and e["side"] in ("dry", "wet") and e["side"] == dirn), None)
     rp, rrule, _v = rain_rule("growing", sig["rain"], None, sig.get("sens")) if sig["rain"].get("basis") == "observed" else (0, None, None)
@@ -1236,7 +1232,7 @@ def main() -> int:
     floods, _fm, flp = _load("flood_hotspots.json")
     if flp:
         problems["flood_hotspots.json"] = flp
-    flooded = {} if flp else {x["id"]: x["flood_px"] for x in floods.get("crop_regions") or []}
+    flooded = {} if flp else {x["id"]: x for x in floods.get("crop_regions") or []}
     chances, chp = load_chance()
     if chp:
         keep_last_good(OUT, f"ref/harvest_chance.json.gz {chp}: the levels rest on it")
@@ -1274,7 +1270,7 @@ def main() -> int:
             sig["irrigated_pct"] = round(100 * irrigated[rid])
         sig["rain"]["drought_agrees"] = "irrigated_pct" not in sig and bool(drought_index(sig).get("fired"))
         full = crop_stress(sig, crop, cal, lat, lon, today, season, (panel, shist, usual, temps), ((rain or {}).get("regions") or {}).get(rid) or {},
-                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": flooded.get(rid), "as_of": floods.get("date")})
+                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": (flooded.get(rid) or {}).get("flood_px"), "unusual": (flooded.get(rid) or {}).get("usual_max_px") is not None, "as_of": floods.get("date")})
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
         fam, modelled = score(sst, sig, crop)
         if chances:

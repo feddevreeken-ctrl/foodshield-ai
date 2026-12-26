@@ -89,9 +89,9 @@ def test_planting_dispute_heat_and_frost():
         assert level(c, FINE, cold_nights={"points": 2}) == ("warning" if c in CL.SHOWN else "monitor"), (c, "a killing frost needs no second reading")
 
 
-def test_flood_and_rice():
+def test_flood_water_never_sets_a_step():
     for c in ANNUAL:
-        assert level(c, FINE, flood={"fired": True}, sens={"flood": 2}) == ("none" if c == "rice" else "watch"), c
+        assert level(c, FINE, flood={"fired": True}, sens={"flood": 2}) == "none", c
 
 
 def test_a_lost_reading_holds_and_never_raises():
