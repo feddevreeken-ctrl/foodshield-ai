@@ -9,7 +9,7 @@ For every country and crop with watched regions:
            that no link is proven and gives no yield figure.
   cut      the same counts with the season known only up to a given month, and the index below which it was in that fifth.
   output   production (FAOSTAT, mean of the last three years) and its share of the world.
-  buyers   who bought it, and how much of their imports that was (FAOSTAT trade matrix, data/tm/*.json).
+Buyers and suppliers are not in this file: build_crop_signals.py reads them each run through _trade_sources.py.
 It describes past seasons. It is not a yield forecast. Run monthly by .github/workflows/rebuild-models.yml.
 """
 from __future__ import annotations
@@ -33,7 +33,6 @@ ITEMS = {**M.ITEMS, "Potatoes": "potatoes", "Sunflower seed": "sunflower", "Rape
          "Rye": "rye", "Oats": "oats", "Peas, dry": "peas", "Chick peas, dry": "chickpeas", "Lentils, dry": "lentils",
          "Cow peas, dry": "cowpeas", "Yams": "yams", "Sweet potatoes": "sweet_potatoes", "Bananas": "bananas",
          "Plantains and cooking bananas": "plantains"}
-TRADE = CE.TRADE
 MIN_SEASONS, DRAWS, Q_CUT = 20, 5000, 0.10
 
 
@@ -62,42 +61,6 @@ def bh(ps):
     return q
 
 
-def buyers(iso, crop, cache):
-    if crop not in TRADE:
-        return None
-    prod, covers = TRADE[crop]
-
-    def tm(i):
-        if i not in cache:
-            try:
-                cache[i] = json.loads((DATA_DIR / "tm" / f"{i}.json").read_text())["data"]
-            except (OSError, ValueError, KeyError):
-                cache[i] = {}
-        return cache[i]
-    e = (tm(iso).get("exp") or {}).get(prod)
-    if not e or not e.get("t"):
-        return None
-    top = []
-    for p in e.get("partners") or []:
-        total = ((tm(p["iso"]).get("imp") or {}).get(prod) or {}).get("t")
-        top.append({"iso": p["iso"], "t": p["t"], "share_pct": p.get("share_pct"),
-                    "need_pct": round(min(100.0, 100 * p["t"] / total), 1) if total else None})
-    return {"year": e.get("year"), "t": e["t"], "covers": covers, "top": top[:5]}
-
-
-def sellers(iso, crop):
-    """What the country buys of the same product, latest FAOSTAT trade-matrix year: total and its main sellers."""
-    if crop not in TRADE:
-        return None
-    try:
-        m = (json.loads((DATA_DIR / "tm" / f"{iso}.json").read_text())["data"].get("imp") or {}).get(TRADE[crop][0])
-    except (OSError, ValueError, KeyError):
-        return None
-    if not m or not m.get("t"):
-        return None
-    return {"year": m.get("year"), "t": m["t"], "top": [{"iso": p["iso"], "t": p["t"], "share_pct": p.get("share_pct")} for p in (m.get("partners") or [])[:3]]}
-
-
 def main() -> int:
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     veg = json.loads((DATA_DIR / "sat_vegetation.json").read_text())["data"]
@@ -120,7 +83,7 @@ def main() -> int:
         if t[0] not in seen:
             seen.add(t[0])
             pairs.setdefault((t[1], t[2]), []).append(t)
-    months_cache, tm_cache, rows, ps = {}, {}, {}, {}
+    months_cache, rows, ps = {}, {}, {}
     this_year = date.today().year
     for (iso, crop), regs in sorted(pairs.items()):
         row: dict = {}
@@ -129,8 +92,6 @@ def main() -> int:
         if last:
             row["output"] = {"t": round(sum(ys[y]["prod"] for y in last) / len(last)), "years": [last[0], last[-1]],
                              "world_pct": round(100 * float(np.mean([ys[y]["prod"] / sum(world[crop][y].values()) for y in last])), 2)}
-        row["buyers"] = buyers(iso, crop, tm_cache)
-        row["sellers"] = sellers(iso, crop)
         # the region with the most area sets the calendar; every region of that calendar feeds the index
         def share(rid):
             return (us.get(rid) or shares.get(rid) or {}).get("share") or 0.01

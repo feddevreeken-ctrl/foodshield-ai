@@ -42,13 +42,9 @@ Preview the plan without fetching:
 python3 pull.py --dry-run --batch 45
 ```
 
-**1b. (optional) Pull EXPORT data** so `exports` / `exportDests` get sourced too.
-Imports tell you who *supplies* a country; exports need a separate reporter-side
-pull (`--flow X`), which writes to `comtrade_exports.json`:
-```bash
-python3 pull.py --flow X --batch 45            # export destinations, same batching
-python3 pull.py --flow X --only BRA,USA,UKR    # or a few big exporters
-```
+**1b. Exports are not pulled here.** `comtrade_exports.json` (and `comtrade_imports.json`) are collected by the
+scheduled run, `scripts/refresh_comtrade_partners.py`: aggregate rows only, each country at the newest year it filed.
+Do not use `--flow X`: it overwrites that file with rows that have no year.
 
 **2. Build the country fields** from whatever sourced data now exists:
 ```bash

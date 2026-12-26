@@ -89,10 +89,12 @@
   function exporters(r) {
     var mx = r.mx, out = ((mx && mx.top_exporters) || []).map(function (e) { return { iso: e.iso, t: e.t, share: e.share_pct }; });
     var flag = r.sup && window.FSEffect ? r.sup.rows : [];
-    flag.forEach(function (x) { var e = (x.effect || {}).exports; if (mx && e && e.world_pct && !out.some(function (y) { return y.iso === x.iso; })) out.push({ iso: x.iso, t: e.t, share: e.world_pct }); });
+    flag.forEach(function (x) { var e = (x.effect || {}).exports; if (mx && e && e.matrix_t && !out.some(function (y) { return y.iso === x.iso; })) out.push({ iso: x.iso, t: e.matrix_t, share: 100 * e.matrix_t / mx.world_t }); });
     out.forEach(function (o) {
       o.by = { alert: 0, warning: 0, watch: 0 }; o.level = levelOf(r, o.iso);
-      flag.forEach(function (x) { if (x.iso !== o.iso) return; var b = FSEffect.stakeBy(x); LVS.forEach(function (l) { o.by[l] += b[l]; }); });
+      flag.forEach(function (x) { if (x.iso !== o.iso) return; var b = FSEffect.stakeBy(x), w = ((x.effect || {}).exports || {}).world_pct;
+        /* The bar is the matrix year; the row may carry USDA's season. The flagged part is taken as a part of the bar. */
+        LVS.forEach(function (l) { o.by[l] += w ? b[l] * o.share / w : 0; }); });
       o.flagged = o.by.alert + o.by.warning + o.by.watch;
     });
     return out.sort(function (a, b) { return b.share - a.share; });
@@ -370,7 +372,7 @@
     } else {
       var big = {}; (mx.flows || []).forEach(function (f) { if (!big[f.to] || f.share_of_importer_pct > big[f.to].share_of_importer_pct) big[f.to] = f; });
       H2 = '<div><table class="cp-mini"><caption>Buyers, ' + mx.year + '</caption><thead><tr><th scope="col">Country</th><th scope="col" class="n">Imports</th><th scope="col">Main supplier, share</th></tr></thead><tbody>'
-        + mx.top_importers.slice(0, 8).map(function (e) { var f = big[e.iso]; return '<tr><td>' + clink(e.iso) + '</td><td class="n">' + K.tonnes(e.t) + '</td><td>' + (f ? clink(f.from) + ' <span class="cp-num">' + Math.round(f.share_of_importer_pct) + '%</span>' : '-') + thin(e.iso, e.t) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        + mx.top_importers.slice(0, 8).map(function (e) { var f = big[e.iso]; return '<tr><td>' + clink(e.iso) + '</td><td class="n">' + K.tonnes(e.t) + '</td><td>' + (f && f.share_of_importer_pct != null ? clink(f.from) + ' <span class="cp-num">' + Math.round(f.share_of_importer_pct) + '%</span>' : f ? 'share not known' : '-') + thin(e.iso, e.t) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
     var clear = known ? X.filter(function (o) { return o.level === 'none'; }) : [], free = clear.reduce(function (a, o) { return a + o.share; }, 0), s3 = X.slice(0, 3).reduce(function (a, o) { return a + o.share; }, 0);
     var dep = B.filter(function (b) { var it = mx.top_importers.find(function (e) { return e.iso === b.iso; }), cv = coverage(b.iso, r.m.dataKey, it ? it.t : null); return b.share >= 50 && b.t >= 0.002 * mx.world_t && (cv == null || cv >= 0.5); });

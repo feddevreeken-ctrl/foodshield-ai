@@ -31,6 +31,7 @@ import _harvest_chance as HC
 import _level_history as CH
 import _crop_regions as CR
 import _crop_stress as CS
+import _trade_sources as TS
 import refresh_ew_weather as EW
 import refresh_sat_vegetation as SV
 
@@ -67,7 +68,7 @@ WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 DRY_SEASON_MM = 25        # a season shortfall under this many mm is a large percentage of very little rain: not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
+MAX_AGE = {"comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 RULES_VERSION = "2026-12-25"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
@@ -1310,7 +1311,7 @@ def main() -> int:
     history = DATA_DIR / "ref" / "crop_level_history.json"
     changes, history_text = CH.compare(history, today, regions, RULES_VERSION, set(problems) - PRICE_INPUTS)
     country_crops = rollup(regions, flows)
-    exposed = add_effects(country_crops, regions, vcache, cals, today, names, problems)
+    exposed, exposed_unknown = add_effects(country_crops, regions, vcache, cals, today, names, problems)
     disruption = add_disruption(today, problems)
     crops = crop_summary(regions, country_crops, pink, pinkm)
     as_of = {"vhi": (veg or {}).get("data_date"), "rain": (rain or {}).get("as_of"),
@@ -1319,7 +1320,7 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": record, "chance_record": chance_record(chances), "changes": changes,
+                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "exposed_unknown": exposed_unknown, "disruption": disruption, "track_record": record, "chance_record": chance_record(chances), "changes": changes,
                             "stress": {CROP_KEY.get(c, c): CS.table(c, panel, shist, c in CR.YEAR_ROUND) for c in sorted(panel)}, "dropped": dropped, "market": market_tag(fpma, cpi if not cpip else None, today),
                             "market_status": market_status,
                             "unmonitored": unmonitored(cals, regions)}),
@@ -1431,15 +1432,8 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
         if p:
             problems[n] = p
     flows = json.loads((DATA_DIR / "chokepoint_flows.json").read_text()).get("chokepoints") or {}
-    matrix, _m3, tp = _load("trade_matrix.json")
-    if tp:
-        problems["trade_matrix.json"] = tp
+    trade_now = load_trade(problems)
     by_id, mcache = {r["id"]: r for r in regions}, {}
-
-    def world_share(crop, ref):
-        """Share of world exports on the matrix's own tonnes, so share and tonnes on a page come from one source."""
-        b, w = ref.get("buyers") or {}, _num(((matrix or {}).get((CE.TRADE.get(crop) or [""])[0]) or {}).get("world_t"))
-        return round(100 * b["t"] / w, 1) if b.get("t") and w else None
 
     for iso, rows in cc.items():
         for x in rows:
@@ -1450,10 +1444,12 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
             cal = calendar(cals, iso, raw, top["lat"], top["lon"], top["id"])
             b = None if bp else ((briefs.get("crops") or {}).get(BRIEF.get(raw, raw)) or {}).get("price")
             price = b and {k: b.get(k) for k in ("series", "unit", "month", "value", "change_12m_pct", "percentile_10y")}
+            prod = (CE.TRADE.get(raw) or [None])[0]
+            sells, buys = (trade_now.exports(iso, prod), trade_now.imports(iso, prod)) if prod else (None, None)
             x["effect"] = CE.effect(raw, ref, CE.season_now(ref, cal, vcache, today, mcache) if ref.get("series") else None,
-                                    sum(r["share_of_national"] or 0 for r in flagged) or None, world_share(raw, ref),
+                                    sum(r["share_of_national"] or 0 for r in flagged) or None, sells, buys,
                                     top["driver"] if flagged else None, price,
-                                    [] if wp else CE.routes(iso, raw, {t["iso"] for t in (ref.get("buyers") or {}).get("top") or []}, flows, watch), names,
+                                    [] if wp else CE.routes(iso, raw, {t["iso"] for t in (sells or {}).get("top") or []}, flows, watch), names,
                                     {"harvest": x["next_harvest"], "from": top["harvest_from"], "months": top["harvest_in_months"], "stage": top["stage"]},
                                     sum(r["share_of_national"] or 0 for r in rs if RANK[r["level"]] >= RANK["warning"]))
             x["cause"] = (top["driver"] or {}).get("say") if flagged else None
@@ -1464,13 +1460,24 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
     if ipp:
         problems["ipc.json"] = ipp
         print(f"[WARN] crop_signals: ipc.json {ipp}; no hunger counts beside the exposure table this run")
-    imports_of = {}
-    for f in sorted((DATA_DIR / "tm").glob("*.json")):
-        try:
-            imports_of[f.stem] = (json.loads(f.read_text(encoding="utf-8")).get("data") or {}).get("imp") or {}
-        except ValueError as ex:
-            print(f"[WARN] crop_signals: {f.name} unreadable, left out of the exposure table: {ex}")
-    return CE.exposed(cc, imports_of, None if ipp else ipc)
+    return CE.exposed(cc, {iso: trade_now.basket(iso, CE.FOOD) for iso in trade_now.tm}, None if ipp else ipc)
+
+
+def load_trade(problems):
+    """Every trade source of the page in one reader (_trade_sources.Trade). A missing Comtrade or USDA file is reported and
+    leaves the FAOSTAT figures standing."""
+    got = {}
+    for n in ("trade_matrix.json", "usda_psd.json", "usda_psd_more.json", "comtrade_imports.json", "comtrade_exports.json"):
+        d, _m, p = _load(n)
+        if p:
+            problems[n] = p
+        got[n] = d if isinstance(d, dict) else {}
+    try:
+        world = json.loads((DATA_DIR / "ref" / "market_psd_world.json").read_text())["crops"]
+    except (OSError, ValueError, KeyError):
+        world = {}
+    return TS.Trade(TS.load_matrix_countries(DATA_DIR / "tm"), {"imp": got["comtrade_imports.json"], "exp": got["comtrade_exports.json"]},
+                    {"main": got["usda_psd.json"], "more": got["usda_psd_more.json"]}, got["trade_matrix.json"], world)
 
 
 def rollup(regions, flows):

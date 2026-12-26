@@ -67,7 +67,7 @@ def test_crops_differ_in_what_hurts_them():
 
 def test_late_rain_never_quotes_a_yield_loss():
     ref = {"link": {"linked": True, "low_n": 8, "below": 7, "mean_pct": -9, "min_pct": -20, "max_pct": 1, "years": [1984, 2024], "q": .01}}
-    run = lambda d: CE.effect("wheat", ref, None, 10, 5, d, None, [], {}, None)["harvest"]["fits"]  # noqa: E731
+    run = lambda d: CE.effect("wheat", ref, None, 10, None, None, d, None, [], {}, None)["harvest"]["fits"]  # noqa: E731
     assert run({"side": "wet", "stage_label": "harvest"}) == "no"
     assert run({"side": "wet", "stage_label": "planting"}) == "if_weak" and run({"side": "dry", "stage_label": "flowering"}) == "yes"
 
@@ -157,7 +157,8 @@ def test_exposure_is_tonnes_times_flagged_area():
           "ARG": [{"crop": "soybeans", "level": "none", "effect": {"flagged_share_pct": 90}}]}
     imp = {"EGY": {"soybeans": {"t": 1e6, "year": 2024, "partners": [{"iso": "BRA", "t": 4e5, "share_pct": 40}, {"iso": "ARG", "t": 6e5, "share_pct": 60}]}},
            "MLT": {"soybeans": {"t": 1e5, "year": 2024, "partners": [{"iso": "BRA", "t": 1e5, "share_pct": 100}]}}}
-    got = CE.exposed(cc, imp)
+    got, unknown = CE.exposed(cc, imp)
+    assert unknown == []
     assert [(x["iso"], x["exposed_t"], x["exposed_pct"]) for x in got] == [("EGY", 200000, 20.0)], got
 
 

@@ -80,7 +80,7 @@
     if (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]) return COUNTRY_LL[iso];
     return G.centroids && G.centroids.has && G.centroids.has(iso) ? G.centroids.get(iso) : null;
   }
-  /* The largest share of world exports among the crops of a country, from the crop file (FAOSTAT). */
+  /* The largest share of world exports among the crops of a country, from the crop file (USDA season, else FAOSTAT). */
   function stakeOf(iso) {
     var L = window.FSEffect && FSEffect.atStake ? FSEffect.atStake(iso, null, 9) : [], best = null;
     L.forEach(function (x) { var w = ((x.effect || {}).exports || {}).world_pct; if (w >= 1 && (!best || w > best.pct)) best = { pct: w, crop: ({ sunflower: 'sunflower oil', rapeseed: 'rapeseed oil' })[x.crop] || String(x.crop_label || x.crop).toLowerCase() }; });
@@ -176,7 +176,7 @@
   }
   function foot() {
     return (S.extrasFailed.length ? '<p class="fsn-m">Did not load: ' + esc(S.extrasFailed.join(', ')) + '. It is asked again when this layer opens.</p>' : '') + (P0() ? '' : '<p class="fsn-m">The crop file is still loading, so export shares are missing.</p>') +
-      '<p class="fsn-m">Exports: FAOSTAT 2024. Ships: IMF PortWatch, estimated from ship signals. Each report names its own source and date.</p>';
+      '<p class="fsn-m">Exports: USDA season forecast, else FAOSTAT 2024. Ships: IMF PortWatch, estimated from ship signals. Each report names its own source and date.</p>';
   }
   var P0 = function () { return window.FSCrop && FSCrop.data && FSCrop.data(); };
   function report(p, e) {

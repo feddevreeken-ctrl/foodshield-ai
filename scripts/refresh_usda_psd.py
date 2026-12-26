@@ -291,6 +291,17 @@ FAS_TO_ISO3 = {
     "CD": "TCD",  # Chad
     "MR": "MRT",  # Mauritania
     "SG": "SEN",  # Senegal
+    # Missing until 2026-12-26: their rows were dropped without a word (Uruguay's wheat and soybeans among them).
+    "UY": "URY",  # Uruguay
+    "HA": "HTI",  # Haiti
+    "SN": "SGP",  # Singapore
+    "GY": "GUY",  # Guyana
+    "MP": "MUS",  # Mauritius
+    "NS": "SUR",  # Suriname
+    "TD": "TTO",  # Trinidad and Tobago
+    "BP": "SLB",  # Solomon Islands
+    "BB": "BRB",  # Barbados
+    "WS": "WSM",  # Samoa
     "GV": "GIN",  # Guinea
     "PU": "GNB",  # Guinea-Bissau
     "GA": "GMB",  # Gambia
@@ -481,6 +492,8 @@ def main():
     )
     print(f"[INFO] PSD captured imports for {n_imp} countries, exports for {n_exp} countries")
     print(f"[INFO] PSD captured production for {n_prod} countries (total countries: {len(by_country)})")
+    if UNMAPPED:
+        print(f"[WARN] PSD rows of {len(UNMAPPED)} countries dropped, no ISO code for: {UNMAPPED}")
     if n_imp == 0 or n_exp == 0:
         print("[WARN] imports_kt or exports_kt count is ZERO — frontend will fall back to "
               "heuristic dependency. Check ATTR_KEYS labels vs current PSD CSV header.")
@@ -564,7 +577,9 @@ def _parse_one_csv(reader, by_country):
         country_name = (row.get("Country_Name") or "").strip()
         iso3 = FAS_TO_ISO3.get(fas_code) or NAME_TO_ISO3.get(country_name)
         if not iso3:
-            continue   # skip EU aggregates, Former USSR, Other Asia, unrecognized
+            if country_name not in NOT_COUNTRIES and (_int(row.get("Market_Year")) or 0) >= 2020:
+                UNMAPPED[fas_code] = country_name     # printed at the end: a dropped country must be seen
+            continue
 
         # Year + value
         year = _int(row.get("Market_Year"))
@@ -607,7 +622,9 @@ def _parse_one_csv(reader, by_country):
 # move existing totals and scores.
 _ZIPS = {}   # url -> bytes main() already fetched in this run
 _STAMPS = {}   # url -> Last-Modified of the file read or asked about in this run
-PARSER = 1   # raise it when the parsing or the record layout changes: the stored result is then built again
+UNMAPPED = {}  # FAS code -> name of a country with recent rows that no map knows
+NOT_COUNTRIES = {"Reunion", "European Union", "Other", "EU-15", "EU-25", "Former Soviet Union", "Former Yugoslavia"}
+PARSER = 2   # raise it when the parsing or the record layout changes: the stored result is then built again
 MORE_URL = "https://apps.fas.usda.gov/psdonline/downloads/psd_{}_csv.zip"
 MORE = {"grains_pulses": {"0452000": "oats", "0451000": "rye"},
         "oilseeds": {"2226000": "rapeseed", "2224000": "sunflowerseed", "2221000": "peanut", "4243000": "palm_oil",

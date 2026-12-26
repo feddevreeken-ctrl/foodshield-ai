@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T07:56:30.925213+00:00",
+    "generated_at": "2026-12-26T08:32:34.477374+00:00",
     "source": "Derived: enso_regions, enso_model, crop_calendars, USDA PSD, World Bank Pink Sheet; live signals from JRC ASAP, GDACS, World Bank RTFP, ReliefWeb, El Niño news feed, trade_restrictions",
     "notes": "Tonnes first, on an ENSO-neutral baseline with USDA shown beside it; value at stake is tonnes × latest World Bank price, not a price forecast.",
     "version": "v23",
     "status": "ok",
-    "model_quality_rule": "Supported, and shown as a figure: only if the El Niño effect passed the size test. A harvest gets a figure only if its El Niño effect brought the forecast closer than 'no effect' on winters it was not fitted on. Each El Niño winter (DJF ONI of +1.0 or more) is predicted from earlier harvests only, with the effect shrunk towards zero where the record is noisy. Needed: at least 6 winters, a smaller average yield error than 'no effect', still smaller without the best winter, and a gain that luck explains at most 10% of the time (exact sign-flip test, Benjamini-Hochberg over the harvests tested). Otherwise the page says only how many past El Niño harvests were below trend. Exploratory: everything else. Those rows keep their fitted numbers in the file for checking, but no page, total or scenario may present them as an expected loss or gain.",
+    "model_quality_rule": "Computed from the past-winter test only (each pair refitted on earlier harvests, scored in tonnes against the no-El Niño yardstick). Supported: direction right with a coin-flip chance of 10% or less (6 of 7 winters), tonnes error below the yardstick's, and at most 1 false alarm (a predicted fall that became a rise). Moderate: direction right with a coin-flip chance of 25% or less (5 of 7) and tonnes error below the yardstick's. Exploratory: anything else, or not scored forward. Exploratory rows are kept but are not headline figures. The pairs were chosen on the full record, so even Supported is an upper bound on skill.",
     "maturity": {
       "enso_observations": "observed_operational",
       "fitted_crop_relationships": "historically_fitted",
@@ -50,8 +50,7 @@
     "q_nino_family": 266,
     "q_nino_family_cash_root": 24,
     "q_nino_rule": "A row is shown only when its El Niño slope passes Benjamini–Hochberg control on its own: q < 0.10 across all 266 fitted grain and soybean pairs; sugar cane, coffee, cocoa, oil palm, groundnuts, cassava, dry beans and cotton are tested as their own family of 24 pairs; the 19 pairs added on 2026-12-15 (more cocoa, coffee, sugar cane, tea, Sahel groundnuts and sorghum) form a third family, declared before their fit.",
-    "model_quality_rule": "Supported, and shown as a figure: only if the El Niño effect passed the size test. A harvest gets a figure only if its El Niño effect brought the forecast closer than 'no effect' on winters it was not fitted on. Each El Niño winter (DJF ONI of +1.0 or more) is predicted from earlier harvests only, with the effect shrunk towards zero where the record is noisy. Needed: at least 6 winters, a smaller average yield error than 'no effect', still smaller without the best winter, and a gain that luck explains at most 10% of the time (exact sign-flip test, Benjamini-Hochberg over the harvests tested). Otherwise the page says only how many past El Niño harvests were below trend. Exploratory: everything else. Those rows keep their fitted numbers in the file for checking, but no page, total or scenario may present them as an expected loss or gain.",
-    "pairs_with_a_figure": [],
+    "model_quality_rule": "Computed from the past-winter test only (each pair refitted on earlier harvests, scored in tonnes against the no-El Niño yardstick). Supported: direction right with a coin-flip chance of 10% or less (6 of 7 winters), tonnes error below the yardstick's, and at most 1 false alarm (a predicted fall that became a rise). Moderate: direction right with a coin-flip chance of 25% or less (5 of 7) and tonnes error below the yardstick's. Exploratory: anything else, or not scored forward. Exploratory rows are kept but are not headline figures. The pairs were chosen on the full record, so even Supported is an upper bound on skill.",
     "regions": [
       {
         "id": "southern_africa_maize",
@@ -114,7 +113,7 @@
             "harvest_year": 2027,
             "production_kt": 15000.0,
             "production_basis": "USDA 2026/27 estimate (2027 harvest)",
-            "production_note": "2027 crop 19% below 2026",
+            "production_note": "2027 crop 19% below 2026; on the 2026 crop the change would be −7.5 million MT at ONI +2.5",
             "base_is_target_harvest": true,
             "production_base_harvest": 2027,
             "production_base_inferred": false,
@@ -210,42 +209,20 @@
               "month": "2026-11"
             },
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "moderate",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 35.9,
-                "error_no_effect_log_pts": 39.9,
-                "closer_in": 5,
+                "events": 7,
                 "sign_right": 5,
-                "better": true,
-                "better_without_best_winter": true,
-                "p": 0.2266,
-                "q": 0.4154
+                "beats_yardstick": true,
+                "false_alarms": 2,
+                "mae_kt": 2704,
+                "mae_yardstick_kt": 3137,
+                "coin_flip_chance": 0.227
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 35.9 log points with the El Niño effect, 39.9 without it; q 0.4154."
+              "reason": "direction right in 5 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 2 false alarms."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 8,
-              "years_below": [
-                1966,
-                1973,
-                1983,
-                1987,
-                1992,
-                1998,
-                2016,
-                2024
-              ],
-              "years_not_below": [
-                2010
-              ],
-              "other_harvests": 42,
-              "other_below": 11,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           },
           {
@@ -267,7 +244,7 @@
             "harvest_year": 2027,
             "production_kt": 1800.0,
             "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-            "production_note": "2026 crop 20% above 2025",
+            "production_note": "2026 crop 20% above 2025; on the 2025 crop the change would be −0.7 million MT at ONI +2.5",
             "base_is_target_harvest": false,
             "production_base_harvest": 2026,
             "production_base_inferred": false,
@@ -361,42 +338,20 @@
               "month": "2026-11"
             },
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "supported",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 49.4,
-                "error_no_effect_log_pts": 54.6,
-                "closer_in": 5,
+                "events": 7,
                 "sign_right": 6,
-                "better": true,
-                "better_without_best_winter": true,
-                "p": 0.0547,
-                "q": 0.1504
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 474,
+                "mae_yardstick_kt": 579,
+                "coin_flip_chance": 0.062
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 13 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 49.4 log points with the El Niño effect, 54.6 without it; q 0.1504."
+              "reason": "direction right in 6 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 7,
-              "years_below": [
-                1966,
-                1973,
-                1983,
-                1987,
-                1992,
-                2016,
-                2024
-              ],
-              "years_not_below": [
-                1998,
-                2010
-              ],
-              "other_harvests": 42,
-              "other_below": 13,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           },
           {
@@ -418,7 +373,7 @@
             "harvest_year": 2027,
             "production_kt": 300.0,
             "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-            "production_note": "2026 crop 31% below 2025",
+            "production_note": "2026 crop 31% below 2025; on the 2025 crop the change would be −0.2 million MT at ONI +2.5",
             "base_is_target_harvest": false,
             "production_base_harvest": 2026,
             "production_base_inferred": false,
@@ -506,42 +461,20 @@
             "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
             "scenario_vs_usda_pct": null,
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "supported",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 31.7,
-                "error_no_effect_log_pts": 37.5,
-                "closer_in": 6,
+                "events": 7,
                 "sign_right": 6,
-                "better": true,
-                "better_without_best_winter": true,
-                "p": 0.0234,
-                "q": 0.1287
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 19,
+                "mae_yardstick_kt": 26,
+                "coin_flip_chance": 0.062
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 18 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 31.7 log points with the El Niño effect, 37.5 without it; q 0.1287."
+              "reason": "direction right in 6 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 8,
-              "years_below": [
-                1973,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016,
-                2024
-              ],
-              "years_not_below": [
-                1966
-              ],
-              "other_harvests": 42,
-              "other_below": 18,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           },
           {
@@ -651,42 +584,20 @@
             "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
             "scenario_vs_usda_pct": -48.5,
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "supported",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 50.7,
-                "error_no_effect_log_pts": 55.3,
-                "closer_in": 6,
+                "events": 7,
                 "sign_right": 6,
-                "better": true,
-                "better_without_best_winter": true,
-                "p": 0.1172,
-                "q": 0.2578
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 109,
+                "mae_yardstick_kt": 137,
+                "coin_flip_chance": 0.062
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 50.7 log points with the El Niño effect, 55.3 without it; q 0.2578."
+              "reason": "direction right in 6 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 7,
-              "years_below": [
-                1966,
-                1973,
-                1983,
-                1992,
-                2010,
-                2016,
-                2024
-              ],
-              "years_not_below": [
-                1987,
-                1998
-              ],
-              "other_harvests": 42,
-              "other_below": 15,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           }
         ],
@@ -1211,13 +1122,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           }
         ],
@@ -1363,13 +1276,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           },
           {
@@ -1471,13 +1386,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           },
           {
@@ -1580,13 +1497,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           }
         ],
@@ -1771,13 +1690,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           }
         ],
@@ -2008,42 +1929,20 @@
             "usda_reading_text": null,
             "scenario_vs_usda_pct": null,
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "supported",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 6.5,
-                "error_no_effect_log_pts": 12.0,
-                "closer_in": 6,
+                "events": 7,
                 "sign_right": 6,
-                "better": true,
-                "better_without_best_winter": true,
-                "p": 0.0391,
-                "q": 0.1434
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 3197,
+                "mae_yardstick_kt": 6086,
+                "coin_flip_chance": 0.062
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 6.5 log points with the El Niño effect, 12.0 without it; q 0.1434."
+              "reason": "direction right in 6 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 7,
-              "years_below": [
-                1973,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016
-              ],
-              "years_not_below": [
-                1966,
-                2024
-              ],
-              "other_harvests": 42,
-              "other_below": 15,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           },
           {
@@ -2156,13 +2055,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           }
         ],
@@ -2469,13 +2370,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           },
           {
@@ -2592,13 +2495,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           },
           {
@@ -2704,13 +2609,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           }
         ],
@@ -2911,40 +2818,18 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 5.1,
-                "error_no_effect_log_pts": 3.2,
-                "closer_in": 0,
+                "events": 7,
                 "sign_right": 1,
-                "better": false,
-                "better_without_best_winter": false,
-                "p": 1.0,
-                "q": 1.0
+                "beats_yardstick": false,
+                "false_alarms": 1,
+                "mae_kt": 25214,
+                "mae_yardstick_kt": 15543,
+                "coin_flip_chance": 0.992
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 5.1 log points with the El Niño effect, 3.2 without it; q 1.0."
+              "reason": "direction right in only 1 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 1 of 7, tonnes error above the no-El Niño yardstick, 1 false alarm."
             },
             "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 1,
-              "years_below": [
-                1973
-              ],
-              "years_not_below": [
-                1966,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016,
-                2024
-              ],
-              "other_harvests": 42,
-              "other_below": 22,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
             "in_region": false
           },
           {
@@ -3055,13 +2940,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           },
           {
@@ -3180,40 +3067,18 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 8.1,
-                "error_no_effect_log_pts": 4.5,
-                "closer_in": 1,
+                "events": 7,
                 "sign_right": 1,
-                "better": false,
-                "better_without_best_winter": false,
-                "p": 0.9688,
-                "q": 1.0
+                "beats_yardstick": false,
+                "false_alarms": 6,
+                "mae_kt": 790,
+                "mae_yardstick_kt": 434,
+                "coin_flip_chance": 0.992
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 8.1 log points with the El Niño effect, 4.5 without it; q 1.0."
+              "reason": "direction right in only 1 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 1 of 7, tonnes error above the no-El Niño yardstick, 6 false alarms."
             },
             "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 8,
-              "years_below": [
-                1966,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016,
-                2024
-              ],
-              "years_not_below": [
-                1973
-              ],
-              "other_harvests": 42,
-              "other_below": 11,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
             "in_region": false
           },
           {
@@ -3313,42 +3178,20 @@
             "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
             "scenario_vs_usda_pct": null,
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "moderate",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 34.5,
-                "error_no_effect_log_pts": 33.4,
-                "closer_in": 4,
-                "sign_right": 4,
-                "better": false,
-                "better_without_best_winter": false,
-                "p": 0.6953,
-                "q": 0.8498
+                "events": 7,
+                "sign_right": 5,
+                "beats_yardstick": true,
+                "false_alarms": 2,
+                "mae_kt": 50,
+                "mae_yardstick_kt": 66,
+                "coin_flip_chance": 0.227
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 20 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 34.5 log points with the El Niño effect, 33.4 without it; q 0.8498."
+              "reason": "direction right in 5 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 2 false alarms."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 7,
-              "years_below": [
-                1965,
-                1972,
-                1982,
-                1991,
-                2009,
-                2015,
-                2023
-              ],
-              "years_not_below": [
-                1986,
-                1997
-              ],
-              "other_harvests": 42,
-              "other_below": 20,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": false
           },
           {
@@ -3370,7 +3213,7 @@
             "harvest_year": 2026,
             "production_kt": 5000.0,
             "production_basis": "USDA 2026/27 estimate",
-            "production_note": "2026/27 crop 36% below 2025/26",
+            "production_note": "2026/27 crop 36% below 2025/26; on the 2025/26 crop the change would be −2.3 million MT at ONI +2.5",
             "base_is_target_harvest": null,
             "production_base_harvest": null,
             "production_base_inferred": null,
@@ -3455,13 +3298,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           }
         ],
@@ -3564,7 +3409,7 @@
             "harvest_year": 2027,
             "production_kt": 41742.0,
             "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-            "production_note": "2026 crop 23% below 2025",
+            "production_note": "2026 crop 23% below 2025; on the 2025 crop the change would be +6.3 million MT at ONI +2.5",
             "base_is_target_harvest": false,
             "production_base_harvest": 2026,
             "production_base_inferred": false,
@@ -3655,42 +3500,20 @@
               "month": "2026-11"
             },
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "moderate",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 5.6,
-                "error_no_effect_log_pts": 6.3,
-                "closer_in": 4,
+                "events": 7,
                 "sign_right": 5,
-                "better": true,
-                "better_without_best_winter": false,
-                "p": 0.3438,
-                "q": 0.5403
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 3334,
+                "mae_yardstick_kt": 3867,
+                "coin_flip_chance": 0.227
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 5.6 log points with the El Niño effect, 6.3 without it; q 0.5403."
+              "reason": "direction right in 5 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 1,
-              "years_below": [
-                1966
-              ],
-              "years_not_below": [
-                1973,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016,
-                2024
-              ],
-              "other_harvests": 42,
-              "other_below": 22,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": true
           },
           {
@@ -3794,13 +3617,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": false
           }
         ],
@@ -3873,7 +3698,7 @@
             "harvest_year": 2027,
             "production_kt": 41742.0,
             "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-            "production_note": "2026 crop 23% below 2025",
+            "production_note": "2026 crop 23% below 2025; on the 2025 crop the change would be +6.3 million MT at ONI +2.5",
             "base_is_target_harvest": false,
             "production_base_harvest": 2026,
             "production_base_inferred": false,
@@ -3964,42 +3789,20 @@
               "month": "2026-11"
             },
             "model_quality": {
-              "tier": "exploratory",
+              "tier": "moderate",
               "basis": {
-                "winters": 7,
-                "error_log_pts": 5.6,
-                "error_no_effect_log_pts": 6.3,
-                "closer_in": 4,
+                "events": 7,
                 "sign_right": 5,
-                "better": true,
-                "better_without_best_winter": false,
-                "p": 0.3438,
-                "q": 0.5403
+                "beats_yardstick": true,
+                "false_alarms": 1,
+                "mae_kt": 3334,
+                "mae_yardstick_kt": 3867,
+                "coin_flip_chance": 0.227
               },
-              "reason": "size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
-              "rule": "Size test, 7 El Niño winters: average yield error 5.6 log points with the El Niño effect, 6.3 without it; q 0.5403."
+              "reason": "direction right in 5 of 7",
+              "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
             },
-            "headline": false,
-            "past_el_nino": {
-              "el_nino_harvests": 9,
-              "el_nino_below": 1,
-              "years_below": [
-                1966
-              ],
-              "years_not_below": [
-                1973,
-                1983,
-                1987,
-                1992,
-                1998,
-                2010,
-                2016,
-                2024
-              ],
-              "other_harvests": 42,
-              "other_below": 22,
-              "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-            },
+            "headline": true,
             "in_region": false
           },
           {
@@ -4103,13 +3906,15 @@
             "model_quality": {
               "tier": "exploratory",
               "basis": {
-                "winters": 0
+                "events": 0,
+                "sign_right": null,
+                "beats_yardstick": null,
+                "false_alarms": null
               },
               "reason": "not scored",
               "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
             },
             "headline": false,
-            "past_el_nino": null,
             "in_region": true
           }
         ],
@@ -4322,7 +4127,102 @@
         }
       }
     ],
-    "crops": [],
+    "crops": [
+      {
+        "crop": "palm_oil",
+        "crop_group": "cash_root",
+        "production_unit": "t of fresh fruit bunches",
+        "loss_kt_record": -9246.0,
+        "gain_kt_record": 0,
+        "countries": [
+          {
+            "iso": "MYS",
+            "change_kt_record": -9246.0,
+            "harvest": "Jan–Dec 2027"
+          }
+        ]
+      },
+      {
+        "crop": "corn",
+        "crop_group": "staple",
+        "production_unit": "t",
+        "loss_kt_record": -7488.0,
+        "gain_kt_record": 0,
+        "countries": [
+          {
+            "iso": "ZAF",
+            "change_kt_record": -6985.0,
+            "harvest": "Jun–Jul 2027"
+          },
+          {
+            "iso": "ZWE",
+            "change_kt_record": -503.0,
+            "harvest": "May–Jun 2027"
+          }
+        ]
+      },
+      {
+        "crop": "rice",
+        "crop_group": "staple",
+        "production_unit": "t",
+        "loss_kt_record": -594.0,
+        "gain_kt_record": 0,
+        "countries": [
+          {
+            "iso": "BRA",
+            "change_kt_record": -594.0,
+            "harvest": "Feb–May 2027"
+          }
+        ]
+      },
+      {
+        "crop": "sorghum",
+        "crop_group": "staple",
+        "production_unit": "t",
+        "loss_kt_record": -113.0,
+        "gain_kt_record": 0,
+        "countries": [
+          {
+            "iso": "ZWE",
+            "change_kt_record": -60.0,
+            "harvest": "Jun 2027"
+          },
+          {
+            "iso": "ZAF",
+            "change_kt_record": -53.0,
+            "harvest": "May–Jun 2027"
+          }
+        ]
+      },
+      {
+        "crop": "sugarcane",
+        "crop_group": "cash_root",
+        "production_unit": "t of cane",
+        "loss_kt_record": 0,
+        "gain_kt_record": 21257.0,
+        "countries": [
+          {
+            "iso": "BRA",
+            "change_kt_record": 21257.0,
+            "harvest": "Apr–Nov 2027"
+          }
+        ]
+      },
+      {
+        "crop": "wheat",
+        "crop_group": "staple",
+        "production_unit": "t",
+        "loss_kt_record": 0,
+        "gain_kt_record": 6397.0,
+        "countries": [
+          {
+            "iso": "USA",
+            "change_kt_record": 6397.0,
+            "harvest": "Jul–Aug 2027"
+          }
+        ]
+      }
+    ],
     "rows_all": [
       {
         "iso": "BRA",
@@ -4429,40 +4329,18 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 5.1,
-            "error_no_effect_log_pts": 3.2,
-            "closer_in": 0,
+            "events": 7,
             "sign_right": 1,
-            "better": false,
-            "better_without_best_winter": false,
-            "p": 1.0,
-            "q": 1.0
+            "beats_yardstick": false,
+            "false_alarms": 1,
+            "mae_kt": 25214,
+            "mae_yardstick_kt": 15543,
+            "coin_flip_chance": 0.992
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 5.1 log points with the El Niño effect, 3.2 without it; q 1.0."
+          "reason": "direction right in only 1 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 1 of 7, tonnes error above the no-El Niño yardstick, 1 false alarm."
         },
         "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 1,
-          "years_below": [
-            1973
-          ],
-          "years_not_below": [
-            1966,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
         "region": null
       },
       {
@@ -4572,42 +4450,20 @@
         "usda_reading_text": null,
         "scenario_vs_usda_pct": null,
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "supported",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 6.5,
-            "error_no_effect_log_pts": 12.0,
-            "closer_in": 6,
+            "events": 7,
             "sign_right": 6,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.0391,
-            "q": 0.1434
+            "beats_yardstick": true,
+            "false_alarms": 1,
+            "mae_kt": 3197,
+            "mae_yardstick_kt": 6086,
+            "coin_flip_chance": 0.062
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 6.5 log points with the El Niño effect, 12.0 without it; q 0.1434."
+          "reason": "direction right in 6 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016
-          ],
-          "years_not_below": [
-            1966,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 15,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "Indonesia & Malaysia · palm oil"
       },
       {
@@ -4722,13 +4578,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "Argentina & SE South America · soy and maize"
       },
       {
@@ -4750,7 +4608,7 @@
         "harvest_year": 2027,
         "production_kt": 15000.0,
         "production_basis": "USDA 2026/27 estimate (2027 harvest)",
-        "production_note": "2027 crop 19% below 2026",
+        "production_note": "2027 crop 19% below 2026; on the 2026 crop the change would be −7.5 million MT at ONI +2.5",
         "base_is_target_harvest": true,
         "production_base_harvest": 2027,
         "production_base_inferred": false,
@@ -4846,42 +4704,20 @@
           "month": "2026-11"
         },
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "moderate",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 35.9,
-            "error_no_effect_log_pts": 39.9,
-            "closer_in": 5,
+            "events": 7,
             "sign_right": 5,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.2266,
-            "q": 0.4154
+            "beats_yardstick": true,
+            "false_alarms": 2,
+            "mae_kt": 2704,
+            "mae_yardstick_kt": 3137,
+            "coin_flip_chance": 0.227
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 35.9 log points with the El Niño effect, 39.9 without it; q 0.4154."
+          "reason": "direction right in 5 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 2 false alarms."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            2010
-          ],
-          "other_harvests": 42,
-          "other_below": 11,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "Southern Africa · maize"
       },
       {
@@ -4903,7 +4739,7 @@
         "harvest_year": 2027,
         "production_kt": 41742.0,
         "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-        "production_note": "2026 crop 23% below 2025",
+        "production_note": "2026 crop 23% below 2025; on the 2025 crop the change would be +6.3 million MT at ONI +2.5",
         "base_is_target_harvest": false,
         "production_base_harvest": 2026,
         "production_base_inferred": false,
@@ -4994,42 +4830,20 @@
           "month": "2026-11"
         },
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "moderate",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 5.6,
-            "error_no_effect_log_pts": 6.3,
-            "closer_in": 4,
+            "events": 7,
             "sign_right": 5,
-            "better": true,
-            "better_without_best_winter": false,
-            "p": 0.3438,
-            "q": 0.5403
+            "beats_yardstick": true,
+            "false_alarms": 1,
+            "mae_kt": 3334,
+            "mae_yardstick_kt": 3867,
+            "coin_flip_chance": 0.227
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 5.6 log points with the El Niño effect, 6.3 without it; q 0.5403."
+          "reason": "direction right in 5 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 1,
-          "years_below": [
-            1966
-          ],
-          "years_not_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "United States · southern Plains winter wheat"
       },
       {
@@ -5139,42 +4953,20 @@
         "usda_reading_text": null,
         "scenario_vs_usda_pct": null,
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "supported",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 10.1,
-            "error_no_effect_log_pts": 14.4,
-            "closer_in": 6,
+            "events": 7,
             "sign_right": 7,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.0234,
-            "q": 0.1287
+            "beats_yardstick": true,
+            "false_alarms": 0,
+            "mae_kt": 356,
+            "mae_yardstick_kt": 771,
+            "coin_flip_chance": 0.008
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 14 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 10.1 log points with the El Niño effect, 14.4 without it; q 0.1287."
+          "reason": "direction right in 7 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 7 of 7, tonnes error below the no-El Niño yardstick, 0 false alarms."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016
-          ],
-          "years_not_below": [
-            1966,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 14,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": null
       },
       {
@@ -5285,13 +5077,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "Brazil · Centre-West, North & Northeast"
       },
       {
@@ -5313,7 +5107,7 @@
         "harvest_year": 2027,
         "production_kt": 16000.0,
         "production_basis": "USDA 2026/27 estimate",
-        "production_note": "2026/27 crop 19% above 2025/26",
+        "production_note": "2026/27 crop 19% above 2025/26; on the 2025/26 crop the change would be +0.5 million MT at ONI +2.5",
         "base_is_target_harvest": null,
         "production_base_harvest": null,
         "production_base_inferred": null,
@@ -5407,13 +5201,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -5532,40 +5328,18 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 8.1,
-            "error_no_effect_log_pts": 4.5,
-            "closer_in": 1,
+            "events": 7,
             "sign_right": 1,
-            "better": false,
-            "better_without_best_winter": false,
-            "p": 0.9688,
-            "q": 1.0
+            "beats_yardstick": false,
+            "false_alarms": 6,
+            "mae_kt": 790,
+            "mae_yardstick_kt": 434,
+            "coin_flip_chance": 0.992
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 8.1 log points with the El Niño effect, 4.5 without it; q 1.0."
+          "reason": "direction right in only 1 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 1 of 7, tonnes error above the no-El Niño yardstick, 6 false alarms."
         },
         "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1966,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1973
-          ],
-          "other_harvests": 42,
-          "other_below": 11,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
         "region": null
       },
       {
@@ -5678,13 +5452,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -5706,7 +5482,7 @@
         "harvest_year": 2027,
         "production_kt": 1800.0,
         "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-        "production_note": "2026 crop 20% above 2025",
+        "production_note": "2026 crop 20% above 2025; on the 2025 crop the change would be −0.7 million MT at ONI +2.5",
         "base_is_target_harvest": false,
         "production_base_harvest": 2026,
         "production_base_inferred": false,
@@ -5800,42 +5576,20 @@
           "month": "2026-11"
         },
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "supported",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 49.4,
-            "error_no_effect_log_pts": 54.6,
-            "closer_in": 5,
+            "events": 7,
             "sign_right": 6,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.0547,
-            "q": 0.1504
+            "beats_yardstick": true,
+            "false_alarms": 1,
+            "mae_kt": 474,
+            "mae_yardstick_kt": 579,
+            "coin_flip_chance": 0.062
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 13 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 49.4 log points with the El Niño effect, 54.6 without it; q 0.1504."
+          "reason": "direction right in 6 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1987,
-            1992,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1998,
-            2010
-          ],
-          "other_harvests": 42,
-          "other_below": 13,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "Southern Africa · maize"
       },
       {
@@ -5946,13 +5700,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "Australia · wheat and barley"
       },
       {
@@ -5974,7 +5730,7 @@
         "harvest_year": 2027,
         "production_kt": 300.0,
         "production_basis": "USDA 2026/27 estimate (2026 harvest)",
-        "production_note": "2026 crop 31% below 2025",
+        "production_note": "2026 crop 31% below 2025; on the 2025 crop the change would be −0.2 million MT at ONI +2.5",
         "base_is_target_harvest": false,
         "production_base_harvest": 2026,
         "production_base_inferred": false,
@@ -6062,42 +5818,20 @@
         "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
         "scenario_vs_usda_pct": null,
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "supported",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 31.7,
-            "error_no_effect_log_pts": 37.5,
-            "closer_in": 6,
+            "events": 7,
             "sign_right": 6,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.0234,
-            "q": 0.1287
+            "beats_yardstick": true,
+            "false_alarms": 1,
+            "mae_kt": 19,
+            "mae_yardstick_kt": 26,
+            "coin_flip_chance": 0.062
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 18 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 31.7 log points with the El Niño effect, 37.5 without it; q 0.1287."
+          "reason": "direction right in 6 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1966
-          ],
-          "other_harvests": 42,
-          "other_below": 18,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "Southern Africa · maize"
       },
       {
@@ -6207,42 +5941,20 @@
         "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
         "scenario_vs_usda_pct": -48.5,
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "supported",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 50.7,
-            "error_no_effect_log_pts": 55.3,
-            "closer_in": 6,
+            "events": 7,
             "sign_right": 6,
-            "better": true,
-            "better_without_best_winter": true,
-            "p": 0.1172,
-            "q": 0.2578
+            "beats_yardstick": true,
+            "false_alarms": 1,
+            "mae_kt": 109,
+            "mae_yardstick_kt": 137,
+            "coin_flip_chance": 0.062
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 50.7 log points with the El Niño effect, 55.3 without it; q 0.2578."
+          "reason": "direction right in 6 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 6 of 7, tonnes error below the no-El Niño yardstick, 1 false alarm."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1992,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1987,
-            1998
-          ],
-          "other_harvests": 42,
-          "other_below": 15,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": "Southern Africa · maize"
       },
       {
@@ -6339,13 +6051,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -6462,13 +6176,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "Argentina & SE South America · soy and maize"
       },
       {
@@ -6572,13 +6288,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -6678,42 +6396,20 @@
         "usda_reading_text": "USDA is at or above the neutral baseline: it shows no cut for El Niño.",
         "scenario_vs_usda_pct": null,
         "model_quality": {
-          "tier": "exploratory",
+          "tier": "moderate",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 34.5,
-            "error_no_effect_log_pts": 33.4,
-            "closer_in": 4,
-            "sign_right": 4,
-            "better": false,
-            "better_without_best_winter": false,
-            "p": 0.6953,
-            "q": 0.8498
+            "events": 7,
+            "sign_right": 5,
+            "beats_yardstick": true,
+            "false_alarms": 2,
+            "mae_kt": 50,
+            "mae_yardstick_kt": 66,
+            "coin_flip_chance": 0.227
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 20 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 34.5 log points with the El Niño effect, 33.4 without it; q 0.8498."
+          "reason": "direction right in 5 of 7",
+          "rule": "Past-winter test, 7 winters: direction right 5 of 7, tonnes error below the no-El Niño yardstick, 2 false alarms."
         },
-        "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1965,
-            1972,
-            1982,
-            1991,
-            2009,
-            2015,
-            2023
-          ],
-          "years_not_below": [
-            1986,
-            1997
-          ],
-          "other_harvests": 42,
-          "other_below": 20,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
+        "headline": true,
         "region": null
       },
       {
@@ -6735,7 +6431,7 @@
         "harvest_year": 2026,
         "production_kt": 5000.0,
         "production_basis": "USDA 2026/27 estimate",
-        "production_note": "2026/27 crop 36% below 2025/26",
+        "production_note": "2026/27 crop 36% below 2025/26; on the 2025/26 crop the change would be −2.3 million MT at ONI +2.5",
         "base_is_target_harvest": null,
         "production_base_harvest": null,
         "production_base_inferred": null,
@@ -6820,13 +6516,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -6932,13 +6630,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -7041,13 +6741,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -7149,13 +6851,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -7258,13 +6962,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "India · kharif rice and the summer monsoon"
       },
       {
@@ -7371,40 +7077,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 7,
-            "error_log_pts": 18.6,
-            "error_no_effect_log_pts": 16.7,
-            "closer_in": 4,
-            "sign_right": 4,
-            "better": false,
-            "better_without_best_winter": false,
-            "p": 0.6953,
-            "q": 0.8498
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
-          "reason": "size not shown to beat 'no effect'; past El Niños: 4 of 9 harvests were below trend, against 22 of 42 in years without one",
-          "rule": "Size test, 7 El Niño winters: average yield error 18.6 log points with the El Niño effect, 16.7 without it; q 0.8498."
+          "reason": "not scored",
+          "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 4,
-          "years_below": [
-            1965,
-            1982,
-            1997,
-            2015
-          ],
-          "years_not_below": [
-            1972,
-            1986,
-            1991,
-            2009,
-            2023
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
         "region": null
       },
       {
@@ -7510,13 +7191,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -7538,7 +7221,7 @@
         "harvest_year": 2026,
         "production_kt": 7000.0,
         "production_basis": "USDA 2026/27 estimate",
-        "production_note": "2026/27 crop 25% above 2025/26",
+        "production_note": "2026/27 crop 25% above 2025/26; on the 2025/26 crop the change would be −0.5 million MT at ONI +2.5",
         "base_is_target_harvest": null,
         "production_base_harvest": null,
         "production_base_inferred": null,
@@ -7615,13 +7298,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": null
       },
       {
@@ -7727,13 +7412,15 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "Argentina & SE South America · soy and maize"
       },
       {
@@ -7837,51 +7524,19 @@
         "model_quality": {
           "tier": "exploratory",
           "basis": {
-            "winters": 0
+            "events": 0,
+            "sign_right": null,
+            "beats_yardstick": null,
+            "false_alarms": null
           },
           "reason": "not scored",
           "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."
         },
         "headline": false,
-        "past_el_nino": null,
         "region": "United States · Corn Belt"
       }
     ],
     "weak_evidence": [
-      {
-        "iso": "USA",
-        "crop": "wheat",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": 4.429,
-        "se_pct": 0.93,
-        "p_nino": 1e-05,
-        "q_nino": 0.0033,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one"
-      },
-      {
-        "iso": "BRA",
-        "crop": "barley",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -17.971,
-        "se_pct": 4.465,
-        "p_nino": 0.00016,
-        "q_nino": 0.0187,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 20 of 42 in years without one"
-      },
       {
         "iso": "BRA",
         "crop": "rice",
@@ -7897,75 +7552,7 @@
         "year_from": 1961,
         "year_to": 2024,
         "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one"
-      },
-      {
-        "iso": "ZAF",
-        "crop": "sorghum",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -23.416,
-        "se_pct": 6.304,
-        "p_nino": 0.00044,
-        "q_nino": 0.0295,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one"
-      },
-      {
-        "iso": "ZAF",
-        "crop": "corn",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -21.022,
-        "se_pct": 5.932,
-        "p_nino": 0.00076,
-        "q_nino": 0.0406,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one"
-      },
-      {
-        "iso": "ZWE",
-        "crop": "corn",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -27.625,
-        "se_pct": 8.023,
-        "p_nino": 0.00104,
-        "q_nino": 0.0423,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 13 of 42 in years without one"
-      },
-      {
-        "iso": "ZWE",
-        "crop": "sorghum",
-        "crop_group": "staple",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -20.62,
-        "se_pct": 6.025,
-        "p_nino": 0.00111,
-        "q_nino": 0.0423,
-        "q_family_size": 266,
-        "q_family": "staple",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 18 of 42 in years without one"
+        "reason": "El Niño slope passes; past-winter test: direction right in only 1 of 7"
       },
       {
         "iso": "IDN",
@@ -7999,7 +7586,7 @@
         "year_from": 1961,
         "year_to": 2024,
         "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 4 of 9 harvests were below trend, against 22 of 42 in years without one"
+        "reason": "El Niño slope passes; past-winter test: not scored"
       },
       {
         "iso": "BRA",
@@ -8016,41 +7603,7 @@
         "year_from": 1961,
         "year_to": 2024,
         "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one"
-      },
-      {
-        "iso": "MYS",
-        "crop": "palm_oil",
-        "crop_group": "cash_root",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -4.043,
-        "se_pct": 1.443,
-        "p_nino": 0.00681,
-        "q_nino": 0.0669,
-        "q_family_size": 24,
-        "q_family": "cash_root",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one"
-      },
-      {
-        "iso": "THA",
-        "crop": "palm_oil",
-        "crop_group": "cash_root",
-        "tier": "exploratory",
-        "slope_pct_per_oni": -4.801,
-        "se_pct": 1.762,
-        "p_nino": 0.00837,
-        "q_nino": 0.0669,
-        "q_family_size": 24,
-        "q_family": "cash_root",
-        "n_years": 64,
-        "year_from": 1961,
-        "year_to": 2024,
-        "declared_candidate": false,
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 14 of 42 in years without one"
+        "reason": "El Niño slope passes; past-winter test: direction right in only 1 of 7"
       },
       {
         "iso": "IND",
@@ -9197,31 +8750,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.35, above the 0.10 cut",
         "buyers": [
           {
             "iso": "VNM",
-            "share_pct": 21.3
+            "share_pct": 20.9
           },
           {
             "iso": "PER",
-            "share_pct": 13.6
+            "share_pct": 12.8
           },
           {
             "iso": "MYS",
-            "share_pct": 9.9
-          },
-          {
-            "iso": "DZA",
-            "share_pct": 9.0
+            "share_pct": 9.6
           },
           {
             "iso": "KOR",
-            "share_pct": 8.9
+            "share_pct": 9.1
+          },
+          {
+            "iso": "DZA",
+            "share_pct": 8.7
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "harvest": "Apr–Jun 2027",
         "change_pct_record": 11.8,
         "change_pct_record_90": [
@@ -9409,31 +8961,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.41, above the 0.10 cut",
         "buyers": [
           {
             "iso": "CHN",
-            "share_pct": 93.7
+            "share_pct": 90.4
           },
           {
             "iso": "USA",
-            "share_pct": 3.8
+            "share_pct": 2.7
           },
           {
             "iso": "CHL",
-            "share_pct": 1.7
+            "share_pct": 1.6
           },
           {
-            "iso": "PER",
-            "share_pct": 0.5
+            "iso": "SAU",
+            "share_pct": 1.3
           },
           {
-            "iso": "URY",
-            "share_pct": 0.3
+            "iso": "TUR",
+            "share_pct": 1.0
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, soybeans",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, soybeans",
         "terciles": [
           1,
           6
@@ -9612,31 +9163,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.33, above the 0.10 cut",
         "buyers": [
           {
             "iso": "BRA",
-            "share_pct": 60.4
+            "share_pct": 57.3
           },
           {
             "iso": "IDN",
-            "share_pct": 25.7
+            "share_pct": 18.9
           },
           {
             "iso": "PER",
-            "share_pct": 3.3
-          },
-          {
-            "iso": "KEN",
-            "share_pct": 3.1
+            "share_pct": 4.6
           },
           {
             "iso": "ECU",
-            "share_pct": 1.8
+            "share_pct": 3.7
+          },
+          {
+            "iso": "COL",
+            "share_pct": 3.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, wheat",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, wheat",
         "terciles": [
           0,
           6
@@ -9815,7 +9365,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.19, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -10002,31 +9551,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.85, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "NZL",
+            "iso": "JPN",
+            "share_pct": 38.7
+          },
+          {
+            "iso": "IDN",
+            "share_pct": 28.0
+          },
+          {
+            "iso": "KOR",
             "share_pct": 24.7
           },
           {
-            "iso": "BGD",
-            "share_pct": 20.8
+            "iso": "NZL",
+            "share_pct": 4.3
           },
           {
-            "iso": "PNG",
-            "share_pct": 13.2
-          },
-          {
-            "iso": "HKG",
-            "share_pct": 10.1
-          },
-          {
-            "iso": "SGP",
-            "share_pct": 6.8
+            "iso": "USA",
+            "share_pct": 3.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, sugar",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, sugar",
         "terciles": [
           4,
           6
@@ -10205,31 +9753,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.24, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "IDN",
-            "share_pct": 17.0
+            "iso": "CHN",
+            "share_pct": 17.2
           },
           {
-            "iso": "CHN",
-            "share_pct": 17.0
+            "iso": "IDN",
+            "share_pct": 15.9
           },
           {
             "iso": "PHL",
-            "share_pct": 12.2
+            "share_pct": 12.5
           },
           {
             "iso": "YEM",
-            "share_pct": 8.2
+            "share_pct": 8.1
           },
           {
             "iso": "KOR",
-            "share_pct": 6.8
+            "share_pct": 6.2
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, wheat",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, wheat",
         "terciles": [
           4,
           6
@@ -10408,7 +9955,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.44, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -10591,7 +10137,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.67, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -10604,8 +10149,8 @@
         "iso": "BRA",
         "crop": "barley",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "in_season",
+        "tier": "moderate",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": -17.971,
@@ -10774,27 +10319,7 @@
           2015,
           2023
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1965,
-            1972,
-            1982,
-            1991,
-            2009,
-            2015,
-            2023
-          ],
-          "years_not_below": [
-            1986,
-            1997
-          ],
-          "other_harvests": 42,
-          "other_below": 20,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 20 of 42 in years without one",
+        "reason": "direction right in 5 of 7",
         "buyers": [],
         "buyers_basis": null,
         "harvest": "Oct–Dec 2026",
@@ -10988,31 +10513,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.45, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "NLD",
-            "share_pct": 47.7
+            "iso": "JPN",
+            "share_pct": 56.8
           },
           {
-            "iso": "JPN",
-            "share_pct": 33.6
+            "iso": "NLD",
+            "share_pct": 26.3
+          },
+          {
+            "iso": "IDN",
+            "share_pct": 9.9
           },
           {
             "iso": "FRA",
-            "share_pct": 10.6
+            "share_pct": 3.6
           },
           {
-            "iso": "USA",
-            "share_pct": 4.9
-          },
-          {
-            "iso": "CHE",
-            "share_pct": 1.2
+            "iso": "DEU",
+            "share_pct": 1.5
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, cocoa",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, cocoa",
         "terciles": [
           1,
           6
@@ -11195,31 +10719,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.98, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "USA",
-            "share_pct": 16.8
-          },
-          {
             "iso": "DEU",
-            "share_pct": 15.9
+            "share_pct": 15.4
           },
           {
-            "iso": "BEL",
-            "share_pct": 9.7
+            "iso": "USA",
+            "share_pct": 12.8
           },
           {
             "iso": "ITA",
-            "share_pct": 8.4
+            "share_pct": 8.9
           },
           {
             "iso": "JPN",
-            "share_pct": 5.0
+            "share_pct": 6.9
+          },
+          {
+            "iso": "BEL",
+            "share_pct": 6.6
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, coffee",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, coffee",
         "terciles": [
           2,
           6
@@ -11400,50 +10923,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1966,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1973
-          ],
-          "other_harvests": 42,
-          "other_below": 11,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
+        "reason": "El Niño slope passes; past-winter test: direction right in only 1 of 7",
         "buyers": [
           {
             "iso": "SEN",
-            "share_pct": 18.1
-          },
-          {
-            "iso": "CRI",
-            "share_pct": 17.3
+            "share_pct": 20.6
           },
           {
             "iso": "VEN",
-            "share_pct": 10.7
+            "share_pct": 13.9
           },
           {
-            "iso": "GMB",
-            "share_pct": 9.7
+            "iso": "MEX",
+            "share_pct": 11.2
+          },
+          {
+            "iso": "CRI",
+            "share_pct": 8.9
           },
           {
             "iso": "PER",
-            "share_pct": 8.4
+            "share_pct": 7.9
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, rice",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, rice",
         "harvest": "Feb–May 2027",
         "change_pct_record": -8.0,
         "change_pct_record_90": [
@@ -11632,31 +11135,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.74, above the 0.10 cut",
         "buyers": [
           {
             "iso": "CHN",
-            "share_pct": 74.4
+            "share_pct": 79.3
           },
           {
             "iso": "ESP",
-            "share_pct": 4.3
+            "share_pct": 3.7
           },
           {
             "iso": "THA",
-            "share_pct": 3.6
+            "share_pct": 3.2
           },
           {
             "iso": "TUR",
-            "share_pct": 2.4
+            "share_pct": 1.6
           },
           {
-            "iso": "IRN",
-            "share_pct": 2.0
+            "iso": "PAK",
+            "share_pct": 1.4
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, soybeans",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, soybeans",
         "terciles": [
           2,
           6
@@ -11841,50 +11343,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 1,
-          "years_below": [
-            1973
-          ],
-          "years_not_below": [
-            1966,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
+        "reason": "El Niño slope passes; past-winter test: direction right in only 1 of 7",
         "buyers": [
           {
-            "iso": "IDN",
-            "share_pct": 8.9
+            "iso": "CHN",
+            "share_pct": 13.4
           },
           {
             "iso": "IND",
-            "share_pct": 8.7
-          },
-          {
-            "iso": "CHN",
             "share_pct": 7.6
           },
           {
-            "iso": "ARE",
+            "iso": "BGD",
             "share_pct": 6.2
           },
           {
             "iso": "DZA",
+            "share_pct": 6.2
+          },
+          {
+            "iso": "IDN",
             "share_pct": 5.7
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, sugar",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, sugar",
         "harvest": "Apr–Nov 2027",
         "change_pct_record": 2.9,
         "change_pct_record_90": [
@@ -12073,31 +11555,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope passes, but the signal is shared with the Indian Ocean Dipole",
         "buyers": [
           {
             "iso": "VNM",
-            "share_pct": 47.2
+            "share_pct": 40.5
           },
           {
-            "iso": "PHL",
-            "share_pct": 31.9
+            "iso": "BGD",
+            "share_pct": 22.2
           },
           {
-            "iso": "THA",
-            "share_pct": 9.1
+            "iso": "IDN",
+            "share_pct": 9.6
+          },
+          {
+            "iso": "SAU",
+            "share_pct": 8.8
           },
           {
             "iso": "ECU",
-            "share_pct": 8.3
-          },
-          {
-            "iso": "VEN",
-            "share_pct": 2.5
+            "share_pct": 8.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, wheat",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, wheat",
         "harvest": "Sep–Nov 2026",
         "change_pct_record": -28.7,
         "change_pct_record_90": [
@@ -12289,31 +11770,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.25, above the 0.10 cut",
         "buyers": [
           {
             "iso": "NLD",
-            "share_pct": 23.6
+            "share_pct": 28.4
           },
           {
             "iso": "BEL",
-            "share_pct": 14.8
+            "share_pct": 13.8
           },
           {
             "iso": "MYS",
-            "share_pct": 8.7
+            "share_pct": 8.3
           },
           {
             "iso": "DEU",
-            "share_pct": 8.6
+            "share_pct": 8.0
           },
           {
-            "iso": "TUR",
-            "share_pct": 7.4
+            "iso": "USA",
+            "share_pct": 6.6
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, cocoa",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, cocoa",
         "terciles": [
           5,
           6
@@ -12497,10 +11977,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.53, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "NLD",
+            "share_pct": 63.3
+          },
+          {
+            "iso": "MYS",
+            "share_pct": 11.2
+          },
+          {
+            "iso": "SGP",
+            "share_pct": 7.3
+          },
+          {
+            "iso": "TUR",
+            "share_pct": 6.5
+          },
+          {
+            "iso": "BEL",
+            "share_pct": 3.7
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, cocoa",
         "terciles": [
           3,
           6
@@ -12680,31 +12180,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.98, above the 0.10 cut",
         "buyers": [
           {
             "iso": "USA",
-            "share_pct": 40.2
-          },
-          {
-            "iso": "BEL",
-            "share_pct": 8.4
+            "share_pct": 38.4
           },
           {
             "iso": "CAN",
-            "share_pct": 7.4
+            "share_pct": 9.6
           },
           {
             "iso": "DEU",
-            "share_pct": 7.0
+            "share_pct": 7.4
           },
           {
-            "iso": "JPN",
-            "share_pct": 5.0
+            "iso": "CHE",
+            "share_pct": 5.7
+          },
+          {
+            "iso": "CHN",
+            "share_pct": 5.6
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, coffee",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, coffee",
         "terciles": [
           2,
           6
@@ -12885,31 +12384,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.32, above the 0.10 cut",
         "buyers": [
           {
             "iso": "MYS",
-            "share_pct": 17.1
+            "share_pct": 19.9
+          },
+          {
+            "iso": "NLD",
+            "share_pct": 13.5
           },
           {
             "iso": "USA",
-            "share_pct": 14.7
+            "share_pct": 13.4
           },
           {
             "iso": "IDN",
-            "share_pct": 14.1
-          },
-          {
-            "iso": "BEL",
-            "share_pct": 11.3
+            "share_pct": 11.4
           },
           {
             "iso": "DEU",
-            "share_pct": 10.5
+            "share_pct": 6.5
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, cocoa",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, cocoa",
         "terciles": [
           3,
           6
@@ -13078,10 +12576,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.47, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "SAU",
+            "share_pct": 19.5
+          },
+          {
+            "iso": "USA",
+            "share_pct": 11.8
+          },
+          {
+            "iso": "KOR",
+            "share_pct": 9.1
+          },
+          {
+            "iso": "DEU",
+            "share_pct": 9.1
+          },
+          {
+            "iso": "JPN",
+            "share_pct": 7.3
+          }
+        ],
+        "buyers_basis": "UN Comtrade 2023 export shares by value, coffee",
         "terciles": [
           0,
           2
@@ -13248,10 +12766,14 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.78, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "CHE",
+            "share_pct": 99.9
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           1,
           2
@@ -13418,7 +12940,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.33, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -13605,10 +13126,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.32, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "NLD",
+            "share_pct": 15.3
+          },
+          {
+            "iso": "BEL",
+            "share_pct": 11.9
+          },
+          {
+            "iso": "FRA",
+            "share_pct": 11.0
+          },
+          {
+            "iso": "USA",
+            "share_pct": 9.8
+          },
+          {
+            "iso": "CHE",
+            "share_pct": 7.5
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, cocoa",
         "terciles": [
           3,
           6
@@ -13789,23 +13330,22 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.77, above the 0.10 cut",
         "buyers": [
           {
             "iso": "MYS",
-            "share_pct": 99.2
+            "share_pct": 98.5
           },
           {
             "iso": "NLD",
-            "share_pct": 0.5
+            "share_pct": 1.0
           },
           {
             "iso": "JPN",
-            "share_pct": 0.1
+            "share_pct": 0.3
           },
           {
-            "iso": "DEU",
+            "iso": "ARE",
             "share_pct": 0.1
           },
           {
@@ -13813,7 +13353,7 @@
             "share_pct": 0.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, cocoa",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, cocoa",
         "terciles": [
           2,
           6
@@ -13993,31 +13533,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope passes, but the signal is shared with the Indian Ocean Dipole",
         "buyers": [
           {
             "iso": "PHL",
-            "share_pct": 91.8
-          },
-          {
-            "iso": "SGP",
-            "share_pct": 3.4
-          },
-          {
-            "iso": "VNM",
-            "share_pct": 2.6
-          },
-          {
-            "iso": "MYS",
-            "share_pct": 1.0
+            "share_pct": 34.0
           },
           {
             "iso": "THA",
-            "share_pct": 0.5
+            "share_pct": 23.4
+          },
+          {
+            "iso": "SGP",
+            "share_pct": 14.5
+          },
+          {
+            "iso": "MEX",
+            "share_pct": 13.9
+          },
+          {
+            "iso": "VNM",
+            "share_pct": 8.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, maize",
         "harvest": "Feb–Apr 2027",
         "change_pct_record": 3.2,
         "change_pct_record_90": [
@@ -14205,31 +13744,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.95, above the 0.10 cut",
         "buyers": [
           {
             "iso": "BRN",
-            "share_pct": 55.4
+            "share_pct": 72.0
           },
           {
-            "iso": "KHM",
-            "share_pct": 27.8
-          },
-          {
-            "iso": "MYS",
-            "share_pct": 6.6
-          },
-          {
-            "iso": "USA",
-            "share_pct": 4.5
+            "iso": "NLD",
+            "share_pct": 9.5
           },
           {
             "iso": "SAU",
-            "share_pct": 2.5
+            "share_pct": 8.8
+          },
+          {
+            "iso": "MYS",
+            "share_pct": 5.9
+          },
+          {
+            "iso": "ARE",
+            "share_pct": 2.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, rice",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, rice",
         "terciles": [
           3,
           6
@@ -14410,7 +13948,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope passes, but the signal is shared with the Indian Ocean Dipole",
         "buyers": [],
         "buyers_basis": null,
@@ -14603,7 +14140,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.32, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -14796,10 +14332,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.33, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "SAU",
+            "share_pct": 8.6
+          },
+          {
+            "iso": "BEN",
+            "share_pct": 7.9
+          },
+          {
+            "iso": "GIN",
+            "share_pct": 6.3
+          },
+          {
+            "iso": "IRQ",
+            "share_pct": 5.9
+          },
+          {
+            "iso": "IRN",
+            "share_pct": 4.6
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, rice",
         "terciles": [
           4,
           6
@@ -14978,10 +14534,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.57, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "NPL",
+            "share_pct": 45.8
+          },
+          {
+            "iso": "ARE",
+            "share_pct": 20.2
+          },
+          {
+            "iso": "MOZ",
+            "share_pct": 9.1
+          },
+          {
+            "iso": "SYC",
+            "share_pct": 5.8
+          },
+          {
+            "iso": "CAN",
+            "share_pct": 3.1
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, soybeans",
         "terciles": [
           3,
           6
@@ -15170,7 +14746,6 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.80, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -15355,10 +14930,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.33, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "NPL",
+            "share_pct": 96.4
+          },
+          {
+            "iso": "ARE",
+            "share_pct": 1.9
+          },
+          {
+            "iso": "IRQ",
+            "share_pct": 1.3
+          },
+          {
+            "iso": "FRA",
+            "share_pct": 0.1
+          },
+          {
+            "iso": "GBR",
+            "share_pct": 0.1
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, wheat",
         "terciles": [
           4,
           6
@@ -15538,31 +15133,26 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.47, above the 0.10 cut",
         "buyers": [
           {
             "iso": "UGA",
-            "share_pct": 79.2
+            "share_pct": 79.5
           },
           {
-            "iso": "RWA",
-            "share_pct": 9.0
+            "iso": "NLD",
+            "share_pct": 10.7
           },
           {
             "iso": "TZA",
-            "share_pct": 7.3
+            "share_pct": 9.6
           },
           {
-            "iso": "BDI",
-            "share_pct": 1.9
-          },
-          {
-            "iso": "GBR",
-            "share_pct": 1.7
+            "iso": "USA",
+            "share_pct": 0.2
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           3,
           6
@@ -15741,7 +15331,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.76, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -15933,7 +15522,6 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.44, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -16115,38 +15703,22 @@
           2015,
           2023
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 4,
-          "years_below": [
-            1965,
-            1982,
-            1997,
-            2015
-          ],
-          "years_not_below": [
-            1972,
-            1986,
-            1991,
-            2009,
-            2023
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 4 of 9 harvests were below trend, against 22 of 42 in years without one",
+        "reason": "El Niño slope passes; past-winter test: not scored",
         "buyers": [
           {
             "iso": "THA",
-            "share_pct": 99.9
+            "share_pct": 79.4
+          },
+          {
+            "iso": "TWN",
+            "share_pct": 20.4
           },
           {
             "iso": "KOR",
             "share_pct": 0.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "harvest": "Sep–Oct 2026",
         "change_pct_record": -22.4,
         "change_pct_record_90": [
@@ -16344,7 +15916,6 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.44, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -16527,31 +16098,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.91, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "GTM",
-            "share_pct": 44.9
-          },
-          {
-            "iso": "USA",
-            "share_pct": 18.7
-          },
-          {
             "iso": "VEN",
-            "share_pct": 13.3
+            "share_pct": 27.8
           },
           {
-            "iso": "CUB",
-            "share_pct": 9.9
+            "iso": "GTM",
+            "share_pct": 17.4
           },
           {
-            "iso": "FRA",
-            "share_pct": 7.9
+            "iso": "PER",
+            "share_pct": 17.2
+          },
+          {
+            "iso": "ECU",
+            "share_pct": 10.8
+          },
+          {
+            "iso": "SLV",
+            "share_pct": 10.2
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, maize",
         "terciles": [
           0,
           6
@@ -16730,7 +16300,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.61, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -16913,7 +16482,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.44, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -17096,31 +16664,26 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.65, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "TZA",
-            "share_pct": 46.9
-          },
-          {
             "iso": "MWI",
-            "share_pct": 34.9
+            "share_pct": 66.6
           },
           {
             "iso": "ZWE",
-            "share_pct": 15.5
+            "share_pct": 23.8
           },
           {
-            "iso": "ARE",
-            "share_pct": 1.6
+            "iso": "TZA",
+            "share_pct": 9.5
           },
           {
             "iso": "ZAF",
-            "share_pct": 1.0
+            "share_pct": 0.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           3,
           6
@@ -17299,15 +16862,26 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.65, above the 0.10 cut",
         "buyers": [
           {
             "iso": "MOZ",
-            "share_pct": 100.0
+            "share_pct": 74.0
+          },
+          {
+            "iso": "TZA",
+            "share_pct": 13.5
+          },
+          {
+            "iso": "ZWE",
+            "share_pct": 12.4
+          },
+          {
+            "iso": "ZAF",
+            "share_pct": 0.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           3,
           6
@@ -17317,8 +16891,8 @@
         "iso": "MYS",
         "crop": "palm_oil",
         "crop_group": "cash_root",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "supported",
         "q_family": "cash_root",
         "q_family_size": 24,
         "slope_pct_per_oni": -4.043,
@@ -17496,50 +17070,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016
-          ],
-          "years_not_below": [
-            1966,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 15,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
+        "reason": "direction right in 6 of 7",
         "buyers": [
           {
             "iso": "IND",
-            "share_pct": 19.3
+            "share_pct": 17.3
           },
           {
             "iso": "KEN",
-            "share_pct": 7.7
-          },
-          {
-            "iso": "CHN",
-            "share_pct": 7.0
+            "share_pct": 7.8
           },
           {
             "iso": "PHL",
-            "share_pct": 4.6
+            "share_pct": 5.0
           },
           {
-            "iso": "PAK",
-            "share_pct": 4.2
+            "iso": "CHN",
+            "share_pct": 4.7
+          },
+          {
+            "iso": "TUR",
+            "share_pct": 4.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, palm oil",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, palm oil",
         "harvest": "Jan–Dec 2027",
         "change_pct_record": -9.6,
         "change_pct_record_90": [
@@ -17727,7 +17281,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.69, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -17910,7 +17463,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.85, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -18097,31 +17649,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.77, above the 0.10 cut",
         "buyers": [
           {
             "iso": "NLD",
-            "share_pct": 42.2
-          },
-          {
-            "iso": "MYS",
-            "share_pct": 26.0
+            "share_pct": 47.8
           },
           {
             "iso": "BEL",
-            "share_pct": 7.8
+            "share_pct": 21.3
+          },
+          {
+            "iso": "MYS",
+            "share_pct": 7.6
+          },
+          {
+            "iso": "USA",
+            "share_pct": 5.5
           },
           {
             "iso": "IDN",
-            "share_pct": 5.7
-          },
-          {
-            "iso": "GHA",
-            "share_pct": 2.7
+            "share_pct": 4.6
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, cocoa",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, cocoa",
         "terciles": [
           1,
           6
@@ -18301,7 +17852,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.44, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -18484,7 +18034,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 1.00, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -18667,27 +18216,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.56, above the 0.10 cut",
         "buyers": [
           {
             "iso": "VNM",
-            "share_pct": 97.0
+            "share_pct": 90.3
           },
           {
             "iso": "IDN",
-            "share_pct": 2.4
-          },
-          {
-            "iso": "ZAF",
-            "share_pct": 0.5
+            "share_pct": 4.6
           },
           {
             "iso": "ARE",
+            "share_pct": 2.8
+          },
+          {
+            "iso": "ZAF",
+            "share_pct": 1.6
+          },
+          {
+            "iso": "CHN",
             "share_pct": 0.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, maize",
         "terciles": [
           5,
           6
@@ -18867,31 +18419,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.99, above the 0.10 cut",
         "buyers": [
           {
+            "iso": "ARE",
+            "share_pct": 39.7
+          },
+          {
             "iso": "BGD",
-            "share_pct": 31.6
-          },
-          {
-            "iso": "THA",
-            "share_pct": 30.0
-          },
-          {
-            "iso": "QAT",
-            "share_pct": 16.2
+            "share_pct": 22.7
           },
           {
             "iso": "SAU",
-            "share_pct": 12.8
+            "share_pct": 9.5
           },
           {
             "iso": "KWT",
-            "share_pct": 4.0
+            "share_pct": 9.0
+          },
+          {
+            "iso": "IDN",
+            "share_pct": 8.5
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, rice",
+        "buyers_basis": "UN Comtrade 2025 export shares by value, rice",
         "terciles": [
           2,
           6
@@ -19071,7 +18622,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.77, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -19254,7 +18804,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.35, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -19442,10 +18991,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.35, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "NLD",
+            "share_pct": 94.5
+          },
+          {
+            "iso": "BEL",
+            "share_pct": 2.1
+          },
+          {
+            "iso": "EST",
+            "share_pct": 0.8
+          },
+          {
+            "iso": "BGR",
+            "share_pct": 0.8
+          },
+          {
+            "iso": "SRB",
+            "share_pct": 0.6
+          }
+        ],
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, cocoa",
         "terciles": [
           1,
           6
@@ -19625,7 +19194,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.51, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -19808,7 +19376,6 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.74, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -19821,8 +19388,8 @@
         "iso": "THA",
         "crop": "palm_oil",
         "crop_group": "cash_root",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "supported",
         "q_family": "cash_root",
         "q_family_size": 24,
         "slope_pct_per_oni": -4.801,
@@ -20000,50 +19567,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016
-          ],
-          "years_not_below": [
-            1966,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 14,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 14 of 42 in years without one",
+        "reason": "direction right in 7 of 7",
         "buyers": [
           {
             "iso": "IND",
-            "share_pct": 84.4
+            "share_pct": 83.1
           },
           {
             "iso": "MMR",
-            "share_pct": 11.3
+            "share_pct": 14.9
           },
           {
-            "iso": "CHN",
-            "share_pct": 1.8
+            "iso": "PHL",
+            "share_pct": 0.6
+          },
+          {
+            "iso": "LAO",
+            "share_pct": 0.5
           },
           {
             "iso": "ITA",
-            "share_pct": 0.8
-          },
-          {
-            "iso": "KHM",
-            "share_pct": 0.8
+            "share_pct": 0.4
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, palm oil",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, palm oil",
         "harvest": "Jan–Dec 2027",
         "change_pct_record": -11.3,
         "change_pct_record_90": [
@@ -20231,31 +19778,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.65, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "ZAF",
-            "share_pct": 26.0
+            "iso": "IDN",
+            "share_pct": 13.1
           },
           {
-            "iso": "USA",
-            "share_pct": 14.8
+            "iso": "ZAF",
+            "share_pct": 9.9
           },
           {
             "iso": "IRQ",
-            "share_pct": 14.3
+            "share_pct": 9.6
           },
           {
-            "iso": "JPN",
-            "share_pct": 6.3
+            "iso": "USA",
+            "share_pct": 8.1
           },
           {
-            "iso": "CIV",
-            "share_pct": 3.9
+            "iso": "PHL",
+            "share_pct": 6.1
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, rice",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, rice",
         "terciles": [
           4,
           6
@@ -20434,31 +19980,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.81, above the 0.10 cut",
         "buyers": [
           {
-            "iso": "ZMB",
-            "share_pct": 44.3
+            "iso": "KEN",
+            "share_pct": 40.4
           },
           {
-            "iso": "KEN",
-            "share_pct": 33.6
+            "iso": "ZMB",
+            "share_pct": 31.9
           },
           {
             "iso": "MWI",
-            "share_pct": 9.9
+            "share_pct": 9.0
+          },
+          {
+            "iso": "UGA",
+            "share_pct": 7.1
           },
           {
             "iso": "RWA",
-            "share_pct": 5.7
-          },
-          {
-            "iso": "COD",
-            "share_pct": 2.8
+            "share_pct": 6.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           2,
           6
@@ -20637,7 +20182,6 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.53, above the 0.10 cut",
         "buyers": [],
         "buyers_basis": null,
@@ -20820,31 +20364,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.53, above the 0.10 cut",
         "buyers": [
           {
             "iso": "MEX",
-            "share_pct": 40.9
+            "share_pct": 39.6
           },
           {
             "iso": "JPN",
-            "share_pct": 20.0
+            "share_pct": 19.5
           },
           {
             "iso": "COL",
-            "share_pct": 11.2
+            "share_pct": 11.3
           },
           {
             "iso": "KOR",
-            "share_pct": 5.0
+            "share_pct": 4.2
           },
           {
             "iso": "CAN",
-            "share_pct": 4.4
+            "share_pct": 4.0
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           1,
           6
@@ -21023,31 +20566,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.27, above the 0.10 cut",
         "buyers": [
           {
             "iso": "CHN",
-            "share_pct": 53.2
+            "share_pct": 50.2
           },
           {
             "iso": "MEX",
-            "share_pct": 9.6
+            "share_pct": 6.5
           },
           {
             "iso": "IDN",
-            "share_pct": 5.2
+            "share_pct": 5.4
+          },
+          {
+            "iso": "JPN",
+            "share_pct": 4.7
           },
           {
             "iso": "DEU",
-            "share_pct": 4.4
-          },
-          {
-            "iso": "EGY",
-            "share_pct": 4.2
+            "share_pct": 4.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, soybeans",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, soybeans",
         "harvest": "Sep–Oct 2026",
         "change_pct_record": 5.5,
         "change_pct_record_90": [
@@ -21066,8 +20608,8 @@
         "iso": "USA",
         "crop": "wheat",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "moderate",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": 4.429,
@@ -21235,50 +20777,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 1,
-          "years_below": [
-            1966
-          ],
-          "years_not_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "other_harvests": 42,
-          "other_below": 22,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 1 of 9 harvests were below trend, against 22 of 42 in years without one",
+        "reason": "direction right in 5 of 7",
         "buyers": [
           {
             "iso": "MEX",
-            "share_pct": 18.6
+            "share_pct": 18.3
           },
           {
             "iso": "PHL",
-            "share_pct": 13.0
+            "share_pct": 12.6
           },
           {
             "iso": "JPN",
-            "share_pct": 10.3
+            "share_pct": 9.6
           },
           {
             "iso": "CHN",
-            "share_pct": 9.9
+            "share_pct": 8.7
           },
           {
             "iso": "KOR",
-            "share_pct": 8.5
+            "share_pct": 7.9
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, wheat",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, wheat",
         "harvest": "Jul–Aug 2027",
         "change_pct_record": 11.7,
         "change_pct_record_90": [
@@ -21468,10 +20990,30 @@
           2015,
           2023
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.63, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "DEU",
+            "share_pct": 13.9
+          },
+          {
+            "iso": "ITA",
+            "share_pct": 10.1
+          },
+          {
+            "iso": "USA",
+            "share_pct": 8.4
+          },
+          {
+            "iso": "JPN",
+            "share_pct": 8.0
+          },
+          {
+            "iso": "ESP",
+            "share_pct": 7.0
+          }
+        ],
+        "buyers_basis": "UN Comtrade 2023 export shares by value, coffee",
         "terciles": [
           2,
           6
@@ -21651,10 +21193,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.99, above the 0.10 cut",
-        "buyers": [],
-        "buyers_basis": null,
+        "buyers": [
+          {
+            "iso": "PHL",
+            "share_pct": 40.1
+          },
+          {
+            "iso": "IDN",
+            "share_pct": 14.6
+          },
+          {
+            "iso": "CHN",
+            "share_pct": 12.1
+          },
+          {
+            "iso": "GHA",
+            "share_pct": 8.2
+          },
+          {
+            "iso": "CIV",
+            "share_pct": 6.4
+          }
+        ],
+        "buyers_basis": "UN Comtrade 2023 export shares by value, rice",
         "terciles": [
           3,
           6
@@ -21664,8 +21226,8 @@
         "iso": "ZAF",
         "crop": "corn",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "moderate",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": -21.022,
@@ -21833,50 +21395,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            2010
-          ],
-          "other_harvests": 42,
-          "other_below": 11,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 11 of 42 in years without one",
+        "reason": "direction right in 5 of 7",
         "buyers": [
           {
             "iso": "ZWE",
-            "share_pct": 56.0
+            "share_pct": 54.6
           },
           {
             "iso": "NAM",
-            "share_pct": 10.3
+            "share_pct": 11.2
           },
           {
             "iso": "BWA",
-            "share_pct": 9.1
+            "share_pct": 10.3
           },
           {
             "iso": "MOZ",
-            "share_pct": 5.9
+            "share_pct": 6.6
           },
           {
             "iso": "SWZ",
-            "share_pct": 5.2
+            "share_pct": 5.5
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "harvest": "Jun–Jul 2027",
         "change_pct_record": -40.9,
         "change_pct_record_90": [
@@ -21895,8 +21437,8 @@
         "iso": "ZAF",
         "crop": "sorghum",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "supported",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": -23.416,
@@ -22064,27 +21606,7 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1992,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1987,
-            1998
-          ],
-          "other_harvests": 42,
-          "other_below": 15,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 15 of 42 in years without one",
+        "reason": "direction right in 6 of 7",
         "buyers": [],
         "buyers_basis": null,
         "harvest": "May–Jun 2027",
@@ -22274,31 +21796,30 @@
           2016,
           2024
         ],
-        "past_el_nino": null,
         "reason": "El Niño slope q 0.38, above the 0.10 cut",
         "buyers": [
           {
             "iso": "TZA",
-            "share_pct": 41.7
+            "share_pct": 38.3
           },
           {
             "iso": "KEN",
-            "share_pct": 26.7
+            "share_pct": 33.7
           },
           {
-            "iso": "BDI",
-            "share_pct": 10.0
+            "iso": "UGA",
+            "share_pct": 7.4
           },
           {
             "iso": "ZWE",
-            "share_pct": 3.5
+            "share_pct": 5.7
           },
           {
-            "iso": "AGO",
-            "share_pct": 3.4
+            "iso": "BDI",
+            "share_pct": 4.3
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "terciles": [
           4,
           6
@@ -22308,8 +21829,8 @@
         "iso": "ZWE",
         "crop": "corn",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "supported",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": -27.625,
@@ -22477,50 +21998,30 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 7,
-          "years_below": [
-            1966,
-            1973,
-            1983,
-            1987,
-            1992,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1998,
-            2010
-          ],
-          "other_harvests": 42,
-          "other_below": 13,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 7 of 9 harvests were below trend, against 13 of 42 in years without one",
+        "reason": "direction right in 6 of 7",
         "buyers": [
           {
             "iso": "ZMB",
-            "share_pct": 71.1
+            "share_pct": 35.3
+          },
+          {
+            "iso": "TZA",
+            "share_pct": 35.3
+          },
+          {
+            "iso": "MWI",
+            "share_pct": 18.5
           },
           {
             "iso": "MOZ",
-            "share_pct": 25.6
-          },
-          {
-            "iso": "ZAF",
-            "share_pct": 2.4
+            "share_pct": 10.2
           },
           {
             "iso": "BWA",
-            "share_pct": 0.5
-          },
-          {
-            "iso": "NGA",
-            "share_pct": 0.2
+            "share_pct": 0.4
           }
         ],
-        "buyers_basis": "UN Comtrade 2024 export shares by value, maize",
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, maize",
         "harvest": "May–Jun 2027",
         "change_pct_record": -49.9,
         "change_pct_record_90": [
@@ -22539,8 +22040,8 @@
         "iso": "ZWE",
         "crop": "sorghum",
         "crop_group": "staple",
-        "where": "weak",
-        "tier": "exploratory",
+        "where": "main",
+        "tier": "supported",
         "q_family": "staple",
         "q_family_size": 266,
         "slope_pct_per_oni": -20.62,
@@ -22707,27 +22208,7 @@
           2016,
           2024
         ],
-        "past_el_nino": {
-          "el_nino_harvests": 9,
-          "el_nino_below": 8,
-          "years_below": [
-            1973,
-            1983,
-            1987,
-            1992,
-            1998,
-            2010,
-            2016,
-            2024
-          ],
-          "years_not_below": [
-            1966
-          ],
-          "other_harvests": 42,
-          "other_below": 18,
-          "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"
-        },
-        "reason": "El Niño slope passes; size not shown to beat 'no effect'; past El Niños: 8 of 9 harvests were below trend, against 18 of 42 in years without one",
+        "reason": "direction right in 6 of 7",
         "buyers": [],
         "buyers_basis": null,
         "harvest": "Jun 2027",
@@ -22760,8 +22241,106 @@
       }
     },
     "weak_evidence_rule": "Exploratory pairs: outlook rows that do not reach Supported or Moderate, and declared El Niño candidates whose El Niño slope fails q < 0.10 in its family. Listed with slope, q and n; never summed and never a headline figure.",
-    "who_pays": [],
-    "who_pays_totals": [],
+    "who_pays": [
+      {
+        "iso": "ZAF",
+        "crop": "corn",
+        "harvest": "Jun–Jul 2027",
+        "loss_kt": 6985,
+        "loss_kt_90": [
+          4186,
+          9176
+        ],
+        "loss_kt_observed": 6985,
+        "exports_kt": 2200.0,
+        "lost_exports_kt": 2200,
+        "buyers": [
+          {
+            "iso": "ZWE",
+            "share_pct": 54.6,
+            "kt": 700,
+            "capped_at_imports": true
+          },
+          {
+            "iso": "BWA",
+            "share_pct": 10.3,
+            "kt": 275,
+            "capped_at_imports": true
+          },
+          {
+            "iso": "MOZ",
+            "share_pct": 6.6,
+            "kt": 250,
+            "capped_at_imports": true
+          },
+          {
+            "iso": "ARE",
+            "share_pct": 2.1,
+            "kt": 209,
+            "capped_at_imports": false
+          },
+          {
+            "iso": "NAM",
+            "share_pct": 11.2,
+            "kt": 200,
+            "capped_at_imports": true
+          }
+        ],
+        "other_buyers_kt": 566,
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, capped at each buyer's USDA PSD imports; what a cap removes is spread over the uncapped named buyers",
+        "comtrade_year": 2024,
+        "extra_import_kt": 4785,
+        "extra_import_usd_m": 1013,
+        "lost_exports_usd_m": 466,
+        "stocks_kt": 2331.0,
+        "stocks_weeks": 8.2,
+        "consumption_kt": 14700.0,
+        "price": {
+          "usd_per_t": 211.8,
+          "series": "Maize",
+          "month": "2026-11"
+        }
+      },
+      {
+        "iso": "ZWE",
+        "crop": "corn",
+        "harvest": "May–Jun 2027",
+        "loss_kt": 503,
+        "loss_kt_90": [
+          305,
+          645
+        ],
+        "loss_kt_observed": 503,
+        "exports_kt": 0,
+        "lost_exports_kt": 0,
+        "buyers": [],
+        "other_buyers_kt": 0,
+        "buyers_basis": "FAOSTAT trade matrix 2024 export shares by weight, capped at each buyer's USDA PSD imports; what a cap removes is spread over the uncapped named buyers",
+        "comtrade_year": 2024,
+        "extra_import_kt": 503,
+        "extra_import_usd_m": 107,
+        "lost_exports_usd_m": 0,
+        "stocks_kt": 563.0,
+        "stocks_weeks": 11.9,
+        "consumption_kt": 2450.0,
+        "price": {
+          "usd_per_t": 211.8,
+          "series": "Maize",
+          "month": "2026-11"
+        }
+      }
+    ],
+    "who_pays_totals": [
+      {
+        "crop": "corn",
+        "extra_import_kt": 5288,
+        "replaced_kt": 2200,
+        "usd_m": 1586,
+        "priced": true,
+        "not_pulled": [],
+        "total_kt": 7488
+      }
+    ],
     "who_pays_case": "record",
     "who_pays_rule": "At the fit's strongest winter (ONI +2.5). The shortfall is the fitted change on the ENSO-neutral baseline, not on USDA's figure. It cuts exports first, allocated to buyers by Comtrade value share, each capped at its usual imports (USDA) with the capped excess spread over the other named buyers; any remainder is extra import need. Priced at the latest World Bank price. Stocks shown, not subtracted."
   }

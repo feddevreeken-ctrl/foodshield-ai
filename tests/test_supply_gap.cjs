@@ -17,7 +17,8 @@ test('Brazil soybeans: pro rata buyers never exceed the loss', () => {
   assert.equal(m.importers.length, 8);
   assert.equal(m.importers[0].iso, 'CHN');
   assert.ok(sum(m.importers) <= m.loss);
-  assert.ok(Math.abs(m.importers[0].missing - m.gap * m.importers[0].bought / m.exports) < 1e-6);
+  assert.ok(Math.abs(m.importers[0].missing - m.gap * m.importers[0].bought / m.base) < 1e-6);
+  assert.ok(m.season && m.base === m.row.effect.exports.matrix_t, 'a buyer\'s part is taken from one table and one year');
   assert.ok(m.importers[0].days > 0 && m.importers[0].year >= 2022);
   assert.ok(m.suppliers.every(s => s.iso !== 'BRA') && m.suppliers.length <= 8);
 });

@@ -130,9 +130,16 @@ SOURCES = [
     {
         "key": "comtrade_exports",
         "file": "comtrade_exports.json",
-        "label": "UN Comtrade Plus exports",
-        "cadence": "pulled by hand (scripts/trade_pipeline)",
-        "mode": "manual",
+        "label": "UN Comtrade exports by destination",
+        "cadence": "checked every run; a country is read again when it files",
+        "mode": "trade",
+    },
+    {
+        "key": "comtrade_imports",
+        "file": "comtrade_imports.json",
+        "label": "UN Comtrade imports by origin",
+        "cadence": "checked every run; a country is read again when it files",
+        "mode": "trade",
     },
     {
         "key": "feeding_america_states",

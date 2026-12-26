@@ -21,6 +21,7 @@ The normalizer is intentionally conservative:
 """
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 
 TRADE_FIELDS = ("imports", "exports", "exportDests", "suppliers", "supPct")
@@ -34,7 +35,9 @@ FAOSTAT_URL = "https://faostat.fao.org/"
 
 def _source_rule(source: str | None):
     src = (source or "").strip()
-    if src == "UN Comtrade (HS6, 2024)":
+    # Any year: a country is shown at the newest year it filed (as_of carries the year). The dataset id is the pull's name,
+    # not a year. Until 2026-12-26 only 2024 matched, so every 2025 and 2023 row was tagged "unknown source".
+    if re.fullmatch(r"UN Comtrade \(HS6, \d{4}\)", src):
         return {
             "dataset": "un_comtrade_hs6_2024_imports",
             "coverage": "bilateral_hs6_reported_trade",
@@ -44,13 +47,23 @@ def _source_rule(source: str | None):
             "default_as_of": "2024",
             "provenance_mode": "direct_official",
         }
-    if src == "UN Comtrade (HS6, 2024, exports)":
+    if re.fullmatch(r"UN Comtrade \(HS6, \d{4}, exports\)", src):
         return {
             "dataset": "un_comtrade_hs6_2024_exports",
             "coverage": "bilateral_hs6_reported_trade",
             "basis_family": "value_usd",
             "source_url": COMTRADE_URL,
             "source_urls": [COMTRADE_URL],
+            "default_as_of": "2024",
+            "provenance_mode": "direct_official",
+        }
+    if src.startswith("FAOSTAT detailed trade matrix"):
+        return {
+            "dataset": "faostat_detailed_trade_matrix",
+            "coverage": "bilateral_reported_trade",
+            "basis_family": "quantity_kt",
+            "source_url": "https://www.fao.org/faostat/en/#data/TM",
+            "source_urls": ["https://www.fao.org/faostat/en/#data/TM"],
             "default_as_of": "2024",
             "provenance_mode": "direct_official",
         }

@@ -137,15 +137,31 @@
     var n = t.months, w = t.harvest ? n === 0 ? 'Harvest is on now (' + esc(t.harvest) + ')' : n > 0 ? 'Harvest ' + esc(t.harvest) + ', in ' + n + ' month' + (n === 1 ? '' : 's') : 'Harvest ' + esc(t.harvest) : 'Harvested all year';
     return cells + '<p class="fe-s">' + (t.stage && t.stage !== 'year-round' && t.stage !== 'harvest' ? '<b>' + esc(cap(t.stage)) + ' now.</b> ' : '') + w + '.</p>';
   }
+  /* The period of a trade total: a season is not a calendar year, and the season under way is a forecast. */
+  function period(p) { return p.season ? 'in season ' + esc(p.season) + ' (USDA ' + esc(p.kind) + ')' : 'in ' + esc(p.total_year || p.year); }
+  var list2 = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(''); };
+  /* Who sold it. Shares only where the country's purchases are fully on record; else tonnes, and the seller that is not on record by name. */
+  function sellers(im) {
+    var L = (im.top || []).filter(function (y) { return im.shares_ok ? y.share_pct >= 10 : y.t >= 0.05 * im.sellers_t; }).slice(0, 3), miss = im.missing_names || [];
+    if (!L.length) return '';
+    var who = list2(L.map(function (y) { return clink(y.iso, y.name) + ' ' + (im.shares_ok ? Math.round(y.share_pct) + '%' : mt(y.t)); }));
+    return (im.shares_ok ? 'Main suppliers in ' + esc(im.year) + (im.basis === 'mirror' ? ', as exporters declared' : '') + ': ' + who : 'Suppliers on record in ' + esc(im.year) + ': ' + who + (miss.length ? '. Sales from ' + esc(list2(miss)) + ' are not on record' : '. The record covers under half of the imports')) + ' (' + esc(im.sellers_source) + ').';
+  }
+  /* What the country buys abroad: USDA's season where there is one, else what was declared, else at least what exporters declared. */
+  function buys(x, prod) {
+    var im = x.effect.imports, b = im.before, h = !x.effect.product && im.harvest_t;
+    if (im.season) return 'USDA ' + (im.kind === 'forecast' ? 'expects it to buy' : 'puts its purchases at') + ' <b>' + mt(im.t) + '</b> of ' + prod + ' abroad in season ' + esc(im.season) + (b ? ', after ' + mt(b.t) + ' the season before' : '') + '.' + (h ? ' That counts on a harvest of ' + mt(h) + (x.crop === 'rice' ? ' (milled rice)' : '') + '; a smaller one can mean buying more.' : ' A smaller harvest can mean buying more.');
+    return 'it bought ' + (im.kind === 'at_least' ? 'at least ' : '') + '<b>' + mt(im.t) + '</b> of ' + prod + ' abroad in ' + esc(im.total_year) + (im.kind === 'at_least' ? ', counted from what exporters declared' : '') + '. A smaller harvest can mean buying more.';
+  }
   function trade(x) {
     var e = x.effect, p = e.exports, o = '';
     /* Under 10,000 MT a year the buyer shares are shares of a few truckloads, so they are not shown. */
-    if (p && p.t < 10000) o = '<p class="fe-none">It sells almost none abroad (' + mt(p.t) + ' in ' + esc(p.year) + '), so a loss is felt at home.</p>';
+    if (p && p.t < 10000) o = '<p class="fe-none">It sells almost none abroad (' + mt(p.t) + ' ' + period(p) + '), so a loss is felt at home.</p>';
     else if (p) {
       var big = p.world_pct >= 1;
-      o = (big ? '<div class="fe-big">' + Math.round(p.world_pct) + '%<small>' : '<p class="fe-none">' + (p.world_pct == null ? 'Share not on file ' : 'Under 1% ')) + 'of world ' + esc(String(e.product || (PULSE[x.crop] ? 'pulse' : SOLD_AS[x.crop]) || x.crop_label || x.crop).replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' exports, ' + mt(p.t) + ' in ' + esc(p.year) + (PULSE[x.crop] ? ', all pulses together' : '') + (big ? '</small></div>' : '.</p>');
-      var b = p.top.filter(function (y) { return y.share_pct >= 3; }).slice(0, 3);
-      if (b.length) o += '<ul class="fe-buy">' + b.map(function (y) { return '<li>' + clink(y.iso, y.name) + ' <span>buys ' + Math.round(y.share_pct) + '%' + (y.need_pct ? ', ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports' : '') + '</span></li>'; }).join('') + '</ul>';
+      o = (big ? '<div class="fe-big">' + Math.round(p.world_pct) + '%<small>' : '<p class="fe-none">' + (p.world_pct == null ? 'Share not on file ' : 'Under 1% ')) + 'of world ' + esc(String(e.product || (PULSE[x.crop] ? 'pulse' : SOLD_AS[x.crop]) || x.crop_label || x.crop).replace(/(bean|nut|pea|lentil|banana)s$/, '$1')) + ' exports, ' + mt(p.t) + ' ' + period(p) + (PULSE[x.crop] ? ', all pulses together' : '') + (big ? '</small></div>' : '.</p>');
+      var b = p.top.filter(function (y) { return y.share_pct >= 3; }).slice(0, 3), part = p.buyers_partial;
+      if (b.length) o += '<ul class="fe-buy">' + b.map(function (y) { return '<li>' + clink(y.iso, y.name) + ' <span>' + (part ? 'bought ' + mt(y.t) : 'buys ' + Math.round(y.share_pct) + '%') + (y.need_pct ? ', ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports' : '') + '</span></li>'; }).join('') + '</ul><p class="fe-s">' + (part ? 'Buyers that filed their imports in ' + esc(p.year) + '; the full list is not on record' : 'Buyers in ' + esc(p.year)) + ', ' + esc(p.buyers_source) + '.</p>';
     } else o = '<p class="fe-none">' + esc((e.say || {}).trade || 'No trade on file.') + '</p>';
     return o + (e.say && e.say.shipping ? '<p class="fe-ship">' + esc(e.say.shipping) + '</p>' : '');
   }
@@ -221,12 +237,12 @@
       var sh = Math.round(cr.share_of_national), all = e.flagged_share_pct, more = Math.max(0, regionsOf(x).length - 1);
       add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other flagged area' : 'the ' + more + ' other flagged areas') + ' it is ' + all + '%.' : '') +
         '<span class="fe-m fe-2 is-' + esc(level) + '" aria-hidden="true">' + (more && all > sh ? '<u style="width:' + Math.min(100, all) + '%"></u>' : '') + '<i style="width:' + Math.max(1, sh) + '%"></i></span>',
-        out && out.t && e.flagged_t ? 'That land grows about ' + mt(e.flagged_t) + ' of a national harvest of ' + mt(out.t) + '.' + (out.world_pct >= 1 ? ' The national harvest is ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
-    } else if (out && out.t) add('How big', cname(x.iso) + ' grows ' + mt(out.t) + ' a year, ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b>' : 'under 1%') + ' of the world\'s ' + esc(grown) + '.');
-    var prod = esc(pname(x)), sells = im && (im.top || []).filter(function (y) { return y.share_pct >= 10; }).slice(0, 2).map(function (y) { return clink(y.iso, y.name); }).join(' and ');
+        out && out.t && e.flagged_t ? 'That land grows about ' + mt(e.flagged_t) + ' of an average national harvest of ' + mt(out.t) + (out.years ? ' (FAOSTAT, ' + out.years[0] + '-' + out.years[1] + ')' : '') + '.' + (out.world_pct >= 1 ? ' The national harvest is ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
+    } else if (out && out.t) add('How big', cname(x.iso) + ' grows ' + mt(out.t) + (x.crop === 'rice' ? ' of rough rice' : '') + ' a year, ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b>' : 'under 1%') + ' of the world\'s ' + esc(grown) + '.');
+    var prod = esc(pname(x));
     if (w && w.world_pct >= 1) { var b = (w.top || []).filter(function (y) { return y.share_pct >= 3; }).slice(0, 2);
-      add('Who feels it', 'Buyers abroad: ' + esc(cname(x.iso)) + ' ships <b>' + Math.round(w.world_pct) + '%</b> of world ' + prod + ' exports.', b.map(function (y) { return clink(y.iso, y.name) + ' takes ' + Math.round(y.share_pct) + '%' + (y.need_pct >= 1 ? ', which is ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports' : ''); }).join('; ') + (b.length ? '. ' : '') + 'FAOSTAT ' + esc(w.year) + '.'); }
-    else if (im && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) add('Who feels it', esc(cname(x.iso)) + ' itself: it already bought <b>' + mt(im.t) + '</b> of ' + (PULSE[x.crop] ? 'pulses (all kinds)' : prod) + ' abroad in ' + esc(im.year) + (sells ? ', mostly from ' + sells : '') + '. A smaller harvest can mean buying more.', (w && w.t ? 'It exports under 1% of the world total, so few buyers abroad depend on it. ' : '') + 'FAOSTAT ' + esc(im.year) + '.');
+      add('Who feels it', 'Buyers abroad: ' + esc(cname(x.iso)) + ' ships <b>' + Math.round(w.world_pct) + '%</b> of world ' + prod + ' exports.', b.map(function (y) { return clink(y.iso, y.name) + ' ' + (w.buyers_partial ? 'bought ' + mt(y.t) : 'takes ' + Math.round(y.share_pct) + '%') + (y.need_pct >= 1 ? ', which is ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports' : ''); }).join('; ') + (b.length ? ' (' + esc(w.buyers_source) + ' ' + esc(w.year) + '). ' : '') + 'Exports: ' + mt(w.t) + ' ' + period(w) + (w.season ? '' : ', ' + esc(w.source)) + '.'); }
+    else if (im && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) add('Who feels it', esc(cname(x.iso)) + ' itself: ' + buys(x, PULSE[x.crop] ? 'pulses (all kinds)' : prod), (w && w.t && w.world_pct != null ? 'It exports under 1% of the world total, so few buyers abroad depend on it. ' : '') + sellers(im) + (im.season ? '' : ' Total: ' + esc(im.source) + '.'));
     else if (w) add('Who feels it', 'Mostly ' + esc(cname(x.iso)) + ' itself: it sells under 1% of world ' + prod + ' exports.');
     if (pr && pr.change_12m_pct != null && o.price !== false) add('World price', '<b>' + cap(yearOn(pr.change_12m_pct)) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.', esc(pr.series) + ', ' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : (/^\$\/m?t$/i.test(pr.unit || '') ? '$' + pr.value + ' per MT' : pr.value + ' ' + (pr.unit || ''))) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank' + (o.flagged ? '. Not an effect of this flag' : '') + '.');
     if (o.flagged && cr && cr.chance && !tested(cr)) add('Chance', WHY[cr.chance.why] || 'No chance of a poor harvest is given for this crop here.');
@@ -327,7 +343,7 @@
     return '<p class="fe-src fe-old" role="note"><b>' + (miss.length ? 'Some inputs are missing in this run: ' + esc(miss.join(', ')) + '. A level can be too low.' : 'These levels are from ' + esc(day(String(m.generated_at || d.as_of_date).slice(0, 10))) + '; a newer run has not come in.') + '</b></p>';
   }
   function src(d, o) {
-    return '<p class="fe-src">' + calKey() + '</p>' + '<p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade: FAOSTAT. Ships: IMF PortWatch.' + (o.brief ? '' : ' Line = worst to best weak season, square = average.') + '</p>';
+    return '<p class="fe-src">' + calKey() + '</p>' + '<p class="fe-src">Level and cause: satellite greenness to ' + esc(day(asOf(d).vhi)) + ', rain to ' + esc(day(asOf(d).rain)) + '. Harvest: FAOSTAT official yields since 1982 against NOAA greenness. Trade totals: USDA PSD (wheat includes flour), else FAOSTAT. Buyers and suppliers: newest year filed, UN Comtrade or FAOSTAT. Ships: IMF PortWatch.' + (o.brief ? '' : ' Line = worst to best weak season, square = average.') + '</p>';
   }
   function list(rows, o) {
     o = o || {}; var d = data(); if (!d) return '';
@@ -379,5 +395,5 @@
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:900px){.fe-br{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}}@media(max-width:560px){.fe-row,.fe-fb,.fe-fb.is-3{grid-template-columns:minmax(0,1fr)}.fe-br{gap:14px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { meter: meter, clauses: clauses, tested: tested, pctWord: pctWord, noShare: function (crop) { return !!PULSE[crop]; }, harvestIn: harvestIn, stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
+  window.FSEffect = { meter: meter, clauses: clauses, tested: tested, pctWord: pctWord, noShare: function (crop) { return !!PULSE[crop]; }, harvestIn: harvestIn, stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, period: period, sellers: sellers, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
 })();

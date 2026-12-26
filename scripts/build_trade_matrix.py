@@ -245,6 +245,44 @@ def pick_year(by_year):
     return best, totals
 
 
+BIG_SHARE = 5.0      # % of world trade above which a silent exporter may be selling to any importer that files nothing
+PAST_SHARE = 2.0     # % of the importer's purchases it supplied when it was last on record
+
+
+def importer_totals(by_year):
+    """{year: {importer: tonnes}} over every corridor on record."""
+    out = {}
+    for y, pairs in by_year.items():
+        t = out[y] = defaultdict(float)
+        for (_e, i), (v, _b) in corridor_values(pairs).items():
+            t[i] += v
+    return out
+
+
+def silent_suppliers(by_year, totals, filed, year, importer, silent, world_pct):
+    """Exporters whose sales to this importer the matrix cannot show: neither of the two filed for `year`.
+    totals: importer_totals(by_year); silent: exporters that filed nothing that year; filed: {year: exporters that filed}; world_pct: {iso: % of world trade}.
+    An exporter counts when it is large in the world, or when it supplied this importer in the last year on record
+    (Russian maize to Iran is a small part of world trade and a large part of Iran's). A small exporter that never sold
+    here is not named."""
+    out = []
+    for x in silent:
+        if x == importer:
+            continue
+        if world_pct.get(x, 0) >= BIG_SHARE:
+            out.append(x)
+            continue
+        for y in sorted((y for y in by_year if y < year), reverse=True):
+            d = by_year[y].get((x, importer)) or {}
+            if not d and x not in filed.get(y, ()):
+                continue                                  # not on record that year either
+            total = totals[y].get(importer)
+            if total and 100 * (d.get("imp") or d.get("exp") or 0) / total >= PAST_SHARE:
+                out.append(x)
+            break
+    return sorted(out)
+
+
 def build(upstream=None, fert_upstream=None):
     ensure_inputs(upstream, fert_upstream)
     m49 = m49_table()
@@ -254,7 +292,7 @@ def build(upstream=None, fert_upstream=None):
     if missing:
         print(f"[warn] no rows read for: {', '.join(missing)}")
     empty_keys = missing
-    out = {}
+    out, blind, undeclared = {}, {}, {}
     for key, (label, codes, basis) in ALL_ITEMS.items():
         if key not in vals:
             continue
@@ -277,6 +315,19 @@ def build(upstream=None, fert_upstream=None):
         # understated. Named so the page can say so rather than rank them low.
         silent = [e for e, _ in sorted(exp_tot.items(), key=lambda kv: -kv[1])[:25]
                   if e not in exp_reporters[key][year]]
+        # Where the partner mix cannot be trusted: the importer filed nothing (every row is an exporter's declaration)
+        # while a supplier files nothing either (Russia since 2022, Vietnam in 2024), so that supplier's sales are
+        # invisible, the importer's total is a lower bound and no share of it is a share of its imports.
+        declared = {i for (_e, i), (_v, b) in flows.items() if b == "reported"}
+        world_pct = {e: 100 * v / world for e, v in exp_tot.items()} if world else {}
+        totals_i = importer_totals(vals[key])
+        all_silent = [e for e in exp_tot if e not in exp_reporters[key][year]]
+        blind[key] = {i: m for i in imp_tot if i not in declared
+                      and (m := silent_suppliers(vals[key], totals_i, exp_reporters[key], year, i, all_silent, world_pct))}
+        undeclared[key] = set(imp_tot) - declared
+        for f in top:
+            if f["to"] in blind[key]:
+                f["share_of_importer_pct"] = None
         mirror_share = sum(v for v, b in flows.values() if b == "mirror") / world if world else 0
         out[key] = {
             "label": label, "fao_items": codes, "basis": basis, "year": year,
@@ -313,21 +364,12 @@ def build(upstream=None, fert_upstream=None):
                     "partners": [{"iso": p, "t": round(v), "share_pct": round(100 * v / tot, 1), "basis": b}
                                  for p, v, b in lst[:8]],
                 }
-    # Where the partner mix cannot be trusted: the importer filed nothing (every partner row is an
-    # exporter's mirror declaration) while a major exporter of that commodity files nothing either
-    # (Russia since 2022), so that exporter's sales to this importer are invisible. Flag it.
-    for key in ALL_ITEMS:
-        if key not in out:
-            continue
-        silent = set(out[key].get("exporters_not_reporting") or [])
-        big_silent = silent & {e["iso"] for e in out[key]["top_exporters"][:10]}
+    for key in out:
         for iso, rec in by_country.items():
-            row = rec["imp"].get(key)
-            if not row:
-                continue
-            all_mirror = all(p["basis"] == "mirror" for p in row["partners"])
-            if all_mirror and big_silent:
-                row["mix_incomplete"] = sorted(big_silent)
+            if key in rec["imp"]:
+                rec["imp"][key]["declared"] = iso not in undeclared[key]
+                if iso in blind[key]:
+                    rec["imp"][key]["mix_incomplete"] = blind[key][iso]
     # Staples for the scenario engine and the supplier views, preloaded in one small file so a
     # run never depends on which country pages happen to be open.
     staples = ["wheat", "maize", "rice", "soybeans", "barley", "sorghum", "vegoils", "palmoil", "sugar", "pulses"]
@@ -340,7 +382,7 @@ def build(upstream=None, fert_upstream=None):
     (Path(__file__).resolve().parent.parent / "data" / "tm_staples.json").write_text(json.dumps({
         "_meta": {"generated_at": datetime.now(timezone.utc).isoformat(), "source": "FAOSTAT Detailed Trade Matrix (TM)", "version": "v1",
                   "notes": "imp[iso][commodity] = {t: imports in tonnes, y: year, p: [[partner, t, mirror 0/1] x8], "
-                           "x: silent major exporters when the importer did not report}; exp[iso][commodity] = export tonnes."},
+                           "x: exporters whose sales are not in t, because neither they nor the importer reported}; exp[iso][commodity] = export tonnes."},
         "data": {"imp": compact, "exp": compact_exp}}, separators=(",", ":")))
     # One compact file per country (data/tm/EGY.json, a few kB), fetched only when that country
     # is opened: the whole set is ~5 MB and no page needs it at once.
@@ -352,12 +394,13 @@ def build(upstream=None, fert_upstream=None):
     for iso, payload in by_country.items():
         (tm_dir / f"{iso}.json").write_text(json.dumps({
             "_meta": {"generated_at": stamp, "source": "FAOSTAT Detailed Trade Matrix (TM)", "source_url": BULK_URL,
-                      "notes": "imp/exp per commodity: tonnes, partner count, top eight partners with share and basis "
+                      "notes": "imp/exp per commodity: tonnes, partner count, top eight partners with share and basis. declared: the importer "
+                               "filed; mix_incomplete: exporters whose sales are missing, so t is a lower bound "
                                "(reported = importer's declaration; mirror = exporter's, importer did not report)."},
             "data": payload}, separators=(",", ":")))
     print(f"[OK] wrote {len(by_country)} per-country files to data/tm/")
     method = ("Corridor tonnes = importer-reported import quantity (FAO element 5610); where the importer did not "
-              "report, the exporter-reported export quantity (5910) to it, flagged basis='mirror'. Items summed on "
+              "report, the exporter-reported export quantity (5910) to it, flagged basis='mirror'. share_of_importer_pct is null where the importer filed nothing and a likely supplier neither: its total is then a lower bound. Items summed on "
               "a product-weight basis per commodity. Year = latest with a reported world total >= 85% of the year "
               "before. Top 300 corridors kept per commodity; shares are of the importer's total and of world trade. "
               f"Bulk file last modified {datetime.fromtimestamp(ZIP_PATH.stat().st_mtime, timezone.utc).date()}; "

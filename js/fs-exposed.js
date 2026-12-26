@@ -9,7 +9,7 @@
   var pc = function (v) { return v < 1 ? 'under 1%' : Math.round(v) + '%'; };
   function row(x, max) {
     var say = x.links.map(function (l) {
-      return '<li>' + FSEffect.icon(l.level, 12) + '<span>' + esc(WORD[l.key] || l.key) + ' from ' + esc(name(l.from)) + ': ' + pc(l.need_pct) + ' of its imports, ' + Math.round(l.area_pct) + '% of those fields flagged. '
+      return '<li>' + FSEffect.icon(l.level, 12) + '<span>' + esc(WORD[l.key] || l.key) + ' from ' + esc(name(l.from)) + ': ' + (l.need_pct == null ? 'at least ' + esc(FSEffect.mt(l.t)) + ', ' : pc(l.need_pct) + ' of its imports, ') + Math.round(l.area_pct) + '% of those fields flagged. '
         + '<a href="/?tab=gap#gap=' + esc(l.from + '-' + l.crop) + '" data-gapopen="' + esc(l.from + '|' + l.crop) + '">Size the gap<span class="fx-sr"> for ' + esc(WORD[l.key] || l.key) + ' from ' + esc(name(l.from)) + '</span></a></span></li>';
     }).join('');
     return '<tr><th scope="row">' + link(x.iso) + '</th><td data-l="Staple imports from flagged fields"><b>' + pc(x.exposed_pct) + '</b><span class="fx-t" aria-hidden="true"><i style="width:' + (100 * x.exposed_pct / max).toFixed(1) + '%"></i></span><small>'
@@ -26,6 +26,13 @@
       + '@media(max-width:640px){.fx table,.fx tbody,.fx tr,.fx th,.fx td{display:block;width:auto}.fx thead{display:none}.fx tr{padding:11px 0;border-bottom:1px solid var(--b1)}.fx tbody th,.fx td{border:0;padding:2px 0}.fx tbody th{font-weight:600;font-size:16px}.fx td::before{content:attr(data-l);display:block;font-size:12px;color:var(--t2)}}';
     document.head.appendChild(st);
   }
+  /* Countries that filed no imports while a large seller filed no exports: their share is not known, so they are named, not ranked. */
+  function unknown(L) {
+    if (!L || !L.length) return '';
+    var by = {}; L.forEach(function (x) { x.missing.forEach(function (m) { by[m] = (by[m] || 0) + 1; }); });
+    var who = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 2).map(name);
+    return '<details><summary>' + L.length + ' countries we cannot rank</summary><p>What they buy is not fully on record. Most filed no import figures while a large seller (mostly ' + esc(who.join(' and ')) + ') filed no exports either; for some the filing covers under half of what USDA counts: ' + L.map(function (x) { return link(x.iso); }).join(', ') + '.</p></details>';
+  }
   function html(rows, d) {
     if (!rows || !rows.length) return '<p class="fx-n">The table of importers is not in this run of the crop signals.</p>';
     var noIpc = d && d._meta && d._meta.input_problems && d._meta.input_problems['ipc.json'];
@@ -33,7 +40,7 @@
     var tb = function (r) { return '<table>' + head + '<tbody>' + r.map(function (x) { return row(x, max); }).join('') + '</tbody></table>'; };
     return '<section class="fx" aria-labelledby="fx-h"><h2 id="fx-h">Who leans most on flagged fields</h2><p>Countries by the share of their staple food imports that grows on land flagged today. This is exposure, not lost supply.</p>' + tb(rows.slice(0, 8))
       + (rows.length > 8 ? '<details><summary>' + (rows.length - 8) + ' more countries</summary>' + tb(rows.slice(8)) + '</details>' : '')
-      + (noIpc ? '<p><b>Hunger counts did not load in this run.</b></p>' : '') + (window.FSEffect && FSEffect.stale ? FSEffect.stale() : '') + '<p>Imports: FAOSTAT, eight largest suppliers per crop, so the share is a floor. Flagged land: FoodShield crop signals. Grains, oilseeds, vegetable oils, sugar and roots; pulses are left out. Countries importing under 200,000 MT are not ranked. Hunger: IPC.</p></section>';
+      + (noIpc ? '<p><b>Hunger counts did not load in this run.</b></p>' : '') + (window.FSEffect && FSEffect.stale ? FSEffect.stale() : '') + '' + unknown(d && d.exposed_unknown) + '<p>Imports: the newest year each country filed, UN Comtrade or FAOSTAT, largest suppliers per crop, so the share is a floor. Flagged land: FoodShield crop signals. Grains, oilseeds, vegetable oils, sugar and roots; pulses are left out. Countries importing under 200,000 MT are not ranked. Hunger: IPC.</p></section>';
   }
   function render(el) {
     if (!el || !window.FSCrop) return Promise.resolve();
