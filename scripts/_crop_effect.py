@@ -88,7 +88,7 @@ def exposed(country_crops, imports_of, ipc=None, limit=25):
     """(ranked, unknown). ranked: countries by the share of their staple imports that comes from flagged fields: tonnes from
     each supplier times the part of that supplier's crop area that is flagged. The partner list holds the largest suppliers,
     so this is a floor. unknown: countries where more than MAX_BLIND % of the basket is an exporters' count that leaves out a
-    large exporter (Russia, Vietnam): their total and their shares are not known, so they are named and not ranked.
+    large exporter (Russia, Vietnam) or covers under half of USDA's figure: their total and their shares are not known, so they are named and not ranked.
     Pulses are left out: trade lists them as one product, the crop monitor as five."""
     flag = {}
     for iso, rows in country_crops.items():
@@ -102,15 +102,17 @@ def exposed(country_crops, imports_of, ipc=None, limit=25):
         total, links = sum(v["t"] for v in basket.values()), []
         if total < MIN_IMPORTS_T:
             continue
-        blind = {k: v for k, v in basket.items() if v.get("missing")}
-        if 100 * sum(v["t"] for v in blind.values()) > MAX_BLIND * total:
-            unknown.append({"iso": iso, "at_least_t": round(total), "missing": sorted({m for v in blind.values() for m in v["missing"]}), "crops": sorted(blind)})
+        # a row that misses a seller, or covers under half of what USDA counts, weighs as much as USDA says it should
+        size = {k: max(v["t"], v.get("ref_t") or 0) if v.get("thin") or v.get("missing") else v["t"] for k, v in basket.items()}
+        blind = {k: v for k, v in basket.items() if v.get("missing") or v.get("thin")}
+        if 100 * sum(size[k] for k in blind) > MAX_BLIND * sum(size.values()):
+            unknown.append({"iso": iso, "at_least_t": round(total), "missing": sorted({m for v in blind.values() for m in v.get("missing") or []}), "crops": sorted(blind)})
             continue
         for k, v in basket.items():
             for p in v.get("partners") or []:
                 f = flag.get((p["iso"], k))
                 if f and p["iso"] != iso:
-                    links.append({"from": p["iso"], "crop": f[2], "key": k, "level": f[1], "t": round(p["t"]), "need_pct": None if v.get("missing") else p["share_pct"],
+                    links.append({"from": p["iso"], "crop": f[2], "key": k, "level": f[1], "t": round(p["t"]), "need_pct": None if v.get("missing") or v.get("thin") else p["share_pct"],
                                   "area_pct": f[0], "exposed_t": round(p["t"] * f[0] / 100), "year": v["year"]})
         t = sum(x["exposed_t"] for x in links)
         if t:

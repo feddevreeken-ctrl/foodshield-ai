@@ -108,7 +108,7 @@ class Trade:
         self.tm, self.ct, self.psd, self.matrix, self.world = tm, comtrade, psd, matrix or {}, world or {}
 
     def partners(self, iso, product, side):
-        """The best partner row, with `thin` set where it covers under half of USDA's total."""
+        """The best partner row, with `thin` set where it covers under half of USDA's total (ref_t)."""
         a, b = from_matrix(self.tm, iso, product, side), from_comtrade(self.ct.get(side) or {}, iso, product, side)
         best = b if b and (not a or a["basis"] == "mirror" or (b["year"] or 0) > (a["year"] or 0)) else a
         if not best:
@@ -118,8 +118,8 @@ class Trade:
         near = min((x["t"] for x in ((ref or {}).get("before"), ref) if x), default=None)
         thin = bool(near and near >= 50_000 and best["t"] < THIN * near)
         if thin and a and best is b and a["basis"] == "reported" and a["t"] > b["t"]:
-            return {**a, "thin": a["t"] < THIN * near}
-        return {**best, "thin": thin}
+            return {**a, "thin": a["t"] < THIN * near, "ref_t": near}
+        return {**best, "thin": thin, "ref_t": near}
 
     def total(self, iso, product, side):
         """USDA's current season, or the partner row's own total: {t, season or year, kind, source, world_pct}."""

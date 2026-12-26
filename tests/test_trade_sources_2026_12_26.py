@@ -125,6 +125,16 @@ def test_unknown_mixes_are_named_and_not_ranked():
     assert ranked == [] and unknown == [{"iso": "DZA", "at_least_t": 782939, "missing": ["RUS"], "crops": ["barley"]}], (ranked, unknown)
 
 
+def test_a_filing_far_below_usda_is_not_ranked():
+    cc = {"RUS": [{"crop": "barley", "level": "warning", "effect": {"flagged_share_pct": 50}}]}
+    small = {"DZA": {"barley": {"year": 2024, "total_kt": 150, "top_suppliers": [{"iso3": "RUS", "kt": 150, "share_t_pct": 100}]}}}
+    big = {"DZA": {"barley": {**small["DZA"]["barley"], "total_kt": 900, "top_suppliers": [{"iso3": "RUS", "kt": 900, "share_t_pct": 100}]}}}
+    row = lambda ct: {"DZA": {"barley": {**TS.Trade({}, {"imp": ct}, PSD).basket("DZA", ["barley"])["barley"]}, "wheat": {"t": 1e5, "year": 2024, "partners": []}}}
+    assert [x["iso"] for x in CE.exposed(cc, row(big))[0]] == ["DZA"]
+    ranked, unknown = CE.exposed(cc, row(small))
+    assert ranked == [] and unknown[0]["iso"] == "DZA", (ranked, unknown)
+
+
 # ---------- export lists of the country page
 def test_export_list_by_value_else_by_weight_never_mixed():
     ct = {"_filing": {"year": 2025}, "coffee": {"year": 2025, "total_value_usd": 9, "top_destinations": [{"iso3": "FRA", "share_pct": 50}]}, "tea": {"year": 2025, "total_value_usd": 99, "top_destinations": [{"iso3": "FRA", "share_pct": 40}]}}

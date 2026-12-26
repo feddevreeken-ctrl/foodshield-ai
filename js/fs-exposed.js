@@ -31,7 +31,7 @@
     if (!L || !L.length) return '';
     var by = {}; L.forEach(function (x) { x.missing.forEach(function (m) { by[m] = (by[m] || 0) + 1; }); });
     var who = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 2).map(name);
-    return '<details><summary>' + L.length + ' countries we cannot rank</summary><p>They filed no import figures, and at least one large seller to them (mostly ' + esc(who.join(' and ')) + ') filed no exports either, so what they buy is not fully known: ' + L.map(function (x) { return link(x.iso); }).join(', ') + '.</p></details>';
+    return '<details><summary>' + L.length + ' countries we cannot rank</summary><p>What they buy is not fully on record. Most filed no import figures while a large seller (mostly ' + esc(who.join(' and ')) + ') filed no exports either; for some the filing covers under half of what USDA counts: ' + L.map(function (x) { return link(x.iso); }).join(', ') + '.</p></details>';
   }
   function html(rows, d) {
     if (!rows || !rows.length) return '<p class="fx-n">The table of importers is not in this run of the crop signals.</p>';
