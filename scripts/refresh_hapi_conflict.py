@@ -76,10 +76,12 @@ OUTPUT: data/hapi_conflict.json
 import base64
 import json
 import math
+import statistics
 import time
 from datetime import date
 
 from _common import DATA_DIR, http_get, keep_last_good, write_json
+from _conflict_rules import PROVINCE_DEATHS, national_verdict
 
 ENDPOINT = "https://hapi.humdata.org/api/v2/coordination-context/conflict-events"
 SOURCE_URL = "https://hapi.humdata.org/api/v2/coordination-context/conflict-events"
@@ -129,7 +131,7 @@ def _page_json(params, admin_level):
     raise RuntimeError(f"non-JSON body on {len(BAD_BODY_SLEEPS) + 1} attempts — {last}")
 
 
-def _fetch_level(admin_level, start_date):
+def _fetch_level(admin_level, start_date, **only):
     """Return all rows at one admin level from start_date onward.
 
     Paginates until a page comes back shorter than PAGE_LIMIT. Ending exactly on
@@ -150,6 +152,7 @@ def _fetch_level(admin_level, start_date):
                 "start_date": start_date,
                 "limit": str(PAGE_LIMIT),
                 "offset": str(offset),
+                **only,
             },
             admin_level,
         )
@@ -181,13 +184,14 @@ def _fetch_level(admin_level, start_date):
 # protest activity, which put them near Sudan on a food-security conflict
 # component. That is not what this component is for.
 #
-# political_violence and civilian_targeting BOTH stay: civilian targeting is
-# precisely the mechanism that empties farmland in Nigeria, Sudan and the Sahel,
-# and excluding it would blind the component to the thing it most needs to see.
-# demonstration is excluded — protests and riots are political signal, not armed
-# disruption of food production or movement. The count is still reported
-# separately so nothing is hidden.
-CONFLICT_EVENT_TYPES = ("political_violence", "civilian_targeting")
+# 2026-12-26: civilian_targeting is no longer added. It is a SUBSET of political_violence (violence against civilians and
+# remote violence aimed at them), so the sum counted those deaths twice: over 2015-2026 it never exceeds political
+# violence in any of 23,064 country-months. Brazil read 3,880 for Sep-Nov 2026 where ACLED has 2,484. Farmland emptied by
+# attacks on civilians is still counted, once. demonstration stays out: protests are political signal, not armed
+# disruption of food production. The demonstration count is still reported.
+CONFLICT_EVENT_TYPES = ("political_violence",)
+PART_OF_CONFLICT = ("civilian_targeting",)   # inside political_violence: never added
+USUAL_YEARS = 3
 
 # v86 — POPULATION-NORMALISED INTENSITY.
 #
@@ -265,8 +269,10 @@ def _aggregate(rows, lo=None, hi=None):
         if len(iso3) != 3 or not iso3.isalpha():
             continue
         c = out.setdefault(iso3, {"events": 0, "fatalities": 0, "months": set(),
-                                  "demo_events": 0, "demo_fatalities": 0})
+                                  "demo_events": 0, "demo_fatalities": 0, "admin1": {}})
         etype = (row.get("event_type") or "").strip().lower()
+        if etype in PART_OF_CONFLICT:
+            continue
         # Trap 3: demonstration rows carry fatalities=None, not 0.
         if etype not in CONFLICT_EVENT_TYPES:
             c["demo_events"] += row.get("events") or 0
@@ -274,11 +280,28 @@ def _aggregate(rows, lo=None, hi=None):
             continue
         c["events"] += row.get("events") or 0
         c["fatalities"] += row.get("fatalities") or 0
+        if row.get("admin1_name"):
+            c["admin1"][row["admin1_name"]] = c["admin1"].get(row["admin1_name"], 0) + (row.get("fatalities") or 0)
         start = (row.get("reference_period_start") or "")[:10]
         end = (row.get("reference_period_end") or "")[:10]
         if start and end:
             c["months"].add((start, end))
     return out
+
+
+def usual_quarters(rows, before):
+    """{iso3: median deaths in the quarters of the USUAL_YEARS before `before` (ISO date), counted back from it}."""
+    end = date.fromisoformat(before)
+    q = {}
+    for row in rows:
+        s = (row.get("reference_period_start") or "")[:10]
+        if not s or s >= before:
+            continue
+        back = ((end.year - int(s[:4])) * 12 + end.month - int(s[5:7]) - 1) // 3
+        if back < 4 * USUAL_YEARS:
+            iso = (row.get("location_code") or "").upper()
+            q.setdefault(iso, [0] * (4 * USUAL_YEARS))[back] += row.get("fatalities") or 0
+    return {iso: statistics.median(v) for iso, v in q.items()}
 
 
 def main():
@@ -303,6 +326,15 @@ def main():
         # can show it as stale instead of reading an emptied file as peace.
         print(f"  [FAIL] HAPI conflict fetch failed: {e}")
         keep_last_good("hapi_conflict.json", f"HAPI conflict-events fetch failed: {e}")
+
+    # What is usual for countries with a national total only. Not worth failing the feed: without it the verdict
+    # rests on deaths per million alone.
+    try:
+        usual = usual_quarters(_fetch_level(0, date(int(start_date[:4]) - USUAL_YEARS, int(start_date[5:7]), 1).isoformat(),
+                                            event_type="political_violence"), start_date)
+    except Exception as e:
+        print(f"  [warn] HAPI history failed ({e}); no usual level this run")
+        usual = {}
 
     # Trap 1: levels must partition the countries. Overlap would double-count a
     # country's subdivisions into its own national total.
@@ -349,6 +381,12 @@ def main():
                 "demonstration_events_90d": int(c.get("demo_events") or 0),
                 "demonstration_fatalities_90d": int(c.get("demo_fatalities") or 0),
                 "counted_event_types": list(CONFLICT_EVENT_TYPES),
+                "usual_fatalities_90d": usual.get(iso3) if level == 0 else None,
+                # provinces at or over the conflict line, for the 24 countries ACLED splits; None = national total only
+                "admin1_fatalities_90d": (dict(sorted(((k, int(v)) for k, v in c["admin1"].items() if v), key=lambda kv: -kv[1])) if level else None),
+                "crop_trigger": (national_verdict(iso3, fatalities, per_m, usual.get(iso3)) if level == 0 else
+                                 {"counts": any(v >= PROVINCE_DEATHS for v in c["admin1"].values()),
+                                  "why": f"judged per province: {PROVINCE_DEATHS} or more deaths in three months"}),
                 "is_live": True,
                 "source": "ACLED via HDX HAPI",
                 "source_url": SOURCE_URL,
@@ -388,6 +426,8 @@ def main():
             + f" total {len(out)} — and per country only the finest level with rows "
             f"is counted, never summed across levels. intensity_score = "
             f"min(100, 25*log10(1+fatalities_90d)); 100 at 10,000 fatalities/90d. "
+            f"Deaths are political violence only; civilian targeting is part of it and is not added again. "
+            f"crop_trigger = whether the fighting counts as a warning for crops (scripts/_conflict_rules.py). "
             f"is_live=true: this is a current-quarter observation, not an annual index. "
             f"ATTRIBUTION REQUIRED: Armed Conflict Location & Event Data Project "
             f"(ACLED); acleddata.com, redistributed by OCHA HDX under ACLED terms."

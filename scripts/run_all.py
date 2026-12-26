@@ -88,6 +88,8 @@ import refresh_hdi
 import refresh_cckp
 import refresh_fews
 import refresh_hapi_idps   # v43 — HDX HAPI internal displacement (new nowcast signal)
+import build_storm_regions
+import refresh_trade_policy_reports
 import refresh_trade_restrictions
 import refresh_fpma_prices      # FAO GIEWS FPMA: staple-food price YoY, ~125 countries, monthly
 import refresh_enso_price_analogs  # FAO GIEWS FPMA: southern African maize, real prices, around past El Niños
@@ -202,6 +204,7 @@ STEPS = [
     # of last. None of them could move if something happened this week.
     ("JRC ASAP crop stress",   refresh_asap.main,               "asap.json"),
     ("GDACS hazard events",    refresh_gdacs.main,              "gdacs.json"),
+    ("Storms over crops",      build_storm_regions.main,        "storm_regions.json"),   # growing regions of the last crop-signals run
     ("FAOSTAT prod index",     refresh_faostat_prodindex.main,  "faostat_prod_index.json"),
     ("HAPI conflict events",   refresh_hapi_conflict.main,      "hapi_conflict.json"),
     ("WFP market prices",      refresh_wfp_prices.main,         "wfp_prices.json"),  # before RTFP: read by its merge
@@ -239,6 +242,7 @@ STEPS = [
     # clobbers owner-curated cited entries. restrictionExposure() in the app computes
     # who's exposed live from the atlas; restrictions must be sourced, never fabricated.
     ("Trade restrictions",     refresh_trade_restrictions.main, "trade_restrictions.json"),
+    ("Export measures (AMIS)", refresh_trade_policy_reports.main, "trade_policy_reports.json"),
     # v46 — commodity news headlines. Third-party CLAIMS with links, never data:
     # nothing from this feed drives the nowcast or any score. Ships empty when
     # GDELT throttles (routine under CI egress), so it's in EMPTY_OK; the script
@@ -361,7 +365,8 @@ FAIL_THRESHOLD = 4
 # (v90: nasa_firms.json, acled.json and wfp_hungermap.json are retired, not refreshed — see
 #  build_source_manifest.py.)
 EMPTY_OK = {"openaq.json", "ndgain.json",
-            "trade_restrictions.json", "commodity_news.json", "enso_news.json"}
+            "trade_restrictions.json", "commodity_news.json", "enso_news.json",
+            "trade_policy_reports.json", "storm_regions.json"}   # no measure or no storm is a real answer
 
 # Outputs that legitimately do not exist at all on a first run. v46: the
 # interpretation step does NOT skip when no provider key is set — it degrades

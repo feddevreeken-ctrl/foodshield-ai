@@ -82,7 +82,9 @@ RULES = {
               "classes": [{"class": k, "label": FIRE_LABEL[k], "colour": FIRE_COLOURS[k]} for k in FIRE_LABEL],
               "bounds": "vs the same 7 days 52 weeks earlier: much higher >= 2x and +25; higher >= 1.25x and +10; "
                         "lower <= 0.8x and -10; else similar; under 10 in both weeks: few fires; no stored baseline "
-                        "(or a box that crosses a border): no baseline yet; no 7-day reading: no reading",
+                        "yet: no baseline; no 7-day reading: no reading. A box over a border is compared on its own country's side. "
+                        "crop_risk says whether that can hurt the crop at its present stage (trees any month, dry-standing "
+                        "crops from grain fill); it also needs more fires than in the busiest week of these two weeks in the last five years",
               "trend": "vs the 7 days before, same cut-offs: rising / falling / steady"},
 }
 
@@ -142,6 +144,31 @@ def fire_class(now, last_year):
     else:
         k = _cmp(now, last_year) or "no_baseline"
     return {"class": k, "class_label": FIRE_LABEL[k], "colour": FIRE_COLOURS[k]}
+
+
+TREE = {"palm_oil", "cocoa", "coffee", "tea", "rubber", "bananas", "plantains"}
+DRY_STANDING = {"wheat", "barley", "oats", "rye", "maize", "corn", "sorghum", "millet", "soybeans", "sunflower", "rapeseed", "cotton",
+                "beans", "peas", "chickpeas", "lentils", "cowpeas"}
+
+
+def fire_risk(crop, stage, cls):
+    """{"at_risk": True|False|None, "why"}: can more fire than last year hurt what stands in the field now? FoodShield rule.
+    A fire count says nothing on its own: farmers burn straw and savanna every year. Trees can burn in any month; grains,
+    pulses and oilseeds only once they dry (grain fill), and at harvest most fire is straw, so there it takes "much higher".
+    Paddy rice, roots, tubers and vegetables do not carry fire; sugarcane is burned on purpose before cutting."""
+    if cls in ("no_baseline", "no_reading") or not stage:
+        return {"at_risk": None, "why": "no comparison with last year" if stage else "crop stage unknown"}
+    if cls not in ("higher", "much_higher"):
+        return {"at_risk": False, "why": "no more fire than last year"}
+    if crop in TREE:
+        return {"at_risk": cls == "much_higher", "why": "tree crop: can burn in any month" if cls == "much_higher" else "tree crop: only a doubling counts"}
+    if crop not in DRY_STANDING:
+        return {"at_risk": False, "why": "this crop does not carry fire, or is burned on purpose at harvest"}
+    if stage == "grain fill":
+        return {"at_risk": True, "why": "the crop is drying in the field"}
+    if stage == "harvest":
+        return {"at_risk": cls == "much_higher", "why": "harvest: more than twice last year, beyond usual straw burning" if cls == "much_higher" else "harvest: fits straw burning"}
+    return {"at_risk": False, "why": "nothing dry stands in the field now"}
 
 
 def fire_trend(now, prev):

@@ -35,6 +35,7 @@ import json
 import os
 import sys
 import time
+from email.utils import parsedate_to_datetime
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
@@ -43,6 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
 import _sat_regions as R  # noqa: E402
 import _sat_interpret as I  # noqa: E402
+import _hazard_ladder as HL  # noqa: E402
 
 OUT = "sat_fires.json"
 BASE = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/"
@@ -68,9 +70,12 @@ def boxes(rows):
     return out, grid
 
 
-def count(text: str, bx, grid):
-    """Per row index: {date: n}, high-confidence total; per ISO3 the unique detections in any of its boxes; dates."""
+def count(text: str, bx, grid, own=None):
+    """Per row index: {date: n}, high-confidence total; per ISO3 the unique detections in any of its boxes; dates.
+    own: {row index: own_cells()} for boxes that cross a border; their detections on the row's own land are
+    counted a second time into own_per, the only number last year's country file can be compared with."""
     per = [dict() for _ in bx]
+    own_per = {i: {} for i in own or {}}
     high = [0] * len(bx)
     per_iso, dates, n_rows = {}, set(), 0
     rd = csv.DictReader(io.StringIO(text))
@@ -93,10 +98,12 @@ def count(text: str, bx, grid):
                 if conf in ("h", "high"):
                     high[i] += 1
                 hit_iso.add(r["iso"])
+                if i in own_per and (int(la // 0.1), int(lo // 0.1)) in own[i]:
+                    own_per[i][d] = own_per[i].get(d, 0) + 1
         for iso in hit_iso:
             per_iso.setdefault(iso, {})
             per_iso[iso][d] = per_iso[iso].get(d, 0) + 1
-    return per, high, per_iso, sorted(dates), n_rows
+    return per, high, per_iso, sorted(dates), n_rows, own_per
 
 
 def load_cache() -> tuple[dict, str | None]:
@@ -138,13 +145,40 @@ def save_cache(c: dict, today: date) -> None:
 
 
 ARCHIVE = "https://firms.modaps.eosdis.nasa.gov/data/country/viirs-jpss1/{y}/viirs-jpss1_{y}_{name}.csv"
-ARCHIVE_NAME = {"USA": "United_States", "BRA": "Brazil", "ARG": "Argentina", "UKR": "Ukraine", "RUS": "Russian_Federation",
-                "FRA": "France", "ROU": "Romania", "IND": "India", "THA": "Thailand", "VNM": "Vietnam", "IDN": "Indonesia",
-                "MYS": "Malaysia", "AUS": "Australia", "ZAF": "South_Africa", "ZWE": "Zimbabwe", "ZMB": "Zambia",
-                "MWI": "Malawi", "MOZ": "Mozambique", "KEN": "Kenya", "TZA": "Tanzania", "ETH": "Ethiopia",
-                "NGA": "Nigeria", "CHN": "China", "MAR": "Morocco", "COL": "Colombia", "CIV": "Cote_d_Ivoire",
-                "GHA": "Ghana", "SEN": "Senegal", "NER": "Niger", "PAK": "Pakistan"}
-ARCHIVE_BUDGET_S = 240      # the step cap is 600 s; the 28 MB 7-day file takes about a minute
+# every country we track that FIRMS publishes a file for (file names read 2026-12-26; North Macedonia has none under any name we tried)
+ARCHIVE_NAME = {"AFG": "Afghanistan", "AGO": "Angola", "ALB": "Albania", "ARG": "Argentina", "ARM": "Armenia",
+                "AUS": "Australia", "AUT": "Austria", "AZE": "Azerbaijan", "BDI": "Burundi", "BEL": "Belgium", "BEN": "Benin",
+                "BFA": "Burkina_Faso", "BGD": "Bangladesh", "BGR": "Bulgaria", "BHS": "Bahamas",
+                "BIH": "Bosnia_and_Herzegovina", "BLR": "Belarus", "BLZ": "Belize", "BOL": "Bolivia", "BRA": "Brazil",
+                "BRB": "Barbados", "BRN": "Brunei_Darussalam", "BTN": "Bhutan", "BWA": "Botswana",
+                "CAF": "Central_African_Republic", "CAN": "Canada", "CHL": "Chile", "CHN": "China", "CIV": "Cote_d_Ivoire",
+                "CMR": "Cameroon", "COD": "Democratic_Republic_of_the_Congo", "COG": "Republic_of_Congo", "COL": "Colombia",
+                "CPV": "Cape_Verde", "CRI": "Costa_Rica", "CUB": "Cuba", "CZE": "Czech_Republic", "DEU": "Germany",
+                "DMA": "Dominica", "DNK": "Denmark", "DOM": "Dominican_Republic", "DZA": "Algeria", "ECU": "Ecuador",
+                "EGY": "Egypt", "ERI": "Eritrea", "ESP": "Spain", "EST": "Estonia", "ETH": "Ethiopia", "FIN": "Finland",
+                "FJI": "Fiji", "FRA": "France", "FSM": "Federated_States_of_Micronesia", "GAB": "Gabon",
+                "GBR": "United_Kingdom", "GEO": "Georgia", "GHA": "Ghana", "GIN": "Guinea", "GMB": "The_Gambia",
+                "GNB": "Guinea-Bissau", "GNQ": "Equatorial_Guinea", "GRC": "Greece", "GRD": "Grenada", "GTM": "Guatemala",
+                "GUY": "Guyana", "HND": "Honduras", "HRV": "Croatia", "HTI": "Haiti", "HUN": "Hungary", "IDN": "Indonesia",
+                "IND": "India", "IRL": "Ireland", "IRN": "Iran", "IRQ": "Iraq", "ISR": "Israel", "ITA": "Italy",
+                "JAM": "Jamaica", "JOR": "Jordan", "JPN": "Japan", "KAZ": "Kazakhstan", "KEN": "Kenya", "KGZ": "Kyrgyzstan",
+                "KHM": "Cambodia", "KOR": "Republic_of_Korea", "LAO": "Lao_PDR", "LBN": "Lebanon", "LBR": "Liberia",
+                "LBY": "Libya", "LCA": "Saint_Lucia", "LKA": "Sri_Lanka", "LTU": "Lithuania", "LVA": "Latvia",
+                "MAR": "Morocco", "MDA": "Moldova", "MDG": "Madagascar", "MEX": "Mexico", "MLI": "Mali", "MMR": "Myanmar",
+                "MOZ": "Mozambique", "MRT": "Mauritania", "MUS": "Mauritius", "MWI": "Malawi", "MYS": "Malaysia",
+                "NAM": "Namibia", "NER": "Niger", "NGA": "Nigeria", "NIC": "Nicaragua", "NLD": "Netherlands", "NOR": "Norway",
+                "NPL": "Nepal", "PAK": "Pakistan", "PAN": "Panama", "PER": "Peru", "PHL": "Philippines",
+                "PNG": "Papua_New_Guinea", "POL": "Poland", "PRK": "Dem_Rep_Korea", "PRT": "Portugal", "PRY": "Paraguay",
+                "PYF": "French_Polynesia", "ROU": "Romania", "RUS": "Russian_Federation", "RWA": "Rwanda",
+                "SAU": "Saudi_Arabia", "SDN": "Sudan", "SEN": "Senegal", "SLB": "Solomon_Islands", "SLE": "Sierra_Leone",
+                "SLV": "El_Salvador", "SOM": "Somalia", "SRB": "Serbia", "SSD": "South_Sudan", "STP": "Sao_Tome_and_Principe",
+                "SUR": "Suriname", "SVK": "Slovakia", "SVN": "Slovenia", "SWE": "Sweden", "SWZ": "Swaziland", "SYR": "Syria",
+                "TCD": "Chad", "TGO": "Togo", "THA": "Thailand", "TJK": "Tajikistan", "TKM": "Turkmenistan",
+                "TLS": "Timor-Leste", "TTO": "Trinidad_and_Tobago", "TUN": "Tunisia", "TUR": "Turkey", "TWN": "Taiwan",
+                "TZA": "Tanzania", "UGA": "Uganda", "UKR": "Ukraine", "URY": "Uruguay", "USA": "United_States",
+                "UZB": "Uzbekistan", "VCT": "Saint_Vincent_and_the_Grenadines", "VEN": "Venezuela", "VNM": "Vietnam",
+                "VUT": "Vanuatu", "YEM": "Yemen", "ZAF": "South_Africa", "ZMB": "Zambia", "ZWE": "Zimbabwe"}
+ARCHIVE_BUDGET_S = 180      # the step cap is 600 s; the 28 MB 7-day file and the border boxes take about two minutes, usual_fires up to 150 s
 ARCHIVE_SPAN_DAYS = 35      # one archive read covers this many days of last year, so most runs read nothing
 PROBE = 4096
 
@@ -164,9 +198,9 @@ def _probe_date(url: str, off: int, size: int) -> str | None:
     return None
 
 
-def _offset_of(url: str, size: int, day: str) -> int:
+def _offset_of(url: str, size: int, day: str, lo: int = 0) -> int:
     """Smallest probe offset whose first whole line has acq_date >= day (binary search, file sorted by date)."""
-    lo, hi = 0, size
+    hi = size
     while hi - lo > PROBE:
         mid = (lo + hi) // 2
         d = _probe_date(url, mid, size)
@@ -177,6 +211,14 @@ def _offset_of(url: str, size: int, day: str) -> int:
     return lo
 
 
+def _written_after(last_modified, day) -> bool:
+    """The HTTP Last-Modified date is later than `day`; False when the header is absent or unreadable."""
+    try:
+        return parsedate_to_datetime(last_modified).date() > day
+    except (TypeError, ValueError):
+        return False
+
+
 def archive_counts(iso: str, rows_iso: list, d_from: date, d_to: date) -> dict:
     """{row id or 'iso:ISO': {date: n}} from FIRMS's yearly NOAA-20 country file, every day d_from..d_to (one year)."""
     url = ARCHIVE.format(y=d_from.year, name=ARCHIVE_NAME[iso])
@@ -185,9 +227,10 @@ def archive_counts(iso: str, rows_iso: list, d_from: date, d_to: date) -> dict:
     if h.status_code != 200:
         raise RuntimeError(f"{url}: HTTP {h.status_code}")
     size = int(h.headers["Content-Length"])
+    whole_year = _written_after(h.headers.get("Last-Modified"), date(d_from.year + 1, 1, 31))
     last = _probe_date(url, max(0, size - PROBE), size) or ""   # date of a line near the end of the file
     a = _offset_of(url, size, d_from.isoformat())
-    b = _offset_of(url, size, (d_to + timedelta(days=1)).isoformat())
+    b = size if whole_year and (d_to.month, d_to.day) == (12, 31) else _offset_of(url, size, (d_to + timedelta(days=1)).isoformat(), a)
     b = min(size, b + 2 * PROBE)
     r = http_get(url, timeout=120, headers={"Range": f"bytes={a}-{b - 1}", "Accept": "*/*"}, retries=3, backoff=3)
     days = [(d_from + timedelta(days=i)).isoformat() for i in range((d_to - d_from).days + 1)]
@@ -219,11 +262,13 @@ def archive_counts(iso: str, rows_iso: list, d_from: date, d_to: date) -> dict:
                 hit = True
         if hit:
             out["iso:" + iso][d] += 1
-    if not seen_lo:
+    if not seen_lo and not whole_year:
         raise RuntimeError(f"{url}: no rows on or after {lo} in the byte range read")
     # the zeros above are real only when the file reaches the last day: a row after hi, or a tail probe at or after it.
-    # Otherwise the file stops early and the missing days are unread, not quiet: leave the range uncached.
-    if not seen_hi and last < d_to.isoformat():
+    # Otherwise the file stops early and the missing days are unread, not quiet: leave the range uncached. A file written
+    # after its year was over holds the whole year: a last row on 3 December then means no fire since (2026-12-26: dozens of
+    # small or wintry countries failed on this every December).
+    if not whole_year and not seen_hi and last < d_to.isoformat():
         raise RuntimeError(f"{url} ends {last or 'unknown'}, before {d_to}: days after it are not read, not zero")
     return out
 
@@ -236,8 +281,12 @@ def fill_last_year(cache: dict, rows: list, need_days: list[str]) -> tuple[list[
     span_to = d0 + timedelta(days=ARCHIVE_SPAN_DAYS - 1)
     if span_to.year != d0.year:
         span_to = date(d0.year, 12, 31)
-    todo = [iso for iso in sorted({r["iso"] for r in rows})
-            if iso in ARCHIVE_NAME and not all(d in cov.get(iso, []) for d in need_days)]
+    # A country is read again when any of its regions lacks these days. The old test asked whether the COUNTRY had been
+    # read once, so regions added later never got last year's counts (822 of 1,613 on 2026-12-26).
+    have = cache.get("N20") or {}
+    todo = [iso for iso in sorted({r["iso"] for r in rows}, key=lambda i: (i not in {x["iso"] for x in rows if not have.get(x["id"])}, i))
+            if iso in ARCHIVE_NAME and not (all(d in cov.get(iso, []) for d in need_days)
+                                            and all(d in have.get(r["id"], {}) for r in rows if r["iso"] == iso for d in need_days))]
     deadline = time.monotonic() + ARCHIVE_BUDGET_S
     read, errs = [], []
 
@@ -269,6 +318,45 @@ def fill_last_year(cache: dict, rows: list, need_days: list[str]) -> tuple[list[
     for iso in cov:
         cov[iso] = [d for d in cov[iso] if d >= keep]
     return read, errs
+
+
+FIRE_USUAL = DATA_DIR / "ref" / "fire_usual.json"
+USUAL_BUDGET_S = 150
+
+
+def usual_fires(rows: list, day: date) -> dict:
+    """{region id: most NOAA-20 detections in one week of this half month over the five years before `day`}; absent when not
+    all five years were read. One earlier year is not a normal: Ghana burns every December, but 2025 had a cloudy fortnight,
+    so on 25 Dec 2026 its palm oil box stood at 65 times last year. Kept per half month in FIRE_USUAL."""
+    half = f"{day.month:02d}{'a' if day.day < 16 else 'b'}"
+    try:
+        store = json.loads(FIRE_USUAL.read_text())
+    except (OSError, ValueError):
+        store = {}
+    if store.get("half") != f"{day.year}-{half}":   # a new half month: the old one is not needed again this year
+        store = {"half": f"{day.year}-{half}", "source": "NASA FIRMS yearly country files, NOAA-20 VIIRS", "regions": {}}
+    got, years = store["regions"], [str(day.year - k) for k in range(1, 6)]
+    jobs = sorted({(r["iso"], y) for r in rows for y in years if y not in got.get(r["id"], {}) and r["iso"] in ARCHIVE_NAME})
+    end = time.monotonic() + USUAL_BUDGET_S
+
+    def job(iso, y):
+        if time.monotonic() > end:
+            return {}
+        a = date(int(y), day.month, 1 if day.day < 16 else 16)
+        b = date(int(y), day.month, 15) if day.day < 16 else date(int(y) + day.month // 12, day.month % 12 + 1, 1) - timedelta(days=1)
+        a = max(a - timedelta(days=6), date(int(y), 1, 1))
+        try:
+            return {k: v for k, v in archive_counts(iso, [r for r in rows if r["iso"] == iso], a, b).items() if not k.startswith("iso:")}
+        except Exception as e:  # noqa: BLE001
+            print(f"  [WARN] fire_usual {iso} {y}: {str(e)[:120]}")
+            return {}
+    with ThreadPoolExecutor(8) as ex:
+        for (iso, y), res in zip(jobs, ex.map(lambda j: job(*j), jobs)):
+            for k, byday in res.items():
+                n = [byday[d] for d in sorted(byday)]
+                got.setdefault(k, {})[y] = max(sum(n[i:i + 7]) for i in range(max(1, len(n) - 6)))
+    FIRE_USUAL.write_text(json.dumps(store, indent=0, sort_keys=True))
+    return {r["id"]: max(got[r["id"]][y] for y in years) for r in rows if all(y in got.get(r["id"], {}) for y in years)}
 
 
 GEO = DATA_DIR / "geo" / "ne_50m_admin_0_countries.geojson"
@@ -304,15 +392,30 @@ def _in_ring(x: float, y: float, ring: list) -> bool:
 def box_crosses_border(r: dict) -> bool:
     """True when any part of the region's box lies on another country's land (0.1 degree sample grid). The yearly
     country files hold only the row's own country, so such a box cannot be compared with last year."""
-    others = [(b, rings) for iso, b, rings in _land() if iso != r["iso"]]
+    others = _rings_near(r, lambda iso: iso != r["iso"])
     n = int(round(2 * HALF / 0.1))
-    for i in range(n + 1):
-        for j in range(n + 1):
-            y, x = r["lat"] - HALF + i * 0.1, r["lon"] - HALF + j * 0.1
-            for (w, s_, e, n_), rings in others:
-                if w <= x <= e and s_ <= y <= n_ and any(_in_ring(x, y, ring) for ring in rings):
-                    return True
-    return False
+    return any(_in_ring(r["lon"] - HALF + j * 0.1, r["lat"] - HALF + i * 0.1, ring)
+               for ring in others for i in range(n + 1) for j in range(n + 1))
+
+
+_RING_BOX: list = []
+
+
+def _rings_near(r: dict, want) -> list:
+    """The outer rings of the countries `want` accepts whose bounding box touches the region's box."""
+    if not _RING_BOX:
+        _RING_BOX.extend((iso, min(x for x, _ in g), max(x for x, _ in g), min(y for _, y in g), max(y for _, y in g), g)
+                         for iso, _b, rings in _land() for g in rings)
+    s, n, w, e = r["lat"] - HALF, r["lat"] + HALF, r["lon"] - HALF, r["lon"] + HALF
+    return [g for iso, x0, x1, y0, y1, g in _RING_BOX if x0 <= e and x1 >= w and y0 <= n and y1 >= s and want(iso)]
+
+
+def own_cells(r: dict) -> set:
+    """The 0.1 degree cells (lat, lon index) of the region's box whose centre lies on the region's own country."""
+    s, w = r["lat"] - HALF, r["lon"] - HALF
+    rings = _rings_near(r, lambda iso: iso == r["iso"])
+    return {(a, b) for a in range(int(s // 0.1), int((s + 2 * HALF) // 0.1) + 1) for b in range(int(w // 0.1), int((w + 2 * HALF) // 0.1) + 1)
+            if any(_in_ring((b + .5) * 0.1, (a + .5) * 0.1, ring) for ring in rings)}
 
 
 def window_sum(hist: dict, days: list[str]):
@@ -326,13 +429,15 @@ def main() -> None:
     today = date.today()
     rows = R.rows()
     bx, grid = boxes(rows)
+    cross = {r["id"]: box_crosses_border(r) for r in rows}   # {row id: its box holds another country's land}
+    own = {i: c for i, b in enumerate(bx) if cross[b[0]["id"]] and (c := own_cells(b[0]))}   # none: an island the map lacks
     res, errs = {}, {}
     for sat, url in FILES.items():   # headline N20; N21, then NPP, are read only when the one before failed
         if res:
             break
         try:
             r = http_get(url, timeout=180, headers={"Accept": "text/csv"}, retries=3)
-            res[sat] = count(r.text, bx, grid) + (url,)
+            res[sat] = count(r.text, bx, grid, own) + (url,)
             if res[sat][4] == 0:
                 errs[sat] = "file has a header and no rows"
                 del res[sat]
@@ -345,15 +450,18 @@ def main() -> None:
     if not dates or (today - date.fromisoformat(dates[-1])).days > 3:
         keep_last_good(OUT, f"FIRMS newest detection date {dates[-1] if dates else None}: feed looks frozen")
 
-    cross = {r["id"]: box_crosses_border(r) for r in rows}   # {row id: its box holds another country's land}
     for iso in {r["iso"] for r in rows}:
         cross["iso:" + iso] = any(cross[r["id"]] for r in rows if r["iso"] == iso)
     cache, cache_note = load_cache()
-    for sat, (per, high, per_iso, ds, n_rows, url) in res.items():
+    for sat, (per, high, per_iso, ds, n_rows, own_per, url) in res.items():
         cs = cache.setdefault(sat, {})
         for (r, *_), byday in zip(bx, per):
             h = cs.setdefault(r["id"], {})
             for d in ds:   # every date in the file, zero where no detection
+                h[d] = max(h.get(d, 0), byday.get(d, 0))
+        for i, byday in own_per.items():
+            h = cs.setdefault("own:" + bx[i][0]["id"], {})
+            for d in ds:
                 h[d] = max(h.get(d, 0), byday.get(d, 0))
         for iso in {r["iso"] for r in rows}:
             h = cs.setdefault("iso:" + iso, {})
@@ -380,12 +488,25 @@ def main() -> None:
            "seven days are stored; last year comes from FIRMS's yearly NOAA-20 country file and is missing where that "
            "file was not read or does not reach these dates")
 
+    try:   # crop stage from the last crop-signals run, to say whether fire can hurt what stands there now
+        stages = {x["id"]: x.get("stage") for x in json.loads((DATA_DIR / "crop_signals.json").read_text())["data"]["regions"]}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"[WARN] sat_fires: no crop stages ({e}); crop_risk is unknown this run")
+        stages = {}
+    try:
+        steps = {k: v.get("ladder") for k, v in json.loads((DATA_DIR / OUT).read_text())["data"]["regions"].items()}
+    except (OSError, ValueError, KeyError):
+        steps = {}
+
     def rec_for(key, cnt, hi, extra):
         hist = cache[head].get(key, {})
         c7, p7, l7 = window_sum(hist, cur), window_sum(hist, prev), window_sum(hist, ly)
         border = cross.get(key, False)
-        if border:   # 7-day count spans both sides of the border, last year's file holds one side: no comparison
-            l7 = None
+        both = c7   # what is compared with last year; for a box over a border only the detections on the row's own land
+        if border:
+            both = window_sum(cache[head].get("own:" + key, {}), cur) if extra.get("id") else None
+            if both is None:
+                l7 = None
         out = dict(extra, count_7d=cnt, satellite=SAT_NAME[head], window={"from": dates[0], "to": dates[-1]},
                    to=dates[-1], as_of=dates[-1],
                    days_7={"from": cur[0], "to": cur[-1], "count": c7},
@@ -398,31 +519,49 @@ def main() -> None:
             out["baseline_note"] = why
         if l7 is not None:
             out["last_year_source"] = "FIRMS yearly country file, NOAA-20 VIIRS, row's own country only"
-        cls = I.fire_class(c7, l7)
+        cls = I.fire_class(both if border and l7 is not None else c7, l7)
         if c7 is None:
             cls["class_reason"] = f"no stored daily count for every day of {cur[0]}..{cur[-1]}"
-        elif border:
+        elif border and l7 is None:
             cls["class_reason"] = "box crosses a border"
-            out["baseline_note"] = "box crosses a border: the 7-day count includes the neighbour, last year's file does not"
+            out["baseline_note"] = "box crosses a border: no comparison until seven whole days on the country's own side are stored"
+        elif border:
+            out["days_7"]["count_own_country"] = both
+            out["baseline_note"] = "box crosses a border: compared with last year on the country's own side only"
         elif l7 is None:
             cls["class_reason"] = "last year's days not stored"
         out.update(cls)
-        out["change_vs_last_year_pct"] = round(100 * (c7 - l7) / l7) if l7 and c7 is not None else None
+        out["change_vs_last_year_pct"] = round(100 * (both - l7) / l7) if l7 and both is not None else None
         out["trend"] = I.fire_trend(c7, p7)
         out["data_date"] = cur[-1]
         if extra.get("area"):
-            out["meaning"] = I.meaning_fire(extra["area"], extra.get("crop"), c7 if c7 is not None else cnt, l7, cls)
+            out["meaning"] = I.meaning_fire(extra["area"], extra.get("crop"), both if both is not None else c7 if c7 is not None else cnt, l7, cls)
+            out["crop_risk"] = I.fire_risk(extra.get("crop"), stages.get(extra["id"]), cls["class"])
         for sat in res:
             if sat != head:
                 out[f"count_7d_{sat.lower()}"] = sum(cache[sat].get(key, {}).get(d, 0) for d in res[sat][3])
         return out
 
-    per, high, per_iso, ds, n_rows, url = res[head]
+    per, high, per_iso, ds, n_rows, _own, url = res[head]
     regions = {}
     for k, ((r, s, n, w, e), byday) in enumerate(zip(bx, per)):
         regions[r["id"]] = rec_for(r["id"], sum(byday.values()), high[k], {
             "id": r["id"], "iso": r["iso"], "crop": r["crop"], "area": r["area"], "lat": r["lat"], "lon": r["lon"],
             "box": {"s": s, "n": n, "w": w, "e": e}, "by_day": dict(sorted(byday.items())), "source_url": url})
+    can_burn = {i for i, x in regions.items() if x["crop"] in I.TREE | I.DRY_STANDING and stages.get(i) not in HL.IDLE}
+    ask = [r for r in rows if regions[r["id"]]["crop_risk"]["at_risk"] or (r["id"] in can_burn and regions[r["id"]]["class"] == "much_higher")]
+    busiest = usual_fires(ask, date.fromisoformat(cur[-1]))
+    for r in ask:
+        x, top = regions[r["id"]], busiest.get(r["id"])
+        now = x["days_7"].get("count_own_country", x["days_7"]["count"])
+        x["busiest_week_5y"] = top
+        if x["crop_risk"]["at_risk"] and top is None:
+            x["crop_risk"] = {"at_risk": None, "why": "more fire than last year; earlier years not read yet"}
+        elif x["crop_risk"]["at_risk"] and now <= top:
+            x["crop_risk"] = {"at_risk": False, "why": "more fire than last year, but no more than in the busiest of the last five years"}
+        x["ladder_today"] = HL.fire(x["crop_risk"]["at_risk"], now, top, r["id"] in can_burn)
+    for i, x in regions.items():
+        x["ladder"] = HL.carry(x.get("ladder_today"), cur[-1], steps.get(i))
     countries = {}
     for iso in sorted({r["iso"] for r in rows}):
         byday = per_iso.get(iso, {})
@@ -438,6 +577,7 @@ def main() -> None:
         "last_year_archive": {"read_this_run": arch_read, "errors": arch_err,
                               "covered": {k: [v[0], v[-1]] for k, v in (cache.get("archive_cover") or {}).items() if v}},
         "classes": I.RULES["fires"],
+        "ladder": HL.legend("fire"),
         "data_date": cur[-1],
         **({"cache_note": cache_note} if cache_note else {}),
         "label": "observed (satellite)", "approximate": True, "as_of": dates[-1],

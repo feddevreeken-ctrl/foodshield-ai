@@ -68,7 +68,7 @@ WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 DRY_SEASON_MM = 25        # a season shortfall under this many mm is a large percentage of very little rain: not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
+MAX_AGE = {"comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45, "storm_regions.json": 3, "trade_policy_reports.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 RULES_VERSION = "2026-12-25"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
@@ -1312,7 +1312,7 @@ def main() -> int:
     changes, history_text = CH.compare(history, today, regions, RULES_VERSION, set(problems) - PRICE_INPUTS)
     country_crops = rollup(regions, flows)
     exposed, exposed_unknown = add_effects(country_crops, regions, vcache, cals, today, names, problems)
-    disruption = add_disruption(today, problems)
+    disruption = add_disruption(today, problems, regions, country_crops)
     crops = crop_summary(regions, country_crops, pink, pinkm)
     as_of = {"vhi": (veg or {}).get("data_date"), "rain": (rain or {}).get("as_of"),
              "soil": str(ewm.get("generated_at", ""))[:10] or None if not ewp else None,
@@ -1411,16 +1411,19 @@ def harvest_start(cal, today, season):
     return None, None
 
 
-def add_disruption(today, problems):
+def add_disruption(today, problems, regions, country_crops):
     """{iso: [conflict, strike, export curb, port trouble]}: shown beside the level, never added to it (_crop_disruption.py)."""
     got = {}
-    for name, key in (("hapi_conflict.json", None), ("commodity_news.json", "stories"), ("trade_restrictions.json", None)):
+    for name, key in (("hapi_conflict.json", None), ("commodity_news.json", "stories"), ("trade_restrictions.json", None),
+                      ("trade_policy_reports.json", None), ("storm_regions.json", None)):
         d, _m, p = _load(name)
         if p:
             problems[name] = p
             print(f"[WARN] crop_signals: {name} {p}; its disruptions are left out this run")
         got[name] = None if p else (d or {}).get(key) if key else d
-    return CD.build(today, *got.values())
+    c, s, r, reports, storms = got.values()
+    shares = {(iso, x["crop"]): (x.get("trade") or {}).get("exports_share") for iso, xs in country_crops.items() for x in xs}
+    return CD.build(today, c, s, r, regions, reports, storms, shares)
 
 
 def add_effects(cc, regions, vcache, cals, today, names, problems):

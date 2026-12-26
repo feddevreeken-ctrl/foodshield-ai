@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T03:36:23.811581+00:00",
+    "generated_at": "2026-12-26T08:35:22.544115+00:00",
     "source": "NASA GIBS VIIRS_Combined_Flood_3-Day (VIIRS NOAA-20 + NOAA-21), zoom-6 tiles",
-    "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: growing regions with min_crop_px or more flood pixels in their 2-degree box; the water is near the crop area, not proven on fields. unscanned_regions: growing regions whose tile was skipped for winter snow or failed; nothing is known about flood water there. Includes reservoirs and wetlands above their usual extent.",
+    "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: growing regions whose 2-degree box holds more flood water than in the same two weeks of each of the last five years (usual_max_px = the wettest of them; rice: at least twice that); the water is near the crop area, not proven on fields. normal_water_regions: water is there, but no more than in an earlier year. uncompared_regions: water is there, earlier years not read yet. unscanned_regions: growing regions whose tile was skipped for winter snow or failed; nothing is known about flood water there. Includes reservoirs and wetlands above their usual extent.",
     "version": "v23"
   },
   "data": {
@@ -14,628 +14,2292 @@
     "tiles_failed": [],
     "min_flood_px": 8,
     "min_crop_px": 4,
+    "ladder": {
+      "steps": [
+        {
+          "level": "watch",
+          "meaning": "More flood water than in these weeks of the last five years, with no crop in the field.",
+          "action": "Note it and check the crop calendar."
+        },
+        {
+          "level": "monitor",
+          "meaning": "More flood water than in these weeks of the last five years, with a crop in the field.",
+          "action": "Ask the supplier or carrier every week."
+        },
+        {
+          "level": "warning",
+          "meaning": "Twice the wettest of those years, with a crop in the field.",
+          "action": "Line up a second origin or route."
+        },
+        {
+          "level": "alert",
+          "meaning": "Three times the wettest of those years over a large area, with a crop in the field.",
+          "action": "Use the second origin or route and check contracts."
+        }
+      ],
+      "ends": "Ends after a week under the line.",
+      "note": "Beside the crop level, never part of it. The lines are FoodShield judgement."
+    },
     "crop_regions": [
       {
         "id": "arg-sunflower-m2",
-        "flood_px": 543
-      },
-      {
-        "id": "ssd-corn-m",
-        "flood_px": 209
+        "flood_px": 543,
+        "water_px": 623,
+        "usual_max_px": 12,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "alert",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Use the second origin or route and check contracts."
+        }
       },
       {
         "id": "arg-sorghum",
-        "flood_px": 83
-      },
-      {
-        "id": "usa-sugarcane-fl",
-        "flood_px": 76
+        "flood_px": 83,
+        "water_px": 99,
+        "usual_max_px": 2,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "alert",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Use the second origin or route and check contracts."
+        }
       },
       {
         "id": "bra-corn-ms",
-        "flood_px": 61
-      },
-      {
-        "id": "ssd-corn-m2",
-        "flood_px": 59
-      },
-      {
-        "id": "ssd-sorghum-m",
-        "flood_px": 59
+        "flood_px": 61,
+        "water_px": 61,
+        "usual_max_px": 1,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "watch",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Note it and check the crop calendar."
+        }
       },
       {
         "id": "arg-rice-m",
-        "flood_px": 56
-      },
-      {
-        "id": "mex-wheat",
-        "flood_px": 44
-      },
-      {
-        "id": "irn-corn-m",
-        "flood_px": 40
-      },
-      {
-        "id": "irn-sorghum-m",
-        "flood_px": 39
-      },
-      {
-        "id": "irn-wheat-kz",
-        "flood_px": 38
-      },
-      {
-        "id": "ind-rice-ap",
-        "flood_px": 37
-      },
-      {
-        "id": "uga-plantains-m5",
-        "flood_px": 36
-      },
-      {
-        "id": "uga-sweetpotatoes-m2",
-        "flood_px": 36
-      },
-      {
-        "id": "uga-cassava-m3",
-        "flood_px": 35
-      },
-      {
-        "id": "uga-plantains-m3",
-        "flood_px": 35
-      },
-      {
-        "id": "uga-sorghum-m2",
-        "flood_px": 35
-      },
-      {
-        "id": "uga-sweetpotatoes-m",
-        "flood_px": 35
-      },
-      {
-        "id": "ecu-bananas-m",
-        "flood_px": 34
-      },
-      {
-        "id": "uga-coffee-m",
-        "flood_px": 34
-      },
-      {
-        "id": "ecu-corn-m",
-        "flood_px": 34
-      },
-      {
-        "id": "ecu-rice-m",
-        "flood_px": 34
-      },
-      {
-        "id": "ecu-cocoa",
-        "flood_px": 33
-      },
-      {
-        "id": "ecu-cocoa-m2",
-        "flood_px": 33
+        "flood_px": 56,
+        "water_px": 173,
+        "usual_max_px": 31,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "alert",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Use the second origin or route and check contracts."
+        }
       },
       {
         "id": "irq-corn-m",
-        "flood_px": 31
+        "flood_px": 31,
+        "water_px": 124,
+        "usual_max_px": 64,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "monitor",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Ask the supplier or carrier every week."
+        }
       },
       {
         "id": "irq-wheat-m2",
-        "flood_px": 31
-      },
-      {
-        "id": "mmr-rice",
-        "flood_px": 30
-      },
-      {
-        "id": "mmr-beans-m3",
-        "flood_px": 30
-      },
-      {
-        "id": "uga-coffee-m2",
-        "flood_px": 30
-      },
-      {
-        "id": "mmr-rice-m",
-        "flood_px": 30
-      },
-      {
-        "id": "uga-sorghum-m",
-        "flood_px": 27
-      },
-      {
-        "id": "uga-millet",
-        "flood_px": 26
-      },
-      {
-        "id": "uga-corn",
-        "flood_px": 25
-      },
-      {
-        "id": "bgd-lentils-m2",
-        "flood_px": 24
+        "flood_px": 31,
+        "water_px": 124,
+        "usual_max_px": 64,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "monitor",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Ask the supplier or carrier every week."
+        }
       },
       {
         "id": "arg-wheat-m",
-        "flood_px": 24
+        "flood_px": 24,
+        "water_px": 27,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "monitor",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Ask the supplier or carrier every week."
+        }
       },
       {
         "id": "bra-soy-ms",
-        "flood_px": 21
-      },
-      {
-        "id": "uga-cassava-m2",
-        "flood_px": 21
-      },
-      {
-        "id": "ind-bananas-m5",
-        "flood_px": 20
+        "flood_px": 21,
+        "water_px": 21,
+        "usual_max_px": 0,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "arg-rye-m3",
-        "flood_px": 20
+        "flood_px": 20,
+        "water_px": 22,
+        "usual_max_px": 18,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "monitor",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Ask the supplier or carrier every week."
+        }
       },
       {
         "id": "bra-soy-pr",
-        "flood_px": 19
+        "flood_px": 19,
+        "water_px": 20,
+        "usual_max_px": 2,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "bra-corn-pr",
-        "flood_px": 19
-      },
-      {
-        "id": "uga-coffee-c",
-        "flood_px": 19
-      },
-      {
-        "id": "irq-corn-m2",
-        "flood_px": 18
-      },
-      {
-        "id": "pry-rice-m",
-        "flood_px": 18
-      },
-      {
-        "id": "uga-rice-m2",
-        "flood_px": 18
-      },
-      {
-        "id": "usa-cotton-ar",
-        "flood_px": 17
-      },
-      {
-        "id": "uga-plantains-m6",
-        "flood_px": 17
-      },
-      {
-        "id": "eth-bananas-m",
-        "flood_px": 16
-      },
-      {
-        "id": "khm-rice",
-        "flood_px": 15
-      },
-      {
-        "id": "irq-barley-m",
-        "flood_px": 15
-      },
-      {
-        "id": "khm-cassava-m2",
-        "flood_px": 15
-      },
-      {
-        "id": "tza-coffee-m2",
-        "flood_px": 15
-      },
-      {
-        "id": "khm-corn-m",
-        "flood_px": 15
-      },
-      {
-        "id": "esp-oats-m2",
-        "flood_px": 15
-      },
-      {
-        "id": "irq-wheat-m",
-        "flood_px": 15
-      },
-      {
-        "id": "usa-rice-la",
-        "flood_px": 14
-      },
-      {
-        "id": "irq-barley-m2",
-        "flood_px": 14
-      },
-      {
-        "id": "irn-chickpeas-m4",
-        "flood_px": 14
-      },
-      {
-        "id": "khm-rice-m",
-        "flood_px": 14
-      },
-      {
-        "id": "zmb-sugarcane-m",
-        "flood_px": 14
-      },
-      {
-        "id": "uga-cassava-m",
-        "flood_px": 13
-      },
-      {
-        "id": "mli-millet-m3",
-        "flood_px": 13
-      },
-      {
-        "id": "mex-sorghum-m",
-        "flood_px": 13
-      },
-      {
-        "id": "cub-sugarcane-m",
-        "flood_px": 13
-      },
-      {
-        "id": "eth-coffee",
-        "flood_px": 12
+        "flood_px": 19,
+        "water_px": 20,
+        "usual_max_px": 2,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "watch",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Note it and check the crop calendar."
+        }
       },
       {
         "id": "eth-millet-m2",
-        "flood_px": 12
-      },
-      {
-        "id": "mex-soybeans-m",
-        "flood_px": 12
-      },
-      {
-        "id": "tza-sweetpotatoes-m6",
-        "flood_px": 12
-      },
-      {
-        "id": "ind-cotton",
-        "flood_px": 11
+        "flood_px": 12,
+        "water_px": 12,
+        "usual_max_px": 5,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "mar-barley-m2",
-        "flood_px": 11
+        "flood_px": 11,
+        "water_px": 14,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "ecu-cocoa-m",
-        "flood_px": 11
-      },
-      {
-        "id": "arg-corn-m",
-        "flood_px": 11
+        "flood_px": 11,
+        "water_px": 12,
+        "usual_max_px": 2,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "ecu-corn-m2",
-        "flood_px": 11
+        "flood_px": 11,
+        "water_px": 12,
+        "usual_max_px": 2,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "watch",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Note it and check the crop calendar."
+        }
       },
       {
         "id": "arg-sugarcane-m",
-        "flood_px": 11
-      },
-      {
-        "id": "uga-plantains-m",
-        "flood_px": 10
-      },
-      {
-        "id": "khm-rice-m2",
-        "flood_px": 10
-      },
-      {
-        "id": "tha-rice",
-        "flood_px": 9
-      },
-      {
-        "id": "usa-sugarcane-la",
-        "flood_px": 9
-      },
-      {
-        "id": "khm-bananas-m",
-        "flood_px": 9
-      },
-      {
-        "id": "khm-cassava-m",
-        "flood_px": 9
-      },
-      {
-        "id": "ind-corn-m",
-        "flood_px": 9
-      },
-      {
-        "id": "ind-wheat-mp",
-        "flood_px": 8
-      },
-      {
-        "id": "mar-wheat",
-        "flood_px": 8
-      },
-      {
-        "id": "ind-chickpeas-m3",
-        "flood_px": 8
-      },
-      {
-        "id": "per-cocoa-m",
-        "flood_px": 8
-      },
-      {
-        "id": "per-coffee-m2",
-        "flood_px": 8
-      },
-      {
-        "id": "ind-groundnuts-m2",
-        "flood_px": 8
-      },
-      {
-        "id": "aze-wheat-m2",
-        "flood_px": 8
-      },
-      {
-        "id": "idn-cocoa",
-        "flood_px": 7
-      },
-      {
-        "id": "hti-corn",
-        "flood_px": 7
-      },
-      {
-        "id": "mmr-beans-m4",
-        "flood_px": 7
-      },
-      {
-        "id": "pry-corn-m",
-        "flood_px": 7
-      },
-      {
-        "id": "gmb-millet-m",
-        "flood_px": 7
-      },
-      {
-        "id": "ind-millet-m",
-        "flood_px": 7
-      },
-      {
-        "id": "esp-peas-m",
-        "flood_px": 7
-      },
-      {
-        "id": "bgd-rice-m",
-        "flood_px": 7
-      },
-      {
-        "id": "dom-rice-m",
-        "flood_px": 7
-      },
-      {
-        "id": "mmr-sorghum-m",
-        "flood_px": 7
-      },
-      {
-        "id": "mex-sugarcane-m",
-        "flood_px": 7
-      },
-      {
-        "id": "esp-sunflower-m2",
-        "flood_px": 7
-      },
-      {
-        "id": "pak-wheat-sd",
-        "flood_px": 6
-      },
-      {
-        "id": "idn-corn",
-        "flood_px": 6
-      },
-      {
-        "id": "hti-rice",
-        "flood_px": 6
-      },
-      {
-        "id": "khm-bananas-m2",
-        "flood_px": 6
-      },
-      {
-        "id": "mar-barley-m",
-        "flood_px": 6
-      },
-      {
-        "id": "uga-beans-m3",
-        "flood_px": 6
-      },
-      {
-        "id": "bgd-lentils-m",
-        "flood_px": 6
-      },
-      {
-        "id": "esp-oats-m",
-        "flood_px": 6
-      },
-      {
-        "id": "esp-oats-m4",
-        "flood_px": 6
-      },
-      {
-        "id": "dza-potatoes-m",
-        "flood_px": 6
-      },
-      {
-        "id": "pry-rice-m2",
-        "flood_px": 6
-      },
-      {
-        "id": "ssd-sorghum-m2",
-        "flood_px": 6
-      },
-      {
-        "id": "dom-sugarcane-m",
-        "flood_px": 6
-      },
-      {
-        "id": "mar-wheat-m",
-        "flood_px": 6
-      },
-      {
-        "id": "ken-corn",
-        "flood_px": 5
-      },
-      {
-        "id": "usa-rice",
-        "flood_px": 5
-      },
-      {
-        "id": "mar-wheat-fes",
-        "flood_px": 5
-      },
-      {
-        "id": "pak-cotton",
-        "flood_px": 5
-      },
-      {
-        "id": "ken-corn-m",
-        "flood_px": 5
-      },
-      {
-        "id": "ven-corn-m2",
-        "flood_px": 5
-      },
-      {
-        "id": "col-palmoil-m",
-        "flood_px": 5
-      },
-      {
-        "id": "dom-rice-m2",
-        "flood_px": 5
-      },
-      {
-        "id": "gnb-rice-m",
-        "flood_px": 5
-      },
-      {
-        "id": "ind-rice-m",
-        "flood_px": 5
-      },
-      {
-        "id": "arg-sorghum-m2",
-        "flood_px": 5
-      },
-      {
-        "id": "bol-sorghum-m",
-        "flood_px": 5
-      },
-      {
-        "id": "pak-sorghum-m",
-        "flood_px": 5
-      },
-      {
-        "id": "bol-soybeans-m",
-        "flood_px": 5
-      },
-      {
-        "id": "dom-sugarcane-m2",
-        "flood_px": 5
-      },
-      {
-        "id": "vnm-rice",
-        "flood_px": 4
-      },
-      {
-        "id": "tza-corn",
-        "flood_px": 4
+        "flood_px": 11,
+        "water_px": 16,
+        "usual_max_px": 5,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
       },
       {
         "id": "bra-coffee",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 12,
+        "usual_max_px": 1,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": {
+          "level": "warning",
+          "since": "2026-12-25",
+          "met": "2026-12-25",
+          "action": "Line up a second origin or route."
+        }
+      }
+    ],
+    "normal_water_regions": [
+      {
+        "id": "ssd-corn-m",
+        "flood_px": 209,
+        "water_px": 211,
+        "usual_max_px": 414,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "usa-sugarcane-fl",
+        "flood_px": 76,
+        "water_px": 126,
+        "usual_max_px": 276,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ssd-corn-m2",
+        "flood_px": 59,
+        "water_px": 71,
+        "usual_max_px": 423,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ssd-sorghum-m",
+        "flood_px": 59,
+        "water_px": 71,
+        "usual_max_px": 423,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mex-wheat",
+        "flood_px": 44,
+        "water_px": 69,
+        "usual_max_px": 106,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irn-corn-m",
+        "flood_px": 40,
+        "water_px": 197,
+        "usual_max_px": 768,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irn-sorghum-m",
+        "flood_px": 39,
+        "water_px": 237,
+        "usual_max_px": 945,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irn-wheat-kz",
+        "flood_px": 38,
+        "water_px": 152,
+        "usual_max_px": 515,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-rice-ap",
+        "flood_px": 37,
+        "water_px": 71,
+        "usual_max_px": 368,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-plantains-m5",
+        "flood_px": 36,
+        "water_px": 46,
+        "usual_max_px": 83,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-sweetpotatoes-m2",
+        "flood_px": 36,
+        "water_px": 47,
+        "usual_max_px": 83,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-cassava-m3",
+        "flood_px": 35,
+        "water_px": 43,
+        "usual_max_px": 76,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-plantains-m3",
+        "flood_px": 35,
+        "water_px": 47,
+        "usual_max_px": 83,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-sorghum-m2",
+        "flood_px": 35,
+        "water_px": 47,
+        "usual_max_px": 83,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-sweetpotatoes-m",
+        "flood_px": 35,
+        "water_px": 46,
+        "usual_max_px": 74,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ecu-bananas-m",
+        "flood_px": 34,
+        "water_px": 34,
+        "usual_max_px": 51,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-coffee-m",
+        "flood_px": 34,
+        "water_px": 42,
+        "usual_max_px": 76,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ecu-corn-m",
+        "flood_px": 34,
+        "water_px": 34,
+        "usual_max_px": 51,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ecu-rice-m",
+        "flood_px": 34,
+        "water_px": 34,
+        "usual_max_px": 51,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ecu-cocoa",
+        "flood_px": 33,
+        "water_px": 34,
+        "usual_max_px": 41,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ecu-cocoa-m2",
+        "flood_px": 33,
+        "water_px": 34,
+        "usual_max_px": 46,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mmr-rice",
+        "flood_px": 30,
+        "water_px": 73,
+        "usual_max_px": 283,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mmr-beans-m3",
+        "flood_px": 30,
+        "water_px": 68,
+        "usual_max_px": 281,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-coffee-m2",
+        "flood_px": 30,
+        "water_px": 40,
+        "usual_max_px": 64,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mmr-rice-m",
+        "flood_px": 30,
+        "water_px": 56,
+        "usual_max_px": 255,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-sorghum-m",
+        "flood_px": 27,
+        "water_px": 39,
+        "usual_max_px": 53,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-millet",
+        "flood_px": 26,
+        "water_px": 32,
+        "usual_max_px": 55,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-corn",
+        "flood_px": 25,
+        "water_px": 32,
+        "usual_max_px": 64,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "bgd-lentils-m2",
+        "flood_px": 24,
+        "water_px": 90,
+        "usual_max_px": 766,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-cassava-m2",
+        "flood_px": 21,
+        "water_px": 28,
+        "usual_max_px": 51,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-bananas-m5",
+        "flood_px": 20,
+        "water_px": 45,
+        "usual_max_px": 400,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-coffee-c",
+        "flood_px": 19,
+        "water_px": 26,
+        "usual_max_px": 34,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irq-corn-m2",
+        "flood_px": 18,
+        "water_px": 19,
+        "usual_max_px": 103,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pry-rice-m",
+        "flood_px": 18,
+        "water_px": 98,
+        "usual_max_px": 136,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-rice-m2",
+        "flood_px": 18,
+        "water_px": 22,
+        "usual_max_px": 34,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "usa-cotton-ar",
+        "flood_px": 17,
+        "water_px": 77,
+        "usual_max_px": 370,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-plantains-m6",
+        "flood_px": 17,
+        "water_px": 22,
+        "usual_max_px": 44,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "eth-bananas-m",
+        "flood_px": 16,
+        "water_px": 26,
+        "usual_max_px": 136,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-rice",
+        "flood_px": 15,
+        "water_px": 32,
+        "usual_max_px": 299,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irq-barley-m",
+        "flood_px": 15,
+        "water_px": 15,
+        "usual_max_px": 103,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-cassava-m2",
+        "flood_px": 15,
+        "water_px": 27,
+        "usual_max_px": 228,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "tza-coffee-m2",
+        "flood_px": 15,
+        "water_px": 15,
+        "usual_max_px": 21,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-corn-m",
+        "flood_px": 15,
+        "water_px": 27,
+        "usual_max_px": 228,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "esp-oats-m2",
+        "flood_px": 15,
+        "water_px": 24,
+        "usual_max_px": 53,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irq-wheat-m",
+        "flood_px": 15,
+        "water_px": 15,
+        "usual_max_px": 103,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "usa-rice-la",
+        "flood_px": 14,
+        "water_px": 113,
+        "usual_max_px": 294,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irq-barley-m2",
+        "flood_px": 14,
+        "water_px": 14,
+        "usual_max_px": 143,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "irn-chickpeas-m4",
+        "flood_px": 14,
+        "water_px": 14,
+        "usual_max_px": 106,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-rice-m",
+        "flood_px": 14,
+        "water_px": 29,
+        "usual_max_px": 329,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "zmb-sugarcane-m",
+        "flood_px": 14,
+        "water_px": 14,
+        "usual_max_px": 21,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-cassava-m",
+        "flood_px": 13,
+        "water_px": 14,
+        "usual_max_px": 39,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mli-millet-m3",
+        "flood_px": 13,
+        "water_px": 34,
+        "usual_max_px": 110,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mex-sorghum-m",
+        "flood_px": 13,
+        "water_px": 23,
+        "usual_max_px": 85,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "cub-sugarcane-m",
+        "flood_px": 13,
+        "water_px": 45,
+        "usual_max_px": 260,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "eth-coffee",
+        "flood_px": 12,
+        "water_px": 17,
+        "usual_max_px": 92,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mex-soybeans-m",
+        "flood_px": 12,
+        "water_px": 15,
+        "usual_max_px": 69,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "tza-sweetpotatoes-m6",
+        "flood_px": 12,
+        "water_px": 12,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-cotton",
+        "flood_px": 11,
+        "water_px": 47,
+        "usual_max_px": 481,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "arg-corn-m",
+        "flood_px": 11,
+        "water_px": 11,
+        "usual_max_px": 12,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-plantains-m",
+        "flood_px": 10,
+        "water_px": 13,
+        "usual_max_px": 30,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-rice-m2",
+        "flood_px": 10,
+        "water_px": 21,
+        "usual_max_px": 502,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "tha-rice",
+        "flood_px": 9,
+        "water_px": 85,
+        "usual_max_px": 554,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "usa-sugarcane-la",
+        "flood_px": 9,
+        "water_px": 76,
+        "usual_max_px": 573,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-bananas-m",
+        "flood_px": 9,
+        "water_px": 24,
+        "usual_max_px": 304,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-cassava-m",
+        "flood_px": 9,
+        "water_px": 24,
+        "usual_max_px": 304,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-corn-m",
+        "flood_px": 9,
+        "water_px": 17,
+        "usual_max_px": 71,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-wheat-mp",
+        "flood_px": 8,
+        "water_px": 17,
+        "usual_max_px": 235,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mar-wheat",
+        "flood_px": 8,
+        "water_px": 13,
+        "usual_max_px": 12,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-chickpeas-m3",
+        "flood_px": 8,
+        "water_px": 17,
+        "usual_max_px": 92,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "per-cocoa-m",
+        "flood_px": 8,
+        "water_px": 9,
+        "usual_max_px": 9,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "per-coffee-m2",
+        "flood_px": 8,
+        "water_px": 10,
+        "usual_max_px": 9,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-groundnuts-m2",
+        "flood_px": 8,
+        "water_px": 18,
+        "usual_max_px": 152,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "aze-wheat-m2",
+        "flood_px": 8,
+        "water_px": 10,
+        "usual_max_px": 225,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "idn-cocoa",
+        "flood_px": 7,
+        "water_px": 10,
+        "usual_max_px": 39,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "hti-corn",
+        "flood_px": 7,
+        "water_px": 9,
+        "usual_max_px": 44,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mmr-beans-m4",
+        "flood_px": 7,
+        "water_px": 25,
+        "usual_max_px": 172,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pry-corn-m",
+        "flood_px": 7,
+        "water_px": 7,
+        "usual_max_px": 14,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "gmb-millet-m",
+        "flood_px": 7,
+        "water_px": 57,
+        "usual_max_px": 78,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-millet-m",
+        "flood_px": 7,
+        "water_px": 8,
+        "usual_max_px": 20,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "esp-peas-m",
+        "flood_px": 7,
+        "water_px": 54,
+        "usual_max_px": 120,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "bgd-rice-m",
+        "flood_px": 7,
+        "water_px": 10,
+        "usual_max_px": 405,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "dom-rice-m",
+        "flood_px": 7,
+        "water_px": 10,
+        "usual_max_px": 34,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mmr-sorghum-m",
+        "flood_px": 7,
+        "water_px": 23,
+        "usual_max_px": 147,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mex-sugarcane-m",
+        "flood_px": 7,
+        "water_px": 9,
+        "usual_max_px": 48,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "esp-sunflower-m2",
+        "flood_px": 7,
+        "water_px": 54,
+        "usual_max_px": 115,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pak-wheat-sd",
+        "flood_px": 6,
+        "water_px": 35,
+        "usual_max_px": 402,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "idn-corn",
+        "flood_px": 6,
+        "water_px": 11,
+        "usual_max_px": 69,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "hti-rice",
+        "flood_px": 6,
+        "water_px": 8,
+        "usual_max_px": 41,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "khm-bananas-m2",
+        "flood_px": 6,
+        "water_px": 8,
+        "usual_max_px": 397,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mar-barley-m",
+        "flood_px": 6,
+        "water_px": 6,
+        "usual_max_px": 53,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "uga-beans-m3",
+        "flood_px": 6,
+        "water_px": 11,
+        "usual_max_px": 44,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "bgd-lentils-m",
+        "flood_px": 6,
+        "water_px": 8,
+        "usual_max_px": 163,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "esp-oats-m",
+        "flood_px": 6,
+        "water_px": 12,
+        "usual_max_px": 51,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "esp-oats-m4",
+        "flood_px": 6,
+        "water_px": 53,
+        "usual_max_px": 120,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "dza-potatoes-m",
+        "flood_px": 6,
+        "water_px": 9,
+        "usual_max_px": 28,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pry-rice-m2",
+        "flood_px": 6,
+        "water_px": 6,
+        "usual_max_px": 18,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ssd-sorghum-m2",
+        "flood_px": 6,
+        "water_px": 6,
+        "usual_max_px": 409,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "dom-sugarcane-m",
+        "flood_px": 6,
+        "water_px": 6,
+        "usual_max_px": 37,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mar-wheat-m",
+        "flood_px": 6,
+        "water_px": 6,
+        "usual_max_px": 48,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ken-corn",
+        "flood_px": 5,
+        "water_px": 7,
+        "usual_max_px": 25,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "usa-rice",
+        "flood_px": 5,
+        "water_px": 30,
+        "usual_max_px": 377,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "mar-wheat-fes",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 37,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pak-cotton",
+        "flood_px": 5,
+        "water_px": 6,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ken-corn-m",
+        "flood_px": 5,
+        "water_px": 11,
+        "usual_max_px": 57,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ven-corn-m2",
+        "flood_px": 5,
+        "water_px": 8,
+        "usual_max_px": 55,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "col-palmoil-m",
+        "flood_px": 5,
+        "water_px": 8,
+        "usual_max_px": 168,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "dom-rice-m2",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 18,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "gnb-rice-m",
+        "flood_px": 5,
+        "water_px": 30,
+        "usual_max_px": 60,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "ind-rice-m",
+        "flood_px": 5,
+        "water_px": 6,
+        "usual_max_px": 175,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "arg-sorghum-m2",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "bol-sorghum-m",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "pak-sorghum-m",
+        "flood_px": 5,
+        "water_px": 11,
+        "usual_max_px": 536,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "bol-soybeans-m",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "dom-sugarcane-m2",
+        "flood_px": 5,
+        "water_px": 5,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "vnm-rice",
+        "flood_px": 4,
+        "water_px": 7,
+        "usual_max_px": 397,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
+      },
+      {
+        "id": "tza-corn",
+        "flood_px": 4,
+        "water_px": 4,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "pak-sugar",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 4,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ind-rice-od",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 18,
+        "usual_max_px": 83,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "bgd-rice-my",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 667,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ken-tea",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 7,
+        "usual_max_px": 32,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "civ-cocoa-c",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 9,
+        "usual_max_px": 37,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "aze-barley-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 4,
+        "usual_max_px": 168,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ken-barley-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 57,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ken-beans-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 55,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "tza-beans-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 4,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "uga-beans-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "vnm-cassava-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 325,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "gin-corn-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 6,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ind-cotton-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 232,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "gin-groundnuts-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 6,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "ind-lentils-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 9,
+        "usual_max_px": 64,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "col-palmoil-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 37,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "gin-rice-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 6,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "vnm-rice-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 429,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "tur-soybeans-m",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 6,
+        "usual_max_px": 384,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "pan-sugarcane-m2",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 4,
+        "usual_max_px": 7,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "uga-sweetpotatoes-m3",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 10,
+        "usual_max_px": 16,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       },
       {
         "id": "civ-yams-m5",
-        "flood_px": 4
+        "flood_px": 4,
+        "water_px": 9,
+        "usual_max_px": 37,
+        "years_compared": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "ladder": null
       }
     ],
+    "uncompared_regions": [],
     "unscanned_regions": [
       "ukr-wheat",
       "ukr-corn",
