@@ -46,6 +46,7 @@ Commodity HS codes:
   0201  Bovine meat, fresh/chilled
 """
 import json
+import statistics
 import time
 from collections import defaultdict, deque
 from datetime import date
@@ -249,11 +250,63 @@ def _clean_rows(rows):
     Cross-check: UKR wheat exports 2024 clean = 20.66 Mt / $3.74bn = $181/t,
     consistent with reality (~16-20 Mt at ~$200/t). The naive sum gave $7.47bn,
     exactly 2x.
+
+    2026-12-26: the authenticated endpoint also breaks trade out by customs procedure
+    (customsCode C01, C04, ...) next to the all-procedures total C00. Turkey, Nigeria,
+    Germany and Spain report that breakdown, so every value of theirs was published at
+    2.00x the public Comtrade total (NGA maize 2025: 149,350,595 vs 74,675,298 USD);
+    the other 19 importers matched it. Only C00 is counted.
     """
     return [
         row for row in rows
         if _is_aggregate(row, "motCode") and _is_aggregate(row, "partner2Code")
+        and row.get("customsCode") in (None, "", "C00")
     ]
+
+
+# Quality flags: a value that is what the source says, but should not be read at face value.
+PSD_KEY = {"wheat": "wheat", "maize": "corn", "rice": "rice", "soybeans": "soybeans"}
+BULK = ("wheat", "maize", "soybeans")   # one world price; rice is left out, basmati or retail packs cost twice the usual
+HIGH_VALUE_RATIO = 1.75      # declared USD per tonne against the median of the other importers in the same year. On the
+                             # 2026-12-25 file Angola wheat (2.5x) and maize (2.0x) stand out, the next one is 1.6x
+MIN_FLAG_KT, MIN_PEERS = 20.0, 8   # small lots are seed or samples; a median needs peers
+LOW_RECORD_SHARE = 0.25      # customs tonnage below a quarter of USDA's import figure: most of the trade is not in the record
+MIN_PSD_KT = 50.0
+
+
+def _weighed(entry):
+    """(USD, thousand tonnes) of the listed suppliers that have a weight."""
+    sup = [s for s in entry["top_suppliers"] if s.get("kt")]
+    return sum(s["value_usd"] for s in sup), sum(s["kt"] for s in sup)
+
+
+def add_quality_flags(final, psd):
+    """Set entry['quality_flags'] = [{code, reason}] by the same two rules for every importer."""
+    for cmd, psd_key in PSD_KEY.items():
+        rows = {imp: c[cmd] for imp, c in final.items() if cmd in c}
+        unit = {}
+        for imp, e in rows.items():
+            usd, kt = _weighed(e)
+            if kt >= MIN_FLAG_KT:
+                unit[imp] = usd / (kt * 1000)
+        for imp, e in rows.items():
+            flags = []
+            peers = [v for i, v in unit.items() if i != imp and rows[i]["year"] == e["year"]]
+            if cmd in BULK and imp in unit and len(peers) >= MIN_PEERS and unit[imp] >= HIGH_VALUE_RATIO * statistics.median(peers):
+                flags.append({"code": "declared_value_high", "reason": (
+                    f"{imp} customs declared {unit[imp]:,.0f} USD per tonne of {cmd} ({e['year']}), "
+                    f"{unit[imp] / statistics.median(peers):.1f} times the median of {len(peers)} other importers that year "
+                    f"({statistics.median(peers):,.0f}); the value or the weight in the source is doubtful")})
+            row = (psd.get(imp) or {}).get(psd_key) or {}
+            by_year = {row.get("_year_imports_kt" + x): row.get("imports_kt" + x) for x in ("", "_prev")}
+            ref = by_year.get(e["year"])
+            if e["total_kt"] is not None and ref and ref >= MIN_PSD_KT and e["total_kt"] < LOW_RECORD_SHARE * ref:
+                flags.append({"code": "customs_record_incomplete", "reason": (
+                    f"{imp} customs recorded {e['total_kt']:,.0f} thousand tonnes of {cmd} in {e['year']}, USDA PSD estimates "
+                    f"{ref:,.0f}; most of this trade is missing from the customs record, so the value and the supplier "
+                    f"shares cover only a small part of it")})
+            if flags:
+                e["quality_flags"] = flags
 
 
 def _auth_ok(session, key, year):
@@ -286,6 +339,7 @@ def main():
     year = date.today().year - 1
     fallback_year = year - 1
     oldest_year = year - 2   # slow reporters (JOR, LBN, YEM) would drop out every 1 January without a third year
+    world = {}   # (importer, commodity) -> USD total of the source itself
     skipped = 0
     succeeded = 0
     dropped_rows = 0   # v45: breakout rows filtered by _clean_rows()
@@ -410,6 +464,9 @@ def main():
             # legacy total_usd_m/usd_m aliases. netWgt (kg) comes in the same row on the
             # authenticated endpoint and is null on the public preview.
             p_code = row.get("partnerCode")
+            if p_code == 0 and cmd_names.get(str(row.get("cmdCode"))):
+                # The source's own all-partners total: validate_data.py compares our partner sum with it.
+                world[importer_iso, cmd_names[str(row.get("cmdCode"))]] = row.get("primaryValue")
             if not p_code or p_code == 0:
                 continue
             sup = M49_TO_ISO3.get(int(p_code))
@@ -465,10 +522,16 @@ def main():
                              else round(sum(v["kt"] for v in e["by_supplier"].values()), 3)),
                 "total_value_usd": round(total_usd, 2),
                 "total_usd_m": round(total_usd, 2),
+                "source_total_usd": world.get((imp, cmd_name)),
                 "top_suppliers": suppliers[:5],
                 "value_basis": ("USD (primaryValue, aggregate rows only: "
-                                "motCode=0 AND partner2Code=0; v45 dedup)"),
+                                "motCode=0 AND partner2Code=0 AND customsCode=C00)"),
             }
+    try:
+        psd = json.loads((OUTPUT_PATH.parent / "usda_psd.json").read_text()).get("data") or {}
+    except (OSError, ValueError):
+        psd = {}
+    add_quality_flags(final, psd)
 
     # ── Coverage-regression guard ────────────────────────────────────────────
     # The old guard only refused to overwrite when this run produced FEWER THAN
@@ -557,10 +620,11 @@ def main():
                f"Rate-limited (429) calls are re-queued up to {MAX_RETRIES_PER_CALL} times rather "
                f"than dropped, and a coverage regression caused by failed calls keeps the previous "
                f"file instead of overwriting it. "
-               f"v45: values count Comtrade aggregate rows only (motCode=0 AND partner2Code=0). "
-               f"The public-preview endpoint also returns per-transport-mode and per-second-partner "
-               f"copies of the same trade; summing all rows overstated USD totals for a subset of "
-               f"importers by ~3-11x (GBR 4.00x, DEU 3.05x, ESP ~11x; EGY/ITA/NLD were unaffected). "
+               f"Values count Comtrade aggregate rows only (motCode=0, partner2Code=0, customsCode=C00). "
+               f"The API also returns per-transport-mode, per-second-partner and per-customs-procedure "
+               f"copies of the same trade; until 2026-12-26 the last kind was not removed and doubled "
+               f"every value of TUR, NGA, DEU and ESP. source_total_usd is the source's own all-partners "
+               f"total; quality_flags marks values the source reports but that should not be read at face value. "
                f"Dropped {dropped_rows} breakout rows this run. Values are raw USD despite the "
                f"legacy usd_m / total_usd_m field names."),
     )
