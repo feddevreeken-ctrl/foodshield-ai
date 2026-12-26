@@ -360,16 +360,21 @@ def _ref(name: str) -> dict:
 REGION_CALS: dict = _ref("us_state_crop_calendars.json").get("rows") or {}
 
 
-def _part_calendars() -> dict:
-    """{region id: calendar} from data/ref/region_crop_calendars.json, whose rows name admin-1 units and not region ids, so
-    a region that moves to another unit takes that unit's season."""
-    by = {(r["iso"], r["crop"], u): r for r in _ref("region_crop_calendars.json").get("rows") or [] for u in r["units"]}
+def _part_calendars(name: str = "region_crop_calendars.json") -> dict:
+    """{region id: [calendars]} from a data/ref file whose rows name admin-1 units and not region ids, so a region that moves
+    to another unit takes that unit's season."""
+    by: dict = {}
+    for r in _ref(name).get("rows") or []:
+        for u in r["units"]:
+            by.setdefault((r["iso"], r["crop"], u), []).append(r)
     where = {k: (v.get("iso"), v.get("crop"), v.get("unit")) for k, v in (_ref("ew_area_share.json").get("rows") or {}).items()}
     where.update({r["id"]: (r["iso"], r["crop"], r.get("admin1_ne")) for r in _ROWS})
     return {rid: by[k] for rid, k in where.items() if k in by}
 
 
-REGION_CALS.update(_part_calendars())
+REGION_CALS.update({rid: v[-1] for rid, v in _part_calendars().items()})
+# The other seasons of a crop grown two or three times a year in one unit (Somalia's Deyr next to its Gu).
+SECOND_SEASONS: dict = _part_calendars("second_crop_seasons.json")
 
 
 def us_shares() -> dict:

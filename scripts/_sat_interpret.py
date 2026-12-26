@@ -167,7 +167,7 @@ def stage_for(iso: str, crop: str, lat, today: date, lon=None, rid=None) -> str:
                 _CALS_ERR = str(e)
                 print(f"[WARN] _sat_interpret: crop calendar unreadable ({type(e).__name__}: {str(e)[:120]}); stage unknown")
             return "stage unknown"
-    cal = EW.calendar_for(_CALS, iso, crop, lat, lon, rid)
+    cal = EW.live(EW.calendar_for(_CALS, iso, crop, lat, lon, rid), today)
     if not cal:
         return "no calendar"
     if cal.get("perennial"):

@@ -203,6 +203,11 @@ def calendar(cals, iso, crop, lat, lon=None, rid=None):
     return None
 
 
+def in_field(cal, today):
+    """The calendar of the season to read on this day (EW.live), in calendar()'s shape."""
+    return {"perennial": cal["perennial"], **EW.live(cal, today)}
+
+
 def stage(cal, today):
     """(public stage, raw stage, season dict or None)."""
     if cal["perennial"]:
@@ -1231,6 +1236,8 @@ def main() -> int:
             print(f"[WARN] crop_signals: {rid} ({iso} {crop}) dropped: no cited crop calendar")
             dropped.append({"id": rid, "reason": "no cited crop calendar"})
             continue
+        base, cal = cal, in_field(cal, today)
+        other = cal.get("name")   # set when a second season is read: yearly yields cannot judge it, nor can fits on them
         st, raw, season = stage(cal, today)
         harvest = next_harvest(cal, today, season)
         ewr = ew_rows.get(rid)
@@ -1238,7 +1245,7 @@ def main() -> int:
         sig = {"vhi": sig_vhi(rid, iso, veg, vcache, today, copies), "rain": sig_rain(rid, rain, today),
                "soil": sig_from_ew(ewr, "soil", "root-zone soil (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
                "heat": sig_from_ew(ewr, "obs_heat", "season heat days (ERA5)", "ERA5 reanalysis via Open-Meteo", ewprob),
-               "forecast": sig_forecast(ewr), "enso": sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, harvest),
+               "forecast": sig_forecast(ewr), "enso": None if other else sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, harvest),
                "price": sig_price(iso, crop, fpma)}   # context only: data.market carries the price tag
         cap_weeks(sig["vhi"], season)
         if iso in EDO_ISO:
@@ -1257,6 +1264,7 @@ def main() -> int:
             if key and key not in anomalies:
                 anomalies[key] = HC.anomalies(vcache[key]["rows"])
             ch = ({"tested": False, "why": "season_disputed"} if cal.get("disputed") else
+                  {"tested": False, "why": "no_record"} if other else
                   {"tested": False, "why": "no_reading"} if sig["vhi"].get("basis") != "observed" and not cal["perennial"] else
                   HC.chance(chances, anomalies.get(key) or {}, cal, {m for m in range(1, 13) if CS.stage_of(cal, m, EW._months_between) in ("middle", "filling")}, today, iso, crop, rid))
         tested = bool(ch and ch["tested"])
@@ -1286,11 +1294,11 @@ def main() -> int:
             "approximate_place": rid in approx,
             "stage": st, "stage_raw": raw, "dormant": raw == "dormant", "dormant_basis": cal.get("dormant_basis"), "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "harvest_from": harvest_start(cal, today, season)[0], "harvest_in_months": harvest_start(cal, today, season)[1],
-            "calendar_source": cal.get("source"), "level": lvl, "rule_level": rule, "chance": ch,
+            "season_name": other, "calendar_source": cal.get("source"), "level": lvl, "rule_level": rule, "chance": ch,
             # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
-            "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
-            "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
+            "outlook": {"enso": None if other else sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
+            "season_strip": "".join(STRIP.get(stage(in_field(base, date(today.year, m, 15)), date(today.year, m, 15))[0], "o") for m in range(1, 13)),
             "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and rule != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
                       "one_signal": lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1},
             "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
