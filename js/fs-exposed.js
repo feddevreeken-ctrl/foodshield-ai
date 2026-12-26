@@ -14,7 +14,7 @@
     }).join('');
     return '<tr><th scope="row">' + link(x.iso) + '</th><td data-l="Staple imports from flagged fields"><b>' + pc(x.exposed_pct) + '</b><span class="fx-t" aria-hidden="true"><i style="width:' + (100 * x.exposed_pct / max).toFixed(1) + '%"></i></span><small>'
       + esc(FSEffect.mt(x.exposed_t)) + ' of ' + esc(FSEffect.mt(x.imports_t)) + '</small></td><td data-l="Through which supply"><ul>' + say + '</ul></td><td data-l="People in crisis or worse">'
-      + (x.ipc_people == null ? '<span class="fx-n">no IPC analysis</span>' : '<b>' + (x.ipc_people >= 1e6 ? (x.ipc_people / 1e6).toFixed(1) + ' million' : Math.round(x.ipc_people).toLocaleString('en-GB')) + '</b><small>' + esc(x.ipc_period || 'period not stated') + '</small>') + '</td></tr>';
+      + (x.ipc_people == null ? '<span class="fx-n">no IPC analysis</span>' : '<b>' + (x.ipc_people >= 1e6 ? (x.ipc_people / 1e6).toFixed(1) + ' million' : Math.round(x.ipc_people).toLocaleString('en-GB')) + '</b><small>' + esc(x.ipc_period || 'period not stated') + (x.ipc_partial_pct != null ? ', in the areas analysed (' + x.ipc_partial_pct + '% of the population)' : '') + '</small>') + '</td></tr>';
   }
   function css() {
     if (document.getElementById('fs-exposed-css')) return;

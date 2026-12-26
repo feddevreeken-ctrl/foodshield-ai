@@ -22150,6 +22150,8 @@ function foodInflation(c) {
   const a = calibrationAnchors(c);
   return a.food_inflation_pct != null ? { v: Math.round(a.food_inflation_pct * 10) / 10, src: a.food_inflation_source, label: a.food_inflation_label, food: !/all-items/.test(a.food_inflation_label || '') } : null;
 }
+/* An IPC analysis under 60% of the population is a floor, never the country's total (count_scope, scripts/refresh_ipc.py). */
+function ipcPartText(r) { return r && r.count_scope === 'partial' ? 'in the areas analysed (' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population)' : ''; }
 function calibrationAnchors(c) {
   if (!c) return {};
   const wb = LIVE.worldbank?.[c.iso] || {};
@@ -22199,9 +22201,11 @@ function calibrationAnchors(c) {
     ipc_phase3plus_pct: ipc.phase3plus_pct ?? null,
     ipc_phase3plus_count: ipc.phase3plus_count ?? null,
     ipc_period: ipc.period ?? null,
+    ipc_part_text: ipcPartText(ipc),
     // v22.18 — FEWS NET phase + 3-month projection
     fews_current_phase: fews?.current_phase ?? null,
     fews_current_label: fews?.current_phase_label ?? null,
+    fews_worst_text: fews && fews.worst_area_phase > fews.current_phase ? 'worst areas Phase ' + fews.worst_area_phase + ', ' + fews.areas_at_worst_phase + ' of ' + fews.areas_rated : null,
     fews_current_period: fews?.current_period ?? null,
     fews_projected_phase: fews?.projected_phase ?? null,
     fews_projected_label: fews?.projected_phase_label ?? null,
@@ -29175,7 +29179,7 @@ function openPanel(c, skipDrilldown) {
          the assessed is not a share of the country); the basis sits in the tooltip. */
       if (a.ipc_phase3plus_pct != null)     items.push((function(){ const r = (LIVE.ipc || {})[c.iso] || {}, part = typeof r.analysis_coverage_ratio === 'number' && r.analysis_coverage_ratio < 0.9 && r.assessed_population && r.phase3plus_count > 0;
         const tip = (part ? a.ipc_phase3plus_pct + '% of the ' + (r.assessed_population / 1e6).toFixed(1) + ' m people the IPC analysis covered (' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population); the rest is unassessed, not known to be food-secure. ' : 'Share of the population. ') + 'IPC Phase 3+ = Crisis, Emergency or Catastrophe. Period: ' + (a.ipc_period || 'IPC') + '.';
-        return `<span title="${tip.replace(/"/g, '&quot;')}"><b>${part ? (r.phase3plus_count / 1e6).toFixed(1) + ' m people' : a.ipc_phase3plus_pct + '%'}</b> in IPC Phase 3+ <span style="color:var(--t3)">(${part ? 'partial analysis, ' : ''}${_escFeed(String(a.ipc_period || 'IPC').replace(/\s*\(.*\)$/, ''))})</span></span>`; })());
+        return `<span title="${tip.replace(/"/g, '&quot;')}"><b>${part ? (r.phase3plus_count / 1e6).toFixed(1) + ' m people' : a.ipc_phase3plus_pct + '%'}</b> in IPC Phase 3+${ipcPartText(r) ? ' ' + ipcPartText(r) : ''} <span style="color:var(--t3)">(${part && !ipcPartText(r) ? 'analysis covers ' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population, ' : ''}${_escFeed(String(a.ipc_period || 'IPC').replace(/\s*\(.*\)$/, ''))})</span></span>`; })());
       // v22.18 — FEWS NET projection. Shown for the ~35 crisis countries
       // FEWS tracks. If the projection is worse than current, color the
       // delta red; if better, green. Click-through to fews.net report.
@@ -29188,7 +29192,7 @@ function openPanel(c, skipDrilldown) {
         const link = a.fews_report_url
           ? `<a href="${a.fews_report_url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--t3);">FEWS NET</a>`
           : 'FEWS NET';
-        items.push(`<b>Phase ${a.fews_current_phase}</b> <abbr class="ac" title="FEWS NET (Famine Early Warning Systems Network) IPC-style acute food insecurity classification, current period. Phase 1=Minimal, 2=Stressed, 3=Crisis, 4=Emergency, 5=Famine.">${link}</abbr>${projTxt}`);
+        items.push(`<b>Phase ${a.fews_current_phase}</b> <abbr class="ac" title="FEWS NET (Famine Early Warning Systems Network) IPC-style acute food insecurity classification, current period. Phase 1=Minimal, 2=Stressed, 3=Crisis, 4=Emergency, 5=Famine. The country phase is the highest phase that a fifth of the rated areas are in, or worse.">${link}</abbr>${a.fews_worst_text ? ' (' + a.fews_worst_text + ')' : ''}${projTxt}`);
       }
       if (a.food_inflation_pct != null)     items.push(`<b>${Number(a.food_inflation_pct).toFixed(1)}%</b> ${a.food_inflation_label||'food inflation'} <span style="color:var(--t3)">(${a.food_inflation_source||'WB'})</span>`);
       // v79j — attribution corrected. This used to read "(WFP)" because the value
@@ -30333,7 +30337,7 @@ function fsAskCountryPacket(c, commodity){
       .map(([k, v]) => ({ signal: k.replace(/_/g, ' '), points: _fsR1(v), observed: String(((nc.freshness || {})[k] || {}).date || '').slice(0, 10) })),
     food_inflation: a.food_inflation_pct == null ? null : { pct: _fsR1(a.food_inflation_pct), measure: a.food_inflation_label, source: a.food_inflation_source },
     hunger: {
-      undernourishment_pct: a.undernourishment_pct, ipc_phase3plus_people: a.ipc_phase3plus_count, ipc_phase3plus_pct: a.ipc_phase3plus_pct, ipc_period: a.ipc_period,
+      undernourishment_pct: a.undernourishment_pct, ipc_phase3plus_people: a.ipc_phase3plus_count, ipc_phase3plus_pct: a.ipc_phase3plus_pct, ipc_period: a.ipc_period, ipc_scope: a.ipc_part_text || 'nationwide',
       fews_net_current: a.fews_current_phase == null ? null : { phase: a.fews_current_phase, label: a.fews_current_label, period: a.fews_current_period },
       fews_net_projected: a.fews_projected_phase == null ? null : { phase: a.fews_projected_phase, label: a.fews_projected_label, period: a.fews_projected_period },
       giews_category: a.giews_category, giews_reasons: a.giews_reasons, wasting_pct: a.wasting_pct, stunting_pct: a.stunting_pct,
@@ -35248,7 +35252,7 @@ function _renderScenarioBrief(results, selected, stats) {
       const fews = (typeof LIVE !== 'undefined' && LIVE.fews) ? LIVE.fews[c.iso] : null;
       if (fews && (fews.current_phase >= 3 || fews.phase >= 3)) return true;
       const ipc = (typeof LIVE !== 'undefined' && LIVE.ipc) ? LIVE.ipc[c.iso] : null;
-      if (ipc && (ipc.phase3plus_pct >= 20 || ipc.p3_plus_pct >= 20)) return true;
+      if (ipc && ((ipc.count_scope === 'partial' ? ipc.national_phase3plus_pct : ipc.phase3plus_pct) >= 20 || ipc.p3_plus_pct >= 20)) return true;
       if (Array.isArray(c.c) && c.c[5] >= 80) return true;
     } catch (e) {}
     return false;
@@ -38347,10 +38351,10 @@ function computeDisplayedValidation(){
     const num = x => (typeof x === 'number' && isFinite(x));
 
     const ipcPct = {}, fewsPhase = {};
-    /* Same truth as validate_fdrs.py _truth_pct: where the IPC analysis covered under 60% of the country, use the
-       national share (Uganda 42% of the assessed area is 1.3% of Uganda). */
+    /* Same truth as validate_fdrs.py _truth_pct: where the IPC analysis covered under 60% of the country, the count
+       is a floor: 20% or more of the country proves a crisis, less proves nothing and is left out. */
     for (const iso in ipcSrc){ const r = ipcSrc[iso]; if (!r) continue;
-      const v = (num(r.analysis_coverage_ratio) && r.analysis_coverage_ratio < 0.6 && num(r.national_phase3plus_pct)) ? r.national_phase3plus_pct : r.phase3plus_pct;
+      const v = r.count_scope === 'partial' ? (r.national_phase3plus_pct >= 20 ? r.national_phase3plus_pct : null) : r.phase3plus_pct;
       if (num(v)) ipcPct[iso] = v; }
     for (const iso in fewsSrc){ const r = fewsSrc[iso]; if (r && num(r.current_phase)) fewsPhase[iso] = r.current_phase; }
     if (!Object.keys(ipcPct).length && !Object.keys(fewsPhase).length) return null;
@@ -39477,8 +39481,9 @@ async function loadDisturbanceData() {
     //   phase3plus_pct ≥ 25         → acute-crisis marker (high)
     // Lower shares stay off the map — the IPC pill on the country panel
     // already shows them; the map layer is reserved for true emergencies.
-    for (const [iso, row] of Object.entries(LIVE.ipc || {})) {
-      if (!row || typeof row !== 'object') continue;
+    for (const [iso, whole] of Object.entries(LIVE.ipc || {})) {
+      if (!whole || typeof whole !== 'object') continue;
+      const row = whole.partial_analysis || whole;   /* the running analysis; the lapsed nationwide count is added to the text */
       const co = byISO(iso); if (!co) continue;
       const p3 = row.phase3plus_pct ?? null;
       const p5 = row.phase5_count ?? 0;
@@ -39499,9 +39504,9 @@ async function loadDisturbanceData() {
         severity: famine ? 'critical' : 'high',
         title: famine
           ? `${isIpc ? 'IPC ' : ''}Phase 5 (Catastrophe): ${co.name}, ${p5.toLocaleString('en-GB')} people`
-          : `${isIpc ? 'IPC acute' : 'Acute food'} crisis: ${co.name} (${p3.toFixed(0)}% in Phase 3+)`,
+          : `${isIpc ? 'IPC acute' : 'Acute food'} crisis: ${co.name} (${p3.toFixed(0)}% ${row.analysis_coverage_ratio < 0.6 ? 'of people analysed ' : ''}in Phase 3+)`,
         country: co.name, iso, lat: ll[0], lng: ll[1],
-        detail: `${srcName} ${isIpc ? 'analysis' : 'estimate, not an IPC classification'}${row.period ? ` (${row.period})` : ''}: ${typeof p3 === 'number' ? p3.toFixed(1) + '% of the analysed population' : peopleTxt} in Phase 3 (Crisis) or worse${p3People ? `: ${(p3People/1e6).toFixed(1)} million people` : ''}${p5 > 0 ? `, including ${p5.toLocaleString()} in Phase 5 (Catastrophe/Famine)` : ''}. Via the WFP HungerMap early-warning mirror.`,
+        detail: `${srcName} ${isIpc ? 'analysis' : 'estimate, not an IPC classification'}${row.period ? ` (${row.period})` : ''}: ${typeof p3 === 'number' ? p3.toFixed(1) + '% of the analysed population' : peopleTxt} in Phase 3 (Crisis) or worse${p3People ? `: ${(p3People/1e6).toFixed(1)} million people` : ''}${p5 > 0 ? `, including ${p5.toLocaleString()} in Phase 5 (Catastrophe/Famine)` : ''}.${row.analysis_coverage_ratio < 0.6 ? ` The analysis covers ${Math.round(row.analysis_coverage_ratio * 100)}% of the population.` : ''}${whole.partial_analysis ? ` Last nationwide analysis: ${(whole.phase3plus_count/1e6).toFixed(1)} million people (${whole.period}).` : ''} Via the WFP HungerMap early-warning mirror.`,
         source: isIpc ? 'IPC / Cadre Harmonisé (via WFP)' : srcName + ' (via WFP)',
         date: String(row.analysis_date || _snapDate('ipc') || '').slice(0, 10),
         live: true,
@@ -39517,12 +39522,12 @@ async function loadDisturbanceData() {
       const proj = row.projected_phase;
       // Surface if currently Phase ≥3 OR projection worsens by 1+ phase
       const projWorse = (typeof cur === 'number' && typeof proj === 'number' && (proj - cur) >= 1);
-      const inCrisis = (typeof cur === 'number' && cur >= 3);
+      const inCrisis = (typeof cur === 'number' && cur >= 3) || row.worst_area_phase >= 5;
       if (!inCrisis && !projWorse) continue;
       /* An analysis whose period began more than six months ago has been superseded or has lapsed. */
       const _fm = String(row.current_period || '').match(/([A-Z][a-z]{2})\s+(\d{4})\s*$/);
       if (_fm) { const _fd = Date.parse(_fm[1] + ' 1, ' + _fm[2] + ' UTC'); if (isFinite(_fd) && Date.now() - _fd > 183 * 864e5) continue; }
-      const sev = cur >= 5 ? 'critical' : cur >= 4 ? 'critical' : cur >= 3 ? 'high' : 'medium';
+      const sev = cur >= 5 || row.worst_area_phase >= 5 ? 'critical' : cur >= 4 ? 'critical' : cur >= 3 ? 'high' : 'medium';
       const arrow = projWorse ? ` projected to deteriorate to Phase ${proj} (${row.projected_period || 'next quarter'})` : '';
       events.push({
         id: 'fews_' + iso,
@@ -39530,7 +39535,7 @@ async function loadDisturbanceData() {
         severity: sev,
         title: `FEWS NET Phase ${cur || proj}: ${co.name}${row.current_period ? ' (' + String(row.current_period).replace(/^(\w+)–\1 /, '$1 ') + ')' : ''}`,
         country: co.name, iso, lat: ll[0], lng: ll[1],
-        detail: `FEWS NET classifies ${co.name} at IPC-style Phase ${cur || 'n/a'} (${row.current_phase_label || 'current'})${arrow}. Country-level summary = worst phase observed across admin units.`,
+        detail: `FEWS NET classifies ${co.name} at IPC-style Phase ${cur || 'n/a'} (${row.current_phase_label || 'current'})${arrow}.${row.areas_rated > 1 ? ` ${row.areas_at_current_phase} of ${row.areas_rated} areas are at that phase or worse.` : ''}${row.worst_area_phase > cur ? ` Worst: ${row.areas_at_worst_phase} area${row.areas_at_worst_phase === 1 ? '' : 's'} at Phase ${row.worst_area_phase}.` : ''}`,
         source: 'FEWS NET FDW (IPC-style outlook)',
         /* as_of is the collection day; the event's date is the analysis month it describes. */
         date: (function (per) {
@@ -41961,7 +41966,7 @@ function renderCompareTab() {
 
                 sec('Live signals (today)'),
                 r(`${ac('IPC')} Phase 3+ population %`, `${ac('IPC')} (via WFP)`, fmtPct,
-                  c => LIVE.ipc?.[c.iso]?.phase3plus_pct ?? null,
+                  c => { const r = LIVE.ipc?.[c.iso]; return !r || r.count_scope === 'partial' ? null : r.phase3plus_pct ?? null; },
                   v => v == null ? 'var(--t3)' : v > 30 ? '#c44b3c' : v > 15 ? '#d27a3e' : v > 5 ? '#c9a957' : '#6ba36b'),
                 r('Food inflation %/yr', 'RTFP > Eurostat > IMF > FAOSTAT (the score\'s chain)', fmtPct,
                   c => { const a = (typeof calibrationAnchors === 'function') ? calibrationAnchors(c) : {}; return (a.food_inflation_label && /all-items/.test(a.food_inflation_label)) ? null : (a.food_inflation_pct ?? null); },
@@ -48643,13 +48648,13 @@ function fsReportMailHref() {
     } else if (key === 'food_access') {
       claim = 'People in El Niño regions are already short of food, and more will be.';
       var sit = S.situation || {}, wf = sit.wfp_projection || {}, upd = sit.ipc_updates || {}, isoN = Object.keys(S.isoIndex || {}).length, dates = [], n3 = 0, tot = 0;
-      Object.keys(S.isoIndex || {}).forEach(function (i) { var u = upd[i], f = (S.ipc || {})[i], c = (u && u.phase3plus_count) || (f && f.phase3plus_count) || 0; if (c > 0) { n3++; tot += c; var d = (u && (u.released || u.analysis_date || u.date)) || (f && f.analysis_date); if (d) dates.push(String(d).slice(0, 10)); } });
+      Object.keys(S.isoIndex || {}).forEach(function (i) { var u = upd[i], f = (S.ipc || {})[i], c = (u && u.phase3plus_count) || (f && f.phase3plus_count) || 0; if (c > 0) { n3++; if ((u && u.phase3plus_count) || !ipcPartText(f)) tot += c; var d = (u && (u.released || u.analysis_date || u.date)) || (f && f.analysis_date); if (d) dates.push(String(d).slice(0, 10)); } });
       if (!wf.added_m && !n3) return null;
       dates.sort(); var mid = dates[Math.floor(dates.length / 2)];
       add('source', 'Source class', 'ok', 'Agency figures: IPC analyses, WFP projection, FEWS NET and FAO/WFP appeal.');
       var a5 = evAge(mid, 24 * 90, 'median IPC analysis'), a6 = evAge(wf.date, 24 * 90, 'WFP projection'); add('age', 'Age', a5.st === 'gap' || a6.st === 'gap' ? 'gap' : a5.st === 'part' || a6.st === 'part' ? 'part' : 'ok', a5.tx + '; ' + a6.tx);
       add('validation', 'Model validation', 'na', 'IPC counts are assessments; WFP’s projection uses WFP’s method, which is not re-tested here.');
-      add('coverage', 'Coverage', isoN && n3 / isoN >= 0.5 ? 'ok' : isoN && n3 / isoN >= 0.25 ? 'part' : 'gap', n3 + ' of ' + isoN + ' El Niño-region countries have an IPC analysis (' + (tot / 1e6).toFixed(0) + ' m people in Phase 3 or worse; analysis periods differ).');
+      add('coverage', 'Coverage', isoN && n3 / isoN >= 0.5 ? 'ok' : isoN && n3 / isoN >= 0.25 ? 'part' : 'gap', n3 + ' of ' + isoN + ' El Niño-region countries have an IPC analysis (' + (tot / 1e6).toFixed(0) + ' m people in Phase 3 or worse where the analysis is nationwide; periods differ).');
       add('fvo', 'Forecast vs observed', 'part', 'Observed: the IPC counts. Forecast: WFP expects ' + (wf.added_m || 'n/a') + ' m more by the ' + esc(wf.horizon || 'horizon') + '. The added people are not yet observed.');
       add('attr', 'Attribution', 'part', 'WFP ties its projection to El Niño; the IPC counts were set before it and are not attributed to it.');
       var nsrc = [wf.added_m, (sit.fewsnet || {}).url, (sit.fao_wfp_appeal || {}).ask_usd_m, n3].filter(Boolean).length;
@@ -48763,9 +48768,9 @@ function fsReportMailHref() {
       var Wf = (S.situation && S.situation.wfp_projection) || {};
       /* 2026-12-15 pass 3: the lens heading now states the WFP figure; this bullet adds its base and coverage instead of repeating it. */
       if (Wf.added_m) it.push('WFP’s projection (' + dm(Wf.date) + ' ' + esc(String(Wf.date || '').slice(0, 4)) + ') ties the rise to El Niño: ' + (Wf.baseline_m && Wf.projected_m ? 'from <b>' + esc(Wf.baseline_m) + ' million</b> to <b>' + esc(Wf.projected_m) + ' million</b> people' : '<b>' + esc(Wf.added_m) + ' million</b> more people') + (Wf.countries ? ' across ' + esc(Wf.countries) + ' countries' : '') + '.');
-      var ipcTop = Object.keys(S.isoIndex || {}).map(function (i) { var f = ipcRow(i); return f && f.phase3plus_count > 0 ? { iso: i, c: f.phase3plus_count } : null; }).filter(Boolean).sort(function (x, y) { return y.c - x.c; });
+      var ipcTop = Object.keys(S.isoIndex || {}).map(function (i) { var f = ipcRow(i); return f && f.phase3plus_count > 0 ? { iso: i, c: f.phase3plus_count } : null; }).filter(Boolean).sort(function (x, y) { return (ipcPartText(ipcRow(x.iso)) ? 1 : 0) - (ipcPartText(ipcRow(y.iso)) ? 1 : 0) || y.c - x.c; });
       /* 2026-12-14 (design review: a 75-word bullet): one short line, the largest count first; the analysis details in a fold. */
-      if (ipcTop.length) it.push('<b>' + ipcTop.length + ' El Niño-exposed countries</b> have people in IPC Phase 3 or worse in their latest analysis; largest: ' + esc(nameFor(ipcTop[0].iso)) + ' ' + (ipcTop[0].c / 1e6).toFixed(1) + ' m.' +
+      if (ipcTop.length) it.push('<b>' + ipcTop.length + ' El Niño-exposed countries</b> have people in IPC Phase 3 or worse in their latest analysis; largest nationwide count: ' + esc(nameFor(ipcTop[0].iso)) + ' ' + (ipcTop[0].c / 1e6).toFixed(1) + ' m.' +
         '<details class="enso-lede-fold"><summary>Largest three, periods and coverage</summary>' + bulletList(ipcTop.slice(0, 3).map(function (x) { return esc(nameFor(x.iso)) + ': ' + esc(ipcLine(x.iso)); }).concat(['Counts are not added: each covers different people and periods.'])) + '</details>');
       var U = (S.situation && S.situation.ipc_updates) || {};
       Object.keys(U).map(function (k) { return [k, U[k]]; }).filter(function (q) { return q[1].phase3plus_count; }).sort(function (a, b) { return b[1].phase3plus_count - a[1].phase3plus_count; }).slice(0, 1).forEach(function (q) {
@@ -49317,7 +49322,7 @@ function fsReportMailHref() {
     }
     if (S.mode === 'ipc') {
       var i = ipcFor(iso);
-      if (!i) return null;
+      if (!i || ipcPartText(i)) return null;   /* no nationwide analysis: not shaded against national shares */
       var t = Math.max(0, Math.min(1, i.phase3plus_pct / 60));
       return RAMP[Math.min(4, Math.floor(t * 4.999))];
     }
@@ -49419,7 +49424,7 @@ function fsReportMailHref() {
     if (gh.length) live.push('GDACS: ' + gh.map(function (e) {
       return esc(e.event_type_label) + ' (' + esc(e.alert_level) + ')'; }).join(', '));
     var ip = ipcFor(iso);
-    if (ip) live.push('IPC phase 3+: ' + ip.phase3plus_pct + '% of population');
+    if (ip) live.push('IPC phase 3+: ' + ip.phase3plus_pct + '% of ' + (ipcPartText(ip) ? 'people ' + ipcPartText(ip) : 'population'));
     var nw = newsFor(iso);
     if (nw.length) live.push(nw.length === 1 ? '1 story in the last cycle' : nw.length + ' stories in the last cycle');
     if (live.length) parts.push('<span style="color:#5b9b8a">reported now · ' + live.join('<br>reported now · ') + '</span>');
@@ -53080,14 +53085,15 @@ function fsReportMailHref() {
   }
   /* The El Niño-exposed countries with an IPC count, each with its share, period and whether that period has ended. */
   function needRows() {
-    return ((foodRailNodes() || {}).ipcR || []).map(function (x) { var f = ipcRow(x.iso) || {}; return { iso: x.iso, name: nameFor(x.iso), n: x.c, pct: f.phase3plus_pct, period: ipcPeriodText(f.period), ended: ipcEnded(x.iso) }; }).filter(function (r) { return r.n > 0 && typeof r.pct === 'number'; });
+    return ((foodRailNodes() || {}).ipcR || []).map(function (x) { var f = ipcRow(x.iso) || {}; return { iso: x.iso, name: nameFor(x.iso), n: x.c, pct: f.phase3plus_pct, period: ipcPeriodText(f.period), ended: ipcEnded(x.iso) }; }).filter(function (r) { return r.n > 0 && typeof r.pct === 'number' && !ipcPartText(ipcRow(r.iso)); });
   }
   function ipcM(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' m' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n)); }
   function ipcRow(iso) { var f = (S.ipc || {})[iso]; return f && typeof f.phase3plus_pct === 'number' ? f : null; }
   function ipcLine(iso) {
     var f = ipcRow(iso); if (!f || typeof f.phase3plus_count !== 'number') return '';
     var per = ipcPeriodText(f.period), base = ipcM(f.phase3plus_count) + (f.assessed_population ? ' of ' + ipcM(f.assessed_population) + ' analysed' : ' in Phase 3+, analysed population not stated');
-    var part = typeof f.analysis_coverage_ratio === 'number' && f.analysis_coverage_ratio < 1 ? ', partial coverage: ' + Math.round(f.analysis_coverage_ratio * 100) + '% of the population' : '';
+    var part = typeof f.analysis_coverage_ratio === 'number' && f.analysis_coverage_ratio < 1 ? (ipcPartText(f) ? ', ' + ipcPartText(f) : ', covering ' + Math.round(f.analysis_coverage_ratio * 100) + '% of the population') : '';
+    if (f.partial_analysis) part += '; a newer analysis of ' + Math.round(f.partial_analysis.analysis_coverage_ratio * 100) + '% of the population counts ' + ipcM(f.partial_analysis.phase3plus_count) + ' there (' + ipcPeriodText(f.partial_analysis.period) + ')';
     return base + (per ? ', ' + per : '') + part;
   }
   /* Validated lines come from data/ref/access_thresholds.json. Unsupported components stay as context, without a line. */
@@ -53814,7 +53820,7 @@ function fsReportMailHref() {
             (p.phase5_count > 0 ? '<span class="enso-live-sub"><b>' + p5(p.phase5_count) + ' in Phase 5</b></span>' : '') +
             (p.famine_risk ? '<span class="enso-live-sub"><b>' + esc(p.famine_risk.split(';')[0].replace(/^r/, 'R')) + '</b> · <a href="' + esc(safeUrl(p.url)) + '" target="_blank" rel="noopener">IPC, ' + esc(fmtDate(p.released)) + '</a></span>' : '') +
             '<span class="enso-live-sub">' + esc(per.text) + (old ? ' (older than 12 months)' : per.end != null && per.end < today ? ' (ended)' : '') + (per.status ? ' · ' + esc(per.status) : '') + (ipcSource(p) === 'IPC' ? '' : ' · ' + esc(ipcSource(p))) +
-            (typeof p.analysis_coverage_ratio === 'number' && p.analysis_coverage_ratio < 0.9 ? ' · ' + Math.round(p.analysis_coverage_ratio * 100) + '% of people analysed' : '') + '</span></td>';
+            (ipcPartText(p) ? ' · ' + ipcPartText(p) : typeof p.analysis_coverage_ratio === 'number' && p.analysis_coverage_ratio < 0.9 ? ' · analysis covers ' + Math.round(p.analysis_coverage_ratio * 100) + '% of the population' : '') + '</span></td>';
         })() +
         '</tr>';
     };
@@ -54514,6 +54520,18 @@ function fsReportMailHref() {
           sub: 'Our model, not a forecast; it has been better at direction than at size. ' + stAnd(all.map(function (x, i) { return nameFor(x.p.iso) + (i ? '' : ' harvests') + ' in ' + stMonths(x.p.harvest); })) + '.' + (by3.length ? ' ' + stAnd(by3) + ' buy ' + cw + ' from ' + who + '.' : ''), facts: hf, watch: watchFor('ensoharvest') };
         if (!/^(ZAF|ZWE|ZMB|MOZ|MWI|BWA|NAM|LSO|SWZ|AGO)$/.test(big.p.iso) || also.some(function (x) { return !/^(ZAF|ZWE|ZMB|MOZ|MWI|BWA|NAM|LSO|SWZ|AGO)$/.test(x.p.iso); })) F.lead.ensoharvest.h = F.lead.ensoharvest.h.replace(/^Southern African (\S+)/, function (m, c) { return stCap(c); });
         F.chain.ensoharvest = { s: who + ' ' + cw + ' at risk', n: less + ', scenario', k: 'mod' };
+      } else {
+        /* 2026-12-26: no harvest passed the size test (enso_outlook.json model_quality_rule), so the answer is the count, never a percentage. */
+        var PC = stPastCounts(), top = PC.filter(function (x) { return x.fall; })[0];
+        if (top) {
+          var same = PC.filter(function (x) { return x.fall && x.crop === top.crop; }).slice(0, 2), africa = same.every(function (x) { return /^(ZAF|ZWE|ZMB|MOZ|MWI|BWA|NAM|LSO|SWZ|AGO)$/.test(x.f.iso); });
+          F.lead.ensoharvest = { h: (africa ? 'Southern African ' + top.crop : stPoss(nameFor(top.f.iso)) + ' ' + top.crop) + ' is most at risk: the harvest was below trend after ' + stAnd(same.map(function (x, i) { return x.b.el_nino_below + ' of ' + x.b.el_nino_harvests + (i ? '' : ' past El Niños') + ' in ' + nameFor(x.f.iso); })),
+            sub: 'How much smaller the 2027 crop will be, we cannot say. Our model did not reliably beat "no effect" on past winters, so we give no loss in percent or MT.',
+            facts: [{ k: 'obs', d: 'FAOSTAT yields since 1961; NOAA winters', t: 'In years without El Niño, ' + stAnd(same.map(function (x) { return esc(stPoss(nameFor(x.f.iso))) + ' harvest was below trend <b>' + x.b.other_below + ' of ' + x.b.other_harvests + '</b> times'; })) + '.' },
+              { k: 'obs', d: 'moderate or stronger: +1.0 °C or more in Dec-Feb', t: 'Not every El Niño does it: ' + esc(stPoss(nameFor(top.f.iso))) + ' harvest held up in ' + stAnd(top.b.years_not_below.map(String)) + '. These harvests were picked because they move with El Niño, so the counts flatter the link.' }],
+            watch: watchFor('ensoharvest') };
+          F.chain.ensoharvest = { s: nameFor(top.f.iso) + ' ' + top.crop + ' at risk', n: 'below trend in ' + top.b.el_nino_below + ' of ' + top.b.el_nino_harvests + ' El Niños', k: 'obs' };
+        }
       }
     } catch (e) {}
     try {
@@ -54646,8 +54664,21 @@ function fsReportMailHref() {
   }
   /* 2026-12-24 (court of five): Harvests opens with one row per harvest El Niño moves: the range our model gives (dashed),
      how the crop stands today (the same level as every other tab), when it is cut and who buys it. */
+  /* Harvests still ahead with a count of past El Niños (enso_outlook.json past_el_nino), the largest shift in MT-weighted odds first. */
+  function stPastCounts() {
+    return ((S.outlook && S.outlook.rows_all) || []).filter(function (f) { return f.status === 'shown' && !f.in_season && f.past_el_nino && f.past_el_nino.el_nino_harvests && f.past_el_nino.other_harvests; })
+      .map(function (f) { var b = f.past_el_nino, d = b.el_nino_below / b.el_nino_harvests - b.other_below / b.other_harvests; return { f: f, b: b, crop: cropName(f.crop), fall: d > 0 && f.slope_pct_per_oni < 0, cash: f.crop_group === 'cash_root', w: Math.abs(d) * (f.neutral_kt || f.production_kt || 0) }; })
+      .sort(function (a, b) { return (a.cash - b.cash) || b.w - a.w; });
+  }
+  function storyPastHTML() {
+    var PC = stPastCounts(); if (!PC.length) return '';
+    return '<figure class="enso-plate is-observed" data-kind="observed">' + plateHead('How often the harvest was below trend after an El Niño', 'FAOSTAT yields · NOAA winters', stamp(metaDate('outlook')), 'observed') +
+      '<div class="plate-body"><p class="enso-plate-lede">Counts, not a forecast. No percentage or MT is given, because our model did not reliably beat "no effect" on past winters.</p><div class="enso-table-wrap"><table class="enso-table"><thead><tr><th scope="col">Harvest</th><th scope="col">Below trend after El Niño</th><th scope="col">Below trend without El Niño</th></tr></thead><tbody>' +
+      PC.map(function (x) { return '<tr><th scope="row">' + esc(nameFor(x.f.iso) + ' ' + x.crop) + '<small>' + esc(stHy(x.f.harvest || '')) + '</small></th><td>' + x.b.el_nino_below + ' of ' + x.b.el_nino_harvests + '</td><td>' + x.b.other_below + ' of ' + x.b.other_harvests + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="enso-plate-foot">El Niño: winters of +1.0 °C or more. Without: under +0.5 °C. Trend: the nine-year average yield. These harvests were picked because they move with El Niño.</p></div></figure>';
+  }
   function storyBarsHTML() {
-    var HR = stHarvestRows(); if (!HR.length) return '';
+    var HR = stHarvestRows(); if (!HR.length) return storyPastHTML();
     if (window.FSCrop && FSCrop.load && !FSCrop.data() && !S._hvCrop) { S._hvCrop = true; FSCrop.load().then(function () { storyApply(); renderConfirm(); }, function () { S._cropErr = true; storyApply(); renderConfirm(); }); }
     /* World stocks for the cushion line; without the file the line leaves them out. */
     if (!S.wbal && typeof _fetchDataOptional === 'function') { S.wbal = {}; _fetchDataOptional('market_briefs').then(function (e) { var C = (e && e.data && e.data.crops) || {}; Object.keys(C).forEach(function (k) { if (C[k].balance) S.wbal[k] = C[k].balance; }); storyApply(); }); }
@@ -55546,7 +55577,7 @@ function fsReportMailHref() {
     var detailRow = function (q) {
       var ownTxt = q.own.map(function (r) { return num(r.change_pct_record, 0) + '% own ' + crop(r.crop) + ' (' + kt(r.change_kt_record) + unitTail(r) + ')'; }), needTxt = Object.keys(q.crops).map(function (c) { return kt(q.crops[c]) + ' ' + crop(c) + ' to buy'; });
       var shock = ownTxt.concat(needTxt).join('; ') || 'no own fitted fall';
-      var ipc = q.f ? sc(q.f.phase3plus_pct, LN.ipc, '%') + '<small>' + esc(ipcLine(q.iso)) + '</small>' : 'no IPC analysis';
+      var ipc = q.f ? sc(q.f.phase3plus_pct, ipcPartText(q.f) ? null : LN.ipc, '%') + '<small>' + esc(ipcLine(q.iso)) + '</small>' : 'no IPC analysis';
       var imp = typeof q.c[0] === 'number' ? Math.round(q.c[0]) : null, buf = typeof q.c[8] === 'number' ? Math.round(q.c[8]) : null;
       return '<tr><th scope="row"><button type="button" data-map-country="' + esc(q.iso) + '">' + esc(nm(q.iso)) + '</button></th><td>' + esc(shock) + '</td>' +
         '<td><span class="enso-absorb-fig">Usual suppliers ' + esc(kt(q.usual.rep)) + '</span><small>' + sources(q, 'usual') + '</small><span class="enso-absorb-fig">Drawn from global headroom ' + esc(kt(q.open.rep)) + '</span><small>' + sources(q, 'open') + '</small></td>' +
@@ -55685,7 +55716,7 @@ function fsReportMailHref() {
         : col('Price signal', 'not rated', 'none monitored', 'No monitored market for this crop.', true);
       var accV = q.row && q.row.c && q.row.c[7];
       var accStep = typeof accV === 'number' ? col('Economic access', bw || 'not rated', esc(String(Math.round(accV))), bw ? 'Against the validated line ' + LN.acc.line + '.' : 'No validated line.') : col('Economic access', 'not rated', 'no score', 'No FoodShield access score for this country.', true);
-      var ipcStep = f ? col('People in IPC Phase 3+', LN.ipc.cal ? (f.phase3plus_pct >= LN.ipc.line ? 'above the line' : 'below the line') : 'not rated', esc(String(Math.round(f.phase3plus_pct))) + '%', (LN.ipc.cal ? 'Against the validated line ' + LN.ipc.line + '%. ' : '') + esc(ipcLine(q.iso)) + '. Baseline, not a forecast of additional hunger.') : col('People in IPC Phase 3+', 'not measured', 'no IPC analysis', 'No IPC or CH analysis on file for this country.', true);
+      var ipcStep = f ? col('People in IPC Phase 3+', LN.ipc.cal && !ipcPartText(f) ? (f.phase3plus_pct >= LN.ipc.line ? 'above the line' : 'below the line') : 'not rated', esc(String(Math.round(f.phase3plus_pct))) + '%', (LN.ipc.cal && !ipcPartText(f) ? 'Against the validated line ' + LN.ipc.line + '%. ' : '') + esc(ipcLine(q.iso)) + '. Baseline, not a forecast of additional hunger.') : col('People in IPC Phase 3+', 'not measured', 'no IPC analysis', 'No IPC or CH analysis on file for this country.', true);
       var market = '<div class="pr2-ladder">' + priceStep + accStep + ipcStep + '</div>';
       return '<p class="pr2-answer">' + esc(answer) + '</p><div class="pr2-group"><span class="pr2-group-h">Physical absorption</span>' + physical + '</div><div class="pr2-group"><span class="pr2-group-h">Market and households</span>' + market + '</div>' +
         '<p class="pr2-verdict-line">The scenario does not imply a food crisis. It marks where a supply shock would reach buyers fast if other sourcing fails or costs more.</p>';
@@ -56035,7 +56066,7 @@ function fsReportMailHref() {
     var absorb = '<div class="enso-cp-absorb"><p class="enso-cp-absorb-title">Ability to absorb (existing vulnerability, not the scenario\'s impact)</p><ol class="enso-cp-absorb-list">' +
       '<li class="enso-cp-absorb-node" data-chain-stage="economic-access" data-state="modelled"><b class="enso-cp-value">' + (typeof acc === 'number' ? Math.round(acc) : 'n/a') + '</b><span class="enso-cp-stage">Economic access</span><span class="enso-cp-label">economic access score, ' + esc(who) + '</span>' + evWord('Modelled') +
         lines([typeof acc === 'number' && typeof LN.acc.line === 'number' ? '<span class="enso-cp-buffer">' + bufferWord + '</span> against the validated line of ' + LN.acc.line : '']) + '</li>' +
-      '<li class="enso-cp-absorb-node" data-chain-stage="people" data-state="observed"><b class="enso-cp-value">' + (ip && typeof ip.phase3plus_count === 'number' ? ipcM(ip.phase3plus_count) : 'n/a') + '</b><span class="enso-cp-stage">People</span><span class="enso-cp-label">' + (ip ? 'in IPC Phase 3+, ' + esc(who) : 'no IPC analysis, ' + esc(who)) + '</span>' + evWord('Observed') +
+      '<li class="enso-cp-absorb-node" data-chain-stage="people" data-state="observed"><b class="enso-cp-value">' + (ip && typeof ip.phase3plus_count === 'number' ? ipcM(ip.phase3plus_count) : 'n/a') + '</b><span class="enso-cp-stage">People</span><span class="enso-cp-label">' + (ip ? 'in IPC Phase 3+, ' + esc(who) + (ipcPartText(ip) ? ', ' + ipcPartText(ip) : '') : 'no IPC analysis, ' + esc(who)) + '</span>' + evWord('Observed') +
         lines(people.length ? [ip && ip.assessed_population ? 'Of ' + ipcM(ip.assessed_population) + ' analysed' : '', people.filter(function (t) { return !/^of /.test(t); }).join(', ')] : ['Observed baseline']) + '</li></ol></div>';
 
     var st = chainState(p, f, rc, cw, new Date()), STEPS = [['scenario', 'Scenario'], ['emerging', 'Emerging'], ['corroborated', 'Corroborated'], ['outcome', 'Outcome evidence']];
@@ -56066,8 +56097,8 @@ function fsReportMailHref() {
     /* 2026-12-14 audit: who_pays allocates lost exports to the five largest buyers; the rest ("other buyers") is not routed
        in the replacement file, so without this line the trade figure reads 0.6 million MT short of the harvest loss. */
     if (tr && rp && rp.unrouted_other_buyers_kt >= 1) cl.push('Another ' + kt(rp.unrouted_other_buyers_kt) + ' of lost exports to smaller buyers is not traced here.');
-    if (typeof acc === 'number' && typeof LN.acc.line === 'number') cl.push(esc(who) + '’s economic buffers are ' + (acc >= LN.acc.line ? 'weak' : 'on the stronger side') + (ip && typeof ip.phase3plus_count === 'number' ? '; ' + ipcM(ip.phase3plus_count) + ' people are already in IPC Phase 3 or worse' : '') + '.');
-    else if (ip && typeof ip.phase3plus_count === 'number') cl.push(ipcM(ip.phase3plus_count) + ' people in ' + esc(who) + ' are already in IPC Phase 3 or worse.');
+    if (typeof acc === 'number' && typeof LN.acc.line === 'number') cl.push(esc(who) + '’s economic buffers are ' + (acc >= LN.acc.line ? 'weak' : 'on the stronger side') + (ip && typeof ip.phase3plus_count === 'number' ? '; ' + ipcM(ip.phase3plus_count) + ' people' + (ipcPartText(ip) ? ' ' + ipcPartText(ip) : '') + (ipcEnded(iso) ? ' were in IPC Phase 3 or worse at the last analysis (' + ipcPeriodText(ip.period) + ')' : ' are already in IPC Phase 3 or worse') : '') + '.');
+    else if (ip && typeof ip.phase3plus_count === 'number') cl.push(ipcM(ip.phase3plus_count) + ' people in ' + esc(who) + (ipcPartText(ip) ? ', ' + ipcPartText(ip) + ',' : '') + (ipcEnded(iso) ? ' were in IPC Phase 3 or worse at the last analysis (' + ipcPeriodText(ip.period) + ').' : ' are already in IPC Phase 3 or worse.'));
     var conclusion = bulletList(cl);
     var question = 'What would a ' + (typeof f.change_pct_record === 'number' ? num(f.change_pct_record, 0) + '% ' : '') + esc(nameFor(p.iso)) + ' ' + esc(cw) + ' harvest mean for supply, trade and the ability to absorb it?';
     var options = rows.map(function (x) { return '<option value="' + esc(x.p.key) + '"' + (x.p.key === p.key ? ' selected' : '') + '>' + esc(nameFor(x.p.iso)) + ' ' + esc(payCrop(x.p.crop)) + '</option>'; }).join('');
