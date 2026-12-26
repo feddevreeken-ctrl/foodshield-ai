@@ -24,7 +24,7 @@ RULE TABLE  (points; the UI and validate_data.py read RULES_DOC verbatim)
   event_type      export restriction 30, conflict/port/logistics 22,
                   crop damage/weather 20, disease/pest 18, policy/tariff 15,
                   harvest estimate revision 12, price spike 12,
-                  demand/import tender 8, other 0
+                  famine or hunger crisis 30, demand/import tender 8, other 0
   corridor_kt     largest trade corridor the story touches (atlas, kt):
                   >=5,000 -> 25, >=1,000 -> 18, >=250 -> 12, >=50 -> 6
   exporter_share  named country's share of world exports of the crop
@@ -95,7 +95,7 @@ TIER_MAJOR = 55.0
 TIER_NOTABLE = 30.0
 
 RULES_DOC = [
-    {"rule": "event_type", "text": "Event type: export restriction 30, conflict/port/logistics 22, strike or walkout 20, crop damage/weather 20, disease/pest 18, policy/tariff 15, harvest estimate revision 12, price spike 12, demand/import tender 8, other 0"},
+    {"rule": "event_type", "text": "Event type: export restriction 30, famine or hunger crisis 30, conflict/port/logistics 22, strike or walkout 20, crop damage/weather 20, disease/pest 18, policy/tariff 15, harvest estimate revision 12, price spike 12, demand/import tender 8, other 0"},
     {"rule": "corridor_kt", "text": "Largest trade corridor touched (trade atlas, kt; staples and inputs only): 5,000+ = 25, 1,000+ = 18, 250+ = 12, 50+ = 6"},
     {"rule": "exporter_share", "text": "Named country's share of world exports of a staple or input (USDA PSD): 20%+ = 20, 10%+ = 14, 5%+ = 8, 2%+ = 4"},
     {"rule": "chokepoint", "text": "Named chokepoint, by importing countries whose food imports route through it (chokepoint_flows): 30+ = 18, 10+ = 12, 1+ = 6"},
@@ -146,6 +146,11 @@ EVENT_TYPES = [
         r"\bair ?strikes?\b", r"\bprojectiles?\b", r"\bhouthis?\b", r"\bmilitia\w*", r"\bsiege\b", r"\binvasion\b",
         r"freight rates?", r"container rates?", r"\bmissiles?\b", _DRONE, r"\battacks?\b",
         r"red sea", r"black sea", r"\bhormuz\b", r"\bsuez\b", r"\bbosporus\b", r"bab el",
+    ]),
+    # After conflict: a war story that also names famine keeps its conflict and food-route points.
+    ("food_crisis", "Famine or hunger crisis", 30, [
+        r"\bfamine\b", r"\bstarvation\b", r"\b(acute|severe|extreme|mass|catastrophic) (hunger|food insecurity|malnutrition)\b",
+        r"\b(hunger|food) (crisis|emergency|catastrophe)\b",
     ]),
     ("crop_weather", "Crop damage or weather", 20, [
         r"drought", r"\bfloods?\b", r"flooding", r"\bfrost\b", r"heat ?wave", r"\bcyclone", r"\btyphoon",
@@ -198,12 +203,18 @@ _LABOUR_WORD = re.compile(r"\b(" + _STOP[1:-1] + r"|industrial action)\b")
 _ARMED = re.compile(r"\b(drones?|air ?strikes?|missiles?|shelling|rockets?|bomb\w*|troops|houthis?|military|kill(s|ed)?|strikes? (hits?|kills?|on))\b")
 
 
+# A famine that is remembered is not one that is happening.
+_PAST_FAMINE = re.compile(r"\b(holodomor|great famine|remember\w*|commemorat\w*|anniversary|memorial|survivors?|histor\w+)\b")
+
+
 def classify_event(title):
     full = (title or "").lower()
     peace = _NOT_WAR.sub(" ", full)
     for key, label, weight, pats in _EVENT_RE:
         low = peace if key == "conflict_logistics" else full
         if key == "labour_action" and _ARMED.search(low):
+            continue
+        if key == "food_crisis" and _PAST_FAMINE.search(low):
             continue
         if any(p.search(low) for p in pats):
             if key == "export_restriction" and _REQUEST.search(low) and not _ENACTED.search(low):
@@ -251,6 +262,8 @@ def news_group(event_type, title):
         return "logistics"
     if event_type in ("crop_weather", "disease_pest"):
         return "weather_pests"
+    if event_type == "food_crisis":
+        return "hunger"
     return "markets"
 
 

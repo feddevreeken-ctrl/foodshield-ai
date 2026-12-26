@@ -1633,762 +1633,6 @@ body {
   #scn-paint-banner button { padding: 7px 9px; }
 }
 
-/* ── SIGNALS PAGE (v46.1) ────────────────────────────────────────────────
-   Deliberate hierarchy, because this page could easily become the wall of
-   equal-weight boxes the project was criticised for:
-     1. exposure line   — largest, coloured, the actual product
-     2. headline        — readable but secondary
-     3. source/time/tag — meta, quiet
-   The thumbnail is 64px and fixed: an image grid would make every block
-   shout equally and bury the corridor line, which is the whole point. */
-.news-provenance {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 11px 14px; margin-bottom: 18px;
-  background: rgba(201,169,87,0.06);
-  border: 1px solid rgba(201,169,87,0.22); border-radius: 6px;
-  font-size: var(--fs-prose); line-height: 1.6; color: var(--t2);
-}
-.news-provenance b { color: var(--t1); font-weight: 600; }
-.news-provenance em { color: var(--t1); font-style: italic; }
-.news-prov-dot {
-  flex: 0 0 auto; width: 6px; height: 6px; margin-top: 6px;
-  border-radius: 50%; background: #c9a957;
-}
-
-/* "Today" — the last 24h, promoted above the stream. Disruption-flagged
-   items first, then the freshest. Horizontal scroller rather than a second
-   grid so it reads as a strip, not as a competing wall of cards. */
-.news-today { margin-bottom: 16px; }
-.news-today-head {
-  display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
-}
-.news-today-title {
-  font-size: 11px; font-weight: 600; color: var(--t3);
-  text-transform:none; letter-spacing:normal;
-}
-.news-today-count { font-size: 11px; color: var(--t-meta, var(--t3)); }
-/* ── v49.2 — the latest band, as a paper prints it ────────────────────────
-   Was six rounded cards with fills, borders and a coloured left bar, scrolling
-   horizontally and clipping the last headline mid-word ("ICM to host lamb
-   production inf…"). Three problems at once: it contradicted the
-   rules-not-cards system the rest of the page now uses, its headlines were
-   sans while every other headline is serif, and a horizontal scroll with no
-   affordance hid content on a page whose entire argument is that nothing is
-   hidden. Now columns divided by hairlines, wrapping instead of scrolling, so
-   nothing is ever clipped. */
-/* v50.1 — scrollable again, by request, but without the two faults the old
-   version had: it clipped the last headline mid-word with no affordance, and
-   its rounded filled cards fought the rules-not-cards system. Now hairline
-   columns that scroll, with a fade at the right edge so the reader can see
-   there is more, and full cards rather than a card sliced in half. */
-.news-today-row {
-  display: flex; gap: 0; overflow-x: auto; padding-bottom: 6px;
-  scrollbar-width: thin; scroll-snap-type: x proximity;
-  /* The fade is a mask, so it works over any background. */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent 100%);
-          mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent 100%);
-}
-.news-today-row::-webkit-scrollbar { height: 4px; }
-.news-today-row::-webkit-scrollbar-thumb {
-  background: rgba(235,233,226,.16); border-radius: 2px;
-}
-.news-today-card {
-  flex: 0 0 232px; padding: 0 18px; min-width: 0; scroll-snap-align: start;
-  background: none; border: none; border-radius: 0;
-  border-left: 1px solid rgba(235,233,226,.10);
-}
-.news-today-card:first-child { padding-left: 0; border-left: none; }
-/* Disruption reads as a coloured kicker, not a coloured container. */
-.news-today-card.disruption { border-left-color: rgba(235,233,226,.10); }
-.news-today-flag {
-  font-size: 11px; font-weight: 600; letter-spacing:normal;
-  text-transform:none; color: var(--t2); margin-bottom: 4px;
-}
-.news-today-hl {
-  font-family: Geist, sans-serif;
-  font-size: 14px; line-height: 1.25; font-weight: 400; color: var(--t1);
-  text-decoration: none; display: block;
-}
-@media (max-width: 700px) {
-  .news-today-card { flex-basis: 190px; padding: 0 14px; }
-}
-.news-today-hl:hover { color: #8aa6c4; }
-.news-today-meta { font-size: 11px; color: var(--t-meta, var(--t3)); margin-top: 5px; }
-
-/* ── v48 — the masthead ───────────────────────────────────────────────────
-   A rule, a name, a date, a live dot. The serif is a system stack — Iowan Old
-   Style / Charter / Georgia are all present on the target platforms and all
-   read as newsprint; no webfont is loaded. */
-/* v50.1 — the nameplate.
-   The masthead was a white serif on flat black with a grey date: correct
-   structure, no presence. A newspaper nameplate sits on paper, and the paper
-   is what was missing. The research is clear that a warm BACKGROUND is not the
-   convention on dark (NYT/WaPo/Guardian/WSJ are all exactly neutral), so the
-   warmth goes where the evidence says it belongs — in the ink, and in a wash
-   so faint it reads as light falling on the page rather than as a tint. */
-.news-masthead {
-  margin-bottom: 18px; padding: 0 0 12px;
-}
-.news-masthead-bar {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
-  padding-bottom: 8px;
-}
-.news-masthead-name {
-  font-family: Geist, sans-serif;
-  font-size: 30px; font-weight: 600; line-height: 1.25; color: var(--t1);
-}
-.news-masthead-rule { flex: 1; }
-.news-masthead-date,
-.news-masthead-live {
-  font-size: 11px; letter-spacing:normal; text-transform:none;
-  color: var(--t2);
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-}
-.news-masthead-live { color: var(--t2); font-weight: 600; }
-.news-standfirst {
-  margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: var(--t2);
-  max-width: 72ch;
-}
-.news-standfirst b { color: var(--t1); font-weight: 600; }
-.news-standfirst b { color: var(--t1); font-weight: 600; }
-/* Standing disclosure, collapsed. Present on every load, never a wall.
-   Set on a rule rather than floating loose under the standfirst — it is a
-   standing note, and papers set those off with a line. */
-.news-prov { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(235,233,226,.08); }
-.news-prov > summary {
-  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11px; color: var(--t3); padding: 3px 0;
-}
-.news-prov > summary::-webkit-details-marker { display: none; }
-.news-prov > summary::after { content: '▸'; font-size: 11px; opacity: .7; }
-.news-prov[open] > summary::after { content: '▾'; }
-.news-prov > summary:hover { color: var(--t2); }
-.news-prov > summary:focus-visible { outline:2px solid var(--accent); outline-offset: 2px; }
-.news-prov-body {
-  margin-top: 7px; padding: 10px 13px; border-left:1px solid var(--b2);
-  font-size: var(--fs-prose); line-height: 1.55; color: var(--t2); max-width: 76ch;
-}
-/* The two claim types get two treatments, tied to the card vocabulary: the
-   dotted underline matches the '~' modeled marker, the colour matches the
-   sourced tonnage. Rendering both in plain italic was the one paragraph on the
-   page whose job is to tell them apart. */
-.news-prov-body .prov-modeled {
-  font-style: normal; color: var(--t3); border-bottom: 1px dotted var(--b3);
-}
-.news-prov-body .prov-sourced { font-style: normal; color: var(--t1); font-weight: 600; }
-
-/* ── v47 — the control bar ────────────────────────────────────────────────
-   Was 26 chips in one flex row: a wall, and 26 tab stops between the header
-   and the content. Now a masthead rule with four controls in the order an
-   analyst reaches for them — search, sort, country, then commodity. */
-.news-filters {
-  margin-bottom: 18px; padding-bottom: 12px;
-  border-bottom: 1px solid var(--b2);
-}
-.news-controls {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  margin-bottom: 11px;
-}
-.news-ctrl-search { position: relative; flex: 1 1 260px; min-width: 200px; }
-.news-search-ico {
-  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-  color: var(--t3); font-size: 13px; pointer-events: none;
-}
-.news-search {
-  width: 100%; padding: 8px 28px 8px 28px; border-radius: 5px;
-  background: var(--bg2); border: 1px solid var(--b2); color: var(--t1);
-  font-size: 12px; font-family: inherit; transition: border-color .12s ease;
-}
-.news-search::placeholder { color: var(--t3); }
-.news-search:focus { outline: none; border-color: #8aa6c4; }
-.news-search:focus-visible { outline:2px solid var(--accent); outline-offset: 1px; }
-.news-search-x {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-  background: none; border: none; color: var(--t3); cursor: pointer;
-  font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 3px;
-}
-.news-search-x:hover { color: var(--t1); }
-/* Segmented sort control — two states, so a segmented control beats a select. */
-.news-ctrl-group {
-  display: inline-flex; border: 1px solid var(--b2); border-radius: 5px;
-  overflow: hidden; background: var(--bg2);
-}
-.news-seg {
-  padding: 7px 13px; background: none; border: none; cursor: pointer;
-  color: var(--t2); font-size: 12px; font-weight: 500; font-family: inherit;
-  transition: background .12s ease, color .12s ease; white-space: nowrap;
-}
-.news-seg + .news-seg { border-left: 1px solid var(--b2); }
-.news-seg:hover { color: var(--t1); }
-.news-seg.active { background: rgba(138,166,196,.14); color: #cfe0f0; font-weight: 600; }
-.news-seg:focus-visible { outline:2px solid var(--accent); outline-offset: -2px; }
-.news-ctrl-country {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11px; letter-spacing:normal; text-transform:none; color: var(--t3);
-}
-.news-country-sel { font-size: 12px; padding: 7px 26px 7px 10px; }
-.news-chiprow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-/* Overflow disclosure — the long tail (tea 1, shrimp 1) is real but does not
-   deserve permanent frontage. A chip picked here is promoted for the session. */
-.news-more { position: relative; }
-.news-more > summary {
-  list-style: none; cursor: pointer; padding: 6px 12px; border-radius: 3px;
-  background: none; border: 1px dashed var(--b2); color: var(--t3); font-size: 11px;
-}
-.news-more > summary::-webkit-details-marker { display: none; }
-.news-more > summary:hover { color: var(--t1); border-color: var(--b3); }
-.news-more > summary:focus-visible { outline:2px solid var(--accent); outline-offset: 2px; }
-.news-more-pop {
-  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0;
-  display: flex; flex-wrap: wrap; gap: 6px; width: max-content; max-width: 420px;
-  max-height: 260px; overflow-y: auto; padding: 10px;
-  background: var(--bg3); border: 1px solid var(--b2); border-radius: 3px;
-  box-shadow: 0 18px 40px -20px rgba(0,0,0,.85);
-}
-.news-clear-filters {
-  margin-left: 10px; padding: 5px 11px; border-radius: 5px; cursor: pointer;
-  background: var(--bg3); border: 1px solid var(--b2); color: var(--t2);
-  font-size: 11px; font-family: inherit;
-}
-.news-clear-filters:hover { color: var(--t1); border-color: var(--b3); }
-.news-chip {
-  padding: 6px 12px; border-radius:2px; cursor: pointer;
-  background: var(--bg3); border: 1px solid var(--b2);
-  color: var(--t2); font-size: 11px; font-weight: 500;
-  letter-spacing:normal; transition: all .12s ease;
-}
-.news-chip:hover { color: var(--t1); border-color: var(--b3); }
-.news-chip.active {
-  background: rgba(138,166,196,0.16); border-color: rgba(138,166,196,0.45);
-  color: #8aa6c4;
-}
-.news-chip .news-chip-n { opacity: .55; margin-left: 5px; font-variant-numeric: tabular-nums; }
-
-.news-layout { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 20px; align-items: start; }
-@media (max-width: 1100px) { .news-layout { grid-template-columns: 1fr; } }
-
-/* Card grid, modelled on the morning-dashboard .news-card4 pattern (image
-   band on top, body below, hairline divider before the sub-line) but tighter:
-   36px image instead of 44, denser type, and an auto-fill grid so it reflows
-   from 3 columns to 1 rather than locking to 4. */
-/* ── v47 — the ledger ──────────────────────────────────────────────────────
-   Was repeat(auto-fill, minmax(232px,1fr)): 91 cards of identical weight in a
-   uniform grid. Rounded dark cards in an auto-fill grid IS the generic look,
-   and ranking without visual tiering is not ranking at all.
-
-   This is a ledger, not a magazine: one column, ordered by how much trade the
-   headline touches, with the tonnage in a fixed left rail so the day's
-   magnitude can be read by scanning one column of figures against a straight
-   edge. Three tiers — the type scale IS the data.
-
-   Card boxes are gone below the lead. At --b1 #1f1f27 on --bg2 #14141a a border
-   is 1.2:1: invisible as a boundary, but 91 of them add real noise. Separation
-   is a hairline rule and vertical rhythm instead. */
-/* The rail rule is painted on the CONTAINER, not a grid child.
-   It was a ::before at `grid-column: 2; grid-row: 1 / -1`, which looks right and
-   is not: .news-stream declares no grid-template-rows, so every row is implicit
-   and the explicit row grid has a single line — line 1 and line -1 are the same
-   line, and the span collapsed to one row. Measured 256px of rail against an
-   11,702px ledger, i.e. a ~112px stub at the top and nothing after it. A
-   background-image on the container has no such dependency on track counts. */
-.news-stream {
-  display: grid;
-  grid-template-columns: 116px 1px minmax(0, 1fr);
-  gap: 0; min-width: 0; align-content: start;
-  background-image:
-    linear-gradient(180deg,
-      transparent 0, var(--b2) 48px, var(--b2) calc(100% - 96px), transparent 100%),
-    radial-gradient(120% 60% at 8% -8%, rgba(138,166,196,.04) 0%, transparent 58%);
-  background-size: 1px 100%, 100% 100%;
-  background-position: 116px 0, 0 0;
-  background-repeat: no-repeat, no-repeat;
-}
-/* Rows participate in the parent grid so every tonnage figure stays aligned. */
-.news-item { display: contents; }
-.news-kt {
-  grid-column: 1; justify-self: end; align-self: start;
-  padding: 12px 12px 0 0; position: relative;
-  font: 700 12px/1.1 Geist, sans-serif;
-  font-variant-numeric: tabular-nums; color: var(--t1); white-space: nowrap;
-}
-.news-kt.is-empty { color: var(--t3); font-weight: 400; }
-/* Magnitude bleed — a hairline whose width is this row's share of the largest
-   corridor in view. Turns the rail into a distribution you read at a glance. */
-.news-kt::after {
-  content: ''; position: absolute; right: 12px; bottom: -3px; height: 2px;
-  /* 3px floor: below that a bar is not a bar, it is a speck that reads as a
-     rendering artefact. --share is already square-rooted in the template. */
-  width: max(3px, calc(var(--share, 0) * 46px));
-  background: var(--b3);
-}
-.news-kt.is-empty::after { display: none; }
-/* v49 — the rule belongs to the ITEM, not the gap (FT's _small theme), and it
-   spans rail + content because this is a ranked ledger. Derived from the warm
-   foreground rather than a cool border token, so warmth lives in the ink. */
-.news-body-wrap {
-  grid-column: 3; padding: 10px 0 12px 16px;
-  border-bottom: 1px solid rgba(235,233,226,.10); min-width: 0;
-}
-.news-item.tier-mid .news-body-wrap { border-bottom-color: rgba(235,233,226,.13); }
-.news-item:last-child .news-body-wrap { border-bottom: none; }
-/* The whole body is a click target for the interpretation, so say so — but only
-   on cards that actually have one, or the cursor lies about affordance. */
-.news-body-wrap:has(details.news-interp) { cursor: pointer; }
-.news-body-wrap:has(details.news-interp):hover { background: rgba(235,233,226,.018); }
-.news-item.tier-lead .news-body-wrap:has(details.news-interp):hover { background: var(--bg3); }
-.news-body-wrap a, .news-body-wrap summary { cursor: pointer; }
-
-/* ── v49 — newspaper typography ────────────────────────────────────────────
-   From FT's own published packages (o-typography, o-teaser, o-grid). Two
-   findings drive everything below:
-
-   1. SERIF = the thing being said. SANS = everything the paper says about it.
-      Every FT headline at every tier is Financier Display, a serif, at weight
-      300 — never bold. Kicker, standfirst, byline and timestamp are all Metric,
-      a sans. Our headlines being sans is why this read as a dashboard.
-   2. The tail DROPS the standfirst. FT's _small theme display:none's it rather
-      than shrinking it — standfirst presence IS the tier signal.
-
-   Sizes are FT's ramp scaled by 0.9, which is FT's own documented fallback
-   factor for system serifs (they render fallbacks at 87-90% because system
-   faces carry a larger apparent x-height). Taking their 40/32/20 literally
-   with Iowan would read oversized. Mid is pulled further, 29 -> 24, because
-   FT's 32px assumes a ~300px column in a 3-up rail; across our single full
-   width column a 29px serif out-shouts the lead. */
-.news-headline, .news-item .news-headline {
-  font-family: Geist, sans-serif;
-  font-weight: 400;
-}
-.news-item.tier-lead .news-headline {
-  font-size: 24px; line-height: 1.25; font-weight: 600; text-wrap: balance;
-  /* Restricted measure is how FT promotes a lead — its hero pads the heading
-     0 15% to 0 30%. A 36px serif running the full column is a banner, not a
-     lead. */
-  max-width: 21ch;
-}
-.news-item.tier-mid .news-headline {
-  font-size: 18px; line-height: 1.3; font-weight: 600;
-}
-.news-item.tier-tail .news-headline {
-  font-size: 16px; line-height: 1.35; font-weight: 500;
-}
-
-/* The kicker — above the headline, uppercase sans, the only coloured element
-   in a row. Timestamp fused on the same line (FT's __tag-suffix) so a tail row
-   is two lines of text and no furniture. Demotes by COLOUR on the tail. */
-.news-kicker {
-  font-size: 11px; font-weight: 600; letter-spacing:normal;
-  margin-bottom: 6px;
-  display: flex; align-items: baseline; gap: 6px;
-}
-.news-kicker .news-kick-word { color: var(--t2); }
-.news-kick-word::first-letter { text-transform: uppercase; }
-.news-kick-word { display: inline-block; }
-.news-kicker .news-kick-time { text-transform: none; }        /* FT claret-80, lifted for dark */
-.news-kicker .news-kick-sep  { color: var(--t3); opacity: .6; }
-.news-kicker .news-kick-time { color: var(--t3); font-weight: 400; letter-spacing:normal; }
-.news-item.tier-lead .news-kicker { font-size: 11px; margin-bottom: 8px; }
-/* 79 accent kickers would strobe. */
-.news-item.tier-tail .news-kicker .news-kick-word { color: var(--t3); }
-
-/* Rules, not cards. One hairline per row, spanning rail AND content, because
-   the tonnage rail makes this a ranked ledger and the rule should read across
-   it. This is also what makes the 36 image-less stories cost nothing: an
-   image-less row is structurally identical to an imaged one. */
-.news-item.tier-lead .news-body-wrap {
-  background: none; border: none; border-radius: 0; box-shadow: none;
-  padding: 4px 0 26px 16px; margin-bottom: 0;
-  /* No closing rule here. The "More from the corridors" section rule lands
-     immediately below, and two 3px lines separated by a gap read as a
-     rendering fault rather than a division. The section rule is the divider. */
-  border-bottom: none;
-}
-/* ── v49.1 — the hero as a two-column composition ────────────────────────
-   The image was stacked BELOW the headline and standfirst, which breaks the
-   read: you finish the sentence, then meet a picture, then resume with the
-   production line. And a 21ch measure across a full-width column left a dead
-   right-hand third. Papers do not do either — the hero is a composition, text
-   against image, both starting at the same top edge.
-
-   Text left, image right at roughly 55/45. The headline measure is now set by
-   the column rather than by a ch-cap, so it fills its half properly. */
-.news-item.tier-lead .news-card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
-  column-gap: 30px;
-  align-items: start;
-}
-.news-item.tier-lead .news-card-body > * { grid-column: 1; min-width: 0; }
-.news-item.tier-lead .news-card-img,
-.news-item.tier-lead .news-synth {
-  grid-column: 2; grid-row: 1 / span 8; align-self: start;
-  margin: 4px 0 0; height: auto; aspect-ratio: 16 / 9;   /* FT's only large ratio */
-}
-.news-item.tier-lead .news-headline {
-  max-width: none;                        /* the column is the measure now */
-  margin: 0 0 10px;
-}
-.news-item.tier-lead .news-exposure { font-size: 16px; margin: 0 0 12px; }
-.news-item.tier-lead .news-exposure .news-exp-kt { font-size: 14px; }
-.news-item.tier-lead .news-kt { font-size: 14px; padding-top: 6px; }
-.news-item.tier-mid .news-kt { font-size: 14px; padding-top: 4px; }
-/* The hero footer was four stacked fragments — production line, interpretation
-   toggle, publisher, tag. Tightened into one quiet band under the text column. */
-.news-item.tier-lead .news-prod { margin: 0 0 10px; font-size: 12px; }
-.news-item.tier-lead .news-meta { margin-top: 12px; }
-@media (max-width: 900px) {
-  .news-item.tier-lead .news-card-body { grid-template-columns: minmax(0, 1fr); }
-  .news-item.tier-lead .news-card-img,
-  .news-item.tier-lead .news-synth { grid-column: 1; grid-row: auto; margin: 12px 0 14px; }
-}
-/* Publisher images on the LEAD only. At band height on a secondary row a
-   hot-linked photo is a colour smear carrying no information, it makes every
-   mid row compete with the lead, and it costs a network request and a
-   hot-link failure mode per card. One photo on the page, where it is big
-   enough to read. */
-.news-item.tier-mid .news-card-img { display: none; }
-.news-item.tier-lead .news-card-img {
-  width: 100%; height: 168px; border-radius: 3px; margin-bottom: 12px;
-  filter: brightness(.92) saturate(.95); border-bottom: none;
-}
-
-/* v48 — the synthesised visual, for headlines whose publisher ships no photo.
-   Built only from fields already on the card (commodity, chokepoint, corridor,
-   tonnage), so it informs rather than decorates. Two tint stops per subject
-   keep it recognisable at a glance without inventing a taxonomy colour system:
-   the tint is a label, not a scale. */
-.news-synth {
-  position: relative; overflow: hidden; border-radius: 6px;
-  background: linear-gradient(145deg,
-    color-mix(in srgb, var(--c1) 22%, var(--bg3)) 0%,
-    color-mix(in srgb, var(--c2) 32%, var(--bg1, #0f0f12)) 100%);
-  border: 1px solid color-mix(in srgb, var(--c1) 22%, var(--b2));
-  padding: 13px 15px 12px; margin-bottom: 10px;
-}
-/* A ruled-paper texture — pure CSS, no asset. Keeps a flat panel from reading
-   as an empty div. */
-.news-synth .nsv-grain {
-  position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background-image: repeating-linear-gradient(
-    -38deg, transparent 0 7px, color-mix(in srgb, var(--c1) 7%, transparent) 7px 8px);
-}
-.news-synth .nsv-kicker {
-  position: relative; font-size: 11px; letter-spacing:normal;
-  text-transform:none; color: color-mix(in srgb, var(--c1) 72%, var(--t2));
-  margin-bottom: 3px;
-}
-.news-synth .nsv-subject {
-  position: relative;
-  font-family: Geist, sans-serif;
-  font-size: 24px; line-height: 1.1; font-weight: 600; letter-spacing: -.015em;
-  color: var(--t1);
-}
-.news-synth .nsv-route {
-  position: relative; margin-top: 7px; display: flex; flex-wrap: wrap;
-  align-items: baseline; gap: 4px;
-  font: 600 11px/1 Geist, sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-/* The two claim types, kept apart inside the card as they are on the row. */
-.news-synth .nsv-modeled { color: var(--t3); margin-right: 4px; font-weight: 400; }
-.news-synth .nsv-modeled-note {
-  margin-left: 7px; font-size: 11px; letter-spacing:normal; color: var(--t3);
-  opacity: .8; text-transform:none;
-}
-.news-synth .nsv-route-label {
-  display: block; font: 400 11px/1 var(--sans, inherit); letter-spacing:normal;
-  text-transform:none; color: var(--t3); margin-bottom: 5px; opacity: .8;
-}
-.news-synth .nsv-iso { color: var(--t2); margin-right: 6px; letter-spacing:normal; }
-.news-synth .nsv-kt  { color: var(--t1); }
-.news-synth .nsv-route > * + * { margin-left: 0; }
-.news-synth .nsv-dot { color: var(--t3); margin: 0 3px; }
-/* v49 — DEMOTED TO LEAD-ONLY, on the evidence.
-   FT does not build a card for a story with no photograph: the teaser drops
-   the image container and the headline claims the full width. Because rows are
-   delimited by a hairline rather than a card boundary, an image-less row is
-   structurally identical to an imaged one — no hole, no second visual class.
-   36 synthesised cards interleaved with 55 photos created exactly the
-   competing rhythm that warns against: two feeds spliced together, with cards
-   pulling rank they had not earned (several were tail rows ranked 60th).
-   The lead is the one place it is justified — there a tonnage/route card IS
-   the story's content rather than decoration, and it matches FT's own
-   tinted-ground treatment for promoted no-photo items. */
-.news-item.tier-lead .news-synth {
-  min-height: 150px; padding: 20px 22px; margin: 12px 0 0; border-radius: 2px;
-}
-.news-item.tier-lead .news-synth .nsv-subject {
-  font-family: Geist, sans-serif;
-  font-size: 30px; font-weight: 400;
-}
-.news-item.tier-lead .news-synth .nsv-kicker { font-size: 11px; margin-bottom: 5px; }
-.news-item.tier-mid .news-synth,
-.news-item.tier-tail .news-synth { display: none; }
-/* FT's only radius token is 0.125rem. Nothing on this page should be rounder. */
-.news-item.tier-lead .news-card-img { border-radius: 2px; }
-
-/* v50 — the row thumbnail. FT's list rows carry a 75x75 square; the rule that
-   keeps mixed media coherent is that every row has the same slot, so a
-   generated tile and a publisher photo occupy identical geometry. */
-.news-thumb {
-  background-size: cover; background-position: center;
-  border-radius: 2px; flex-shrink: 0;
-}
-.news-thumb-gen { background-size: cover; }
-/* Mid rows: text left, thumb right, aligned to the top of the block. */
-.news-item.tier-mid .news-card-body {
-  display: grid; grid-template-columns: minmax(0, 1fr) 132px;
-  column-gap: 20px; align-items: start;
-}
-.news-item.tier-mid .news-card-body > * { grid-column: 1; min-width: 0; }
-.news-item.tier-mid .news-thumb {
-  grid-column: 2; grid-row: 1 / span 8; align-self: start;
-  width: 132px; aspect-ratio: 16 / 9; margin-top: 3px;
-}
-/* Tail rows: FT's 75x75 square, scaled to this page's density. */
-.news-item.tier-tail .news-card-body {
-  display: grid; grid-template-columns: minmax(0, 1fr) 62px;
-  column-gap: 16px; align-items: start;
-}
-.news-item.tier-tail .news-card-body > * { grid-column: 1; min-width: 0; }
-.news-item.tier-tail .news-thumb {
-  grid-column: 2; grid-row: 1 / span 4; align-self: start;
-  width: 62px; height: 62px; margin-top: 2px;
-}
-/* The lead already carries a 16:9; it must not also grow a thumb. */
-.news-item.tier-lead .news-thumb { display: none; }
-@media (max-width: 700px) {
-  .news-item.tier-mid .news-card-body { grid-template-columns: minmax(0, 1fr) 96px; }
-  .news-item.tier-mid .news-thumb { width: 96px; }
-}
-
-/* Tier 3 — the tail. Two lines of text, no furniture: the kicker carries the
-   timestamp, the rail carries the tonnage, and the standfirst is DELETED (not
-   shrunk) because its absence is what marks the tier. */
-.news-item.tier-tail .news-body-wrap { padding: 9px 0 10px 16px; }
-.news-item.tier-tail .news-card-img,
-.news-item.tier-tail .news-prod,
-.news-item.tier-tail .news-exposure,
-.news-item.tier-tail .news-meta { display: none; }
-.news-item.tier-tail .news-kt { padding-top: 10px; font-size: 12px; }
-.news-item.tier-tail .news-kicker { margin-bottom: 4px; }
-
-/* Section break between tiers — one rule, not a header per day. */
-/* Starts at the body column, not column 1: spanning all three tracks drew its
-   border straight through the rail hairline. That was invisible while the rail
-   itself was broken; it is not any more. */
-/* v49 — the section rule. FT's standard section-front device and the highest
-   value structural borrow available: a heavy rule, a tight gap, an uppercase
-   label. On dark, a 3px near-white rule is the correct inversion of FT's black
-   — structural, never an accent colour. Full-bleed across rail AND content,
-   because the ledger reads across both. Used exactly twice on this page (above
-   the mid block, above the tail); everything else is a hairline. The restraint
-   is what separates a section front from a settings page. */
-.news-tierbreak {
-  grid-column: 1 / -1; margin: 34px 0 14px; padding-top: 10px;
-  border-top: 3px solid var(--t1);
-  font-size: 11px; font-weight: 600; letter-spacing:normal;
-  text-transform:none; color: var(--t1);
-}
-
-/* One orchestrated motion moment: rows post like a tape printing, capped so the
-   fold settles in ~300ms and row 91 does not animate two seconds later. */
-@keyframes newsPost { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-.news-body-wrap { animation: newsPost .3s cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--i, 0) * 20ms); }
-@media (prefers-reduced-motion: reduce) { .news-body-wrap { animation: none; } }
-@media (max-width: 640px) {
-  /* The painted rail must move with the column. Narrowing the track to 54px
-     while leaving background-position at 76px left the hairline floating in
-     the middle of the text. */
-  .news-stream { grid-template-columns: 54px 1px minmax(0, 1fr);
-                 background-position: 54px 0, 0 0; }
-  .news-kt { white-space: normal; text-align: right; }
-  .news-body-wrap { padding-left: 11px; }
-}
-
-.news-card-img {
-  height: 36px; background-size: cover; background-position: center;
-  flex-shrink: 0; filter: brightness(.82) saturate(1.1);
-  border-bottom: 1px solid var(--b1);
-}
-.news-card-body { padding: 7px 9px 8px; flex: 1; display: flex; flex-direction: column; }
-
-/* The corridor line stays the loudest element — it is the thing a feed
-   reader cannot give you. Small, but coloured and first. */
-/* v47 — the exposure line is the anchor of this page: it is the only thing here
-   a plain feed reader could not produce. It was set at 9px uppercase with wide
-   tracking, which is a LABEL treatment — it tells the eye "chrome, skip me" —
-   while the AI affordance beside it was 11px in a bordered amber box. The
-   provenance hierarchy was exactly inverted: model prose outweighed sourced
-   tonnage. "This headline reaches DEU 340 kt via NLD" is a sentence, and
-   setting it as one is what makes it read as the point of the card. */
-.news-exposure {
-  font-size: 12px; font-weight: 500; letter-spacing: 0;
-  text-transform: none; color: var(--t2);
-  margin-bottom: 6px; line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-.news-exposure .news-exp-verb { color: var(--t3); }
-.news-exposure .news-exp-iso { color: var(--t1); font-weight: 600; }
-.news-exposure .news-exp-kt {
-  color: var(--t1); font-variant-numeric: tabular-nums; font-weight: 700;
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size: 12px;
-}
-/* The hop that makes a downstream corridor legible. Deliberately quiet: it is
-   context for the ISO beside it, not a third competing figure. */
-.news-exposure .news-exp-via {
-  color: var(--t3); font-size: 11px; font-weight: 400;
-}
-.news-exposure .news-exp-entry { white-space: nowrap; }
-.news-exposure .news-exp-sep { color: var(--b3); margin: 0 5px; }
-/* Directness is a property of ONE corridor entry, never of the line. */
-.news-exposure .news-exp-iso.direct { color: #c9a957; }
-/* The tilde marks the country match as MODELED. The tonnage beside it is
-   sourced; the claim that this headline is ABOUT that country is not. One
-   glyph rather than a badge, because 50 badges is the uniform-weight problem
-   this page was built to avoid. */
-.news-exposure .news-modeled { color: var(--t3); font-weight: 400; cursor: help; }
-
-.news-headline {
-  font-size: var(--fs-prose); font-weight: 600; line-height: 1.32; color: var(--t1);
-  text-decoration: none; display: block; flex: 1;
-}
-.news-headline:hover { color: #8aa6c4; }
-
-
-/* Production context — the "and what do they actually grow" line. Sourced
-   from USDA PSD, so it is visually distinct from the modeled corridor line. */
-.news-prod {
-  font-size: 11px; line-height: 1.45; color: var(--t-meta, var(--t3));
-}
-.news-prod b { color: var(--t2); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.news-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-  font-size: 11px; color: var(--t-meta, var(--t3)); margin-top: 5px;
-}
-.news-meta .news-src { color: var(--t2); font-weight: 500; }
-/* v47 — model-written prose on a news card. Deliberately set apart from the
-   card's sourced fields (exposure tonnages) and its modeled ones (matched
-   commodities): a third provenance class needs a third visual treatment, and
-   the counter-label stays legible while collapsed. */
-/* v47 — this started as a 9.5px line at the bottom of the card and was
-   effectively invisible: the first one sat more than a screen down and read as
-   card furniture. It is now an obvious affordance ABOVE the meta row, tinted
-   with the same amber the interpretation block uses elsewhere, so the reader
-   can tell at a glance which cards carry model-written context. */
-.news-interp { margin-top: 7px; }
-/* ── v51 — the per-country headline block ─────────────────────────────────
-   Same vocabulary as the news tab so a reader moving between them is not
-   learning a second visual language: serif headline, claret commodity kicker,
-   sourced tonnage in var(--t1), thumbnail at the row's left. */
-
-/* v50 — the per-article note. One sentence, inline, with a two-letter
-   provenance mark rather than a badge: at one per row a badge is noise, but the
-   reader still has to be able to tell model-written from build-computed at a
-   glance. AI/CALC carries that in four characters. */
-.news-note {
-  display: flex; align-items: baseline; gap: 8px; margin: 8px 0 0;
-  font-size: var(--fs-prose); line-height: 1.45; color: var(--t2);
-}
-.news-note-mark {
-  flex-shrink: 0; font-size: 11px; font-weight: 700; letter-spacing:normal;
-  padding: 2px 4px; border-radius: 2px; cursor: help;
-  color: #d4894a; border: 1px solid rgba(196,122,60,.4);
-}
-.news-note-text { font-variant-numeric: tabular-nums; }
-
-/* v47 — DEMOTED, deliberately, after being over-promoted.
-   The previous pass made this a bordered amber box because the interpretation
-   was hard to find. That fixed discoverability and broke something worse: on 38
-   of 91 cards the loudest object became the model-written block, while the
-   sourced exposure line sat at 9px grey. A skeptical analyst reading that card
-   concludes the product is about the LLM. Discoverability now comes from
-   coverage (38 cards, first one at the top) and from the amber convention —
-   not from outshouting sourced data. Borderless text affordance; the tinted
-   panel survives on the EXPANDED content only, where it belongs. */
-.news-interp > summary {
-  cursor: pointer; font-size: 11px; font-weight: 500; color: #c47a3c;
-  letter-spacing:normal; padding: 6px 0; list-style: none;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-  background: none; border: none;
-  transition: color .12s ease;
-}
-.news-interp > summary::-webkit-details-marker { display: none; }
-.news-interp > summary::before { content: '▸'; font-size: 11px; opacity: .8; }
-.news-interp[open] > summary::before { content: '▾'; }
-.news-interp > summary:hover { color: #d4894a; }
-/* Contrast: was #c47a3c at opacity .85 over a tint => 3.99:1, failing AA — on
-   the provenance label itself, which is the last string that should be hard to
-   read. #d4894a at full opacity is ~5.2:1. */
-.news-interp-counter {
-  font-size: 11px; letter-spacing:normal; text-transform:none;
-  color: #d4894a; border: 1px solid rgba(196,122,60,.35);
-  border-radius: 2px; padding: 0 4px; white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-/* v47 — focus-visible. The news surface had none, against an established
-   convention elsewhere in this file (.ctr-more > summary:focus-visible at 1009,
-   .ctr-link at 1048, .viewswitch-btn at 571). The <summary> has its native
-   marker removed, so without this a keyboard user gets no disclosure affordance
-   at all. #8aa6c4 on --bg2 is 7.4:1, well past the 3:1 indicator floor. */
-.news-headline:focus-visible,
-.news-today-hl:focus-visible,
-.news-interp > summary:focus-visible,
-.news-chip:focus-visible {
-  outline:2px solid var(--accent); outline-offset: 3px; border-radius: 3px;
-}
-.news-meta { font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) {
-  .news-masthead { padding: 14px 14px 12px; }
-  .news-masthead-rule { display: none; }
-  .news-masthead-date, .news-interp-counter { white-space: normal; }
-  .news-chiprow { position: relative; }
-  .news-more { position: static; }
-  .news-more-pop { left: 0; right: 0; width: auto; max-width: none; }
-  .news-item.tier-mid .news-headline { font-size: 18px; line-height: 22px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .news-item:hover { transform: none; }
-  .news-interp > summary { transition: none; }
-}
-.news-tag {
-  padding: 1px 5px; border-radius: 2px; font-size: 11px;
-  letter-spacing:normal; text-transform:none; cursor: help;
-  background: var(--bg3); border: 1px solid var(--b2); color: var(--t2);
-}
-.news-tag .news-modeled { color: var(--t3); margin-right: 2px; font-weight: 400; }
-.news-no-corridor {
-  font-size: var(--fs-prose); font-style: italic; color: var(--t3);
-  margin-bottom: 4px; line-height: 1.45;
-}
-
-/* Auto-refresh pulse, same idea as the disturbances spinner. */
-.news-refresh-dot {
-  width: 5px; height: 5px; border-radius: 50%; background: #6ba36b;
-  display: inline-block; opacity: .75;
-}
-.news-refresh-dot.loading {  background: #c9a957; }
-
-.news-rail { position: sticky; top: 14px; }
-.news-rail-card { padding: 16px 18px; }
-.news-lb-row {
-  display: grid; grid-template-columns: minmax(0,1fr) auto;
-  gap: 8px; align-items: baseline;
-  padding: 7px 0; border-bottom: 1px solid var(--b1);
-}
-.news-lb-row:last-of-type { border-bottom: none; }
-.news-lb-name { font-size: 12px; color: var(--t1); }
-.news-lb-sub { font-size: 11px; color: var(--t3); }
-.news-lb-kt {
-  font-size: 12px; color: var(--t1); font-variant-numeric: tabular-nums;
-  font-weight: 600; white-space: nowrap;
-}
-.news-rail-foot {
-  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--b1);
-  font-size: var(--fs-prose); line-height: 1.55; color: var(--t-meta, var(--t3));
-}
-.news-empty { padding: 28px 0; text-align: center; color: var(--t3); font-size: 12px; }
 
 /* Ocean. v80 — #262626 was CARTO's raster water colour, carried over after the
    raster base was dropped. Against near-black land it was a value difference
@@ -4481,17 +3725,41 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 .ds-l { margin:8px 0; padding-left:16px; font-size:13px; line-height:1.5; color:var(--t2); }
 #disturbances-body :focus-visible, #tab-livedata :focus-visible, #source-health-modal :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 @media (max-width:860px) { .ds-i { padding-right:0; } .ds-i li { grid-template-columns:16px minmax(0,1fr); } .ds-i li > small { grid-column:2; } .is-dist .ew-r > :not(.c-who):not(.c-tg) { margin-left:0; } .is-dist .c-st:empty, .is-dist .c-feel:empty { display:none; } }
-/* prices */
-.ew-t.is-pr thead th { width:auto; } .ew-t.is-pr thead th:nth-child(1) { width:22%; } .ew-t.is-pr thead th:nth-child(n+2):nth-child(-n+4) { width:13%; } .ew-t.is-pr thead th:nth-child(5) { width:22%; }
-.ew-t.is-pr .n { text-align:right; padding-right:32px; } .is-flat { cursor:default !important; } .ew-r.is-flat:hover > * { background:none; }
-.is-pr .ew-r > * { vertical-align:middle; font-size:14px; } .is-pr .ew-r th { font-weight:500; } .is-pr .ew-r .n b { font-weight:600; } .is-pr .c-src { font-size:12px; color:var(--t2); }
-.ew-t.is-2 { margin-top:32px; } .pr-s { display:none; } .pr-l { display:block; width:100%; max-width:220px; height:28px; overflow:visible; } .pr-l path { fill:none; stroke:var(--t2); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+/* 2026-12-26: prices (js/fs-live.js). One change bar for prices, local staples and ships: gold right of the line is a rise, blue left of it a fall. */
+#tab-livedata .page-header { margin-bottom:16px; } #tab-livedata .viewswitch { margin-bottom:0; } @media (max-width:640px) { #datastatus-pill-count { display:none !important; } }
+.lv-k { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin:24px 0 4px; font-size:13px; color:var(--t2); }
+.lv-k button { min-height:32px; padding:0; border:0; border-bottom:2px solid transparent; background:none; color:var(--t2); font:500 13px/1.4 'Geist',sans-serif; cursor:pointer; } .lv-k button:hover { color:var(--t1); } .lv-k button[aria-pressed="true"] { color:var(--t1); border-bottom-color:var(--accent); }
+.lv-t { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; line-height:1.4; color:var(--t1); font-variant-numeric:tabular-nums; }
+.lv-t thead :is(th,td) { padding:8px 16px 8px 0; border-bottom:1px solid var(--b2); font-size:12px; font-weight:400; color:var(--t2); text-align:left; vertical-align:bottom; }
+.lv-t thead :is(th,td):nth-child(1) { width:31%; } .lv-t thead :is(th,td):nth-child(2) { width:10%; } .lv-t thead :is(th,td):nth-child(3) { width:20%; }
+.lv-t tbody :is(th,td) { padding:8px 16px 8px 0; border-bottom:1px solid var(--b1); vertical-align:middle; font-weight:400; text-align:left; } .lv-t tbody th { font-weight:500; }
+.lv-t .n { text-align:right; } .lv-t .lv-v { font-weight:600; } .lv-t .lv-bar { padding-left:8px; } .lv-t .lv-c { color:var(--t2); } .lv-t .lv-c.is-k { color:var(--t1); font-weight:600; } .lv-t thead .is-k { color:var(--t1); } .lv-c span, .lv-u { display:none; }
+.lv-t small, .lv-t em { display:block; font-size:12px; font-weight:400; font-style:normal; color:var(--t2); } .lv-t .lv-ln { padding-right:0; } .lv-t .is-old > * { color:var(--t3); } .lv-t .is-old .lv-l { opacity:.5; }
+.lv-b { position:relative; display:block; height:12px; } .lv-b i { position:absolute; top:2px; bottom:2px; } .lv-b .is-up { background:var(--r1); } .lv-b .is-dn { background:var(--accent); } .lv-b u { position:absolute; top:-3px; bottom:-3px; width:1px; background:var(--t2); }
+.lv-l { display:block; width:100%; height:28px; overflow:visible; } .lv-l path { fill:none; stroke:var(--t2); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+.lv-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 48px; margin-top:16px; align-items:start; } .lv-p { margin:0 0 8px; font-size:13px; line-height:1.5; color:var(--t2); }
+.lv-m { list-style:none; margin:0; padding:0; border-top:1px solid var(--b2); font-variant-numeric:tabular-nums; } .lv-m li { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 48px; gap:0 12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--b1); font-size:14px; line-height:1.4; color:var(--t1); }
+.lv-m b { font-weight:600; text-align:right; } .lv-m small { grid-column:1 / -1; font-size:12px; color:var(--t2); } .lv-m .is-old { color:var(--t3); }
+.lv-go { margin:24px 0 0; font-size:13px; color:var(--t2); } .lv-go a { color:var(--accent); text-underline-offset:3px; }
+@media (max-width:860px) { .lv-2 { grid-template-columns:minmax(0,1fr); } .lv-t, .lv-t tbody, .lv-t tr { display:block; } .lv-t thead, .lv-t .lv-ln { display:none; }
+  .lv-t tbody tr { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px 0; padding:8px 0; border-bottom:1px solid var(--b1); } .lv-t tbody :is(th,td) { padding:0; border:0; } .lv-t tbody th { grid-column:1 / 5; } .lv-t .lv-v { grid-column:5 / 7; align-self:start; } .lv-t .lv-bar { grid-column:1 / -1; padding:4px 0; }
+  .lv-t .lv-c { grid-column:span 2; font-size:12px; text-align:left; } .lv-c span { display:block; font-weight:400; color:var(--t2); } .lv-u { display:block; margin:16px 0 0; font-size:12px; color:var(--t2); } .lv-t .lv-c:nth-child(6) { text-align:right; } .lv-t.is-fao .lv-c { grid-column:span 3; } .lv-t.is-fao .lv-c:nth-child(5) { text-align:right; } .lv-t .is-old .lv-bar { display:none; } }
+/* Trade news (js/fs-news-page.js) */
+#subview-news .page-header { margin-bottom:16px; } #news-body { max-width:1120px; }
+.nw-f { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; } .nw-f input { flex:1 1 220px; min-width:0; min-height:32px; padding:4px 12px; border:1px solid var(--b2); border-radius:3px; background:var(--bg1); color:var(--t1); font:13px 'Geist',sans-serif; } .nw-f input::placeholder { color:var(--t2); } .nw-f select { flex:0 1 auto; max-width:220px; }
+.nw-top, .nw-r { display:grid; grid-template-columns:104px minmax(0,1fr); gap:4px 24px; padding:16px 0; border-top:1px solid var(--b2); } .nw-top.has-img { grid-template-columns:104px minmax(0,1fr) 280px; } .nw-top img { width:100%; aspect-ratio:3 / 2; object-fit:cover; }
+.nw-w { font-size:12px; line-height:1.5; color:var(--t2); } .nw-w b { display:block; font-size:13px; font-weight:500; color:var(--t1); } .nw-w span { display:block; }
+.nw-top h3 { margin:0; font-size:18px; font-weight:600; line-height:1.35; } .nw-top.has-img h3 { font-size:24px; line-height:1.25; } .nw-h { color:var(--t1); text-decoration:none; text-wrap:pretty; } a.nw-h:hover { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+.nw-m { margin:4px 0 0; font-size:12px; line-height:1.5; color:var(--t2); } .nw-top ul { margin:12px 0 0; padding-left:16px; font-size:14px; line-height:1.5; color:var(--t1); max-width:72ch; } .nw-top li + li { margin-top:4px; }
+.nw-l { list-style:none; margin:0; padding:0; } .nw-r { grid-template-columns:104px minmax(0,1.7fr) minmax(0,1fr); padding:8px 0; border-top:1px solid var(--b1); font-size:14px; line-height:1.45; } .nw-r .nw-m { margin:0; } .nw-r .nw-w b { display:inline; } .nw-r .nw-w span { display:none; } .nw-r .nw-h { font-weight:500; }
+.is-old .nw-h, .is-old .nw-w b { color:var(--t2); } #news-body :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:760px) { .nw-top, .nw-top.has-img, .nw-r { grid-template-columns:minmax(0,1fr); gap:4px; } .nw-top.has-img h3 { font-size:18px; } .nw-top img { order:-1; aspect-ratio:2 / 1; margin-bottom:8px; } .nw-w b, .nw-top .nw-w b { display:inline; } .nw-top .nw-w span { display:inline; margin-left:8px; } .nw-r { padding:12px 0; } .nw-f input { flex-basis:100%; min-height:40px; } .nw-f select { flex:1 1 40%; max-width:none; min-height:40px !important; } }
 /* feed status */
-.fd-dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 32px; margin:16px 0 24px; padding:12px 0; border:1px solid var(--b2); border-width:1px 0; } .fd-dl dt { font-size:12px; color:var(--t2); } .fd-dl dd { margin:4px 0 0; font-size:16px; font-weight:600; line-height:1.4; color:var(--t1); font-variant-numeric:tabular-nums; } .fd-dl small { display:block; font-size:12px; font-weight:400; color:var(--t2); } .fd-dl a { color:var(--accent); font-weight:400; font-size:14px; }
+.fd-gs { border-top:1px solid var(--b2); } .fd-g { border-bottom:1px solid var(--b1); } .fd-g > summary { display:grid; grid-template-columns:16px minmax(0,1fr) minmax(0,2fr); gap:0 8px; align-items:baseline; padding:12px 0; cursor:pointer; list-style:none; font-size:14px; font-weight:500; line-height:1.4; color:var(--t1); } .fd-g > summary::-webkit-details-marker { display:none; } .fd-g > summary::before { content:''; width:6px; height:6px; border:solid var(--t2); border-width:0 1.5px 1.5px 0; transform:rotate(-45deg); align-self:center; } .fd-g[open] > summary::before { transform:rotate(45deg); } .fd-g > summary small { font-size:13px; font-weight:400; color:var(--t2); } .fd-g > summary b { font-weight:600; color:var(--t1); } .fd-g > table { margin:0 0 16px 24px; width:calc(100% - 24px); } .fd-g .fd-t { table-layout:fixed; } .fd-g th:nth-child(1) { width:36%; } .fd-g th:nth-child(2) { width:14%; } .fd-g th:nth-child(3) { width:20%; } .fd-g .fd-t td { white-space:normal !important; }
 .fd-need { margin:16px 0 24px; } .fd-need h3 { margin:0 0 4px; font-size:16px; font-weight:600; line-height:1.4; color:var(--t1); } .fd-need ul { list-style:none; margin:0; padding:0; border-top:1px solid var(--b2); } .fd-need li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:4px 24px; padding:8px 0; border-bottom:1px solid var(--b1); font-size:13px; line-height:1.45; color:var(--t2); } .fd-need b { display:block; font-weight:600; color:var(--t1); } .fd-need p { margin:0; } .fd-need p + p { color:var(--t2); }  .fd-need p:first-child { color:var(--t1); }
 .fd-t { width:100%; border-collapse:collapse; font-size:13px; line-height:1.45; color:var(--t2); font-variant-numeric:tabular-nums; } .fd-t th { padding:8px 16px 8px 0; text-align:left; font-size:12px; font-weight:400; color:var(--t2); border-bottom:1px solid var(--b2); } .fd-t td { padding:8px 16px 8px 0; vertical-align:top; border-bottom:1px solid var(--b1); } .fd-t b { display:block; font-weight:500; color:var(--t1); } .fd-t small { display:block; font-size:12px; } .fd-t.ds-table td:nth-child(2), .fd-t.ds-table td:nth-child(3) { white-space:nowrap; } .fd-t.ds-table td:nth-child(1) { width:38%; } .fd-t .is-bad { font-weight:600; color:var(--t1); }
 .fd-m { width:min(680px,94vw); max-height:78vh; overflow:auto; background:var(--bg1); border:1px solid var(--b2); border-radius:6px; padding:16px 24px 24px; } .fd-m header { display:flex; align-items:center; justify-content:space-between; } .fd-m h2 { margin:0; font-size:18px; font-weight:600; color:var(--t1); } .fd-m header button { width:40px; height:40px; margin-right:-12px; border:0; border-radius:3px; background:none; color:var(--t2); font-size:18px; cursor:pointer; } .fd-m header button:hover { color:var(--t1); background:var(--bg3); } .fd-m > p { margin:0 0 16px; font-size:13px; line-height:1.5; color:var(--t2); } .fd-m .fd-t td:nth-child(n+2), .fd-m .fd-t th:nth-child(n+2) { white-space:nowrap; }
-@media (max-width:640px) { .fd-dl { grid-template-columns:repeat(2,minmax(0,1fr)); } .fd-need li { grid-template-columns:minmax(0,1fr); } .fd-m { padding:8px 16px 16px; } .is-pr thead { display:none; } .is-pr .pr-s { display:inline; font-size:11px; color:var(--t2); } .ew-t.is-pr caption { position:static; width:auto; height:auto; clip-path:none; text-align:left; font-size:14px; font-weight:600; color:var(--t1); padding-bottom:8px; } .ew-t.is-pr .ew-r { grid-template-columns:minmax(0,1fr) auto; padding:8px 0; } .ew-t.is-pr .ew-r > * { margin-left:0 !important; } .ew-t.is-pr .c-ln, .ew-t.is-pr .c-src { grid-column:1; } .ew-t.is-pr .n { padding-right:0; } .ew-t.is-pr .c-src { font-size:11px; } }
+@media (max-width:640px) { .fd-g > summary { grid-template-columns:16px minmax(0,1fr); } .fd-g > summary small { grid-column:2; } .fd-g > table { margin-left:0; width:100%; } .fd-g .fd-t.ds-table td { padding:0 0 0 24px !important; border:0; width:auto; } .fd-g .fd-t tr { border-top:1px solid var(--b1); } .fd-need li { grid-template-columns:minmax(0,1fr); } .fd-m { padding:8px 16px 16px; } }
 
 /* v79 — Commodity concentration LEDGER (replaces the boxed 5-col card grid).
    One scannable ruled row per commodity: who controls supply first, live
@@ -10302,7 +9570,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
 .tour-card-progress:empty { display: none; }
 .tour-card-actions { justify-content: flex-end; }
 /* The disclosure control and selected-country chip are controls, not capsules. */
-.news-more > summary, .hist-chip, .mrz-pill, #sp-nowcast-toggle { border-radius: 3px; }
+.hist-chip, .mrz-pill, #sp-nowcast-toggle { border-radius: 3px; }
 </style>
 
 <style id="stage-g-map-plates">
@@ -14686,7 +13954,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <!-- Live -->
   <button class="subnav-btn" data-tab="warning" data-sub-group="live" onclick="showTab('warning',this)" title="Crop regions where satellite and station readings point to a harvest problem; forecasts can only raise a level one step. Each level from a written rule.">Early warning</button>
   <button class="subnav-btn" data-tab="disturbances" data-sub-group="live" onclick="showTab('disturbances',this)" title="Full list of live food-security disturbances with sources, dates, severity.">Disturbances</button>
-  <button class="subnav-btn" data-tab="livedata" data-sub-group="live" onclick="showTab('livedata',this)" title="Market benchmarks, plus per-source health and last refresh for every data feed.">Sources<span class="subnav-audit-pill" id="datastatus-pill-count" style="display:none;margin-left:6px;padding:1px 5px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:700;letter-spacing:normal;text-transform:none;color:#6ba36b;background:rgba(107,163,107,0.14);border:1px solid rgba(107,163,107,0.35);border-radius:3px;"></span></button>
+  <button class="subnav-btn" data-tab="livedata" data-sub-group="live" onclick="showTab('livedata',this)" title="World and local food prices, and whether each data feed is up to date.">Prices &amp; data<span class="subnav-audit-pill" id="datastatus-pill-count" style="display:none;margin-left:6px;padding:1px 5px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:700;letter-spacing:normal;text-transform:none;color:#6ba36b;background:rgba(107,163,107,0.14);border:1px solid rgba(107,163,107,0.35);border-radius:3px;"></span></button>
   <!-- 2026-12-14: News is the "Trade news" sub-view of Disturbances; ?tab=news still opens it. -->
   <!-- About -->
   <button class="subnav-btn" data-tab="about" data-sub-group="about" onclick="showTab('about',this)" title="What FoodShield is, and the full open methodology behind every number.">About &amp; Method</button>
@@ -15147,55 +14415,9 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
         <button class="viewswitch-btn" id="viewbtn-news" role="tab" aria-selected="false" aria-controls="subview-news" title="Headlines from agriculture and commodity trade press, joined to the bilateral trade corridors they touch." onclick="showTab('news',this)">Trade news</button>
       </div>
       <div class="subview" id="subview-news" role="tabpanel" aria-labelledby="viewbtn-news">
-      <!-- v48 — the masthead.
-           Replaces a 34px page title, a two-line lede and a boxed provenance
-           banner that together pushed the first headline more than a screen
-           down. A newspaper does not explain itself above the fold; it prints
-           its name, the date, and the news.
-
-           The provenance text is COMPRESSED, not deleted. It is the page's
-           core disclosure — modeled attribution versus sourced tonnage — and
-           removing it would quietly weaken the one claim this project is most
-           careful about. It now sits as a one-line standing note with the full
-           text one click away, so it is always present and never a wall. -->
-      <div class="news-masthead">
-        <div class="news-masthead-bar">
-          <span class="news-masthead-name">Trade news</span>
-          <span class="news-masthead-rule"></span>
-          <span class="news-masthead-date" id="news-masthead-date"></span>
-          <span class="news-masthead-live">
-            <span id="news-refresh-dot" class="news-refresh-dot" title="Checks for a new edition every 5 minutes; editions are scheduled every 6 hours"></span>6-hourly
-          </span>
-        </div>
-        <p class="news-standfirst" id="news-lede">Loading headlines…</p>
-        <details id="news-provenance" class="news-prov">
-          <summary><span class="news-prov-dot"></span>Third-party claims, not measured data: how to read this page</summary>
-          <div class="news-prov-body">Each headline below is a claim by its
-          publisher; we link, we do not verify. Commodity and country attribution are
-          <em class="prov-modeled">modelled</em>: our keyword match on the headline.
-          Corridor tonnages are <em class="prov-sourced">sourced</em> from the bilateral
-          trade atlas. A headline <em>touching</em> a corridor is not a claim that it
-          moves prices.</div>
-        </details>
-      </div>
-
-      <div id="news-today" class="news-today"></div>
-
-      <div id="news-filters" class="news-filters"></div>
-
-      <div class="news-layout">
-        <div id="news-stream" class="news-stream"></div>
-        <aside class="news-rail">
-          <div class="card news-rail-card">
-            <div class="card-title"><span class="card-marker"></span> Most reached right now</div>
-            <div id="news-leaderboard"></div>
-            <div class="news-rail-foot">Ranked by how many current headlines touch a
-              corridor into that country. Volume is the largest single corridor
-              touched: not a sum, because adding wheat to palm oil gives a number
-              that means nothing.</div>
-          </div>
-        </aside>
-      </div>
+      <div class="page-header"><div class="page-title" role="heading" aria-level="1">Trade news</div></div>
+      <!-- Built by js/fs-news-page.js. -->
+      <div id="news-body"><p class="ew-ans2">Loading the headlines.</p></div>
       </div><!-- /#subview-news -->
 
       <div class="subview active" id="subview-disturbances" role="tabpanel" aria-labelledby="viewbtn-disturbances">
@@ -15507,12 +14729,12 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <div id="tab-livedata" class="tab-page">
     <div class="content-page">
       <div class="page-header">
-        <div class="page-title" role="heading" aria-level="1">Sources</div>
-        <div class="page-sub">Every six hours<span id="ds-last-refresh"></span></div>
+        <div class="page-title" role="heading" aria-level="1">Prices and data status</div>
+        <div class="page-sub"><span id="ds-last-refresh"></span></div>
       </div>
       <div class="viewswitch" role="tablist" aria-label="Data views">
-        <button class="viewswitch-btn active" id="viewbtn-livedata" role="tab" aria-selected="true" aria-controls="subview-livedata" onclick="showTab('livedata',this)">Benchmarks</button>
-        <button class="viewswitch-btn" id="viewbtn-datastatus" role="tab" aria-selected="false" aria-controls="subview-datastatus" title="Per-source health, last refresh and what each pipeline feeds: full audit of the live data layer." onclick="showTab('datastatus',this)">Feed status</button>
+        <button class="viewswitch-btn active" id="viewbtn-livedata" role="tab" aria-selected="true" aria-controls="subview-livedata" onclick="showTab('livedata',this)">Prices</button>
+        <button class="viewswitch-btn" id="viewbtn-datastatus" role="tab" aria-selected="false" aria-controls="subview-datastatus" title="Per-source health, last refresh and what each pipeline feeds: full audit of the live data layer." onclick="showTab('datastatus',this)">Data status</button>
       </div>
 
       <!-- v79 — scope narrowed to the market-benchmark layer. Risk distribution
@@ -21889,7 +21111,7 @@ function sourceIssueRows() {
       return { key, label: r.label || key, status: r.status, reason: (plan && r.missed.reason) || r.reason || '',
         last: r.generated_at || null, lastOk: r.last_ok_at || null, plan, fault: r.missed?.kind === 'fault' };
     })
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => (a.status === 'ok') - (b.status === 'ok') || a.label.localeCompare(b.label));
 }
 function sourceIssueDate(ts) {
   const d = ts ? new Date(ts) : null;
@@ -21899,6 +21121,13 @@ function sourceIssueDate(ts) {
    'cap' = our own time limit ran out, null = the source answered with something we could not use. */
 function sourceIssueCause(r) {
   const t = String(r.reason || '').split('; previous file:')[0];
+  /* A partly filled feed: the collector writes how many countries have a reading and which are missing. */
+  const part = /(\d+) of (\d+) listed countries have a reading(?: \(missing: ([A-Z, ]+?)(?: \+(\d+) more)?\))?/.exec(t);
+  if (part) {
+    const iso = (part[3] || '').split(', ').filter(Boolean), more = iso.slice(5).length + Number(part[4] || 0), name = i => (typeof _nameFromISO === 'function' && _nameFromISO(i)) || i;
+    return { kind: null, text: `${/budget ran out/.test(t) ? 'the refresh ran out of time' : 'the source answered only in part'}, so only ${part[1]} of ${part[2]} countries have a value`
+      + (iso.length ? ` (missing: ${iso.slice(0, 5).map(name).join(', ')}${more ? ` and ${more} more` : ''})` : '') };
+  }
   if (/newer file was seen/.test(t)) return { kind: null, text: 'a newer file is out, but we could not read it yet' };
   if (/only \d+ (bytes|chars)|empty|pars|unreadable|not a zip|BadZip|no usable rows/i.test(t)) return { kind: null, text: 'the source sent an incomplete file' };
   if (/\b40[13]\b|Forbidden|Unauthorized/.test(t)) return { kind: null, text: 'the source refused our request' };
@@ -21906,7 +21135,8 @@ function sourceIssueCause(r) {
   if (/\b429\b/.test(t)) return { kind: null, text: 'the source limits how often we may ask' };
   if (/\b5\d\d (Server )?Error|HTTP 5\d\d|\b50[0234]\b/.test(t)) return { kind: null, text: 'the source had a fault of its own' };
   if (/refresh timed out after|out of time/.test(t)) return { kind: 'cap', text: 'the refresh ran out of time' };
-  if (/Max retries|Timeout|timed out|ConnectionError|RemoteDisconnected|failed after \d+ attempts: HTTPS?Connection/i.test(t)) return { kind: 'net', text: 'the source did not answer' };
+  if (/temporarily unavailable/.test(t)) return { kind: 'net', text: 'the source was temporarily unavailable' };
+  if (/NoAnswer\b|Max retries|Timeout|timed out|ConnectionError|RemoteDisconnected|failed after \d+ attempts: HTTPS?Connection/i.test(t)) return { kind: 'net', text: 'the source did not answer' };
   if (/^last refresh failed|\w(Error|Exception)\b/.test(t)) return { kind: null, text: 'the last refresh failed' };
   return { kind: null, text: t.replace(/\.$/, '') || sourceStatusLabel(r.status).toLowerCase() };
 }
@@ -21946,12 +21176,13 @@ function sourceIssueGroups() {
 function sourceManifestEntry(key) {
   return LIVE.manifest?.sources?.[key] || null;
 }
-/* The same list on the Feed status page and in the dialog: the feed, what went wrong, and what the reader sees meanwhile. */
+/* The same list on the Data status page and in the dialog: the feed, what went wrong, and what the reader sees meanwhile. */
 function sourceNeedHtml() {
   const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), up = t => t.charAt(0).toUpperCase() + t.slice(1);
   return sourceIssueGroups().map(g => `<section class="fd-need"><h3>${e(g.head)}</h3><ul>${g.rows.map(r => {
     const t = sourceIssueText(r), i = t.indexOf('. '), why = i > 0 ? t.slice(0, i + 1) : t, then = i > 0 ? t.slice(i + 2) : '';
-    return `<li title="${e(r.reason)}"><div><b>${e(r.label)}</b>${sourceStatusLabel(r.status)}</div><div><p>${e(up(why))}</p>${then ? `<p>${e(then)}</p>` : ''}</div></li>`; }).join('')}</ul></section>`).join('');
+    const use = r.plan?.affects || LIVE.manifest.sources[r.key]?.schedule?.affects || dataStatusFeedsDescription(r.key, LIVE.manifest.sources[r.key]);
+    return `<li title="${e(r.reason)}"><div><b>${e(r.label)}</b>${r.status === 'ok' ? 'Missed its last check' : sourceStatusLabel(r.status)}</div><div><p>${e(up(why))}</p>${then ? `<p>${e(then)}</p>` : ''}${/Affected: /.test(t) ? '' : `<p>Used for: ${e(use)}.</p>`}</div></li>`; }).join('')}</ul></section>`).join('');
 }
 function sourceStatusLabel(status) {
   return ({
@@ -22078,7 +21309,7 @@ function showLiveStatusDialog() {
   modal.id = 'source-health-modal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:3000;padding:16px;';
   modal.innerHTML = `
-    <div class="fd-m"><header><h2>Feed status</h2><button type="button" aria-label="Close source health">×</button></header>
+    <div class="fd-m"><header><h2>Data status</h2><button type="button" aria-label="Close source health">×</button></header>
       <p>${summary ? sourceHealthCounts(summary).text + '.' : 'The source list is still loading.'}${summary && summary.loaded_at ? ` Refreshed ${formatAge(summary.loaded_at) || formatSnapshotTime(summary.loaded_at)}.` : ''}${rows && !need ? ' No feed needs attention.' : ''}</p>
       ${need}
       ${rows ? `<table class="fd-t"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Refreshed</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
@@ -22107,73 +21338,89 @@ function showLiveStatusDialog() {
 // What each source feeds — narrative descriptions to help reviewers connect
 // a JSON file back to the user-facing surface. Keyed by manifest source-key.
 const DATASTATUS_FEEDS = {
-  wfp_country:   'Per-country FX 90d + child stunting/wasting, derived from fx_rates + World Bank · feeds nowcast Δ',
-  ipc:           'IPC Phase 3+ classifications · feeds country panel + crisis flags',
-  worldbank_wdi: 'Most-recent-value-per-indicator World Bank WDI · structural FDRS reference',
-  worldbank_pink_sheet: 'Monthly commodity benchmarks · powers Live Data + commodity cards',
-  fao_ffpi:      'FAO Food Price Index · the headline number on the Data tab (Live Data view)',
-  eurostat_food: 'EU 27 monthly food HICP · food-inflation signal for European countries',
-  faostat_food:  'FAOSTAT food CPI · steps 4 and 5 of the food-inflation chain (after RTFP, Eurostat and IMF)',
-  reliefweb_alerts: 'Humanitarian alerts (Food & Nutrition theme) · Disturbances tab',
-  comtrade_exports: 'UN Comtrade export destinations by crop · buyers on the El Niño crop pages',
-  comtrade_staples: 'UN Comtrade staples imports for {n|20} priority importers · USD values on the Commodities tab, supplier-concentration input to c[1]',
-  feeding_america_states: 'US state food-insecurity % · 70% of each US state’s base score (annual, May)',
-  openmeteo:     'Past-14-day precipitation + temperature anomaly · weather extremes signal',
-  openmeteo_flood: 'River discharge anomalies for flood-exposed countries · flood signal',
-  usgs_water:    '17 major US river gages · drought/flood signal for US',
-  openaq:        'PM2.5 background air quality · labour & crop stress signal',
-  wb_wfso:       'World Bank Food Security Outlook (baseline + downside projections)',
-  net_food_trade: 'FAOSTAT net agri-food trade balance · country panel + commodity rows',
-  imf_food_cpi:  'IMF food CPI year-on-year · food-inflation chain where newer than FAOSTAT',
-  fpma_prices:   'FAO GIEWS FPMA staple market prices, year-on-year · country report',
-  giews_crea:    'FAO GIEWS countries requiring external assistance · country badge',
-  worldbank_bulk: '22 structural indicators × ~201 countries · structural FDRS inputs, reserves for scenario break points, population growth for 2030',
-  // v79 — these five keys must match source_manifest.json's own source ids
-  // (wgi / lpi / hdi / cckp / inform_risk). They previously read
-  // worldbank_wgi / worldbank_lpi / undp_hdi / worldbank_cckp / inform, which
-  // match no manifest entry, so five feeds rendered with no description.
-  wgi:           '6 governance indicators · structural FDRS conflict/logistics component',
-  lpi:           'World Bank Logistics Performance Index · structural FDRS conflict/logistics',
-  hdi:           'UNDP HDI + sub-indices · structural FDRS context',
-  cckp:          'World Bank Climate Change Knowledge Portal · observed temperature + precipitation, feeds the structural climate component',
-  ndgain:        'ND-GAIN climate vulnerability + readiness · structural FDRS climate',
-  aqueduct:      'WRI Aqueduct 4.0 water-stress, drought, flood risk · structural FDRS climate',
-  asap:          'JRC ASAP monthly agricultural-stress hotspots · current-season FDRS climate ({n|79} monitored countries)',
-  rtfp:          'World Bank Real-Time Food Prices via HDX · market-level food inflation, monthly (37 countries; WFP market prices via HDX, median YoY, where their month is newer; World Bank Microdata Library country series where HDX is older)',
-  portwatch:     'IMF PortWatch · daily transits through 28 maritime chokepoints, with year-on-year comparison',
-  inform_risk:   'EU JRC INFORM Risk Index · structural FDRS amplifier',
-  usda_psd:      'USDA PSD wheat, rice, corn and soybean balances · import dependence, grain buffer, staple use for scenarios, grain export concentration',
-  // v79 — the manifest tracks these three but had no description, so they
-  // rendered blank in the source-status panel.
-  fx_rates:      'Daily FX rates vs USD · powers the currency-depreciation nowcast signal and import-cost stress',
-  commodity_news: 'Per-commodity news headlines · situational context on the Commodities tab, not a scoring input',
-  daily_summary: 'Derived digest built from the other feeds after each refresh · powers the landing brief',
-  fao_giews:     'FAO GIEWS quarterly country briefs · country-panel deep-link (static)',
-  fews:          'FEWS NET IPC-style classifications · FDW API, no key (current, near-term and medium-term projections, 28 of 35 priority countries) · feeds the nowcast (≤+6)',
-  hapi_idps:     'Internal displacement (IDPs) · HDX HAPI · national totals for {n|53} countries · feeds the nowcast displacement signal (≤+4)',
-  wfp_acr:       'WFP Annual Country Reports · country-panel deep-link (static)',
-  usda_gain:     'USDA GAIN attaché reports · commodity-panel deep-link (static)',
-  country_caloric_shares: 'FAOSTAT Food Balance Sheets · staple caloric shares per country',
-  trade_matrix:  'FAOSTAT Detailed Trade Matrix 2024 · partner shares on the Country and Commodities tabs, scenario origins, company scores',
-  faostat_import_dep: 'FAOSTAT cereal import-dependency ratio · sourced term of the import-dependence component (c[0])',
-  faostat_prod_index: 'FAOSTAT gross food production index · production-trend component (c[2]) and the 2030 projection',
-  commodity_flows: 'Curated trade atlas · shares for exporters FAOSTAT cannot see, and countries with partial coverage',
-  gdacs:         'GDACS drought, flood and cyclone alerts · Disturbances tab context, not a scoring input',
-  hapi_conflict: 'ACLED events via HDX HAPI, 90-day window · nowcast conflict term (≤+5)',
-  sst_anomaly:   'NOAA OISST sea-surface anomaly grid · El Niño tab ocean map',
-  portwatch_history: 'IMF PortWatch 365-day chokepoint transits · El Niño tab and chokepoint history',
-  enso:          'NOAA CPC ENSO state (ONI, weekly Niño regions) · El Niño tab and the scenario El Niño preset',
-  enso_indices:  'ONI, RONI, Niño 3.4, BoM relative Niño 3.4, SOI · El Niño tab',
-  enso_bulletins: 'NOAA CPC, BoM, IRI and WMO bulletins · El Niño tab',
-  enso_news:     'El Niño stories (ReliefWeb, publisher RSS, GDELT) · El Niño tab context',
-  enso_model:    'Crop-yield response to ONI, FAOSTAT 1961-2024 · El Niño harvest estimates (rebuilt by hand)',
-  enso_exposure: 'El Niño production exposure in MT (fit × USDA PSD) · El Niño tab and scenario preset (rebuilt by hand)',
-  crop_calendars: 'USDA IPAD crop calendars · El Niño timing (curated; upstream retired)',
-  enso_regions:  'Published ENSO teleconnection regions · El Niño map (curated)',
-  enso_corridors: 'Grain corridor routes · El Niño map (curated)',
-  enso_lanes:    'Shipping lanes by ENSO phase · El Niño map (curated)',
-  enso_econ:     'ENSO and prices: record and models · El Niño tab (curated)',
-  enso_mechanism: 'ENSO mechanism citations · El Niño tab (curated)',
+  wfp_country: 'currency falls and child wasting and stunting; the live part of the risk score',
+  ipc: 'people in food crisis or worse (IPC phase 3+) in the country report',
+  worldbank_wdi: 'yearly World Bank figures behind the risk score',
+  worldbank_pink_sheet: 'world prices on this page and on the crop pages',
+  fao_ffpi: 'the FAO Food Price Index on this page',
+  eurostat_food: 'food inflation in EU countries',
+  eurostat_crops: 'area, yield and production of EU crops; never sets a crop level',
+  us_drought: 'drought by US state and crop in the US reports',
+  us_crop_condition: 'crop condition and planting progress in the US reports',
+  us_crop_production: 'US area, yield and production by state',
+  usda_psd: 'import dependence, grain stocks and the supply gap page',
+  usda_psd_more: 'sugar, palm oil and coffee balances in the country report and on this page',
+  faostat_food: 'food inflation where no newer source covers the country',
+  reliefweb_alerts: 'humanitarian reports in Disturbances',
+  comtrade_staples: 'value of staple imports for {n|20} importers, and how few suppliers they have',
+  comtrade_exports: 'buyers by crop on the El Niño pages',
+  feeding_america_states: 'food insecurity in US states, the largest part of their score',
+  openmeteo: 'weather of the last 7 days at each capital; a weather signal in the risk score',
+  openmeteo_flood: 'river flow in {n|30} flood-exposed countries',
+  usgs_water: 'water level of {n|17} large US rivers',
+  openaq: 'air pollution by country; a small live signal in the risk score',
+  wb_wfso: 'World Bank outlook for the number of people short of food',
+  net_food_trade: 'whether a country sells or buys more food than the other',
+  imf_food_cpi: 'food inflation where it is newer than FAOSTAT',
+  fpma_prices: 'staple prices in local shops on this page and in the country report',
+  giews_crea: 'countries that FAO lists as needing outside help',
+  worldbank_bulk: 'yearly World Bank indicators behind the risk score',
+  wgi: 'governance in the risk score',
+  lpi: 'quality of ports and transport in the risk score',
+  hdi: 'human development, as background',
+  cckp: 'observed climate in the risk score',
+  ndgain: 'climate vulnerability in the risk score',
+  aqueduct: 'water stress in the risk score',
+  asap: 'crop-stress verdicts in the risk score of {n|79} countries',
+  rtfp: 'food inflation in {n|37} countries, monthly',
+  wfp_prices: 'food inflation from market prices where it is newer',
+  portwatch: 'ships through straits, on this page and in Disturbances',
+  portwatch_history: 'a year of ship counts per strait on the El Niño and strait pages',
+  inform_risk: 'crisis risk in the risk score',
+  fx_rates: 'falling currencies in the risk score',
+  commodity_news: 'headlines in Trade news and on the map; never in the score',
+  daily_summary: 'the daily summary on the front page',
+  market_briefs: 'the market text on the crop pages',
+  fews: 'food crisis outlook in the risk score',
+  hapi_idps: 'people who had to flee, in {n|53} countries; the live part of the risk score',
+  hapi_conflict: 'conflict events and deaths in the risk score and on the map',
+  gdacs: 'drought, flood and cyclone alerts in Disturbances',
+  country_caloric_shares: 'how much each staple counts in a country\'s diet',
+  trade_matrix: 'who buys from whom in the country and crop pages',
+  faostat_import_dep: 'cereal import dependence in the risk score',
+  faostat_prod_index: 'production trend in the risk score and the 2030 outlook',
+  commodity_flows: 'trade routes on the map and in Trade news',
+  fao_giews: 'a link in the country panel',
+  wfp_acr: 'a link in the country panel',
+  usda_gain: 'a link in the crop panel',
+  sat_rain: 'observed rain in every crop level in Early warning',
+  sat_vegetation: 'plant health in every crop level in Early warning',
+  sat_fires: 'fire marks on the satellite map; context only',
+  edo_drought: 'the drought index beside European crop regions; never sets a level',
+  crop_temps: 'counts of hot and cold days at the crop regions',
+  ew_weather: 'forecast weather and soil in Early warning',
+  crop_stress: 'forecast heat and dry spells at crop regions in Early warning',
+  early_warning: 'the crop table in Early warning',
+  enso: 'the El Niño status on the El Niño pages',
+  enso_indices: 'the El Niño indices, side by side',
+  enso_bulletins: 'what NOAA, BoM, IRI and WMO say, on the El Niño pages',
+  enso_news: 'El Niño headlines',
+  enso_auto_events: 'recent hazards on the El Niño map',
+  enso_model: 'how harvests reacted to past El Niños',
+  enso_exposure: 'tonnage exposed to El Niño',
+  enso_outlook_events: 'official seasonal forecasts on the El Niño map',
+  enso_regions: 'the wet and dry regions on the El Niño map',
+  enso_corridors: 'grain routes on the El Niño map',
+  enso_lanes: 'shipping lanes on the El Niño map',
+  enso_econ: 'the price record on the El Niño pages',
+  enso_mechanism: 'sources for how El Niño works',
+  crop_calendars: 'planting and harvest months',
+  sst_anomaly: 'sea temperature on the El Niño map',
+  sst_weeks: 'sea temperature by week on the El Niño map',
+  rain_anomaly: 'rain of the last 7, 14 and 30 days on the El Niño map',
+  rain_weeks: 'rain by week on the El Niño map',
+  rain_months: 'rain by month on the El Niño map',
+  seasonal_outlook: 'the seasonal rain and sea temperature maps on the El Niño pages',
 };
 
 function dataStatusFeedsDescription(key, row) {
@@ -22185,17 +21432,28 @@ function dataStatusFeedsDescription(key, row) {
     || 'Reference data: see source notes.';
 }
 
-// Pipeline mode → human-readable type label + colour token.
-function dataStatusTypeMeta(mode) {
-  const m = (mode || '').toLowerCase();
-  if (m === 'live')      return { label: 'live',     color: '#6ba36b' };
-  if (m === 'market')    return { label: 'live',     color: '#6ba36b' };
-  if (m === 'forecast')  return { label: 'sourced',  color: '#7c9fcf' };
-  if (m === 'reference') return { label: 'sourced',  color: '#7c9fcf' };
-  if (m === 'trade')     return { label: 'sourced',  color: '#7c9fcf' };
-  if (m === 'manual')    return { label: 'manual',   color: '#7c9fcf' };
-  if (m === 'static_helper') return { label: 'link', color: 'var(--t3)' };
-  return { label: mode || 'data', color: 'var(--t3)' };
+/* The part of the site a feed belongs to; the first match wins. */
+const DATASTATUS_TOPICS = [
+  ['Prices and markets', /pink|ffpi|eurostat_food|faostat_food|fx_rates|rtfp|fpma|wfp_prices|imf_food_cpi|market_briefs|commodity_news/],
+  ['Crops, rain and satellites', /^sat_|^asap$|openmeteo|ew_weather|crop_|early_warning|us_drought|us_crop|eurostat_crops|edo_|usgs/],
+  ['Hunger, conflict and hazards', /^ipc$|^fews$|giews|^wfp_|reliefweb|gdacs|^hapi_|feeding_america|wfso/],
+  ['Trade and shipping', /comtrade|trade|usda_|commodity_flows|portwatch|import_dep|caloric|prod_index/],
+  ['El Niño', /^enso|^sst_|^rain_|seasonal_outlook/],
+  ['Country background', /./],
+];
+/* A review date that has passed on a feed kept by hand. */
+function dataStatusOverdue(row) {
+  if (row.status !== 'manual') return false;
+  if (/\(overdue\)/.test(row.reason || '')) return true;
+  return !!(row.review_days && row.generated_at && (Date.now() - Date.parse(row.generated_at)) / 864e5 > row.review_days);
+}
+/* "Newest data Dec 2026" is one country's month. For local prices, say where most countries stand and how many lag. */
+function dataStatusSpread(fpma) {
+  const n = {}, rows = Object.values(fpma || {}).filter(r => r && r.latest_month);
+  rows.forEach(r => { n[r.latest_month] = (n[r.latest_month] || 0) + 1; });
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a] || b.localeCompare(a))[0]; if (!top) return '';
+  const old = rows.filter(r => r.latest_month < top).length;
+  return `${rows.length} countries: ${n[top]} at ${_monthLabel(top)}${old ? `, ${old} older` : ''}`;
 }
 
 // Compute the next 6h refresh boundary (00 / 06 / 12 / 18 UTC) as HH:MM UTC.
@@ -22239,26 +21497,29 @@ function renderDataStatusTab() {
   const staleN = entries.filter(([,r]) => r?.status === 'stale').length; const issues = degraded + setupReq + failed + staleN;
   const summaryColor = issues === 0 ? '#6ba36b' : issues <= 3 ? '#c9a957' : '#c44b3c';
 
-  const lastRefreshAge = formatAge(summary.loaded_at) || 'n/a';
   const lastRefreshAbs = summary.loaded_at ? _distHumanDate(summary.loaded_at) + ', ' + summary.loaded_at.slice(11,16) + ' UTC' : 'unknown';
   const nextRefresh    = nextRefreshUTC();
-  { const lr = document.getElementById('ds-last-refresh'); if (lr) lr.textContent = summary.loaded_at ? ' · last successful refresh ' + lastRefreshAbs : ''; }
+  { const lr = document.getElementById('ds-last-refresh'); if (lr) lr.textContent = summary.loaded_at ? 'Newest file ' + lastRefreshAbs : ''; }
 
-  // Sort: issues first, then by label
-  const sorted = entries.slice().sort((a, b) => {
-    const order = { failed: 0, degraded: 1, stale: 2, setup_required: 3, manual: 4, ok: 5 };
-    const ao = a[1]?.missed ? Math.min(3.5, order[a[1].status] ?? 9) : order[a[1]?.status] ?? 9;   /* a missed check comes before the healthy rows */
-    const bo = b[1]?.missed ? Math.min(3.5, order[b[1].status] ?? 9) : order[b[1]?.status] ?? 9;
-    return ao - bo || (a[1]?.label || a[0]).localeCompare(b[1]?.label || b[0]);
-  });
-
-  const issueOf = Object.fromEntries(sourceIssueRows().map(r => [r.key, r]));
-  const rows = sorted.map(([key, row]) => {
-    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    const dataAsOf = row.latest_data_date ? (row.data_granularity === 'monthly' ? _monthLabel(row.latest_data_date.slice(0, 7)) : _distHumanDate(row.latest_data_date)) : (row.latest_period || '');
-    const issue = issueOf[key], bad = row.status !== 'ok' && row.status !== 'manual', note = !issue && row.reason && row.reason !== 'healthy' ? String(row.reason).split('; ').filter(x => !String(row.cadence || '').includes(x) && x !== 'curated snapshot').join('; ') : '', reason = note ? '. ' + esc(note.charAt(0).toUpperCase() + note.slice(1)) : '';
-    return `<tr><td><b>${String(row.label || key).replace(/\bin tonnes\b/, 'in MT')}</b><small>${row.cadence || 'snapshot'}${reason}</small></td><td class="${bad ? 'is-bad' : ''}">${sourceStatusLabel(row.status)}${issue && !bad ? '<small>missed the last refresh</small>' : ''}</td>
-      <td title="${row.generated_at ? formatSnapshotTime(row.generated_at) : 'no snapshot yet'}">${row.generated_at ? (formatAge(row.generated_at) || 'just now') : 'n/a'}${dataAsOf ? `<small>data to ${esc(dataAsOf)}</small>` : ''}</td><td>${dataStatusFeedsDescription(key, row)}</td></tr>`;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const rank = r => r.status !== 'ok' && r.status !== 'manual' ? 0 : r.missed ? 1 : dataStatusOverdue(r) ? 2 : r.status === 'manual' ? 4 : 3;
+  /* "6h fetch / pentad upstream" in words: how often we check, how often the source changes. */
+  const cadence = t => String(t || 'snapshot').replace(/\b(6h|6-hourly)\b/g, 'every 6 hours').replace(/^(every 6 hours|daily) (?:fetch|check) \/ (.+)$/, 'We check $1; source: $2').replace(/ upstream\b/g, '').replace('pentad', 'every 5 days');
+  const feedRow = ([key, row]) => {
+    const month = row.data_granularity === 'monthly', dataAsOf = key === 'fpma_prices' && dataStatusSpread(LIVE.fpma_prices)
+      || (row.latest_data_date ? 'newest data ' + (month ? _monthLabel(row.latest_data_date.slice(0, 7)) : _distHumanDate(row.latest_data_date)) : row.latest_period ? 'newest data ' + row.latest_period : '');
+    const bad = rank(row) === 0, late = dataStatusOverdue(row);
+    const state = row.missed && row.status === 'ok' ? 'Missed its last check' : row.status === 'manual' ? 'Kept by hand' : sourceStatusLabel(row.status);
+    return `<tr><td><b>${esc(String(row.label || key).replace(/\bin tonnes\b/, 'in MT'))}</b><small>${esc(cadence(row.cadence))}</small></td><td class="${bad || late ? 'is-bad' : ''}">${state}${late ? '<small>review date has passed</small>' : ''}</td>
+      <td>${row.generated_at ? _distHumanDate(row.generated_at) : 'n/a'}${dataAsOf ? `<small>${esc(dataAsOf)}</small>` : ''}</td><td>${esc(dataStatusFeedsDescription(key, row))}</td></tr>`;
+  };
+  const topicOf = key => DATASTATUS_TOPICS.find(t => t[1].test(key))[0];
+  const topics = DATASTATUS_TOPICS.map(([name]) => {
+    const L = entries.filter(([k, r]) => r && topicOf(k) === name).sort((x, y) => rank(x[1]) - rank(y[1]) || (x[1].label || x[0]).localeCompare(y[1].label || y[0]));
+    const run = L.filter(([, r]) => r.status !== 'manual'), hand = L.length - run.length, ok = run.filter(([, r]) => r.status === 'ok').length, miss = run.filter(([, r]) => r.status === 'ok' && r.missed).length, late = L.filter(([, r]) => dataStatusOverdue(r)).length;
+    if (!L.length) return '';
+    const say = [ok === run.length ? `all ${run.length} automatic feeds in order` : `<b>${run.length - ok} of ${run.length} automatic feeds with a problem</b>`, miss ? `${miss} missed the last check` : '', hand ? `${hand} kept by hand${late ? `, <b>${late} past the review date</b>` : ''}` : ''].filter(Boolean).join(', ');
+    return `<details class="fd-g"><summary><span>${name}</span><small>${say}</small></summary><table class="fd-t ds-table"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">File from</th><th scope="col">Used for</th></tr></thead><tbody>${L.map(feedRow).join('')}</tbody></table></details>`;
   }).join('');
 
   // FDRS history depth — reproducibility stat tying the tracked score history into
@@ -22274,85 +21535,24 @@ function renderDataStatusTab() {
     }
   } catch (e) {}
 
-  const need = sourceNeedHtml(), auto = Math.max(0, total - curated);
-  host.innerHTML = `<p class="ew-ans">${healthy} of ${auto} automatic feeds are healthy.${need ? '' : ' None needs attention.'}</p>
+  const need = sourceNeedHtml(), auto = Math.max(0, total - curated), missed = entries.filter(([, r]) => r?.missed && r.status !== 'manual').length, missedBad = entries.filter(([, r]) => r?.missed && r.status !== 'manual' && r.status !== 'ok').length;
+  const hoursOld = summary.loaded_at ? (Date.now() - Date.parse(summary.loaded_at)) / 36e5 : NaN;
+  const lead = !(hoursOld < 14) ? `The refresh itself is late: the newest file is from ${lastRefreshAbs}.`   /* two scheduled runs missed */
+    : healthy === auto ? `All ${auto} automatic feeds are in order.` : `${healthy} of ${auto} automatic feeds are in order.`;
+  host.innerHTML = `<p class="ew-ans">${lead}</p>
+    <p class="ew-ans2">${issues ? `${issues} ${issues === 1 ? 'has' : 'have'} a problem${missed - missedBad > 0 ? `. ${missed - missedBad} more missed the last check, but our copy is still current, so ${missed - missedBad === 1 ? 'it counts' : 'they count'} as in order` : ''}.` : missed ? 'Nothing needs repair. A missed check leaves our last copy in place, still inside its normal release rhythm.' : 'Nothing is late and nothing needs repair.'} The next refresh starts after ${nextRefresh}.</p>
     ${need}
-    <dl class="fd-dl"><div><dt>Newest snapshot</dt><dd>${lastRefreshAge}<small>${lastRefreshAbs}</small></dd></div><div><dt>Next refresh</dt><dd>${nextRefresh}<small>every six hours, start time not guaranteed</small></dd></div>
-      ${fdrsDays ? `<div><dt>Risk score history</dt><dd>${fdrsDays} daily snapshots<small>${fdrsSpan.split(' → ').map(_distHumanDate).join(' to ')}</small></dd></div>` : ''}<div><dt>Raw files</dt><dd><a href="/data/source_manifest.json" target="_blank" rel="noopener">source_manifest.json</a>${fdrsDays ? '<br><a href="/data/fdrs_history.json" target="_blank" rel="noopener">fdrs_history.json</a>' : ''}</dd></div></dl>
-    <h2 class="ew-cl-h3">All ${total} sources</h2><p class="ew-cl-lead">${auto} refresh automatically, ${curated} are curated by hand. Feeds with a problem come first.</p>
-    <table class="fd-t ds-table"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Refreshed</th><th scope="col">What it feeds</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No sources in the manifest.</td></tr>'}</tbody></table>
-    <details class="ew-fold"><summary>How much each main feed covers</summary><table class="fd-t"><tbody>
-      ${(()=>{
-        // Build coverage rows from actual LIVE structures + manifest.
-        const lines = [];
-                const fmtRow = (label, cntHtml, color, note) => `<tr><td><b>${label}</b></td><td>${cntHtml}${note ? `<small>${note}</small>` : ''}</td></tr>`;
-
-        // data/countries.json provenance overlay
-        try {
-          const n = (LIVE.countries_overlay_count != null) ? LIVE.countries_overlay_count
-                  : (LIVE.countries_overlay ? Object.keys(LIVE.countries_overlay).length : null);
-          const color = (n == null || n === 0) ? '#c44b3c' : (n < 20 ? '#c9a957' : '#6ba36b');
-          const note  = (n != null && n < 20)
-            ? 'overlay under-populated; embedded heritage values rendered as fallback'
-            : '';
-          lines.push(fmtRow('data/countries.json overlay', n == null ? 'n/a' : `${n - 50} countries & territories + 50 US states`, color, note));
-        } catch(e) {}
-
-        // CCKP
-        try {
-          const n = LIVE.cckp ? Object.keys(LIVE.cckp).length : 0;
-          const color = n === 0 ? '#c44b3c' : (n < 50 ? '#c9a957' : '#6ba36b');
-          lines.push(fmtRow('WB CCKP observed climate', `${n} countries`, color, n === 0 ? 'no coverage: the climate component falls back to heritage' : ''));
-        } catch(e) {}
-
-        // ND-GAIN
-        try {
-          const n = LIVE.ndgain ? Object.keys(LIVE.ndgain).length : 0;
-          const failed = !!(LIVE.manifest?.sources?.ndgain?.status === 'failed' || LIVE.manifest?.sources?.ndgain?.status === 'degraded');
-          const color = (n === 0 || failed) ? '#c44b3c' : (n < 100 ? '#c9a957' : '#6ba36b');
-          const note = n === 0 ? 'last download failed: climate component falls back to heritage' : (failed ? 'last refresh degraded' : '');
-          lines.push(fmtRow('ND-GAIN Country Index', `${n} countries`, color, note));
-        } catch(e) {}
-
-        // USDA PSD
-        try {
-          const countries = LIVE.psd ? Object.keys(LIVE.psd).filter(k => k !== 'EU27') : [];  // v34.1 — EU27 is a bloc aggregate, not a country
-          let commodities = 0;
-          for (const k of countries) {
-            const inner = LIVE.psd[k];
-            if (inner && typeof inner === 'object') commodities = Math.max(commodities, Object.keys(inner).length);
-          }
-          const n = countries.length;
-          const color = n === 0 ? '#c44b3c' : '#6ba36b';
-          lines.push(fmtRow('USDA PSD (wheat, rice, corn, soybeans)', `${n} countries × ${commodities} commodities`, color, n === 0 ? 'no PSD data loaded' : ''));
-        } catch(e) {}
-
-        // ReliefWeb
-        try {
-          let evCount = 0;
-          const rw = LIVE.reliefweb || {};
-          if (rw.events && Array.isArray(rw.events)) evCount = rw.events.length;
-          else {
-            for (const k of Object.keys(rw)) {
-              const v = rw[k];
-              if (Array.isArray(v)) evCount += v.length;
-              else if (v && typeof v === 'object') evCount += 1;
-            }
-          }
-          const color = evCount === 0 ? '#c44b3c' : (evCount < 10 ? '#c9a957' : '#6ba36b');
-          lines.push(fmtRow('ReliefWeb situation reports', `latest ${evCount} reports (one API page)`, color, evCount === 0 ? 'no events loaded' : ''));
-        } catch(e) {}
-
-        return lines.join('');
-      })()}</tbody></table><p>Counted from the files loaded in this browser. Where a feed shows 0, the score falls back to its older stored values and says so.</p></details>
+    <h2 class="ew-cl-h3">All ${total} sources by subject</h2>
+    <div class="fd-gs">${topics || '<p>No sources in the list.</p>'}</div>
     <details class="ew-fold"><summary>What each status means</summary><ul class="ds-l">
       <li><b>Healthy</b>: the last refresh returned a filled file. A monthly or yearly source can be healthy without a new value today.</li>
-      <li><b>Manual snapshot</b>: an official release copied by hand, imported again when a new one is published.</li>
-      <li><b>Degraded</b>: the feed serves a fallback, a partial result, or a file more than 5 days past its last successful refresh. The score then uses its structural value for that part.</li>
+      <li><b>Missed its last check</b>: the source did not answer, but our copy is still the newest release we expect. Counted as in order.</li>
+      <li><b>Kept by hand</b>: an official release copied by hand, imported again when a new one is published.</li>
+      <li><b>Degraded</b>: the feed serves a fallback, a partial result, or a file more than 5 days past its last successful refresh. The score then uses its yearly figure for that part.</li>
       <li><b>Setup required</b>: an API key or approval is still missing (${setupReq ? setupReq + ' at present' : 'none at present'}).</li>
       <li><b>Failed</b>: no usable rows. Its signals are left out until it recovers.</li>
       <li><b>Stale data</b>: refreshed on time, but the newest data point is too old: 7 days for daily data, 21 for weekly, 60 for monthly. Counted as unhealthy.</li></ul></details>
-    <details class="ew-fold"><summary>How this page is made</summary><p>A GitHub Actions workflow is scheduled every 6 hours (00, 06, 12, 18 UTC). It fetches each public source, writes a JSON file to /data and runs scripts/build_source_manifest.py, which writes the list shown here. The page reads that list again on every visit, at most 5 minutes behind.</p></details>`;
+    <details class="ew-fold"><summary>How this page is made</summary><p>A GitHub Actions workflow is scheduled every 6 hours (00, 06, 12, 18 UTC). It fetches each public source, writes a JSON file to /data and runs scripts/build_source_manifest.py, which writes the list shown here. The page reads that list again on every visit, at most 5 minutes behind.</p><p>Raw files: <a href="/data/source_manifest.json" target="_blank" rel="noopener">source_manifest.json</a>${fdrsDays ? ` and <a href="/data/fdrs_history.json" target="_blank" rel="noopener">fdrs_history.json</a> (${fdrsDays} daily risk scores, ${fdrsSpan.split(' → ').map(_distHumanDate).join(' to ')})` : ''}.</p></details>`;
 
   // Update the subnav pill count
   const pill = document.getElementById('datastatus-pill-count');
@@ -23105,7 +22305,7 @@ async function loadLiveData() {
     const rerender = {
       'country':'renderCountryTab', 'trade':'renderCountryTab', 'score':'renderScoreTab',
       'forecast':'renderForecastTab', 'scenario':'renderScenarioTab',
-      'compare':'renderCompareTab', 'livedata':'initLiveDataTab',
+      'compare':'renderCompareTab', 'livedata':'initLiveDataTab', 'news':'renderNewsTab',
       'commodities':'initCommoditiesTab', 'about':'renderAboutTab',
       'methodology':'renderMethodologyTab', 'disturbances':'renderDisturbancesTab',
       'datastatus':'renderDataStatusTab', 'elnino':'ensoInit'
@@ -30850,21 +30050,6 @@ function closePanel() {
 // request. Items arrive pre-ranked and pre-joined by the Python pipeline;
 // this function's only jobs are filtering, formatting and not lying about
 // what kind of claim each element is.
-let _newsFilter = 'all';
-// v47 — the rest of the control-bar state. Sort defaults to exposure because
-// that is what this page is for; "Newest" is one click away for the reader who
-// wants a wire.
-let _newsSort = 'importance';   // 2026-12-14: importance (story tier + rule score, js/fs-news-map.js) is the default
-let _newsCountry = 'all';
-let _newsQuery = '';
-const _newsPromoted = new Set();
-
-function _newsItems() {
-  const d = LIVE.commodity_news;
-  const items = (d && d.data && d.data.items) || (d && d.items) || [];
-  return Array.isArray(items) ? items : [];
-}
-
 function _newsFmtKt(kt) {
   if (!kt) return '';
   // Megatonnes past 1,000 kt: "8,526 kt" is four tokens of noise where
@@ -30876,23 +30061,6 @@ function _newsCommodityLabel(key) {
   return String(key || '').replace(/_/g, ' ');
 }
 
-// v47 — the commodity interpretation, surfaced on the news card itself.
-//
-// Three constraints shape this, and none of them are cosmetic:
-//
-// 1. The interpretation is COMMODITY-level and article-independent. Its facts
-//    block describes prices, stocks and the whole pull window — it was not
-//    written about the clicked headline. So the summary says "the wheat
-//    picture", never "about this article". Implying the latter would be a
-//    fabricated attribution.
-// 2. The AI label must be visible while COLLAPSED. A summary reading only
-//    "Interpretation" hides provenance until expanded, which is exactly the
-//    blur this project forbids. Same counter-label pattern as the country
-//    drilldown at :26446.
-// 3. Only commodities that actually have an entry are shown. An item matching
-//    pork or poultry gets nothing — never a fallback to an unrelated
-//    commodity's prose. Today that is 7 of 56 items: the news taxonomy tracks
-//    19 commodities, the interpretation covers 6.
 // v47 — recompute the age label in the browser.
 //
 // published_label is baked into the JSON when the pipeline runs. While the cron
@@ -30917,758 +30085,7 @@ function _newsAgeLabel(it) {
   return d === 1 ? 'yesterday' : d + ' days ago';
 }
 
-// v48 — a visual for the 36 of 91 headlines whose publisher ships no image.
-//
-// The obvious fix — fetch each article and scrape its og:image — is not taken.
-// refresh_commodity_news.py:298 states the pipeline's position: headline, link,
-// publisher, timestamp and nothing else; the link is never resolved to extract
-// content. Scraping og:image resolves it, and hot-links 36 publishers' photos
-// into this page. That is a decision for the site's owner, not a rendering
-// convenience.
-//
-// So the slot is filled from data we already hold and already show elsewhere on
-// the card: the commodity, the corridor, the chokepoint, the disruption. This
-// is what the financial press does for markets copy that has no photograph —
-// the visual carries information rather than standing in for it. Nothing here
-// is invented: every string comes from the payload.
-const _NEWS_SYNTH_TINT = {
-  wheat:      ['#c9a957', '#7a6220'], maize:   ['#d1a03c', '#7c5c14'],
-  rice:       ['#cfc7b4', '#6d6656'], soybeans:['#9db36b', '#4e5c2c'],
-  palm_oil:   ['#d98a4a', '#7a4519'], fertilizer:['#8aa6c4', '#3d5570'],
-  beef:       ['#c4707a', '#6d3239'], dairy:   ['#cfd4dc', '#666d78'],
-  sugar:      ['#d8cfc0', '#6f675a'], poultry: ['#d7b98f', '#75603c'],
-  pork:       ['#d69ba0', '#75454a'], fish:    ['#7fb3b8', '#33595c'],
-  salmon:     ['#e08a6f', '#7d4229'], vegetables:['#8fb87c', '#41603a'],
-  _default:   ['#9a988f', '#4a4842']
-};
-function _newsSynthVisual(it) {
-  const matched = Array.isArray(it.matched) ? it.matched : [];
-  const choke = (it.chokepoints || [])[0];
-  const disrupt = (it.disruption || [])[0];
-  const exposed = it.exposed || [];
-
-  // Subject, in the order a desk would pick it: the chokepoint if the story is
-  // about one, else the commodity, else the disruption.
-  let kicker, subject, tint;
-  if (choke) {
-    kicker = 'Chokepoint';
-    subject = choke.replace(/\b\w/g, c => c.toUpperCase());
-    tint = ['#c98a5a', '#6d4423'];
-  } else if (matched.length) {
-    kicker = matched.length > 1 ? matched.length + ' commodities' : 'Commodity';
-    // Title case: the taxonomy stores lowercase keys, and "wheat" set at 34px
-    // in a serif display face reads as a bug rather than a masthead.
-    subject = String(_newsCommodityLabel(matched[0])).replace(/\b\w/g, c => c.toUpperCase());
-    tint = _NEWS_SYNTH_TINT[matched[0]] || _NEWS_SYNTH_TINT._default;
-  } else if (disrupt) {
-    kicker = 'Disruption';
-    subject = String(disrupt).replace(/\b\w/g, c => c.toUpperCase());
-    tint = ['#c4707a', '#6d3239'];
-  } else {
-    kicker = 'Food system';
-    subject = it.source || 'Trade press';
-    tint = _NEWS_SYNTH_TINT._default;
-  }
-
-  // The route line, when there is one. Sourced tonnage, same as the card body.
-  const route = exposed.length
-    ? exposed.slice(0, 3).map(e =>
-        `<span class="nsv-iso">${_escFeed(e.iso)}</span><span class="nsv-kt">${_newsFmtKt(e.kt)}</span>`
-      ).join('<span class="nsv-dot">·</span>')
-    : '';
-
-  // v49.2 — the subject is MODELED and must say so.
-  //
-  // Codex review: this card promoted matched[0] — our keyword match on the
-  // headline — into the dominant visual subject with no modeled marker, sitting
-  // directly beside sourced corridor tonnage. That is the modeled/sourced blur
-  // _meta.notes forbids, and it was the most prominent instance of it on the
-  // page. It also corrects my own commit claim that every string here comes
-  // from the payload: the kicker words below are written by this template, not
-  // read from data, and they are now labelled as descriptors rather than
-  // presented as if the source said them.
-  const modeled = !!(choke || matched.length || disrupt);
-  return `<div class="news-synth" style="--c1:${tint[0]};--c2:${tint[1]}" aria-hidden="true">
-    <div class="nsv-grain"></div>
-    <div class="nsv-kicker">${modeled ? '<span class="nsv-modeled">~</span>' : ''}${_escFeed(kicker)}<span class="nsv-modeled-note">${modeled ? 'modelled match' : ''}</span></div>
-    <div class="nsv-subject">${_escFeed(subject)}</div>
-    ${route ? `<div class="nsv-route"><span class="nsv-route-label">sourced corridors</span>${route}</div>` : ''}
-  </div>`;
-}
-
-// Shared by the click and keydown paths so the two can never drift.
-function _newsToggleRow(body) {
-  const dets = body.querySelectorAll('details.news-interp');
-  if (!dets.length) return;
-  const opening = !Array.from(dets).every(d => d.open);
-  dets.forEach(d => { d.open = opening; });
-  body.setAttribute('aria-expanded', opening ? 'true' : 'false');
-}
-
-// v49 — compact form for the kicker line. "SOYBEANS · 4 DAYS AGO" set in
-// uppercase is clunky; papers write "· 4h". Same source timestamp and the same
-// client-side computation as _newsAgeLabel, just abbreviated — the meta row
-// below still carries the long form on lead and mid.
-function _newsAgeCompact(it) {
-  const t = it && it.published_at ? Date.parse(it.published_at) : NaN;
-  if (!isFinite(t)) return 'n/a';
-  const h = (Date.now() - t) / 36e5;
-  if (h < 0) return 'now';
-  if (h < 1) return Math.max(1, Math.round(h * 60)) + 'm';
-  if (h < 48) return Math.round(h) + 'h';
-  return Math.round(h / 24) + 'd';
-}
-
-// v50 — every row gets a picture slot.
-//
-// FT does use images in list rows (75x75 squares; 16:9 above list level). The
-// rule that keeps mixed media from looking spliced is that every row carries
-// the SAME slot shape — not that images are all-or-nothing. So: the publisher's
-// photo where one exists (55 of 91), and a generated commodity tile at the
-// identical dimensions where none does (36 of 91). Same silhouette either way,
-// so the rhythm holds.
-//
-// The tile is drawn, not fetched: an inline SVG data-URI built from the
-// commodity's tint plus a repeating field mark. No network request, no
-// licensing exposure, and nothing invented — the only content is the commodity
-// key we already matched, rendered as a monogram. It is deliberately quiet so
-// it never competes with a real photograph beside it.
-// v79 — the tile now carries a FACT, not just a monogram.
-//
-// 34 of 77 current items ship no publisher image, concentrated in the trade
-// press (thepoultrysite, undercurrentnews, fertilizerdaily) whose feeds declare
-// no media:thumbnail. The obvious fix — scrape og:image — is one this project
-// has explicitly refused (see refresh_commodity_news.py::_feed_image: taking an
-// image the publisher never offered in the feed), and that refusal is right on a
-// site whose entire claim is provenance. So the slot is filled with something a
-// stock photograph could never provide: the corridor tonnage this story touches.
-// Where no figure exists it degrades to the original quiet monogram.
-function _newsTileSvg(key, c1, c2, it) {
-  const letter = String(key || '?').charAt(0).toUpperCase();
-  // exposure_kt is computed in the build from the cited bilateral flows; it is
-  // the one number that makes this headline matter to FoodShield's readers.
-  const kt = Number(it && it.exposure_kt);
-  let figure = '', label = '';
-  if (isFinite(kt) && kt > 0) {
-    figure = kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT'
-                        : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT';
-    label = 'corridor exposure';
-  }
-  const body = figure
-    ? `<text x="50" y="41" text-anchor="middle" dominant-baseline="central" ` +
-        `font-family="Geist,sans-serif" font-size="19" letter-spacing="-0.5" ` +
-        `fill="${c1}" fill-opacity=".95">${figure}</text>` +
-      `<text x="50" y="62" text-anchor="middle" dominant-baseline="central" ` +
-        `font-family="Geist,sans-serif" font-size="7" letter-spacing="1.1" ` +
-        `fill="${c1}" fill-opacity=".55">${label.toUpperCase()}</text>` +
-      `<text x="50" y="80" text-anchor="middle" dominant-baseline="central" ` +
-        `font-family="Geist,sans-serif" font-size="11" ` +
-        `fill="${c2}" fill-opacity=".65">${String(key || '').slice(0, 12)}</text>`
-    : `<text x="50" y="50" text-anchor="middle" dominant-baseline="central" ` +
-        `font-family="Geist,sans-serif" font-size="46" ` +
-        `fill="${c1}" fill-opacity=".85">${letter}</text>`;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
-      `<defs>` +
-        `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-          `<stop offset="0" stop-color="${c1}" stop-opacity=".30"/>` +
-          `<stop offset="1" stop-color="${c2}" stop-opacity=".55"/>` +
-        `</linearGradient>` +
-        `<pattern id="p" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">` +
-          `<line x1="0" y1="0" x2="0" y2="9" stroke="${c1}" stroke-opacity=".16" stroke-width="1.4"/>` +
-        `</pattern>` +
-      `</defs>` +
-      `<rect width="100" height="100" fill="#16161c"/>` +
-      `<rect width="100" height="100" fill="url(#g)"/>` +
-      `<rect width="100" height="100" fill="url(#p)"/>` +
-      body +
-    `</svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-}
-
-function _newsThumb(it) {
-  const src = _safeCssUrl(it.image);
-  const key = (it.matched || [])[0]
-    || ((it.chokepoints || []).length ? 'chokepoint' : '')
-    || 'trade';
-  const tint = _NEWS_SYNTH_TINT[key] || _NEWS_SYNTH_TINT._default;
-  if (src) {
-    /* The generated tile sits under the photo: a publisher that blocks cross-origin loading
-       (ERR_BLOCKED_BY_RESPONSE) leaves the tile instead of an empty box. */
-    return `<div class="news-thumb" style="background-image:url('${_escFeed(src)}'), url(&quot;${_newsTileSvg(key, tint[0], tint[1], it)}&quot;)"></div>`;
-  }
-  // aria-hidden and title-free: it is a generated mark standing in for a
-  // photograph, and must never read as evidence about the story.
-  return `<div class="news-thumb news-thumb-gen" aria-hidden="true"` +
-         ` style="background-image:url(&quot;${_newsTileSvg(key, tint[0], tint[1], it)}&quot;)"></div>`;
-}
-
-// v50 — the per-article note, rendered inline.
-//
-// The commodity interpretation is commodity-level: 38 rows shared 9 texts, so
-// every soybeans headline carried the identical paragraph. This note is written
-// per article from that article's own corridor facts, so it differs row to row.
-// Shown inline rather than behind a toggle because it is one short sentence of
-// vital information — the declutter principle is that vital facts are visible
-// and the PROVENANCE folds, not the other way round.
-function _newsArticleNote(it) {
-  const env = (typeof LIVE !== 'undefined') ? LIVE.commodity_article_notes : undefined;
-  if (!env || !env.data) return '';
-  const key = it.dedup_key || it.url;
-  const n = key ? env.data[key] : null;
-  if (!n || !n.note) return '';
-  const isAI = n.is_ai_generated_interpretation === true
-            && n.content_type === 'ai_interpretation';
-  return `<div class="news-note">
-    <span class="provenance-badge news-note-mark" title="${isAI
-      ? 'Written by a language model from the corridor figures shown. The numbers are computed in the build and the sentence is checked against them, so the model cannot add a figure.'
-      : 'Composed in the build from the corridor figures shown. No language model involved.'}">${isAI ? 'AI' : 'CALC'}</span>
-    <span class="news-note-text">${_escFeed(_mtText(n.note))}</span>
-  </div>`;
-}
-
-function _newsInterpretationDetails(it, seen) {
-  // _cnInterpretationBlock lives in a later <script> block. It is hoisted and
-  // defined long before any render runs, but guard anyway — the codebase
-  // already carries the same defensive check at :26314 for this exact reason.
-  if (typeof _cnInterpretationBlock !== 'function') return '';
-  const ienv = (typeof LIVE !== 'undefined') ? LIVE.commodity_interpretation : undefined;
-  if (!ienv || !ienv.data) return '';
-  const matched = Array.isArray(it.matched) ? it.matched : [];
-
-  const blocks = matched.map(m => {
-    if (seen && seen.has(m)) return '';
-    if (seen) seen.add(m);
-    const entry = ienv.data[m] || null;
-    if (!entry || !entry.interpretation) return '';
-    const isAI = entry.is_ai_generated_interpretation === true
-              && entry.content_type === 'ai_interpretation';
-    const counter = isAI ? 'ai-written · not a forecast'
-                         : 'computed template · not ai-written · not a forecast';
-    const label = (typeof _newsCommodityLabel === 'function') ? _newsCommodityLabel(m) : m;
-    return `<details class="news-interp">
-      <summary>The ${_escFeed(label)} picture, in words<span class="news-interp-counter">${counter}</span></summary>
-      ${_cnInterpretationBlock(entry)}
-    </details>`;
-  }).filter(Boolean);
-
-  return blocks.join('');
-}
-
-function renderNewsTab() {
-  const stream = document.getElementById('news-stream');
-  const lede   = document.getElementById('news-lede');
-  const chips  = document.getElementById('news-filters');
-  const board  = document.getElementById('news-leaderboard');
-  if (!stream) return;
-
-  const all = _newsItems();
-
-  if (!all.length) {
-    // Say which of the two it is. "No news" and "the feed broke" look
-    // identical to a reader and mean completely different things.
-    // Name the actual cause. "No news" and "the feed is broken" look
-    // identical to a reader and mean opposite things — and a throttled or
-    // failed upstream is neither of them. commodity_status carries the truth.
-    let failed;
-    if (!LIVE.commodity_news) {
-      failed = 'the news feed did not load';
-    } else {
-      const st = (LIVE.commodity_news.data && LIVE.commodity_news.data.commodity_status) || {};
-      const bad = Object.entries(st).filter(([, v]) => v !== 'ok');
-      failed = bad.length
-        ? `${bad.length} of ${Object.keys(st).length} sources failed or were throttled this run`
-        : 'no headlines cleared the relevance filter this run';
-    }
-    if (lede) lede.textContent = '';
-    stream.innerHTML = `<div class="news-empty">No signals right now: ${failed}.</div>`;
-    if (board) board.innerHTML = '';
-    if (chips) chips.innerHTML = '';
-    // v47 — the Today strip was the one element this branch forgot. A refresh
-    // returning zero items left the PREVIOUS run's strip on screen, directly
-    // above "No signals right now" — stale headlines presented as current, next
-    // to a message saying there are none.
-    const _todayEl0 = document.getElementById('news-today');
-    if (_todayEl0) _todayEl0.innerHTML = '';
-    return;
-  }
-
-  // ── "Today" strip: last 24h, disruption-flagged first ──
-  // Ordered by consequence, not recency alone. An export ban from this
-  // morning outranks a market wrap from an hour ago, which is the judgement
-  // a human editor would make and the one a reverse-chronological feed
-  // cannot. Falls back to 48h so the strip is not empty on a slow news day —
-  // and says which window it used rather than implying everything is fresh.
-  // v48 — MOVED below the filters and fed the FILTERED set. It was built from
-  // `all` while the ledger below it was filtered, so filtering to fish showed
-  // "2 headlines" in the lede and "8 of 41" in the strip, listing stories the
-  // filter had excluded. A strip that ignores the active filter is not a
-  // summary of what you are looking at.
-  const _renderNewsToday = (pool, filteredEmpty) => {
-  const todayEl = document.getElementById('news-today');
-  if (todayEl) {
-    const now = Date.now();
-    const within = (hrs) => pool.filter(it => {
-      const ts = it.published_at ? Date.parse(it.published_at) : NaN;
-      return isFinite(ts) && (now - ts) <= hrs * 3600 * 1000;
-    });
-    let window_h = 24;
-    let fresh = within(24);
-    if (fresh.length < 3) { fresh = within(48); window_h = 48; }
-
-    // 2026-12-14: story tier first where the importance layer is loaded, then disruptions.
-    const _st = (it) => (typeof FSNews !== 'undefined') ? FSNews.storyFor(it) : null;
-    const rank = (it) => { const st = _st(it); return (st ? FSNews.tierRank(st.tier) * 2 : 4) + ((it.disruption || []).length ? 0 : 1); };
-    fresh = fresh.slice().sort((a, b) => {
-      const r = rank(a) - rank(b);
-      if (r) return r;
-      return (Date.parse(b.published_at || 0) || 0) - (Date.parse(a.published_at || 0) || 0);
-    }).slice(0, 10);  // v50.1 — scrollable again, so more than fits is the point
-
-    todayEl.innerHTML = fresh.length ? `
-      <div class="news-today-head">
-        <span class="news-today-title">${window_h === 24 ? 'Today' : 'Last 48 hours'}</span>
-        <span class="news-today-count">${fresh.length} of ${within(window_h).length} · ${(typeof FSNews !== 'undefined' && FSNews.stories().length) ? 'most important first' : 'disruptions first'}</span>
-      </div>
-      <div class="news-today-row">
-        ${fresh.map(it => {
-          const dis = (it.disruption || [])[0];
-          const href = _safeUrl(it.url);
-          const t = _escFeed(it.title);
-          return `<div class="news-today-card ${dis ? 'disruption' : ''}">
-            ${dis ? `<div class="news-today-flag">${_escFeed(dis)}</div>` : ''}
-            ${href ? `<a class="news-today-hl" href="${_escFeed(href)}" target="_blank" rel="noopener noreferrer nofollow">${t}</a>`
-                   : `<span class="news-today-hl">${t}</span>`}
-            <div class="news-today-meta">${_escFeed(it.source || '')} · ${_escFeed(_newsAgeLabel(it))}</div>
-          </div>`;
-        }).join('')}
-      </div>`
-    // v47 — never blank. An empty string here is byte-identical to a thrown
-    // exception, a missing #news-today node, or a build that shipped without
-    // the feature. On a Sunday, with the ag trade press silent since Friday,
-    // this is the DEFAULT state — and the branch above goes to real effort to
-    // name a cause, so silence here is the inconsistency. Say why it is quiet.
-    // v49.2 — two different facts, two different messages. Once the strip was
-    // fed the filtered set, a filter matching nothing rendered "nothing
-    // published in the last 48 hours" — which is a claim about the WORLD, not
-    // about the filter. The publishers published; you filtered them out.
-    : filteredEmpty
-      ? `<div class="news-empty">No headlines match the current filters in the
-           last 48 hours.</div>`
-      : `<div class="news-empty">Nothing published in the last 48 hours. The
-           agriculture trade press publishes on weekdays, so this is normal at a
-           weekend: the stream below covers the last 14 days.</div>`;
-  }
-  };
-
-  // ── v47 — the newsroom control bar ────────────────────────────────────────
-  //
-  // Was 26 raw commodity chips in one row: a wall, and 26 sequential tab stops
-  // between the page header and the content. Four controls now, in the order an
-  // analyst reaches for them: search, sort, country, commodity.
-  //
-  // The commodity row shows the top 8 by count plus a "+N more" disclosure —
-  // the long tail is real (tea 1, shrimp 1, barley 1) but it does not deserve
-  // permanent frontage. A chip chosen from the overflow is promoted into the
-  // visible row for the session, so a filter you use is never re-hunted.
-  const counts = {};
-  all.forEach(it => (it.matched || []).forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
-  const ordered = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-  const TOP_N = 8;
-  const primary = ordered.slice(0, TOP_N);
-  _newsPromoted.forEach(k => { if (counts[k] && !primary.includes(k)) primary.push(k); });
-  const overflow = ordered.filter(c => !primary.includes(c));
-
-  // Country options come from the corridors actually present, so the list can
-  // never offer a country with zero results.
-  const isoCounts = {};
-  all.forEach(it => new Set((it.exposed || []).map(e => e.iso)).forEach(
-    iso => { isoCounts[iso] = (isoCounts[iso] || 0) + 1; }));
-  const isos = Object.keys(isoCounts).sort((a, b) => isoCounts[b] - isoCounts[a]);
-
-  if (chips) {
-    chips.innerHTML =
-      `<div class="news-controls">
-         <div class="news-ctrl-search">
-           <span class="news-search-ico" aria-hidden="true">⌕</span>
-           <input id="news-q" type="search" class="news-search" placeholder="Search headlines, publishers, countries…"
-                  value="${_escFeed(_newsQuery)}" oninput="setNewsQuery(this.value)"
-                  aria-label="Search headlines">
-           ${_newsQuery ? `<button class="news-search-x" onclick="setNewsQuery('')" aria-label="Clear search">×</button>` : ''}
-         </div>
-         <div class="news-ctrl-group" role="group" aria-label="Sort order">
-           <button class="news-seg ${_newsSort === 'importance' ? 'active' : ''}"
-                   aria-pressed="${_newsSort === 'importance'}" onclick="setNewsSort('importance')" title="Story tier, then the rule-table score: event type, corridor size, exporter share, outlets, agency match, recency">Most important</button>
-           <button class="news-seg ${_newsSort === 'exposure' ? 'active' : ''}"
-                   aria-pressed="${_newsSort === 'exposure'}" onclick="setNewsSort('exposure')">Biggest exposure</button>
-           <button class="news-seg ${_newsSort === 'newest' ? 'active' : ''}"
-                   aria-pressed="${_newsSort === 'newest'}" onclick="setNewsSort('newest')">Newest</button>
-         </div>
-         <label class="news-ctrl-country">
-           <span>Country</span>
-           <select class="fs-select news-country-sel" onchange="setNewsCountry(this.value)" aria-label="Filter by country">
-             <option value="all"${_newsCountry === 'all' ? ' selected' : ''}>All countries</option>
-             ${isos.map(iso => [iso, (typeof _nameFromISO === 'function' && _nameFromISO(iso)) || iso]).sort((a, b) => a[1].localeCompare(b[1])).map(([iso, nm]) => `<option value="${_escFeed(iso)}"${_newsCountry === iso ? ' selected' : ''}>${_escFeed(nm)} (${isoCounts[iso]})</option>`).join('')}
-           </select>
-         </label>
-       </div>
-       <div class="news-chiprow" role="group" aria-label="Filter by commodity">
-         <button class="news-chip ${_newsFilter === 'all' ? 'active' : ''}" aria-pressed="${_newsFilter === 'all'}" onclick="setNewsFilter('all')">All<span class="news-chip-n">${all.length}</span></button>` +
-      primary.map(c =>
-        `<button class="news-chip ${_newsFilter === c ? 'active' : ''}" aria-pressed="${_newsFilter === c}" onclick="setNewsFilter('${_escFeed(c)}')">${_escFeed(_newsCommodityLabel(c))}<span class="news-chip-n">${counts[c]}</span></button>`
-      ).join('') +
-      (overflow.length
-        ? `<details class="news-more"><summary>+${overflow.length} more</summary>
-             <div class="news-more-pop">${overflow.map(c =>
-               `<button class="news-chip" onclick="setNewsFilter('${_escFeed(c)}')">${_escFeed(_newsCommodityLabel(c))}<span class="news-chip-n">${counts[c]}</span></button>`).join('')}</div>
-           </details>`
-        : '') +
-      `</div>`;
-  }
-
-  // ── Apply every active filter ──
-  const q = _newsQuery.trim().toLowerCase();
-  const shown = all.filter(it => {
-    if (_newsFilter !== 'all' && !(it.matched || []).includes(_newsFilter)) return false;
-    if (_newsCountry !== 'all' && !(it.exposed || []).some(e => e.iso === _newsCountry)) return false;
-    if (q) {
-      const hay = [
-        it.title || '', it.source || '',
-        (it.matched || []).join(' '),
-        (it.exposed || []).map(e => e.iso + ' ' + (e.via || '')).join(' '),
-        (it.countries_mentioned || []).join(' ')
-      ].join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  // Masthead date — the pull's own build time, not the reader's clock, so the
-  // dateline names when this edition was actually assembled.
-  const _mh = document.getElementById('news-masthead-date');
-  if (_mh) {
-    const _ne = (typeof LIVE !== 'undefined') ? LIVE.commodity_news : null;
-    const g = _ne && _ne._meta && _ne._meta.generated_at ? Date.parse(_ne._meta.generated_at) : NaN;
-    // v49.2 — never fall back to the viewer's clock. This previously did
-    // `isFinite(g) ? new Date(g) : new Date()`, which silently substituted
-    // "now" for a missing or unparseable build time — a dateline asserting the
-    // edition was assembled this minute when we do not know when it was. If
-    // the timestamp is absent, say so.
-    if (!isFinite(g)) {
-      _mh.textContent = 'build time not reported';
-    } else {
-      const d = new Date(g);
-      _mh.textContent = d.toLocaleDateString(undefined,
-        { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-        + ' · built ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-    }
-  }
-
-  _renderNewsToday(shown, _newsFilter !== 'all' || _newsCountry !== 'all' || !!_newsQuery.trim());
-
-  // ── Lede: lead with the join, not the count ──
-  const joined = shown.filter(it => (it.exposed || []).length).length;
-  const reach  = new Set();
-  shown.forEach(it => (it.exposed || []).forEach(e => reach.add(e.iso)));
-  lede.innerHTML = joined
-    ? `<b>${shown.length}</b> headlines from the agriculture and commodity trade press. `
-      + `<b>${joined}</b> touch a trade corridor reaching <b>${reach.size}</b> tracked ${reach.size === 1 ? 'country' : 'countries'}.`
-    : `<b>${shown.length}</b> headlines. None currently name a country on a corridor we map.`;
-  { const _st = ((LIVE.commodity_news || {}).data || {}).commodity_status || {};
-    const _f = Object.keys(_st).filter(k => k.startsWith('_feed:'));
-    const _bad = _f.filter(k => _st[k] !== 'ok').map(k => k.slice(6));
-    if (_f.length) lede.innerHTML += ` <span class="news-feedhealth">${_f.length - _bad.length} of ${_f.length} publisher feeds answered`
-      + (_bad.length ? `; no response from ${_escFeed(_bad.join(', '))}.` : '.') + `</span>`; }
-
-  // ── Stream: the ledger ──
-  //
-  // v47 — ordered by how much trade the headline touches, not by clock. An
-  // analyst does not want an editor's pick, they want the largest exposure
-  // first; recency is a tiebreak within that, not the organising principle.
-  // Items with no mapped corridor sort last but are NOT hidden — a commodity
-  // match with no corridor is still a real headline, it just has no tonnage.
-  // Sort key is magnitude, full stop. An earlier pass multiplied it by a
-  // recency decay, which put a 74.6 Mt corridor at position 8 under a 6.5 Mt
-  // one: the rail column stopped descending, and a loud column of figures that
-  // does not match its own order reads as a sorting bug — the same flaw the
-  // leaderboard has. Recency is what the Today strip above is for; this is the
-  // ledger, and a ledger is ordered by size. Recency breaks ties only.
-  const _peakKt = it => (((it.exposed || [])[0]) || {}).kt || 0;
-  // Not `Date.parse(x || 0)`: Date.parse(0) coerces to Date.parse("0"), which
-  // V8 reads as 1999-12-31 rather than NaN, so the fallback never fired and a
-  // missing timestamp silently became 1999.
-  const _t = it => { const v = Date.parse(it.published_at); return isFinite(v) ? v : 0; };
-  const _imp = (typeof FSNews !== 'undefined' && FSNews.stories().length) ? FSNews : null;
-  const ranked = (_newsSort === 'importance' && _imp) ? _imp.sortItems(shown) : shown.slice().sort((a, b) => {
-    if (_newsSort === 'newest') {
-      const dt = _t(b) - _t(a);
-      return dt || (_peakKt(b) - _peakKt(a));
-    }
-    const d = _peakKt(b) - _peakKt(a);
-    return d || (_t(b) - _t(a));
-  });
-  // Max across ALL rows, not ranked[0] — under "Newest" the top row is not the
-  // largest, and --share would exceed 1 and overflow the magnitude bar. Scoped
-  // to the filtered set on purpose: the bar answers "how big is this row
-  // relative to what I am looking at", which is the useful question once a
-  // filter is applied.
-  const _maxKt = ranked.reduce((m, it) => Math.max(m, _peakKt(it)), 0) || 1;
-
-  // v47 — filtered to nothing is a different fact from "no news", and the
-  // guard above only tests `all`. Without this the stream renders an empty grid
-  // with no explanation, which looks like a broken render.
-  if (!ranked.length) {
-    const bits = [];
-    if (_newsFilter !== 'all') bits.push(_newsCommodityLabel(_newsFilter));
-    if (_newsCountry !== 'all') bits.push('corridors into ' + _newsCountry);
-    if (_newsQuery.trim()) bits.push(`“${_newsQuery.trim()}”`);
-    stream.innerHTML = `<div class="news-empty">No headlines in this window match
-      ${bits.length ? _escFeed(bits.join(' · ')) : 'the current filters'}.
-      <button class="news-clear-filters" onclick="clearNewsFilters()">Clear filters</button></div>`;
-    if (lede) lede.innerHTML = `<b>0</b> of ${all.length} headlines match the current filters.`;
-    // The strip must reflect the same empty result, not the previous filter's,
-    // and must say it is the FILTER that is empty rather than the news.
-    _renderNewsToday([], true);
-    return;
-  }
-  // Tier boundaries: 1 lead, the next 11 at mid weight, the rest as tail rows.
-  const _tierOf = i => i === 0 ? 'tier-lead' : i < 12 ? 'tier-mid' : 'tier-tail';
-  let _brokeTier = false;
-  let _brokeMid = false;
-  const _interpSeen = new Set();
-
-  stream.innerHTML = ranked.map((it, _idx) => {
-    const exposed = it.exposed || [];
-    // v47 — role is marked PER ENTRY, never once for the line.
-    //
-    // This used to read `exposed[0].role === 'direct'` and label the whole line
-    // "Directly involved". 7 of 26 exposure lines were mislabelled by it: an
-    // item whose first entry is direct and whose next two are downstream
-    // rendered as "Directly involved CHN 1,012 kt · KOR 101 kt · USA 66 kt",
-    // asserting first-order involvement for two countries that are second-order.
-    // That is the same modeled/sourced blur _meta.notes forbids, one level up.
-    //
-    // The line verb is now always "Reaches" — true of every entry regardless of
-    // role — and directness is carried by the individual ISO, alongside the
-    // `via` hop that says HOW a downstream country is reached. `via` is present
-    // on 79 of 95 entries and was being dropped entirely, which turned a
-    // two-step corridor into an unexplained one-step one.
-    const expLine = exposed.length
-      ? `<div class="news-exposure" title="${
-            it.attribution === 'modeled'
-              ? 'Which countries a headline names is our keyword match (modelled). The corridor tonnage is sourced from the bilateral trade atlas.'
-              : 'Corridor tonnage sourced from the bilateral trade atlas.'}">`
-        + `<span class="news-exp-verb">Reaches</span> `
-        + exposed.slice(0, 3).map(e => {
-            const direct = e.role === 'direct';
-            // One corridor is one unit — wrapping between "via" and the ISO
-            // ("THA 3.4 Mt via / BRA") splits a single fact across two lines
-            // and reads as two separate claims.
-            /* Origin → destination, by name, for every corridor: "United States → China 22.1 Mt".
-               The destination is marked when the headline names it. */
-            const nm = iso => (typeof _nameFromISO === 'function' && _nameFromISO(iso)) || iso;
-            return `<span class="news-exp-entry">`
-              + (e.via ? `<span class="news-exp-via">${fsCountryLink(e.via, nm(e.via))} → </span>` : '')
-              + `<span class="news-exp-iso${direct ? ' direct' : ''}"${
-                     direct ? ' title="Named in the headline"' : ''
-                   }>${fsCountryLink(e.iso, nm(e.iso))}</span> `
-              + `<span class="news-exp-kt">${_newsFmtKt(e.kt)}</span>`
-              + `</span>`;
-          // Real whitespace around the separator, not just margin: a margin
-          // gives no line-break opportunity, so nowrap entries ran past the
-          // column and under the hero image instead of wrapping between them.
-          }).join(' <span class="news-exp-sep">·</span> ')
-        + (exposed.length > 3 ? `<span class="news-exp-sep">·</span>+${exposed.length - 3}` : '')
-        + `</div>`
-      : `<div class="news-no-corridor">No mapped corridor: commodity match only</div>`;
-
-    // Publisher-declared feed image as a background band. background-image
-    // rather than <img> so a dead hot-link degrades to an empty strip instead
-    // of a broken-image glyph — the normal failure mode for hot-linked media.
-    const imgSrc = _safeCssUrl(it.image);
-    // 2026-12-14: a hidden <img> probes the same URL; if the publisher refuses
-    // the hot-link (403, Cross-Origin-Resource-Policy) the band is swapped for
-    // the generated visual held in the <template> beside it, not left empty.
-    const imgBand = imgSrc
-      ? `<div class="news-card-img" style="background-image:url('${_escFeed(imgSrc)}')"><img src="${_escFeed(imgSrc)}" alt="" hidden onerror="var b=this.parentNode,t=b.nextElementSibling;if(t&&t.tagName==='TEMPLATE'){b.outerHTML=t.innerHTML;t.remove();}"></div><template>${_newsSynthVisual(it)}</template>`
-      : _newsSynthVisual(it);
-
-    const prod = _newsProductionLine(it);
-    // v47 — the commodity match is MODELED (our keyword hit on the headline),
-    // but these tags used to render as neutral chips inside .news-meta, right
-    // beside the publisher and date, which are sourced. For the 65 of 91 items
-    // with no corridor this tag is the ONLY attribution on the card, and it was
-    // the least-marked thing on it. Same '~' marker the exposure line uses, and
-    // lifted out of the meta row so it is not read as publisher metadata.
-    const tags = (it.matched || []).slice(0, 2)
-      .map(c => `<span class="news-tag" title="Commodity match is modeled: our keyword match on the headline, not a publisher classification"><span class="news-modeled">~</span>${fsCropLink(c, _newsCommodityLabel(c))}</span>`).join('');
-
-    // The rail figure: the largest single corridor this headline touches. Not a
-    // sum — adding a wheat corridor to a palm-oil one gives a number that means
-    // nothing, which is the same reason the leaderboard shows a max.
-    const _peak = _peakKt(it);
-    const _tier = _tierOf(_idx);
-    // Computed once: it decides both what renders and whether the row is
-    // keyboard-focusable. A row with no interpretation must not advertise an
-    // affordance it does not have.
-    const _interpHtml = _newsInterpretationDetails(it, _interpSeen);
-    // v49 — the kicker. FT's o-teaser puts a small tag ABOVE the headline and
-    // fuses the timestamp to it as __tag-suffix, so a list row needs no separate
-    // meta line. It is the only coloured element in a row, and it demotes by
-    // COLOUR on the tail rather than by size — 79 accent kickers would strobe.
-    const _kickWord = (it.matched || [])[0]
-      || ((it.chokepoints || [])[0] ? 'Chokepoint' : '')
-      || ((it.disruption || [])[0] || 'Trade press');
-    const _kicker = `<span class="news-kick-word">${_escFeed(String(_kickWord).replace(/_/g, ' '))}</span>`
-      + `<span class="news-kick-sep">·</span>`
-      + `<span class="news-kick-time">${_escFeed(_newsAgeCompact(it))}</span>`;
-    const _rail = _peak > 0
-      // sqrt, not linear. The corridor distribution has one extreme outlier —
-      // the lead is ~11x the second place — so a linear share put the median
-      // row at 0.015, i.e. 0.7px: one full-width bar and twenty invisible
-      // smudges. sqrt plus a 3px floor in CSS gives the other rows a readable
-      // length while keeping the ordering honest.
-      ? `<div class="news-kt" style="--share:${Math.sqrt(_peak / _maxKt).toFixed(3)}" title="Largest single corridor this headline touches: sourced from the bilateral trade atlas. Bar length is relative to the largest corridor currently in view (square-root scale).">${_newsFmtKt(_peak)}</div>`
-      : `<div class="news-kt is-empty" title="No mapped trade corridor for this headline">n/a</div>`;
-    // One section break, where the tail begins.
-    // v49 — two section rules, matching FT's section-front device: one where
-    // the peers begin, one where the file begins. Not one per day, not one per
-    // item — three heavy rules total on the page including the masthead, and
-    // hairlines everywhere else.
-    let _break = '';
-    if (_tier === 'tier-mid' && !_brokeMid) {
-      _brokeMid = true;
-      _break = `<div class="news-tierbreak">${_newsSort === 'importance' ? 'More stories' : 'More from the corridors'}</div>`;
-    } else if (_tier === 'tier-tail' && !_brokeTier) {
-      _brokeTier = true;
-      _break = `<div class="news-tierbreak">${_newsSort === 'importance' ? 'Lower importance' : 'Lower exposure'} · ${ranked.length - 12} more</div>`;
-    }
-
-    return `${_break}<div class="news-item ${_tier}">
-      ${_rail}
-      <div class="news-body-wrap" style="--i:${Math.min(_idx, 12)}"${
-        _interpHtml ? ' data-interp="1"' : ''}>
-      <div class="news-card-body">
-        <div class="news-kicker">${_kicker}</div>
-        ${(() => { const st = _imp && _imp.storyFor(it); if (!st) return '';
-            const why = (st.reasons || []).filter(r => r.points > 0).slice(0, 3).map(r => r.text).join(' · ')
-              .replace(/\b[A-Z]{3}\b/g, k => (byISO(k) || {}).name || k).replace(/usdaPSD/g, 'USDA');   // the feed writes country codes
-            return `<div class="news-imp">${_imp.tierBadge(st)}</div>`
-              + (_tier !== 'tier-tail' && why ? `<div class="news-imp-why">${_escFeed(why)}</div>` : ''); })()}
-        ${(() => { const href = _safeUrl(it.url); const t = _escFeed(it.title);
-            // No usable URL: render the headline as plain text rather than a
-            // dead or dangerous link. Losing a link beats shipping one.
-            return href
-              ? `<a class="news-headline" href="${_escFeed(href)}" target="_blank" rel="noopener noreferrer nofollow">${t}</a>`
-              : `<span class="news-headline">${t}</span>`; })()}
-        ${_tier !== 'tier-tail' ? expLine : ''}
-        ${_tier === 'tier-lead' ? imgBand : _newsThumb(it)}
-        ${_tier !== 'tier-tail' ? _newsArticleNote(it) : ''}
-        ${_tier !== 'tier-tail' && prod ? `<div class="news-prod">${prod}</div>` : ''}
-        ${_interpHtml}
-        <div class="news-meta">
-          <span class="news-src">${_escFeed(it.source || '')}</span>
-          ${tags ? `<span class="news-meta-sep">·</span>${tags}` : ''}
-        </div>
-      </div>
-      </div>
-    </div>`;
-  }).join('');
-
-  // v47 — clicking the article opens its interpretation.
-  //
-  // The <details> summary was the only way in, which meant the AI context was
-  // reachable only by hitting a small target most readers never noticed. The
-  // whole card body now toggles it. The headline anchor is deliberately
-  // excluded: that still goes to the publisher, which is what a link on a
-  // headline must do. Delegated from the container so re-renders cannot leave
-  // stale listeners behind.
-  stream.onclick = (ev) => {
-    if (ev.target.closest('a')) return;                    // publisher link wins
-    // Anything INSIDE an interpretation panel is off-limits — including the
-    // panel's own prose and provenance footer. Without this, a reader selecting
-    // a sentence to copy has the panel slam shut under the cursor on mouseup,
-    // on the exact content the feature exists to surface. The <summary> guard
-    // is subsumed by this: summary is a child of details.
-    if (ev.target.closest('details.news-interp')) return;
-    const body = ev.target.closest('.news-body-wrap');
-    if (!body) return;
-    // A row can carry more than one panel (an item matching two interpretable
-    // commodities — 2 rows today). querySelector took the first unconditionally,
-    // so a body click could open a panel the reader was not pointing at while
-    // leaving the one they had open untouched. Toggle them together: the
-    // affordance is "show me the context for this row", and the row's context
-    // is all of its commodities.
-    _newsToggleRow(body);
-  };
-  // Keyboard parity. The card body carries role="button" and tabindex="0" only
-  // when it actually has an interpretation, so Enter/Space must drive the same
-  // toggle — otherwise the affordance is mouse-only and cursor:pointer is
-  // advertising something half the input methods cannot reach.
-  stream.onkeydown = (ev) => {
-    if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
-    const body = ev.target.closest && ev.target.closest('.news-body-wrap');
-    if (!body || body !== ev.target) return;      // only the row itself
-    ev.preventDefault();                           // Space must not scroll
-    _newsToggleRow(body);
-  };
-  // v49.2 — keep aria-expanded honest when the NATIVE <summary> is used.
-  // _newsToggleRow was its only writer, and the click handler deliberately
-  // ignores clicks inside details — so opening a panel by its own summary left
-  // the row button still announcing aria-expanded="false". `toggle` does not
-  // bubble, hence capture.
-  if (!stream._newsToggleBound) { stream._newsToggleBound = true;
-  stream.addEventListener('toggle', (ev) => {
-    const det = ev.target;
-    if (!det || !det.classList || !det.classList.contains('news-interp')) return;
-    const body = det.closest('.news-body-wrap');
-    if (!body || !body.hasAttribute('aria-expanded')) return;
-    const dets = body.querySelectorAll('details.news-interp');
-    body.setAttribute('aria-expanded',
-      Array.from(dets).some(d => d.open) ? 'true' : 'false');
-  }, true); }
-
-  // ── Exposure leaderboard ──
-  //
-  // v49.2 — recomputed from the FILTERED set. It read the static payload
-  // aggregate, so filtering the ledger to wheat still showed China at 74.6 Mt
-  // under "Most reached right now" — a rail contradicting the result set beside
-  // it. Same construction as the pipeline's own: kt is the LARGEST single
-  // corridor per country, never a sum, because adding a wheat corridor to a
-  // palm-oil one produces a number that means nothing. Ranked by headline count,
-  // which is what the rail foot says it ranks by.
-  if (board) {
-    const _agg = new Map();
-    ranked.forEach(it => {
-      const seen = new Set();
-      (it.exposed || []).forEach(e => {
-        if (!e || !e.iso) return;
-        const cur = _agg.get(e.iso) || { iso: e.iso, name: e.name || e.iso, kt: 0, items: 0, commodities: new Set() };
-        cur.kt = Math.max(cur.kt, e.kt || 0);
-        if (!seen.has(e.iso)) { cur.items += 1; seen.add(e.iso); }
-        (it.matched || []).forEach(c => cur.commodities.add(c));
-        _agg.set(e.iso, cur);
-      });
-    });
-    // Carry the payload's country names across — the items only hold ISO codes.
-    const _names = {};
-    (((LIVE.commodity_news || {}).data || {}).exposure_leaderboard || [])
-      .forEach(r => { if (r && r.iso) _names[r.iso] = r.name; });
-    const lb = Array.from(_agg.values())
-      .map(r => ({ ...r, name: _names[r.iso] || r.iso, commodities: Array.from(r.commodities) }))
-      .sort((a, b) => (b.items - a.items) || (b.kt - a.kt))
-      .slice(0, 12);
-    board.innerHTML = lb.length
-      ? lb.map(r => `<div class="news-lb-row">
-          <div>
-            <div class="news-lb-name">${_escFeed(r.name || r.iso)}</div>
-            <div class="news-lb-sub">${r.items} headline${r.items === 1 ? '' : 's'} · ${(r.commodities || []).slice(0,3).map(_newsCommodityLabel).join(', ')}</div>
-          </div>
-          <div class="news-lb-kt">${_newsFmtKt(r.kt)}</div>
-        </div>`).join('')
-      : `<div class="news-lb-sub">No corridor matches in the current view.</div>`;
-  }
-}
+function renderNewsTab() { if (window.FSNewsPage) FSNewsPage.render(); }
 
 // ── URL SANITISERS (v46.1, from the Codex audit) ───────────────────────
 // _escFeed() is HTML-ENTITY escaping. That is the wrong tool for a URL: it
@@ -31690,65 +30107,6 @@ function _safeUrl(u) {
   }
 }
 
-// CSS url() has its own escaping rules: a bare quote or paren closes the
-// function and everything after it is parsed as CSS. Scheme-check first,
-// then hard-reject the characters that could break out of url('...').
-function _safeCssUrl(u) {
-  const safe = _safeUrl(u);
-  if (!safe || /["'()\\]|[\u0000-\u001f]/.test(safe)) return '';
-  return safe;
-}
-
-// USDA PSD production context for the country a headline reaches.
-//
-// This is the "and what do they actually grow" line. It matters because the
-// corridor number alone is ambiguous: 8.5 Mt of wheat into Egypt reads very
-// differently once you know Egypt grows ~9 Mt itself versus not at all. PSD
-// is SOURCED observed data, so it is styled apart from the modeled corridor
-// line above it and never blended into the same sentence.
-//
-// PSD keys corn/rice/soybeans/wheat; the news taxonomy says maize. Anything
-// outside those four staples simply gets no production line rather than a
-// guess — PSD does not carry beef, salmon or bananas.
-const _PSD_KEY = { maize: 'corn', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans' };
-
-function _newsProductionLine(item) {
-  const exposed = (item.exposed || [])[0];
-  if (!exposed || !LIVE.psd) return '';
-  const psdKey = _PSD_KEY[exposed.commodity];
-  if (!psdKey) return '';
-  const row = LIVE.psd[exposed.iso] && LIVE.psd[exposed.iso][psdKey];
-  if (!row) return '';
-
-  const prod = row.production_kt, imp = row.imports_kt;
-  if (prod == null && imp == null) return '';
-
-  const name = (typeof byISO === 'function' && byISO(exposed.iso))
-    ? byISO(exposed.iso).name : exposed.iso;
-  const bits = [];
-  if (prod != null) bits.push(`grows <b>${_newsFmtKt(Math.round(prod))}</b>`);
-  if (imp != null)  bits.push(`imports <b>${_newsFmtKt(Math.round(imp))}</b>`);
-
-  // NO DERIVED PERCENTAGE HERE. The first version computed
-  // imports/(production+imports) and called it "% imported" — a third
-  // dependency figure, computed on a third basis, sitting a tab away from the
-  // FDRS import-dependency ratio which uses consumption as its denominator.
-  // This project has already shipped one defect of exactly that shape (two
-  // risk taxonomies in one viewport). Two sourced numbers the reader can
-  // divide themselves beat a fourth invented ratio that disagrees with ours.
-  //
-  // The YEAR is shown because PSD vintages run old for some rows — validator
-  // notes rows as far back as 1979 — and a 2026 headline beside a 1998
-  // production figure with no date is a quiet lie.
-  const yr = row.year || row._year_production_kt || row._year_imports_kt;
-  const stale = yr && (new Date().getFullYear() - Number(yr)) > 3;
-  return `${_escFeed(name)} ${bits.join(' · ')} `
-       + `<span style="opacity:.6">(${_newsCommodityLabel(exposed.commodity)}, USDA PSD`
-       + (yr ? ` ${_escFeed(String(yr))}` : '')
-       + (stale ? ': dated' : '')
-       + `)</span>`;
-}
-
 // ── Auto-refresh, modelled on the disturbances loader ──────────────────
 // Same three properties that one has, for the same reasons:
 //   1. ONE in-flight request. A tab switch during a fetch must reuse the
@@ -31762,14 +30120,8 @@ const NEWS_REFRESH_MS = 5 * 60 * 1000;
 let _newsTimer = null;
 let _newsLoadPromise = null;
 
-function _newsSetDot(loading) {
-  const dot = document.getElementById('news-refresh-dot');
-  if (dot) dot.classList.toggle('loading', !!loading);
-}
-
 async function refreshNewsData() {
   if (_newsLoadPromise) return _newsLoadPromise;      // de-dupe concurrent calls
-  _newsSetDot(true);
   _newsLoadPromise = (async () => {
     try {
       const env = await _fetchData('commodity_news');
@@ -31785,7 +30137,6 @@ async function refreshNewsData() {
       // Deliberately non-fatal: keep whatever is already rendered.
       logSoftFail('news:refresh', e);
     } finally {
-      _newsSetDot(false);
       _newsLoadPromise = null;
     }
   })();
@@ -31804,47 +30155,6 @@ function startNewsAutoRefresh() {
 
 function stopNewsAutoRefresh() {
   if (_newsTimer) { clearInterval(_newsTimer); _newsTimer = null; }
-}
-
-function setNewsFilter(key) {
-  _cancelNewsQ();
-  _newsFilter = key;
-  // A chip picked from the overflow is promoted into the visible row for the
-  // rest of the session — a filter you have used should not need re-hunting.
-  if (key !== 'all') _newsPromoted.add(key);
-  renderNewsTab();
-}
-function clearNewsFilters() {
-  _newsFilter = 'all'; _newsCountry = 'all'; _newsQuery = '';
-  renderNewsTab();
-}
-// v49.2 — any other control must cancel a pending search re-render. Otherwise
-// the timer fires ~160ms after you click sort or country, re-focuses #news-q
-// and slams the caret to the end of the string, stealing focus from the control
-// you actually just used.
-function _cancelNewsQ() { clearTimeout(_newsQTimer); _newsQTimer = null; }
-function setNewsSort(mode) {
-  _cancelNewsQ();
-  _newsSort = (mode === 'newest' || mode === 'importance') ? mode : 'exposure';
-  renderNewsTab();
-}
-function setNewsCountry(iso) {
-  _cancelNewsQ();
-  _newsCountry = iso || 'all';
-  renderNewsTab();
-}
-// Debounced so a re-render does not fire on every keystroke across 91 rows,
-// and focus/caret are restored afterwards because renderNewsTab replaces the
-// input's own markup wholesale.
-let _newsQTimer = null;
-function setNewsQuery(v) {
-  _newsQuery = v || '';
-  clearTimeout(_newsQTimer);
-  _newsQTimer = setTimeout(() => {
-    renderNewsTab();
-    const el = document.getElementById('news-q');
-    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-  }, 160);
 }
 
 // ════════════════════════════════════════════════════
@@ -42937,57 +41247,11 @@ If active live shocks are listed, your analysis MUST acknowledge at least one of
 // v14 FEATURE 3: LIVE DATA TAB (FAO/World Bank public APIs + commodity prices)
 // ════════════════════════════════════════════════════════════════════════════
 
-let _liveDataLoaded = false;
-
-async function initLiveDataTab() {
-  if (_liveDataLoaded) return;
-  await refreshLiveData();
-}
-
-async function refreshLiveData() {
-  _liveDataLoaded = true;
-  const body = document.getElementById('live-data-body');
-  if (!body) return;
-  body.innerHTML = '<div style="color:var(--t3);font-size:13px;padding:40px 0;text-align:center;">Loading live snapshots…</div>';
-
-  // v20.4: read commodity benchmarks from the daily-refreshed World Bank Pink Sheet
-  // snapshot (data/worldbank_pink_sheet.json) and FAO Food Price Index snapshot
-  // (data/fao_ffpi.json). NO hardcoded prices, NO ad-hoc fetches that look "live" but
-  // aren't. If the snapshot is missing, the tile says "Unavailable" — not a fake number.
-
-  const sign = v => v == null || isNaN(v) ? '-' : (v > 0.05 ? '+' : v < -0.05 ? '-' : '') + Math.abs(v).toFixed(1) + '%';
-  /* One line per row, each on its own scale: it shows the shape of the move, the numbers beside it show the size. */
-  const line = v => { const mn = Math.min(...v), sp = Math.max(...v) - mn || 1; return v.length < 2 ? '' : `<svg class="pr-l" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="M${v.map((y, i) => (i / (v.length - 1) * 100).toFixed(1) + ' ' + (26 - (y - mn) / sp * 24).toFixed(1)).join('L')}"/></svg>`; };
-  const yoy = (h, k, m) => { const w = h.find(x => x.month === (+m.slice(0, 4) - 1) + m.slice(4)), n = h.find(x => x.month === m); return w && n && w[k] ? (n[k] / w[k] - 1) * 100 : null; };
-  const row = (name, val, mom, yr, pts, src) => `<tr class="ew-r is-flat"><th scope="row">${name}</th><td class="n"><b>${val}</b></td><td class="n">${sign(mom)}<span class="pr-s"> month</span></td><td class="n">${sign(yr)}<span class="pr-s"> year</span></td><td class="c-ln">${line(pts)}</td><td class="c-src">${src}</td></tr>`;
-  const table = (cap, unit, span, src, body) => `<table class="ew-t is-pr"><caption class="ew-sr">${cap}, ${unit}</caption><thead><tr><th scope="col">${cap}</th><th scope="col" class="n">${unit}</th><th scope="col" class="n">On the month</th><th scope="col" class="n">On the year</th><th scope="col">${span}</th><th scope="col">${src}</th></tr></thead><tbody>${body}</tbody></table>`;
-  /* World Bank Pink Sheet and FAO Food Price Index snapshots only: a missing series says so, it never gets a number. */
-  const P = LIVE.pink_sheet || {}, moves = [];
-  const goods = [['Wheat', 'wheat'], ['Maize', 'maize'], ['Rice', 'rice'], ['Soybeans', 'soybeans'], ['Sugar', 'sugar'], ['Palm oil', 'palm_oil'], ['Coffee', 'coffee'], ['Cocoa', 'cocoa'], ['Urea fertilizer', 'urea']].map(([name, key]) => {
-    const g = P.series && P.series[key];
-    if (!g || g.latest_value == null) return `<tr class="ew-r is-flat"><th scope="row">${name}</th><td class="n">Unavailable</td><td></td><td></td><td></td><td class="c-src">Snapshot missing</td></tr>`;
-    const kg = /\/kg/i.test(g.unit || ''), h = g.history || [], mom = g.change_mom_pct == null ? null : +g.change_mom_pct;   /* one price unit on the site: $/MT */
-    if (mom != null) moves.push([name.toLowerCase(), mom]);
-    return row(name, (g.latest_value * (kg ? 1000 : 1)).toLocaleString('en-GB', { maximumFractionDigits: kg ? 0 : 1 }), mom, yoy(h, 'value', g.latest_month), h.map(x => +x.value).filter(isFinite), `${_escFeed(String(g.label || key).trim())}, ${_monthLabel(g.latest_month)}`);
-  }).join('');
-  const F = LIVE.ffpi || {}, fl = F.latest, fs = F.series || [], prev = fs[fs.length - 2];
-  const food = fl && fl.fpi != null ? [['All food', 'fpi'], ['Cereals', 'cereals'], ['Vegetable oils', 'oils'], ['Dairy', 'dairy'], ['Meat', 'meat'], ['Sugar', 'sugar']].filter(([, k]) => fl[k] != null).map(([name, k]) =>
-    row(name, Number(fl[k]).toFixed(1), k === 'fpi' && F.change_mom_pct != null ? +F.change_mom_pct : prev && prev[k] ? (fl[k] / prev[k] - 1) * 100 : null, yoy(fs, k, fl.month), fs.map(x => +x[k]).filter(isFinite), _monthLabel(fl.month))).join('') : '';
-  const up = moves.filter(m => m[1] > 0.05).length, down = moves.filter(m => m[1] < -0.05).length, most = moves.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-  const hist = Object.values(P.series || {}).map(g => g.history || []).find(h => h.length) || [];
-  const since = m => 'Since ' + _monthLabel(m);
-  body.innerHTML = `<div class="ds-top"><p class="ew-ans">${fl && F.change_mom_pct != null ? `World food prices ${F.change_mom_pct > 0.05 ? 'rose' : F.change_mom_pct < -0.05 ? 'fell' : 'held steady'}${Math.abs(F.change_mom_pct) > 0.05 ? ' ' + Math.abs(F.change_mom_pct).toFixed(1) + '%' : ''} in ${_monthLabel(fl.month)}.` : 'The FAO Food Price Index is not loaded.'}</p>
-    <p class="ew-ans2">${moves.length ? `Of ${moves.length} traded goods, ${up} rose and ${down} fell on the month. The largest move: ${most[0]} <b>${sign(most[1])}</b>.` : 'The World Bank prices are not loaded.'}</p></div>
-    ${table('Traded goods', 'US$/MT', hist[0] ? since(hist[0].month) : 'Trend', 'World Bank series', goods)}
-    <p class="ew-ft">World Bank Commodity Markets Pink Sheet, monthly${P.dataset_updated_on ? ', dataset updated ' + _escFeed(_distHumanDate(isNaN(Date.parse(P.dataset_updated_on + ' UTC')) ? P.dataset_updated_on : new Date(P.dataset_updated_on + ' UTC').toISOString())) : ''}. Reference prices in nominal US$: not corrected for inflation, and not customs values.</p>
-    ${food ? table('FAO Food Price Index', '2014-2016 = 100', fs[0] ? since(fs[0].month) : 'Trend', 'Month', food).replace('ew-t is-pr', 'ew-t is-pr is-2') + '<p class="ew-ft">FAO, monthly, nominal. Each line has its own scale.</p>' : ''}`;
-
-  // v79 — the doughnut, the viewer-clock "snapshot" stamp and the events feed
-  // all belonged to panels that are gone. The stamp was actively misleading:
-  // it printed the BROWSER's current time for data generated hours earlier.
-  // The source generation time is shown by the Pink Sheet footer instead.
-  { const lr = document.getElementById('ds-last-refresh'), la = LIVE.manifest && LIVE.manifest.summary && LIVE.manifest.summary.loaded_at;
-    if (lr && la) lr.textContent = ' · last successful refresh ' + _distHumanDate(la) + ', ' + String(la).slice(11, 16) + ' UTC'; }
+/* The Prices view is built by js/fs-live.js from the World Bank, FAO and PortWatch snapshots; a missing series says so. */
+function initLiveDataTab() {
+  if (window.FSLive) FSLive.render();
+  const lr = document.getElementById('ds-last-refresh'), la = LIVE.manifest && LIVE.manifest.summary && LIVE.manifest.summary.loaded_at;
+  if (lr && la) lr.textContent = 'Newest file ' + _distHumanDate(la) + ', ' + String(la).slice(11, 16) + ' UTC';
 }
 
 
@@ -59165,16 +57429,16 @@ a.fsn-hl:hover{text-decoration:underline;}
 .fsn-ctrl button[aria-pressed="true"]{color:#0b0b0d;background:var(--accent);border-color:var(--accent);}
 .fsn-types button[aria-pressed="false"]{opacity:.45;}
 .fsn-list{margin-top:4px;}
-/* News tab row badges */
-.news-imp{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:2px 0 5px;}
-.news-imp .fsn-type{font-size:11px;color:var(--t2);}
-.news-imp-why{font-size:11px;color:var(--t-meta);margin:2px 0 4px;}
 @media (max-width:600px){
   #fsn-panel{top:auto;bottom:8px;left:10px;right:10px;width:auto;max-height:66%;z-index:960;}
   .fsn-chip{padding:8px 9px;font-size:12px;}
+  /* 2026-12-26: the zoom buttons and the map credit lay over the figures of the open list. They come back when it closes. */
+  #map-canvas:has(#fsn-panel:not([hidden])) .leaflet-bottom.leaflet-right{visibility:hidden;}
+  #fsn-panel summary,#fsn-panel .fsn-links a{padding:4px 0;}
 }
 </style>
 <script src="js/fs-news-map.js"></script>
+<script src="js/fs-live.js"></script><script src="js/fs-news-page.js"></script>
 <!-- 2026-12-14 — Live disturbances layer on the Explore map (js/fs-dist-map.js). -->
 <style id="fs-dist-map-styles">
 .fsd-dot{display:block;width:12px;height:12px;margin:2px;box-sizing:border-box;border-radius:50%;background:var(--pc);border:2px solid #141a22;}

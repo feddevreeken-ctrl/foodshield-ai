@@ -19,6 +19,7 @@
     labour_action: { label: 'Strike or walkout', icon: 'strike' },
     conflict_logistics: { label: 'Conflict, port or logistics', icon: 'chokepoint' },
     crop_weather: { label: 'Crop damage or weather', icon: 'weather' },
+    food_crisis: { label: 'Famine or hunger crisis', icon: 'famine' },
     disease_pest: { label: 'Disease or pest', icon: 'pest' },
     policy_tariff: { label: 'Policy or tariff', icon: 'report' },
     demand_tender: { label: 'Demand or import tender', icon: 'tender' },
@@ -27,8 +28,8 @@
     other: { label: 'Other', icon: 'claim' }
   };
   var WINDOWS = { '24h': 24, '7d': 168, '30d': 720 };
-  var GROUPS = { conflict: 'Conflict', logistics: 'Shipping and logistics', export_curbs: 'Export curbs', weather_pests: 'Weather and pests', markets: 'Prices and markets' };
-  var GROUP_OF = { conflict_logistics: 'logistics', labour_action: 'logistics', export_restriction: 'export_curbs', crop_weather: 'weather_pests', disease_pest: 'weather_pests' };
+  var GROUPS = { hunger: 'Hunger', conflict: 'Conflict', logistics: 'Shipping and logistics', export_curbs: 'Export curbs', weather_pests: 'Weather and pests', markets: 'Prices and markets' };
+  var GROUP_OF = { food_crisis: 'hunger', conflict_logistics: 'logistics', labour_action: 'logistics', export_restriction: 'export_curbs', crop_weather: 'weather_pests', disease_pest: 'weather_pests' };
   var groupOf = function (s) { return GROUPS[s.group] ? s.group : GROUP_OF[s.event_type] || 'markets'; };
   var DEATHS_MIN = 1000, DROP_MIN = -25, BULK_MIN = 3;   /* the two written rules for a record pin */
   var S = { on: null, win: '7d', off: {}, layer: null, crops: null, panelOpen: false };
