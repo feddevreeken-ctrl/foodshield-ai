@@ -14,6 +14,18 @@ ctx.CC_NAME = names;
 for (const f of ['fs-crop-signal', 'fs-effect', 'cmd-page', 'cmd-chart', 'cmd-risk', 'cmd-detail']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
 ctx.FSCrop.load = () => Promise.resolve(cs);
 let passed = 0; const test = (n, fn) => { fn(); passed++; console.log('ok - ' + n); };
+test('every monitored crop reaches a product page that lists it back, except the four without one', () => {
+  const C = ctx.FSCrop, crops = [...new Set(cs.regions.map(r => r.crop))], bare = crops.filter(c => !C.commodityKey(c)).sort();
+  assert.deepEqual(bare, ['chia', 'cotton', 'oats', 'rye']);
+  for (const c of crops) if (!bare.includes(c)) assert(C.cropsOf(C.commodityKey(c)).includes(c), c);
+});
+test('a flagged field without a published share is unknown, not zero', () => {
+  const U = ctx.FSEffect.unsized, of = ctx.FSCrop.region, w = { exports: { world_pct: 49 } };
+  ctx.FSCrop.region = id => ({ a: { level: 'monitor', share_of_national: null }, b: { level: 'watch', share_of_national: null }, c: { level: 'alert', share_of_national: 12 } })[id];
+  assert.equal(U({ crop: 'coconuts', effect: w, regions: ['a', 'b'] }), 'hi'); assert.equal(U({ crop: 'coconuts', effect: w, regions: ['b', 'c'] }), 'watch');
+  assert.equal(U({ crop: 'coconuts', effect: w, regions: ['c'] }), ''); assert.equal(U({ crop: 'coconuts', effect: { exports: { world_pct: 0.2 } }, regions: ['a'] }), '');
+  ctx.FSCrop.region = of;
+});
 const ORD = { alert: 0, warning: 1, monitor: 2, watch: 3 };
 (async () => {
   Object.assign(ctx.FSCrop, { data: () => cs, region: id => cs.regions.find(r => r.id === id), country: i => cs.country_crops[i] || [], crop: k => { const regs = cs.regions.filter(r => r.crop === k); if (!regs.length) return null; const n = {}; regs.forEach(r => { n[r.level] = (n[r.level] || 0) + 1; }); return { key: k, level_counts: n }; } });

@@ -24025,6 +24025,7 @@ const FOOD_WEIGHT = {
   vegetables:0.6, procveg:0.45, nuts:0.4, spices:0.12, tea:0.12, coffee:0.12, cocoa:0.15,
   wine:0.06, beverages:0.06, groundnut:0.7,
   oliveoil:0.35, sesame:0.3,
+  pears:0.4, strawberries:0.3, mangoes:0.45, pineapples:0.4, coconuts:0.5, dates:0.45,
   salmon:0.5, cod:0.5, tuna:0.5
 };
 function _foodWeight(sc){
@@ -26757,7 +26758,7 @@ function pathState() {
   if (b) {
     if (out.tab === 'elnino') out.tab = SLUG_ENSO[b] || 'elnino';
     else if (out.tab === 'country') out.country = countryFromSlug(b);
-    else if (out.tab === 'commodities' && /^[a-z0-9-]+$/.test(b)) out.commodity = b;
+    else if (out.tab === 'commodities' && /^[a-z0-9_-]+$/.test(b)) out.commodity = b;
   }
   return out;
 }
@@ -26893,7 +26894,7 @@ function applyURLState() {
     // 3a. Commodities tab: ?tab=commodities&commodity=wheat opens that commodity's page. js/cmd-page.js reads the address itself.
     if (!window.CmdPage && s.tab === 'commodities' && s.commodity && !s.country && typeof COMMODITY_META !== 'undefined') {
       const q = s.commodity.replace(/[\s_-]+/g, '');
-      const cm = COMMODITY_META.find(m => m.dataKey === q || m.key.toLowerCase().replace(/[\s_-]+/g, '') === q);
+      const cm = COMMODITY_META.find(m => m.dataKey.replace(/[\s_-]+/g, '') === q || m.key.toLowerCase().replace(/[\s_-]+/g, '') === q);
       if (cm && typeof showCommodityDetail === 'function') setTimeout(() => showCommodityDetail(cm.key), 400);
     }
     // 3. Commodity — open drilldown if a country is also selected
@@ -27000,7 +27001,7 @@ function updatePageTitle() {
     }
   }
   if (s.commodity) {
-    const _cm = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.find(m => [m.dataKey, m.key.toLowerCase().replace(/[\s_-]+/g, '')].includes(s.commodity.toLowerCase().replace(/[\s_-]+/g, '')));
+    const _cm = typeof COMMODITY_META !== 'undefined' && COMMODITY_META.find(m => [m.dataKey.replace(/[\s_-]+/g, ''), m.key.toLowerCase().replace(/[\s_-]+/g, '')].includes(s.commodity.toLowerCase().replace(/[\s_-]+/g, '')));
     const com = _cm ? _cm.key : '';
     /* Same words as the commodity head middleware.js serves (seo.json "commodity"); tests/test_middleware.cjs keeps them equal. */
     if (s.country && com) title = `${com} · ${title}`;
@@ -27651,8 +27652,14 @@ function _curatedKey(commodity) {
   if (/\beggs?\b/.test(k)) return 'eggs';
   if (/offal|organ meat|edible offal|tripe|liver\b/.test(k)) return 'offal';
   if (/\bapples?\b/.test(k)) return 'apples';
+  if (/\bpears?\b/.test(k)) return 'pears';
+  if (/strawberr/.test(k)) return 'strawberries';
+  if (/mango/.test(k)) return 'mangoes';
+  if (/pineapple/.test(k)) return 'pineapples';
+  if (/coconuts?\b(?!\s*oil)/.test(k)) return 'coconuts';
+  if (/\bdates\b/.test(k)) return 'dates';
   // v27 — Wave 6 commodities
-  if (/grape|table fruit|pear\b|peach|nectarine|plum|apricot|cherr/.test(k)) return 'grapes';
+  if (/grape|table fruit|peach|nectarine|plum|apricot|cherr/.test(k)) return 'grapes';
   if (/spice|pepper\b|chilli|chili|cinnamon|clove|ginger|nutmeg|cardamom|vanilla|turmeric/.test(k)) return 'spices';
   if (/frozen potato|frozen fr|french fr|processed potato|potato (fries|chip|flake)/.test(k)) return 'frozenpotato';
   if (/live animal|live cattle|live sheep|live goat|live swine|live pig|feeder cattle|breeding stock/.test(k)) return 'liveanimals';
@@ -27689,7 +27696,7 @@ function _curatedBalanceNote(c, commodity, dir) {
       const f = n => (n==null?'n/a':(Math.abs(n)>=1000?(n/1000).toFixed(1)+' million MT':(n * 1000).toLocaleString('en-GB') + ' MT'));
       const net = (typeof b.net==='number') ? b.net : (Array.isArray(b.net)?b.net[b.net.length-1]:null);
       const netTxt = (net==null)?'n/a':((net>0?'+':'')+f(net));
-      parts.push((b.year ? b.year + ' · ' : '')+'Production <b>'+f(b.prod)+'</b> · Consumption <b>'+f(b.cons)+'</b> · Net <b>'+netTxt+'</b>');
+      parts.push((b.year ? b.year + ' · ' : '')+'Production <b>'+f(b.prod)+'</b>'+(b.cons==null?'':' · Consumption <b>'+f(b.cons)+'</b> · Net <b>'+netTxt+'</b>'));
     }
     const rk = com.rankings || {};
     const exR = (rk.exporters||[]).findIndex(e => e.iso === c.iso);
@@ -27780,7 +27787,7 @@ function _atlasPartners(c, key, dir) {
 }
 
 // Which curated commodities does this country trade in this direction? → chip labels.
-const _CURATED_LABEL = { beef: 'Beef', wheat: 'Wheat', rice: 'Rice', maize: 'Maize (feed)', soybeans: 'Soybeans', palmoil: 'Palm oil', sugar: 'Sugar', coffee: 'Coffee', cocoa: 'Cocoa', vegoils: 'Sunflower/rapeseed oil', fertilizer: 'Fertilizer', poultry: 'Poultry', pork: 'Pork', dairy: 'Dairy', fish: 'Fish', shrimp: 'Shrimp', bananas: 'Bananas', pulses: 'Pulses', barley: 'Barley', sorghum: 'Sorghum', citrus: 'Citrus', nuts: 'Nuts', tea: 'Tea', sheepgoat: 'Sheep & goat meat', potatoes: 'Potatoes', vegetables: 'Tomatoes & onions', eggs: 'Eggs', offal: 'Offal', apples: 'Apples', grapes: 'Grapes & table fruit', spices: 'Spices', frozenpotato: 'Frozen potato', liveanimals: 'Live animals', oilseeds: 'Oilseeds (rapeseed/sunflower)', procgrains: 'Flour, pasta & malt', roots: 'Cassava & roots', feedcake: 'Oilseed meal (feed)', wine: 'Wine', groundnuts: 'Groundnuts', procveg: 'Tomato paste & preserved veg', beverages: 'Beer & spirits', oliveoil: 'Olive oil', sesame: 'Sesame', salmon: 'Salmon', cod: 'Cod (incl. dried/salted)', tuna: 'Tuna (fresh/frozen + canned)' };
+const _CURATED_LABEL = { beef: 'Beef', wheat: 'Wheat', rice: 'Rice', maize: 'Maize (feed)', soybeans: 'Soybeans', palmoil: 'Palm oil', sugar: 'Sugar', coffee: 'Coffee', cocoa: 'Cocoa', vegoils: 'Sunflower/rapeseed oil', fertilizer: 'Fertilizer', poultry: 'Poultry', pork: 'Pork', dairy: 'Dairy', fish: 'Fish', shrimp: 'Shrimp', bananas: 'Bananas', pulses: 'Pulses', barley: 'Barley', sorghum: 'Sorghum', citrus: 'Citrus', nuts: 'Nuts', tea: 'Tea', sheepgoat: 'Sheep & goat meat', potatoes: 'Potatoes', vegetables: 'Tomatoes & onions', eggs: 'Eggs', offal: 'Offal', apples: 'Apples', grapes: 'Grapes & table fruit', spices: 'Spices', frozenpotato: 'Frozen potato', liveanimals: 'Live animals', oilseeds: 'Oilseeds (rapeseed/sunflower)', procgrains: 'Flour, pasta & malt', roots: 'Cassava & roots', feedcake: 'Oilseed meal (feed)', wine: 'Wine', groundnuts: 'Groundnuts', procveg: 'Tomato paste & preserved veg', beverages: 'Beer & spirits', oliveoil: 'Olive oil', sesame: 'Sesame', salmon: 'Salmon', cod: 'Cod (incl. dried/salted)', tuna: 'Tuna (fresh/frozen + canned)', pears: 'Pears', strawberries: 'Strawberries', mangoes: 'Mangoes', pineapples: 'Pineapples', coconuts: 'Coconuts', dates: 'Dates' };
 function curatedCommoditiesFor(c, dir) {
   if (!c || !c.iso) return [];
   const d = _beefData(); const keys = new Set();
@@ -36086,7 +36093,7 @@ function _aboutMethodFill(tries) {
 
     /* Levels: the lines come from the rule text in the file, the record from data.chance_record. */
     const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
-    const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '33% or more, and 1.4 times usual', monitor: '27% or more, and 1.2 times usual', watch: '23% or more, and 1.1 times usual', none: 'lower' };
+    const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '27% or more, and 1.3 times usual', monitor: '23% or more, and 1.2 times usual', watch: '20% or more, and 1.1 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
     const flagged = regs.filter(r => ['alert', 'warning', 'monitor', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
     if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
@@ -39029,7 +39036,7 @@ function fsCropKey(raw) {
   if (raw == null || typeof COMMODITY_META === 'undefined') return null;
   const l = String(raw).trim().toLowerCase();
   const k = _FS_CROP_ALIAS[l] || l.replace(/[\s_-]+/g, '');
-  const m = COMMODITY_META.find(x => x.dataKey === k || x.key.toLowerCase().replace(/[\s_-]+/g, '') === k);
+  const m = COMMODITY_META.find(x => x.dataKey.replace(/[\s_-]+/g, '') === k || x.key.toLowerCase().replace(/[\s_-]+/g, '') === k);
   return m ? m.dataKey : null;
 }
 function fsCountryIso(raw) {
@@ -42051,7 +42058,7 @@ const COMMODITY_META = [
   { key:"Shrimp", dataKey:"shrimp", icon:"P", cat:"PROTEIN", vol:"2.1 million MT", flows:26, obsPct:96, topExp:"ECU", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global crustaceans incl. shrimp/prawns (HS 0306), thousand MT product/live-weight. Farmed vannamei drove most growth; Ecuador's surge lifted world su" },
   { key:"Barley", dataKey:"barley", icon:"G", cat:"GRAIN", vol:"29.6 million MT", flows:43, obsPct:93, topExp:"AUS", price:"29.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global barley, kt, USDA FAS PSD marketing-year series. Production dipped in MY2022/23 and MY2023/24 on EU and Australian weather variability" },
   { key:"Sorghum", dataKey:"sorghum", icon:"G", cat:"GRAIN", vol:"9.4 million MT", flows:15, obsPct:100, topExp:"USA", price:"9.4 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global sorghum, kt (USDA FAS PSD, marketing-year basis). World output ~59-66 million MT; trade dominated by US→China. The 2024 trade total (~13 million MT) " },
-  { key:"Citrus", dataKey:"citrus", icon:"F", cat:"FRUIT", vol:"2.9 million MT", flows:30, obsPct:83, topExp:"ESP", price:"2.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global citrus, oranges-focused (HS 080510), kt. Production/consumption are total fresh oranges (FAOSTAT); exports are world fresh-orange exp" },
+  { key:"Citrus", dataKey:"citrus", icon:"F", cat:"FRUIT", vol:"2.9 million MT", flows:30, obsPct:83, topExp:"ESP", price:"2.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global citrus, oranges-focused (HS 080510), kt. Production/consumption are total fresh oranges (FAOSTAT); exports are world fresh-orange exp", covers:"Trade: oranges, lemons, limes, grapefruit and other citrus, not mandarins. Production by country: oranges only." },
   { key:"Tree Nuts", dataKey:"nuts", icon:"S", cat:"SOFT", vol:"3.0 million MT", flows:36, obsPct:100, topExp:"USA", price:"3.0 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World tree-nut/edible-nut totals, kt, blending INC Statistical Yearbook (world tree-nut production ~5.97 million MT 2024/25 kernel basis) with FAOST" },
   { key:"Tea", dataKey:"tea", icon:"S", cat:"SOFT", vol:"982,000 MT", flows:35, obsPct:97, topExp:"KEN", price:"982,000 MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global tea (HS 0902), kt, made-tea basis. Production led by China (~48%) and India (~20%); FAO Intergovernmental Group on Tea. Output grows " },
   { key:"Sheep & Goat", dataKey:"sheepgoat", icon:"P", cat:"PROTEIN", vol:"923,000 MT", flows:27, obsPct:100, topExp:"AUS", price:"923,000 MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World sheep+goat meat (FAOSTAT/OECD-FAO). Production ~17 million MT in 2024, led by China, India, then Australia/NZ/Africa. Only ~12% of output is i" },
@@ -42059,8 +42066,17 @@ const COMMODITY_META = [
   { key:"Tomatoes & Onions", dataKey:"vegetables", icon:"V", cat:"VEG", vol:"12.7 million MT", flows:134, obsPct:100, topExp:"MEX", price:"12.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh tomato (~190 million MT) + onion/shallot (~110 million MT) world production, ~300 million MT total in 2024, growing ~1-1.5%/yr. Cross-border fresh tr" },
   { key:"Eggs", dataKey:"eggs", icon:"P", cat:"PROTEIN", vol:"1.7 million MT", flows:28, obsPct:100, topExp:"NLD", price:"1.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World hen-egg (in shell) totals, kt (FAOSTAT/USDA). Global output ~86-90 million MT and rising steadily; China alone is ~35-40%, with India, Indones" },
   { key:"Offal", dataKey:"offal", icon:"P", cat:"PROTEIN", vol:"2.8 million MT", flows:49, obsPct:100, topExp:"USA", price:"2.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World edible offal (HS0206) is a by-product of cattle/pig/sheep/goat/poultry slaughter, so 'production' is modeled to track global meat slau" },
-  { key:"Apples", dataKey:"apples", icon:"F", cat:"FRUIT", vol:"4.8 million MT", flows:105, obsPct:100, topExp:"CHN", price:"4.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production (FAOSTAT, fresh apples, kt): rises from ~86.4 million MT (2020) to ~97.8 million MT (2024), China ~half. Consumption approximated as production m" },
-  { key:"Grapes & Fruit", dataKey:"grapes", icon:"F", cat:"FRUIT", vol:"7.9 million MT", flows:123, obsPct:100, topExp:"CHL", price:"7.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh table grapes (0806) + pears (0808) + stone fruit (0809: peaches/nectarines, plums, apricots, cherries) world totals, kt, blen" },
+  { key:"Apples", dataKey:"apples", icon:"F", cat:"FRUIT", vol:"4.8 million MT", flows:105, obsPct:100, topExp:"CHN", price:"4.8 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Production (FAOSTAT, fresh apples, kt): rises from ~86.4 million MT (2020) to ~97.8 million MT (2024), China ~half. Consumption approximated as production m", covers:"Fresh apples." },
+  { key:"Grapes & Fruit", dataKey:"grapes", icon:"F", cat:"FRUIT", vol:"7.9 million MT", flows:123, obsPct:100, topExp:"CHL", price:"7.9 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Combined fresh table grapes (0806) + pears (0808) + stone fruit (0809: peaches/nectarines, plums, apricots, cherries) world totals, kt, blen", covers:"Trade: fresh grapes only. Production by country: grapes, pears and stone fruit together." },
+  { key:"Pears", dataKey:"pears", icon:"F", cat:"FRUIT", vol:"2.7 million MT", flows:1491, obsPct:80, topExp:"CHN", price:"2.7 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Fresh pears.", covers:"Fresh pears." },
+  { key:"Strawberries", dataKey:"strawberries", icon:"F", cat:"FRUIT", vol:"1.1 million MT", flows:1251, obsPct:90, topExp:"MEX", price:"1.1 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Fresh strawberries.", covers:"Fresh strawberries." },
+  { key:"Mangoes", dataKey:"mangoes", icon:"F", cat:"FRUIT", vol:"2.5 million MT", flows:2050, obsPct:66, topExp:"MEX", price:"2.5 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Mangoes, guavas and mangosteens: FAOSTAT counts them as one item.", covers:"Mangoes, guavas and mangosteens: FAOSTAT counts them as one item." },
+  { key:"Pineapples", dataKey:"pineapples", icon:"F", cat:"FRUIT", vol:"3.7 million MT", flows:1706, obsPct:95, topExp:"CRI", price:"3.7 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Fresh pineapples.", covers:"Fresh pineapples." },
+  { key:"Coconuts", dataKey:"coconuts", icon:"F", cat:"FRUIT", vol:"2.1 million MT", flows:1391, obsPct:91, topExp:"IDN", price:"2.1 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Coconuts in shell. Coconut oil has its own page.", covers:"Coconuts in shell. Coconut oil has its own page." },
+  { key:"Dates", dataKey:"dates", icon:"F", cat:"FRUIT", vol:"1.9 million MT", flows:2581, obsPct:75, topExp:"SAU", price:"1.9 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Dates.", covers:"Dates." },
+  { key:"Cashews", dataKey:"cashews", icon:"S", cat:"SOFT", vol:"4.5 million MT", flows:2027, obsPct:96, topExp:"CIV", price:"4.5 million MT", chg:'', chgDir:0, note:"FAOSTAT 2023", desc:"Trade: cashew nuts in shell and shelled, by product weight. Production: nuts in shell. Also counted in Tree nuts.", covers:"Trade: cashew nuts in shell and shelled, by product weight. Production: nuts in shell. Also counted in Tree nuts." },
+  { key:"Lemons and limes", dataKey:"lemons_limes", icon:"F", cat:"FRUIT", vol:"4.1 million MT", flows:2061, obsPct:83, topExp:"MEX", price:"4.1 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Fresh lemons and limes. Their trade is also counted in Citrus.", covers:"Fresh lemons and limes. Their trade is also counted in Citrus." },
+  { key:"Grapefruit", dataKey:"grapefruit", icon:"F", cat:"FRUIT", vol:"1.0 million MT", flows:1332, obsPct:83, topExp:"ZAF", price:"1.0 million MT", chg:'', chgDir:0, note:"FAOSTAT 2024", desc:"Grapefruit and pomelos. Their trade is also counted in Citrus.", covers:"Grapefruit and pomelos. Their trade is also counted in Citrus." },
   { key:"Spices", dataKey:"spices", icon:"S", cat:"SOFT", vol:"1.5 million MT", flows:36, obsPct:100, topExp:"IND", price:"1.5 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"Global spices (combined HS0904-0908+0910 basket: pepper, chilli/capsicum, vanilla, cinnamon, cloves, nutmeg/mace/cardamom, ginger and other)" },
   { key:"Frozen Potato", dataKey:"frozenpotato", icon:"V", cat:"VEG", vol:"8.6 million MT", flows:112, obsPct:100, topExp:"BEL", price:"8.6 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World frozen-fry and processed-potato (HS2004.10+HS1105) product, kt, 2020-2024. Estimates compiled from USDA FAS frozen-fry trade data and " },
   { key:"Live Animals", dataKey:"liveanimals", icon:"P", cat:"PROTEIN", vol:"2.7 million MT", flows:41, obsPct:100, topExp:"FRA", price:"2.7 million MT", chg:'', chgDir:0, note:"FAOSTAT/Comtrade 2024", desc:"World live-animal trade (cattle HS0102 + swine HS0103 + sheep/goat HS0104), LIVEWEIGHT TONNES exported (FAOSTAT 2024). 'Production'/'consump" },
@@ -42599,7 +42615,7 @@ function renderCommodityGrid() {
       <div class="cmd-hero-header">
         <div class="editorial-headline">Who ships each commodity, <em>what they cost</em>.</div>
         <div class="editorial-standfirst">
-          Thirteen staples open by default; search finds the other 33. Each row leads with how concentrated world exports are, then the latest World Bank monthly price. Open a row for importers, corridors and headlines.
+          Thirteen staples open by default; search finds the other 51. Each row leads with how concentrated world exports are, then the latest World Bank monthly price. Open a row for importers, corridors and headlines.
         </div>
         <div class="editorial-colophon">
           <span class="src">Prices</span><span>· World Bank Pink Sheet${chartSourceTime('worldbank_pink_sheet') ? ' · ' + (formatAge(chartSourceTime('worldbank_pink_sheet')) || 'latest snapshot') : ''}</span>
@@ -42750,6 +42766,16 @@ const COMMODITY_SYNONYMS = {
   Sugar:      ['sugar', 'sugarcane', 'cane'],
   Coffee:     ['coffee'],
   Cocoa:      ['cocoa', 'cacao', 'chocolate'],
+  Citrus:     ['citrus', 'orange'],
+  Pears:      ['pear'],
+  Strawberries: ['strawberr'],
+  Mangoes:    ['mango', 'guava'],
+  Pineapples: ['pineapple'],
+  Coconuts:   ['coconut'],
+  Dates:      ['dates'],
+  Cashews:    ['cashew'],
+  'Lemons and limes': ['lemon', 'limes'],
+  Grapefruit: ['grapefruit', 'pomelo'],
   Fertilizer: ['fertilizer', 'fertiliser', 'urea', 'phosphate', 'potash', 'ammonia', 'nitrogen'],
   Beef:       ['beef', 'cattle', 'livestock', 'cow', 'meat'],
   'Olive Oil': ['olive', 'olive oil', 'evoo'],
@@ -56623,22 +56649,27 @@ function fsReportMailHref() {
 #sat-key{position:absolute;left:18px;bottom:18px;z-index:880;width:292px;box-sizing:border-box;background:var(--bg2);border:1px solid var(--b1);border-radius:3px;padding:8px 12px 7px;font-family:'Geist',sans-serif;color:var(--t1);}
 #sat-key[hidden],#map-canvas.fs-mode-risk #sat-key{display:none;}
 @media (min-width:601px){
-  /* A data layer: what the marks mean on the left, the picture's colours and date on the right. Wide and low, so it stays under the crop belt. */
-  #sat-key:not(.is-bar){bottom:32px;width:fit-content;max-width:min(920px,calc(100% - 190px));padding:8px 16px;display:grid;grid-template-columns:minmax(0,auto) 230px;align-items:start;gap:0 24px;}
+  /* A data layer: two low rows, what the marks mean and then the picture's colours and date. Explanations open above the box. */
+  #sat-key:not(.is-bar){bottom:32px;width:fit-content;max-width:min(920px,calc(100% - 190px));padding:8px 12px;display:grid;gap:6px;}
   #sat-key[hidden]{display:none !important;}
   #sat-key .fssat-k2 .fssat-imgh{margin:0;padding:0;border:0;}
+  #sat-key:not(.is-bar)>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;}
+  #sat-key:not(.is-bar) .fssat-k2{padding-top:6px;border-top:1px solid var(--b1);}
+  #sat-key .fssat-col{width:220px;}#sat-key .fssat-col:has(.fssat-gkey),#sat-key .fssat-col:has(.fssat-sw){width:auto;}#sat-key .fssat-col:has(.fssat-gkey){display:flex;align-items:center;gap:16px;}
+  #sat-key .fssat-when{display:flex;align-items:center;gap:12px;}#sat-key .fssat-when .fssat-date{width:180px;margin:0;}#sat-key .fssat-when .fssat-asof{margin:0;}
   #sat-key .fsk{gap:4px 20px;margin:0;font-size:12px;}
   #sat-key:not(.is-bar) .fsk{display:flex;flex-wrap:wrap;}
   #sat-key:not(.is-bar) .fsk-r b{margin-left:0;}
-  #sat-key:not(.is-bar) :is(.fsk-d,.fsk-f){max-width:340px;}
   #sat-key .fssat-k2 .fssat-ramp{margin-top:4px;}
   #sat-key .fssat-k2 .fssat-date{margin-top:4px;}
   #sat-key.is-bar{width:auto;max-width:calc(100% - 36px);padding:8px 12px;}
   #sat-key.is-bar .fsk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0;}
   #sat-key.is-bar .fsk-r b{margin-left:0;}
   #sat-key.is-bar:has(.fsk-f){display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;}
-  #sat-key.is-bar .fsk-f{margin:0;font-size:12px;}
-  #sat-key.is-bar .fsk-f ul{position:absolute;left:-1px;bottom:calc(100% + 4px);width:340px;box-sizing:border-box;margin:0;padding:12px 16px 12px 28px;font-size:12px;line-height:1.5;color:var(--t2);background:var(--bg2);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);}
+  #sat-key .fsk-f{margin:0;font-size:12px;}
+  #sat-key .fsk-pop ul{margin:0;padding-left:16px;}
+  #sat-key .fsk-pop{padding-left:16px !important;}
+  #sat-key .fsk-f>:is(ul,.fsk-pop){position:absolute;left:-1px;bottom:calc(100% + 4px);width:340px;box-sizing:border-box;margin:0;padding:12px 16px 12px 28px;font-size:12px;line-height:1.5;color:var(--t2);background:var(--bg2);border:1px solid var(--b2);border-radius:3px;box-shadow:var(--shadow-md);}
 }
 #sat-key .fssat-ramp{margin-top:8px;}
 #sat-key :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
@@ -56721,7 +56752,7 @@ function fsReportMailHref() {
 .ew-t thead th:nth-child(1){width:23%;}.ew-t thead th:nth-child(2){width:15%;}.ew-t thead th:nth-child(3){width:12%;}.ew-t thead th:nth-child(4){width:12%;}.ew-t thead th:nth-child(6){width:16%;}.ew-t thead th:nth-child(7){width:32px;padding-right:0;}
 .ew-t .c-st{text-align:right;padding-right:32px;}
 .ew-t small{display:block;font-size:12px;line-height:1.4;font-weight:400;color:var(--t2);}
-.ew-gr th{padding:16px 0 8px;text-align:left;font-size:14px;font-weight:600;color:var(--t1);border-bottom:1px solid var(--b2);}.ew-gr span{margin-left:8px;font-size:12px;font-weight:400;color:var(--t2);}.ew-t thead+tbody .ew-gr th{padding-top:12px;}
+.ew-gr th{padding:16px 0 8px;text-align:left;font-size:14px;font-weight:600;color:var(--t1);border-bottom:1px solid var(--b2);}.ew-gr th>svg,.ew-gr th>i{margin-right:8px;}.ew-gr span{margin-left:8px;font-size:12px;font-weight:400;color:var(--t2);}.ew-t thead+tbody .ew-gr th{padding-top:12px;}
 .ew-r>*{padding:8px 16px 8px 0;vertical-align:top;border-bottom:1px solid var(--b1);font-weight:400;text-align:left;}.ew-r{cursor:pointer;}.ew-r:hover>*{background:var(--bg2);}.ew-r.is-open>*{border-bottom-color:transparent;}
 .ew-r .c-who>div{display:flex;gap:8px;min-width:0;}.ew-r .c-who svg{flex:none;margin-top:3px;}.ew-r .c-who b{display:block;font-size:14px;font-weight:600;line-height:1.4;}
 .ew-pct{display:inline-block;min-width:44px;font-size:16px;line-height:1.25;font-weight:600;}.c-ch .ew-bar1{display:inline-block;width:calc(100% - 60px);max-width:104px;vertical-align:3px;}

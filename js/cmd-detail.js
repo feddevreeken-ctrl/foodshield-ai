@@ -130,18 +130,28 @@
   }
 
   /* ---------- header: is supply at risk ---------- */
+  var RAW = { soyoil: 'soybeans', coconutoil: 'coconuts' };   /* the tracked crop an oil is pressed from */
+  function offSeason(regs) {
+    var k = (regs || []).filter(function (x) { return x.state; }).length, all = (regs || []).length;
+    return !k ? '' : k === all ? ' None has a crop growing now.' : ' ' + (all - k) + (all - k === 1 ? ' has' : ' have') + ' a crop growing now.';
+  }
   function answer(r, A) {
     var n = K.lower(r.m), sp = r.sup;
     if (r.supWait) return r.supWait === 'failed' ? 'The crop monitor did not load in this session, so this page cannot say whether supply is at risk.' : 'Loading the crop monitor.';
-    if (!sp) return r.m.cat === 'INPUT' ? esc(K.title(r.m)) + ' is a farm input, so there is no crop to watch. This page covers its price, sellers and buyers.' : 'FoodShield does not track fields for ' + esc(n) + '. This page covers ' + (r.p ? 'its price, sellers and buyers.' : 'who sells it and who buys it.');
-    if (!sp.rows.length) return 'No ' + esc(n) + ' field is flagged today: ' + many(sp.areas, 'growing region', 'growing regions') + ' checked, as of ' + esc(day(K.csAsOf())) + '.';
+    if (!sp) return r.m.cat === 'INPUT' ? esc(K.title(r.m)) + ' is a farm input, so there is no crop to watch. This page covers its price, sellers and buyers.' : RAW[r.m.dataKey] ? esc(K.title(r.m)) + ' comes from ' + FSCrop.cropLink(RAW[r.m.dataKey], RAW[r.m.dataKey]) + ': that page shows which fields are under stress. This page covers ' + (r.p ? 'its price, sellers and buyers.' : 'who sells it and who buys it.') : 'FoodShield does not track fields for ' + esc(n) + '. This page covers ' + (r.p ? 'its price, sellers and buyers.' : 'who sells it and who buys it.');
+    if (!sp.rows.length) return 'No field with ' + esc(n) + ' is flagged today: ' + many(sp.areas, 'growing region', 'growing regions') + ' checked, as of ' + esc(day(K.csAsOf())) + '.' + offSeason(sp.regs);
     var c = K.isos(sp.rows), names = function (L) { return list(L.map(word)).replace(/ and /, ' or '); };
     if (r.m.dataKey === 'pulses') return 'Beans, peas, chickpeas, lentils or cowpeas are flagged in ' + many(c.length, 'country', 'countries') + '. Trade is on file for all pulses together, so the share of exports at risk is not known.';
-    if (A.sum < 1) return 'Little of world trade is at risk: under 1% of world exports grows in fields at Monitor or higher.' + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch, an early reading that on its own has not meant a poor harvest.' : '');
+    /* Fields without a published share are named, never counted as nothing. */
+    var gap = function (k) { return sp.rows.filter(function (x) { return FSEffect.unsized(x) === k; }); }, hi = gap('hi'), wt = gap('watch');
+    var ships = function (L) { return list(L.map(function (x) { return clink(x.iso) + ' (' + Math.round(x.effect.exports.world_pct) + '% of world exports)'; })); };
+    var open = hi.length ? ' ' + ships(hi) + (hi.length > 1 ? ' have' : ' has') + ' flagged fields, but no published figure says how much of the crop grows there.' : wt.length ? ' For the fields on Watch in ' + ships(wt) + ', that share is not published.' : '';
+    if (A.sum < 1 && hi.length) return 'How much world trade is at risk is not known.' + open;
+    if (A.sum < 1) return 'Little of world trade is at risk: under 1% of world exports grows in fields at Monitor or higher.' + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch, an early reading that on its own has not meant a poor harvest.' : '') + open;
     /* The largest part leads; a level that covers under 1% of exports comes second, with that share. */
     var on = ['alert', 'warning', 'monitor'].filter(function (l) { return A.show[l] >= 1; }).sort(function (a, b) { return A.show[b] - A.show[a]; }), few = ['alert', 'warning', 'monitor'].filter(function (l) { return on.indexOf(l) < 0 && sp.rows.some(function (x) { return x.level === l; }); });
     return 'Fields behind <b>' + A.total + '%</b> of world ' + esc(K.adj(r.m)) + ' exports are under stress' + (on.length > 1 ? ': ' + list(on.map(function (l) { return A.show[l] + '% at ' + word(l); })) : (few.length ? ', almost all at ' : ', all at ') + word(on[0])) + '.'
-      + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch.' : '') + (few.length ? ' Under 1% is at ' + names(few) + '.' : '');
+      + (A.show.watch >= 1 ? ' Another ' + A.show.watch + '% is on Watch.' : '') + (few.length ? ' Under 1% is at ' + names(few) + '.' : '') + open;
   }
   /* The highest level never stands without its place: one small country can hold it. */
   function level(r, A) {
@@ -159,14 +169,17 @@
   function bar(r, X, A) {
     if (!X.length) return '';
     var W = S.w || 1200, min = W < 640 ? 14 : 4.5, fits = function (o) { return o.share >= min && o.share * W / 100 >= Math.max.apply(null, K.cname(o.iso).split(' ').map(function (w) { return w.length; })) * 7.4 + 6; };
-    var cut = X.findIndex(function (o) { return !fits(o); }), big = X.slice(0, Math.min(9, cut < 0 ? 9 : cut)), small = X.filter(function (o) { return big.indexOf(o) < 0; });
+    var big = X.filter(fits).slice(0, 9), small = X.filter(function (o) { return big.indexOf(o) < 0; });
     var known = r.sup && r.m.dataKey !== 'pulses';
+    /* On a phone no seller may be wide enough for its name: then the largest are named in a line. */
+    if (big.length < 2 && X.length > 2) return '<p class="cp-quiet">Largest sellers in ' + r.mx.year + ': ' + X.slice(0, 5).map(function (o) { return (RANK[o.level] != null ? FSEffect.icon(o.level, 12) + '<span class="sr-only">' + esc(word(o.level)) + ' </span>' : '') + clink(o.iso) + ' <b>' + Math.round(o.share) + '%</b>'; }).join(', ') + ' of world exports.</p>';
     var used = big.reduce(function (a, o) { return a + o.share; }, 0), oth = { share: Math.max(0, 100 - used), by: { alert: 0, warning: 0, monitor: 0, watch: 0 }, flagged: 0 };
     small.forEach(function (o) { LVS.forEach(function (l) { oth.by[l] += o.by[l]; }); oth.flagged += o.flagged; });
     /* What nobody reads is hatched: a seller without tracked fields, and in "Others" the sellers the file does not name. */
     oth.dark = Math.max(0, oth.share - small.reduce(function (a, o) { return a + (unread(o) ? 0 : o.share); }, 0)); big.forEach(function (o) { o.dark = unread(o) ? o.share : 0; });
     var hatch = known && (oth.dark >= 0.5 || big.some(function (o) { return o.dark; })), fill = function (o) { return LVS.map(function (l) { return o.by[l] > 0.05 ? '<i style="width:' + (100 * o.by[l] / o.share).toFixed(2) + '%;background:' + FSCrop.colour[l] + '"></i>' : ''; }).join('') + (known && o.dark > 0.05 ? '<i class="is-u" style="width:' + (100 * o.dark / o.share).toFixed(1) + '%"></i>' : ''); };
-    var note = function (o) { return !known ? '' : o.flagged >= 0.5 ? Math.round(100 * o.flagged / o.share) + '% flagged' : o.iso && o.level == null ? 'not tracked' : o.iso && o.level === 'no_data' ? 'no reading' : o.flagged > 0.05 ? 'under ' + Math.ceil(100 * o.flagged / o.share) + '% flagged' : 'no flag'; };
+    var un = function (o) { return known && o.iso ? (r.sup.rows.filter(function (x) { return x.iso === o.iso; }).map(FSEffect.unsized).filter(Boolean).sort()[0] || '') : ''; };
+    var note = function (o) { return !known ? '' : o.flagged < 0.5 && un(o) ? (un(o) === 'hi' ? 'flagged' : 'on Watch') + ', part not known' : o.flagged >= 0.5 ? Math.round(100 * o.flagged / o.share) + '% flagged' : o.iso && o.level == null ? 'not tracked' : o.iso && o.level === 'no_data' ? 'no reading' : o.flagged > 0.05 ? 'under ' + Math.ceil(100 * o.flagged / o.share) + '% flagged' : 'no flag'; };
     var seg = function (o, nm) { return '<li style="flex:' + o.share.toFixed(2) + ' 1 0"><span class="cx-n">' + nm + ' <b>' + Math.round(o.share) + '%</b></span><span class="cx-b">' + fill(o) + '</span><small>' + note(o) + (o.iso && o.level != null && harvestOf(r, o.iso) && o.share * W / 100 > 136 ? '<br>harvest ' + esc(harvestOf(r, o.iso).replace(/^All/, 'all')) : '') + '</small></li>'; };
     if (oth.share < 0.5) oth = null;
     var key = known && A.total >= 1 ? LVS.filter(function (l) { return A.by[l] > 0.05; }).map(function (l) { return '<span><i style="background:' + FSCrop.colour[l] + '"></i>' + word(l) + '</span>'; }).join('') + '<span><i class="is-0"></i>Not flagged</span>' + (hatch ? '<span><i class="is-u"></i>Not tracked</span>' : '') : '';
@@ -206,6 +219,7 @@
       Q = cell('Stocks', b.stocks_to_use_pct.toFixed(1) + '% of a year\'s use', b.only ? 'No earlier seasons on file to compare with.' : Math.abs(d) < 0.05 ? 'At the five-year average.' : Math.abs(d).toFixed(1) + ' points ' + (d < 0 ? 'below' : 'above') + ' the five-year average of ' + avg.toFixed(1) + '%.',
         H.length > 2 ? '<figure><span class="cx-sb" role="img" aria-label="' + esc(H.map(function (h) { return h.my + ' ' + h.stocks_to_use_pct.toFixed(1) + '%'; }).join(', ')) + '">' + H.map(function (h, i) { return '<i' + (i === H.length - 1 ? ' class="is-p"' : '') + ' style="height:' + (100 * h.stocks_to_use_pct / mx).toFixed(1) + '%"></i>'; }).join('') + '<u style="bottom:' + (100 * avg / mx).toFixed(1) + '%"></u></span><figcaption>' + esc(H[0].my) + ' to ' + esc(H[H.length - 1].my) + ', line = average</figcaption></figure>' : '', esc(b.marketing_year) + ', USDA projection');
     } else if (r.m.cat !== 'INPUT') Q = cell('Stocks', '', K.BRIEF[r.m.dataKey] && S.st.briefs !== 'ok' ? 'The stocks file did not load; reload to retry.' : 'No world stocks figure on file for ' + n + '.');
+    if (!p && !b && !r.stopped && LIVE.pink_sheet && r.m.cat !== 'INPUT' && (!K.BRIEF[r.m.dataKey] || S.st.briefs === 'ok')) return '<p class="cp-quiet">No world price and no world stocks are on file for ' + n + '.</p>';
     return '<div class="cx-mkt">' + P + (Q || '') + '</div>';
   }
 
@@ -213,11 +227,13 @@
   /* "30-day rain extremely dry (SPI -2.9)" says little; the same reading in millimetres is on the row. */
   function reading(g) {
     /* The clauses that count towards the level, the one the cause line is built on first. A reading the monitor set aside is left out. */
+    var wb = /[A-Z][a-z]{2}(?: \d{4})?(?:-[A-Z][a-z]{2})? \d{4}: rain and soil water fell [^;]+; \d+ mm short is usual/.exec(g.reason || '');
+    if (wb && !/No unusual water shortage|^Rain was short/.test(g.reason) && String(g.reason).indexOf(wb[0]) < 120) return wb[0].replace(/; 0 mm short is usual$/, '. Usually there is no shortage').replace(/; (\d+ mm) short is usual$/, '. Usually it is $1') + '.';
     var side = (g.driver || {}).side, all = String((window.FSEffect && FSEffect.noChance ? FSEffect.noChance(g.reason) : g.reason) || '').split(/;\s*/), on = all.filter(function (c) { return !ASIDE.test(c) && Object.keys(SIGN).some(function (k) { return SIGN[k].test(c); }); });
     var past = (g.driver || {}).when === 'earlier', at = function (c) { return (SIGN[side] && !SIGN[side].test(c) ? 4 : 0) + (/^root-zone/i.test(c) ? 2 : 0) + (past && !/in the 30 days to|during /.test(c) ? 1 : 0); };
     on = on.map(function (c, i) { return { c: c, k: at(c), i: i }; }).sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) { return x.c; });
     var one = /rests on one signal \(([^)]*)\)/.exec(g.reason || '');
-    return (on.length ? on.slice(0, 3) : all.slice(0, 1)).map(function (c) { return cap(clause(g, c)); }).join('. ') + (one ? '. No other signal confirms it.' : '.');
+    return (on.length ? on.slice(0, 3) : all.slice(0, 1)).map(function (c) { return cap(clause(g, c)); }).map(function (t) { return t.replace(/\.+$/, ''); }).join('. ') + (one ? '. No other signal confirms it.' : '.');
   }
   var ASIDE = /not scored|no longer counts|does not set|level unchanged|counts? only|soil counts|^El Niño/i;
   var SIGN = { hot: /\bdays? (?:of|at) [^;]*\bC\b|heat-limit/i, cold: /\bnights? of\b/i, flood: /^flood water/i, dry: /\bdr(?:y|ier)\b|^only [\d,]+ mm|below normal since/i, wet: /\bwet(?:ter)?\b/i, veg: /^vegetation stressed|^season greenness ended/i };
@@ -232,7 +248,7 @@
     return /^(.)\1{11}$/.test(s) && h.length ? s.split('').map(function (x, i) { return h.indexOf(i + 1) >= 0 ? 'h' : x; }).join('') : s;
   }
   function stageOf(g) {
-    var c = window.FSSatCrops && FSSatCrops.stage, k = strip(g)[new Date().getUTCMonth()], w = g.dormant ? 'winter rest' : g.perennial ? (k === 'h' ? 'harvest' : 'growing') : g.stage || '';
+    var c = window.FSSatCrops && FSSatCrops.stage, k = strip(g)[new Date().getUTCMonth()], w = g.dormant ? 'winter rest' : g.perennial ? (k === 'h' ? 'growing, harvest on' : 'growing') : g.stage || '';
     return (c && c[k] ? '<i class="cx-st" style="background:' + c[k][1] + '"></i>' : '') + esc(cap(w || '-'));
   }
   function places(r, regs) {
@@ -242,7 +258,7 @@
     /* The five that matter most to trade, and every country at the worst level when those are few. */
     var worst = C.filter(function (c) { return c.x.level === r.sup.worst; }), ph = S.w < 640, main = C.filter(function (c, i) { return i < (ph ? 3 : 5) || (worst.length <= 3 && c.x.level === r.sup.worst); }), rest = C.filter(function (c) { return main.indexOf(c) < 0; });
     var tr = function (g) {
-      return '<tr><th scope="row">' + K.regLink(g) + '</th><td data-l="Level">' + K.lv(g.level) + K.chance([g]) + '</td><td class="cx-why" data-l="Reading">' + esc(reading(g)) + '</td><td data-l="Stage now">' + stageOf(g) + '</td><td data-l="Next harvest">' + (g.next_harvest ? esc(K.harvest(g.next_harvest)) : '<span class="cp-mute">Not on file</span>') + '</td><td class="n" data-l="Of national area">' + (g.share_of_national ? (g.share_of_national < 1 ? 'under 1%' : Math.round(g.share_of_national) + '%') : '-') + '</td></tr>';
+      return '<tr><th scope="row">' + K.regLink(g) + '</th><td data-l="Level">' + K.lv(g.level) + K.chance([g]) + '</td><td class="cx-why" data-l="Reading">' + esc(reading(g)) + '</td><td data-l="Stage now">' + stageOf(g) + '</td><td data-l="Next harvest">' + (g.next_harvest ? esc(K.harvest(g.next_harvest)) : '<span class="cp-mute">' + (g.perennial ? 'Grows all year' : 'Not on file') + '</span>') + '</td><td class="n" data-l="Of national area">' + (g.share_of_national ? (g.share_of_national < 1 ? 'under 1%' : Math.round(g.share_of_national) + '%') : '-') + '</td></tr>';
     };
     var more = function (c, n) { return c.L.length > n ? '<tr class="cx-m"><td colspan="6">' + many(c.L.length - n, 'more flagged place', 'more flagged places') + ' in ' + esc(K.cname(c.x.iso)) + ': ' + c.L.slice(n).map(K.regLink).join(', ') + '</td></tr>' : ''; };
     var body = function (c, n) {

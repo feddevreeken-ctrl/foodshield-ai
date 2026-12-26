@@ -249,7 +249,7 @@
   }
   /* Each flagged crop with what it can do to the harvest, when, and who buys it: the row every tab shares (js/fs-effect.js). */
   function effectRows(c) {
-    return window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }).sort(function (a, b) { return FSEffect.hasChance && FSEffect.hasChance() ? 0 : (RANK[b.level] || 0) - (RANK[a.level] || 0); }) : [];   /* with a chance on file, flagged() already orders them */
+    return window.FSEffect && !/^US-/.test(c.iso) ? FSEffect.flagged(function (x) { return x.iso === c.iso; }).sort(function (a, b) { return (RANK[b.level] || 0) - (RANK[a.level] || 0); }) : [];   /* the worst level first; within a level flagged() has ordered them */
   }
   /* 25 Dec 2026: the full-width block under the map and the trade bars. US pages add their USDA figures here. */
   function effects(c, M) {

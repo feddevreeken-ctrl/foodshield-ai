@@ -12,7 +12,9 @@
   var KEY = { maize: 'maize', corn: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', barley: 'barley', sorghum: 'sorghum', millet: 'millet',
     palm_oil: 'palmoil', sugarcane: 'sugar', coffee: 'coffee', cocoa: 'cocoa', tea: 'tea', bananas: 'bananas', potatoes: 'potatoes',
     groundnuts: 'groundnuts', cassava: 'cassava', sunflower: 'sunoil', rapeseed: 'rapeoil', beans: 'pulses', peas: 'pulses',
-    chickpeas: 'pulses', lentils: 'pulses', cowpeas: 'pulses' };
+    chickpeas: 'pulses', lentils: 'pulses', cowpeas: 'pulses',
+    oranges: 'citrus', lemons_limes: 'lemons_limes', grapefruit: 'grapefruit', apples: 'apples', pears: 'pears', strawberries: 'strawberries', mangoes: 'mangoes',
+    pineapples: 'pineapples', coconuts: 'coconuts', cashews: 'cashews', dates: 'dates' };
   var PULSES = ['beans', 'peas', 'chickpeas', 'lentils', 'cowpeas'];
   /* Harvest weighed in one form, exports in another: tonnes never subtract, the same percentage applies to exports. */
   var OTHER_FORM = {
@@ -23,10 +25,12 @@
     rapeseed: 'the harvest is seed and the exports are rapeseed oil',
     groundnuts: 'the harvest is in shell and the exports mix shelled and unshelled nuts',
     tea: 'the harvest is fresh leaf and the exports are made tea',
-    cassava: 'the harvest is fresh root and the exports include dried cassava'
+    cassava: 'the harvest is fresh root and the exports include dried cassava',
+    cashews: 'the harvest is in shell and the exports mix nuts in shell and shelled nuts',
+    oranges: 'the harvest is oranges and the exports are all citrus fruit'
   };
   PULSES.forEach(function (c) { OTHER_FORM[c] = 'trade is only on file for all pulses together'; });
-  var PRODUCT = { palm_oil: 'palm oil', sugarcane: 'sugar', sunflower: 'sunflower oil', rapeseed: 'rapeseed oil' };
+  var PRODUCT = { palm_oil: 'palm oil', sugarcane: 'sugar', sunflower: 'sunflower oil', rapeseed: 'rapeseed oil', oranges: 'all citrus fruit' };
   PULSES.forEach(function (c) { PRODUCT[c] = 'all pulses'; });
   var PSD = { maize: 'corn', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', barley: 'barley', sorghum: 'sorghum', millet: 'millet' };
 

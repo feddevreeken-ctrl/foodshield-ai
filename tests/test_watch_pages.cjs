@@ -21,7 +21,7 @@ const tick = () => new Promise(r => setTimeout(r, 20));
   if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level, and Monitor for crops where flags have not proved themselves\./);
   for (const r of by('alert')) assert(!d.chance_record || r.chance.tested, r.id);
   ok('every Alert has a tested record, and the page says so');
-  for (const g of ['x', 't', 'u']) if (H().includes(`data-ewf-all="${g}"`)) { click({ 'data-ewf-all': g }); await tick(); }
+  for (const g of ['alert', 'warning', 'monitor']) if (H().includes(`data-ewf-all="${g}"`)) { click({ 'data-ewf-all': g }); await tick(); }
   const shown = rows(), flagged = d.regions.filter(r => /^(alert|warning|monitor)$/.test(r.level));
   assert.deepEqual(shown.map(x => x.id).sort(), flagged.map(r => r.id).sort());
   for (const x of shown) {
@@ -33,9 +33,9 @@ const tick = () => new Promise(r => setTimeout(r, 20));
     if (m && !/%/.test(m[1]) && !/Soil/.test(m[1])) assert(r.reason.includes(m[2]) && r.reason.includes(/: (?:under )?([\d.]+)/.exec(m[1])[1]), x.id + ' ' + m[0]);
   }
   ok('all flagged regions are listed once, with their own level, chance and reading');
-  const E = ctx.FSEffect, big = r => E.regionStake(r) >= 1, rank = { alert: 0, warning: 1, monitor: 2 }, order = (a, b) => E.byRisk(a, b) || rank[a.level] - rank[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0), group = f => flagged.filter(f).sort(order).map(r => r.id);
-  assert.deepEqual(shown.map(x => x.id), [...group(big), ...group(r => !big(r) && r.chance.tested), ...group(r => !big(r) && !r.chance.tested)]);
-  ok('the order is the shared risk order');
+  const E = ctx.FSEffect, rank = { alert: 0, warning: 1, monitor: 2 }, order = (a, b) => E.byRisk(a, b) || rank[a.level] - rank[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0), group = f => flagged.filter(f).sort(order).map(r => r.id);
+  assert.deepEqual(shown.map(x => x.id), Object.keys(rank).flatMap(lv => group(r => r.level === lv)));
+  ok('the worst level comes first, and inside a level the shared risk order');
   const R = d.chance_record, T = d.ladder_record.b.eras['2013-2024'].all.steps;
   assert(H().includes(`${100 - R.right_pct} of 100 Warnings and Alerts were false alarms`)); assert(H().includes(`such a Warning was right ${T.warning.poor_pct} times in 100 (${T.warning.usual_pct} is usual), but a Monitor only ${T.monitor.poor_pct} (${T.monitor.usual_pct} is usual)`));
   for (const lv of ['alert', 'warning']) { const k = d.regions.filter(x => x.state === 'season_result' && x.result === lv).length; if (k) assert(H().includes(`<b>${k} ended at ${L.WORD[lv]}:</b>`), lv); }

@@ -240,6 +240,8 @@
     if (!r.sup.rows.length) return '<span class="cp-mute">No flag</span>';
     var x = r.risk, w = r.sup.worst; if (!x) return '<span class="cp-mute">See its own crops</span>';
     if (r.m.dataKey === 'pulses') return '<span class="cb-n">' + FSEffect.icon(w, 13) + '<span class="cp-mute">Share not on file</span></span>';
+    var un = r.sup.rows.map(FSEffect.unsized);
+    if ((x.sum < 1 && un.indexOf('hi') >= 0) || (w === 'watch' && x.watch < 1 && un.indexOf('watch') >= 0)) return '<span class="cb-n">' + FSEffect.icon(w, 13) + '<span class="sr-only">' + esc(FSCrop.word[w]) + ' </span><span class="cp-mute">Share not known</span></span>';
     var n = function (l, v, big) { return '<span class="cb-n' + (big ? ' is-big' : '') + '">' + FSEffect.icon(l, 13) + '<span class="sr-only">' + esc(FSCrop.word[l]) + ' </span>' + under(v) + '</span>'; }, bar = function (v, c) { return v >= 0.05 ? '<i' + c + ' style="width:' + (100 * v / max).toFixed(1) + '%"></i>' : ''; };
     return (w !== 'watch' ? n(x.sum >= 0.05 && x.main !== 'watch' ? x.main : w, x.sum, true) : '') + (x.watch >= 0.5 || w === 'watch' ? n('watch', x.watch, w === 'watch') : '')
       + '<span class="cb-bar" aria-hidden="true">' + bar(x.sum, '') + bar(x.watch, ' class="is-w"') + '</span>';
@@ -253,7 +255,7 @@
   }
   function harvestCell(r) {
     var tm = r.risk && r.risk.top.effect && r.risk.top.effect.timing; if (!r.risk) return '';
-    return tm && tm.harvest ? esc(harvest(tm.harvest)) + (tm.months === 0 && !/^all year$/i.test(tm.harvest) ? '<small>on now</small>' : tm.months > 0 ? '<small>in ' + tm.months + ' month' + (tm.months > 1 ? 's' : '') + '</small>' : '') : '<span class="cp-mute">Not on file</span>';
+    return tm && tm.harvest ? esc(harvest(tm.harvest)) + (tm.months === 0 && !/^all year$/i.test(tm.harvest) ? '<small>on now</small>' : tm.months > 0 ? '<small>in ' + tm.months + ' month' + (tm.months > 1 ? 's' : '') + '</small>' : '') : '<span class="cp-mute">' + ((FSCrop.region(r.risk.top.driver) || {}).perennial ? 'Grows all year' : 'Not on file') + '</span>';
   }
   function table(rows) {
     var q = S.q.toLowerCase(), L = listed(rows, q), asOf = (LIVE.pink_sheet || {}).as_of_month, my = (rows.find(function (r) { return r.bal; }) || { bal: {} }).bal.my;
@@ -270,7 +272,7 @@
     var hot = S.sort === 'risk' ? L.main.filter(function (r) { return r.risk; }) : L.main, cold = L.main.filter(function (r) { return hot.indexOf(r) < 0; });
     var body = hot.map(tr).join('') + (cold.length ? (hot.length ? '<tr class="cb-sep"><th colspan="8" scope="rowgroup">No field flagged, or fields not tracked</th></tr>' : '') + cold.map(tr).join('') : '')
       + (L.rest.length ? '<tr class="cp-also"><td colspan="8">Trade data only: ' + L.rest.map(function (r) { return link(r.m); }).join(', ') + '</td></tr>' : '');
-    return '<div class="cp-tblw"><table class="cp-tbl cb"><thead><tr>' + th('name', 'Commodity') + th('risk', 'World exports from flagged fields', 'bar runs from 0 to ' + max + '%') + '<th scope="col">Where and why</th><th scope="col" class="cp-sp">Price, 5 years</th>'
+    return '<div class="cp-tblw"><table class="cp-tbl cb"><thead><tr>' + th('name', 'Commodity') + th('risk', 'World exports from flagged fields', (S.sort === 'risk' ? 'worst level and share first; ' : '') + 'bar runs from 0 to ' + max + '%') + '<th scope="col">Where and why</th><th scope="col" class="cp-sp">Price, 5 years</th>'
       + th('chg12', '$ per MT', '1-year change', 'n') + th('stu', 'Stocks, % of use', 'against average', 'n') + '<th scope="col">Next harvest</th><td class="cp-goc"></td></tr></thead><tbody>'
       + (body || '<tr><td colspan="8" class="cp-mute">No commodity matches "' + esc(S.q) + '".</td></tr>') + '</tbody></table></div>';
   }

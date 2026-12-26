@@ -119,10 +119,14 @@
     palm_oil: 'palmoil', palmoil: 'palmoil', sugarcane: 'sugar', sugar_cane: 'sugar', sugar: 'sugar', cocoa: 'cocoa', coffee: 'coffee',
     groundnuts: 'groundnuts', groundnut: 'groundnuts', peanuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea',
     cassava: 'roots', roots: 'roots', yams: 'roots', sweet_potatoes: 'roots', beans: 'pulses', peas: 'pulses', chickpeas: 'pulses',
-    lentils: 'pulses', cowpeas: 'pulses', bananas: 'bananas', plantains: 'bananas', sugar_beet: 'sugar', potatoes: 'potatoes', sunflower: 'sunoil', rapeseed: 'rapeoil' };
+    lentils: 'pulses', cowpeas: 'pulses', bananas: 'bananas', plantains: 'bananas', sugar_beet: 'sugar', potatoes: 'potatoes', sunflower: 'sunoil', rapeseed: 'rapeoil',
+    oranges: 'citrus', lemons_limes: 'lemons_limes', grapefruit: 'grapefruit', apples: 'apples', pears: 'pears', strawberries: 'strawberries', mangoes: 'mangoes',
+    pineapples: 'pineapples', coconuts: 'coconuts', cashews: 'cashews', dates: 'dates', chia: 'chia' };
   /* commodity key -> crop-monitor crop (the reverse, for the Commodities page) */
   var FROM_COMMODITY = { maize: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', palmoil: 'palm_oil', sugar: 'sugarcane', cocoa: 'cocoa',
-    coffee: 'coffee', groundnuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea', roots: 'cassava', cassava: 'cassava', potatoes: 'potatoes', sunoil: 'sunflower', rapeoil: 'rapeseed' };
+    coffee: 'coffee', groundnuts: 'groundnuts', sorghum: 'sorghum', millet: 'millet', barley: 'barley', tea: 'tea', roots: 'cassava', cassava: 'cassava', potatoes: 'potatoes', sunoil: 'sunflower', rapeoil: 'rapeseed',
+    citrus: 'oranges', lemons_limes: 'lemons_limes', grapefruit: 'grapefruit', apples: 'apples', pears: 'pears', strawberries: 'strawberries', mangoes: 'mangoes',
+    pineapples: 'pineapples', coconuts: 'coconuts', cashews: 'cashews', dates: 'dates' };
   var cropNorm = function (c) { var k = String(c || '').trim().toLowerCase().replace(/[\s-]+/g, '_'); return k === 'corn' ? 'maize' : k; };
   function commodityKey(crop) {
     var k = TO_COMMODITY[cropNorm(crop)]; if (!k) return null;

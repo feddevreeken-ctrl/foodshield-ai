@@ -83,7 +83,7 @@
     '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:11px/1.4 Geist, sans-serif;color:var(--t2);margin-top:2px;}' +
     '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
     '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '@media (max-width:600px){#sat-search{width:100%;flex:1 1 100%;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:11px;}' +
+    '@media (max-width:600px){#sat-search{width:auto;min-width:0;flex:1 1 180px;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:11px;}' +
     '#sat-report,#sat-report.is-region,#sat-report.is-country{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = RCSS; document.head.appendChild(st); })();
   /* The season strip: twelve months Jan-Dec from the region's season_strip (build_crop_signals.py, the same stage rule

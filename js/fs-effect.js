@@ -289,6 +289,12 @@
     if (!sum) by[x.level] = s; else R.forEach(function (r) { by[r.level] += s * (r.share_of_national || 0) / sum; });
     return by;
   }
+  /* Flagged fields of a country that ships 1% or more of the world total, whose part of the national crop nobody published: unknown is not zero.
+     'hi' = at Monitor or higher, 'watch' = only on Watch, '' = every flagged field has a share. */
+  function unsized(x) {
+    var w = x && x.effect && x.effect.exports, R = !PULSE[x.crop] && w && w.world_pct >= 1 ? regionsOf(x).filter(function (r) { return r.share_of_national == null; }) : [];
+    return !R.length ? '' : R.some(function (r) { return RANK[r.level] >= 2; }) ? 'hi' : 'watch';
+  }
   function above(x) {
     var up = regionsOf(x).filter(function (r) { return RANK[r.level] > RANK[x.level]; }).sort(function (a, b) { return RANK[b.level] - RANK[a.level]; })[0];
     return up ? '<br>' + esc(word(up.level)) + ' in ' + esc(up.place || up.area) : '';
@@ -393,5 +399,5 @@
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +
     '@media(max-width:900px){.fe-br{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}}@media(max-width:560px){.fe-row,.fe-fb,.fe-fb.is-3{grid-template-columns:minmax(0,1fr)}.fe-br{gap:14px 0}.fe-key div{display:block}.fe-key dd{margin-top:2px}}';
   document.head.appendChild(st);
-  window.FSEffect = { stepNote: stepNote, split: split, meter: meter, clauses: clauses, tested: tested, pctWord: pctWord, noShare: function (crop) { return !!PULSE[crop]; }, harvestIn: harvestIn, stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, period: period, sellers: sellers, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
+  window.FSEffect = { unsized: unsized, stepNote: stepNote, split: split, meter: meter, clauses: clauses, tested: tested, pctWord: pctWord, noShare: function (crop) { return !!PULSE[crop]; }, harvestIn: harvestIn, stakeAll: stakeAll, pname: pname, stale: stale, all: all, flagged: flagged, list: list, key: key, suppliers: suppliers, mt: mt, stake: stake, icon: icon, measured: measured, disruptions: disruptions, stress: stress, means: means, cause: cause, stakeBy: stakeBy, stakeHtml: stakeHtml, atStake: atStake, calKey: calKey, chanceLead: chanceLead, noChance: noChance, likeHtml: likeHtml, chanceText: chanceText, rowChance: rowChance, byRisk: byRisk, byRiskRow: byRiskRow, hasChance: hasChance, regionStake: regionStake, period: period, sellers: sellers, parts: { record: record, trade: trade, also: also }, meaning: meaning, underWay: function (r) { return harvestIn(r) === 0; } };
 })();
