@@ -96,6 +96,17 @@ BASE_REGIONS: list[tuple] = [
     ('usa-beans-nd', 'USA', 'beans', 'north-east North Dakota dry beans', 48.4, -97.8, 'North Dakota'),
     ('usa-beans-mn', 'USA', 'beans', 'western Minnesota dry beans', 46.3, -96.0, 'Minnesota'),
     ('usa-beans-mi', 'USA', 'beans', 'Michigan Thumb dry beans', 43.4, -83.1, 'Michigan'),
+    # 2026-12-26: oats, rye and canola by USDA NASS area. The world crop grid put 32% of US oats in Texas (NASS: 5%)
+    # and 30% of US rye in Oklahoma (NASS: 17%), and canola had no row.
+    ('usa-oats-nd', 'USA', 'oats', 'North Dakota oats', 47.3, -101.1, 'North Dakota'),
+    ('usa-oats-mn', 'USA', 'oats', 'central Minnesota oats', 45.8, -94.9, 'Minnesota'),
+    ('usa-oats-sd', 'USA', 'oats', 'central South Dakota oats', 44.4, -99.8, 'South Dakota'),
+    ('usa-oats-wi', 'USA', 'oats', 'central Wisconsin oats', 44.5, -90.1, 'Wisconsin'),
+    ('usa-oats-ia', 'USA', 'oats', 'northern Iowa oats', 42.7, -93.3, 'Iowa'),
+    ('usa-oats-tx', 'USA', 'oats', 'central Texas winter oats', 31.1, -98.2, 'Texas'),
+    ('usa-rye-ok', 'USA', 'rye', 'western Oklahoma rye', 35.9, -98.3, 'Oklahoma'),
+    ('usa-rye-nd', 'USA', 'rye', 'central North Dakota rye', 46.9, -99.4, 'North Dakota'),
+    ('usa-canola-nd', 'USA', 'rapeseed', 'northern North Dakota canola', 48.3, -101.0, 'North Dakota'),
     ('bra-soy-go', 'BRA', 'soybeans', 'Goias (south-west)', -17.5, -50.5, 'Goiás'),
     ('bra-soy-ba', 'BRA', 'soybeans', 'western Bahia (MATOPIBA)', -12.2, -45.5, 'Bahia'),
     ('bra-soy-ms', 'BRA', 'soybeans', 'Mato Grosso do Sul', -21.5, -54.8, 'Mato Grosso do Sul'),
@@ -223,6 +234,22 @@ BASE_REGIONS: list[tuple] = [
     ('phl-corn-bk', 'PHL', 'corn', 'Bukidnon', 8.0, 125.0, 'Bukidnon'),
     ('aus-barley', 'AUS', 'barley', 'South Australia Mid North', -33.8, 138.6, 'South Australia'),
     ('aus-wheat-vic', 'AUS', 'wheat', 'Victoria (Wimmera)', -36.5, 142.5, 'Victoria'),
+    # 2026-12-26: every state with 5% or more of the crop's area (ABS 2024-25). The placing rule stops at 60% of a country.
+    ('aus-wheat-sa', 'AUS', 'wheat', 'South Australia (Mid North)', -33.8, 138.6, 'South Australia'),
+    ('aus-wheat-qld', 'AUS', 'wheat', 'southern Queensland (Darling Downs)', -27.2, 150.4, 'Queensland'),
+    ('aus-barley-wa', 'AUS', 'barley', 'Western Australia wheatbelt', -31.5, 117.5, 'Western Australia'),
+    ('aus-barley-nsw', 'AUS', 'barley', 'central New South Wales', -32.9, 147.6, 'New South Wales'),
+    ('aus-barley-vic', 'AUS', 'barley', 'Victoria (Wimmera and Mallee)', -36.5, 142.5, 'Victoria'),
+    ('aus-barley-qld', 'AUS', 'barley', 'southern Queensland (Darling Downs)', -27.2, 150.4, 'Queensland'),
+    ('aus-canola-nsw', 'AUS', 'rapeseed', 'central New South Wales', -33.5, 147.5, 'New South Wales'),
+    ('aus-canola-vic', 'AUS', 'rapeseed', 'Victoria (Wimmera)', -36.5, 142.5, 'Victoria'),
+    ('aus-canola-sa', 'AUS', 'rapeseed', 'South Australia (Mid North)', -33.8, 138.6, 'South Australia'),
+    ('aus-sorghum-nsw', 'AUS', 'sorghum', 'northern New South Wales (Liverpool Plains)', -31.0, 150.2, 'New South Wales'),
+    ('aus-cotton-qld', 'AUS', 'cotton', 'southern Queensland (Darling Downs)', -27.2, 150.4, 'Queensland'),
+    ('aus-oats-nsw', 'AUS', 'oats', 'central New South Wales', -33.2, 147.7, 'New South Wales'),
+    ('aus-oats-vic', 'AUS', 'oats', 'Victoria (Wimmera)', -36.5, 142.5, 'Victoria'),
+    ('aus-oats-qld', 'AUS', 'oats', 'southern Queensland (Darling Downs)', -27.2, 150.4, 'Queensland'),
+    ('aus-oats-sa', 'AUS', 'oats', 'South Australia (Mid North)', -33.8, 138.6, 'South Australia'),
     ('aus-sugar', 'AUS', 'sugarcane', 'Queensland (Burdekin and Mackay)', -21.1, 149.0, 'Queensland'),
     ('zaf-wheat', 'ZAF', 'wheat', 'Western Cape (Swartland)', -33.3, 18.8, 'Western Cape'),
     ('zaf-corn-mp', 'ZAF', 'corn', 'Mpumalanga Highveld', -26.5, 29.2, 'Mpumalanga'),
@@ -372,17 +399,36 @@ def _part_calendars() -> dict:
 REGION_CALS.update(_part_calendars())
 
 
+# Crop names of data/us_crop_production.json where they differ from the annual summary's.
+_NASS_NAME = {"groundnuts": "peanuts", "rapeseed": "canola", "sugar_beet": "sugarbeets", "beans": "dry_beans"}
+
+
+def _newest_us_area(by: dict, key: str, state: str) -> tuple | None:
+    """(state 1,000 acres, US 1,000 acres, year, report label) from the newest NASS release, both of the same year, or None."""
+    pick = lambda place, k: (by.get(place, {}).get(_NASS_NAME.get(k, k)) or {}).get("latest") or {}   # noqa: E731
+    s, u = pick(state, key), pick("United States", "wheat" if key.endswith("_wheat") else key)
+    a, b = (x.get("original", {}).get("area_1000_acres") for x in (s, u))
+    if not a or not b or s["year"] != u["year"]:
+        return None
+    return a, b, s["year"], f"{s['report']}, {s['released']}" + (", forecast" if s.get("forecast") else "")
+
+
 def us_shares() -> dict:
-    """{region id: {"share": fraction, "basis", "source"}} for US rows; a row the file cannot answer is left out."""
+    """{region id: {"share": fraction, "basis", "source"}} for US rows; a row neither file can answer is left out.
+    The newest NASS release wins (2026-12-26: 2026 area, a year newer than the annual summary, which stays the fallback)."""
     doc = _ref("us_state_crop_area.json")
     crops, url = doc.get("data") or {}, (doc.get("_meta") or {}).get("url")
-    out = {}
+    areas = (_ref("../us_crop_production.json").get("data") or {}).get("areas") or {}
+    by, out = {a.get("name"): a.get("crops") or {} for a in areas.values()}, {}
     for rid, (key, state) in US_AREA.items():
         c = crops.get(key) or {}
         base = crops.get("wheat" if key.endswith("_wheat") else key) or {}
-        ha, us = (c.get("states") or {}).get(state), base.get("united_states")
+        ha, us, year, src = (c.get("states") or {}).get(state), base.get("united_states"), c.get("year"), f"Crop Production Annual Summary ({url})"
+        new = _newest_us_area(by, key, state)
+        if new and new[2] >= (year or 0):
+            ha, us, year, src = *new[:3], f"{new[3]} (https://esmis.nal.usda.gov/publication/crop-production)"
         if ha is not None and us:
             kind = {"winter_wheat": "winter wheat over all-wheat", "spring_wheat": "spring wheat over all-wheat"}.get(key, "state over national")
-            out[rid] = {"share": ha / us, "basis": f"harvested area, {kind}, USDA NASS {c['year']}",
-                        "source": f"USDA NASS Crop Production Annual Summary, {c['year']} harvested area ({url})"}
+            out[rid] = {"share": ha / us, "basis": f"harvested area, {kind}, USDA NASS {year}" + (" forecast" if ", forecast" in src else ""),
+                        "source": f"USDA NASS, {year} harvested area: {src}"}
     return out
