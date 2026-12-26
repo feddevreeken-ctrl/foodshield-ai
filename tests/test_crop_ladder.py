@@ -1,0 +1,176 @@
+"""The four steps of a crop level (scripts/_crop_ladder.py, _crop_ladder_live.py): common sense for every crop, no look-ahead, the published
+record, and today's file. Run: python3 tests/test_crop_ladder.py [-v]"""
+import gzip
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import _crop_ladder as CL  # noqa: E402
+import _crop_ladder_live as LL  # noqa: E402
+import _harvest_chance as H  # noqa: E402
+import _level_history as LH  # noqa: E402
+import build_crop_signals as B  # noqa: E402
+import build_ladder_record as BL  # noqa: E402
+
+REG = json.loads((ROOT / "data/crop_signals.json").read_text())["data"]["regions"]
+BY = {r["id"]: r for r in REG}
+CAL = {"plant": [4], "harvest": [9], "perennial": False}
+S = CL.STEP
+
+
+def weeks(*recent):
+    """Weekly plant health from 1982; recent = values of the last reads, four weeks apart, oldest first."""
+    rows = [[y, w, None, None, 40 + (7 * y + w) % 20] for y in range(1982, 2027) for w in range(1, 53) if y < 2026 or w <= 33]
+    for n, v in enumerate(reversed(recent)):
+        for r in rows[-4 * n - 4:len(rows) - 4 * n]:
+            r[4] = v
+    return rows
+
+
+def spell(end, spi, mm, normal):
+    return {"from": (date.fromisoformat(end) - timedelta(days=29)).isoformat(), "to": end, "spi": spi, "mm": mm, "normal_mm": normal}
+
+
+def region(crop, rows, *, now=(0.0, 100, 100), july=None, day=date(2026, 8, 18), cal=CAL, stage="growing", sens=None, **more):
+    c = {"rid": "x", "iso": "XXX", "crop": crop, "cal": cal, "today": day, "stage": stage, "raw": stage, "ch": {"tested": False, "why": "no_skill_crop"}, "ref": {}, "sensitive": {7, 8}, "z": {},
+         "sig": {"sens": sens or {"dry": 1, "hot": 2, "cold": 2, "wet": 1}, "vhi": {}}, "fam": {}, "rule": "none", "rows": rows, "temps": None, "lat": 45.0, "lon": 5.0, "cell": None, "mb": B.EW._months_between,
+         "humid": False, "proven_country": True, "season_start": date(2026, 4, 1), "last": None, "closed": None, "veg_day": date(2026, 8, 18),
+         "rain_rec": {"d30": spell(day.isoformat(), *now), "stages": [{"to": "2026-08-31", "driest": spell("2026-07-20", *july)}] if july else []}}
+    for k, v in more.items():
+        (c["sig"] if k in ("irrigated_pct", "hot_days", "cold_nights", "flood", "soil") else c)[k] = v
+    return c
+
+
+level = lambda *a, **k: LL.assess(region(*a, **k))["level"]   # noqa: E731
+DRY, WEAK, FINE = (-2.0, 20, 90), weeks(5, 5, 5), weeks()
+ANNUAL = sorted(CL.KEY)
+
+
+def test_a_normal_season_gives_no_step():
+    assert {level(c, FINE) for c in ANNUAL} == {"none"}
+
+
+def test_drought_seen_twice_is_a_warning_only_where_such_readings_proved_themselves():
+    for c in ANNUAL:
+        assert level(c, WEAK, now=DRY, july=DRY) == ("warning" if c in CL.SHOWN else "monitor"), c
+        assert level(c, WEAK, now=DRY, july=DRY, proven_country=False) == "monitor", c
+        assert level(c, weeks(50, 50, 5), now=DRY) == "monitor", (c, "weak plants at one reading only")
+
+
+def test_rain_alone_stops_at_watch_and_small_rain_is_no_drought():
+    for c in ANNUAL:
+        assert level(c, FINE, now=(-3.0, 0, 90), july=(-3.0, 0, 90)) == "watch", c
+        assert level(c, FINE, now=(-2.5, 230, 400)) == "none", (c, "less than usual, more than the crop uses")
+        assert level(c, FINE, now=(-2.5, 2.6, 12.4)) == "none", (c, "desert: 2.6 mm against 12.4 mm")
+
+
+def test_worse_readings_never_give_a_lower_step():
+    seq = [(FINE, (0, 90, 90)), (FINE, (-1.2, 50, 90)), (weeks(50, 50, 5), (-1.2, 50, 90)), (WEAK, (-2, 20, 90))]
+    for c in ANNUAL:
+        got = [S[level(c, r, now=n, july=n)] for r, n in seq]
+        assert got == sorted(got), (c, got)
+
+
+def test_irrigated_land():
+    for c in ANNUAL:
+        assert level(c, FINE, now=DRY, july=DRY, irrigated_pct=95) == "none", c
+        assert level(c, WEAK, now=DRY, july=DRY, irrigated_pct=95) == "watch", (c, "weak plants alone said nothing on irrigated land")
+
+
+def test_planting_dispute_heat_and_frost():
+    hot = {"points": 2}
+    for c in ANNUAL:
+        assert S[level(c, WEAK, now=DRY, july=DRY, stage="planting")] <= 2, c
+        assert S[level(c, WEAK, now=DRY, july=DRY, cal={**CAL, "disputed": "x"})] == 1, c
+        assert level(c, FINE, hot_days=hot) == "watch", (c, "heat alone")
+        assert level(c, FINE, cold_nights={"points": 2}) == ("warning" if c in CL.SHOWN else "monitor"), (c, "a killing frost needs no second reading")
+
+
+def test_flood_and_rice():
+    for c in ANNUAL:
+        assert level(c, FINE, flood={"fired": True}, sens={"flood": 2}) == ("none" if c == "rice" else "watch"), c
+
+
+def test_a_lost_reading_holds_and_never_raises():
+    for last, want in ((None, "no_data"), (("watch", "2026-08-10"), "watch"), (("warning", "2026-08-10"), "warning")):
+        got = LL.assess(region("corn", None, rule="no_data", last=last))
+        assert got["level"] == want and got["held_from"] == (last and last[1])
+
+
+def test_a_held_level_runs_out(tmp=None):
+    import tempfile
+    p = Path(tempfile.mkdtemp()) / "h.json"
+    day = date(2026, 8, 1)
+    LH.save(p, LH.compare(p, day, [{"id": "a", "level": "warning"}], "1")[1])
+    for n in range(1, 30):      # the reading never comes back: the level is held, and the held days do not count as readings
+        got = LH.last_levels(p, day + timedelta(days=n), "1").get("a")
+        assert (got == ("warning", "2026-08-01")) == (n <= LH.HOLD_DAYS), n
+        LH.save(p, LH.compare(p, day + timedelta(days=n), [{"id": "a", "level": got[0] if got else "no_data", "held_from": got and got[1]}], "1")[1])
+
+
+def test_the_harvest_closes_the_level():
+    got = LL.assess(region("corn", WEAK, july=DRY, now=DRY, stage="harvest", day=date(2026, 9, 5)))
+    assert got["level"] == "season_result" and got["step"] is None and got["result"] in S
+    assert LL.assess(region("corn", WEAK, july=DRY, now=DRY, stage="off season", raw="dormant"))["level"] == "winter_rest"
+
+
+def test_the_chance_reads_no_later_week():
+    ref = json.load(gzip.open(ROOT / "data/ref/harvest_chance.json.gz", "rt"))
+    z = {(y, m): [((y * m) % 7 - 3) / 2] * 3 for y in range(2020, 2027) for m in range(1, 13)}
+    cal = {"plant": [4], "harvest": [9], "perennial": False}
+    whole = H.season_reads(ref, z, cal, {7, 8}, 2025, 0, "corn", "usa-corn")
+    for n in range(5):
+        cut = {k: v for k, v in z.items() if k <= (2025, 9 - n)}
+        assert H.season_reads(ref, cut, cal, {7, 8}, 2025, n, "corn", "usa-corn") == whole[:5 - n], n
+
+
+def test_the_published_record_is_the_replay_of_this_rule():
+    doc = json.load(gzip.open(ROOT / "data/ref/ladder_cases.json.gz", "rt"))
+    got = json.loads(json.dumps({**BL.record(doc["rows"]), "page": BL.for_page(doc["rows"])}))
+    old = json.loads((ROOT / "data/ref/ladder_record.json").read_text())
+    assert {k: v for k, v in old.items() if k != "_meta"} == got
+    a = old["a"]["eras"]
+    for era in a.values():
+        s = era["all"]["steps"]
+        assert s["none"]["poor_pct"] < s["watch"]["poor_pct"] < s["monitor"]["poor_pct"] < s["warning"]["poor_pct"] < s["alert"]["poor_pct"]
+
+
+def test_todays_file():
+    for r in REG:
+        assert r["level"] in CL.LEVELS and r["step"] == S.get(r["level"]) and r["confirmed"] == ((r["step"] or 0) >= 3), r["id"]
+        assert r["level"] != "alert" or r["route"] == "A" and r["stage"] != "harvest" and r["chance"]["here"] and r["chance"]["p"] >= CL.ALERT - CL.UNDER, r["id"]
+        assert r["level"] != "warning" or r["route"] != "B" or r["crop"].replace("maize", "corn") in CL.SHOWN, r["id"]
+        assert not r["step"] or r["event"] and r["reason"], r["id"]
+        assert (r["result"] is not None) == (r["level"] == "season_result"), r["id"]
+        assert r["perennial"] == (r["route"] == "C") and not (r["perennial"] and r["tested"]), r["id"]
+        assert not r["dormant"] or r["level"] in ("winter_rest", "watch"), r["id"]
+        if r["route"] == "A" and r["step"] and not r["held_from"]:
+            assert r["chance"]["p"] > r["chance"]["usual_p"] if "usual_p" in r["chance"] else r["chance"]["pct"] >= r["chance"]["usual_pct"], r["id"]
+
+
+def test_second_seasons_close_by_their_own_harvest():
+    cal = {"plant": [4], "harvest": [7], "perennial": False, "others": [{"name": "Deyr", "plant": [10], "harvest": [1, 2]}]}
+    assert B.last_harvest(cal, date(2026, 3, 5))["name"] == "Deyr" and "name" not in B.last_harvest(cal, date(2026, 9, 5))
+    for i in [r["id"] for r in REG if r["iso"] == "SOM" and r["crop"] in ("maize", "sorghum")] + [r["id"] for r in REG if r["iso"] == "IND" and r["crop"] == "sorghum" and "Maharashtra" in r["area_source"]]:
+        r = BY[i]
+        if r["season_name"]:
+            assert r["route"] != "A" and r["level"] != "not_in_season", i
+
+
+if __name__ == "__main__":
+    bad = 0
+    for name, fn in [x for x in globals().items() if x[0].startswith("test_")]:
+        try:
+            fn()
+            print("ok  ", name)
+        except AssertionError as e:
+            bad += 1
+            print("FAIL", name, e)
+    if "-v" in sys.argv:
+        for c in ANNUAL:
+            print(c.ljust(15), {n: level(c, r, now=d, july=d) for n, r, d in (("normal", FINE, (0, 90, 90)), ("rain only", FINE, DRY), ("plants only", WEAK, (0, 90, 90)), ("drought", WEAK, DRY))})
+    print("all passed" if not bad else f"{bad} failed")
+    sys.exit(bool(bad))

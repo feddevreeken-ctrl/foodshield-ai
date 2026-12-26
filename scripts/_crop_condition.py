@@ -33,7 +33,7 @@ from datetime import date, datetime, timezone
 
 from _common import load_input
 
-LEVEL_POINTS = {"none": 0, "watch": 1, "monitor": 2, "warning": 3, "alert": 4, "not_in_season": 0, "season_result": 0}
+LEVEL_POINTS = {"none": 0, "watch": 1, "monitor": 2, "warning": 3, "alert": 4, "not_in_season": 0, "season_result": 0, "winter_rest": 0}
 NON_FOOD_CROPS = {"cotton", "coffee", "cocoa", "cacao", "tobacco", "rubber"}
 SAT_STAGES = {"growing", "grain fill"}
 EW_SHARE = 0.75

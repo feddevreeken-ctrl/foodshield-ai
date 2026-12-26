@@ -42,7 +42,7 @@ def main():
         fails.append("BRA missing")
     else:
         maize = 100 * 30.0 / 30.8
-        ew = (maize + 100 / 3 + 0 + 0) / 4
+        ew = (maize + 100 / 4 + 0 + 0) / 4
         want = round(0.75 * ew + 0.25 * 80.0, 1)
         if b["value"] != want:
             fails.append(f"value {b['value']} != {want} (area-weighted levels, percent shares, crops equal)")
@@ -53,8 +53,11 @@ def main():
     if out or "stale" not in summ["status"]:
         fails.append(f"a stale crop_signals.json must leave every country out: {summ}")
     out, _ = run([reg("a", "maize", "warning", None), reg("b", "maize", "none", 40.0)])
-    if out["BRA"]["quality_flag"] != "partial" or out["BRA"]["value"] != round(100 * 2 / 3 / 2, 1):
+    if out["BRA"]["quality_flag"] != "partial" or out["BRA"]["value"] != round(100 * 3 / 4 / 2, 1):
         fails.append(f"a missing share gives equal weights and a partial flag: {out['BRA']['value']}")
+    done = {**reg("a", "maize", "season_result", 40.0, stage="harvest"), "result": "warning"}
+    if run([done])[0]["BRA"]["value"] != 75.0 or run([{**done, "stage": "off season"}])[0]["BRA"]["value"] != 0.0:
+        fails.append("a harvest under way counts with its result, a harvest that is over does not")
     for x in fails:
         print("FAIL", x)
     print("PASS - crop condition" if not fails else f"{len(fails)} failure(s)")

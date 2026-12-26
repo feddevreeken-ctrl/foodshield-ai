@@ -9,9 +9,9 @@ import os
 from datetime import date
 
 KEEP_DAYS, MIN_AGE, MAX_AGE = 35, 6, 13
-LETTER = {"alert": "a", "warning": "w", "monitor": "m", "watch": "c", "none": "n", "season_result": "s", "not_in_season": "o", "no_data": "x"}
+LETTER = {"alert": "a", "warning": "w", "monitor": "m", "watch": "c", "none": "n", "season_result": "s", "winter_rest": "r", "not_in_season": "o", "no_data": "x"}
 WORD = {v: k for k, v in LETTER.items()}
-RANK = {"x": -1, "o": -1, "s": -1, "n": 0, "c": 1, "m": 2, "w": 3, "a": 4}      # below 0: a state, not a step
+RANK = {"x": -1, "o": -1, "s": -1, "r": 0, "n": 0, "c": 1, "m": 2, "w": 3, "a": 4}      # below 0: a state, not a step
 HOLD_DAYS = 21      # an upper-case letter is a level that was held because no reading came in: it is not a reading to hold from again
 
 

@@ -112,7 +112,7 @@
   /* What the flags miss, from the tested record (chance_record.by_loss: one month before harvest, by how far the yield fell). */
   function missText(R) {
     var L = (R.by_loss || []).filter(function (x) { return x.from_pct === 20 && x.to_pct === 100; })[0];
-    return L ? 'Of harvests more than 20% below normal, ' + L.flag_pct + ' in 100 had a Warning or Alert a month before, ' + L.watch_pct + ' a Watch and ' + (100 - L.flag_pct - L.watch_pct) + ' nothing.' : 'About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag.';
+    return L ? 'Of harvests more than 20% below normal, ' + L.flag_pct + ' in 100 had a Warning or Alert a month before, ' + (L.monitor_pct ? L.monitor_pct + ' a Monitor, ' : '') + L.watch_pct + ' a Watch and ' + (100 - L.flag_pct - (L.monitor_pct || 0) - L.watch_pct) + ' nothing.' : 'About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag.';
   }
   /* The record beside the answer, on the same scale as the chance column. */
   function rightHtml(R) {

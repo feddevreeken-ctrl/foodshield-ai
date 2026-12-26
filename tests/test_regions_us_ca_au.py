@@ -97,7 +97,7 @@ def test_no_dormant_or_unsown_region_is_flagged_by_the_rules():
     assert {"aus-rapeseed-m", "aus-wheat-qld", "usa-canola-nd", "usa-oats-nd"} <= {r["id"] for r in out}
     for r in out:
         if r["iso"] in ("USA", "CAN", "AUS") and r["stage"] == "off season":
-            assert r["level"] in (("none", "no_data", "watch") if r["dormant"] else ("none", "no_data")), r["id"]
+            assert r["level"] in (("winter_rest", "watch") if r["dormant"] else ("season_result", "not_in_season")), r["id"]
 
 
 if __name__ == "__main__":

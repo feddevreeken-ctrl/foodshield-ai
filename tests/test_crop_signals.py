@@ -56,7 +56,8 @@ def test_no_reading_is_no_data():
 
 def test_rollup_small_share_steps_down():
     r = {"level": "alert", "share_of_national": 5.0}
-    assert B._down(r["level"], 2, True) == "watch"
+    assert B._down(r["level"], 2, True) == "monitor" and B._down("monitor", 2, True) == "watch"
+    assert B._down("season_result", 2, False) == "season_result"
     assert B._down("watch", 2, True) == "watch"
 
 
@@ -138,10 +139,12 @@ def test_place_strips_own_crop_word_only():
 
 def test_outlook_modelled_then_published_then_none():
     eo = {"cases": {"observed": {"oni": 2.5, "label": "SON 2026 observed"}},
-          "drill": [{"iso": "IDN", "crop": "corn", "change_pct_observed": 3.2, "harvest": "Feb\u2013Apr 2027", "tier": "exploratory",
+          "drill": [{"iso": "IDN", "crop": "corn", "change_pct_observed": 3.2, "harvest": "Feb\u2013Apr 2027", "tier": "moderate",
                      "where": "weak", "year_from": 1961, "year_to": 2024}]}
     o = B.sig_outlook("IDN", "corn", eo, [], "2026-12-16", None)
     assert o["basis"] == "modelled" and o["change_pct"] == 3.2 and o["oni"] == 2.5 and o["harvest"] == "Feb-Apr 2027"
+    eo["drill"][0]["tier"] = "exploratory"      # its size did not beat "no effect": not shown as a figure
+    assert B.sig_outlook("IDN", "corn", eo, [], None, None) is None
     pub = [{"iso": "IDN", "crop": "rice", "effect_text": "Paddy falls \u22127%", "source_name": "Naylor 2002", "source_url": "u"}]
     p = B.sig_outlook("IDN", "rice", eo, pub, None, "2026-12-15")
     assert p["basis"] == "published" and p["text"] == "Paddy falls -7%"
@@ -218,9 +221,11 @@ def test_one_signal_named_at_warning_and_rain_gap_said_apart():
 
 
 def test_enso_fit_needs_same_harvest_year():
-    eo = {"rows_all": [{"iso": "ZAF", "crop": "corn", "status": "shown", "change_pct_observed": -12.0, "harvest": "Apr-Jun 2026"}]}
+    eo = {"rows_all": [{"iso": "ZAF", "crop": "corn", "status": "shown", "headline": True, "change_pct_observed": -12.0, "harvest": "Apr-Jun 2026"}]}
     assert B.sig_enso("ZAF", "corn", eo, [], None, None, "Apr-Jun 2027") is None
     assert B.sig_enso("ZAF", "corn", eo, [], None, None, "Apr-Jun 2026")["change_pct"] == -12.0
+    eo["rows_all"][0]["headline"] = False
+    assert B.sig_enso("ZAF", "corn", eo, [], None, None, "Apr-Jun 2026") is None
 
 
 def test_copied_vhi_series_keeps_the_largest_country():
@@ -273,9 +278,9 @@ def test_ew_forecast_plus_one_observed_is_one_step_not_alert():
     import build_early_warning as E
     row = {"stage_now": "flowering", "season": {"start": "2026-10-01"}}
     inds = [_ew_ind("fc_dry", "forecast", "dry", strong=True), _ew_ind("soil", "observed", "soil_dry")]
-    assert E.decide(row, inds, None)[0] == "warning"
+    assert E.decide(row, inds, None)[0] == "monitor"      # these fallback rules read one moment: never confirmed
     enso = E._ind("enso", "El Niño", "modelled", "dry", "v", fired=True)
-    assert E.decide(row, inds + [enso], None)[0] == "warning"   # one step in all, never two
+    assert E.decide(row, inds + [enso], None)[0] == "monitor"   # one step in all, never two
     mkt = E._ind("market_local", "Local price", "market", "context", "+40%", fired=True)
     lvl, _, _, notes = E.decide(row, [mkt], None)
     assert lvl == "none" and "never sets a level" in notes[-1]

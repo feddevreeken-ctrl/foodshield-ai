@@ -36,7 +36,7 @@ test('an old or partial file says so, a fresh one does not', () => {
 });
 test('links to the gap tool open the right harvest in a new tab too', () => assert.match(ctx.FSExposed.html(d.exposed, d), /href="\/\?tab=gap#gap=[A-Z]{3}-[a-z_]+"/));
 test('the export share split by region level adds up to the country share', () => {
-  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.watch - ctx.FSEffect.stakeAll(x)) < 1e-6, x.iso + ' ' + x.crop); }
+  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.monitor + b.watch - ctx.FSEffect.stakeAll(x)) < 1e-6, x.iso + ' ' + x.crop); }
 });
 test('exports at stake count Warning and Alert only, and page and file agree', () => {
   for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x), s = ctx.FSEffect.stake(x); assert(Math.abs(b.alert + b.warning - s) <= 0.6, `${x.iso} ${x.crop} ${b.alert + b.warning} ${s}`); }
@@ -46,6 +46,7 @@ test('every column of the effect table has text', () => {
 });
 test('the record is shown only for what the replay tested', () => {
   const x = ctx.FSEffect.all()[0], say = (crop, families, level = 'warning') => ctx.FSEffect.means(x, { flagged: true, region: { crop, level, score: { families } } });
+  if (!d.track_record) return assert.doesNotMatch(say('wheat', ['rain', 'veg']), /How often right/);   // replaced by data.ladder_record on 2026-12-26: without a record the row falls away
   assert.match(say('wheat', ['rain', 'veg']), /ended more than 5% below trend/);
   assert.match(say('wheat', ['rain', 'soil']), /Not tested: this level rests partly on dry or wet soil/);
   assert.match(say('rice', ['rain']), /No proven record/);

@@ -1,5 +1,5 @@
-"""Common-sense cases through the level logic, for every crop on the site. Run: python3 tests/test_level_common_sense.py [-v]
-Each case is a made-up region with plain readings. The rules under test are crop_stress, score, level_of and public_level."""
+"""Common-sense cases through the readings rule (crop_stress, score, level_of), for every crop on the site. Run: python3 tests/test_level_common_sense.py [-v]
+This rule gives the reasons, the winter Watch and the level of year-round crops without a water record. The four steps: test_crop_ladder.py."""
 import json
 import sys
 from datetime import date
@@ -128,13 +128,6 @@ def test_missing_readings_say_no_data_and_never_no_stress():
     gone = {"basis": "no_data"}
     for c in CROPS:
         assert level(c, "middle", vhi=gone, rain=gone) == "no_data", c
-
-
-def test_an_untested_region_never_reaches_alert_and_early_ones_stop_at_watch():
-    for why, top in (("no_skill_crop", "warning"), ("no_skill_country", "warning"), ("year_round", "warning"), ("no_record", "warning"), ("too_early", "watch")):
-        assert B.public_level("alert", {"tested": False, "why": why}) == top, why
-    for r in DATA["regions"]:
-        assert r["level"] != "alert" or r["chance"]["tested"], r["id"]
 
 
 def test_regions_on_irrigated_land_are_not_flagged_for_rain():

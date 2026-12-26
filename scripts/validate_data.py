@@ -551,7 +551,7 @@ def validate_one(filename, spec):
         if len(rows) != len(EW_POINTS) or set(ids) != want or len(set(ids)) != len(ids):
             return False, f"{len(rows)} rows ({len(set(ids))} distinct ids), expected {len(EW_POINTS)} (EW_POINTS)"
         if shape == 'early_warning':
-            levels = {'alert', 'warning', 'monitor', 'watch', 'none', 'season_result', 'not_in_season', 'no_data'}
+            levels = {'alert', 'warning', 'monitor', 'watch', 'none', 'season_result', 'winter_rest', 'not_in_season', 'no_data'}
             bad = [r.get('id') for r in rows if r.get('level') not in levels]
             if bad:
                 return False, f"rows with an unknown level: {bad[:5]}"
@@ -566,7 +566,7 @@ def validate_one(filename, spec):
         regs = data.get('regions') if isinstance(data, dict) else None
         if not isinstance(regs, list) or len(regs) < len(EW_POINTS):
             return False, f"{len(regs or [])} regions, expected at least {len(EW_POINTS)}"
-        levels = {'alert', 'warning', 'monitor', 'watch', 'none', 'season_result', 'not_in_season', 'no_data'}
+        levels = {'alert', 'warning', 'monitor', 'watch', 'none', 'season_result', 'winter_rest', 'not_in_season', 'no_data'}
         ids = [r.get('id') for r in regs]
         bad = [r.get('id') for r in regs if r.get('level') not in levels or not r.get('reason')
                or not isinstance(r.get('signals'), dict)]

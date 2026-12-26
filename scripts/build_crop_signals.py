@@ -85,17 +85,22 @@ Where the chance of a poor harvest is tested for the crop, the chance sets the s
   the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
   below reach a Warning and the chance is above usual without a step, the level is Watch.
 Where the chance is not tested, plain readings set the step and stop at Warning. Weak plants = plant health in the lowest fifth for the
-  week (1 point), lowest tenth (2). Dry = 30-day rain at SPI -1 (1) or -1.5 (2) and also less than the crop uses in that month.
+  week (1 point), lowest tenth (2). Dry = 30-day rain at SPI -1 (1) or -1.5 (2) and also less than the crop uses in that month; where 30 days
+  normally bring less than 15 mm, rain is not read at all.
   Heat and frost beyond the crop's limit = 1 or 2. Watch = any one of them. Monitor = weak plants with a dry month, heat or too much
   water beside them, or plants in the lowest tenth where a normal year has under 1,000 mm of rain and the land is not irrigated. Warning = weak plants now and four
   weeks ago, with heat or a dry spell in the months that decide this crop's yield, 3 points together; or a night of frost beyond the limit
   of a crop that cannot stand it. Rain alone stops at Watch: with normal plants it said nothing about past harvests. Planting stops
   at Monitor. Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Monitor, and so do the countries where
   the test showed no skill (data.chance_record): there such readings have not proved themselves.
-Year-round crops (trees, sugarcane, cassava, bananas): the readings below set the step, which stops at Monitor.
+Year-round crops (trees, sugarcane, cassava, bananas; scripts/_perennial_stress.py): a shortage of rain against what the crop uses is
+  set against the harvest it reaches months later, and stops at Monitor: the chance is not tested. Only frost or a long flood can give
+  a Warning. A region without a water record uses the readings below and also stops at Monitor.
 Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
   the line. A missing reading keeps the last level for 21 days and never raises it. From the first harvest month to the next planting the
-  level is closed as "season result", an estimate, not a new flag. No season on file: "not in season". Steps of regions on one
+  level is closed as "season result", an estimate, not a new flag; with more than one season a year it is the result of the harvest
+  that started last. A second season has no tested chance and uses plain readings. A calendar that sources dispute stops at Watch. No
+  season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give a Watch. Steps of regions on one
   satellite series with the same hazard and season are one event (data.events).
 Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
   2013-2024 is a check. A watch where the chance is not tested came before a poor harvest hardly more often than usual.
@@ -211,6 +216,12 @@ def calendar(cals, iso, crop, lat, lon=None, rid=None):
 def in_field(cal, today):
     """The calendar of the season to read on this day (EW.live), in calendar()'s shape."""
     return {"perennial": cal["perennial"], **EW.live(cal, today)}
+
+
+def last_harvest(cal, today):
+    """The calendar of the harvest that started last, of a crop with more than one season a year."""
+    cals = [cal, *cal["others"]]
+    return min(cals, key=lambda c: (today.month - c["harvest"][0]) % 12)
 
 
 def stage(cal, today):
@@ -341,6 +352,9 @@ def sig_rain(rid, rain, today):
         return {"basis": "no_data", "note": f"newest CHIRPS reading ({rec.get('as_of')}) is older than {SIGNAL_MAX_DAYS} days"}
     se = rec.get("season") or {}
     mm = nmm = None
+    usual = _num(rec["d30"].get("normal_mm"))
+    if usual is not None and usual < DRY_NORMAL_MM:      # a desert or a dry season: an index or a percentage of a few mm says nothing
+        rec = {**rec, "spi_30d": None, "d30_anom_pct": None}
     if (se.get("pentads") or 0) >= 6 and _num(rec.get("season_pct_of_normal")) is not None:
         pct, window = rec["season_pct_of_normal"], f"since {MONTHS[int(se['from'][5:7]) - 1]} {se['from'][:4]}"
         mm, nmm = se.get("mm"), se.get("normal_mm")
@@ -1092,6 +1106,8 @@ GENERIC = {"dry": "The crop is getting less water than it needs at this stage.",
            "hot": "More hot days than usual, above this crop's limit.", "cold": "Cold below this crop's limit.",
            "flood": "Standing water can kill plants within days."}
 
+PERENNIAL_SAY = {"dry": "Rain fell short of what the crop uses in the months that make its next harvest.", "wet": "Flood water stood near the crop.", "cold": "Frost beyond this crop's limit."}
+
 
 PAST = {"dry": "The crop got too little rain during {}.", "wet": "The ground was too wet during {}."}
 
@@ -1270,6 +1286,12 @@ def main() -> int:
                   {"tested": False, "why": "no_record"} if other else
                   {"tested": False, "why": "no_reading"} if sig["vhi"].get("basis") != "observed" and not cal["perennial"] else
                   HC.chance(chances, anomalies.get(key) or {}, cal, sensitive, today, iso, crop, rid))
+        closed = None
+        if base.get("others") and st in ("harvest", "off season") and raw != "dormant":
+            old = cal if st == "harvest" else {"perennial": False, **last_harvest(base, today)}
+            grown = {m for m in range(1, 13) if CS.stage_of(old, m, EW._months_between) in ("middle", "filling")}
+            closed = {"cal": old, "sensitive": grown, "ch": {"tested": False, "why": "season_disputed" if old.get("disputed") else "no_record"} if old.get("name") or old.get("disputed") else
+                      {**HC.chance(chances, anomalies.get(key) or {}, old, grown, today, iso, crop, rid), "tested": False}}
         tested = bool(ch and ch["tested"])
         rule = level_of(sst, sig, fam, False)      # what the older readings rule says: kept for the reason text and for year-round crops
         rec = ((rain or {}).get("regions") or {}).get(rid) or {}
@@ -1277,7 +1299,7 @@ def main() -> int:
         lad = LL.assess({"rid": rid, "iso": iso, "crop": crop, "cal": cal, "today": today, "stage": st, "raw": raw, "ch": ch, "ref": chances, "sensitive": sensitive,
                          "z": anomalies.get(key) or {}, "sig": sig, "fam": fam, "rule": rule, "rows": rows, "rain_rec": rec if sig["rain"].get("basis") == "observed" else {},
                          "temps": temps, "lat": lat, "lon": lon, "cell": (int((lat + 90) * 2), int(((lon + 360) % 360) * 2)), "mb": EW._months_between,
-                         "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid),
+                         "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid), "closed": closed,
                          "veg_day": date.fromisoformat(sig["vhi"]["as_of"][:10]) if rows else None})
         lvl = lad["level"]
         if tested:
@@ -1301,7 +1323,7 @@ def main() -> int:
             "stage": st, "stage_raw": raw, "dormant": raw == "dormant", "dormant_basis": cal.get("dormant_basis"), "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "harvest_from": harvest_start(cal, today, season)[0], "harvest_in_months": harvest_start(cal, today, season)[1],
             "season_name": other, "calendar_source": cal.get("source"), "level": lvl, "step": lad["step"], "result": lad["result"], "route": lad["route"], "tested": lad["tested"], "confirmed": lad["confirmed"],
-            "basis": "chance tested here" if lad["tested"] else "chance not tested here", "step_reason": lad["step_reason"], "months_of_effect": lad["months_of_effect"], "held_from": lad["held_from"],
+            "basis": "chance tested here" if lad["tested"] else "chance not tested here", "step_reason": lad["step_reason"], "months_of_effect": lad["months_of_effect"], "phase": lad["phase"], "reading_to": lad["as_of"], "held_from": lad["held_from"],
             "level_year": lad["year"], "hazard": lad["hazard"], "rule_level": rule, "chance": ch,
             # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
@@ -1309,9 +1331,10 @@ def main() -> int:
             "season_strip": "".join(STRIP.get(stage(in_field(base, date(today.year, m, 15)), date(today.year, m, 15))[0], "o") for m in range(1, 13)),
             "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": False, "direction": direction(sst, sig, fam, crop),
                       "one_signal": lad["one_signal"] if lad["one_signal"] is not None else bool(lad["step"]) and len(kinds(fam)) == 1},
-            "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
+            "driver": ({"side": lad["hazard"], "stage_label": "earlier months", "tested": None, "when": "earlier", "say": PERENNIAL_SAY[lad["hazard"]]} if lad["step"] else None) if lad["phase"]
+            else driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
             "vhi_series": chance_series(veg, rid, iso, copies, vcache) if sig["vhi"].get("basis") == "observed" else None,
-            "signals": sig, "reason": ladder_reason(lad, reason(crop, sst, sig, fam, rule, harvest, False, raw == "dormant", lad["route"] != "C" and raw != "dormant")), "as_of": as_of_text(sig),
+            "signals": sig, "reason": ladder_reason(lad, "" if lad["phase"] else reason(crop, sst, sig, fam, rule, harvest, False, raw == "dormant", lad["route"] != "C" and raw != "dormant"), st == "off season"), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
             # and the reason is stated; an early-warning point that is not a row this run says so too
             "early_warning_row": None if ewprob else rid in ew_rows,
@@ -1414,16 +1437,19 @@ def unmonitored(cals, regions):
     return out
 
 
-def ladder_reason(lad, text):
+def ladder_reason(lad, text, off=False):
     """The reason of the step first, then what the readings say."""
     if lad["level"] == "season_result":
-        return f"Season result, estimated: {CL.WORD[lad['result']]} when the harvest began. " + text
+        text = re.sub(r"^(No stress signal|Off season)[^;.]*[;.] ?", "", text)
+        if off:                                        # the harvest named at the end is the next one, not the one this result is about
+            text = re.sub(r"[^;.]* harvest ([A-Z][a-z]{2}[^;.]*\.)$", r" the next harvest is \1", text).strip()
+        return f"Season result, estimated: {CL.WORD[lad['result']]} when the harvest began. " + text[:1].upper() + text[1:]
     if lad["held_from"]:
         return f"No new reading; the level of {day_text(lad['held_from'])} stands for up to 21 days. " + text
     if lad["step"]:
         text = re.sub(r"^No stress signal[^;.]*[;.] ?", "", text)
         text = text[:1].upper() + text[1:]
-    return (lad["step_reason"] + " " if lad["step_reason"] else "") + text
+    return " ".join(x for x in (lad["step_reason"], text) if x)
 
 
 def events(regions):

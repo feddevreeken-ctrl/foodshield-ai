@@ -8,7 +8,7 @@ court wrote the rule, so it is a check, not a clean test. "range" is the middle 
 """
 import gzip
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 
@@ -114,7 +114,7 @@ def for_page(rows):
 def main():
     with gzip.open(REF / "ladder_cases.json.gz", "rt") as fh:
         doc = json.load(fh)
-    out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
+    out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
                      "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days"},
            **record(doc["rows"]), "page": for_page(doc["rows"])}

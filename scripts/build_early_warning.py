@@ -835,13 +835,14 @@ def build(today: date | None = None) -> dict:
             "inputs_stale": inputs_stale, "inputs_kept_last_good_but_fresh": inputs_kept_fresh}
 
 
-RANK = {k: n for n, k in enumerate(("alert", "warning", "monitor", "watch", "none", "season_result", "not_in_season", "no_data"))}
+RANK = {k: n for n, k in enumerate(("alert", "warning", "monitor", "watch", "none", "winter_rest", "season_result", "not_in_season", "no_data"))}
 CS_MAX_AGE_DAYS = 3
 # what would change the public (crop-signal) level, from the crop-signal rules (scripts/build_crop_signals.RULES)
 CS_NEXT = {
     "no_data": ["No level can be set until a vegetation or rain reading returns"],
     "not_in_season": ["The next level comes with the next planting"],
     "season_result": ["Closed until the next planting"],
+    "winter_rest": ["Watch if the season starts very dry or the ground is very wet", "Read as a growing crop again in spring"],
     "none": ["Watch if one reading turns unusual for the place and the crop"],
     "watch": ["Monitor if weak plants and a second kind of stress show together, or the tested chance of a poor harvest reaches 36% and 1.5 times the usual",
               "No flag after two readings back to normal"],

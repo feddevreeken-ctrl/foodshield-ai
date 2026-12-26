@@ -9,7 +9,7 @@ A read is the newest week of a month. A season is walked read by read, so a leve
 import math
 
 STEPS = ("none", "watch", "monitor", "warning", "alert")
-STATES = ("no_data", "not_in_season", "season_result")      # no step: nothing to act on
+STATES = ("no_data", "not_in_season", "season_result", "winter_rest")      # no step: nothing to act on
 LEVELS = [*STATES, *STEPS]                                  # rising; the page compares by this order
 STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
@@ -18,7 +18,7 @@ MEANING = {"watch": "One reading is unusual. Note it and look again.",
            "warning": "A loss is likely, and a second reading confirms it. Check your cover and look for a second origin.",
            "alert": "A clearly poor harvest is likely. Act.",
            "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading.",
-           "not_in_season": "The crop is not in the field.", "season_result": "The harvest has started or is over. This is where the level stood, as an estimate of the result."}
+           "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The harvest has started or is over. This is where the level stood, as an estimate of the result."}
 
 # Route A. Chosen on the harvests of 1983-2012 (court of 2026-12-26), then looked at once on 2013-2024.
 SIGNAL, SIGNAL_RATIO = 0.36, 1.5      # chance, and times the usual chance there
@@ -135,10 +135,11 @@ def route_b(reads, crop, proven_country=True, planting=False, early=False):
     return min(step, 3 if crop in SHOWN and proven_country and not planting else 2)
 
 
-def year_round(*_a, **_k):
-    """Hook for year-round crops. The module of route C returns {"level", "reason", "months_of_effect"}, or None to leave the row
-    to the older readings rule, which then stops at Monitor."""
-    return None
+def year_round(c):
+    """Route C, trees and other crops that stand all year: a shortage of water is set against the harvest it reaches months later
+    (_perennial_stress.py). None for a region that module does not know."""
+    import _perennial_stress      # here, because only the live run needs its files
+    return _perennial_stress.year_round(c)
 
 
 def _self_check():
