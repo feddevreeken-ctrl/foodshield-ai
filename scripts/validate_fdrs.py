@@ -198,15 +198,23 @@ CAVEATS = [
     "reconstruction: it omits live SCE, sourced replacements and the US-state blend. "
     "Stage E publishes the exact displayed tier separately as fdrs_displayed, validated "
     "against the shared browser scorer by validate_data.py.",
-    "c7 (economic access, weight 0.12) has approximately ZERO-to-NEGATIVE rank correlation "
-    "with realised IPC severity within monitored countries. The third-largest weight in the "
-    "composite carries no measurable signal against this ground truth. State that plainly "
-    "rather than quoting the composite AUC alone.",
     "Per-component rho vs IPC is NOT a mandate to reweight. FDRS measures STRUCTURAL "
     "exposure; IPC measures REALISED acute crisis. They are different quantities. Fitting "
     "the weights to IPC on n~54 monitored countries would overfit, and would convert FDRS "
     "into an IPC nowcast — a different product, and one that already exists publicly.",
 ]
+
+
+def weak_component_caveat(components):
+    """The weighted parts that say little about hunger severity, from this run's own numbers. The old text was typed by
+    hand ("economic access: zero-to-negative") and stayed after the value had moved to +0.16. Weak = |rho| under
+    1.96 / sqrt(n - 1), the size a rank correlation reaches by chance alone in 1 of 20 cases."""
+    weak = [f"{c['name']} (weight {c['weight']:.2f}, rho {c['rho_vs_ipc_pct']:+.2f}, n {c['n']})" for c in components
+            if c["rho_vs_ipc_pct"] is not None and c["n"] > 2 and abs(c["rho_vs_ipc_pct"]) < 1.96 / (c["n"] - 1) ** 0.5]
+    if not weak:
+        return "Every measured component has a rank correlation with IPC severity larger than chance alone would give."
+    return ("Within the countries IPC monitors, these components cannot be told apart from no link with IPC severity: "
+            + "; ".join(weak) + ". Say so rather than quoting the composite AUC alone.")
 
 
 def main():
@@ -337,7 +345,8 @@ def main():
                  "countries. DIAGNOSTIC ONLY — see caveats; this is not a reweighting brief."),
         "components": component_diagnostics(countries, ipc_pct),
     }
-    report["caveats"] = CAVEATS
+    caveats = CAVEATS[:2] + [weak_component_caveat(report["component_diagnostics"]["components"])] + CAVEATS[2:]
+    report["caveats"] = caveats
 
     # ── hits + misses (honesty: show where it fails, not just where it wins) ──
     # Computed on the structural tier, consistent with the headline metrics.
@@ -375,7 +384,7 @@ def main():
                f"Spearman vs IPC {_na(tests_nc['spearman_fdrs_vs_ipc_pct']['rho'])}. "
                "Independent ground truth (not an FDRS input). Concurrent structural validation, "
                "not an ex-ante backtest — see LIMITATIONS in scripts/validate_fdrs.py. CAVEATS: "
-               + " ".join(CAVEATS)),
+               + " ".join(caveats)),
         status="ok",
     )
 
@@ -456,7 +465,7 @@ def main():
     for iso, f in watch:
         print(f"  {iso}  FDRS {f}")
     print("\nCAVEATS (these travel with the numbers — do not quote a metric without them):")
-    for c in CAVEATS:
+    for c in caveats:
         words, line = c.split(), "  •"
         for w in words:
             if len(line) + len(w) + 1 > 88:

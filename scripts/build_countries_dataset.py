@@ -404,6 +404,8 @@ def main():
     food_inflation = _load_food_inflation_overlay()
     import_dep = _load_import_dependency()
     prod_trend = _load_prod_trend()
+    tm_staples = _read_data("tm_staples.json")
+    comtrade_staples = _read_data("comtrade_staples.json")
 
     countries = {}
     for iso, fields in legacy_rows.items():
@@ -649,72 +651,55 @@ def main():
             except (TypeError, ValueError):
                 pass
 
-        _sup_meta = row.get("supPct") or {}
-        _sup_shares = _sup_meta.get("value")
-        if (_sup_meta.get("quality_flag") == "sourced"
-                and isinstance(_sup_shares, list) and _sup_shares):
-            try:
-                _sh = [float(x) for x in _sup_shares if x is not None and float(x) > 0]
-            except (TypeError, ValueError):
-                _sh = []
-            _tot = sum(_sh)
-            if _sh and _tot > 0:
-                _frac = [x / _tot for x in _sh]          # renormalise over observed
-                _hhi = sum(f * f for f in _frac)          # 1/n .. 1.0
-                _n = len(_frac)
-                # HHI, DAMPED by how much the country actually imports.
-                #
-                # I got this wrong twice and the second way was worse. First cut
-                # multiplied HHI by import dependency outright, which zeroes the
-                # component for a self-sufficient country and does double-count
-                # c[0]. So I removed the weighting entirely — and that put France
-                # at 43 and the UK at 50 on "supplier concentration" purely
-                # because they buy their small cereal imports from a handful of
-                # EU neighbours. Concentrated INTRA-EU single-market trade is not
-                # exposure to a global supply shock, and the repo already knew:
-                # audit_provenance.py::_semantic_caveats flags exactly this false
-                # positive, exporters scoring high on raw concentration.
-                #
-                # The honest reading is that concentration is a risk CHANNEL
-                # whose magnitude scales with the volume actually at risk. So it
-                # is damped rather than multiplied: the 0.4 floor keeps real
-                # signal for a low-dependency country whose few suppliers still
-                # matter, while a country importing most of what it eats from one
-                # partner carries the full weight. Not the same as double
-                # counting c[0], which measures the volume itself.
-                _dep_for_conc = None
-                _dep_pre = import_dep.get(iso)
-                if _dep_pre and _dep_pre.get("import_dependency_pct") is not None:
-                    try:
-                        _dep_for_conc = max(0.0, min(100.0, float(_dep_pre["import_dependency_pct"]))) / 100.0
-                    except (TypeError, ValueError):
-                        _dep_for_conc = None
-                _damp = 1.0 if _dep_for_conc is None else (0.4 + 0.6 * _dep_for_conc)
-                cv[1] = _blend_sourced(heritage_cv[1], _hhi * 100.0 * _damp)
-                _sourced_now.add(1)
-                row["supplier_conc"] = {
-                    "value": cv[1],
-                    "source": _sup_meta.get("source"),
-                    "source_url": _sup_meta.get("source_url"),
-                    "as_of": _sup_meta.get("as_of"),
-                    "method": ("Herfindahl-Hirschman index of import shares (sum of squared "
-                               "shares), renormalised over the observed top-5 partners and "
-                               "expressed 0-100. Chosen over top-3 share because top-3 cannot "
-                               "separate 60/20/10 from 34/33/33 — both read 90, and they are "
-                               "very different exposures. Damped by cereal import dependency "
-                               "(factor 0.4-1.0) so that concentrated intra-EU trade in a country "
-                               "that imports little does not read as global supply exposure."),
-                    "quality_flag": "sourced",
-                    "sub_provenance": {
-                        "status": "sourced",
-                        "hhi": round(_hhi, 4),
-                        "partners_observed": _n,
-                        "basis": "top5_renormalised",
-                        "dependency_damping": round(_damp, 3),
-                        "supplier_basis": _sup_meta.get("_supplier_basis"),
-                    },
-                }
-            
+        _conc = staple_supplier_conc(iso, import_dep.get(iso), caloric_shares.get(iso), tm_staples, comtrade_staples,
+                                     row.get("supPct"), row.get("suppliers"))
+        if _conc:
+            # HHI, DAMPED by how much the country actually imports.
+            #
+            # I got this wrong twice and the second way was worse. First cut
+            # multiplied HHI by import dependency outright, which zeroes the
+            # component for a self-sufficient country and does double-count
+            # c[0]. So I removed the weighting entirely — and that put France
+            # at 43 and the UK at 50 on "supplier concentration" purely
+            # because they buy their small cereal imports from a handful of
+            # EU neighbours. Concentrated INTRA-EU single-market trade is not
+            # exposure to a global supply shock, and the repo already knew:
+            # audit_provenance.py::_semantic_caveats flags exactly this false
+            # positive, exporters scoring high on raw concentration.
+            #
+            # The honest reading is that concentration is a risk CHANNEL
+            # whose magnitude scales with the volume actually at risk. So it
+            # is damped rather than multiplied: the 0.4 floor keeps real
+            # signal for a low-dependency country whose few suppliers still
+            # matter, while a country importing most of what it eats from one
+            # partner carries the full weight. Not the same as double
+            # counting c[0], which measures the volume itself.
+            _dep_pre = (import_dep.get(iso) or {}).get("import_dependency_pct")
+            _damp = 1.0 if _dep_pre is None else 0.4 + 0.6 * max(0.0, min(100.0, float(_dep_pre))) / 100.0
+            cv[1] = _blend_sourced(heritage_cv[1], _conc["hhi"] * 100.0 * _damp)
+            _sourced_now.add(1)
+            row["supplier_conc"] = {
+                "value": cv[1],
+                "source": _conc["source"],
+                "source_url": "https://www.fao.org/faostat/en/#data/TM" if _conc["source"].startswith("FAOSTAT") else "https://comtradeplus.un.org/",
+                "as_of": str(_conc["year"]),
+                "method": ("Herfindahl-Hirschman index (sum of squared supplier shares, 0-100) for the staple grain (wheat, rice or "
+                           "maize) that brings the country the most food calories from abroad. Damped by cereal import "
+                           "dependency (factor 0.4-1.0) so that concentrated intra-EU trade in a country that imports "
+                           "little does not read as global supply exposure."),
+                "quality_flag": "sourced",
+                "sub_provenance": {
+                    "status": "sourced",
+                    "hhi": round(_conc["hhi"], 4),
+                    "partners_observed": _conc["partners"],
+                    "basis": "share_of_all_known_imports",
+                    "dependency_damping": round(_damp, 3),
+                    "supplier_basis": _conc["staple"], "picked_by": _conc["picked_by"],
+                    "top_supplier": _conc["top_supplier"], "top_share_pct": _conc["top_share_pct"],
+                    "exporter_declared": _conc["mirror"],
+                },
+            }
+
         _dep_rec = import_dep.get(iso)
         if _dep_rec and _dep_rec.get("import_dependency_pct") is not None:
             try:
@@ -1247,6 +1232,56 @@ def _blend_sourced(heritage, sourced):
     except (TypeError, ValueError):
         return int(round(s_val))
     return int(round(h_val * (1.0 - SOURCED_BLEND) + s_val * SOURCED_BLEND))
+
+
+STAPLES = ("wheat", "rice", "maize")
+
+
+def staple_supplier_conc(iso, dep_rec, kcal_rec, matrix, comtrade, sup_pct=None, suppliers=None):
+    """HHI of the suppliers of the staple that brings this country the most food calories from abroad, or None.
+
+    2026-12-26 fault: the component used the suppliers of the largest import BY VALUE in supPct, which was coffee,
+    fertilizer, beef, sugar, palm oil or cocoa for about 40 countries (Kenya: palm oil), damped by CEREAL dependency.
+    Calories from abroad = food calories of the cereal x min(1, its imports / its domestic supply), FAOSTAT food balance.
+    Suppliers = the importer's own UN Comtrade filing where it is newer than the FAOSTAT matrix, else FAOSTAT's matrix.
+    Where the importer filed nothing in that matrix and a large exporter is silent too (Jordan's wheat without Russia
+    reads as 90% Romania), the shares are not a measurement: the country's own filing of that same grain in supPct is
+    used if there is one, else None, and the score keeps its curated baseline.
+    """
+    by = (dep_rec or {}).get("by_cereal") or {}
+    kcal = {}
+    for k in STAPLES:
+        b, food = by.get(k) or {}, (kcal_rec or {}).get(f"{k}_kcal")
+        if b.get("imports_kt") and b.get("supply_kt") and food:
+            kcal[k] = food * min(1.0, b["imports_kt"] / b["supply_kt"])
+    imp = (matrix.get("imp") or {}).get(iso) or {}
+    # No food balance (Singapore, Eritrea and others): the staple grain imported in the largest tonnage.
+    picked_by = "food calories from abroad" if kcal else "import tonnes (no FAO food balance)"
+    rank = kcal or {k: imp[k]["t"] for k in STAPLES if (imp.get(k) or {}).get("t")}
+    for staple in sorted(rank, key=rank.get, reverse=True):
+        tm, ct = imp.get(staple) or {}, (comtrade.get(iso) or {}).get(staple) or {}
+        if ct.get("top_suppliers") and (ct.get("year") or 0) > (tm.get("y") or 0):
+            shares = {x["iso3"]: x["share_pct"] / 100 for x in ct["top_suppliers"] if x.get("share_pct")}
+            src, year, mirror = "UN Comtrade, importer's own filing (share of import value)", ct["year"], False
+            break
+        if tm.get("t") and any(t for _p, t, _m in tm.get("p") or []):
+            shares = {p: t / tm["t"] for p, t, _m in tm["p"] if t}
+            src, year = "FAOSTAT Detailed Trade Matrix (share of import tonnes)", tm["y"]
+            mirror = all(m for _p, _t, m in tm["p"])
+            if tm.get("x"):   # large exporters that filed nothing, set only when the importer filed nothing either
+                own = sup_pct or {}
+                if own.get("quality_flag") != "sourced" or own.get("_supplier_basis") != staple:
+                    return None
+                shares = {n: v / 100 for n, v in zip((suppliers or {}).get("value") or [], own.get("value") or []) if v}
+                if not shares:
+                    return None
+                src, year, mirror = own.get("source"), own.get("as_of"), False
+            break
+    else:
+        return None
+    return {"staple": staple, "hhi": sum(v * v for v in shares.values()), "partners": len(shares), "source": src, "year": year,
+            "mirror": mirror, "picked_by": picked_by,
+            "top_supplier": max(shares, key=shares.get), "top_share_pct": round(100 * max(shares.values()), 1)}
 
 
 def _load_prod_trend():

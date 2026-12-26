@@ -224,12 +224,14 @@ def main():
                     if v is not None:
                         _yr = int(yc[1:])
                         _slot = dep_raw.setdefault(_iso, {"imports": 0.0, "supply": 0.0,
-                                                          "_year": None, "_items": set()})
+                                                          "_year": None, "_items": set(), "_by": {}})
                         if _elem == ELEMENT_IMPORTS:
                             _slot["imports"] += max(0.0, v)
                         else:
                             _slot["supply"] += max(0.0, v)
                         _slot["_items"].add(CEREAL_ITEMS[ic])
+                        _slot["_by"].setdefault(CEREAL_ITEMS[ic], {})[
+                            "imports_kt" if _elem == ELEMENT_IMPORTS else "supply_kt"] = round(max(0.0, v), 1)
                         if _slot["_year"] is None or _yr > _slot["_year"]:
                             _slot["_year"] = _yr
                         break
@@ -335,6 +337,9 @@ def _write_import_dependency(dep_raw):
             "imports_kt": round(imports, 1),
             "domestic_supply_kt": round(supply, 1),
             "cereals": sorted(slot.get("_items") or []),
+            # Per cereal, so the risk score can pick the staple that brings in the most food calories
+            # (build_countries_dataset.staple_supplier_conc).
+            "by_cereal": slot.get("_by") or {},
             "year": slot.get("_year"),
             "source": "FAOSTAT Food Balance Sheets (cereal import dependency ratio)",
             "source_url": "https://www.fao.org/faostat/en/#data/FBS",
