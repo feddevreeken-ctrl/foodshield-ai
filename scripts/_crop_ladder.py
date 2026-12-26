@@ -80,7 +80,9 @@ def route_a(reads, here=True, early=False, before_harvest=True):
 KEY = {"wheat": (1, 4), "barley": (1, 4), "rye": (1, 4), "oats": (1, 4), "corn": (1, 3), "sorghum": (1, 3), "millet": (1, 3), "rice": (1, 3),
        "soybeans": (1, 4), "groundnuts": (1, 4), "beans": (1, 3), "peas": (1, 3), "lentils": (1, 3), "chickpeas": (1, 3), "cowpeas": (1, 3),
        "sunflower": (1, 3), "rapeseed": (1, 4), "cotton": (1, 5), "potatoes": (1, 4), "sugar_beet": (1, 5), "sweet_potatoes": "p", "yams": "p"}
-# Crops whose Warning by this route came true at least 1.5 times as often as usual in 20 or more past harvests (ladder_record.json).
+# Crops that may reach Warning by this route. Millet, groundnuts, potatoes and sugar beet: it came true at least 1.5 times as often as
+# usual in 20 or more past harvests (all years, ladder_record.json). The others: the tested chance has skill for the crop, so this route
+# only serves places or weeks without that chance; the replay holds no such Warning, so it is unproven there.
 # Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams did not or have too few cases: they stop at Monitor.
 SHOWN = {"wheat", "barley", "rye", "oats", "corn", "sorghum", "millet", "soybeans", "groundnuts", "peas", "sunflower", "rapeseed", "potatoes", "sugar_beet"}
 IRRIGATED = 0.70                      # from this share of the crop's land on, rain and soil say nothing about its water
