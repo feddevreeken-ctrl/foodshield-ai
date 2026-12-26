@@ -1141,7 +1141,8 @@ def main() -> int:
         # 2026-12-24 court 2: the importer table moved from Shipping to Harvests (it follows from the harvest): 4211 and about 3500.
         # 2026-12-24 (owner: "think about what the viewer wants to see first"): People opens with the ranked need table and WFP's regions, Shipping with the
         # freight chart; the Prices normal-year test moved to its evidence fold (2357 -> 1825), so Prices comes down to 2000. Measured at 1440x1000: Shipping 3778, Prices 1825, People 3273; ceilings about 5% above.
-        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 4500, 'ensowater': 3950, 'ensomoney': 2000, 'ensolive': 3420}
+        # 2026-12-26 (data): three export measures are confirmed in force, was one; each row is about 110 px, People measures 3631.
+        CEIL = {'elnino': 3520, 'ensorain': 2600, 'ensoharvest': 4500, 'ensowater': 3950, 'ensomoney': 2000, 'ensolive': 3750}
         check("no lens grows past its height ceiling", all(heights.get(k, 0) <= v for k, v in CEIL.items()), str(heights))
         # 2026-09-30 (crop belt): the "Is the expected pattern showing up?" plate weights the 30-day SPI by harvested crop area
         # (data/ref/crop_area_2p5.json.gz, MIRCA2000). Weights sum to 1 per region and crop, and every status is recomputed here from the file.
