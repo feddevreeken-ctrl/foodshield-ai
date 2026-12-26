@@ -55,4 +55,34 @@ for r in page["regions"]:
     if c["tested"]:
         assert r["signals"]["vhi"]["basis"] == "observed" and c["as_of"][:7] <= c["read_to"] and (c["here"] or r["level"] != "alert"), r["id"]
     assert r["level"] != "alert" or c["tested"] and c["pct"] >= 50, r["id"] + ": Alert without a tested chance"
+# the harvest records behind the usual chance: copies, carried-over years and bumper harvests
+import csv  # noqa: E402
+import tempfile  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+import build_harvest_chance as BH  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    t, years = Path(tmp), range(1990, 2020)
+    rng = np.random.default_rng(0)
+    own, other = {y: round(1 + 0.1 * rng.random(), 4) for y in years}, {y: round(1 + 0.1 * rng.random(), 4) for y in years}
+    own[2010], own[2015] = 9.0, own[2014]
+    copy = {y: own[y] if y < 2005 else other[y] for y in range(1992, 2020)}   # shorter record, first years taken from "a"
+    with open(t / "yields.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow("iso admin1_code crop season harvest_year yield_t_ha area_ha".split())
+        for code, d in (("a", own), ("b", copy)):
+            w.writerows(["XXX" if code == "a" else "YYY", code, "maize", "Main" if code == "a" else "", y, v, 500 if y in (2014, 2015) else y] for y, v in d.items())
+    with open(t / "map.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow("region_id iso admin1_code crop season".split())
+        w.writerows([["ra", "XXX", "a", "maize", "Main"], ["rb", "YYY", "b", "maize", ""]])
+    got = BH.yields(t)
+assert got["ra"][2010] == 150.0, "a bumper harvest counts as a good one, it is not left out"
+assert 2015 not in got["ra"] and 2014 in got["ra"], "a yield carried over to the next year is not a second harvest"
+assert min(got["rb"]) == 2005 and 1995 in got["ra"], "copied years stay only in the longer record, also across borders and season names"
+poor, crops, regs = np.array([1] * 20 + [0] * 5 + [0] * 175, bool), np.array(["corn"] * 200), np.array(["bad"] * 25 + ["ok"] * 175)
+usual_r, usual_c = BH.usual_chance(poor, crops, regs, np.ones(200, bool))
+assert usual_c["corn"] < usual_r["bad"] < 0.45, "25 seasons, 80% poor, do not make a usual chance of 80%"
 print("ok")

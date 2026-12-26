@@ -26,6 +26,7 @@ from _common import DATA_DIR
 
 OUT = DATA_DIR / "ref" / "harvest_chance.json.gz"
 POOR, FIRST, LAST, SPLIT = -10, 1983, 2024, 2012
+PULL = 40
 MIN_ROWS, MIN_FLAGS, FLAG = 300, 20, 0.36   # rows of the 1- and 2-month tests together
 
 
@@ -44,23 +45,49 @@ def off_trend(years, values):
     return out
 
 
+def drop_copies(raw):
+    """Where two places carry the same yield in ten or more years and in 40% of the years they share, one is a copy (Warrap in South
+    Sudan holds South Kordofan's figures). The same years are taken out of the shorter record. Returns [(copy, original, years)]."""
+    by, found = collections.defaultdict(list), []
+    for k in sorted(raw):
+        by[k[2]].append(k)
+    for ks in by.values():
+        for i, a in enumerate(ks):
+            for b in ks[i + 1:]:
+                both = raw[a].keys() & raw[b].keys()
+                same = [y for y in both if raw[a][y] == raw[b][y]]
+                if len(same) >= 10 and len(same) >= 0.4 * len(both):
+                    short, long = sorted((a, b), key=lambda k: len(raw[k]))
+                    found.append((short, long, sorted(same)))
+    for short, _long, same in found:
+        for y in same:
+            raw[short].pop(y, None)
+    return found
+
+
 def yields(folder, upto=LAST):
     """{region: {year: % off trend}}; `upto` leaves later harvests out of the trend as well."""
-    raw, out, seen = collections.defaultdict(dict), {}, set()
+    raw, area, out, seen = collections.defaultdict(dict), {}, {}, set()
     with open(folder / "yields.csv", newline="") as fh:
         for r in csv.DictReader(fh):
-            v = float(r["yield_t_ha"] or 0)
-            if v > 0 and int(r["harvest_year"]) <= upto:
-                raw[(r["iso"], r["admin1_code"], r["crop"], r["season"])][int(r["harvest_year"])] = v
+            v, key, y = float(r["yield_t_ha"] or 0), (r["iso"], r["admin1_code"], r["crop"], r["season"]), int(r["harvest_year"])
+            if v > 0 and y <= upto:
+                raw[key][y], area[key, y] = v, r["area_ha"]
+    for key, d in raw.items():   # the same yield on the same area a year later is last year's figure carried forward, not a harvest
+        for y in [y for y in d if d.get(y - 1) == d[y] and area[key, y] and area[key, y] == area.get((key, y - 1))]:   # listed first, then deleted
+            del d[y]
     with open(folder / "map.csv", newline="") as fh:
-        for m in csv.DictReader(fh):
-            key = (m["iso"], m["admin1_code"], m["crop"], m["season"])
-            d = raw.get(key) or {}
-            if len(d) < 15 or key in seen:   # two regions in one province share one record: it is counted once
-                continue
-            seen.add(key)
-            ys = sorted(d)
-            out[m["region_id"]] = {y: a for y, a in zip(ys, off_trend(ys, [d[y] for y in ys])) if a is not None and a < 150 and FIRST <= y <= LAST}
+        mapped = list(csv.DictReader(fh))
+    drop_copies({k: raw[k] for k in {(m["iso"], m["admin1_code"], m["crop"], m["season"]) for m in mapped} if k in raw})
+    for m in mapped:
+        key = (m["iso"], m["admin1_code"], m["crop"], m["season"])
+        d = raw.get(key) or {}
+        if len(d) < 15 or key in seen:   # two regions in one province share one record: it is counted once
+            continue
+        seen.add(key)
+        ys = sorted(d)
+        # a harvest far above trend is a good one: leaving it out made poor harvests look more usual than they were
+        out[m["region_id"]] = {y: min(a, 150.0) for y, a in zip(ys, off_trend(ys, [d[y] for y in ys])) if a is not None and FIRST <= y <= LAST}
     return out
 
 
@@ -87,10 +114,11 @@ def rows_for(lead, regs, ys, cals, series, key_of, upto=2020):
 
 
 def usual_chance(y, crop, reg, tr):
-    """The usual share of poor harvests per region, pulled to its crop, and per crop, pulled to all."""
+    """The usual share of poor harvests per region, pulled to its crop by 40 seasons, and per crop, pulled to all. A place has about 30
+    seasons on file, too few to stand alone: with a pull of 10 seasons its own share foretold later harvests worse (1983-2012 test)."""
     m = y[tr].mean()
     c = {k: (y[tr & (crop == k)].sum() + 20 * m) / ((tr & (crop == k)).sum() + 20) for k in set(crop)}
-    r = {k: (y[tr & (reg == k)].sum() + 10 * c[crop[reg == k][0]]) / ((tr & (reg == k)).sum() + 10) for k in set(reg)}
+    r = {k: (y[tr & (reg == k)].sum() + PULL * c[crop[reg == k][0]]) / ((tr & (reg == k)).sum() + PULL) for k in set(reg)}
     return r, c
 
 
