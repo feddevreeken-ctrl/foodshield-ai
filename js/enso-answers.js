@@ -12,7 +12,8 @@
   var monOf = function (i) { return MON[((i % 12) + 12) % 12] + ' ' + Math.floor(i / 12); };
   var median = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
 
-  /* Freight: how much of the Gulf rise the Pacific Northwest route, which does not use the canal, shares. */
+  /* Freight: the Gulf route against the Pacific Northwest route, which does not use the canal. Read in percent: the Gulf voyage
+     is longer, so the same market rise is always more dollars there (2026-12-26). */
   function freight(series) {
     var g = series && series.ocean_gulf_japan, p = series && series.ocean_pnw_japan;
     if (!g || !p || !g.latest || !p.latest || !g.year_ago || !p.year_ago || g.latest.date !== p.latest.date) return null;
@@ -30,14 +31,13 @@
     var line = function (pts, cls, label, val) { var q = pts[pts.length - 1];
       return '<path class="' + cls + '" d="' + pts.map(function (k, i) { return (i ? 'L' : 'M') + X(k.date).toFixed(1) + ',' + Y(k.value).toFixed(1); }).join('') + '"/>' +
         '<text class="ea-b" x="' + (R + 10) + '" y="' + (Y(q.value) - 2).toFixed(1) + '">' + usd(val) + '</text><text x="' + (R + 10) + '" y="' + (Y(q.value) + 14).toFixed(1) + '">' + label + '</text>'; };
-    var share = f.up > 0 && f.upPnw > 0 && f.own >= 0;
+    var fast = f.up > 0 && f.gulfPct > f.pnwPct + 1, mv = function (v) { return Math.round(Math.abs(v)) + '% ' + (v < 0 ? 'less' : 'more'); };
     return '<figure class="enso-plate ea-plate ea-freight" data-kind="observed">' + head('What it costs to ship grain from the US to Japan', 'USDA AMS, Grain Transportation Report · monthly average, US$ per MT') +
       '<div class="plate-body"><p class="enso-plate-lede">Freight from the US Gulf averaged <b>' + usd(f.gulf) + ' per MT</b> in ' + f.month + ', against ' + usd(f.gulf0) + ' a year earlier. ' +
-      (share ? 'Only ' + usd(f.own) + ' of that ' + usd(f.up) + ' rise is specific to the Gulf route.' : 'The Pacific Northwest route moved by ' + (f.upPnw < 0 ? '-' : '+') + usd(Math.abs(f.upPnw)) + ' over the same year.') + '</p>' +
+      'That is ' + mv(f.gulfPct) + '. ' + (f.up <= 0 ? '' : fast ? 'The Pacific Northwest route, which avoids the canal, costs ' + mv(f.pnwPct) + ', so part of the Gulf rise may be the canal.' : 'The Pacific Northwest route, which avoids the canal, costs ' + mv(f.pnwPct) + ', so these prices show no extra charge for the canal.') + '</p>' +
       '<svg class="ea-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Monthly grain freight to Japan, ' + mon(f.g[0].date) + ' to ' + f.month + ': US Gulf ' + usd(f.gulf) + ', Pacific Northwest ' + usd(f.pnw) + ' per MT') + '">' + s +
       line(f.g, 'ea-l is-now', 'US Gulf', f.gulf) + line(f.p, 'ea-l is-ref', phone ? 'Pacific NW' : 'Pacific Northwest', f.pnw) + '</svg>' +
-      (!share ? '' : '<ul class="enso-bullets"><li>Ships from the Pacific Northwest do not use the canal, and that route rose ' + usd(f.upPnw).replace('$-', '-$') + ' (' + pct(f.pnwPct) + ') too. That shared part is the general ship market, not Panama.</li>' +
-      '<li>Buyers in Asia pay the difference: for example, a 60,000 MT cargo from the Gulf costs about $' + (Math.round(f.up * 60000 / 1e4) / 100).toFixed(2) + ' million more in freight than a year ago.</li></ul>') + '</div></figure>';
+      (f.up > 0 ? '<ul class="enso-bullets"><li>The rise is ' + usd(f.up) + ' per MT, or ' + (f.up / 10).toFixed(1) + ' US cents per kg of grain. A 60,000 MT cargo from the Gulf costs about $' + (Math.round(f.up * 60000 / 1e4) / 100).toFixed(2) + ' million more to ship than a year ago.</li></ul>' : '') + '</div></figure>';
   }
 
   /* One market through each event: k is months from the December peak, base = March of the El Niño year. */
