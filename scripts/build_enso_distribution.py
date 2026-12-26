@@ -376,14 +376,16 @@ def main() -> int:
     # All shown grain and soybean pairs in tonnes (kt, at the page's baseline): the portfolio the page adds up. Cash and
     # root crops (crop_group 'cash_root': cane, fresh roots, fruit bunches) keep their own per-crop rows but are not added.
     # 2026-12-15 (owner: "the harvest el nino tab needs to be highly better"): the total sums only the pairs the page's main
-    # table shows, so it can be read off that table: staple, harvest still ahead (not in_season) and model-quality tier
-    # supported or moderate. Exploratory pairs (BRA rice now) sit in the weak-evidence list and are never added.
-    tier_of = {f"{r['iso']}/{r['crop']}": ((r.get("model_quality") or {}).get("tier")) for r in shown}
+    # table shows, so it can be read off that table: staple, harvest still ahead (not in_season) and passed the size test
+    # (outlook `headline`, 2026-12-26). With no such pair there is no total: null, not a zero.
+    figure = {f"{r['iso']}/{r['crop']}" for r in shown if r.get("headline")}
     tps = [p for p in pairs if p["baseline_kt"] is not None
            and model[p["iso"]][p["crop"]].get("crop_group", "staple") == "staple"
-           and not p.get("in_season") and tier_of.get(p["key"]) in ("supported", "moderate")]
+           and not p.get("in_season") and p["key"] in figure]
     tw = np.array([p["baseline_kt"] for p in tps], float)
     def total_kt(draws):
+        if not tps:
+            return None
         t = sum(tw[i] * draws[(p["iso"], p["crop"])] / 100 for i, p in enumerate(tps))
         q = np.percentile(t, PCTS)
         return {**{f"p{pp:02d}": round(float(x)) for pp, x in zip(PCTS, q)}, "mean": round(float(t.mean())),
@@ -427,7 +429,7 @@ def main() -> int:
         jvi["crops"][c] = {"p05_p95_width_joint": v["change_pct"].pop("_w"), "p05_p95_width_independent": v["change_pct_independent"].pop("_w"),
                            "pairs": len(v["pairs"])}
     tj, ti = total["change_kt"], total["change_kt_independent"]
-    jvi["total_kt"] = {"p05_p95_width_joint": tj["p95"] - tj["p05"], "p05_p95_width_independent": ti["p95"] - ti["p05"],
+    jvi["total_kt"] = None if tj is None else {"p05_p95_width_joint": tj["p95"] - tj["p05"], "p05_p95_width_independent": ti["p95"] - ti["p05"],
                        "sd_joint": tj["sd"], "sd_independent": ti["sd"], "ratio_sd": round(tj["sd"] / ti["sd"], 2) if ti["sd"] else None}
     cm = np.corrcoef(np.array([np.log1p(pct_draws[(p["iso"], p["crop"])] / 100) for p in pairs]))
     jvi["mean_pair_correlation_joint_log_change"] = round(float((cm.sum() - len(pairs)) / (len(pairs) * (len(pairs) - 1))), 2)

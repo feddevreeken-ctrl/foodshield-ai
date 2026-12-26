@@ -270,7 +270,7 @@ def take_snapshot(now: datetime) -> dict:
     if out:
         pairs = {f"{r['iso']}:{r['crop']}": {"kt": r["change_kt_record"], "harvest": r.get("harvest"),
                                                "pct": r.get("change_pct_record")}
-                 for r in out.get("rows_all", []) if r.get("status") == "shown" and isinstance(r.get("change_kt_record"), (int, float))}
+                 for r in out.get("rows_all", []) if r.get("headline") and isinstance(r.get("change_kt_record"), (int, float))}
         if pairs:
             v["pairs"] = {"oni": (out.get("cases", {}).get("record") or {}).get("oni"), "by_pair": pairs}
 

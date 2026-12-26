@@ -240,7 +240,7 @@ def _region_row(rid, name, kind, isos, crops, psd, ew_rows, restr, names, tms, f
                            for r in restr if r.get("iso") in members and r.get("status") in ("official", "reported")]
     row["el_nino"] = [{"iso": r["iso"], "crop": r.get("crop"), "change_kt": r["change_kt_observed"], "harvest": r.get("harvest"),
                        "tier": (r.get("model_quality") or {}).get("tier"), "basis": "modelled"}
-                      for r in enso_rows if r.get("iso") in members and r.get("status") == "shown" and r.get("change_kt_observed")]
+                      for r in enso_rows if r.get("iso") in members and r.get("headline") and r.get("change_kt_observed")]
     gone = {blk: unavailable[f] for blk, f in (("warnings", "early_warning.json"), ("restrictions", "trade_restrictions.json"),
                                                ("el_nino", "enso_outlook.json")) if f in unavailable}
     if gone:

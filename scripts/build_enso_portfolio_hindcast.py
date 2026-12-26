@@ -38,6 +38,7 @@ Run by hand after build_enso_hindcast.py (needs numpy and scipy). Same cache
 """
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
@@ -116,14 +117,15 @@ def _bh(ps):
     return q
 
 
-def _all_pair_records(oni, cal, panel, shown, region_of):
+def _all_pair_records(oni, cal, panel, shown, region_of, with_cash=False):
     """One record per (pair, El Nino winter) for EVERY calendared pair, fitted on earlier harvests only."""
     keep, M.MIN_YEARS = M.MIN_YEARS, 12
     recs = []
     try:
         for iso in panel:
             for crop, series in panel[iso].items():
-                if M.crop_group(crop) != "staple":      # the variant tests are about the grain portfolio
+                # the variant tests are about the grain portfolio; the size test also scores the shown cash crops
+                if M.crop_group(crop) != "staple" and not (with_cash and (iso, crop) in shown):
                     continue
                 yrs = sorted(y for y, v in series.items() if v.get("yield"))
                 shift = M.shift_for((cal.get(iso) or {}).get(crop, {}))
@@ -139,7 +141,7 @@ def _all_pair_records(oni, cal, panel, shown, region_of):
                     b, _cov, _s = H.ols([d[2] for d in past], [d[1] for d in past])
                     f = M.fit([d[0] for d in past], [d[1] for d in past], oni, shift)
                     prod = series[hy]["prod"]; e0 = prod * math.exp(base - act)
-                    recs.append({"key": f"{iso}/{crop}", "iso": iso, "w": int(hy + shift), "o": float(o), "act": act, "base": base,
+                    recs.append({"key": f"{iso}/{crop}", "iso": iso, "crop": crop, "w": int(hy + shift), "o": float(o), "act": act, "base": base,
                                  "enso": enso, "b1": float(b[1]), "mp": float(np.mean([max(d[2], 0) for d in past])),
                                  "e0": e0, "act_t": prod - e0, "pn": f["p_nino"] if f else 1.0,
                                  "sen": min(f["se_nino"], 5.0) if f else 5.0, "bn": f["b_nino"] if f else 0.0,
@@ -169,6 +171,79 @@ def _shrink_factors(by):
         for r in rs:
             r["shr0"] = tau0 / (tau0 + r["sen"] ** 2) if tau0 > 0 else 0.0
             r["shrR"] = tauR / (tauR + r["sen"] ** 2) if tauR > 0 else 0.0
+
+
+# ---------------------------------------------------------------------------------------------
+# Size test (2026-12-26): may a pair's El Nino effect be shown as a figure? Fixed before it was run.
+# ---------------------------------------------------------------------------------------------
+SIZE_MIN_WINTERS, SIZE_Q = 6, 0.10
+SIZE_RULE = (f"A harvest gets a figure only if its El Niño effect brought the forecast closer than 'no effect' on winters it was not fitted on. "
+             f"Each El Niño winter (DJF ONI of +1.0 or more) is predicted from earlier harvests only, with the effect shrunk towards zero where "
+             f"the record is noisy. Needed: at least {SIZE_MIN_WINTERS} winters, a smaller average yield error than 'no effect', still smaller "
+             f"without the best winter, and a gain that luck explains at most {SIZE_Q:.0%} of the time (exact sign-flip test, Benjamini-Hochberg over "
+             "the harvests tested). Otherwise the page says only how many past El Niño harvests were below trend.")
+
+
+def sign_flip_p(gains):
+    """One-sided exact p: how often the summed gain is at least this large when each winter's gain had a random sign."""
+    g = np.abs(np.array(gains, float))
+    sums = np.array(list(itertools.product((1.0, -1.0), repeat=len(g)))) @ g
+    return float(np.mean(sums >= float(np.sum(gains)) - 1e-12))
+
+
+def shrink_factor(b2_mean, se2_mean, se):
+    """Empirical Bayes: the share of a slope that is kept, from the spread of all pairs' slopes beyond their own noise."""
+    tau2 = max(0.0, b2_mean - se2_mean)
+    return tau2 / (tau2 + se ** 2) if tau2 > 0 else 0.0
+
+
+def below_trend(oni, cal, panel, iso, crop):
+    """Harvests under the page's own trend (centred 9-year mean): after El Nino winters (+1.0 or more) and in years without one (under +0.5)."""
+    series, shift = panel[iso][crop], M.shift_for(cal[iso][crop])
+    yrs = sorted(y for y, v in series.items() if v.get("yield"))
+    pts = [(int(y), a, oni[y + shift]) for y, a in zip(*M.detrend(yrs, [series[y]["yield"] for y in yrs])) if y + shift in oni]
+    el, no = [p for p in pts if p[2] >= H.EVENT_ONI], [p for p in pts if p[2] < 0.5]
+    return {"el_nino_harvests": len(el), "el_nino_below": sum(a < 0 for _y, a, _o in el), "years_below": [y for y, a, _o in el if a < 0],
+            "years_not_below": [y for y, a, _o in el if a >= 0], "other_harvests": len(no), "other_below": sum(a < 0 for _y, a, _o in no),
+            "basis": "FAOSTAT yield against its nine-year average; El Niño = DJF ONI of +1.0 or more, other = under +0.5"}
+
+
+def size_test(oni, cal, panel, shown, region_of):
+    """{pair: result of SIZE_RULE}, plus how often ANY calendared grain pair passes the same bar (what luck looks like)."""
+    by_w = defaultdict(list)
+    for r in _all_pair_records(oni, cal, panel, shown, region_of, with_cash=True):
+        by_w[r["w"]].append(r)
+    gains = defaultdict(list)
+    for w in sorted(by_w):
+        st = [r for r in by_w[w] if M.crop_group(r["crop"]) == "staple"]
+        b2, se2 = float(np.mean([r["bn"] ** 2 for r in st])), float(np.mean([r["sen"] ** 2 for r in st]))
+        for r in by_w[w]:
+            pred = r["enso"] + r["b1"] * (shrink_factor(b2, se2, r["sen"]) - 1) * (r["o"] - r["mp"])
+            act = r["act"] - r["base"]
+            gains[r["key"]].append((w, abs(act), abs(act - pred), (act < 0) == (pred < 0)))
+
+    def one(g):
+        d = [e0 - e for _w, e0, e, _s in g]
+        return {"winters": len(g), "error_log_pts": round(100 * float(np.mean([e for _w, _e0, e, _s in g])), 1),
+                "error_no_effect_log_pts": round(100 * float(np.mean([e0 for _w, e0, _e, _s in g])), 1),
+                "closer_in": sum(x > 0 for x in d), "sign_right": sum(s for *_x, s in g),
+                "better": sum(d) > 0, "better_without_best_winter": sum(d) - max(d) > 0, "p": round(sign_flip_p(d), 4)}
+    res = {k: one(g) for k, g in gains.items()}
+    names = {f"{i}/{c}" for i, c in shown}
+    tested = {k: v for k, v in res.items() if k in names and v["winters"] >= SIZE_MIN_WINTERS}
+    q = M.bh_q({k: v["p"] for k, v in tested.items()})
+    out = {}
+    for iso, crop in sorted(shown):
+        k = f"{iso}/{crop}"
+        v = dict(res.get(k) or {"winters": 0, "better": False, "better_without_best_winter": False, "p": None})
+        v["q"] = round(q[k], 4) if k in q else None
+        v["passes"] = bool(k in q and v["better"] and v["better_without_best_winter"] and q[k] <= SIZE_Q)
+        v["below_trend"] = below_trend(oni, cal, panel, iso, crop)
+        out[k] = v
+    every = [v for k, v in res.items() if v["winters"] >= SIZE_MIN_WINTERS and M.crop_group(k.split("/")[1]) == "staple"]
+    return {"rule": SIZE_RULE, "pairs": out, "passing": [k for k, v in out.items() if v["passes"]],
+            "all_calendared_grain_pairs": {"n": len(every), "pass_without_multiple_test_correction":
+                                           sum(v["better"] and v["better_without_best_winter"] and v["p"] <= SIZE_Q for v in every)}}
 
 
 def _cells(sel, fn):
@@ -381,6 +456,7 @@ def main() -> int:
     for v in by_pair.values():
         v["beats_yardstick_mae"] = bool(v["mae_kt"] < v["mae_yardstick_kt"])
     tests = model_tests(oni, cal, panel, {(r["iso"], r["crop"]) for r in pairs}, region_of)
+    sizes = size_test(oni, cal, panel, {(r["iso"], r["crop"]) for r in pairs}, region_of)
     by_crop = {k: dict(score_cells(v), label=CROP_LABEL.get(k, k)) for k, v in crop_cells.items()}
     by_region = {k: score_cells(v) for k, v in reg_cells.items()}
 
@@ -405,7 +481,7 @@ def main() -> int:
                     "Seven pairs only; most early winters are not scored because a pair needs 15 earlier harvests."),
         "caveat": "No winter reached ONI +2.5 before 2015-16, so the size of a very strong winter is barely tested. Few events and pairs: read the counts, not the percentages.",
         "pairs_used": [f"{r['iso']}/{r['crop']}" for r in pairs],
-    }, "data": {"events": events, "overall": overall, "by_crop": by_crop, "by_region": by_region, "by_pair": by_pair, "model_tests": tests}}
+    }, "data": {"events": events, "overall": overall, "by_crop": by_crop, "by_region": by_region, "by_pair": by_pair, "size_test": sizes, "model_tests": tests}}
     with open(os.path.join(ROOT, "data", "enso_portfolio_hindcast.json"), "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=1, ensure_ascii=False); fh.write("\n")
     from pipeline_dag import stamp_file; stamp_file("enso_portfolio_hindcast.json")
@@ -418,6 +494,9 @@ def main() -> int:
         else:
             print(e["winter"], e["djf_oni"], "not scored, abstained", e["pairs_abstained"])
     print(json.dumps(by_crop, indent=0)[:1500])
+    for k, v in sizes["pairs"].items():
+        print("size test", k, {x: v.get(x) for x in ("winters", "error_log_pts", "error_no_effect_log_pts", "p", "q", "passes")},
+              "below trend", v["below_trend"]["el_nino_below"], "of", v["below_trend"]["el_nino_harvests"])
     return 0
 
 
