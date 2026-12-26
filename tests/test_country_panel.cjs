@@ -24,7 +24,7 @@ ok('its level word is the first thing said', flagged.filter(i => !bare(out[i].to
 const said = r => Object.assign({}, r, { reason: ctx.FSEffect.noChance(r.reason) });
 ok('its headline and bars are those of the region report', flagged.filter(i => {
   const r = lead(i), t = V.top(said(r)); if (!t) return true;
-  return !out[i].top.includes(V.rowsHtml(t.rows, r.level)) || !ctx.FSRegionView.html(r, {}).includes(V.rowsHtml(t.rows, r.level)) || !bare(out[i].top).toLowerCase().includes(t.head.toLowerCase().replace(/&/g, '&amp;')) ; }));
+  return !out[i].top.includes(V.rowsHtml(t.rows, r.level)) || !ctx.FSRegionView.html(r, {}).includes(V.rowsHtml(t.rows, r.level)) || !bare(out[i].top).toLowerCase().includes(t.head.toLowerCase().replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')) ; }));
 ok('a step that waits for a second reading, or cannot go higher, says so', flagged.filter(i => { const r = lead(i), t = /Not yet confirmed by a second reading|Better at this reading|no proven record for this crop or country/.exec(r.reason); return t && !out[i].top.includes(t[0]); }));
 const buyers = i => { const h = out[i].top, k = h.indexOf('largest buyers'); return k < 0 ? '' : h.slice(k, h.indexOf('</p>', h.indexOf('frv-meta', k))); };
 const part = isos.filter(i => /full list of buyers is not on record/.test(buyers(i)));

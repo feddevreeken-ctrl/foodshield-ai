@@ -11,7 +11,8 @@
   var room = function (a, b) { return 1.25 * Math.max(a, b, 1); };
   /* Each rule: the sentence, then { head: the headline, k: the row's name, v / u: value and normal in words, a / b / max: the bar, n: a note }. */
   var RULES = [
-    [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (\d+) mm short is usual(?:\. (.+))?$/i, function (m) {
+    [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (none|\d+ mm short) is usual(?:\. (.+))?$/i, function (m) {
+      m[5] = m[5] === 'none' ? '0' : m[5].replace(' mm short', '');
       return { head: 'The ' + m[4] + ' missed more water than usual', k: 'Water the crop missed, ' + m[1], v: m[2] + ' mm of the ' + m[3] + ' mm it needs', u: m[5] + ' mm', a: +m[2], b: +m[5], max: +m[3], n: m[6] || '' }; }],
     [/^the (plants|plant cover around the fields)(?: is| are)? (?:is |are )?weaker than in (\d+)% of years for this week(, and weak four weeks ago too)?$/i, function (m) {
       return { head: 'The plants are weaker than usual' + (m[3] || ''), k: m[1] === 'plants' ? 'Plant health this week' : 'Plant cover around the fields this week', v: 'lower than ' + m[2] + '% of years', rank: 100 - m[2], n: ['greenest', 'weakest'] }; }],
@@ -43,6 +44,10 @@
     [/^vegetation down (\d+) points in (\d+) weeks \(VHI (\d+), normal (\d+) for the week\)$/i, function (m) {
       return { head: 'Plant health is falling fast', k: 'Plant health', v: m[3] + ' of 100', u: m[4], a: +m[3], b: +m[4], max: 100, n: 'Down ' + m[1] + ' points in ' + m[2] + ' weeks' }; }],
     [/^flood water seen by satellite near the crop area, (.+)$/i, function (m) { return { head: 'Flood water near the crop', k: 'Flood water seen by satellite', v: m[1] }; }],
+    /* A news report: what fell and by how much. The full sentence is one click away, at the source named under the headline. */
+    [/^(.+?) reported on (\d+ [A-Z][a-z]{2} \d{4}): "([^"]*)"$/, function (m) {
+      var c = /^.*?\b(?:fell|down|dropped|plunged|declined)\b[^.,;]*?\d+(?:\.\d+)?%(?: in [A-Z][a-z]+(?: \d{4})?)?/.exec(m[3]), h = (c ? c[0] : m[3]).replace(/C[oô]te d['’]Ivoire/g, 'Ivory Coast').replace(/\.$/, '');
+      return { head: h, k: h, whole: 1 }; }],
     [/^A (weak|strong) El Niño is on: with one, (\d+) of 100 harvests in (.+?) were poor in (\d+) harvest years, against (\d+) without one$/, function (m) {
       return { head: 'El Niño often cuts this harvest', k: 'Poor harvests with an El Niño', v: m[2] + ' in 100', u: m[5] + ' in 100', a: +m[2], b: +m[5], max: 100, n: 'Summer crops in ' + m[3] + ', ' + m[4] + ' harvest years with ' + (m[1] === 'weak' ? 'a weak' : 'a strong') + ' El Niño' };
     }],
@@ -67,7 +72,7 @@
     var rows = c.map(read), h = rows[0].head;
     /* The headline already says when the rain failed, so its row does not say it again. */
     if (rows[0].n === h) rows[0].n = '';
-    if (rows[0].whole && rows[0].k === h) rows.shift();
+    if (rows[0].whole && cap(rows[0].k.replace(/\s*\([^)]*\)/g, '')) === h) rows.shift();   /* the date in brackets stands with the source */
     return { head: h, rows: rows };
   }
   function rowsHtml(rows, lv) {

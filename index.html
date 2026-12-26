@@ -11643,7 +11643,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-pp-after .enso-bullets { font-size:13px; }
 #tab-elnino .plate-body > .enso-bullets + .enso-pp-legend, #tab-elnino .plate-body > .enso-bullets + [class*=legend] { margin-top:10px; }
 #tab-elnino .enso-rank-inline button { min-height:0 !important; min-width:0 !important; padding:0 !important; display:inline; }
-#tab-elnino .enso-rank-inline { line-height:1.7; } #tab-elnino .enso-rank-inline button + button { margin-left:10px; }
+#tab-elnino .enso-rank-inline { line-height:1.7; } #tab-elnino .enso-rank-inline button { margin-right:10px; }
 #tab-elnino .enso-pan-since .is-halo { paint-order:stroke; stroke:var(--plate, #10151c); stroke-width:4px; stroke-linejoin:round; }
 /* Selection-safe replay of past winters. */
 #tab-elnino .enso-pf-lede .enso-bullets { font:14px/1.5 'Geist',sans-serif; color:var(--t2); max-width:100ch; margin:0 0 8px; }
@@ -21054,6 +21054,7 @@ const DATASTATUS_FEEDS = {
   portwatch_history: 'a year of ship counts per strait on the El Niño and strait pages',
   inform_risk: 'crisis risk in the risk score',
   fx_rates: 'falling currencies in the risk score',
+  crop_reports: 'dated reports of a harvest loss; one of 20% or more can move a crop level one step',
   commodity_news: 'headlines in Trade news and on the map; never in the score',
   daily_summary: 'the daily summary on the front page',
   market_briefs: 'the market text on the crop pages',
@@ -54592,7 +54593,7 @@ function fsReportMailHref() {
       if (live.length) ln.push({ k: 'pub', d: '', t: 'Export limits in force on ' + stAnd(live.map(function (r) { return esc(nameFor(r.iso) + ' ' + String(r.commodity || '').toLowerCase()); })) + '. ' + lensLink('ensomoney', 'See Prices') });
       var lh = lensHeadline('ensolive');
       if (lh) F.lead.ensolive = { h: lh, pts: ln, next: null };
-      if (W.added_m) F.chain.ensolive = { s: 'Hunger could rise', n: 'WFP: ' + W.added_m + ' million more by ' + String(W.horizon || '').replace(/^(the )?end of /, 'end '), k: 'proj' };
+      if (W.added_m) F.chain.ensolive = { s: 'Hunger could rise', n: W.added_m + ' million more by ' + String(W.horizon || '').replace(/^(the )?end of /, 'end '), k: 'proj' };
     } catch (e) {}
     return F;
   }

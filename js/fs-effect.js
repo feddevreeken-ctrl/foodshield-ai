@@ -170,7 +170,7 @@
      "Less rain than usual" and its like fall away when a clause with the numbers says the same. */
   var STEPNOTE = /^(Not yet confirmed by a second reading|One reading only, so it stops at Watch|One reading so far|Two separate signs agree.*|El Niño is counted in.*|The harvest is being brought in|That is the last reading (?:at|before) harvest|The reading before said so too|Better at this reading.*|Such readings have no proven record.*)$/i, VAGUE = { 'less rain than usual, and less than the crop uses': /\bmm of rain in the last|^rain \d+% below/i, 'too much water': /^too wet|^(very|unusually) wet/i, "more days than usual above this crop's heat limit": /^\d+ days of \d+ °C/i };
   function split(reason) {
-    var whole = [], t = noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').replace(/[A-Z][a-z]{2}(?: \d{4})?(?:-[A-Z][a-z]{2})? \d{4}: rain and soil water fell .*?(?:is the one that can suffer|$)/, function (m) { whole.push(m); return '\u0001'; })
+    var whole = [], t = noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').replace(/Our own reading agrees: /, '').replace(/[^.;]+ reported on \d+ [A-Z][a-z]{2} \d{4}: "[^"]*"/, function (m) { whole.push(m); return '\u0001.'; }).replace(/[A-Z][a-z]{2}(?: \d{4})?(?:-[A-Z][a-z]{2})? \d{4}: rain and soil water fell .*?(?:is the one that can suffer|$)/, function (m) { whole.push(m); return '\u0001'; })
       .replace(/ (?=(?:better at this reading|Better at this reading); )/, ' ').replace(/(Better at this reading); /i, '$1, ');
     return t.split(/;\s+|\.\s+(?=[A-Z0-9\u0001])/).map(function (x) { return x.trim().replace(/\.$/, '').replace('\u0001', function () { return whole.shift() || ''; }); }).filter(Boolean);
   }

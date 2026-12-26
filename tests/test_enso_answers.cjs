@@ -15,7 +15,7 @@ test('freight: a canal charge is only suggested when the Gulf route rose faster,
   const flat = JSON.parse(JSON.stringify(s)); flat.ocean_pnw_japan.latest.value = flat.ocean_pnw_japan.year_ago.value - 2;
   assert(A.freightFigure(flat, head).includes('part of the Gulf rise may be the canal'));
   const even = JSON.parse(JSON.stringify(s)); even.ocean_pnw_japan.latest.value = even.ocean_pnw_japan.year_ago.value * (g.latest.value / g.year_ago.value + 0.05);
-  const h = A.freightFigure(even, head); assert(h.includes('no extra charge for the canal')); assert(!h.includes('may be the canal'));
+  const h = A.freightFigure(even, head); assert(h.includes('cannot show what part is the canal')); assert(!h.includes('may be the canal'));
 });
 test('price paths: same stage and peak are read from the same market’s own series', () => {
   const D = J('enso_price_analogs.json'), P = A.paths(D);

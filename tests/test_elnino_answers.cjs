@@ -4,17 +4,17 @@ const html=fs.readFileSync('index.html','utf8'),read=f=>JSON.parse(fs.readFileSy
 const start=html.indexOf('(function () {',html.indexOf('   THE MAP USES A DIVERGING')),end=html.indexOf('\n})();',start);
 const win={location:{href:'http://localhost',search:''}};
 const ctx=vm.createContext({console,Date,URL,URLSearchParams,charts:{},window:win,document:{addEventListener(){},getElementById(){return null;},querySelector(){return null;}}});
-vm.runInContext(html.slice(start,end)+'\nglobalThis.api={S,storyFacts,storyLeadHTML,beltNow,beltHarvest,beltMeans};})();',ctx);
-const {S,storyFacts,storyLeadHTML,beltNow,beltHarvest,beltMeans}=ctx.api;
+vm.runInContext(html.slice(start,end)+'\nglobalThis.api={S,storyFacts,storyHeadHTML,beltNow,beltHarvest,beltMeans};})();',ctx);
+const {S,storyFacts,storyHeadHTML,beltNow,beltHarvest,beltMeans}=ctx.api;
 for(const [k,f] of Object.entries({indices:'enso_indices',enso:'enso',regions:'enso_regions',strengths:'enso_strengths',outlook:'enso_outlook',dist:'enso_distribution',replay:'enso_replay',pout:'enso_price_outlook'})){const j=read(f);S[k]=j.data;S.meta[k]=j._meta;}
-const F=storyFacts(),text=k=>storyLeadHTML(F.lead[k]).replace(/<[^>]+>/g,' ');
+const F=storyFacts(),text=k=>storyHeadHTML(F.lead[k],k).replace(/<[^>]+>/g,' ');
 
 // Harvests: the loss, what is left, and the strip quote one row of enso_outlook.json, as a loss ("less"), never as the harvest itself.
 const O=S.outlook.rows_all,big=S.dist.pairs.map(p=>O.find(r=>r.iso===p.iso&&r.crop===p.crop)).filter(r=>r&&!r.in_season&&r.crop_group!=='cash_root'&&(r.model_quality||{}).tier!=='exploratory').sort((a,b)=>a.change_kt_record-b.change_kt_record)[0];
 if(F.lead.ensoharvest&&!big){   // no pair's size beat "no effect" on unseen winters: counts only, never a loss in MT
- const t=text('ensoharvest'),n=[...t.matchAll(/(\d+) of (\d+)/g)].slice(0,2).map(m=>m[1]+'/'+m[2]);
+ const t=text('ensoharvest'),n=[...t.matchAll(/(\d+) of (\d+)/g)].slice(0,4).map(m=>m[1]+'/'+m[2]);
  assert(!/million MT|\d MT|\d+% (less|smaller|below)/.test(t+F.chain.ensoharvest.n),'a loss is quoted without a tested size');
- const known=O.filter(r=>r.past_el_nino).map(r=>r.past_el_nino.el_nino_below+'/'+r.past_el_nino.el_nino_harvests);
+ const known=O.filter(r=>r.past_el_nino).flatMap(r=>[r.past_el_nino.el_nino_below+'/'+r.past_el_nino.el_nino_harvests,r.past_el_nino.other_below+'/'+r.past_el_nino.other_harvests]);
  assert(n.length&&n.every(x=>known.includes(x)),'the counts are not those of enso_outlook.json: '+n);
 }
 if(F.lead.ensoharvest&&big){
