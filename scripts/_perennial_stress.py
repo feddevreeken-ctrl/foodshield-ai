@@ -12,12 +12,14 @@ against the same months of 1991-2020. The reading stays until that harvest has p
 
 Levels
   watch     the shortage is among the worst fifth of years and at least 5% of the crop's need above the usual shortage
-  monitor   worst tenth and at least 10% above usual. FAO-33 puts the yield loss of these crops near 1 to 1.35 times the
-            water shortage, so 10% is where a poor harvest (10% below trend) becomes possible. The 5% is half of that.
+  monitor   worst tenth and at least 10% above usual. FAO puts the yield loss of sugarcane at 1.2 times the water shortage, so
+            10% is about where a poor harvest (10% below trend) becomes possible. The 5% is half of that. Used for all eight crops:
+            our choice.
   warning   a direct hit (frost; flood water that stayed), or a monitor for a crop in SUPPORTED: the crops where the test
             on national yields showed it (build_perennial_test.py -> data/ref/perennial_test.json)
   alert     never given: no test supports it
 Plant health is quoted as support and never moves a level. A missing reading never raises one.
+Not read: cyclone wind (bananas), too much rain on cocoa flowers, water in canals and reservoirs, hot years (the need is a 30-year mean).
 """
 from __future__ import annotations
 
@@ -141,9 +143,10 @@ def phase(crop, cal, m, doc):
         bits.append("main crop being picked")
     elif m in mid:
         bits.append("smaller mid-crop being picked")
+    if crop == "coffee" and 0 < (flower[0] - m) % 12 <= 3:
+        bits.append("dry weather is wanted before flowering")
     if not bits:
-        bits.append("resting before flowering, dry weather is wanted" if crop == "coffee" and 0 < (flower[0] - m) % 12 <= 3 else
-                    "pods filling" if crop == "cocoa" else "beans filling")
+        bits.append("pods filling" if crop == "cocoa" else "beans filling")
     return "stands all year; " + ", ".join(bits)
 
 
@@ -219,10 +222,19 @@ def frost(doc, crop, cal, cold, now):
                     continue         # just cut: a freeze then finds stubble, not cane (our choice: three months before the harvest)
             b = a + n - 1
         else:
-            a, b = i, i + 5          # no cited harvest months: half a year (our choice)
+            a, b = i, i + 3          # no cited harvest months: frozen cane has to be cut soon (our choice)
         if b >= now:
             return {"month": i, "c": cold[key], "limit_c": line, "first": max(a, now), "last": b}
     return None
+
+
+def untested(row, iso):
+    """Why a shortage stops at Monitor for this crop, from the test on past harvests."""
+    if not row or iso not in row["countries"]:
+        return "this country has no long record of official yields to test it on."
+    n = row["monitor_to_2012"]["cases"] + row["monitor_from_2013"]["cases"]
+    return ("past harvests do not show that a poor crop follows more often." if row["monitor_to_2012"]["cases"] >= 20 else
+            f"past harvests hold only {n} such dry spells, too few to show how often a poor crop follows.")
 
 
 def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
@@ -262,11 +274,11 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                 out["water"] = {"from": f"{w['from'] // 12}-{w['from'] % 12 + 1:02d}", "to": f"{w['to'] // 12}-{w['to'] % 12 + 1:02d}", "short_mm": round(w["short_mm"]),
                                 "usual_short_mm": round(w["usual_mm"]), "need_mm": round(w["need_mm"]), "rank_pct": round(100 * w["rank"]), "years": "1991-2020", "watered": bool(dry)}
                 months = f"{span(w['from'], w['to'])}"
-                nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} needs; {round(w['usual_mm'])} mm short is usual"
+                nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} {'need' if word.endswith('s') else 'needs'}; {round(w['usual_mm'])} mm short is usual"
                 if lvl:
                     hit = (max(now, min(x[0][0] for x in hits)), max(x[0][1] for x in hits))
                     n = round(w["rank"] * w["years"])
-                    say.append(f"{months}: {nums}. " + ("No year in 1991-2020 was as dry in these months." if n == 0 else f"Only {n} of {w['years']} years in 1991-2020 were as dry or drier in these months."))
+                    say.append(f"{months}: {nums}. " + ("No year in 1991-2020 was as dry in these months." if n == 0 else f"Only {n} of {w['years']} years in 1991-2020 {'was' if n == 1 else 'were'} as dry or drier in these months."))
                     if now > last and spi is not None and spi >= 0:
                         say.append("Rain in the last 30 days was normal or better, but the months before it already set this harvest.")
                 elif top and dry:
@@ -302,9 +314,9 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         out["months_hit"] = {"from": f"{hit[0] // 12}-{hit[0] % 12 + 1:02d}", "to": f"{hit[1] // 12}-{hit[1] % 12 + 1:02d}", "text": span(*hit)}
         say.append(f"The harvest of {span(*hit)} is the one that can suffer.")
     if lvl and plants is not None:
-        say.append("The plants also look weaker than usual from space." if plants <= 20 else "Seen from space the plants do not look weak; under trees that says little.")
+        say.append("The plants also look weaker than usual from space." if plants <= 20 else "From space the plants do not look weaker than usual.")
     if lvl == 2:
-        say.append("Not a warning: past harvests do not show that such a dry spell usually ends in a poor crop." if crop in (test.get("rows") or {}) else "Not a warning: this could not be tested on past harvests.")
+        say.append("Not a warning: " + untested((test.get("rows") or {}).get(crop), iso))
     out["level"] = ("none", "watch", "monitor", "warning")[lvl]
     out["reason"] = " ".join(say)
     return out
@@ -330,7 +342,8 @@ def load():
 def update_store(store, pentads, temps, floods, today):
     """Add what the scheduled run has read since: full months of rain, each month's lowest night, flood dates. True when changed.
     pentads: sat_rain_pentads.json.gz "pentads" {"2026_70": {cell: mm}}; temps: crop_temp_days.json; floods: {id: date}."""
-    before = json.dumps([store.get("cold"), store.get("flood"), len(next(iter(store["rain"].values())))], sort_keys=True)
+    state = lambda: json.dumps([store.get("cold") or {}, store.get("flood") or {}, len(next(iter(store["rain"].values())))], sort_keys=True)   # noqa: E731
+    before = state()
     n = len(next(iter(store["rain"].values())))
     while True:                      # rain: the next month, when most cells have all six pentads
         y, m = divmod(FIRST + n, 12)
@@ -364,7 +377,7 @@ def update_store(store, pentads, temps, floods, today):
         log[rid] = [d for d in log[rid] if (today - date.fromisoformat(d)).days <= 30]
         if not log[rid]:
             del log[rid]
-    return before != json.dumps([store.get("cold"), store.get("flood"), len(next(iter(store["rain"].values())))], sort_keys=True)
+    return before != state()
 
 
 def save_store(store):
@@ -373,3 +386,32 @@ def save_store(store):
     with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
         gz.write(json.dumps(store, separators=(",", ":"), sort_keys=True).encode())
     tmp.replace(p)
+
+
+_RUN = {}
+
+
+def year_round(c):
+    """The hook of the crop-level step (_crop_ladder.year_round). c: the dict build_crop_signals.main() makes for one region.
+    Returns {level, reason, months_of_effect, phase, as_of, ...}, or None for a region this module does not know."""
+    if c["crop"] not in CROPS:
+        return None
+    if _RUN.get("day") != c["today"]:            # once per run: read the files, add the new month, keep it
+        refs = load()
+        pentads = (_read("sat_rain_pentads.json.gz", {"pentads": {}}) or {}).get("pentads") or {}
+        if update_store(refs["water"], pentads, c.get("temps"), {}, c["today"]):
+            save_store(refs["water"])
+        _RUN.update(day=c["today"], refs=refs)
+    refs, sig = _RUN["refs"], c["sig"]
+    if c["rid"] not in refs["water"]["regions"]:
+        return None
+    flood = sig.get("flood") or {}
+    if flood.get("fired") and flood.get("as_of") and c["crop"] in FLOOD_CROPS:
+        log = refs["water"].setdefault("flood", {})
+        if flood["as_of"] not in log.get(c["rid"], []):
+            log[c["rid"]] = sorted([*log.get(c["rid"], []), flood["as_of"]])
+            save_store(refs["water"])
+    vhi, rain = sig.get("vhi") or {}, sig.get("rain") or {}
+    got = assess({"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], refs, refs["water"].get("flood", {}).get(c["rid"]),
+                 vhi.get("pct") if vhi.get("basis") == "observed" else None, rain.get("spi_30d") if rain.get("basis") == "observed" else None)
+    return {**got, "months_of_effect": (got["months_hit"] or {}).get("text")}
