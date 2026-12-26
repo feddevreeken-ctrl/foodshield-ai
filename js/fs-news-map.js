@@ -3,9 +3,9 @@
    story's event type, a count badge when the country has more than one visible story. Markers are all the same size:
    importance is carried by the tier label and the ring, never by marker area.
    2026-12-22 (owner: the button should also show conflicts that hit crops and logistics trouble): the overlay is now
-   "News and conflict". Beside the stories it draws two measured records: countries with 1,000+ conflict deaths in the last
-   three months where we track crops (ACLED, the rule of js/fs-dist-map.js), and straits where dry-bulk ships are down 25% or
-   more on a year ago (IMF PortWatch). One pin per place holds its records and its stories. Five groups filter pins and list.
+   "News and conflict". Beside the stories it draws two measured records: countries where the fighting counts for crops
+   (ACLED; hapi_conflict.json crop_trigger, written by scripts/_conflict_rules.py) and where we track crops, and straits where dry-bulk
+   ships are 25% or more under the usual of 2019-2023 (IMF PortWatch). One pin per place holds its records and its stories. Five groups filter pins and list.
    Visibility: Major and Notable stories on the map, Background only in the list. Below 600 px the map shows no pins and
    the overlay opens as a list sheet. Works in every map mode; the mode switch belongs to js/fs-satellite.js. */
 (function () {
@@ -30,7 +30,7 @@
   var GROUPS = { conflict: 'Conflict', logistics: 'Shipping and logistics', export_curbs: 'Export curbs', weather_pests: 'Weather and pests', markets: 'Prices and markets' };
   var GROUP_OF = { conflict_logistics: 'logistics', labour_action: 'logistics', export_restriction: 'export_curbs', crop_weather: 'weather_pests', disease_pest: 'weather_pests' };
   var groupOf = function (s) { return GROUPS[s.group] ? s.group : GROUP_OF[s.event_type] || 'markets'; };
-  var DEATHS_MIN = 1000, DROP_MIN = -25, BULK_MIN = 3;   /* the two written rules for a record pin */
+  var DROP_MIN = -25, BULK_MIN = 3;   /* the written rule for a strait pin */
   var S = { on: null, win: '7d', off: {}, layer: null, crops: null, panelOpen: false };
   try { var saved = localStorage.getItem('fs_news_overlay'); if (saved) S.on = saved === '1'; } catch (e) {}
   /* null = not chosen: on with All signals and Risk score, off on a single data layer, where the pins would cover that layer's own marks. */
@@ -159,7 +159,7 @@
   }
   function conflicts() {
     var d = (typeof LIVE !== 'undefined' && LIVE && LIVE.hapi_conflict) || {};
-    return Object.keys(d).filter(function (k) { return d[k] && d[k].fatalities_90d >= DEATHS_MIN && ll(k); }).map(function (k) {
+    return Object.keys(d).filter(function (k) { return d[k] && d[k].crop_trigger && d[k].crop_trigger.counts && ll(k); }).map(function (k) {
       return { kind: 'conflict', key: k, ll: ll(k), name: nameOf(k), v: d[k], crops: cropsOf(k) };
     }).filter(function (c) { return c.crops.n; }).sort(function (a, b) { return b.v.fatalities_90d - a.v.fatalities_90d; });
   }
@@ -167,24 +167,30 @@
     var d = (typeof LIVE !== 'undefined' && LIVE && LIVE.portwatch) || {};
     return Object.keys(d).map(function (k) {
       var v = d[k], id = k === 'bosporus' ? 'turkish_straits' : k;
-      return v && v.yoy && v.yoy.dry_bulk_pct <= DROP_MIN && (v.baseline_transits_per_day || {}).dry_bulk >= BULK_MIN && CHOKE_LL[id] ? { kind: 'logistics', key: 'cp:' + id, ll: CHOKE_LL[id], name: v.name, v: v } : null;
-    }).filter(Boolean).sort(function (a, b) { return a.v.yoy.dry_bulk_pct - b.v.yoy.dry_bulk_pct; });
+      return v && v.vs_usual && v.vs_usual.dry_bulk_pct <= DROP_MIN && (v.usual_transits_per_day || {}).dry_bulk >= BULK_MIN && CHOKE_LL[id] ? { kind: 'logistics', key: 'cp:' + id, ll: CHOKE_LL[id], name: v.name, v: v } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.v.vs_usual.dry_bulk_pct - b.v.vs_usual.dry_bulk_pct; });
   }
   function records() { return conflicts().concat(straits()).filter(function (r) { return !S.off[r.kind]; }); }
   function recIcon(k) { return shape(k === 'conflict' ? 'conflict' : 'chokepoint'); }
   /* One figure with its words, and a plain bar; the bar is hidden from screen readers because the number stands beside it. */
   var big = function (n, t) { return '<p class="fsn-big"><b>' + esc(n) + '</b>' + esc(t) + '</p>'; };
   var bar = function (v, max, lv) { return window.FSEffect ? FSEffect.meter(v, null, max, lv) : '<span></span>'; };
+  /* Where: the provinces over the line when ACLED splits the country, else that the total may be far from the fields. */
+  function whereHtml(v) {
+    var a = v.admin1_fatalities_90d, top = a ? Object.keys(a).filter(function (k) { return a[k] >= 25; }).sort(function (x, y) { return a[y] - a[x]; }) : [];
+    return a ? '<li>Most deaths: ' + top.slice(0, 3).map(function (k) { return esc(k) + ' (' + num(a[k]) + ')'; }).join(', ') + '. A province counts from 25 deaths in three months.</li>'
+      : '<li>' + (v.usual_fatalities_90d != null ? 'Usual here: ' + num(Math.round(v.usual_fatalities_90d)) + ' in three months. ' : '') + 'The total covers the whole country, also far from farmland.</li>';
+  }
   function recHtml(r) {
     var v = r.v, c = r.crops, head, body, src;
     if (r.kind === 'conflict') {
       head = big(num(v.fatalities_90d), 'deaths in conflict, ' + dayMon(v.window_start) + ' to ' + dayMon(v.window_end));
-      body = '<li>Fighting can stop planting and harvest, and hold up storage and shipping.</li><li>' + (c.flagged ? '<b>' + c.flagged + ' of the ' + c.n + '</b> growing regions we follow here ' + (c.flagged === 1 ? 'is' : 'are') + ' also flagged for crop stress.' : 'None of the ' + c.n + ' growing regions we follow here is flagged for crop stress.') + '</li><li>The count covers all political violence in the country, also by gangs and far from farmland.</li>';
+      body = '<li>Fighting can stop planting and harvest, and hold up storage and shipping.</li><li>' + (c.flagged ? '<b>' + c.flagged + ' of the ' + c.n + '</b> growing regions we follow here ' + (c.flagged === 1 ? 'is' : 'are') + ' also flagged for crop stress.' : 'None of the ' + c.n + ' growing regions we follow here is flagged for crop stress.') + '</li>' + whereHtml(v);
       src = num(v.events_90d) + ' events of political violence. ACLED via HDX HAPI.';
     } else {
-      var a = v.transits_per_day.dry_bulk, b = v.baseline_transits_per_day.dry_bulk;
-      head = big(Math.round(v.yoy.dry_bulk_pct) + '%', 'dry-bulk ships against a year ago') + '<div class="fsn-ba"><span>Now</span>' + bar(a, Math.max(a, b)) + '<b>' + a.toFixed(1) + ' a day</b><span>Year ago</span>' + bar(b, Math.max(a, b), 'q') + '<b>' + b.toFixed(1) + ' a day</b></div>';
-      body = '<li>These ships carry grain and fertilizer, and also ore and coal.</li>';
+      var a = v.transits_per_day.dry_bulk, b = v.usual_transits_per_day.dry_bulk;
+      head = big(Math.round(v.vs_usual.dry_bulk_pct) + '%', 'dry-bulk ships against the usual of 2019-2023') + '<div class="fsn-ba"><span>Now</span>' + bar(a, Math.max(a, b)) + '<b>' + a.toFixed(1) + ' a day</b><span>Usual</span>' + bar(b, Math.max(a, b), 'q') + '<b>' + b.toFixed(1) + ' a day</b></div>';
+      body = (v.ladder ? '<li><b>' + esc(v.ladder.level.charAt(0).toUpperCase() + v.ladder.level.slice(1)) + '</b>, fewer ships than usual since ' + esc(dayMon(v.ladder.since) + ' ' + v.ladder.since.slice(0, 4)) + '. ' + esc(v.ladder.action) + '</li>' : '') + '<li>These ships carry grain and fertilizer, and also ore and coal.</li>' + (v.yoy && v.yoy.dry_bulk_pct != null ? '<li>On a year ago: ' + (v.yoy.dry_bulk_pct > 0 ? '+' : '') + Math.round(v.yoy.dry_bulk_pct) + '%.</li>' : '');
       src = v.window_days + ' days to ' + dayMon(v.latest_date) + '. IMF PortWatch, estimated from ship signals.';
     }
     return '<article class="fsn-card fsn-rec is-' + r.kind + '"><div class="fsn-rec-h">' + recIcon(r.kind) + '<b>' + (r.kind === 'conflict' ? 'Conflict' : 'Shipping') + ', measured</b></div>' + head + '<ul class="fsn-pts">' + body + '</ul>' + (r.kind === 'conflict' ? stakes(r.key, null, 3) : passers(r.key.replace(/^cp:/, ''))) + '<div class="fsn-m">' + esc(src) + '</div>' +
@@ -193,7 +199,7 @@
   /* One line per record in the list; a click moves the map there and opens the full card. */
   function recRow(r) {
     var c = r.crops;
-    return '<button type="button" class="fsn-row is-' + r.kind + '" data-fsn-rec="' + esc(r.key) + '">' + recIcon(r.kind) + '<span>' + esc(r.name) + '<small>' + esc(c ? c.names.slice(0, 3).join(', ') : r.v.transits_per_day.dry_bulk.toFixed(1) + ' bulk ships a day, was ' + r.v.baseline_transits_per_day.dry_bulk.toFixed(1)) + '</small></span><b>' + (c ? num(r.v.fatalities_90d) + ' deaths' : Math.round(r.v.yoy.dry_bulk_pct) + '%') + '</b></button>';
+    return '<button type="button" class="fsn-row is-' + r.kind + '" data-fsn-rec="' + esc(r.key) + '">' + recIcon(r.kind) + '<span>' + esc(r.name) + '<small>' + esc(c ? c.names.slice(0, 3).join(', ') : r.v.transits_per_day.dry_bulk.toFixed(1) + ' bulk ships a day, usual ' + r.v.usual_transits_per_day.dry_bulk.toFixed(1)) + '</small></span><b>' + (c ? num(r.v.fatalities_90d) + ' deaths' : Math.round(r.v.vs_usual.dry_bulk_pct) + '%') + '</b></button>';
   }
   /* Where a story sits: the first country it names, else the chokepoint it names. */
   function placeOf(s) {
@@ -290,8 +296,8 @@
     var v = rec && rec.v, E = window.FSEffect, h = '', src;
     if (rec && rec.kind === 'conflict') { h = '<div class="fsbx-c"><b>' + num(v.fatalities_90d) + '</b> deaths in conflict, ' + esc(dayMon(v.window_start)) + ' to ' + esc(dayMon(v.window_end)) + '</div>'; src = 'ACLED, whole country'; }
     else if (rec) {
-      var a = v.transits_per_day.dry_bulk, b = v.baseline_transits_per_day.dry_bulk;
-      h = '<div class="fsbx-c"><b>' + Math.round(v.yoy.dry_bulk_pct) + '%</b> dry-bulk ships against a year ago</div><div class="fsbx-n"><div class="fsbx-r"><span>Ships a day</span>' + (E ? E.meter(a, b, 1.1 * Math.max(a, b)) : '<span></span>') + '<span class="fsbx-v"><b>' + a.toFixed(1) + '</b>, was ' + b.toFixed(1) + '</span></div></div>'; src = 'IMF PortWatch, ' + v.window_days + ' days to ' + dayMon(v.latest_date);
+      var a = v.transits_per_day.dry_bulk, b = v.usual_transits_per_day.dry_bulk;
+      h = '<div class="fsbx-c"><b>' + Math.round(v.vs_usual.dry_bulk_pct) + '%</b> dry-bulk ships against the usual of 2019-2023</div><div class="fsbx-n"><div class="fsbx-r"><span>Ships a day</span>' + (E ? E.meter(a, b, 1.1 * Math.max(a, b)) : '<span></span>') + '<span class="fsbx-v"><b>' + a.toFixed(1) + '</b>, usual ' + b.toFixed(1) + '</span></div></div>'; src = 'IMF PortWatch, ' + v.window_days + ' days to ' + dayMon(v.latest_date);
     } else {
       var ok = top.confirmation && top.confirmation.status === 'agency-confirmed';
       h = '<div class="fsbx-c"><b>' + esc(top.title) + '</b></div><div class="fsbx-p">' + (ok ? 'Confirmed by an agency record.' : 'Reported by the publisher, not confirmed.') + '</div>'; src = top.source + ', ' + dayMon(top.last_seen || top.first_seen);
@@ -301,7 +307,7 @@
     var more = list.length - (rec ? 0 : 1);
     return '<div class="fsbx"><div class="fsbx-h">' + mark(kd) + '<b>' + esc(pl.name) + '</b><span>' + KIND[kd] + '</span></div>' + h + '<div class="fsbx-f">' + esc(src) + '. ' + (more > 0 ? more + (rec ? '' : ' more') + ' news ' + (more === 1 ? 'story' : 'stories') + ' here. ' : '') + 'Click for the full card.</div></div>';
   }
-  function recTitle(r) { return r.kind === 'conflict' ? num(r.v.fatalities_90d) + ' conflict deaths in three months' : 'dry-bulk ships ' + Math.round(r.v.yoy.dry_bulk_pct) + '% on a year ago'; }
+  function recTitle(r) { return r.kind === 'conflict' ? num(r.v.fatalities_90d) + ' conflict deaths in three months' : 'dry-bulk ships ' + Math.round(r.v.vs_usual.dry_bulk_pct) + '% on the usual'; }
 
   /* ---------- chip + panel / sheet ---------- */
   function renderChip() {

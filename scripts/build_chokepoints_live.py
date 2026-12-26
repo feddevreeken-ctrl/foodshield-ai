@@ -3,7 +3,7 @@
 
 data/chokepoints.json  -- geography, food role, re-routing options and the `recent` precedent are editorial and stay
     curated (Chatham House, IMF). How many ships went through is a measurement: each chokepoint gets a `live` block
-    copied from data/portwatch.json (IMF PortWatch AIS transits, 28-day window against the same window a year earlier,
+    copied from data/portwatch.json (IMF PortWatch AIS transits, 28-day window against the same days of 2019-2023,
     the collector's status rule). The Black Sea ports have no PortWatch chokepoint, and `live` says so.
 data/chokepoint_flows.json -- which importers sit behind a route is a geographic inference and stays as it is. For
     the two Black Sea routes the share of an importer's wheat that comes from Black Sea loaders is a measurement:
@@ -28,7 +28,7 @@ MIN_LIVE_SHARE = 0.75    # floor: at least this share of PortWatch-backed chokep
 
 PW_KEY = {"turkish_straits": "bosporus"}           # PortWatch's id where it differs from ours
 NO_PORTWATCH = {"black_sea_ports": "IMF PortWatch counts strait and canal transits; it has no chokepoint for the Black Sea ports, so no transit count is shown."}
-LIVE_FIELDS = ("status", "transits_per_day", "baseline_transits_per_day", "yoy", "window", "baseline_window",
+LIVE_FIELDS = ("status", "transits_per_day", "baseline_transits_per_day", "yoy", "usual_transits_per_day", "ladder", "vs_usual", "usual_years", "window", "baseline_window",
                "latest_date", "data_lag_days", "low_volume", "portwatch_id", "source", "source_url")
 BLACK_SEA_ORIGINS = {"RUS", "UKR", "ROU", "BGR", "MDA", "GEO"}   # wheat loaded at Black Sea ports
 BLACK_SEA_ROUTES = ("turkish_straits", "black_sea_ports")
@@ -89,7 +89,7 @@ def refresh_chokepoints(now: str) -> dict:
     m.pop("kept_last_good", None)
     m["live_refreshed_at"] = now
     m["live_source"] = "IMF PortWatch Daily_Chokepoints_Data via data/portwatch.json (scripts/build_chokepoints_live.py, every cron run)"
-    m["live_fields"] = ("Each entry's `live` block is measured (AIS transits per day, year-on-year change, status by the "
+    m["live_fields"] = ("Each entry's `live` block is measured (AIS transits per day, change on the usual of 2019-2023 and on a year ago, status by the "
                         "collector's written rule). Everything else (food_role, recent, transits, sources) is curated "
                         "reference text, reviewed as of _meta.generated_at.")
     _inplace.save(path, doc, style)

@@ -103,6 +103,7 @@ EXPECTED_FILES = {
     'openmeteo.json':             ('soft',     'dict_or_empty'),
     'openmeteo_flood.json':       ('soft',     'dict_or_empty'),
     'flood_hotspots.json':        ('soft',     'dict_or_empty'),
+    'storm_regions.json':         ('soft',     'dict_or_empty'),
     'usgs_water.json':            ('soft',     'dict_or_empty'),
     # Composites — built from the above; must populate
     'countries.json':             ('critical', 'object'),

@@ -7,7 +7,15 @@ Endpoint: https://flood-api.open-meteo.com/v1/flood
 For each gauge point, fetches past-30-day daily river discharge (m³/s, GloFAS model) and computes:
   - discharge_7d_m3s and discharge_30d_m3s (calendar-day windows ending on data_date, the last past day)
   - discharge_anomaly_pct (7d vs 30d; null when off_channel)
-  - flood_flag (anomaly > +75% and 7d mean at least 20 m³/s)
+  - flood_flag: the highest day of the last 7 reached the point's 5-year flood level (see below)
+
+FLOOD LEVEL (2026-12-26). The flag used to mean "7-day mean 75% above the 30-day mean". That is a rise, not a flood: replayed
+over 1997-2025 it fired in all 29 years at Kotri, Cagayan, Solo and other monsoon rivers, when the rains begin, not
+once in the Ganges flood of July-October 1998, and at Kotri in 2022 in June-July but not at the August-September peak. Now the flow is compared with the river's own history in the
+same model: GloFAS warns on return periods of 2, 5 and 20 years (Copernicus EMS, GloFAS flood thresholds), fitted here the
+same way (Gumbel, L-moments) on the yearly highest day of 1997-2020 at each point (the series starts in 1997). 5 years is used because a 2-year flow is
+about bank-full and comes every other year. data/ref/river_flood_levels.json holds the levels and each month's median flow;
+`python3 refresh_openmeteo_flood.py --levels` rebuilds it (30 long requests; only needed when a point is added or moved).
 
 Output: data/openmeteo_flood.json
   {
@@ -15,16 +23,20 @@ Output: data/openmeteo_flood.json
       "river": <name>, "lat": <deg>, "lon": <deg>, "data_date": <YYYY-MM-DD>,
       "discharge_7d_m3s": <mean>, "discharge_30d_m3s": <mean>,
       "series": [30 daily m³/s, oldest first, null for a missing day],
-      "discharge_anomaly_pct": <%|null>, "flood_flag": <bool>,
+      "discharge_anomaly_pct": <%|null>, "pct_of_usual": <%|null>, "flood_flag": <bool>, "return_period_years": <2|5|20|null>,
       "off_channel": <bool: 30-day mean under 20 m³/s>,
     }
   }
 
 Coverage: 30 flood-vulnerable countries chosen for food-system exposure.
 """
+import _hazard_ladder as HL
 from _common import DATA_DIR, UA, keep_last_good, step_budget_s, write_json
 from datetime import date, datetime, timedelta, timezone
 import json
+import math
+import statistics
+import sys
 import time
 
 import requests
@@ -78,6 +90,54 @@ RIVER_GAUGES = [
     ("MWI", "Shire (Chikwawa)", -16.075, 34.775),
     ("MDG", "Mangoky (Banian)", -21.825, 44.025),
 ]
+
+
+LEVELS = DATA_DIR / "ref" / "river_flood_levels.json"
+FLOOD_YEARS = 5
+
+
+def return_level(yearly_max, years):
+    """Flow reached on average once in `years` years: Gumbel fitted with L-moments, as GloFAS does."""
+    x = sorted(yearly_max)
+    n = len(x)
+    b0, b1 = sum(x) / n, sum(i * v for i, v in enumerate(x)) / (n * (n - 1))
+    scale = (2 * b1 - b0) / math.log(2)
+    return b0 - 0.5772157 * scale - scale * math.log(-math.log(1 - 1 / years))
+
+
+def levels_from(days, flows):
+    """{"rl2", "rl5", "rl20", "month_median": [12]} from daily flows of 1997-2020."""
+    top, month = {}, {}
+    for d, v in zip(days, flows):
+        if isinstance(v, (int, float)) and "1997" <= d[:4] <= "2020":
+            top[d[:4]] = max(top.get(d[:4], 0), v)
+            month.setdefault(int(d[5:7]), []).append(v)
+    if len(top) < 20 or len(month) < 12:
+        raise RuntimeError(f"only {len(top)} years of history")
+    return {**{f"rl{t}": round(return_level(top.values(), t), 1) for t in (2, 5, 20)},
+            "month_median": [round(statistics.median(month[m]), 1) for m in range(1, 13)]}
+
+
+def build_levels():
+    out = {}
+    for iso, river, lat, lon in RIVER_GAUGES:
+        r = requests.get(URL, params={"latitude": lat, "longitude": lon, "daily": "river_discharge", "start_date": "1997-01-01",
+                                      "end_date": "2020-12-31"}, headers={"User-Agent": UA}, timeout=120)
+        r.raise_for_status()
+        d = r.json()["daily"]
+        out[f"{lat},{lon}"] = {"iso": iso, "river": river, **levels_from(d["time"], d["river_discharge"])}
+        time.sleep(3)
+    LEVELS.write_text(json.dumps({"_meta": {"source": "GloFAS v4 reanalysis via Open-Meteo Flood API, 1997-2020, m3/s",
+                                            "method": "Gumbel (L-moments) on the yearly highest day; month_median = median daily flow of the month"},
+                                  "points": out}, indent=1))
+
+
+def load_levels():
+    try:
+        return json.loads(LEVELS.read_text())["points"]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"  [warn] river flood levels unreadable ({e}): no flood flags this run")
+        return {}
 
 
 def _prev_count(filename):
@@ -175,7 +235,7 @@ def _window(pairs, last, days):
     return [(t, v) for t, v in pairs if lo <= t <= last]
 
 
-def _point(iso3, river, lat, lon, j, today):
+def _point(iso3, river, lat, lon, j, today, levels=None):
     """The published row for one gauge from its API answer; RuntimeError(reason) when the answer is unusable."""
     if isinstance(j, dict) and j.get("error"):          # a per-point error body keeps its own reason
         raise RuntimeError(str(j.get("reason") or "error body from Open-Meteo")[:160])
@@ -198,6 +258,10 @@ def _point(iso3, river, lat, lon, j, today):
     # its % change for the river's.
     off = d30 < 20
     anom = round((d7 - d30) / d30 * 100, 1) if d30 > 0 and not off else None
+    lv = (levels or {}).get(f"{lat},{lon}") or {}
+    peak = max(v for _, v in w7)
+    usual = (lv.get("month_median") or [None] * 12)[int(last[5:7]) - 1]
+    over = [t for t in (2, 5, 20) if lv.get(f"rl{t}") and peak >= lv[f"rl{t}"] and not off]
     by_day = dict(w30)
     grid = [(date.fromisoformat(last) - timedelta(days=29 - i)).isoformat() for i in range(30)]
     return {
@@ -210,25 +274,31 @@ def _point(iso3, river, lat, lon, j, today):
         # daily m3/s on a fixed 30-day grid ending on data_date, oldest first, null for a missing day (sparkline)
         "series": [round(by_day[t], 1) if t in by_day else None for t in grid],
         "discharge_anomaly_pct": anom,
-        "flood_flag": bool(anom is not None and anom > 75 and d7 >= 20),  # 2026-12-15: a dry-bed river (0.0 m3/s at +329%) is not a flood
+        "peak_7d_m3s": round(peak, 1),
+        "usual_month_m3s": usual,
+        "pct_of_usual": round(100 * d7 / usual) if usual and not off else None,
+        "flood_level_m3s": lv.get("rl5"),
+        "return_period_years": over[-1] if over else None,   # highest of 2, 5, 20 that the last 7 days reached
+        "ladder": HL.river(over[-1] if over else None),
+        "flood_flag": bool(over and over[-1] >= FLOOD_YEARS),   # None of the levels known: no flag
         "off_channel": off,
     }
 
 
-def _take(group, answers, today, out, failed):
+def _take(group, answers, today, out, failed, levels=None):
     """Fold one request's per-point answers (or one shared error string) into out / failed."""
     for g, ans in zip(group, answers):
         try:
             if isinstance(ans, str):
                 raise RuntimeError(ans)
-            out[g[0]] = _point(*g, ans, today)
+            out[g[0]] = _point(*g, ans, today, levels)
         except Exception as e:
             print(f"  [warn] {g[0]}/{g[1]} skipped: {e}")
             failed[g[0]] = str(e)[:160]
 
 
 def main():
-    out, failed = {}, {}
+    out, failed, levels = {}, {}, load_levels()
     # One cut-off for the whole run: forecast_days=1 adds today, which is a forecast and is dropped (2026-12-15).
     today = datetime.now(timezone.utc).date()
     started = time.time()
@@ -246,7 +316,7 @@ def main():
             give_up(group, NO_TIME)
             continue
         try:
-            _take(group, _request(group, deadline), today, out, failed)
+            _take(group, _request(group, deadline), today, out, failed, levels)
         except _ApiLimit as e:
             print(f"  [warn] Open-Meteo request limit at {group[0][0]}: {e}; stopping the run")
             give_up(RIVER_GAUGES[i:], str(e))
@@ -264,7 +334,7 @@ def main():
                     give_up(group[k:], NO_TIME)
                     break
                 try:
-                    _take([g], _request([g], deadline), today, out, failed)
+                    _take([g], _request([g], deadline), today, out, failed, levels)
                 except _ApiLimit as e2:
                     give_up(RIVER_GAUGES[i + k:], str(e2))
                     stop = True
@@ -289,7 +359,9 @@ def main():
         source="Open-Meteo Flood API (flood-api.open-meteo.com/v1/flood)",
         notes=(
             "River discharge anomalies for 30 flood-exposed countries (GloFAS model). "
-            "flood_flag = 7d mean discharge >+75% vs 30d baseline and at least 20 m3/s. "
+            "flood_flag = the highest day of the last 7 reached the river's 5-year flood level at this point (flood_level_m3s, "
+            "GloFAS 1997-2020, Gumbel fit; GloFAS itself warns at 2, 5 and 20 years). pct_of_usual = 7-day mean against the "
+            "median flow of the month in 1997-2020. discharge_anomaly_pct (7 days against 30) says only that the river rises. "
             "off_channel = 30-day mean under 20 m3/s: no anomaly is given and the map does not draw it (a side cell, "
             "or a main channel at its dry-season low, as the Mangoky at Banian in December)."
             + (f" NOT UPDATED THIS RUN ({len(failed)} of {len(RIVER_GAUGES)}): "
@@ -302,4 +374,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    build_levels() if "--levels" in sys.argv else main()

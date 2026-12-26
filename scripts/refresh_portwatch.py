@@ -31,31 +31,23 @@ maxRecordCount of 1000 — resultOffset/resultRecordCount pagination is real,
 not decorative. The window end is not hardcoded: it is read from a max(date)
 outStatistics call, because PortWatch publishes with a ~7-day lag that drifts.
 
-YEAR-ON-YEAR, NOT ROLLING. The baseline is the SAME CALENDAR WINDOW one year
-earlier, not a trailing average. Shipping seasonality is real (grain harvest
-timing, monsoon, Northern Hemisphere winter), and a rolling baseline would
-launder a seasonal trough into a "disruption" and, worse, would slowly absorb
-a genuine collapse into its own baseline until Hormuz at -95% looked normal.
+STATUS AGAINST THE USUAL, NOT AGAINST LAST YEAR (2026-12-26). The status used to compare with the same four weeks one
+year earlier. That hides a disruption that lasts: on 20 Dec 2026 Suez read "normal, +5%" with 44 ships a day where 60
+were usual, because 2025 was disrupted too, and it called the Cape of Good Hope, which carries the diverted ships, "disrupted"
+because 2025 was busier still. Now the status compares with the median of the same four weeks in 2019-2023, the years before
+the Red Sea attacks thinned Suez and Bab el-Mandeb. The reference years are fixed, so no disruption can become its own
+normal. The change on a year ago (yoy) stays in the file as information.
 
-STATUS THRESHOLDS (a judgement call, stated so it can be argued with):
-  collapsed  total transits down >= 50% YoY.
-             Half the traffic gone is not congestion, it is rerouting or
-             closure. Hormuz at -94.6% lands here and cannot land anywhere
-             else — no other rule can override a collapsed verdict.
-  disrupted  total down >= 10% YoY, OR any single vessel segment
-             (dry bulk / tanker / container) down >= 25% YoY.
-             The segment clause exists FOR Panama: total -4.8% reads calm
-             while dry bulk is -39.8%, and dry bulk is the food-security
-             segment. A total-only rule would have missed the thing this
-             dashboard is for. 10% is set just below Bab el-Mandeb's -13.5%
-             deliberately: the Red Sea diversion is a real disruption and a
-             15% threshold would have called it normal.
-  normal     everything else.
-  unknown    no usable baseline (chokepoint absent from last year's window).
-A non-normal status additionally requires a baseline of >= 1.0 transits/day.
-Below that, percentage change is noise: Bering Strait averages ~0.1/day and a
-single extra vessel is a "+900% surge". Those stay `normal` and carry
-`low_volume: true` plus their baseline so the caller can see the denominator.
+STATUS THRESHOLDS (a FoodShield judgement, stated so it can be argued with):
+  collapsed  all ships >= 50% under usual: rerouting or closure, not congestion.
+  disrupted  all ships >= 20% under usual, or dry bulk (the ships that carry grain) >= 25% under usual where at least three
+             a day are usual (84 in the window; chance alone moves that by about 11%). The dry bulk clause exists for Panama: in Dec 2026 all ships -19%, dry bulk -59%.
+  normal     everything else, more ships than usual included.
+  unknown    fewer than three reference years.
+Below 1.0 usual transits a day a percentage is noise: Bering Strait stays `normal` with `low_volume: true`.
+`ladder` is the same comparison in the site's four steps (_hazard_ladder.py), with an earlier first step.
+Cost of the choice: traffic was growing in 2023, so at the start of the Red Sea diversion this rule fires about five weeks
+later than the year-on-year rule (28 Jan against 24 Dec 2023 at Bab el-Mandeb), and it then keeps firing.
 
 FAILS LOUDLY. Any fetch or parse failure writes an EMPTY payload with the
 error in _meta.notes rather than a partial or stale-looking one.
@@ -66,6 +58,8 @@ OUTPUT: data/portwatch.json
                          "transits_per_day": {"total": 5.1, ...},
                          "baseline_transits_per_day": {...},
                          "yoy": {"total_pct": -94.6, ...},
+                         "usual_transits_per_day": {...}, "vs_usual": {"total_pct": ..., "dry_bulk_pct": ...},
+                         "usual_years": [2019, ...],
                          "window": "2026-07-27..2026-08-23",
                          "baseline_window": "2025-07-27..2025-08-23",
                          "latest_date": "2026-08-23", "data_lag_days": 7,
@@ -74,12 +68,14 @@ OUTPUT: data/portwatch.json
 """
 import json
 import re
+import statistics
 import time
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 import requests
 
+import _hazard_ladder as HL
 from _common import DATA_DIR, UA, keep_last_good, write_json
 
 ARCGIS = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services"
@@ -112,10 +108,11 @@ HUB_CSV = ("https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c401
            "?redirect=true&layers=0")
 _HUB = None
 SERVED = {}               # {"latest": host, "rows": host}, written to _meta.fetch.served_by
-COLLAPSE_PCT = -50.0      # total YoY at or below this => "collapsed"
-DISRUPT_PCT = -10.0       # total YoY at or below this => "disrupted"
-SEGMENT_PCT = -25.0       # any one segment at or below this => "disrupted"
-MIN_BASELINE_PER_DAY = 1.0  # below this, YoY % is noise; stay "normal"
+USUAL_YEARS = range(2019, 2024)   # fixed reference years, see the docstring
+COLLAPSE_PCT = -50.0      # total against usual at or below this => "collapsed"
+DISRUPT_PCT = -20.0       # total against usual at or below this => "disrupted"
+DRY_BULK_PCT = -25.0      # dry bulk against usual at or below this => "disrupted"
+MIN_BASELINE_PER_DAY = 1.0  # usual ships a day (28 in the window) below which no % is given: chance alone moves it by 19% or more
 
 SEGMENTS = (("total", "n_total"), ("dry_bulk", "n_dry_bulk"),
             ("tanker", "n_tanker"), ("container", "n_container"))
@@ -361,32 +358,81 @@ def _means(rows):
         if not n:
             continue
         out[pid] = {"days": n,
-                    **{k: round(a[k] / n, 2) for k, _ in SEGMENTS}}
+                    **{k: a[k] / n for k, _ in SEGMENTS}}   # rounded only when written: a % of rounded means is off for quiet lanes
     return out
 
 
 def _pct(cur, base):
-    if base is None or base <= 0:
+    if base is None or base < MIN_BASELINE_PER_DAY:
         return None
     return round(100.0 * (cur - base) / base, 1)
 
 
-def _status(yoy, base_total):
-    """See the threshold block in the module docstring."""
-    total = yoy.get("total_pct")
-    if total is None:
+def _status(vs, usual):
+    """vs = % against the usual, usual = usual ships a day per segment. See the threshold block in the module docstring."""
+    total = vs.get("total_pct")
+    if not usual:
         return "unknown"
+    if total is None:
+        return "normal"               # too few ships for a percentage
     if total <= COLLAPSE_PCT:
-        return "collapsed"            # nothing may override a collapse
-    if base_total < MIN_BASELINE_PER_DAY:
-        return "normal"               # percentage change on ~0 traffic is noise
-    if total <= DISRUPT_PCT:
+        return "collapsed"
+    bulk = vs.get("dry_bulk_pct")
+    if total <= DISRUPT_PCT or (bulk is not None and usual["dry_bulk"] >= HL.BULK_MIN_PER_DAY and bulk <= DRY_BULK_PCT):
         return "disrupted"
-    for key in ("dry_bulk_pct", "tanker_pct", "container_pct"):
-        v = yoy.get(key)
-        if v is not None and v <= SEGMENT_PCT:
-            return "disrupted"        # Panama: calm total, gutted dry bulk
     return "normal"
+
+
+def _in_year(d, year):
+    """The same calendar day in another year (29 Feb becomes 28 Feb)."""
+    try:
+        return d.replace(year=year)
+    except ValueError:
+        return d.replace(year=year, day=28)
+
+
+def _usual(by_year):
+    """Median ships a day over the reference years, per segment; None with fewer than three years."""
+    if len(by_year) < 3:
+        return None
+    return {k: statistics.median(y[k] for y in by_year.values()) for k, _ in SEGMENTS}
+
+
+def _r2(means):
+    return {k: round(means[k], 2) for k, _ in SEGMENTS} if means else None
+
+
+def _step(c, years, usual):
+    """Today's step on the route ladder, from the raw means. years: {year: means of the same days}."""
+    if not usual:
+        return None
+    return HL.route(_pct(c["total"], usual["total"]), _pct(c["dry_bulk"], usual["dry_bulk"]), usual["total"], usual["dry_bulk"],
+                    c["total"] < min(y["total"] for y in years.values()))
+
+
+def seed_ladders(latest):
+    """{slug: ladder} from the full archive, week by week up to `latest`: run once, when the stored file has no ladder yet,
+    so that a strait that has been thin since 2024 does not read as new today."""
+    by = {}
+    for r in _hub_rows():
+        by.setdefault(r["portid"], {})[r["date"]] = r
+
+    def mean(pid, end):
+        days = [by[pid].get((end - timedelta(days=i)).isoformat()) for i in range(WINDOW_DAYS)]
+        m = _means([r for r in days if r])
+        return m[pid] if pid in m and m[pid]["days"] >= 20 else None
+
+    out = {}
+    for pid in by:
+        step, end = None, latest - timedelta(weeks=(latest - date(2023, 6, 1)).days // 7)
+        while end <= latest:
+            cur = mean(pid, end)
+            years = {y: m for y in USUAL_YEARS if y < end.year and (m := mean(pid, _in_year(end, y)))}
+            if cur:
+                step = HL.carry(_step(cur, years, _usual(years)), end.isoformat(), step)
+            end += timedelta(days=7)
+        out[SLUGS.get(pid) or pid] = step
+    return out
 
 
 def _names(known):
@@ -413,24 +459,22 @@ def build(latest=None, known_names=None):
     latest = latest or _latest_date()
     names = dict(known_names or {})
     cur_start = latest - timedelta(days=WINDOW_DAYS - 1)
-    base_end = latest.replace(year=latest.year - 1)
-    base_start = cur_start.replace(year=cur_start.year - 1)
+    base_end, base_start = _in_year(latest, latest.year - 1), _in_year(cur_start, cur_start.year - 1)
+    # a window over New Year starts in the year before the one it ends in
+    ref = {y: (_in_year(cur_start, y - (latest.year - cur_start.year)), _in_year(latest, y)) for y in USUAL_YEARS}
+    ref = {y: w for y, w in ref.items() if w[0] >= ARCHIVE_START}
 
     where = (f"(date >= DATE '{cur_start}' AND date <= DATE '{latest}')"
-             f" OR (date >= DATE '{base_start}' AND date <= DATE '{base_end}')")
-    rows = _daily([(cur_start, latest), (base_start, base_end)])
+             f" OR (date >= DATE '{base_start}' AND date <= DATE '{base_end}') and the same days of {min(ref)}-{max(ref)}")
+    rows = _daily([(cur_start, latest), (base_start, base_end), *ref.values()])
     if not rows:
         raise RuntimeError(f"daily layer returned 0 rows for window {where}")
 
-    cur_rows, base_rows = [], []
-    lo, hi = cur_start.isoformat(), latest.isoformat()
-    for r in rows:
-        d = _day(r)
-        if d is None:
-            continue
-        (cur_rows if lo <= d <= hi else base_rows).append(r)
+    def window_means(a, b):
+        return _means([r for r in rows if a.isoformat() <= (_day(r) or "") <= b.isoformat()])
 
-    cur, base = _means(cur_rows), _means(base_rows)
+    cur, base = window_means(cur_start, latest), window_means(base_start, base_end)
+    past = {y: window_means(*w) for y, w in ref.items()}
     lag = (datetime.now(timezone.utc).date() - latest).days
     if any(pid not in names for pid in cur):
         names = _names(None)
@@ -439,7 +483,9 @@ def build(latest=None, known_names=None):
     for pid, c in sorted(cur.items(), key=lambda kv: int(kv[0].replace("chokepoint", ""))):
         b = base.get(pid)
         yoy = {f"{k}_pct": _pct(c[k], (b or {}).get(k)) for k, _ in SEGMENTS}
-        base_total = (b or {}).get("total", 0.0)
+        years = {y: m[pid] for y, m in past.items() if pid in m and m[pid]["days"] >= 20}
+        usual = _usual(years)
+        vs = {f"{k}_pct": _pct(c[k], (usual or {}).get(k)) for k, _ in SEGMENTS}
         slug = SLUGS.get(pid) or pid
         if pid not in SLUGS:
             print(f"  [warn] {pid} ({names.get(pid)}) has no slug — keyed by portid. "
@@ -449,15 +495,19 @@ def build(latest=None, known_names=None):
             "portwatch_id": pid,
             "window_days": WINDOW_DAYS,
             "days_observed": c["days"],
-            "transits_per_day": {k: c[k] for k, _ in SEGMENTS},
-            "baseline_transits_per_day": ({k: b[k] for k, _ in SEGMENTS} if b else None),
+            "transits_per_day": _r2(c),
+            "baseline_transits_per_day": _r2(b),
             "yoy": yoy,
+            "usual_transits_per_day": _r2(usual),
+            "vs_usual": vs,
+            "usual_years": sorted(years),
             "window": f"{cur_start}..{latest}",
             "baseline_window": f"{base_start}..{base_end}",
             "latest_date": latest.isoformat(),
             "data_lag_days": lag,
-            "status": _status(yoy, base_total),
-            "low_volume": base_total < MIN_BASELINE_PER_DAY,
+            "status": _status(vs, usual),
+            "ladder_today": _step(c, years, usual),
+            "low_volume": bool(usual) and usual["total"] < MIN_BASELINE_PER_DAY,
             "source": SOURCE,
             "source_url": SOURCE_URL,
             "quality_flag": "sourced",
@@ -619,7 +669,7 @@ def _reuse(stored, latest):
     if not isinstance(stored, dict) or len(stored) < 20:
         return None
     rows = [r for r in stored.values() if isinstance(r, dict)]
-    if not rows or any(r.get("latest_date") != latest.isoformat() for r in rows):
+    if not rows or any(r.get("latest_date") != latest.isoformat() or "ladder_today" not in r for r in rows):
         return None
     lag = (datetime.now(timezone.utc).date() - latest).days
     return {k: dict(r, data_lag_days=lag) for k, r in stored.items()}
@@ -632,7 +682,7 @@ def main():
         out = _reuse(stored, latest)
         if out is not None:
             cur_start = latest - timedelta(days=WINDOW_DAYS - 1)
-            base_end, base_start = latest.replace(year=latest.year - 1), cur_start.replace(year=cur_start.year - 1)
+            base_end, base_start = _in_year(latest, latest.year - 1), _in_year(cur_start, cur_start.year - 1)
             lag = (datetime.now(timezone.utc).date() - latest).days
             where = f"(unchanged: PortWatch max(date) is still {latest}; no daily rows read)"
             fetch = {"rows_read": 0, "upstream_latest_date": latest.isoformat(), "reused_stored_rows": True,
@@ -645,6 +695,9 @@ def main():
             if old_latest and latest.isoformat() < old_latest:
                 raise RuntimeError(f"upstream newest day {latest} is older than the stored {old_latest}")
             out, latest, lag, cur_start, base_start, base_end, where = build(latest, known)
+            seeded = {} if any("ladder" in r for r in (stored or {}).values() if isinstance(r, dict)) else seed_ladders(latest)
+            for slug, r in out.items():
+                r["ladder"] = HL.carry(r["ladder_today"], r["latest_date"], seeded.get(slug) or ((stored or {}).get(slug) or {}).get("ladder"))
             fetch = {"upstream_latest_date": latest.isoformat(), "reused_stored_rows": False,
                      "served_by": dict(SERVED)}
     except Exception as e:
@@ -659,37 +712,33 @@ def main():
           + " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
     print(f"  [where] {where}")
 
-    print(f"  [ref] {'slug':<14} {'total/day':>9} {'base':>7} {'YoY%':>7} "
-          f"{'dry_bulk':>8} {'db YoY%':>8}  status")
+    print(f"  [ref] {'slug':<14} {'total/day':>9} {'usual':>7} {'vs %':>7} "
+          f"{'dry_bulk':>8} {'db vs %':>8}  status")
     for slug in REFERENCE:
         r = out.get(slug)
         if not r:
             print(f"  [ref] {slug:<14} MISSING FROM FEED")
             continue
-        b = r["baseline_transits_per_day"] or {}
+        b, v = r["usual_transits_per_day"] or {}, r["vs_usual"]
         print(f"  [ref] {slug:<14} {r['transits_per_day']['total']:>9.1f} "
-              f"{b.get('total', 0):>7.1f} {r['yoy']['total_pct']:>7.1f} "
+              f"{b.get('total', 0):>7.1f} {v['total_pct'] or 0:>7.1f} "
               f"{r['transits_per_day']['dry_bulk']:>8.1f} "
-              f"{r['yoy']['dry_bulk_pct']:>8.1f}  {r['status']}")
+              f"{v['dry_bulk_pct'] or 0:>8.1f}  {r['status']}")
 
     write_json(
         "portwatch.json", out,
         source=f"{SOURCE} (Daily_Chokepoints_Data, ArcGIS FeatureServer)",
-        meta={"fetch": fetch},
+        meta={"fetch": fetch, "ladder": HL.legend("route")},
         notes=(
             f"Daily AIS-derived transit counts for {len(out)} maritime chokepoints. "
             f"Each row is the mean transits/day over the {WINDOW_DAYS} days ending "
-            f"{latest} ({cur_start}..{latest}), compared with the SAME calendar "
-            f"window one year earlier ({base_start}..{base_end}) — a calendar "
-            "baseline, not a rolling average, because shipping seasonality is real. "
-            "PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the "
-            f"previous Sunday; this run is {lag} days behind. "
-            f"Status: collapsed = total down >={abs(COLLAPSE_PCT):.0f}% YoY; "
-            f"disrupted = total down >={abs(DISRUPT_PCT):.0f}% or any of dry bulk / "
-            f"tanker / container down >={abs(SEGMENT_PCT):.0f}%; else normal. "
-            f"Chokepoints averaging under {MIN_BASELINE_PER_DAY:.0f} transits/day "
-            "in the baseline are never flagged (percentage change on near-zero "
-            "traffic is noise) and carry low_volume=true. "
+            f"{latest} ({cur_start}..{latest}). vs_usual compares it with the median of the same days in "
+            f"{USUAL_YEARS[0]}-{USUAL_YEARS[-1]} (fixed years, before the Red Sea attacks thinned Suez), yoy with the same days a year earlier "
+            f"({base_start}..{base_end}). PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the "
+            f"previous Sunday; this run is {lag} days behind. Status is against the usual: "
+            f"collapsed = all ships at least {abs(COLLAPSE_PCT):.0f}% under; disrupted = all ships at least "
+            f"{abs(DISRUPT_PCT):.0f}% or dry bulk at least {abs(DRY_BULK_PCT):.0f}% under; else normal, more ships than usual included. "
+            f"Chokepoints with under {MIN_BASELINE_PER_DAY:.0f} usual transit a day are never flagged and carry low_volume=true. "
             "Counts are transits, not tonnage or cargo value. "
             "Source: IMF PortWatch (portwatch.imf.org), redistributed with "
             "attribution under IMF terms."

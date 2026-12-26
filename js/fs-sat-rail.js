@@ -355,9 +355,10 @@
   }
   function fireLayer() {
     var D = X.D, sub = 'NASA FIRMS, 7 days to ' + day((D.fires || {}).data_date), rk = ranked('fires'); if (!rk) return pending('fires', sub); if (failed(rk)) return missing('fires', sub, failed(rk));
+    var fr = (D.fires || {}).regions || {}, judged = rk.list.filter(function (x) { return (fr[x.id] || {}).crop_risk; }), risk = judged.length ? judged.filter(function (x) { return fr[x.id].crop_risk.at_risk; }).length : null;
     var st = rk.stat || {}, items = mapItems(rk, function (r) { var f = (r.satellite || {}).fires || {}; return [tag('NASA FIRMS, 7 days') + esc(f.value_text || ''), tag('Timing') + esc(fireTiming(r))]; }, null, false);
     return { basis: 'Observed', sub: sub,
-      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).',
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).') + (rk.list.length && risk != null ? ' In <b>' + risk + '</b> of them fire can hurt what stands in the field now.' : ''),
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
   }
@@ -378,7 +379,7 @@
     var rk = ranked('flood'), wetC = '';
     if (rk && !failed(rk)) {
       var its = mapItems(rk, function () { return []; }, function () { return 'flooding'; }, false);
-      wetC = '<div class="fsrl-hd">Growing regions with flood water nearby</div>' + (rk.stat.ready ? (its.length ? list(its) : '<p class="fsrl-more">No tracked growing region has flood water in its box.</p>') : '<p class="fsrl-more">The crop check runs with the next data refresh.</p>');
+      wetC = '<div class="fsrl-hd">Growing regions with more flood water than usual</div>' + (rk.stat.ready ? (its.length ? list(its) : '<p class="fsrl-more">No tracked growing region has more flood water in its box than in the last five years.</p>') : '<p class="fsrl-more">The crop check runs with the next data refresh.</p>');
     }
     var body = wetC + '<div class="fsrl-hd">River watch: rising fastest</div>' + (up.length ? up.map(function (k) { return riverRow(k, g[k]); }).join('') : '<p class="fsrl-more">No gauge is rising.</p>') +
       '<div class="fsrl-hd">Falling fastest</div>' + dn.map(function (k) { return riverRow(k, g[k]); }).join('') +
@@ -386,10 +387,10 @@
         : '<p class="fsrl-more">No orange or red flood alert is current' + (X.D.fail && X.D.fail.gdacs ? ' (alert feed unavailable)' : '') + '.</p>') +
       (wet.length ? '<div class="fsrl-hd">Crops facing a wet 46 days (forecast)</div>' + list(wet.map(function (r) { return item(r, ['#4f8fc6', 'heavy rain forecast'], [tag('ECMWF EC46, modelled') + esc(fired(r, 'fc_wet').value_text)], implication(r, 'wet spell'), false); })) : '');
     return { basis: '', sub: 'VIIRS flood water and GloFAS rivers, ' + day(dd),
-      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have flood water in their box (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points carry a high-flow flag.' : 'None of the ' + ks.length + ' river points carries a high-flow flag.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is up <b>' + Math.round(g[up[0]].discharge_anomaly_pct) + '%</b> on its 30-day mean.' : '')
+      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have more flood water in their box than in these weeks of the last five years (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is up <b>' + Math.round(g[up[0]].discharge_anomaly_pct) + '%</b> on its 30-day mean.' : '')
         : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')) + (nLow ? ' Not drawn, under 20 m³/s: ' + esc(low.join(', ')) + '.' : ''),
       body: body,
-      src: 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean; flag above +75% and at least 20 m³/s. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
+      src: 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
   }
   /* All signals: the flagged growing regions (crop_signals levels), worst level first, then the larger share of the
      national crop. The layer picker is the left panel, so this rail no longer lists the layers. */
@@ -479,7 +480,7 @@
             'El Niño often dries out southern Africa, Australia and Southeast Asia, and brings rain to southeast South America.'],
       fires: ['A flame marks a growing region with more fires than in the same week last year. Red specks are hot spots seen from space.',
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
-      flood: ['Bright blue is flood water seen in the last three days. A blue box is a growing region with flood water near it, and river dots run from brown (low) to blue (high).',
+      flood: ['Bright blue is flood water seen in the last three days. A blue box is a growing region with more flood water near it than in these weeks of the last five years, and river dots run from brown (low) to blue (high).',
               'Flooded fields cannot be harvested, and roads to market close.'] };
     var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'the list beside the map, which puts the most world exports at risk first.'];
     L.lede = t[0];

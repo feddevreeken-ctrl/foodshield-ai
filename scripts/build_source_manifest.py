@@ -238,6 +238,20 @@ SOURCES = [
         "mode": "live",
     },
     {
+        "key": "storm_regions",
+        "file": "storm_regions.json",
+        "label": "GDACS cyclone wind fields over growing regions",
+        "cadence": "every refresh",
+        "mode": "live",
+    },
+    {
+        "key": "trade_policy_reports",
+        "file": "trade_policy_reports.json",
+        "label": "AMIS Market Monitor: export measures (FAO)",
+        "cadence": "daily fetch / monthly upstream",
+        "mode": "live",
+    },
+    {
         "key": "hapi_conflict",
         "file": "hapi_conflict.json",
         "label": "ACLED conflict events (HDX HAPI)",
