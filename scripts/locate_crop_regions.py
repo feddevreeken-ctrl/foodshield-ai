@@ -165,6 +165,7 @@ def main():
     stats = json.loads((REF / "subnational_area.json").read_text())["rows"]
     us_state = {(p[2], p[1]) for p in [*EW_POINTS, *CR.BASE_REGIONS] if p[0] in CR.US_AREA}   # states by USDA NASS: no more units
     pairs |= {k for k in hand if k[1] != "USA" and (k[0] in CR.YEAR_ROUND or k in {(c, i) for i, c in EXTRA_CAL})}
+    pairs -= CR.SOURCING_PAIRS                               # placed from cited reports (data/ref/sourcing_regions.json)
     lists, bad = noaa_lists({i for _c, i in pairs | set(hand)})
     ras, units, placed, unplaced, shares, odd, gaps = G.raster(), {}, [], [], {}, [], []
     lat, lon = 90 - (np.arange(G.NY) + 0.5) / 20, -180 + (np.arange(G.NX) + 0.5) / 20

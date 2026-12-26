@@ -32,7 +32,10 @@ OUT = DATA_DIR / "ref" / "crop_effects.json"
 ITEMS = {**M.ITEMS, "Potatoes": "potatoes", "Sunflower seed": "sunflower", "Rape or colza seed": "rapeseed", "Sugar beet": "sugar_beet",
          "Rye": "rye", "Oats": "oats", "Peas, dry": "peas", "Chick peas, dry": "chickpeas", "Lentils, dry": "lentils",
          "Cow peas, dry": "cowpeas", "Yams": "yams", "Sweet potatoes": "sweet_potatoes", "Bananas": "bananas",
-         "Plantains and cooking bananas": "plantains"}
+         "Plantains and cooking bananas": "plantains", "Apples": "apples", "Pears": "pears", "Strawberries": "strawberries",
+         "Oranges": "oranges", "Lemons and limes": "lemons_limes", "Pomelos and grapefruits": "grapefruit",
+         "Mangoes, guavas and mangosteens": "mangoes", "Cashew nuts, in shell": "cashews", "Coconuts, in shell": "coconuts",
+         "Pineapples": "pineapples", "Dates": "dates"}
 MIN_SEASONS, DRAWS, Q_CUT = 20, 5000, 0.10
 
 
@@ -94,7 +97,8 @@ def main() -> int:
                              "world_pct": round(100 * float(np.mean([ys[y]["prod"] / sum(world[crop][y].values()) for y in last])), 2)}
         # the region with the most area sets the calendar; every region of that calendar feeds the index
         def share(rid):
-            return (us.get(rid) or shares.get(rid) or {}).get("share") or 0.01
+            x = us.get(rid) or shares.get(rid) or {}
+            return x.get("weight") or x.get("share") or 0.01
         regs = sorted(regs, key=lambda t: -share(t[0]))
         cal = BCS.calendar(cals, iso, crop, regs[0][4], regs[0][5], regs[0][0])
         if cal:

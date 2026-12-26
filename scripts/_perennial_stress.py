@@ -1,4 +1,5 @@
-"""_perennial_stress.py - the level of crops that stand all year: sugarcane, bananas, plantains, cassava, tea, cocoa, coffee, oil palm.
+"""_perennial_stress.py - the level of crops that stand all year: sugarcane, bananas, plantains, cassava, tea, cocoa, coffee, oil palm,
+fruit trees, coconuts, cashews, dates, pineapples and strawberries.
 
 A dry month hurts these crops months later, so a 30-day rain reading says little. For each region this module keeps the monthly
 rain since 1981, works out how much water the crop missed, and ranks the shortage in the months that set the next harvest
@@ -18,8 +19,18 @@ Levels
   warning   a direct hit (frost; flood water that stayed), or a monitor for a crop in SUPPORTED: the crops where the test
             on national yields showed it (build_perennial_test.py -> data/ref/perennial_test.json)
   alert     never given: no test supports it
-Plant health is quoted as support and never moves a level. A missing reading never raises one.
-Not read: cyclone wind (bananas), too much rain on cocoa flowers, water in canals and reservoirs, hot years (the need is a 30-year mean).
+A Watch and never more also follows from one of three readings of today, where the water balance gives no step (signs(), our choice, as one
+odd reading gives annual crops a Watch): the last 30 days extremely wet or extremely dry, or plants among the weakest 5% of years for two
+months. The balance ends at the last full month and knows only shortage, so it is blind to all three. Tested 2026-12-26 on official national
+yields of 1983-2024: none of the three came before a poor harvest more often than usual (12-14 of 100 against 12-13), so none may lead further.
+Fruit (added 2026-12-26)
+  water     the months that count run from the first month of bloom to the month before harvest. No fruit has a test that supports a Warning.
+  frost     apples and pears: how far the buds are follows from the heat since 1 January (1 July in the south), and each stage has its own
+            kill temperature. 10% of the buds killed gives a Watch, half of them a Monitor. Citrus: a freeze of the fruit gives a Watch.
+            Both count only where the 50 km grid shows such cold in at most 3 of 30 years. Tests: "cold" in perennial_calendar.json.
+  dates     more than 50 mm of rain in 30 days while the fruit ripens gives a Watch.
+A missing reading never raises a level.
+Not read: cyclone wind (bananas), water in canals and reservoirs, hot years (the need is a 30-year mean).
 """
 from __future__ import annotations
 
@@ -29,8 +40,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 REF = Path(__file__).resolve().parent.parent / "data" / "ref"
-CROPS = ("sugarcane", "bananas", "plantains", "cassava", "tea", "cocoa", "coffee", "palm_oil")
-LABEL = {"palm_oil": "oil palm"}
+CROPS = ("sugarcane", "bananas", "plantains", "cassava", "tea", "cocoa", "coffee", "palm_oil",
+         "apples", "pears", "strawberries", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts", "pineapples", "dates")
+LABEL = {"palm_oil": "oil palm", "lemons_limes": "lemons and limes"}
+BLOOM_CROPS = ("apples", "pears")    # they rest in winter, and frost is read against the stage of the buds
+FROM_BLOOM = {"apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes"}      # the deciding months start at the cited bloom
+KILL_WATCH, KILL_MONITOR = 0.1, 0.5  # share of the buds killed (our choice; 10% and 90% are the published points)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 DAYS = (31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 FIRST = 1981 * 12                    # month number = year * 12 + month - 1
@@ -40,6 +55,7 @@ FAR = 0.20                           # a shortage this far beyond usual, in no y
 FLOOD_MEMORY = 90                    # days a long flood keeps its Warning: killed plants do not come back when the water leaves (our choice)
 MIN_SEEN = 0.5                       # share of the deciding months that must be over before they are judged (our choice)
 MIN_HARVESTS = 3                     # crops cut every month: at least a quarter's harvest must be hit, else one odd window of many counts (our choice)
+WET_SPI, WET_MM, DRY_SPI, DRY_MM, WEAK_PCT, WEAK_WEEKS = 2.0, 100, -2.0, 50, 5, 8      # signs(): one odd reading of today (our choice)
 MAX_LAG_DAYS = 45                    # the newest full month may be this old, else no reading
 SPIKE = 100                          # tenths of a degree: a night this far from both its neighbours is a faulty reading (our choice)
 FLOOD_CROPS = {"bananas", "plantains", "cassava"}      # crop_stress_panel.json: standing water kills or rots them
@@ -99,12 +115,16 @@ def crop_rules(doc, crop, cal):
     c["taw"] = doc["soil_mm_per_m"] * c["root_m"]
     if cal.get("species") == "robusta":
         c["lag"] = c["lag_robusta"]
+    if crop in FROM_BLOOM and cal.get("flower") and cal.get("main"):
+        c["lag"] = [c["lag"][0], max(2, (cal["main"][0] - cal["flower"][0]) % 12)]
+    if crop == "pineapples" and cal.get("main"):
+        c["lag_from"] = "harvest_start"          # one season (India), not fruit in every month
     return c
 
 
 def seasonal(rules, cal):
-    """True when one harvest season is set by one run of months (coffee, sugarcane with a cited harvest)."""
-    return rules["lag_from"] == "harvest_start" and bool(cal.get("main"))
+    """True when one harvest season is set by one run of months (coffee, sugarcane, fruit with a cited harvest)."""
+    return rules["lag_from"] == "harvest_start" and 0 < len(cal.get("main") or []) < 10
 
 
 def windows(rules, cal, now):
@@ -127,10 +147,14 @@ def phase(crop, cal, m, doc):
         return "stands all year; bunches of every age, cut every month"
     if crop in ("bananas", "plantains"):
         return "stands all year; flowering, filling and cutting go on at the same time"
+    if cal.get("all_year") or crop in ("coconuts", "pineapples") and not hv:
+        return "stands all year; picked in every month"
     if crop == "cassava":
         return "in the ground all year; fields of different ages"
     if crop == "tea":
         return "stands all year; winter rest now" if m in (cal.get("rest") or []) else "stands all year; leaf is being picked"
+    if crop not in ("sugarcane", "cocoa", "coffee"):
+        return fruit_phase(crop, cal, m)
     if not hv:
         return "stands all year; no cited harvest months for this country"
     to = (hv[0] - m) % 12            # months until the main harvest starts
@@ -150,6 +174,53 @@ def phase(crop, cal, m, doc):
     if not bits:
         bits.append("pods filling" if crop == "cocoa" else "beans filling")
     return "stands all year; " + ", ".join(bits)
+
+
+def fruit_phase(crop, cal, m):
+    hv, fl = cal.get("main") or [], cal.get("flower") or []
+    bits = [w for w, on in (("in bloom", m in fl), ("being picked", m in hv)) if on]
+    if not bits and hv:
+        to = (hv[0] - m) % 12
+        rest = crop in BLOOM_CROPS and (to > (hv[0] - fl[0]) % 12 if fl else to > 5)
+        bits.append("winter rest" if rest else "fruit growing" if fl and to < (hv[0] - fl[0]) % 12 else "between two harvests")
+    head = "stands for years" if crop != "strawberries" else "grown for one or a few seasons"
+    return f"{head}; {' and '.join(bits)} now" if bits else f"{head}; no cited harvest months for this country"
+
+
+# ---------- frost in bloom ----------
+def bloom_kill(days, lim):
+    """The worst night of one season: (share of the buds killed, ISO day, C, heat so far) or None while no night reached 10%.
+    days: [(ISO day, max C, min C)] from the start of the season; lim: doc["cold"][crop]."""
+    def at(x, ys):
+        xs = lim["bloom_heat_f"]
+        k = 0 if x < xs[1] else 1
+        return ys[k] + (ys[k + 1] - ys[k]) * (x - xs[k]) / (xs[k + 1] - xs[k])
+    heat, worst = 0.0, None
+    for day, hi, lo in days:
+        heat += 1.8 * max(0.0, (hi + lo) / 2 - 5)
+        if heat < lim["bloom_heat_f"][0]:
+            continue
+        if heat > lim["bloom_heat_f"][-1]:
+            break
+        some, most, f = at(heat, lim["kill10_f"]), at(heat, lim["kill90_f"]), lo * 1.8 + 32
+        dead = 0.0 if f > some else min(0.9, 0.1 + 0.8 * (some - f) / (some - most))
+        if dead >= KILL_WATCH and (not worst or dead > worst[0]):
+            worst = (round(dead, 2), day, round(lo, 1), round(heat))
+    return worst
+
+
+def season_start(today, south):
+    """The day the heat count of the running or last bloom season began."""
+    return date(today.year if today.month >= 7 else today.year - 1, 7, 1) if south else date(today.year, 1, 1)
+
+
+def bloom_harvest(start, cal):
+    """(first, last) month of the harvest that follows a season that began at `start`."""
+    s, hv = start.year * 12 + start.month - 1, cal.get("main")
+    if not hv:
+        return s + 7, s + 9                  # no cited months: 7 to 9 months after the winter count starts (our choice)
+    a = s + (hv[0] - start.month) % 12
+    return a, a + len(hv) - 1
 
 
 # ---------- judgement ----------
@@ -187,21 +258,26 @@ def normal_share_missed(miss, need):
     return v[len(v) // 2] if v else None
 
 
-def watered(doc, crop, iso, irr, missed):
+def watered(doc, crop, iso, irr, missed, rid=None):
     """Why the shortage of rain does not count here, or None."""
     if crop == "sugarcane" and (irr or 0) >= 0.7:
         return f"About {round(100 * irr)}% of the cane here is irrigated, so local rain is not scored. Canals and reservoirs are not read."
-    if f"{iso}|{crop}" in doc["watered"]:
-        return "Most fields here are irrigated in the dry season, so rain counts for a watch at most."
+    own = doc["watered"].get(rid) or doc["watered"].get(f"{iso}|{crop}")      # a region's own line goes before that of its country
+    if own:
+        if own.get("rain_off"):
+            return "These fields lie in a dry valley and are irrigated. The rain reading is a 280 km cell that also covers wetter land, so it is not scored."
+        known = own.get("url")
+        return ("Most fields here are irrigated in the dry season, so" if known else "We assume these fields are irrigated (no source on file), so") + " rain counts for a watch at most."
     if missed is not None and missed > 0.5:
         return "In a normal year rain covers under half of what this crop needs, so it is probably irrigated or our rain reading is too low here. Local rain is not scored."
     return None
 
 
-def frost(doc, crop, cal, cold, now):
-    """The newest frost that still weighs on a coming harvest: {month, c, limit, first, last} or None. cold = {"YYYY-MM": lowest C}."""
+def frost(doc, crop, cal, cold, now, usual=0):
+    """The newest frost that still weighs on a coming harvest: {month, c, limit, first, last} or None. cold = {"YYYY-MM": lowest C};
+    usual: in how many of the years 1991-2020 the grid passed the line of a fruit crop here."""
     lim = doc["cold"].get(crop)
-    if not lim or not cold:
+    if not lim or not cold or crop in BLOOM_CROPS or (lim.get("step") and usual > doc["frost_rare_years"]):
         return None
     line = lim["limit_c"]
     for key in sorted(cold, reverse=True):
@@ -214,13 +290,14 @@ def frost(doc, crop, cal, cold, now):
                 continue             # resting bushes stand it; where tea never rests this limit is not used
             a, b = i, i + 2
         elif cal.get("main"):
-            n, a = len(cal["main"]), y * 12 + cal["main"][0] - 1
+            n, a = len(cal["main"]), (y - 1) * 12 + cal["main"][0] - 1     # from last year on: a January frost falls in a harvest that began in autumn
             if crop == "coffee":     # a frost kills the wood that would flower next: the harvest after the present one
                 while a <= i:
                     a += 12
             else:
-                a += 12 if a + n - 1 < i else 0
-                if a - i > 3:
+                while a + n - 1 < i:
+                    a += 12
+                if a - i > (2 if lim.get("step") else 3):      # citrus hangs nearly ripe for two months before picking (our choice)
                     continue         # just cut: a freeze then finds stubble, not cane (our choice: three months before the harvest)
             b = a + n - 1
         else:
@@ -261,13 +338,14 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         end = date((last + 1) // 12, (last + 1) % 12 + 1, 1) - timedelta(days=1)
         if (today - end).days <= MAX_LAG_DAYS:
             miss, need = shortage(rain, row["et0"], rules)
-            dry = watered(doc, crop, iso, row.get("irrigated"), normal_share_missed(miss, need))
+            dry = watered(doc, crop, iso, row.get("irrigated"), normal_share_missed(miss, need), rid)
             seen = [(step(w), h, w) for h in windows(rules, cal, now) if (w := read_window(miss, need, h[2], h[3], last))]
             out["as_of"] = end.isoformat()
             gap = [h for h in windows(rules, cal, now) if h[2] <= last and None in rain[max(0, h[2] - FIRST):min(h[3], last) + 1 - FIRST]]
             if not seen and gap:
                 return {**out, "level": "no_data", "reason": "A month of rain is missing for this place, so its water cannot be judged yet."}
             if not seen:
+                out["resting"] = "winter rest" in out["phase"]
                 say.append("The months that set the next harvest are still to come, so there is nothing to judge yet.")
             else:
                 enough = 1 if seasonal(rules, cal) or crop == "tea" else MIN_HARVESTS
@@ -303,12 +381,25 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
     for k in [rid, *(((doc["cold"].get(crop) or {}).get("also_read") or {}).get(rid) or [])]:
         for m, v in ((store.get("cold") or {}).get(k) or {}).items():
             cold[m] = min(v, cold.get(m, v))
-    f = frost(doc, crop, cal, cold, now)
+    f = frost(doc, crop, cal, cold, now, (row or {}).get("frost_years") or 0)
     if f:
-        lvl, hit = 3, (f["first"], f["last"])
+        cap = doc["cold"][crop].get("step", 3)
+        if cap >= lvl:
+            lvl, hit = cap, (f["first"], f["last"])
         out["frost"] = {"month": f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}", "min_c": f["c"], "limit_c": f["limit_c"]}
-        say.insert(0, f"Frost: {f['c']:g} C in {mon(f['month'])} in the 50 km grid cell. {word.capitalize()} is harmed at {f['limit_c']:g} C.")
+        say.insert(0, f"Frost: {f['c']:g} C in {mon(f['month'])} in the 50 km grid cell. {word.capitalize()} {'are' if word.endswith('s') else 'is'} harmed at {f['limit_c']:g} C."
+                   + (" The grid is coarse and growers can heat or water their groves, so it stops at Watch." if cap == 1 else ""))
         out["as_of"] = max(out["as_of"] or "", min(today.isoformat(), f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}-28"))
+    b = (store.get("bloom") or {}).get(rid)
+    if b and b.get("share") and ((row or {}).get("frost_years") or 0) <= doc["frost_rare_years"]:
+        first, end_ = bloom_harvest(date.fromisoformat(b["start"]), cal)
+        if end_ >= now:
+            up = 2 if b["share"] >= KILL_MONITOR else 1
+            if up >= lvl:
+                lvl, hit = up, (max(first, now), end_)
+            out["frost"] = {"month": b["day"][:7], "min_c": b["c"], "limit_c": doc["cold"][crop]["limit_c"], "buds_killed_pct": round(100 * b["share"])}
+            say.insert(0, f"Frost near bloom: {b['c']:g} C on {b['day']} in the 50 km grid cell. At that stage of the buds such a night kills about {round(100 * b['share'])}% of them. Growers can protect orchards, and the grid does not show that.")
+            out["as_of"], out["resting"] = max(out["as_of"] or "", b["day"]), False
     days = sorted(flood or [])
     if days and crop in FLOOD_CROPS and spi is not None and spi >= FLOOD_SPI and (today - date.fromisoformat(days[-1])).days <= 10:
         first = next(d for d in days if (date.fromisoformat(days[-1]) - date.fromisoformat(d)).days <= 21)
@@ -334,7 +425,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         say.append("One reading only, so it stops at Watch.")
     if lvl == 2:
         say.append("Not a warning: " + untested((test.get("rows") or {}).get(crop), iso))
-    out["level"] = ("none", "watch", "monitor", "warning")[lvl]
+    out["level"] = "winter_rest" if out.pop("resting", False) and not lvl else ("none", "watch", "monitor", "warning")[lvl]
     out["reason"] = " ".join(say)
     return out
 
@@ -356,10 +447,11 @@ def load():
     return {"calendar": _read("perennial_calendar.json"), "water": _read("perennial_water.json.gz"), "test": _read("perennial_test.json", {})}
 
 
-def update_store(store, pentads, temps, floods, today):
+def update_store(store, pentads, temps, floods, today, limits=None):
     """Add what the scheduled run has read since: full months of rain, each month's lowest night, flood dates. True when changed.
-    pentads: sat_rain_pentads.json.gz "pentads" {"2026_70": {cell: mm}}; temps: crop_temp_days.json; floods: {id: date}."""
-    state = lambda: json.dumps([store.get("cold") or {}, store.get("unusual_flood") or {}, "flood" in store, len(next(iter(store["rain"].values()))), sum(x is None for v in store["rain"].values() for x in v[-6:])], sort_keys=True)   # noqa: E731
+    pentads: sat_rain_pentads.json.gz "pentads" {"2026_70": {cell: mm}}; temps: crop_temp_days.json; floods: {id: date};
+    limits: "cold" of perennial_calendar.json, for frost in bloom."""
+    state = lambda: json.dumps([store.get("cold") or {}, store.get("bloom") or {}, store.get("unusual_flood") or {}, "flood" in store, len(next(iter(store["rain"].values()))), sum(x is None for v in store["rain"].values() for x in v[-6:])], sort_keys=True)   # noqa: E731
     before = state()
     n = len(next(iter(store["rain"].values())))
     for back in range(1, 7):         # a cell that missed one pentad gets its month as soon as the pentad is there
@@ -392,6 +484,14 @@ def update_store(store, pentads, temps, floods, today):
                     low[d[:7]] = min(low.get(d[:7], 99.0), v[k] / 10)
             for k in sorted(low)[:-30]:
                 del low[k]
+            if row.get("bloom"):
+                start = season_start(today, row["south"])
+                hi = [temps["days"][d][0][i] for d in days]
+                run = [(d, hi[k] / 10, v[k] / 10) for k, d in enumerate(days) if d >= start.isoformat() and None not in (hi[k], v[k])
+                       and any(x is not None and abs(v[k] - x) <= SPIKE for x in (*v[max(0, k - 1):k], *v[k + 1:k + 2]))]
+                if run and run[0][0] <= (start + timedelta(days=10)).isoformat() and len(run) >= 0.9 * ((date.fromisoformat(days[-1]) - start).days + 1):     # else the heat count is short: keep what is on file
+                    worst = bloom_kill(run, limits[row["bloom"]])
+                    store.setdefault("bloom", {})[rid] = {"start": start.isoformat(), **(dict(zip(("share", "day", "c", "heat"), worst)) if worst else {})}
     store.pop("flood", None)         # until 2026-12-26: any water in the box, not more than usual
     log = store.setdefault("unusual_flood", {})
     for rid, d in (floods or {}).items():
@@ -415,6 +515,41 @@ def save_store(store):
 _RUN = {}
 
 
+WET_HARM = {None: "knock off flowers, spread rot and stop the picking", "sugarcane": "stop the cutting and lower the sugar in the cane", "cassava": "rot the roots", "palm_oil": "stop the picking and the transport",
+            "bananas": "drown roots and spread leaf disease", "plantains": "drown roots and spread leaf disease", "tea": "slow the leaves and stop the picking"}
+
+
+def signs(rain, vhi, word, crop=""):
+    """Why today's readings earn a Watch by themselves: [(side, sentence)]."""
+    out, spi, mm, usual = [], rain.get("spi_30d"), rain.get("mm_30d"), rain.get("normal_mm_30d")
+    if rain.get("basis") == "observed" and None not in (spi, mm, usual):
+        if spi >= WET_SPI and mm - usual >= WET_MM:
+            out.append(("wet", f"Far more rain than usual: {round(mm)} mm in the last 30 days, {round(usual)} mm is normal. Such rain can {WET_HARM.get(crop, WET_HARM[None])}."))
+        if spi <= DRY_SPI and usual - mm >= DRY_MM:
+            out.append(("dry", f"Far less rain than usual: {round(mm)} mm in the last 30 days, {round(usual)} mm is normal."))
+    pct = vhi.get("pct")
+    if vhi.get("basis") == "observed" and pct is not None and pct <= WEAK_PCT and (vhi.get("weeks_below_p20") or 0) >= WEAK_WEEKS:
+        out.append(("plants", f"Crops and plants in this area look weaker than in almost any year since 1982, for {vhi['weeks_below_p20']} weeks now. The reading covers all farmland, not only {word}."))
+    return out
+
+
+def dry_counts(doc, region, today, got):
+    """False where a short dry spell says nothing: irrigated fields, and a one-season crop in a month that does not set a coming harvest (picking, ripening)."""
+    if (got.get("water") or {}).get("watered"):
+        return False
+    cal = entry(doc, region["crop"], region["iso"], region["id"], region["lat"])
+    rules, now = crop_rules(doc, region["crop"], cal), today.year * 12 + today.month - 1
+    return not seasonal(rules, cal) or any(a <= now <= b for _h, _e, a, b in windows(rules, cal, now))
+
+
+def with_signs(got, found):
+    """got with a Watch where only today's readings call for one. The reason of the water balance follows the new sentence."""
+    if got["level"] not in ("none", "no_data") or not found:             # a resting tree (winter_rest) is not judged on today's weather
+        return got
+    text = " ".join(t for _s, t in found) + " One reading only, and past harvests do not show that a poor crop follows, so it stops at Watch."
+    return {**got, "level": "watch", "sign": found[0][0], "reason": f"{text} {got['reason']}"}
+
+
 def year_round(c):
     """The hook of the crop-level step (_crop_ladder.year_round). c: the dict build_crop_signals.main() makes for one region.
     Returns {level, reason, months_of_effect, phase, as_of, ...}, or None for a region this module does not know."""
@@ -423,7 +558,7 @@ def year_round(c):
     if _RUN.get("day") != c["today"]:            # once per run: read the files, add the new month, keep it
         refs = load()
         pentads = (_read("sat_rain_pentads.json.gz", {"pentads": {}}) or {}).get("pentads") or {}
-        if update_store(refs["water"], pentads, c.get("temps"), {}, c["today"]):
+        if update_store(refs["water"], pentads, c.get("temps"), {}, c["today"], refs["calendar"]["cold"]):
             save_store(refs["water"])
         _RUN.update(day=c["today"], refs=refs)
     refs, sig = _RUN["refs"], c["sig"]
@@ -445,4 +580,10 @@ def year_round(c):
             save_store(refs["water"])
     elif wet.get(c["rid"]) and got["level"] in ("none", "watch", "monitor") and (c["today"] - date.fromisoformat(wet[c["rid"]])).days <= FLOOD_MEMORY:
         got = {**got, "level": "warning", "reason": f"Flood water stood near the crop for a week or more, until {wet[c['rid']]}. Killed plants do not come back this season. " + got["reason"]}
+    found, ripe = signs(rain, vhi, LABEL.get(c["crop"], c["crop"]), c["crop"]), refs["calendar"]["ripening_rain"].get(c["crop"])
+    if ripe and c["today"].month in ripe["months"] and rain.get("basis") == "observed" and (rain.get("mm_30d") or 0) > ripe["mm_30d"]:
+        found.insert(0, ("wet", f"{round(rain['mm_30d'])} mm of rain in the last 30 days while the {c['crop']} ripen. More than {ripe['mm_30d']} mm in a ripening month spoils fruit."))
+    if not dry_counts(refs["calendar"], {"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], got):
+        found = [x for x in found if x[0] != "dry"]
+    got = with_signs(got, found)
     return {**got, "months_of_effect": (got["months_hit"] or {}).get("text")}

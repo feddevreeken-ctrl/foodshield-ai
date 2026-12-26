@@ -22,7 +22,8 @@ from _common import DATA_DIR, http_get, keep_last_good, write_json
 LIST = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH"
 OUT = "storm_regions.json"
 DAYS = 14          # storms that ended up to two weeks ago: the damage shows in the crop index about then
-TALL = {"maize", "sorghum", "millet", "sugarcane", "bananas", "plantains", "cassava", "cocoa", "coffee", "palm_oil", "cotton", "sunflower"}
+TALL = {"maize", "sorghum", "millet", "sugarcane", "bananas", "plantains", "cassava", "cocoa", "coffee", "palm_oil", "cotton", "sunflower",
+        "apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts", "dates"}
 WIND = {"Poly_Orange": 90, "Poly_Red": 120}
 
 

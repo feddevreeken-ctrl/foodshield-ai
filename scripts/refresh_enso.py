@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 refresh_enso.py — live ENSO state from NOAA CPC.
 
 Feeds the El Nino panel. Three plain-HTTP text sources, no key, no library:

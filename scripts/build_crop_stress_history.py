@@ -125,7 +125,8 @@ def main() -> int:
     crops = {}
     for (crop, iso), regs in sorted(pairs.items()):
         def share(rid):
-            return (us.get(rid) or shares.get(rid) or {}).get("share") or 0.01
+            x = us.get(rid) or shares.get(rid) or {}
+            return x.get("weight") or x.get("share") or 0.01
         regs = sorted(regs, key=lambda t: -share(t[0]))
         cal = BCS.calendar(cals, iso, crop, regs[0][4], regs[0][5], regs[0][0])
         ys = (fao.get(iso) or {}).get(crop) or {}

@@ -42,12 +42,12 @@ OUT = "crop_signals.json"
 LEVELS = CL.LEVELS
 RANK = {k: i for i, k in enumerate(LEVELS)}
 CROP_KEY = {"corn": "maize"}                      # internal crop id -> public key
-LABEL = {"corn": "maize", "palm_oil": "palm oil", "sugar_beet": "sugar beet", "sweet_potatoes": "sweet potatoes"}
+LABEL = {"corn": "maize", "palm_oil": "palm oil", "sugar_beet": "sugar beet", "sweet_potatoes": "sweet potatoes", "lemons_limes": "lemons and limes"}
 FLOW_KEY = {"corn": "maize", "palm_oil": "palmoil", "sugarcane": "sugar", "cassava": "roots", "beans": "pulses",
             "sunflower": "vegoils", "rapeseed": "vegoils", "sugar_beet": "sugar", "peas": "pulses", "chickpeas": "pulses",
-            "lentils": "pulses", "cowpeas": "pulses", "yams": "roots", "sweet_potatoes": "roots", "plantains": "bananas"}
+            "lentils": "pulses", "cowpeas": "pulses", "yams": "roots", "sweet_potatoes": "roots", "plantains": "bananas", "oranges": "citrus"}
 # The flow table holds these as one group, so a share from it is the group's and not the crop's (2026-12-26).
-FLOW_GROUP = {"pulses": "pulses", "vegoils": "vegetable oil", "sugar": "sugar", "roots": "root crops", "bananas": "bananas and plantains"}
+FLOW_GROUP = {"pulses": "pulses", "vegoils": "vegetable oil", "sugar": "sugar", "roots": "root crops", "bananas": "bananas and plantains", "citrus": "citrus fruit"}
 PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil",
         "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar", "tea": "tea", "barley": "barley", "sorghum": "sorghum"}
 PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["rice"], "sorghum": ["sorghum"],
@@ -55,9 +55,11 @@ PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["
               "barley": ["barley"], "soybeans": ["soy"], "sugarcane": ["sugar"], "palm_oil": ["palm"], "tea": ["tea"],
               "beans": ["beans"], "cotton": ["cotton"], "peas": ["peas"], "chickpeas": ["chickpea", "chick pea"],
               "lentils": ["lentil"], "cowpeas": ["cowpea"], "yams": ["yam"], "sweet_potatoes": ["sweet potato"],
-              "bananas": ["banana"], "plantains": ["plantain"], "oats": ["oats"], "rye": ["rye"]}
+              "bananas": ["banana"], "plantains": ["plantain"], "oats": ["oats"], "rye": ["rye"], "apples": ["apple"], "oranges": ["orange"], "lemons_limes": ["lemon", "lime"],
+              "mangoes": ["mango"], "dates": ["dates"], "coconuts": ["coconut"], "cashews": ["cashew"]}
 PUB_WORD = {"corn": ["maize", "corn"], "soybeans": ["soy", "soybeans?"], "palm_oil": ["palm oil", "oil palm"],
-            "groundnuts": ["groundnuts?", "peanuts?"], "sugarcane": ["sugar", "sugarcane"], "potatoes": ["potato(es)?"]}
+            "groundnuts": ["groundnuts?", "peanuts?"], "sugarcane": ["sugar", "sugarcane"], "potatoes": ["potato(es)?"],
+            "strawberries": ["strawberr(y|ies)"], "mangoes": ["mango(es|s)?"], "lemons_limes": ["lemons?", "limes?"], "cashews": ["cashews?"], "oranges": ["oranges?", "citrus"]}
 BRIEF = {"corn": "maize", "sugarcane": "sugar", "sugar_beet": "sugar", "rapeseed": "rapeseed_oil", "sunflower": "sunflower_oil"}   # price brief of the crop
 CEREALS = {"corn", "wheat", "rice", "sorghum", "millet", "barley", "rye", "oats"}
 STRIP = {"planting": "p", "growing": "g", "grain fill": "f", "harvest": "h", "off season": "o", "planting and harvest": "h"}
@@ -79,13 +81,13 @@ MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json
 # a share of the crop map that a national source contradicts: the region then carries no share
 WRONG_SHARE = {"idn-rice-m": "the crop map puts 1.4 million ha of rice in Papua; Statistics Indonesia (BPS) counted about 47,000 ha around Merauke, its main rice area, in 2024"}
 
-RULES_VERSION = "2026-12-26-ladder-3"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES_VERSION = "2026-12-26-ladder-5"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
 RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Watch: one reading is unusual. Monitor: the risk is up, by
-  stressed plants or by an El Niño that has hurt this crop before. Warning: a poor harvest is about twice as likely as usual, or a killing frost passed.
+  stressed plants or by an El Niño that has hurt this crop before. Warning: a poor harvest is clearly more likely than usual, or a killing frost passed.
   Alert: a clearly poor harvest is likely and two separate signs say so. Poor = a yield more than 10% below the region's own trend.
-Where the chance of a poor harvest is tested for the crop, the chance sets the step. Watch = 23% or more and 1.1 times the usual chance
-  there. Monitor = 27% or more and 1.2 times. Warning = 33% or more and 1.4 times. Alert = 50% or more and 1.8 times, with the plants themselves over
-  the Warning line and a second witness beside them: the reading of about four weeks earlier over the Warning line too, or an El Niño. At or below the usual chance there is no step. A country
+Where the chance of a poor harvest is tested for the crop, the chance sets the step. Watch = 20% or more and 1.1 times the usual chance
+  there. Monitor = 23% or more and 1.2 times. Warning = 27% or more and 1.3 times. Alert = 50% or more and 1.8 times, with two signs that each reach
+  33% and 1.4 times: the plants themselves, and beside them the reading of about four weeks earlier or an El Niño. At or below the usual chance there is no step. A country
   without harvest records in the test stops at Warning. The chance reads weekly satellite plant health since sowing and compares it with
   the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
   below reach a Monitor, or a very dry month (SPI -1.5) meets plants in the lowest third, and the chance gives no step but is above 0.8 times usual, the level is Watch: about 1 in 3 such harvests was poor, usual 1 in 5.
@@ -105,10 +107,11 @@ El Niño (scripts/_enso_shift.py, build_enso_shift.py) counts where it has prove
   All summer crops of such a region are taken together: there are too few El Niño harvests to test each crop. Where no chance is tested, El Niño
   alone gives a Monitor, and with stressed plants or a dry month beside it a Warning, also at planting and for crops that otherwise stop at Monitor.
   5 or 6 months before the harvest plants cannot tell yet: there the past record decides, and El Niño alone gives a Warning where poor harvests
-  were over the Warning line. Fields irrigated for 70% or more are left out there. In the replay each period is judged by regions and effects chosen without it.
+  were over the Warning line and this crop itself has 7 or more such harvests there, poor 1.5 times as often as without; else it stays a Monitor. Fields irrigated for 70% or more are left out there. In the replay each period is judged by regions and effects chosen without it.
 Year-round crops (trees, sugarcane, cassava, bananas; scripts/_perennial_stress.py): a shortage of rain against what the crop uses is
   set against the harvest it reaches months later. The shortage alone is one reading: Watch. With weak plants beside it, or beyond any year of
-  1991-2020 by a fifth of the crop's need, it is a Monitor, and there it stops: the chance is not tested. Only frost on coffee, sugarcane and tea, or
+  1991-2020 by a fifth of the crop's need, it is a Monitor, and there it stops: the chance is not tested. A
+  last month that was extremely wet or dry, or plants among the weakest 5% for two months, is a Watch and never more. Only frost on coffee, sugarcane and tea, or
   more flood water than in the same two weeks of the last five years seen again a week or more later under very heavy rain on bananas, plantains and cassava, can give
   a Warning; after such a flood it stands for 90 days. A region without a water record uses the readings below and also stops at Monitor.
 Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
@@ -183,10 +186,9 @@ Forecasts, the El Niño harvest models, published El Niño effects and drought i
   no_data = nothing to judge: no vegetation and no rain reading, or planting without a rain or soil reading.
 Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
   the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
-Country x crop: a level stands for the country when the regions at that level or worse hold 25% or more of the
-  national crop area together (or the only region has no share); 10-25%: one step lower; under 10%: two steps lower,
-  never below watch when a region fired; a region without a share drops one step when the crop has several. So a country on
-  watch can hold a small region on warning or alert. Shares are harvested-area shares of the province that holds the region (the statistics office's latest year where it publishes one, else CROPGRIDS, about 2020; US states: USDA NASS), not production.
+Country x crop: the level of its worst region, named with its place and its share of the national crop area. A small region can
+  so set the level of a whole crop; the flagged share says how much of the crop it is. Shares are harvested-area shares of the province that holds the region (the statistics office's latest year where it publishes one, else CROPGRIDS, about 2020; US states: USDA NASS), not production;
+  for fruit, nuts and chia they come from cited reports and can be production, and each region names its source.
   Where that source spreads a national total evenly over all cropland, the place is approximate and carries no share."""
 
 
@@ -1125,7 +1127,7 @@ GENERIC = {"dry": "The crop is getting less water than it needs at this stage.",
            "hot": "More hot days than usual, above this crop's limit.", "cold": "Cold below this crop's limit.",
            "flood": "Standing water can kill plants within days."}
 
-PERENNIAL_SAY = {"dry": "Rain fell short of what the crop uses in the months that make its next harvest.", "wet": "More flood water than in the same weeks of the last five years stood near the crop.", "cold": "Frost beyond this crop's limit."}
+PERENNIAL_SAY = {"plants": "The plants look unusually weak from space.", "dry": "Rain fell short of what the crop uses in the months that make its next harvest.", "wet": "More flood water than in the same weeks of the last five years stood near the crop.", "cold": "Frost beyond this crop's limit."}
 
 
 PAST = {"dry": "The crop got too little rain during {}.", "wet": "The ground was too wet during {}."}
@@ -1336,7 +1338,7 @@ def main() -> int:
             sig["season_disputed"] = True
         shr = shares.get(rid) or {}   # share of the admin-1 unit that holds the point (locate_crop_regions.py)
         sh = shr.get("share")
-        sh_basis, sh_src = shr.get("share_basis") or share_doc["basis"], shr.get("share_source") or share_doc["source"]
+        sh_basis, sh_src = shr.get("share_basis") or share_doc["basis"], shr.get("share_source") or shr.get("share_url") or share_doc["source"]
         if rid in us:   # US rows: NASS state share
             sh, sh_basis, sh_src = us[rid]["share"], us[rid]["basis"], us[rid]["source"]
         if other or rid in WRONG_SHARE:
@@ -1516,11 +1518,6 @@ def events(regions):
     return sorted(out.values(), key=lambda e: (-e["step"], e["id"]))
 
 
-def _down(lvl, steps, fired):
-    i = max(RANK[lvl] - steps, RANK["watch"] if fired else RANK["none"])
-    return LEVELS[min(i, RANK[lvl])]
-
-
 MEANING = CL.MEANING
 
 
@@ -1581,7 +1578,7 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
             x["cause"] = (top["driver"] or {}).get("say") if flagged else None
             wp_ = _num((x["effect"].get("exports") or {}).get("world_pct"))
             for r in flagged:   # orders the flagged regions of one level: the part of world exports that stands there, by area
-                r["exports_pct"] = round(wp_ * r["share_of_national"] / 100, 2) if wp_ and r["share_of_national"] is not None and raw not in PULSES else 0
+                r["exports_pct"] = None if wp_ and r["share_of_national"] is None else round(wp_ * r["share_of_national"] / 100, 2) if wp_ and raw not in PULSES else 0   # None = no published share
     ipc, _im, ipp = _load("ipc.json")
     if ipp:
         problems["ipc.json"] = ipp
@@ -1626,16 +1623,7 @@ def rollup(regions, flows, psd=None):
     for (iso, crop), rs in sorted(groups.items()):
         best, best_r = "no_data", None
         for r in rs:
-            # area held by the regions at this level or worse (shares of separate boxes, summed)
-            sh = sum(x["share_of_national"] or 0 for x in rs if RANK[x["level"]] >= RANK[r["level"]]) \
-                if r["share_of_national"] is not None else None
-            fired = RANK[r["level"]] >= RANK["watch"]
-            if sh is None:
-                lv = r["level"] if len(rs) == 1 else _down(r["level"], 1, fired)
-            else:
-                lv = r["level"] if sh >= 25 else _down(r["level"], 1 if sh >= 10 else 2, fired)
-            if r["level"] == "no_data":
-                lv = "no_data"
+            lv = r["level"]      # one crop, one level on every page: the worst region sets it, and its place and share stand beside it
             if best_r is None or RANK[lv] > RANK[best] or (RANK[lv] == RANK[best] and (r["share_of_national"] or 0) > (best_r["share_of_national"] or 0)):
                 best, best_r = lv, r
         known = [r["share_of_national"] for r in rs if r["share_of_national"] is not None]

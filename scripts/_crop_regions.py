@@ -42,6 +42,19 @@ YEAR_ROUND = {
                 "https://www.fao.org/4/y5102e/y5102e04.htm"),
     "plantains": ("Plantains fruit through the year from successive suckers, as bananas do (FAO, The World Banana Economy 1985-2002, 2003). "
                   "Year-round rule.", "https://www.fao.org/4/y5102e/y5102e04.htm"),
+    # 2026-12-26: fruit, nuts and dates. They stand for years, but most have one harvest season, set by the months since the last bloom:
+    # data/ref/perennial_calendar.json holds the bloom, the harvest and the frost limits, each with its source.
+    "apples": ("Apple trees stand for years and rest in winter; bloom, fruit growth and harvest are read from the cited calendar.", "https://www.fao.org/4/x0490e/x0490e0b.htm"),
+    "pears": ("Pear trees stand for years and rest in winter; bloom, fruit growth and harvest are read from the cited calendar.", "https://www.fao.org/4/x0490e/x0490e0b.htm"),
+    "strawberries": ("Strawberry plants are short and stand for one or more seasons; bloom and harvest are read from the cited calendar.", "https://www.fao.org/4/x0490e/x0490e0b.htm"),
+    "oranges": ("Orange trees are evergreen with one main bloom a year (FAO crop information, citrus).", "https://www.fao.org/land-water/databases-and-software/crop-information/citrus/en/"),
+    "lemons_limes": ("Lemon and lime trees are evergreen and can bloom more than once a year (FAO crop information, citrus).", "https://www.fao.org/land-water/databases-and-software/crop-information/citrus/en/"),
+    "grapefruit": ("Grapefruit trees are evergreen with one main bloom a year (FAO crop information, citrus).", "https://www.fao.org/land-water/databases-and-software/crop-information/citrus/en/"),
+    "mangoes": ("Mango trees are evergreen with one main bloom and harvest a year in most areas (UF/IFAS).", "https://ask.ifas.ufl.edu/publication/MG216"),
+    "pineapples": ("Pineapple plants are made to flower in turn, so fields are cut through the year. Year-round rule.", "https://www.ctahr.hawaii.edu/oc/freepubs/pdf/F_N-32.pdf"),
+    "coconuts": ("Coconut palms open a new flower bunch about every month and are picked through the year. Year-round rule.", "https://coconuthandbook.tetrapak.com/chapter/harvesting-and-post-harvest-management"),
+    "cashews": ("Cashew trees are evergreen with one bloom and harvest a year (ICAR Directorate of Cashew Research).", "https://cashew.icar.gov.in/?p=8202"),
+    "dates": ("Date palms stand for decades and give one harvest a year (FAO, Date palm cultivation).", "http://www.fao.org/4/y4360e/y4360e08.htm"),
 }
 
 BASE_REGIONS: list[tuple] = [
@@ -342,7 +355,14 @@ except FileNotFoundError:
     print(f"[WARN] _crop_regions: {_POINTS} missing; method-placed regions left out (run scripts/locate_crop_regions.py)")
     _P = {"rows": [], "unplaced": []}
 _have = {t[0] for t in BASE_REGIONS}
-_ROWS = [r for r in _P["rows"] if r["id"] not in _have]
+# Growing areas from cited reports, for crops and countries the crop map cannot place (data/ref/sourcing_regions.json, hand-kept).
+_S = json.loads((_POINTS.parent / "sourcing_regions.json").read_text())
+SOURCING_ROWS: list[dict] = _S["rows"]
+for _r in SOURCING_ROWS:                 # an unknown share weighs as the known ones of that crop and country do on average, in tests only
+    _k = [x["share"] for x in SOURCING_ROWS if (x["crop"], x["iso"]) == (_r["crop"], _r["iso"]) and x["share"]]
+    _r["weight"] = _r["share"] or (sum(_k) / len(_k) if _k else 1)
+SOURCING_PAIRS = {(r["crop"], r["iso"]) for r in SOURCING_ROWS + _S["unplaced"]}
+_ROWS = [r for r in _P["rows"] if r["id"] not in _have] + SOURCING_ROWS
 PLACED: list[tuple] = [(r["id"], r["iso"], r["crop"], r["area"], r["lat"], r["lon"], r.get("noaa_admin1"))
                        for r in _ROWS]
 # Where the crop map has no detail inside a country it spreads each national total alike over the farmland, so every crop
@@ -361,7 +381,7 @@ def _even_countries(rows: list[dict]) -> set[str]:
 
 EVEN_SHARE = _even_countries(_P["rows"])
 PLACED_ROWS: list[dict] = _ROWS
-UNPLACED: list[dict] = list(_P.get("unplaced") or [])
+UNPLACED: list[dict] = list(_P.get("unplaced") or []) + _S["unplaced"]
 REGIONS: list[tuple] = BASE_REGIONS + PLACED
 
 # 2026-12-22: US rows carry their state's share of national harvested area (USDA NASS, scripts/build_us_crop_area.py).

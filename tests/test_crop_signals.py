@@ -54,11 +54,12 @@ def test_no_reading_is_no_data():
     assert level("growing", sig()) == "no_data"
 
 
-def test_rollup_small_share_steps_down():
-    r = {"level": "alert", "share_of_national": 5.0}
-    assert B._down(r["level"], 2, True) == "monitor" and B._down("monitor", 2, True) == "watch"
-    assert B._down("season_result", 2, False) == "season_result"
-    assert B._down("watch", 2, True) == "watch"
+def test_a_country_crop_stands_at_the_level_of_its_worst_region():
+    d = json.loads((Path(__file__).resolve().parent.parent / "data" / "crop_signals.json").read_text())["data"]
+    by = {r["id"]: r for r in d["regions"]}
+    for iso, rows in d["country_crops"].items():
+        for x in rows:
+            assert B.RANK[x["level"]] == max(B.RANK[by[i]["level"]] for i in x["regions"]), (iso, x["crop"], x["level"])
 
 
 # 2026-12-16: notable readings (rain under 70% / over 150% of normal; VHI 10+ points in 4 weeks or 4+ weeks stressed)

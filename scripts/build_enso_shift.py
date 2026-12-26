@@ -111,7 +111,18 @@ def screen(got):
             ok = rec["1983-2012"]["years"] >= MIN_YEARS and all(rec[e]["poor_pct"] is not None and base[e]["poor_pct"] is not None and rec[e]["poor_pct"] >= RATIO * base[e]["poor_pct"] for e in rec)
             both, none = share(got, g, s, 1983, 2024), share(got, g, None, 1983, 2024)
             out[g][s] = {"used": bool(ok), "shift": round(shift(got, g, s, lambda y: True), 3), "eras": rec,
-                         "record": {"poor_pct": both["poor_pct"], "harvests": both["harvests"], "years": both["years"], "without_pct": none["poor_pct"]}}
+                         "record": {"poor_pct": both["poor_pct"], "harvests": both["harvests"], "years": both["years"], "without_pct": none["poor_pct"]}, "crops": by_crop(got, g, s)}
+    return out
+
+
+def by_crop(got, g, s):
+    """The record of each crop on its own in El Nino seasons and in seasons without one. It is no test, the numbers are small; it decides
+    whether an El Nino alone may give a Warning for that crop (_enso_shift.own)."""
+    out = {}
+    for crop in sorted({r[1] for r, k, _st in got if k == g}):
+        x = {w: [(r[7] < -10, r[2]) for r, k, st in got if k == g and r[1] == crop and 1983 <= r[2] <= 2024 and st[LOOK] == w] for w in (s, None)}
+        if x[s] and x[None]:
+            out[crop] = {"poor": sum(p for p, _y in x[s]), "harvests": len(x[s]), "years": len({y for _p, y in x[s]}), "poor_without": sum(p for p, _y in x[None]), "harvests_without": len(x[None])}
     return out
 
 

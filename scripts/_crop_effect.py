@@ -71,7 +71,8 @@ TRADE = {"corn": ("maize", None), "wheat": ("wheat", None), "rice": ("rice", Non
          "barley": ("barley", None), "sorghum": ("sorghum", None), "millet": ("millet", None), "palm_oil": ("palmoil", "palm oil"),
          "sugarcane": ("sugar", "sugar"), "coffee": ("coffee", None), "cocoa": ("cocoa", None), "tea": ("tea", None),
          "bananas": ("bananas", None), "potatoes": ("potatoes", None), "groundnuts": ("groundnuts", None), "cassava": ("cassava", None),
-         "sunflower": ("sunoil", "sunflower oil"), "rapeseed": ("rapeoil", "rapeseed oil"),
+         "sunflower": ("sunoil", "sunflower oil"), "rapeseed": ("rapeoil", "rapeseed oil"), "oranges": ("citrus", "all citrus fruit"),
+         **{c: (c, None) for c in ("apples", "pears", "strawberries", "lemons_limes", "grapefruit", "mangoes", "pineapples", "coconuts", "cashews", "dates")},
          **{c: ("pulses", "all pulses") for c in ("beans", "peas", "chickpeas", "lentils", "cowpeas")}}
 GROWN = {"palm_oil": "oil palm fruit", "sugarcane": "cane", "sugar_beet": "beet"}        # what the harvest figure weighs
 SIDE_WORD = {"dry": "dry", "wet": "wet", "hot": "hot", "cold": "cold"}

@@ -90,7 +90,7 @@ RULES = {
 
 STAGE_WORD = {"soybeans": {"grain fill": "pod fill", "flowering": "flowering"},
               "cotton": {"grain fill": "boll fill"}, "groundnuts": {"grain fill": "pod fill"}}
-CROP_WORD = {"corn": "maize", "soybeans": "soy", "palm_oil": "palm oil", "sugarcane": "sugarcane"}
+CROP_WORD = {"corn": "maize", "soybeans": "soy", "palm_oil": "palm oil", "sugarcane": "sugarcane", "lemons_limes": "lemons and limes"}
 
 
 def vhi_class(v):
@@ -146,7 +146,8 @@ def fire_class(now, last_year):
     return {"class": k, "class_label": FIRE_LABEL[k], "colour": FIRE_COLOURS[k]}
 
 
-TREE = {"palm_oil", "cocoa", "coffee", "tea", "rubber", "bananas", "plantains"}
+TREE = {"palm_oil", "cocoa", "coffee", "tea", "rubber", "bananas", "plantains",
+        "apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts", "dates"}
 DRY_STANDING = {"wheat", "barley", "oats", "rye", "maize", "corn", "sorghum", "millet", "soybeans", "sunflower", "rapeseed", "cotton",
                 "beans", "peas", "chickpeas", "lentils", "cowpeas"}
 

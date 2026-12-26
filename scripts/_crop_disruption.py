@@ -32,7 +32,8 @@ CROPS_OF = {"maize": ["maize"], "corn": ["maize"], "wheat": ["wheat"], "rice": [
             "sorghum": ["sorghum"], "sugar": ["sugarcane", "sugar_beet"], "palm_oil": ["palm_oil"], "palm oil": ["palm_oil"], "coffee": ["coffee"],
             "cocoa": ["cocoa"], "tea": ["tea"], "cotton": ["cotton"], "potatoes": ["potatoes"], "bananas": ["bananas"], "groundnuts": ["groundnuts"],
             "sunoil": ["sunflower"], "rapeoil": ["rapeseed"], "soyoil": ["soybeans"], "maize and maize meal": ["maize"],
-            "oilseeds": ["soybeans", "sunflower", "rapeseed"], "pulses": ["beans", "peas", "chickpeas", "lentils", "cowpeas"], "cassava": ["cassava"]}
+            "oilseeds": ["soybeans", "sunflower", "rapeseed"], "pulses": ["beans", "peas", "chickpeas", "lentils", "cowpeas"], "cassava": ["cassava"],
+            "citrus": ["oranges", "lemons_limes", "grapefruit"], **{c: [c] for c in ("apples", "pears", "strawberries", "oranges", "lemons_limes", "grapefruit", "mangoes", "pineapples", "coconuts", "cashews", "dates", "chia")}}
 
 
 def _crops(names):

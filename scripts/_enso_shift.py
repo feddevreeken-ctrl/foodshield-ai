@@ -42,8 +42,13 @@ def move(p, shift):
     return min(0.95, 1 / (1 + math.exp(-q)))
 
 
+def own(rec):
+    """Has this crop itself suffered? 7 or more harvests in such years, poor ones 1.5 times as common as without (build_enso_shift.by_crop)."""
+    return bool(rec) and rec["harvests"] >= 7 and rec["poor"] / rec["harvests"] >= 1.5 * rec["poor_without"] / rec["harvests_without"]
+
+
 def live(ref, iso, crop, lat, oni):
     """{shift, state, name, record} for a region today, or None where El Nino has no proven effect or is not on."""
     g, s = group(iso, crop, lat), state(oni)
     got = ((ref["groups"].get(g) or {}).get(s) or {}) if g and s else {}
-    return {"group": g, "state": s, "name": GROUPS[g]["name"], "oni": oni, **{k: got[k] for k in ("shift", "record")}} if got.get("used") else None
+    return {"group": g, "state": s, "name": GROUPS[g]["name"], "oni": oni, **{k: got[k] for k in ("shift", "record")}, "crop": (got.get("crops") or {}).get(crop)} if got.get("used") else None

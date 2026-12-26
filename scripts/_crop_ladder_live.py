@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import _crop_ladder as CL
 import _crop_stress as CS
+import _enso_shift as E
 import _harvest_chance as HC
 
 STEP_DAYS = 28                                         # "about four weeks earlier"
@@ -97,7 +98,8 @@ def why_b(reads, step, capped, planting=False):
         n = next((n for n in (1, 0) if reads[n] and CL.raw_b(reads[n], reads[n - 1] if n else None) >= step), None)
         if n is not None:
             text, side = why_b([None, None][:2 - n] + reads[:n + 1], step, False, planting) if n else why_b([None, reads[0]], step, False, planting)
-            return f"{'Four' if n else 'Eight'} weeks ago: {text[0].lower()}{text[1:]} {BETTER}", side
+            text = text.replace(" are weaker", " were weaker").replace(" is weaker", " was weaker").replace(" for this week", " for the week").replace(", and weak four weeks ago too", ", and weak four weeks before that too")
+            return f"{'Four' if n else 'Eight'} weeks ago {text[0].lower()}{text[1:]} {BETTER}", side
     bits = []
     weak = CL.plant_points(r["plants"])
     if weak and not (r["irrigated"] >= CL.IRRIGATED and weak < 2):
@@ -128,7 +130,7 @@ def assess(c):
         got = CL.year_round(c)
         if got:
             hit = got["level"] in CL.STEP and got["level"] != "none"
-            side = "cold" if got.get("frost") else "wet" if got["reason"].startswith("Flood water") else "dry"
+            side = got.get("sign") or ("cold" if got.get("frost") else "wet" if got["reason"].startswith("Flood water") else "dry")
             return finish({**base, "route": "C", "level": got["level"], "tested": bool(got["tested"]), "step_reason": got["reason"], "one_signal": hit,
                            "hazard": side if hit else None, "year": today.year, **{k: got[k] for k in ("months_of_effect", "phase", "as_of")}})
         # a region route C has no water record for: the older readings rule, which has no test behind it for these crops, stops at Monitor
@@ -152,6 +154,8 @@ def assess(c):
             step = CL.route_a(reads, ch.get("here", False), not closed and c["veg_day"].day < 14, before_harvest=lead > 0)
             p, u = next(r for r in reversed(reads) if r)[:2]
             out = {**base, "route": "A", "tested": True, "year": year, "p": round(p, 3), "hazard": "plants" if step else None}
+            if not closed and step > 1 and reads_plants_watered(c, ch):      # canals water this crop, the test comes from other countries: only plants in the lowest tenth say something
+                step = 1
             if closed:
                 return at_harvest({**out, "result": CL.STEPS[min(step, 4 if CL.over(3, p, u) else 2)], "step_reason": f"About {HC.round5(p)}% chance of a poor harvest, usual here is {HC.round5(u)}%. That is the last reading {'at' if lead == 0 else 'before'} harvest."}, st, cal, today)
             plain = reads_b(c, c["veg_day"], c["season_start"]) if not step and p > CL.DOUBT * u else None
@@ -194,16 +198,23 @@ def assess(c):
     text, side = why_b(reads, step, step == 2 and st != "planting" and CL.route_b(reads, "corn") >= 3, st == "planting")
     nino, seen = c.get("nino"), step
     if nino and not cal.get("disputed"):
-        step = CL.nino_step(0 if side == "wet" and step < 3 else step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100))
+        step = CL.nino_step(0 if side == "wet" and step < 3 else step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, E.own(nino.get("crop")) and CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100))
         step = max(step, seen)
     if step > seen:
         rec = nino["record"]
-        text = " ".join(x for x in (f"A {nino['state']} El Niño is on: with one, {rec['poor_pct']} of 100 harvests in {nino['name']} were poor in {rec['years']} harvest years, against {rec['without_pct']} without one.", text, "" if text else "It is too early to read this from the plants." if (cal["harvest"][0] - today.month) % 12 > 4 else "The plants do not show stress.") if x)
+        text = " ".join(x for x in (f"A {nino['state']} El Niño is on: with one, {rec['poor_pct']} of 100 harvests in {nino['name']} were poor in {rec['years']} harvest years, against {rec['without_pct']} without one.", text, "" if text else "It is too early to read this from the plants." if (cal["harvest"][0] - today.month) % 12 > 4 else "The plants are not clearly weaker than usual for the time of year.") if x)
         return finish({**base, "level": CL.STEPS[step], "step_reason": text, "hazard": "dry", "one_signal": not seen, "nino": "with stress" if seen else "alone", "year": today.year + (cal["harvest"][0] < today.month)})
     return finish({**base, "level": CL.STEPS[step], "step_reason": text, "hazard": side, "one_signal": bool(step) and text.count("; ") == 0, "year": today.year + (cal["harvest"][0] < today.month)})
 
 
 SETTLE_DAYS = 14
+
+
+def reads_plants_watered(c, ch):
+    if ch.get("here") or (c["sig"].get("irrigated_pct") or 0) / 100 < CL.IRRIGATED:
+        return False
+    rank = plant_ranks(c["rows"], [c["veg_day"]])[0] if c.get("veg_day") else None
+    return rank is None or rank > 10
 
 
 def settle(now, before, today):
