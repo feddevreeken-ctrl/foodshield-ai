@@ -208,6 +208,11 @@ def calendar_for(cals: dict, iso: str, crop: str, lat: float | None = None, lon:
     if base and base.get("plant") and base.get("harvest"):
         cal = {"plant": list(base["plant"]), "harvest": list(base["harvest"]), "source": base.get("source"),
                "note": base.get("note")}
+        if base.get("disputed"):   # sources disagree on the season: build_crop_signals holds such a row at Watch
+            cal["disputed"] = base["disputed"]
+        if _CR.SECOND_SEASONS.get(rid):
+            cal["others"] = [{**{k: r[k] for k in ("name", "plant", "harvest", "source", "note")},
+                              **({"disputed": cal["disputed"]} if cal.get("disputed") else {})} for r in _CR.SECOND_SEASONS[rid]]
         if is_winter_crop(crop, cal, lat):
             t = _winter_temps(lat, lon) if lon is not None else None
             if t:
@@ -240,6 +245,25 @@ def _month_start(y: int, m: int) -> date:
 
 def _month_end(y: int, m: int) -> date:
     return (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
+
+
+def live(cal: dict | None, today: date) -> dict | None:
+    """The calendar of the season to read today, for a crop grown more than once a year in one place. The main season while
+    it is in the field; another season (it carries a `name`) when the main one is out of the field, or is at harvest while
+    the other is already growing. With nothing in the field: the season that starts first."""
+    if not cal or not cal.get("others"):
+        return cal
+    def state(c):   # (stage today or None, start of this or the next season)
+        s = season_for(c, today)
+        return next((x["stage"] for x in s["stages"] if x["from"] <= today <= x["to"]), None), s["start"]
+    main, others = state(cal), [(state(c), c) for c in cal["others"]]
+    if main[0] == "harvest":
+        others = [x for x in others if x[0][0] not in (None, "planting", "harvest")]
+        return others[0][1] if others else cal
+    if main[0]:
+        return cal
+    field = [c for st, c in others if st[0] not in (None, "harvest")] or [c for st, c in others if st[0]]
+    return field[0] if field else min([(main, cal), *others], key=lambda x: x[0][1])[1]
 
 
 def season_for(cal: dict, today: date) -> dict | None:
@@ -649,7 +673,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     era5 = load_era5(EW_POINTS, 0)   # history on file only; new history is downloaded after the file is written
     before = previous_observed()
     def _start(pt) -> date:
-        cal = calendar_for(cals, pt[1], pt[2], pt[4], pt[5], pt[0])
+        cal = live(calendar_for(cals, pt[1], pt[2], pt[4], pt[5], pt[0]), today)
         season = season_for(cal, today) if cal else None
         start = today - timedelta(days=20)
         if cal and cal.get("perennial"):
@@ -664,7 +688,7 @@ def main(max_new: int | None = 2, max_new_era5: int | None = MAX_NEW_ERA5) -> in
     rows, errors, carried = [], 0, 0
     for pt, f in zip(EW_POINTS, fc):
         pid, iso, crop, area, lat, lon = pt
-        cal = calendar_for(cals, iso, crop, lat, lon, pid)
+        cal = live(calendar_for(cals, iso, crop, lat, lon, pid), today)
         perennial = bool(cal and cal.get("perennial"))
         season = season_for(cal, today) if cal else None
         row = {"id": pid, "iso": iso, "crop": crop, "area": area, "lat": lat, "lon": lon,

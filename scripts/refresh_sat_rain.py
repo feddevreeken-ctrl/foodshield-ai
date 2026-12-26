@@ -253,7 +253,7 @@ def main() -> None:
     cals = json.loads((DATA_DIR / "crop_calendars.json").read_text())["data"]
     seasons = {}
     for r in rows:
-        cal = EW.calendar_for(cals, r["iso"], r["crop"], rid=r["id"])
+        cal = EW.live(EW.calendar_for(cals, r["iso"], r["crop"], rid=r["id"]), today)
         s = EW.season_for(cal, today) if cal else None
         seasons[r["id"]] = (cal, s)
     need = set()
