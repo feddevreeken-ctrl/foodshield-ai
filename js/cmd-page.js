@@ -208,7 +208,7 @@
   var catOf = function (r) { var c = GROUP_OF[r.m.dataKey] || r.m.cat; return (GROUPS.find(function (g) { return g[1].indexOf(c) >= 0; }) || ['Other'])[0]; };
   /* The commodities the list shows, in its order. */
   function listed(rows, q) {
-    var mine = rows.filter(function (r) { return (!S.cat || q || catOf(r) === S.cat) && (!q || (title(r.m) + ' ' + r.m.dataKey + ' ' + r.m.key).toLowerCase().indexOf(q) >= 0); });
+    var mine = rows.filter(function (r) { return (!S.cat || q || catOf(r) === S.cat) && (!q || (title(r.m) + ' ' + r.m.dataKey + ' ' + r.m.key + ' ' + (((typeof COMMODITY_SYNONYMS !== 'undefined' && COMMODITY_SYNONYMS[r.m.key]) || []).join(' '))).toLowerCase().indexOf(q) >= 0); });
     var main = sorted(mine.filter(function (r) { return !TRADE_ONLY[r.m.dataKey] && (r.p || r.stopped || r.sup || r.supWait || (r.enso && r.enso.regs.length)); }));
     return { main: main, rest: mine.filter(function (r) { return main.indexOf(r) < 0; }).sort(function (a, b) { return title(a.m).localeCompare(title(b.m)); }), n: mine.length };
   }
@@ -418,7 +418,7 @@
   function addressed() {
     if (typeof readURLState !== 'function') return S.key;
     var s = readURLState(), q = s.tab === 'commodities' && !s.country && s.commodity ? s.commodity.replace(/[\s_-]+/g, '') : '';
-    var m = q && all().find(function (x) { return x.dataKey === q || x.key.toLowerCase().replace(/[\s_-]+/g, '') === q; });
+    var m = q && all().find(function (x) { return x.dataKey.replace(/[\s_-]+/g, '') === q || x.key.toLowerCase().replace(/[\s_-]+/g, '') === q; });
     return m ? m.dataKey : null;
   }
   /* The tab scrolls inside its own block, not the window. */

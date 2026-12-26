@@ -55,7 +55,7 @@ function readState(url) {
     if (b) {
       if (ps.tab === 'elnino') ps.tab = SLUG_ENSO[b] || 'elnino';
       else if (ps.tab === 'country') ps.country = countryFromSlug(b);
-      else if (ps.tab === 'commodities' && /^[a-z0-9-]+$/.test(b)) ps.commodity = b;
+      else if (ps.tab === 'commodities' && /^[a-z0-9_-]+$/.test(b)) ps.commodity = b;
     }
   }
   const q = url.searchParams;
@@ -100,7 +100,7 @@ export function headFor(url) {
   }
   if (s.commodity) {
     const key = s.commodity.replace(/[\s_-]+/g, '');
-    const hit = Object.entries(seo.commodities).find(([dk, nm]) => dk === key || nm.toLowerCase().replace(/[\s_-]+/g, '') === key);
+    const hit = Object.entries(seo.commodities).find(([dk, nm]) => dk.replace(/[\s_-]+/g, '') === key || nm.toLowerCase().replace(/[\s_-]+/g, '') === key);
     if (!hit) s.commodity = null;
     else if (name) title = hit[1] + ' · ' + title;
     else {

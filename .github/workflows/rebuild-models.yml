@@ -69,7 +69,7 @@ jobs:
           echo "== build_trade_matrix --if-changed"
           timeout 2400 python scripts/build_trade_matrix.py --if-changed </dev/null || failed+=("build_trade_matrix")
           # 2026-12-24: build_crop_stress_history (yields against past season weather) before build_crop_effects, which reads it
-          for s in build_commodity_flows_live build_chokepoints_live backtest_scenarios build_crop_stress_history build_crop_effects; do
+          for s in build_fruit_production build_commodity_flows_live build_chokepoints_live backtest_scenarios build_crop_stress_history build_crop_effects; do
             echo "== $s"
             (cd scripts && timeout 900 python $s.py </dev/null) || failed+=("$s")
           done

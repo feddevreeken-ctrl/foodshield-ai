@@ -29,8 +29,13 @@
     sheepgoat: ['Sheep and goat meat', 'Protein'], offal: ['Offal', 'Protein'], dairy: ['Dairy', 'Protein'], eggs: ['Eggs', 'Protein'],
     coffee: ['Coffee', 'Other'], tea: ['Tea', 'Other'], cocoa: ['Cocoa', 'Other'], bananas: ['Bananas', 'Other'], citrus: ['Citrus', 'Other'],
     apples: ['Apples', 'Other'], grapes: ['Grapes', 'Other'], wine: ['Wine', 'Other'], nuts: ['Tree nuts', 'Other'], spices: ['Spices', 'Other'],
-    vegetables: ['Vegetables', 'Other']
+    vegetables: ['Vegetables', 'Other'],
+    pears: ['Pears', 'Other'], strawberries: ['Strawberries', 'Other'], mangoes: ['Mangoes', 'Other'], pineapples: ['Pineapples', 'Other'],
+    coconuts: ['Coconuts', 'Other'], dates: ['Dates', 'Other'],
+    cashews: ['Cashews', 'Other'], lemons_limes: ['Lemons and limes', 'Other'], grapefruit: ['Grapefruit', 'Other']
   };
+  /* Already inside nuts or citrus: a row can be asked for by name, but lists and "All" leave it out. */
+  var PART = { cashews: 1, lemons_limes: 1, grapefruit: 1 };
   var GROUPS = ['Staples', 'Oils', 'Sugar', 'Protein', 'Other'];
   var PSD = { wheat: 'wheat', maize: 'corn', rice: 'rice', soybeans: 'soybeans', barley: 'barley', sorghum: 'sorghum', millet: 'millet' };
   var KIND_WORD = { reported: 'reported by the importer', mirror: 'reported by the exporter (mirror)', curated: 'published figure, curated atlas', modelled: 'modelled route' };
@@ -115,7 +120,7 @@
     var tm = fx('countryTrade') ? countryTrade(c.iso) : null;
     var side = (tm && tm[dir === 'export' ? 'exp' : 'imp']) || {};
     var keys = {};
-    Object.keys(side).forEach(function (k) { if (META[k]) keys[k] = 1; });
+    Object.keys(side).forEach(function (k) { if (META[k] && !PART[k]) keys[k] = 1; });
     if (side.vegoils && !side.sunoil && !side.rapeoil && !side.soyoil) keys.sunoil = 1;
     if (side.cassava && !side.roots) keys.roots = 1;
     Object.keys(PSD).forEach(function (k) { if (psdT(c.iso, k, dir)) keys[k] = 1; });

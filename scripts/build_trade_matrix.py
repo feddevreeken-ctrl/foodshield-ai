@@ -96,6 +96,16 @@ ITEMS = {
     "coconutoil":   ("Coconut oil", [252], "coconut (copra) oil"),
     "cassava":      ("Cassava", [125, 128], "fresh and dried cassava, product weight"),
     "millet":       ("Millet", [79], "grain"),
+    # 2026-12-26: fruit and nut pages. "lemons_limes" and "grapefruit" are also inside "citrus", cashews inside "nuts".
+    "pears":        ("Pears", [521], "fresh pears"),
+    "strawberries": ("Strawberries", [544], "fresh strawberries"),
+    "mangoes":      ("Mangoes", [571], "fresh mangoes, guavas and mangosteens, one FAOSTAT item"),
+    "pineapples":   ("Pineapples", [574], "fresh pineapples"),
+    "coconuts":     ("Coconuts", [249], "coconuts in shell"),
+    "dates":        ("Dates", [577], "dates"),
+    "cashews":      ("Cashews", [217, 230], "cashew nuts in shell and shelled, product weight"),
+    "lemons_limes": ("Lemons and limes", [497], "fresh lemons and limes"),
+    "grapefruit":   ("Grapefruit", [507], "fresh grapefruit and pomelos"),
 }
 # Fertilizers come from FAOSTAT's separate fertilizer trade matrix (same schema, its own bulk file).
 FERT_ITEMS = {
