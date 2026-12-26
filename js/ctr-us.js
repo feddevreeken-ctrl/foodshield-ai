@@ -63,15 +63,16 @@
     var R = { alert: 3, warning: 2, watch: 1 }; return L.sort(function (a, b) { return R[b.level] - R[a.level]; })[0] || null;
   }
   var stateHref = function (iso) { return typeof fsCountryHref === 'function' ? fsCountryHref(iso) : '?tab=country&country=' + iso; };
-  function stateList(byName) {
+  function stateList(byName, n) {
     var D = (U.d || {}).states || {}, L = Object.keys(D).filter(function (k) { return k !== 'DC'; }).map(function (k) { return { iso: 'US-' + k, n: D[k].name, w: (D[k].weeks || [])[0] }; }).sort(function (a, b) { return byName ? a.n.localeCompare(b.n) : (b.w ? b.w.d1 : -1) - (a.w ? a.w.d1 : -1) || a.n.localeCompare(b.n); });
-    return '<ul class="cus-st">' + L.map(function (x) {
+    var li = L.map(function (x) {
       var f = flags(x.n), v = x.w ? Math.round(x.w.d1) : null;
       return '<li><a class="fs-ent" data-country="' + x.iso + '" href="' + esc(stateHref(x.iso)) + '">' + esc(x.n) + '</a>' + (f && window.FSWarnMap ? '<span class="cus-f" title="' + esc(f.level.charAt(0).toUpperCase() + f.level.slice(1) + ': ' + (f.crop_label || f.crop)) + '">' + FSWarnMap.icon(f.level, 13) + '</span>' : '') + '<b>' + (v == null ? 'n/a' : v + '%') + '</b></li>';
-    }).join('') + '</ul>';
+    }), ul = function (a) { return '<ul class="cus-st">' + a.join('') + '</ul>'; };
+    return n && li.length > n ? ul(li.slice(0, n)) + '<details class="ctr-more"><summary>The other ' + (li.length - n) + ' states</summary><div class="ctr-more-body">' + ul(li.slice(n)) + '</div></details>' : ul(li);
   }
   function states() {
-    return '<h4>States by drought</h4><p class="cus-p">Share of each state in moderate drought or worse. A mark = a growing region there is flagged. Open a state for its own crops.</p>' + stateList(false);
+    return '<h4>States by drought</h4><p class="cus-p">Share of each state in moderate drought or worse. A mark = a growing region there is flagged. Open a state for its own crops.</p>' + stateList(false, 12);
   }
   /* The block for one country page; '' outside the US. redraw runs once when the three files land. */
   function html(c, redraw) {

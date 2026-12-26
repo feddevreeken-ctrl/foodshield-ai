@@ -1,8 +1,8 @@
 /* Country & Flows, 2026-12-22: the two pictures the page opens on. window.CtrSupply.
    spread(c, M)  the trade block beside the map: "What Egypt buys, and from whom" for an importer, "What Brazil sells, and to whom" for an
                  exporter (by tonnes on record). One bar per commodity, cut by partner share. A supplier carries the level mark when its crop is
-                 flagged and its own mark for an export measure in force; an export row names the flagged regions at home. The share through a
-                 chokepoint (modelled) is a line under its bar. Where shares cannot be stated the segments carry MT.
+                 flagged and its own mark for an export measure in force. One line under the bar says what is unusual (a flagged smaller supplier,
+                 a single sea route) and opens every partner on record. Where shares cannot be stated the segments carry MT.
    other(c, M)   the other side of its trade, lower on the page.
    peers(c)      "Against other countries": one row per measure, weakest first, against the typical country, the region and three neighbours.
                  No value is estimated; a measure without a current figure is named as missing.
@@ -20,16 +20,33 @@
   /* Width of a bar in px on this screen, to know which names fit. */
   function barWidth(wide) {
     var e = typeof document !== 'undefined' && document.getElementById ? document.getElementById('country-body') : null, w = Math.min(1280, e && e.clientWidth || 1280);
-    return w < 720 ? w : w < 1000 || wide || document.querySelector && document.querySelector('#ctr-now-snapshot .ch-none') ? w - 144 : (w - 40) / 2 - 144;
+    return w < 720 ? w : w < 1000 || wide || document.querySelector && document.querySelector('#ctr-now-snapshot .ch-none') ? w - 168 : (w - 40) / 2 - 168;
   }
-  var valOf = function (r, p) { return r.canState || p.kind === 'untraced' ? pct(p.t / r.t) : kt(p.t); };
-  var fits = function (r, p, f, W) { return String(p.other ? 'Others' : p.name).length * 6.9 + valOf(r, p).replace('&lt;', '<').length * 7.2 + 24 + (f ? (f.lv ? 18 : 0) + (f.measure ? 18 : 0) : 0) <= p.t / r.t * W; };
-  function segment(r, p, M, W) {
-    var sh = p.t / r.t, f = CtrFlows.flagFor(M, r, p), ut = p.kind === 'untraced', mir = p.kind === 'mirror', mod = p.kind === 'modelled';
-    var cls = 'sp-s' + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : mir || mod ? ' is-d' : '');
-    var tip = p.name + ': ' + kt(p.t).replace(/&lt;/g, '<') + (r.canState ? ', ' + Math.round(sh * 100) + '%' : '') + (mir ? ' (reported by the partner)' : mod ? ' (modelled)' : ut ? ' (USDA total less the partner flows on record)' : '') + (f ? '. ' + f.text : '');
-    return '<li class="' + cls + '" style="flex-grow:' + Math.max(sh, 0.004).toFixed(4) + '" title="' + esc(tip) + '">'
-      + (fits(r, p, f, W) ? '<span class="sp-n">' + (f ? f.mark : '') + esc(p.other ? 'Others' : p.name) + ' <b>' + valOf(r, p) + '</b></span>' : '<span class="fe-sr">' + esc(p.name) + ' ' + valOf(r, p) + '</span>') + '</li>';
+  /* Whole percentages of one bar that add up to 100. Rounding differences go to the parts `pin` does not protect, where one point moves the
+     figure least, so a supplier named elsewhere on the page keeps its own rounded share. null where shares cannot be stated. */
+  function shares(r, L, pin) {
+    if (!r.canState) return L.map(function () { return null; });
+    var x = L.map(function (p) { return 100 * p.t / r.t; }), v = x.map(Math.round), d = 100 - v.reduce(function (s, n) { return s + n; }, 0), up = d > 0 ? 1 : -1;
+    var held = function (i) { return pin && pin(L[i]) ? 1 : 0; };
+    L.map(function (p, i) { return i; }).filter(function (i) { return up > 0 || v[i] > 0; }).sort(function (a, b) { return held(a) - held(b) || up * ((x[b] - v[b]) - (x[a] - v[a])); })
+      .slice(0, Math.abs(d)).forEach(function (i) { v[i] += up; });
+    return v;
+  }
+  var word = function (r, p, v) { return v == null ? kt(p.t) : v < 1 ? '&lt;1%' : v + '%'; };
+  var fits = function (name, val, f, p, r, W) { return name.length * 6.9 + val.replace('&lt;', '<').length * 7.2 + 24 + (f ? (f.lv ? 18 : 0) + (f.measure ? 18 : 0) : 0) <= p.t / r.t * W; };
+  /* What the bar draws: at most three partners whose name fits on their own part, everybody else as one part, and an untraced remainder. */
+  function drawn(r, M, W) {
+    var bs = CtrFlows.bands(r), named = bs.filter(function (p) { return !p.other && p.kind !== 'untraced'; }), ut = bs.filter(function (p) { return p.kind === 'untraced'; }), top = [];
+    named.some(function (p, i) { if (i > 2 || i && (p.t < 0.05 * r.t || !fits(p.name, r.canState ? '99%' : kt(p.t), CtrFlows.flagFor(M, r, p), p, r, W))) return true; top.push(p); return false; });
+    var rest = bs.filter(function (p) { return top.indexOf(p) < 0 && ut.indexOf(p) < 0; }), t = rest.reduce(function (s, p) { return s + p.t; }, 0);
+    var soft = rest.reduce(function (s, p) { return s + (p.kind === 'mirror' || p.kind === 'modelled' ? p.t : 0); }, 0);
+    return top.concat(t > 0 ? [{ name: 'Others', kind: soft > t / 2 ? 'mirror' : 'reported', t: t, other: true }] : [], ut);
+  }
+  function segment(r, p, v, M, W) {
+    var f = CtrFlows.flagFor(M, r, p), ut = p.kind === 'untraced', soft = p.kind === 'mirror' || p.kind === 'modelled', val = word(r, p, v);
+    var tip = p.name + ': ' + (kt(p.t) + (v == null ? '' : ', ' + val)).replace(/&lt;/g, '<') + (soft ? p.other ? ' (mostly reported by the partners)' : ' (reported by the partner)' : ut ? ' (USDA total less the partner flows on record)' : '') + (f ? '. ' + f.text : '');
+    return '<li class="sp-s' + (p.other ? ' is-o' : '') + (ut ? ' is-ut' : soft ? ' is-d' : '') + '" style="flex-grow:' + Math.max(p.t / r.t, 0.004).toFixed(4) + '" title="' + esc(tip) + '">'
+      + (fits(p.name, val, f, p, r, W) ? '<span class="sp-n">' + (f ? f.mark : '') + esc(p.name) + ' <b>' + val + '</b></span>' : '<span class="fe-sr">' + esc(p.name) + ' ' + val + '</span>') + '</li>';
   }
   /* The country's own crop behind an export row: its level now, where, and the part of world exports it stands for. */
   function home(c, r) {
@@ -40,23 +57,41 @@
     return { world: r.key === 'pulses' ? 0 : w, tracked: true, lv: R[0] ? R[0].level : '', where: R.slice(0, 2).map(function (g) { return CtrFlowMap.place(g).replace(/\s*\([^)]*\)/g, ''); }), more: Math.max(0, R.length - 2) };
   }
   var LV = { watch: 1, warning: 2, alert: 3 }, capW = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  /* 26 Dec 2026 (owner: "very cluttered"): the bar names the main partners; one short line under it says what is unusual and opens the rest. */
   function row(c, r, M, W) {
-    var bs = CtrFlows.bands(r), notes = [], h = home(c, r);
-    bs.forEach(function (p) {
-      var f = CtrFlows.flagFor(M, r, p);
-      if (f) notes.push('<a href="#ctr-s-stress">' + f.mark + '<span>' + esc(p.name) + ': ' + esc(f.lv ? f.text : f.text.charAt(0).toLowerCase() + f.text.slice(1)) + '</span></a>');
+    if (r.low) W -= 92;   /* the bar stops short of the full width: how much is missing is not known */
+    var D = drawn(r, M, W), dv = shares(r, D, function (p) { return !p.other; }), imp = r.dir === 'import', h = home(c, r), G = imp ? routes(c, r) : [], says = [];
+    /* the full list: every partner on record with 1% or more, then the remainder */
+    var A = r.partners.filter(function (p) { return p.t >= 0.01 * r.t; }), left = r.t - (r.untraced || 0) - A.reduce(function (s, p) { return s + p.t; }, 0);
+    if (left > 0.5) A = A.concat({ name: 'All others', kind: 'reported', t: left, other: true });
+    if (r.untraced > 0.5) A = A.concat({ name: 'Not traced', kind: 'untraced', t: r.untraced });
+    var shown = function (p) { return D.some(function (d) { return !d.other && d.iso === p.iso; }); }, av = shares(r, A, function (p) { return p.iso && (shown(p) || CtrFlows.flagFor(M, r, p)); });
+    if (!fits(D[0].name, word(r, D[0], dv[0]), CtrFlows.flagFor(M, r, D[0]), D[0], r, W)) says.push(esc(D[0].name) + ' ' + word(r, D[0], dv[0]));
+    A.forEach(function (p, i) {
+      var f = p.iso && CtrFlows.flagFor(M, r, p); if (!f) return;
+      if (f.lv && !shown(p)) says.push(f.mark + esc(p.name) + ' ' + word(r, p, av[i]) + ', flagged');
+      if (f.measure) says.push(esc(p.name) + ' limits exports');
     });
-    if (h && h.lv) notes.push('<a href="#ctr-s-effect">' + (window.FSWarnMap ? FSWarnMap.icon(h.lv, 13) : '') + '<span>' + capW(h.lv) + ' at home in ' + esc(h.where.join(h.more ? ', ' : ' and ')) + (h.more ? ' and ' + h.more + ' more' : '') + '</span></a>');
-    /* A partner whose name does not fit its part of the bar is named under it, in the same order. */
-    var rest = bs.filter(function (p) { return p.t / r.t >= 0.01 && !fits(r, p, CtrFlows.flagFor(M, r, p), W); }).map(function (p) { return esc(p.other ? p.kind === 'mirror' ? 'others, reported by the partner' : p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name) + ' ' + valOf(r, p); });
-    var rt = r.dir === 'import' ? route(c, r) : '';
-    return '<div class="sp-row"><div class="sp-c"><b>' + esc(r.label) + '</b><span>' + kt(r.t) + ', ' + esc(r.year || 'year unavailable') + '</span>' + (h && h.world >= 1 ? '<span class="sp-wd">' + Math.round(h.world) + '% of world exports</span>' : '') + '</div>'
-      + '<ul class="sp-b" aria-label="' + esc(r.label + (r.dir === 'export' ? ' exports by buyer' : ' imports by supplier')) + '">' + bs.map(function (p) { return segment(r, p, M, W); }).join('') + '</ul>' + (notes.length || rt || rest.length ? '<p class="sp-w">' + (rest.length ? '<span class="sp-rest">' + rest.join(', ') + '</span>' : '') + notes.join('') + rt + '</p>' : '') + '</div>';
+    if (h && h.world >= 1) says.push(Math.round(h.world) + '% of world exports in ' + esc(r.year));
+    if (h && h.lv) says.push((window.FSWarnMap ? FSWarnMap.icon(h.lv, 13) : '') + capW(h.lv) + ' at home');
+    G.forEach(function (g) { says.push(Math.round(g.share) + '% ' + (g.noalt ? 'by one sea route' : 'via ' + esc(g.name))); });
+    if ((r.gap || []).length) says.unshift('Counted from what exporters reported; ' + esc(CtrScore.words(r.gap.slice(0, 2).map(function (g) { return g.name; }).concat(r.gap.length > 2 ? r.gap.length - 2 + ' more' : []))) + ' did not report.');
+    var more = A.filter(function (p) { return p.iso && !shown(p); }).length, tail = more ? 'and ' + more + ' more' : A.length > 1 || says.length || r.now && r.partners.length ? 'details' : '';
+    var li = A.map(function (p, i) {
+      var f = p.iso && CtrFlows.flagFor(M, r, p);
+      return '<li><span>' + esc(p.name) + (p.kind === 'mirror' ? ' <small>reported by the partner</small>' : p.kind === 'modelled' ? ' <small>modelled</small>' : '') + '</span><b>' + (av[i] == null ? '' : word(r, p, av[i])) + '</b><span>' + kt(p.t) + '</span>' + (f ? '<a href="#ctr-s-stress">' + f.mark + '<span>' + esc(f.text) + '</span></a>' : '') + '</li>';
+    }).join('');
+    var note = (h && h.lv ? '<p><a href="#ctr-s-effect">' + capW(h.lv) + ' at home in ' + esc(h.where.join(h.more ? ', ' : ' and ')) + (h.more ? ' and ' + h.more + ' more' : '') + '</a></p>' : '')
+      + G.map(function (g) {
+        var from = A.filter(function (p) { return g.loaders.indexOf(p.iso) >= 0; }).map(function (p) { return p.name; });
+        return '<p class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '.' + (from.length ? ' That is the wheat from '.replace('wheat', esc(r.label.toLowerCase())) + esc(CtrScore.words(from)) + '.' : '') + ' Route modelled from geography' + (g.year ? ', shares from ' + esc(g.year) + ' trade' : '') + '.</p>';
+      }).join('')
+      + ((r.gap || []).length ? '<p>' + esc(c.name) + ' did not report this trade, and neither did ' + esc(r.gap.map(function (g) { return g.name; }).join(' or ')) + ', so any sales from there are missing and the total is a lower bound.' + r.gap.filter(function (g) { return g.est; }).map(function (g) { return ' FoodShield\'s own estimate for ' + esc(g.name) + ' is ' + Math.round(100 * g.est) + '% of imports (modelled).'; }).join('') + '</p>' : '');
+    return '<div class="sp-row"><div class="sp-c"><b>' + esc(r.label) + '</b><span>' + (r.now ? kt(r.now.t) + ', ' + r.now.season + '</span>' + (r.partners.length ? '<span>' + (imp ? 'suppliers' : 'buyers') + ' in ' + esc(r.year) + '</span>' : '') : (r.low ? 'at least ' : '') + kt(r.t) + ', ' + esc(r.year || 'year unavailable') + '</span>') + '</div>'
+      + '<ul class="sp-b" aria-label="' + esc(r.label + (imp ? ' imports by supplier' : ' exports by buyer')) + '">' + D.map(function (p, i) { return segment(r, p, dv[i], M, W); }).join('') + (r.low ? '<li class="sp-u">rest unknown</li>' : '') + '</ul>'
+      + (tail ? '<details class="sp-w"><summary>' + says.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '<span class="sp-more">' + tail + '<span class="fe-sr"> on ' + esc(r.label.toLowerCase()) + '</span></span></summary><ul class="sp-all">' + li + '</ul>' + (r.now && r.partners.length ? '<p>These flows add up to ' + (r.low ? 'at least ' : '') + kt(r.t) + ' in ' + esc(r.year) + ' (FAOSTAT).' + (r.key === 'wheat' ? ' The USDA total also counts flour.' : '') + '</p>' : '') + note + '</details>' : '') + '</div>';
   }
-  function route(c, r) {
-    var G = window.CtrFlowMap && CtrFlowMap.routes ? CtrFlowMap.routes(c).filter(function (x) { return x.commodity === r.key; }) : [];
-    return G.map(function (g) { return '<span class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '</span>'; }).join('');
-  }
+  function routes(c, r) { return window.CtrFlowMap && CtrFlowMap.routes ? CtrFlowMap.routes(c).filter(function (x) { return x.commodity === r.key; }) : []; }
   /* 25 Dec 2026: an importer's page leads with what it buys and from whom, an exporter's with what it sells and to whom. By tonnes on record. */
   var tons = function (l) { return (l || []).reduce(function (s, r) { return s + r.t; }, 0); };
   function sells(c) { var pk = CtrFlows.pick(c); return tons(pk.allEx) > tons(pk.allIm); }
@@ -74,18 +109,23 @@
     if (imp && window.FSEffect) FSEffect.suppliers(c.iso).forEach(function (s) { var r = all.find(function (x) { return x.key === s.key; }); if (r && L.indexOf(r) < 0 && add.indexOf(r) < 0 && r.t >= 0.01 * L[0].t) add.push(r); });
     if (!L.length) return '<p class="ctr-note">No recorded ' + dir + ' rows for ' + esc(c.name) + '.</p>';
     add = add.slice(0, 3);
-    var bs = [].concat.apply([], L.concat(add).map(function (r) { return CtrFlows.bands(r); })), has = function (k) { return bs.some(function (p) { return p.kind === k; }); };
-    var ms = L.concat(add).some(function (r) { return CtrFlows.bands(r).some(function (p) { var f = CtrFlows.flagFor(M, r, p); return f && f.measure; }); });
-    var meta = (typeof LIVE !== 'undefined' && LIVE.chokepoint_flows && LIVE.chokepoint_flows._meta) || {}, rd = dt(meta.live_refreshed_at || meta.generated), rt = imp && L.concat(add).some(function (r) { return route(c, r); });
+    var all4 = L.concat(add), has = function (k) { return all4.some(function (r) { return r.partners.some(function (p) { return p.kind === k && p.t >= 0.01 * r.t; }); }); };
+    var fl = [].concat.apply([], all4.map(function (r) { return r.partners.map(function (p) { return CtrFlows.flagFor(M, r, p); }); })).filter(Boolean), on = window.FSEffect ? FSEffect.flagged().map(function (x) { return x.as_of; }).filter(Boolean).sort().pop() : '';
+    var now = all4.some(function (r) { return r.now; }), fao = all4.some(function (r) { return r.partners.length; });
     var draw = function (l) { return l.map(function (r) { return row(c, r, M, W); }).join(''); };
     return '<div class="sp">' + draw(L) + '</div>' + (add.length ? '<details class="ctr-more"><summary>' + add.length + ' smaller import' + (add.length === 1 ? '' : 's') + ' with a flagged supplier</summary><div class="ctr-more-body"><div class="sp">' + draw(add) + '</div></div></details>' : '')
-      + '<p class="sp-key">FAOSTAT, share by ' + (imp ? 'supplier' : 'buyer') + (has('mirror') || has('modelled') ? '; dashed = ' + [has('mirror') ? 'reported by the partner' : '', has('modelled') ? 'modelled' : ''].filter(Boolean).join(' or ') : '') + (has('untraced') ? '; hatched = USDA total less the partner flows on record' : '')
-      + '. ' + (imp ? 'A mark = that crop is flagged there' + (ms ? '; barred circle = export measure in force' : '') + (M && M.ewAsOf ? ', ' + esc(dt(M.ewAsOf)) : '') + (rt ? '. Routes are modelled' + (rd ? ', ' + esc(rd) : '') : '') + '.' : '') + '</p>';
+      + '<p class="sp-key">' + (now ? 'Totals with a season: USDA forecast. ' : '') + (fao ? 'Shares: FAOSTAT ' + all4.filter(function (r) { return r.partners.length; }).map(function (r) { return String(r.year); }).filter(function (y, i, a) { return a.indexOf(y) === i; }).sort().join(' and ') + ', by volume' : 'USDA') + (has('mirror') || has('modelled') ? '; dashed = reported by the partner' + (all4.some(function (r) { return r.low; }) ? ', so shares of the whole are not known' : '') : '') + (all4.some(function (r) { return r.untraced > 0.5; }) ? '; hatched = no partner on record' : '') + '.'
+      + (fl.some(function (f) { return f.lv; }) ? ' A coloured mark = that crop is flagged there' + (on ? ', ' + esc(dt(on)) : '') + '.' : '') + (fl.some(function (f) { return f.measure; }) ? ' Barred circle = export limits in force.' : '') + '</p>';
+  }
+  /* How exposed, before the bars say through whom: the cereal import share, unless the headline above already gave it. */
+  function exposure(c, M) {
+    var s = window.CtrScore && CtrScore.buys(c); if (!s || !window.CtrReport || !CtrReport.headlineInfo || CtrReport.headlineInfo(c, M).kind === 'imports') return '';
+    return (THE.test(c.name) ? 'The ' : '') + esc(c.name) + ' ' + s.text + '.';
   }
   function spread(c, M) {
     var T = window.FSTrade;
     if (!T || !T.ready(c.iso)) return sec('What it buys and sells') + (typeof _cnWait === 'function' ? _cnWait('trade partners') : '');
-    var pk = CtrFlows.pick(c), out = sells(c), say = say1(c, out ? { imports: [], exports: pk.allEx.slice(0, 1) } : { imports: pk.imports, exports: [] });
+    var pk = CtrFlows.pick(c), out = sells(c), say = out ? say1(c, { imports: [], exports: pk.allEx.slice(0, 1) }) : exposure(c, M) || say1(c, { imports: pk.imports, exports: [] });
     return sec(title(c, out ? 'export' : 'import')) + (say ? '<p class="ctr-lead ch-ans">' + say + '</p>' : '') + (!out && M && M.loaded && window.FSEffect && window.CtrReport && CtrReport.supFact ? supNote(c, M) : '') + lines(c, M, out ? 'export' : 'import', 4);
   }
   /* The other side of its trade, lower on the page; '' where it is too small to matter. */
@@ -93,7 +133,7 @@
     var T = window.FSTrade; if (!T || !T.ready(c.iso)) return '';
     var pk = CtrFlows.pick(c), out = sells(c); if (out ? !pk.imports.length : !pk.exports.length) return '';
     var say = say1(c, out ? { imports: pk.imports, exports: [] } : { imports: [], exports: pk.exports });
-    return sec(title(c, out ? 'import' : 'export')) + '<p class="ctr-lead ch-ans">' + say + '</p>' + lines(c, M, out ? 'import' : 'export', 3, true);
+    return sec(title(c, out ? 'import' : 'export')) + '<p class="ctr-lead ch-ans">' + say + '</p>' + (out ? lines(c, M, 'import', 3, true) : '<details class="ctr-more"><summary>Its largest exports by buyer</summary><div class="ctr-more-body">' + lines(c, M, 'export', 3, true) + '</div></details>');
   }
 
   /* ---------- against other countries ----------
@@ -110,7 +150,7 @@
     { k: 'Risk score', us: 1, get: function (c) { return fin(c.fdrs_displayed) ? c.fdrs_displayed : c.fdrs; }, show: function (v) { return Math.round(v) + '/100'; }, year: function (c) { return yr(c.fdrs_displayed_at); }, why: function () { return 'FoodShield\'s own score, modelled.'; }, src: 'FoodShield, modelled' },
     { k: 'Food insecure people', us: 1, get: function (c) { return fin(c._usMmgFI) ? c._usMmgFI : null; }, show: function (v) { return v.toFixed(1) + '%'; }, year: function (c) { var f = typeof LIVE !== 'undefined' && LIVE.feeding_america && LIVE.feeding_america[c.iso]; return f && f.year; }, why: function () { return 'The share of people who cannot always afford enough food.'; }, src: 'Feeding America' },
     { k: 'Cereals bought abroad', get: function (c) { var s = CtrScore.importShare(c); return s ? 100 * s.ratio : null; }, show: function (v) { return Math.round(v) + '%'; }, year: function (c) { return yr(CtrScore.importShare(c).year); },
-      why: function (v) { return v >= 50 ? 'An export ban or a price jump abroad reaches it quickly.' : v >= 20 ? 'Trouble abroad hits part of its supply.' : 'It grows nearly all it needs, so trouble abroad hits it less.'; }, say: function (v, hi) { return 'it buys ' + Math.round(Math.min(v, 100)) + '% of its cereals abroad, ' + (hi ? 'a larger share than in' : 'a smaller share than in'); }, src: 'FAOSTAT food balances: imports as a share of wheat, maize and rice supply. Over 100% means part is sold on or stored' },
+      why: function (v) { return v >= 50 ? 'An export ban or a price jump abroad reaches it quickly.' : v >= 20 ? 'Trouble abroad hits part of its supply.' : 'It grows nearly all it needs, so trouble abroad hits it less.'; }, say: function (v, hi, c) { return (v > 100 ? 'it imported more cereals than it used in ' + yr(CtrScore.importShare(c).year) + ', ' : 'it bought ' + Math.round(v) + '% of its cereals abroad in ' + yr(CtrScore.importShare(c).year) + ', ') + (hi ? 'a larger share than in' : 'a smaller share than in'); }, src: 'FAOSTAT food balances: imports as a share of wheat, maize and rice supply. Over 100% means part is sold on or stored' },
     { k: 'Grain in store', inv: true, pool: function (c) { return !(CtrScore.stocks(c.iso) || {}).eu; }, get: function (c) { var s = CtrScore.stocks(c.iso); return s && s.ratio ? 100 * s.ratio : null; }, show: function (v) { return Math.round(v) + '%'; }, year: function (c) { return CtrScore.stocks(c.iso).year; },
       why: function (v, hi, c) { return (CtrScore.stocks(c.iso).eu ? 'The EU as a whole holds ' : 'Enough for ') + CtrScore.weeks(v / 100) + ' of use' + (hi ? ' if shipments stop.' : '.'); }, say: function (v, hi, c) { return (CtrScore.stocks(c.iso).eu ? 'the EU keeps ' : 'it keeps ') + CtrScore.weeks(v / 100) + ' of grain in store, ' + (hi ? 'less than in' : 'more than in'); }, src: 'USDA PSD: end-of-season stocks as a share of a year\'s use of wheat, maize and rice. EU members show the EU figure and are left out of the ranking' },
     { k: 'Food price rise, not adjusted for inflation', get: function (c) { return prov(c, 'fi').quality_flag === 'sourced' && fin(c.fi) ? c.fi : null; }, show: function (v) { return sg(v) + '%'; }, year: function (c) { return yr(prov(c, 'fi').as_of); }, when: function (c) { return dt(prov(c, 'fi').as_of); },
