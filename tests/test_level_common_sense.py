@@ -112,6 +112,13 @@ def test_frost_on_seedlings_and_heat_at_flowering():
                 assert got == "none", (c, w, side, got)
 
 
+def test_every_cited_frost_limit_can_give_a_level():
+    for c in CROPS:
+        lim = ((PANEL.get(RAW[c]) or {}).get("limits") or {}).get("cold")
+        for w in [x for x in STAGES if lim and ("any" in lim["stages"] or x in lim["stages"])]:
+            assert R[level(c, w, cold_nights={"points": 2, "basis": "observed"})] >= R["watch"], (c, w, lim["limit_c"])
+
+
 def test_standing_water_counts_where_it_kills_the_crop():
     for c in CROPS:
         assert (level(c, "middle", flood=True) != "none") == has(c, "middle", "flood"), c

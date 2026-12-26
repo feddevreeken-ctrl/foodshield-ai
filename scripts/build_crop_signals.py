@@ -135,6 +135,9 @@ Irrigated land (2026-12-26): where 75% or more of the crop's land is irrigated (
   forecast and a drought index are not scored, and vegetation counts only when severe (below 26). In such regions a poor harvest
   followed a moderate plant reading in 16 of 100 seasons and a dry month in 16, against 16 and 14 usually (1983-2012, 105 and 89
   cases; no better in 2013-2024). Too much rain, flood, heat and cold still count.
+Frost (2026-12-26): a cited frost limit counts at the stage it is for, also without a published yield rule beside it (coffee, maize,
+  soybeans, beans, potatoes, sugarcane had a limit that never gave a level). A temperature more than 15 C off both its
+  neighbouring days is an error in the file and is left out.
 A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest, and in Europe the
