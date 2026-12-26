@@ -280,9 +280,10 @@
         'CHIRPS v3 30-day rain, WMO SPI against 1991-2020, observed, to ' + dmy(last) + '. Box: the 2° crop box.',
         ['All SPI classes', RCLS.map(function (v) { return esc(v[1]) + ', ' + v[2] + ': <b>' + (byCls[v[0]] || 0) + '</b>'; })]) };
   }
-  /* Fires: VIIRS detections in the 2-degree box against the same 7 days last year. Higher = light brown, much higher = dark
+  /* Fires: VIIRS detections in the 2-degree box. Colour = the fire step (_hazard_ladder.py): more than the busiest of five earlier years.
+     Before 2026-12-26 it was against last year alone: Higher = light brown, much higher = dark
      brown; similar, lower and few are ticks; no last-year baseline gets no mark. Not a cropland count. */
-  var FSTEP = { higher: 1, much_higher: 2 };
+  var FSTEP = { watch: 1, monitor: 1, warning: 2, alert: 2 }, FWORD = { watch: 'Watch', monitor: 'Monitor', warning: 'Warning', alert: 'Alert' };
   function bFires() {
     var R = X.d.fires.regions || {}, CR = inCrop(), pts = [], seen = {}, last = '', n = [0, 0, 0], nob = 0, rk = [];
     Object.keys(R).forEach(function (id) {
@@ -290,23 +291,23 @@
       if (!ok(r.lat) || !ok(r.lon) || !ok(c)) return;
       if (r.to > last) last = r.to;
       if (!r.class || r.class === 'no_baseline' || r.class === 'no_reading') { nob++; return; }
-      var s = FSTEP[r.class] || 0, b = r.box || {}, k = [b.s, b.n, b.w, b.e].join(), dl = ok(r.last_year_7d) ? c - r.last_year_7d : null;
+      var lv = (r.ladder || {}).level, s = FSTEP[lv] || 0, b = r.box || {}, k = [b.s, b.n, b.w, b.e].join(), top = r.busiest_week_5y, dl = ok(top) ? c - top : null, why = (r.crop_risk || {}).why;
       /* Every region counts (the rail counts regions); regions sharing a box share its count and draw it once. */
       n[s]++;
       var col = s === 2 ? '#d6451f' : '#f0a24a', cr = CR && CR[r.id || id];
-      if (s && cr) rk.push(flagRow(cr, s === 2 ? 0 : 1, col, r.class_label || r.class, c + ' fires' + (ok(r.last_year_7d) ? ', ' + r.last_year_7d + ' last year' : '')));
+      if (s && cr) rk.push(flagRow(cr, s === 2 ? 0 : 1, col, FWORD[lv], c + ' fires' + (ok(top) ? ', at most ' + top + ' in five earlier years' : '')));
       if (seen[k]) return; seen[k] = 1;
-      if (!s) { pts.push(tick(r, id, c + ' fires in 7 days, ' + (r.class_label || ''))); return; }
+      if (!s) { pts.push(tick(r, id, c + ' fires in 7 days' + (ok(top) ? ', at most ' + top + ' in a week in five earlier years' : ''))); return; }
       pts.push({ id: r.id || id, lat: r.lat, lon: r.lon, box: cropBox(r), col: s === 2 ? '#d6451f' : '#f0a24a', flag: true, fire: true, much: s === 2, pri: s * 1e6 + (dl || 0), lab: true, lrank: dl || 0, delta: dl,
-        label: plc(r) + ', ' + cropName(r.crop), val: c + ' fires' + (r.last_year_7d >= 1 && c / r.last_year_7d >= 2 ? ', ' + Math.round(c / r.last_year_7d) + 'x last year' : ok(r.last_year_7d) ? ', ' + r.last_year_7d + ' last year' : ''), plain: ttl(r) + ': ' + c + ' fires in 7 days',
-        tip: tip(ttl(r), (dl != null ? sgn(dl, 0) + ' vs last year' : c + ' detections'), col,
-          [c + ' fire detections in 7 days' + (ok(r.last_year_7d) ? '; same 7 days last year: ' + r.last_year_7d : '') + (r.class_label ? ' (' + r.class_label + ')' : ''),
+        label: plc(r) + ', ' + cropName(r.crop), val: c + ' fires' + ', ' + FWORD[lv], plain: ttl(r) + ': ' + c + ' fires in 7 days',
+        tip: tip(ttl(r), 'Fires: ' + FWORD[lv], col,
+          [c + ' fire detections in 7 days' + (ok(top) ? '; busiest week at this time of year in the last five years: ' + top : '') + (why ? '. ' + String(why).charAt(0).toUpperCase() + String(why).slice(1) : ''),
            'Counted in the 2° box around the region point, not on a cropland map: forest, grass, flares and towns are in the box.', '7 days to ' + dmy(r.to)],
           'NASA FIRMS VIIRS NOAA-20, observed by satellite' + kept('fires')) });
     });
     return { pts: pts, count: n[1] + n[2], rank: rk, stat: { read: n[0] + n[1] + n[2], flagged: n[1] + n[2], total: CR ? Object.keys(CR).length : n[0] + n[1] + n[2] + nob },
-      line: legend([sw('#d6451f', 'Far more fires than last year', n[2]), sw('#f0a24a', 'More fires than last year', n[1]), tickRow('Similar, fewer or few fires', n[0]),
-      noRow('No mark: no last-year baseline yet', (CR ? Object.keys(CR).length - n[0] - n[1] - n[2] : nob) || null)], 'NASA FIRMS VIIRS, 7 days to ' + dmy(X.d.fires.data_date || last) + ', against the same week last year. Counts are growing regions; regions sharing a box draw it once. Box: the 2° count box, not cropland.') };
+      line: legend([sw('#d6451f', 'Warning or Alert: at least twice the busiest week of five years', n[2]), sw('#f0a24a', 'Watch or Monitor: above that week', n[1]), tickRow('Not above it', n[0]),
+      noRow('No mark: no earlier years to compare', (CR ? Object.keys(CR).length - n[0] - n[1] - n[2] : nob) || null)], 'NASA FIRMS VIIRS, 7 days to ' + dmy(X.d.fires.data_date || last) + ', against this time of year in the last five years. Steps are FoodShield judgement, beside the crop level. Counts are growing regions; regions sharing a box draw it once. Box: the 2° count box, not cropland.') };
   }
   /* Floods (2026-12-22, owner: "flood tab it doesnt show anything when you click"): the growing regions whose 2-degree box holds
      flood water in the daily satellite scan (flood_hotspots.json crop_regions). Near the crop, not proven on the fields. */
@@ -314,13 +315,13 @@
     var F = X.d.fhot || {}, CR = inCrop() || {}, pts = [], rk = [], col = '#4d9dff';
     (F.crop_regions || []).forEach(function (h) {
       var c = CR[h.id]; if (!c || !ok(c.lat) || !ok(c.lon)) return;
-      var word = c.stage && c.stage !== 'off season' ? c.stage : 'off season', val = 'flood water, ' + word;
-      rk.push(flagRow(c, word === 'off season' ? 1 : 0, col, 'flood water nearby', '', 'wet'));
+      var word = c.stage && c.stage !== 'off season' ? c.stage : 'off season', lv = (h.ladder || {}).level, x = h.usual_max_px >= 1 ? h.water_px / h.usual_max_px : 0, more = x >= 2 ? Math.round(x) + ' times the wettest of the last five years' : 'more than in the last five years', val = (FWORD[lv] || 'Flood water') + ', ' + word;
+      rk.push(flagRow(c, word === 'off season' ? 1 : 0, col, FWORD[lv] || 'more flood water', x >= 2 ? Math.round(x) + 'x the wettest of 5 years' : '', 'wet'));
       pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, outline: true, weight: 2, flag: true, pri: h.flood_px, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: val,
-        plain: ttl(c) + ': flood water in the 2-degree box', tip: tip(ttl(c), 'Flood water nearby', col, ['Crop stage: ' + word, 'Seen within about 100 km of the region point. It can be a river, a wetland or a reservoir, so it is not proof of flooded fields.', '3 days to ' + dmy(F.date)], 'NASA VIIRS flood product, observed by satellite' + kept('fhot')) });
+        plain: ttl(c) + ': more flood water than usual in the 2-degree box', tip: tip(ttl(c), 'Flood water: ' + (FWORD[lv] || 'more than usual'), col, ['Water in the box: ' + more + ', in these weeks', 'Crop stage: ' + word, 'Seen within about 100 km of the region point. It can be a river, a wetland or a reservoir, so it is not proof of flooded fields.', '3 days to ' + dmy(F.date)], 'NASA VIIRS flood product, observed by satellite' + kept('fhot')) });
     });
     return { pts: pts, count: rk.length, rank: rk, stat: { flagged: rk.length, total: Object.keys(CR).length - (F.unscanned_regions || []).length, unread: (F.unscanned_regions || []).length, date: F.date, ready: Array.isArray(F.crop_regions) },
-      line: legend([sw(col, 'Growing region with flood water in its box', rk.length, 'is-o')], 'NASA VIIRS, 3 days to ' + dmy(F.date) + ', observed. Water near the crop area, not proof of flooded fields.' + ((F.unscanned_regions || []).length ? ' ' + F.unscanned_regions.length + ' regions not read: winter snow looks like water, or no image.' : '')) };
+      line: legend([sw(col, 'Growing region with more flood water in its box than in five earlier years', rk.length, 'is-o')], 'NASA VIIRS, 3 days to ' + dmy(F.date) + ', observed. Water near the crop area, not proof of flooded fields.' + ((F.unscanned_regions || []).length ? ' ' + F.unscanned_regions.length + ' regions not read: winter snow looks like water, or no image.' : '')) };
   }
   /* Heat and Soil (court, 21 Dec 2026): ERA5 via Open-Meteo is read only at the early-warning points and is modelled, so
      these layers draw NO crop box: a small fixed-size dot with a dashed outline at each point that carries the indicator,
@@ -395,7 +396,7 @@
         'Each mark is one growing region. A bigger mark is a higher level, not a larger crop.',
         'Marks move a little so that none covers another. Zoom in for the exact place, and for the ' + ticks.toLocaleString('en-GB') + ' regions without a flag.',
         X.err.gdacs || !X.floods.length ? '' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' on ' + dm(X.m.gdacs.generated_at) + ' (GDACS).',
-        X.err.fires || !fire.length ? '' : pl(fire.length, 'region has', 'regions have') + ' more fires than last year: see the Fires layer.',
+        X.err.fires || !fire.length ? '' : pl(fire.length, 'region has', 'regions have') + ' more fires than in five earlier years: see the Fires layer.',
         'Sources: NOAA plant health, CHIRPS rain and ERA5 heat and soil, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '.'].filter(Boolean)]);
     return { pts: pts, count: count + X.floods.length, line: line };
   }

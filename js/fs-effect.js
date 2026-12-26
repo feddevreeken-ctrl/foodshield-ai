@@ -177,12 +177,12 @@
     return cap(t) + '.';
   }
   /* Conflict, strikes, export curbs and port trouble (data.disruption). Shown beside the level: they do not set it. */
-  var ALSO = { conflict: 'Conflict', curb: 'Export rule', strike: 'Strike news', logistics: 'Transport news', curb_news: 'Export news', policy: 'Policy news' };
+  var ALSO = { conflict: 'Conflict', curb: 'Export rule', strike: 'Strike news', logistics: 'Transport news', curb_news: 'Export news', policy: 'Policy news', storm: 'Storm' }, STEP = { watch: 'Watch', monitor: 'Monitor', warning: 'Warning', alert: 'Alert' };
   function disruptions(iso, crop) { var d = data(); return (((d && d.disruption) || {})[iso] || []).filter(function (i) { return !i.crops || i.crops.indexOf(crop) >= 0; }); }
   function also(iso, crop) {
     var L = disruptions(iso, crop).slice(0, 3); if (!L.length) return '';
     return '<ul class="fe-also" aria-label="Other risks, not part of the level">' + L.map(function (i) {
-      var t = esc(i.text); return '<li><b>' + esc(ALSO[i.kind] || 'Other') + ':</b> ' + (/^https?:/.test(i.url || '') && i.kind !== 'conflict' ? '<a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + t + '</a>' : t) + (i.kind === 'conflict' ? ' <span>ACLED, to ' + esc(day(i.date)) + '</span>' : ''); }).join('</li>') + '</li></ul>';
+      var t = esc(i.text); return '<li><b>' + esc(ALSO[i.kind] || 'Other') + (STEP[i.level] ? ', ' + STEP[i.level] : '') + ':</b> ' + (/^https?:/.test(i.url || '') && i.kind !== 'conflict' ? '<a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + t + '</a>' : t) + (i.kind === 'conflict' ? ' <span>ACLED, to ' + esc(day(i.date)) + '</span>' : ''); }).join('</li>') + '</li></ul>';
   }
   /* What hurts this crop, stage by stage: the weights behind every level (data.stress) with the published reason. */
   var SIDE = { dry: 'Too dry', wet: 'Too wet', hot: 'Heat', cold: 'Cold', flood: 'Flood water' };

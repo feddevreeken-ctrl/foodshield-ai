@@ -33,20 +33,20 @@
       .sort(function (a, b) { return (a.l ? a.l.pct : 1e9) - (b.l ? b.l.pct : 1e9); });
   }
   var isDown = function (x) { return !!x.l && x.l.pct <= -10; };
-  /* Share of last year's ships on one axis, 0 to 125%: the lanes differ too much in size to share an axis of ships. */
+  /* Share of the usual ships on one axis, 0 to 125%: the lanes differ too much in size to share an axis of ships. */
   function laneRow(x, name) {
     var t = x.e.transits || {}, l = x.l, to = (t.dependents || []).slice(0, 4).map(name).filter(Boolean);
     var n = function (v) { return v < 10 ? (+v).toFixed(1) : String(Math.round(v)); };
     return '<li><div class="fsv-n">' + open(x.e, esc(x.name)) + '<small>' + esc((t.commodities || []).slice(0, 3).join(', ').replace(/^./, function (c) { return c.toUpperCase(); })) + (to.length ? ' for ' + esc(and(to)) : '') + '</small></div>' +
-      (l ? '<div class="fsv-b" aria-hidden="true"><i style="width:' + Math.max(0.5, Math.min(100, (100 + l.pct) / 1.25)) + '%"></i><u style="left:80%"></u></div><div class="fsv-v"><b>' + pct(l.pct) + '</b><small>' + n(l.now) + ' a day, was ' + n(l.was) + '</small></div>'
+      (l ? '<div class="fsv-b" aria-hidden="true"><i style="width:' + Math.max(0.5, Math.min(100, (100 + l.pct) / 1.25)) + '%"></i><u style="left:80%"></u></div><div class="fsv-v"><b>' + pct(l.pct) + '</b><small>' + n(l.now) + ' a day, usual ' + n(l.was) + '</small></div>'
         : '<div class="fsv-v is-none"><small>No ship count of its own</small></div>') + '</li>';
   }
   function ships(events, laneOf, name) {
     var L = lanes(events, laneOf); if (!L.length) return '';
     var down = L.filter(isDown), rest = L.filter(function (x) { return !isDown(x); }), one = L.filter(function (x) { return x.l; })[0];
     var row = function (x) { return laneRow(x, name); };
-    return '<section class="fsv-s" aria-labelledby="fsv-ships"><h2 id="fsv-ships">' + (down.length ? 'Fewer ships than a year ago' : 'Ships on the food sea lanes') + '</h2>' +
-      (one ? '<p class="fsv-p">Dry-bulk ships a day, the type that carries grain. ' + one.l.days + ' days to ' + day(one.l.to) + ' against the same days a year earlier, which is the line. IMF PortWatch, estimated from ship signals. Foods and countries come from a fixed reference list.</p>' : '<p class="fsv-p">The ship counts did not load.</p>') +
+    return '<section class="fsv-s" aria-labelledby="fsv-ships"><h2 id="fsv-ships">' + (down.length ? 'Fewer ships than usual' : 'Ships on the food sea lanes') + '</h2>' +
+      (one ? '<p class="fsv-p">Dry-bulk ships a day, the type that carries grain. ' + one.l.days + ' days to ' + day(one.l.to) + ' against the same days in ' + (one.l.years && one.l.years.length ? one.l.years[0] + '-' + one.l.years[one.l.years.length - 1] : 'earlier years') + ', which is the line. IMF PortWatch, estimated from ship signals. Foods and countries come from a fixed reference list.</p>' : '<p class="fsv-p">The ship counts did not load.</p>') +
       (down.length ? '<ul class="fsv-l">' + down.map(row).join('') + '</ul>' : one ? '<p>No lane is down 10% or more.</p>' : '') +
       (rest.length ? '<details class="ew-fold"><summary>' + rest.length + ' other lanes</summary><ul class="fsv-l">' + rest.map(row).join('') + '</ul></details>' : '') + '</section>';
   }

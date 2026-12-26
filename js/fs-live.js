@@ -45,11 +45,11 @@
     });
     return { rows: out.sort(function (a, b) { return b.real - a.real; }), odd: odd };
   }
-  /* Straits on a recorded food route with enough ships to compare: at least 3 dry-bulk ships a day a year ago. */
+  /* Straits on a recorded food route with enough ships to compare: at least 3 dry-bulk ships a day is usual. Usual = the same weeks of 2019-2023. */
   function straits(pw, flows) {
     return Object.keys(pw || {}).filter(function (k) { return (flows || {})[k === 'bosporus' ? 'turkish_straits' : k]; }).map(function (k) {
-      var v = pw[k], a = (v.transits_per_day || {}).dry_bulk, b = (v.baseline_transits_per_day || {}).dry_bulk, c = (v.yoy || {}).dry_bulk_pct;
-      return a != null && b >= 3 && c != null ? { name: v.name, now: a, was: b, change: c, window: v.window, base: v.baseline_window } : null;
+      var v = pw[k], a = (v.transits_per_day || {}).dry_bulk, b = (v.usual_transits_per_day || {}).dry_bulk, c = (v.vs_usual || {}).dry_bulk_pct;
+      return a != null && b >= 3 && c != null ? { name: v.name, now: a, was: b, change: c, window: v.window, base: v.usual_years } : null;
     }).filter(Boolean).sort(function (a, b) { return Math.abs(b.change) - Math.abs(a.change); });
   }
 
@@ -120,10 +120,10 @@
   }
   function straitsHtml() {
     var cf = LIVE.chokepoint_flows || {}, L = straits(LIVE.portwatch, cf.chokepoints || (cf.data || {}).chokepoints); if (!L.length) return '<section class="lv-s"><h2 class="ew-cl-h3">Dry-bulk ships on food routes</h2><p class="ew-ft">The ship counts are not loaded.</p></section>';
-    var sc = scale(L.map(function (r) { return r.change; })), w = String(L[0].window).split('..'), b = String(L[0].base).split('..');
-    return '<section class="lv-s"><h2 class="ew-cl-h3">Dry-bulk ships on food routes</h2><p class="lv-p">Ships a day, ' + esc(day(w[0])) + ' to ' + esc(day(w[1])) + ', against the same days a year earlier.</p><ol class="lv-m">' +
-      L.map(function (r) { return '<li><span class="lv-w">' + esc(r.name) + '</span>' + bar(r.change, sc) + '<b>' + pct(r.change, 0) + '</b><small>' + r.now.toFixed(1) + ' a day, was ' + r.was.toFixed(1) + '</small></li>'; }).join('') + '</ol>' +
-      '<p class="ew-ft">IMF PortWatch, estimated from ship signals' + (b[1] ? '; compared with ' + esc(day(b[0])) + ' to ' + esc(day(b[1])) : '') + '. These ships carry grain and fertilizer, and also ore and coal.</p></section>';
+    var sc = scale(L.map(function (r) { return r.change; })), w = String(L[0].window).split('..'), y = L[0].base || [];
+    return '<section class="lv-s"><h2 class="ew-cl-h3">Dry-bulk ships on food routes</h2><p class="lv-p">Ships a day, ' + esc(day(w[0])) + ' to ' + esc(day(w[1])) + ', against the same days in ' + (y.length ? esc(y[0]) + '-' + esc(y[y.length - 1]) : 'earlier years') + '.</p><ol class="lv-m">' +
+      L.map(function (r) { return '<li><span class="lv-w">' + esc(r.name) + '</span>' + bar(r.change, sc) + '<b>' + pct(r.change, 0) + '</b><small>' + r.now.toFixed(1) + ' a day, usual ' + r.was.toFixed(1) + '</small></li>'; }).join('') + '</ol>' +
+      '<p class="ew-ft">IMF PortWatch, estimated from ship signals. These ships carry grain and fertilizer, and also ore and coal.</p></section>';
   }
   function faoHtml(F) {
     var rows = PARTS.map(function (p) { var c = F && changes(F.series, p[0]); if (!c) return null; c.name = p[1]; c.price = c.value.toFixed(1); return c; }).filter(Boolean); if (!rows.length) return '';

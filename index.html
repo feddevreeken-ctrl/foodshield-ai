@@ -29214,7 +29214,7 @@ function openPanel(c, skipDrilldown) {
         liveShocks.push(`<b style="color:#c44b3c">Heat</b> · +${a.temp_anomaly_c}°C vs 30d <span style="color:var(--t3)">(Open-Meteo)</span>`);
       }
       if (a.flood_flag) {
-        liveShocks.push(`<b style="color:#3e8ec4">Flood</b> · ${a.flood_river} +${a.flood_anomaly_pct}% discharge <span style="color:var(--t3)">(Open-Meteo)</span>`);
+        liveShocks.push(`<b style="color:#3e8ec4">Flood</b> · ${a.flood_river}, a flow seen once in five years <span style="color:var(--t3)">(Open-Meteo)</span>`);
       }
       // v41 — degraded feeds must not fail as "calm": when FIRMS/OpenAQ are down
       // per the manifest, say the signal is unavailable instead of showing nothing
@@ -39441,7 +39441,7 @@ async function loadDisturbanceData() {
         id: 'omf_' + iso, type: 'flood', severity: 'high',
         title: `River flood on ${row.river}: ${co.name}`,
         country: co.name, iso, lat: ll[0], lng: ll[1],
-        detail: `${row.river} discharge +${row.discharge_anomaly_pct}% above 30-day baseline (${row.discharge_7d_m3s} m³/s). Low-lying farmland exposure.`,
+        detail: `${row.river} reached a flow seen once in ${row.return_period_years || 5} years (GloFAS model, 1997-2020). The last 7 days averaged ${Math.round(row.discharge_7d_m3s).toLocaleString('en-GB')} m³/s.`,
         source: 'Open-Meteo Flood', date: _snapDate('openmeteo_flood'), live: true,
         url: 'https://open-meteo.com/en/docs/flood-api',
       });
@@ -40497,7 +40497,7 @@ async function fetchAINarrative(iso, forceRefresh, targetElId) {
   if (a.drought_flag) liveShocks.push(`active drought (precip ${a.precip_anomaly_pct}% vs 30-day baseline)`);
   if (a.wet_flag && !a.drought_flag) liveShocks.push(`unusually wet conditions (precip +${a.precip_anomaly_pct}%)`);
   if (a.heat_flag) liveShocks.push(`heat anomaly (+${a.temp_anomaly_c}°C vs baseline)`);
-  if (a.flood_flag) liveShocks.push(`river flood event on ${a.flood_river} (+${a.flood_anomaly_pct}% discharge)`);
+  if (a.flood_flag) liveShocks.push(`river flood on ${a.flood_river} (a flow seen once in five years)`);
   if (a.fx_currency_shock) liveShocks.push(`currency collapse (${a.fx_currency} ${Number(a.fx_90d_change_pct).toFixed(1)}% vs USD in 90d)`);
   if (a.food_inflation_pct != null && a.food_inflation_pct > 15) liveShocks.push(`food inflation ${Number(a.food_inflation_pct).toFixed(1)}% (above 15% threshold)`);
   if (a.pm25_flag) liveShocks.push(`PM2.5 ${a.pm25_latest} µg/m³ above WHO target`);

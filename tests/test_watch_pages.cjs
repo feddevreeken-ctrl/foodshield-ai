@@ -46,7 +46,7 @@ const tick = () => new Promise(r => setTimeout(r, 20));
   const laneOf = i => ({ a: { pct: -88.2, now: 1.11, was: 9.43, days: 28, to: '2026-12-20' }, b: { pct: 5, now: 10, was: 9.5, days: 28, to: '2026-12-20' } })[i] || null;
   const ev = [choke('b', 'Suez Canal'), choke('a', 'Strait of Hormuz'), choke('c', 'Black Sea ports (Odesa cluster)')];
   const s = V.ships(ev, laneOf, String), top = s.slice(0, s.indexOf('<details'));
-  assert(top.includes('Strait of Hormuz') && top.includes('-88%') && top.includes('1.1 a day, was 9.4') && !top.includes('Suez')); assert.match(s, /Black Sea ports[^]*No ship count of its own/);
+  assert(top.includes('Strait of Hormuz') && top.includes('-88%') && top.includes('1.1 a day, usual 9.4') && !top.includes('Suez')); assert.match(s, /Black Sea ports[^]*No ship count of its own/);
   ok('lanes keep their own name, the largest fall first, no count where there is none');
   const rules = [{ iso: 'MWI', country: 'Malawi', commodity: 'Maize', measure: 'export ban', status: 'official', effective_date: '2025-11', confirmed_date: '2026-06-02', source_url: 'https://x' }, { iso: 'MWI', commodity: 'Maize', status: 'historical', measure: 'old', source_url: 'https://x' }];
   const o = { rules, now: Date.parse('2026-12-26'), laneOf, exportsOf: () => ({ world_pct: 0.1 }), sells: () => 0, flaggedIn: () => [] }, re = [{ id: 'restr_MWI_Maize', type: 'restriction', title: 't', date: '2025-11' }];

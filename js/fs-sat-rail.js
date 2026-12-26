@@ -362,17 +362,19 @@
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
   }
+  /* River flow against the usual for the month, as on the map (FSSat.gaugePct). */
+  var flowPct = function (g) { return g && typeof g.pct_of_usual === 'number' ? g.pct_of_usual - 100 : null; };
   function riverRow(iso, g) {
-    var a = g.discharge_anomaly_pct, col = window.FSSat && FSSat.gaugeCol ? FSSat.gaugeCol(a) : '#999';
+    var a = flowPct(g), col = window.FSSat && FSSat.gaugeCol ? FSSat.gaugeCol(a) : '#999';
     var sp = window.FSSat && FSSat.spark ? FSSat.spark(g.series || [], 64, 20, col) : '';
-    return '<button type="button" class="fsrl-rv" data-fsriver="' + esc(iso) + '" aria-label="' + esc(g.river + ': ' + (a > 0 ? '+' : '') + Math.round(a) + '% 7-day flow vs 30-day mean. Fly to the river.') + '"><span class="fsrl-rn">' + esc(g.river) +
+    return '<button type="button" class="fsrl-rv" data-fsriver="' + esc(iso) + '" aria-label="' + esc(g.river + ': ' + (a > 0 ? '+' : '') + Math.round(a) + '% against the usual flow for this month. Fly to the river.') + '"><span class="fsrl-rn">' + esc(g.river) +
       '<small>' + esc(Math.round(g.discharge_7d_m3s).toLocaleString('en-GB')) + ' m³/s</small></span>' + sp + '<span class="fsrl-rp" style="color:' + col + '">' + (a > 0 ? '+' : '') + Math.round(a) + '%</span></button>';
   }
   function floodLayer() {
     var g = (X.flood && X.flood.data) || {}, all = Object.keys(g), ok = window.FSSat && FSSat.gaugeOk ? FSSat.gaugeOk : function () { return true; };
-    var ks = all.filter(function (k) { return typeof g[k].discharge_anomaly_pct === 'number' && ok(g[k]); }), low = all.filter(function (k) { return !ok(g[k]); }).map(function (k) { return g[k].river || k; }), nLow = low.length;
-    var up = ks.filter(function (k) { return g[k].discharge_anomaly_pct > 0; }).sort(function (a, b) { return g[b].discharge_anomaly_pct - g[a].discharge_anomaly_pct; }).slice(0, 4);
-    var dn = ks.filter(function (k) { return g[k].discharge_anomaly_pct < 0; }).sort(function (a, b) { return g[a].discharge_anomaly_pct - g[b].discharge_anomaly_pct; }).slice(0, 3);
+    var ks = all.filter(function (k) { return flowPct(g[k]) != null && ok(g[k]); }), low = all.filter(function (k) { return !ok(g[k]); }).map(function (k) { return g[k].river || k; }), nLow = low.length;
+    var up = ks.filter(function (k) { return flowPct(g[k]) > 0; }).sort(function (a, b) { return flowPct(g[b]) - flowPct(g[a]); }).slice(0, 4);
+    var dn = ks.filter(function (k) { return flowPct(g[k]) < 0; }).sort(function (a, b) { return flowPct(g[a]) - flowPct(g[b]); }).slice(0, 3);
     var flags = ks.filter(function (k) { return g[k].flood_flag; }).length, dd = (g[ks[0]] || {}).data_date;
     var al = (X.D.gdacs || []).filter(function (e) { return e.event_type === 'FL'; });
     var wet = rows().filter(function (r) { return inSeason(r) && fired(r, 'fc_wet'); }).sort(rank);
@@ -381,13 +383,13 @@
       var its = mapItems(rk, function () { return []; }, function () { return 'flooding'; }, false);
       wetC = '<div class="fsrl-hd">Growing regions with more flood water than usual</div>' + (rk.stat.ready ? (its.length ? list(its) : '<p class="fsrl-more">No tracked growing region has more flood water in its box than in the last five years.</p>') : '<p class="fsrl-more">The crop check runs with the next data refresh.</p>');
     }
-    var body = wetC + '<div class="fsrl-hd">River watch: rising fastest</div>' + (up.length ? up.map(function (k) { return riverRow(k, g[k]); }).join('') : '<p class="fsrl-more">No gauge is rising.</p>') +
-      '<div class="fsrl-hd">Falling fastest</div>' + dn.map(function (k) { return riverRow(k, g[k]); }).join('') +
+    var body = wetC + '<div class="fsrl-hd">Rivers furthest above usual (modelled)</div>' + (up.length ? up.map(function (k) { return riverRow(k, g[k]); }).join('') : '<p class="fsrl-more">No river point is above its usual flow.</p>') +
+      '<div class="fsrl-hd">Furthest below usual (modelled)</div>' + dn.map(function (k) { return riverRow(k, g[k]); }).join('') +
       '<div class="fsrl-hd">GDACS flood alerts</div>' + (al.length ? '<ul class="fsr-ul">' + al.map(function (e) { return '<li><a href="' + esc(/^https:/.test(e.url || '') ? e.url : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(e.title) + '</a> <span class="fsr-s">' + esc(e.alert_level) + ', ' + esc(day(e.from_date)) + ' to ' + esc(day(e.to_date)) + '</span></li>'; }).join('') + '</ul>'
         : '<p class="fsrl-more">No orange or red flood alert is current' + (X.D.fail && X.D.fail.gdacs ? ' (alert feed unavailable)' : '') + '.</p>') +
       (wet.length ? '<div class="fsrl-hd">Crops facing a wet 46 days (forecast)</div>' + list(wet.map(function (r) { return item(r, ['#4f8fc6', 'heavy rain forecast'], [tag('ECMWF EC46, modelled') + esc(fired(r, 'fc_wet').value_text)], implication(r, 'wet spell'), false); })) : '');
     return { basis: '', sub: 'VIIRS flood water and GloFAS rivers, ' + day(dd),
-      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have more flood water in their box than in these weeks of the last five years (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is up <b>' + Math.round(g[up[0]].discharge_anomaly_pct) + '%</b> on its 30-day mean.' : '')
+      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have more flood water in their box than in these weeks of the last five years (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
         : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')) + (nLow ? ' Not drawn, under 20 m³/s: ' + esc(low.join(', ')) + '.' : ''),
       body: body,
       src: 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };

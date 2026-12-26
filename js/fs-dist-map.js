@@ -56,7 +56,7 @@
       if (hd && typeof hd === 'object') Object.keys(hd).forEach(function (iso) {
         var c = hd[iso]; if (!c || typeof c !== 'object' || !(c.fatalities_90d >= 100)) return;
         S.conflict[iso] = { deaths: +c.fatalities_90d, events: +c.events_90d || 0, from: c.window_start, to: c.window_end };
-        if (!(c.fatalities_90d >= 1000)) return;
+        if (!(c.crop_trigger && c.crop_trigger.counts)) return;   // the one rule: scripts/_conflict_rules.py
         out.push({ id: 'acled_' + iso, type: 'conflict', severity: c.fatalities_90d >= 5000 ? 'high' : 'medium', iso: iso, country: nameOf(iso),
           title: num(c.fatalities_90d) + ' conflict deaths in three months', detail: num(c.events_90d || 0) + ' events of political violence, ' + fmtDate(c.window_start) + ' to ' + fmtDate(c.window_end) + ', country total',
           date: c.window_end || String(hm.generated_at || '').slice(0, 10) || null, source: 'ACLED via HDX HAPI', url: 'https://data.humdata.org/dataset/?q=acled', live: true, extra: true });
@@ -87,8 +87,8 @@
     return best;
   }
   function lane(id) {
-    var P = (typeof LIVE !== 'undefined' && LIVE && LIVE.portwatch) || {}, v = P[id === 'turkish_straits' ? 'bosporus' : id], y = v && v.yoy ? v.yoy.dry_bulk_pct : null;
-    return y == null ? null : { pct: y, now: (v.transits_per_day || {}).dry_bulk, was: (v.baseline_transits_per_day || {}).dry_bulk, days: v.window_days, to: v.latest_date };
+    var P = (typeof LIVE !== 'undefined' && LIVE && LIVE.portwatch) || {}, v = P[id === 'turkish_straits' ? 'bosporus' : id], y = v && v.vs_usual ? v.vs_usual.dry_bulk_pct : null;   // against the same weeks of 2019-2023, as in the route ladder (_hazard_ladder.py)
+    return y == null ? null : { pct: y, now: (v.transits_per_day || {}).dry_bulk, was: (v.usual_transits_per_day || {}).dry_bulk, years: v.usual_years, days: v.window_days, to: v.latest_date };
   }
   function places() {
     var by = {}, out = [];
@@ -154,7 +154,7 @@
 
   /* ---------- panel ---------- */
   var stakeText = function (p) { return (p.stake.pct >= 10 ? Math.round(p.stake.pct) : p.stake.pct.toFixed(1).replace(/\.0$/, '')) + '% of world ' + p.stake.crop + ' exports'; };
-  var laneText = function (p) { return p.lane ? 'Dry-bulk ships ' + (p.lane.pct < 0 ? 'down ' : 'up ') + Math.abs(Math.round(p.lane.pct)) + '% on a year ago' : 'No ship count on file'; };
+  var laneText = function (p) { return p.lane ? 'Dry-bulk ships ' + (p.lane.pct < 0 ? 'down ' : 'up ') + Math.abs(Math.round(p.lane.pct)) + '% on usual' : 'No ship count to compare'; };
   function row(p, val) {
     return '<li><button type="button" class="fsn-row" data-fsd-place="' + esc(p.key) + '" style="--pc:' + PIN[p.type] + '">' + icon(p.type, 15) + '<span>' + esc(p.name) + '<small>' + esc(p.cp ? laneText(p) : shortTitle(p, p.top)) + '</small></span>' + (val ? '<b>' + val + '</b>' : '') + '</button></li>';
   }

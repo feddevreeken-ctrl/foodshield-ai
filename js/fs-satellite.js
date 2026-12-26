@@ -513,8 +513,8 @@
     }).concat([L.marker([5, -145], { pane: 'fsEw', interactive: false, icon: L.divIcon({ className: 'fssat-nino', iconSize: [80, 16], iconAnchor: [40, 20], html: 'Niño 3.4' }) })])).addTo(m);
   }
   /* 2026-12-15 (owner: "the flood overlay on map should be more visual and better"): river gauges are fixed-size dots on a
-     diverging ramp, brown (flow below its 30-day mean) through grey (normal) to blue (above); a high-flow flag gets a white
-     ring. Hover shows the 30-day series. GloFAS is a river model, so every gauge says "GloFAS model". */
+     diverging ramp, brown (flow below the usual for the month, 1997-2020) through grey to blue (above); a 5-year flood flow gets a
+     white ring. Hover shows the 30-day series. GloFAS is a river model, so every gauge says "GloFAS model". */
   /* Diverging, grey midpoint; adjacent steps checked with the dataviz validator against the dark map (normal-vision and CVD
      separation pass, contrast >= 3:1). */
   var GAUGE_BINS = [[-50, '#8f5a26', 'Far below normal (under -50%)'], [-15, '#d08a45', 'Below normal'], [15, '#c4c6ca', 'Near normal (within 15%)'],
@@ -541,12 +541,14 @@
     if (m == null && s.length) m = s.reduce(function (a, b) { return a + (+b || 0); }, 0) / s.length;
     return !(g && g.off_channel) && m != null && m >= 20;
   }
+  /* % against the median flow of the month in 1997-2020 (pct_of_usual, refresh_openmeteo_flood.py). */
+  function gaugePct(g) { return g && typeof g.pct_of_usual === 'number' ? g.pct_of_usual - 100 : null; }
   function gaugeTip(g, iso) {
-    var a = g.discharge_anomaly_pct, col = gaugeCol(a), num = function (v) { return Math.round(v).toLocaleString('en-GB'); };
+    var a = gaugePct(g), col = gaugeCol(a), num = function (v) { return Math.round(v).toLocaleString('en-GB'); };
     return '<div class="fssat-gtip"><b>' + esc(g.river || iso) + '</b>' +
-      '<div class="fssat-gtip-a" style="color:' + col + '">' + (typeof a === 'number' ? (a > 0 ? '+' : '') + Math.round(a) + '%' : 'n/a') + '<span> 7-day mean vs 30-day mean</span></div>' +
+      '<div class="fssat-gtip-a" style="color:' + col + '">' + (typeof a === 'number' ? (a > 0 ? '+' : '') + Math.round(a) + '%' : 'n/a') + '<span> against the usual for this month</span></div>' +
       spark(g.series, 180, 40, col) + '<div class="fssat-gtip-x"><span>30 days</span><span>' + esc(g.data_date ? fmtDate(g.data_date) : '') + '</span></div>' +
-      '<div>' + num(g.discharge_7d_m3s) + ' m³/s, 7-day mean' + (g.flood_flag ? ' · <b>high-flow flag</b>' : '') + '</div>' +
+      '<div>' + num(g.discharge_7d_m3s) + ' m³/s, 7-day mean' + (typeof g.usual_month_m3s === 'number' ? '; usual ' + num(g.usual_month_m3s) : '') + (g.flood_flag ? ' · <b>flood flow, seen once in ' + (g.return_period_years || 5) + ' years</b>' : '') + '</div>' +
       '<div class="fssat-gtip-s">GloFAS model via Open-Meteo, not a gauge reading · click to fly there</div></div>';
   }
   /* A spot of flood water: a fixed-size puddle in the same water-blue and pale shoreline as the pixels themselves. */
@@ -610,7 +612,7 @@
         if (!gaugeOk(g)) { nLow++; return; }
         nGauge++; if (g.flood_flag) nHigh++;
         var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: g.flood_flag ? 400 : 100, title: (g.river || iso) + ', GloFAS model',
-          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [16, 16], iconAnchor: [8, 8], html: '<span class="' + (g.flood_flag ? 'is-flag' : '') + '" style="--c:' + gaugeCol(g.discharge_anomaly_pct) + '" aria-hidden="true"></span>' }) });
+          icon: L.divIcon({ className: 'fssat-gauge', iconSize: [16, 16], iconAnchor: [8, 8], html: '<span class="' + (g.flood_flag ? 'is-flag' : '') + '" style="--c:' + gaugeCol(gaugePct(g)) + '" aria-hidden="true"></span>' }) });
         gm.bindTooltip(gaugeTip(g, iso), { direction: 'top', offset: [0, -8], className: 'fssat-tip fssat-gtipw' });
         gm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
         marks.push(gm);
@@ -818,9 +820,9 @@
   }
   /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
   function gaugeKey() {
-    return '<div class="fssat-gkey"><div class="fssat-gkey-h">River flow, 7 days vs 30 <span class="fssat-basis is-modelled">Modelled</span></div><div class="fssat-gkey-r">' +
+    return '<div class="fssat-gkey"><div class="fssat-gkey-h">River flow against the usual for the month <span class="fssat-basis is-modelled">Modelled</span></div><div class="fssat-gkey-r">' +
       GAUGE_BINS.map(function (b) { return '<i style="background:color-mix(in srgb,' + b[1] + ' 55%,transparent);border-color:' + b[1] + '" title="' + esc(b[2]) + '"></i>'; }).join('') +
-      '<i class="is-flag" title="High-flow flag: over +75% and at least 20 m³/s"></i></div><div class="fssat-gkey-l"><span style="grid-column:1">lower</span><span style="grid-column:3">normal</span><span style="grid-column:5">higher</span><span style="grid-column:6">flag</span></div></div>';
+      '<i class="is-flag" title="Flood flow: the highest day of the last week reached a flow seen once in five years"></i></div><div class="fssat-gkey-l"><span style="grid-column:1">lower</span><span style="grid-column:3">normal</span><span style="grid-column:5">higher</span><span style="grid-column:6">flood</span></div></div>';
   }
   /* 2026-12-15 (owner: the top of the map looked broken): in northern winter nothing reads north of about 60°N. Said once, in the key. */
   var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
