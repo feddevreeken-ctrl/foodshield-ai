@@ -305,7 +305,7 @@ def main():
         flooded, top = judge(r.get("crop"), px, total[i], years)
         row = {"id": i, "flood_px": px, "water_px": total[i], "usual_max_px": top, "years_compared": sorted(years)}
         if flooded is not None:
-            row["ladder"] = HL.carry(HL.flood(flooded, total[i], top, r.get("stage")), day, before.get(i))
+            row["ladder"] = HL.carry(HL.flood(flooded, total[i], top, r.get("stage")), day, before.get(i), "flood")
         (uncompared if flooded is None else hit if flooded else normal).append(row)
     was = {x["id"]: x for k in ("crop_regions", "normal_water_regions") for x in old.get(k) or [] if x.get("ladder")}
     judged = {x["id"] for x in (*hit, *normal)}

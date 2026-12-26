@@ -76,6 +76,10 @@ def reads_b(c, end, start, live=True):
         if n == 2:
             r["hot"], r["cold"] = max(now("hot_days", "hot"), past("hot")), max(now("cold_nights", "cold"), past("cold"))
             r["frost"] = r["cold"] >= 2
+            season = sig.get("rain") or {}
+            short = str(season.get("window")).startswith("since") and (season.get("pct_of_normal") or 100) <= 60 and (season.get("normal_mm") or 0) - (season.get("mm") or 0) >= 25
+            if live and sens.get("dry") and CL.plant_points(rank) and short:
+                r["dry_now"] = max(r["dry_now"], 1)      # a season short of rain counts beside weak plants, never alone
             soil, d30 = sig.get("soil") or {}, c["rain_rec"].get("d30") or {}
             side = soil.get("direction") if live and soil.get("basis") == "observed" and soil.get("fired") else None
             if side == "dry" and sens.get("dry"):
@@ -88,7 +92,13 @@ def reads_b(c, end, start, live=True):
 
 def why_b(reads, step, capped, planting=False):
     """(plain words for a route B step, its hazard), from the readings themselves."""
-    r, prev, bits, side = reads[-1], reads[-2], [], "plants"
+    r, prev, side = reads[-1], reads[-2], "plants"
+    if step and CL.raw_b(r, prev) < step:       # held from an earlier reading: say what that one saw
+        n = next((n for n in (1, 0) if reads[n] and CL.raw_b(reads[n], reads[n - 1] if n else None) >= step), None)
+        if n is not None:
+            text, side = why_b([None, None][:2 - n] + reads[:n + 1], step, False, planting) if n else why_b([None, reads[0]], step, False, planting)
+            return f"{'Four' if n else 'Eight'} weeks ago: {text[0].lower()}{text[1:]} {BETTER}", side
+    bits = []
     weak = CL.plant_points(r["plants"])
     if weak and not (r["irrigated"] >= CL.IRRIGATED and weak < 2):
         bits.append(f"{'the plant cover around the fields is' if planting else 'the plants are'} weaker than in {round(100 - r['plants'])}% of years for this week"
@@ -113,7 +123,7 @@ def assess(c):
     chance block), ref, z, sensitive, sig, fam, rule (the older readings rule), rows (weekly plants), rain_rec, temps, lat, cell, mb,
     humid, proven_country, veg_day, season_start, last (the last level on file and its day, or None)."""
     cal, today, ch = c["cal"], c["today"], c["ch"]
-    base = {"route": "B", "tested": False, "result": None, "step_reason": None, "hazard": None, "months_of_effect": None, "phase": None, "as_of": None, "one_signal": None, "held_from": None, "year": None}
+    base = {"route": "B", "tested": False, "result": None, "step_reason": None, "hazard": None, "months_of_effect": None, "phase": None, "as_of": None, "one_signal": None, "held_from": None, "year": None, "met": None}
     if cal["perennial"]:
         got = CL.year_round(c)
         if got:
@@ -139,17 +149,18 @@ def assess(c):
         if closed and reads[-1] is None:       # the harvest month is not read yet: the month before stands
             reads, lead = reads[:-1], 1
         if any(reads):
-            step = CL.route_a(reads, ch.get("here", False), not closed and c["veg_day"].day < 14, before_harvest=lead > 0)
+            step = CL.route_a(reads, ch.get("here", False), not closed and c["veg_day"].day < 14, before_harvest=lead > 0, lead=lead)
             p, u = next(r for r in reversed(reads) if r)
             out = {**base, "route": "A", "tested": True, "year": year, "p": round(p, 3), "hazard": "plants" if step else None}
             if closed:
-                return finish({**out, "level": "season_result", "result": CL.STEPS[step]})
-            if not step and p > u and CL.route_b(reads_b(c, c["veg_day"], c["season_start"]), c["crop"]) >= 3:
-                return finish({**out, "level": "watch", "hazard": "plants", "step_reason": "The readings look bad, but the tested chance of a poor harvest is hardly above usual."})
+                return finish({**out, "level": "season_result", "result": CL.STEPS[step], "step_reason": f"The last reading {'at' if lead == 0 else 'before'} harvest gave a {round(100 * p)}% chance of a poor crop; usual is {round(100 * u)}%."})
+            plain = reads_b(c, c["veg_day"], c["season_start"]) if not step and p > CL.DOUBT * u else None
+            if plain and CL.looks_bad(CL.route_b(plain, c["crop"]), plain[-1]):
+                return finish({**out, "level": "watch", "hazard": "plants", "step_reason": f"Plants, water or heat look bad, but the tested chance of a poor harvest is {ch['pct']}%, near the usual {ch['usual_pct']}%. After such readings about 1 harvest in 3 was poor."})
             if step and CL.raw_a(reads[-1], reads[-2] if len(reads) > 1 else None) < step:
                 seen = BETTER
             else:
-                seen = "The reading before said so too." if step >= 3 else "Not yet confirmed by a second reading." if step == 2 else ""
+                seen = "The reading before said so too." if step == 4 or step == 3 and len(reads) > 1 and reads[-2] and CL.signal(*reads[-2]) else "One strong reading, not yet confirmed by a second." if step == 3 else "Not yet confirmed by a second reading." if step == 2 else ""
             return finish({**out, "level": CL.STEPS[step], "one_signal": False, "step_reason": f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. {seen}".strip() if step else None})
         if closed:
             return finish({**base, "level": "not_in_season"})
@@ -164,7 +175,7 @@ def assess(c):
             return finish({**base, "level": "not_in_season"})      # the rain record is of another season
         reads = reads_b(c, first - timedelta(days=1), None, live=False)
         step = min(CL.route_b(reads, c["crop"], c["proven_country"]), 1 if cal.get("disputed") else 4)
-        return finish({**base, "level": "season_result", "result": CL.STEPS[step], "year": first.year, "hazard": why_b(reads, step, False)[1]})
+        return finish({**base, "level": "season_result", "result": CL.STEPS[step], "year": first.year, **dict(zip(("step_reason", "hazard"), why_b(reads, step, False)))})
     reads = reads_b(c, c["veg_day"] or today, c["season_start"])
     step = CL.route_b(reads, c["crop"], c["proven_country"], st == "planting")
     if not c["rain_rec"] and c["last"] and (CL.STEP.get(c["last"][0]) or 0) > step:      # no rain reading is not a normal rain reading: the last level stands for 21 days
@@ -175,6 +186,22 @@ def assess(c):
         step = min(step, 1)
     text, side = why_b(reads, step, step == 2 and st != "planting" and CL.route_b(reads, "corn") >= 3, st == "planting")
     return finish({**base, "level": CL.STEPS[step], "step_reason": text, "hazard": side, "one_signal": bool(step) and text.count("; ") == 0, "year": today.year + (cal["harvest"][0] < today.month)})
+
+
+SETTLE_DAYS = 14
+
+
+def settle(now, before, today):
+    """A level from plain readings or a water balance stands for 14 days after the last day that met it. before: the region's row of the
+    last run, or None. The tested chance needs none of this: it is walked reading by reading."""
+    if now["level"] not in CL.STEP:
+        return now
+    if now["route"] != "A" and before and before.get("route") == now["route"] and before.get("level_year") == now["year"] and before.get("level_met"):
+        old = CL.STEP.get(before["level"]) or 0
+        if old > now["step"] and (today - date.fromisoformat(before["level_met"])).days <= SETTLE_DAYS:
+            text = (before.get("step_reason") or "").replace(" " + BETTER, "")
+            return finish({**now, "level": before["level"], "step_reason": f"{text} {BETTER}".strip(), "hazard": before.get("hazard"), "months_of_effect": before.get("months_of_effect"), "met": before["level_met"]})
+    return {**now, "met": today.isoformat()}
 
 
 def finish(d):

@@ -11051,6 +11051,19 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
    each row visibly separated from the fitted record. */
 #tab-elnino .enso-hv-answer .enso-num { font:inherit !important; }
 #tab-elnino .enso-hv-grid { margin-top:14px; }
+#tab-elnino .hp-h { margin:20px 0 0; font-size:12px; font-weight:600; color:var(--t2); }
+#tab-elnino .hp { list-style:none; margin:6px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:48px; }
+#tab-elnino .hp li { display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:16px; align-items:center; padding:12px 0; border-top:1px solid var(--b1); }
+#tab-elnino .hp-n { font-size:14px; font-weight:600; color:var(--t1); }
+#tab-elnino .hp-n small { display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--t3); }
+#tab-elnino .hp-b { display:grid; grid-template-columns:72px minmax(0,1fr) 60px; gap:5px 10px; align-items:center; font-size:12px; color:var(--t2); }
+#tab-elnino .hp-t { height:6px; background:rgba(255,255,255,.06); }
+#tab-elnino .hp-t i { display:block; height:100%; background:#8b8980; }
+#tab-elnino .hp-t i.is-n { background:#c9773a; }
+#tab-elnino .hp-v { font-variant-numeric:tabular-nums; text-align:right; }
+#tab-elnino .hp-v b { color:var(--t1); font-weight:600; }
+@media(max-width:900px){ #tab-elnino .hp { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:520px){ #tab-elnino .hp li { grid-template-columns:minmax(0,1fr); gap:8px; } }
 #tab-elnino .enso-hv-row { display:grid; grid-template-columns:minmax(150px,.9fr) 112px 112px minmax(250px,2fr) 92px; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--b1); }
 #tab-elnino .enso-hv-head { padding:0 0 8px; border-top:0; }
 #tab-elnino .enso-hv-who { font:14px/1.35 'Geist',sans-serif; color:var(--t1); }
@@ -26944,7 +26957,7 @@ const TAB_SEO = {
   gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
   scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
-  score: ["Rankings: every country by food disruption risk · FoodShield", "All 214 countries and territories ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
+  score: ["Rankings: every country by food disruption risk · FoodShield", "All 193 countries ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
   compare: ["Compare countries' food-supply risk · FoodShield", "Pin up to four countries to see their risk scores, score components and sourced indicators side by side."],
   news: ["Trade news: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade corridors they touch. Headlines are publisher claims; corridor volume are sourced."],
   companies: ["Where food and fertilizer companies source · FoodShield", "Sourcing countries of major grain traders and fertilizer producers, taken from each company's own annual reports and filings, with citations."],
@@ -47440,7 +47453,7 @@ function fsReportMailHref() {
       /* 2026-12-16 (coordinator: "8 layer chips ... fold the rest into All layers"; drop the rain pattern here): two chips open. */
       ensolive: {modes:[], overlays:['alerts','confirmed']}
     }[S.sub] || {modes:['sst'], overlays:[]};
-    var layers = [['harvest27','2027 harvests'],['rain','Rain pattern'],['impact','Production shock'],['crop','Strongest crop'],['coverage','Coverage'],
+    var layers = [['harvest27',hvTested() ? '2027 harvests' : 'Usual effect'],['rain','Rain pattern'],['impact','Production shock'],['crop','Strongest crop'],['coverage','Coverage'],
       ['asap','Hotspots'],['gdacs','Hazards'],['ipc','IPC'],['staple','Staple prices'],['rtfp','Food inflation'],['sst','Sea-surface'],['none','No land layer']];
     function layerChoices(primary) {
       return buttons(layers.filter(function (m) { return (lens.modes.indexOf(m[0]) >= 0) === primary && !(S.sub === 'ensolive' && m[0] === 'rain'); })) +
@@ -48326,7 +48339,11 @@ function fsReportMailHref() {
         var g27 = rows27.filter(function (s) { return !s.cash; }), c27 = rows27.filter(function (s) { return s.cash; });
         /* 2026-12-14 redesign: every modelled harvest figure states its basis; this list and the map are the ONI scenario. */
         var rc27 = S.outlook && S.outlook.cases && S.outlook.cases.record;
-        el.innerHTML = '<div class="enso-legend-t">2027 harvests · modelled' + (rc27 && typeof rc27.oni === 'number' ? ' <span class="enso-basis" title="ONI ' + num(rc27.oni, 1) + '">' + esc(stRecWords(rc27)) + '</span>' : '') + '</div>' +
+        var pubB = function (iso) { return '<button type="button" data-map-country="' + esc(iso) + '" aria-pressed="' + (S.sel === iso) + '">' + esc(nameFor(iso)) + '</button>'; };
+        if (!hvTested()) el.innerHTML = '<div class="enso-legend-t">Usual effect of El Niño, by country</div>' + [['fall', 'Smaller harvests'], ['mixed', 'Differs by region or crop'], ['rise', 'Larger harvests']].map(function (g) {
+          var L = pub27.filter(function (i) { return outSign(i) === g[0]; });
+          return L.length ? '<h5 class="hp-h">' + g[1] + ' · ' + L.length + '</h5><p class="enso-rank-missing enso-rank-inline">' + L.map(pubB).join(', ') + '</p>' : ''; }).join('');
+        else el.innerHTML = '<div class="enso-legend-t">2027 harvests · modelled' + (rc27 && typeof rc27.oni === 'number' ? ' <span class="enso-basis" title="ONI ' + num(rc27.oni, 1) + '">' + esc(stRecWords(rc27)) + '</span>' : '') + '</div>' +
           '<ol class="enso-rank-list">' + g27.map(row27).join('') + '</ol>' +
           (c27.length ? '<div class="enso-legend-t">Cash crops · own unit, own test family</div><ol class="enso-rank-list">' + c27.map(row27).join('') + '</ol>' : '') +
           (pub27.length ? '<details class="enso-rank-more"><summary>Published effect only, no fitted signal · ' + pub27.length + ' countries (light hatching)</summary><p class="enso-rank-missing enso-rank-inline">' + pub27.map(function (iso) { return '<button type="button" data-map-country="' + esc(iso) + '" aria-pressed="' + (S.sel === iso) + '">' + esc(nameFor(iso)) + '</button>'; }).join(', ') + '.</p></details>' : '');
@@ -48356,12 +48373,12 @@ function fsReportMailHref() {
        exposure file's build date against a source that did not produce it.
        Both steps are named now. Crop and coverage are read straight from the
        model and keep the model's own date. */
-    var source = { harvest27: 'yield fit × USDA · JRC ASAP · export measures', impact: 'FAOSTAT yield fit 1961-2024, weighted by FAOSTAT production', crop: 'FAOSTAT yield fit, 1961-2024', coverage: 'FAOSTAT yield fit, 1961-2024',
+    var source = { harvest27: hvTested() ? 'yield fit × USDA · JRC ASAP · export measures' : 'published studies · NOAA plant health · export measures', impact: 'FAOSTAT yield fit 1961-2024, weighted by FAOSTAT production', crop: 'FAOSTAT yield fit, 1961-2024', coverage: 'FAOSTAT yield fit, 1961-2024',
       staple: 'FAO GIEWS FPMA · published El Niño regions · World Bank Pink Sheet', rain: 'Studies · GDACS · FEWS NET · IPC · Open-Meteo · ReliefWeb · news', asap: 'JRC ASAP assessments', gdacs: 'GDACS hazard reports', ipc: 'IPC/CH via WFP HungerMap', rtfp: 'World Bank RTFP via HDX · WFP market prices via HDX where newer · FAOSTAT food CPI where no market is monitored', sst: 'NOAA OISST v2.1',
       none: S.showLanes ? 'Published lane evidence · IMF PortWatch AIS · USDA freight' : 'Natural Earth geography' }[S.mode];
     /* With no land fill the plate is named for what it does show: the lanes and
        chokepoints when they are on, otherwise the bare reference geography. */
-    var title = { harvest27: '2027 harvests El Niño moves, and what is happening now', staple: 'Staple prices where El Niño reaches', rain: 'What is being reported in El Niño countries', impact: 'Modelled production shock', crop: 'Strongest fitted crop', coverage: 'Model coverage', asap: 'Where crops are under stress this season',
+    var title = { harvest27: hvTested() ? '2027 harvests El Niño moves, and what is happening now' : 'Where El Niño usually moves harvests, and how the plants look now', staple: 'Staple prices where El Niño reaches', rain: 'What is being reported in El Niño countries', impact: 'Modelled production shock', crop: 'Strongest fitted crop', coverage: 'Model coverage', asap: 'Where crops are under stress this season',
       gdacs: 'Drought and flood alerts', ipc: 'Food insecurity, IPC 3+', rtfp: 'Food inflation, year on year', sst: 'Sea-surface anomaly',
       none: S.showLanes ? 'Shipping routes El Niño can restrict, and how they run now' : 'No land layer' }[S.mode];
     if (S.sub === 'ensorain' && S.mode === 'rain') title = 'Where El Niño usually shifts rain, and the crop-belt rain now';
@@ -48402,7 +48419,7 @@ function fsReportMailHref() {
   function shipStatus() {
     var pw = S.portwatch && S.portwatch.panama, end = pw && pw.latest_date;
     var dm = function (x) { var d = new Date(x); return isNaN(d) ? '' : d.getUTCDate() + ' ' + MON3[d.getUTCMonth()]; };
-    return 'Double line: published routes El Niño can restrict (outlook) · solid: observed now, PortWatch transits to ' + (end ? dm(end) : 'the latest day') + ', gauges, port imports.';
+    return 'Double line: published routes El Niño can restrict (outlook) · solid: observed now, PortWatch transits to ' + (end ? dm(end) : 'the latest day') + ', gauges, port imports. Ship counts: last four weeks against a year ago.';
   }
 
   /* Under each lens heading: two or three facts a grain buyer asks for first, number first, each read from a
@@ -48898,7 +48915,7 @@ function fsReportMailHref() {
       sst:'Sea: °C against the 1971-2000 average'};
     el.textContent = (marks[S.mode] || 'Reference geography') + ' · ' + m.date + '.'; el.removeAttribute('title');
     if (S.sub === 'ensorain' && S.mode === 'rain') el.textContent = 'Hatched: where published studies find El Niño shifts rain · dots: crop-belt rain, last 30 days, observed' + (S.satrain && S.satrain.generated_at ? ' (' + isoText(String(S.satrain.generated_at).slice(0, 10)) + ')' : '') + '.';
-    if (S.sub === 'ensoharvest' && S.mode === 'harvest27') { var tc = storyCase() || (S.outlook && S.outlook.cases && S.outlook.cases.record); var od0 = S.dist && S.dist.target && S.dist.target.oni_draw; el.textContent = 'Hatched: our model at ' + stRecWords(tc) + (od0 && tc && Math.abs(od0.p50 - tc.oni) >= 0.05 ? ', slightly ' + (od0.p50 > tc.oni ? 'weaker' : 'stronger') + ' than the forecast winter used in the chart above' : '') + '; not a forecast · solid: observed now.'; if (tc && typeof tc.oni === 'number') el.title = 'Scenario: ONI ' + num(tc.oni, 1); }
+    if (S.sub === 'ensoharvest' && S.mode === 'harvest27') { var tc = storyCase() || (S.outlook && S.outlook.cases && S.outlook.cases.record); var od0 = S.dist && S.dist.target && S.dist.target.oni_draw; if (!hvTested()) el.textContent = 'Hatched: countries where published studies find that El Niño moves harvests. Dots: plant health now, from satellite.'; else el.textContent = 'Hatched: our model at ' + stRecWords(tc) + (od0 && tc && Math.abs(od0.p50 - tc.oni) >= 0.05 ? ', slightly ' + (od0.p50 > tc.oni ? 'weaker' : 'stronger') + ' than the forecast winter used in the chart above' : '') + '; not a forecast · solid: observed now.'; if (tc && typeof tc.oni === 'number') el.title = 'Scenario: ONI ' + num(tc.oni, 1); }
     var sn = S.mode === 'sst' && sstScene(), scT = sn && sn.view === 'class' && sn.cls;
     /* One line each, so the map stays within 110px of its title; the base periods and caveats sit in the key. */
     var ss = S.sst || {};
@@ -51340,6 +51357,8 @@ function fsReportMailHref() {
   function fmtMt(v) { if (typeof v !== 'number' || !isFinite(v)) return 'n/a'; var a = Math.abs(v) / 1000; return (v > 0 ? '+' : v < 0 ? '-' : '') + (a < 0.05 && a > 0 ? '<0.1' : a.toFixed(1)) + ' million MT'; }
   function storyCase() { var O = S.outlook || {}; return (O.cases && (O.cases[O.who_pays_case] || O.cases.record)) || null; }
   /* The harvests the 2027 plate names: fitted, not yet in the field, 150 kt or more at its winter; largest first. */
+  /* 2026-12-26: false while no harvest passes the past-winter test. The map then shows the published effect only, and says so. */
+  function hvTested() { return !!(S.outlook && S.outlook.rows_all) && harvestStories().length > 0; }
   function harvestStories() {
     var O = S.outlook, W = (O && O.who_pays) || [];
     /* 2026-10-05 court (C3): a row the model rates exploratory (Brazil rice: direction right 1 of 7) is not a headline, so it gets no chip. */
@@ -51498,7 +51517,7 @@ function fsReportMailHref() {
       var at = anchorOf(iso); if (!at) return;
       mk(at, '<svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16"><circle r="6.2" fill="#0b1017" stroke="#f2efe6" stroke-width="1.5"/><path d="M-3.2 .2L-1 2.6L3.4 -2.6" fill="none" stroke="#f2efe6" stroke-width="1.6"/></svg>',
         '<b>Harvest under way: ' + esc(nameFor(iso)) + ' ' + esc(by[iso].map(function (r) { return cropName(r.crop); }).join(', ')) + '</b><br>' + esc(by[iso].map(function (r) { return r.harvest; }).join('; ')) +
-        '<br><span class="enso-tip-src">Crop calendar. Fitted change at ONI ' + num(storyCase() ? storyCase().oni : 2.5, 1) + ': ' + esc(by[iso].map(function (r) { return num(r.change_pct_record, 0) + '%'; }).join(', ')) + ' (percent only; no volume added to a harvest already in the field)</span>', [-6, 22]);
+        '<br><span class="enso-tip-src">Crop calendar.' + (!hvTested() ? '</span>' : ' Fitted change at ONI ' + num(storyCase() ? storyCase().oni : 2.5, 1) + ': ' + esc(by[iso].map(function (r) { return num(r.change_pct_record, 0) + '%'; }).join(', ')) + ' (percent only; no volume added to a harvest already in the field)</span>'), [-6, 22]);
     });
     return out;
   }
@@ -51770,12 +51789,13 @@ function fsReportMailHref() {
   function harvestKey() {
     var st = storyNow(), ic = function (inner) { return '<svg aria-hidden="true" width="16" height="16" viewBox="-8 -8 16 16"><circle r="6.2" fill="#0b1017" stroke="#f2efe6" stroke-width="1.5"/>' + inner + '</svg>'; };
     var bans = harvestLiveMeasures().map(function (m) { return nameFor(m.iso) + ' ' + String(m.commodity).toLowerCase(); }), under = harvestUnderway(), line = function (col, dash, w) { return '<svg aria-hidden="true" width="30" height="10" viewBox="0 0 30 10"><path d="M1 8 Q12 1 23 5" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/><path d="M29 7L22 2.4L23.4 5.6L21 8.6Z" fill="' + col + '"/></svg>'; };
-    return '<div class="enso-legend-block"><div class="enso-legend-t">Outlook · modelled, hatched</div>' +
-      krow(hv27Swatch('fall'), 'Harvest falls', 'Fitted change in the 2027 harvest, crop named on the callout. One winter for every mark, the strongest in the fit (named above the map). A scenario, not a forecast.') +
-      krow(hv27Swatch('rise'), 'Harvest rises', 'Same winter, same fit.') +
+    var tested = hvTested();
+    return '<div class="enso-legend-block"><div class="enso-legend-t">' + (tested ? 'Outlook · modelled, hatched' : 'Usual effect · hatched') + '</div>' +
+      (!tested ? '' : krow(hv27Swatch('fall'), 'Harvest falls', 'Fitted change in the 2027 harvest, crop named on the callout. One winter for every mark, the strongest in the fit (named above the map). A scenario, not a forecast.') +
+      krow(hv27Swatch('rise'), 'Harvest rises', 'Same winter, same fit.')) +
       krow(hv27Swatch('fall', true), 'Published effect, direction only', 'Countries in published El Niño regions where the fit has no signal: thin hatching, no volume.') +
       krow('<svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" style="flex:none"><rect width="18" height="12" fill="none" stroke="#8b8980" stroke-width="1"/></svg>', 'No mark: not the same as unaffected', (function (c) { return 'The fit covers ' + (c.pairs_fitted || 'some') + ' country-crop pairs. ' + (c.pairs_without_calendar ? c.pairs_without_calendar + ' more have no verified crop calendar and are not modelled at all. ' : '') + 'Where a fitted pair shows no El Niño slope, the record finds no detectable signal, which is not zero effect.'; })((S.meta.model || {}).counts || {})) +
-      krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', 'Click a callout: dashed arrows to the buyers that lose supply, with volumes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.') +
+      (!tested ? '' : krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', 'Click a callout: dashed arrows to the buyers that lose supply, with volumes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.')) +
       (st && st.kt < 0 ? krow(line(TURN_INK, '', 1.3), 'Measured usual trade · solid', 'An existing supplier relationship from the FAOSTAT trade matrix, not a modelled flow and with no spare capacity implied. At most ' + REPLACE_CAP + ' per buyer; suppliers whose own harvest falls in the fit, or that ban exports, are left out.') : '') + '</div>' +
       '<div class="enso-legend-block"><div class="enso-legend-t">Now · observed, solid</div>' +
       (bans.length ? krow(ic('<path d="M-3.6 3.6L3.6 -3.6" stroke="#f2efe6" stroke-width="1.5"/>'), 'Export measure in force', esc(bans.join(', ')) + '; hover for the source.') : '') +
@@ -54676,10 +54696,16 @@ function fsReportMailHref() {
   }
   function storyPastHTML() {
     var PC = stPastCounts(); if (!PC.length) return '';
+    var pct = function (n, d) { return Math.round(100 * n / d); };
+    var bar = function (cls, n, d, name) { return '<span class="hp-l">' + name + '</span><span class="hp-t"><i class="' + cls + '" style="width:' + pct(n, d) + '%"></i></span><span class="hp-v"><b>' + n + '</b> of ' + d + '</span>'; };
+    var row = function (x) { return '<li><div class="hp-n"><span>' + esc(nameFor(x.f.iso) + ' ' + x.crop) + '</span><small>harvest ' + esc(stHy(x.f.harvest || '')) + '</small></div><div class="hp-b">' +
+      bar('is-n', x.b.el_nino_below, x.b.el_nino_harvests, 'El Niño') + bar('is-o', x.b.other_below, x.b.other_harvests, 'Other years') + '</div></li>'; };
+    var gap = function (x) { return x.b.el_nino_below / x.b.el_nino_harvests - x.b.other_below / x.b.other_harvests; };
+    var more = PC.filter(function (x) { return gap(x) > 0; }), less = PC.filter(function (x) { return gap(x) <= 0; });
+    var part = function (h, L) { return L.length ? '<h5 class="hp-h">' + h + '</h5><ul class="hp">' + L.map(row).join('') + '</ul>' : ''; };
     return '<figure class="enso-plate is-observed" data-kind="observed">' + plateHead('How often the harvest was below trend after an El Niño', 'FAOSTAT yields · NOAA winters', stamp(metaDate('outlook')), 'observed') +
-      '<div class="plate-body"><p class="enso-plate-lede">Counts, not a forecast. No percentage or MT is given, because our model did not reliably beat "no effect" on past winters.</p><div class="enso-table-wrap"><table class="enso-table"><thead><tr><th scope="col">Harvest</th><th scope="col">Below trend after El Niño</th><th scope="col">Below trend without El Niño</th></tr></thead><tbody>' +
-      PC.map(function (x) { return '<tr><th scope="row">' + esc(nameFor(x.f.iso) + ' ' + x.crop) + '<small>' + esc(stHy(x.f.harvest || '')) + '</small></th><td>' + x.b.el_nino_below + ' of ' + x.b.el_nino_harvests + '</td><td>' + x.b.other_below + ' of ' + x.b.other_harvests + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="enso-plate-foot">El Niño: winters of +1.0 °C or more. Without: under +0.5 °C. Trend: the nine-year average yield. These harvests were picked because they move with El Niño.</p></div></figure>';
+      '<div class="plate-body"><p class="enso-plate-lede">Counts of past harvests, not a forecast.</p>' + part('Below trend more often after El Niño', more) + part('Below trend less often after El Niño', less) +
+      '<p class="enso-plate-foot">El Niño: winters of +1.0 °C or more. Other years: under +0.5 °C. Trend: the nine-year average yield. These harvests were picked because they move with El Niño.</p></div></figure>';
   }
   function storyBarsHTML() {
     var HR = stHarvestRows(); if (!HR.length) return storyPastHTML();

@@ -24,6 +24,15 @@ from datetime import date
 STEPS = ("watch", "monitor", "warning", "alert")
 ACTION = {"watch": "Note it and check the crop calendar.", "monitor": "Ask the supplier or carrier every week.",
           "warning": "Line up a second origin or route.", "alert": "Use the second origin or route and check contracts."}
+# floods and fires hit a place, not a route: first find out how much of the crop was hit
+FIELD = {"flood": {"monitor": "Ask the supplier how much of the crop stood in water.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."},
+         "fire": {"monitor": "Ask the supplier if fields or stores burned.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."}}
+
+
+def action(level, kind=None):
+    return FIELD.get(kind, {}).get(level) or ACTION[level]
+
+
 MEANING = {
     "conflict": {"watch": "10 to 24 people killed in three months in a province where the crop grows.",
                  "monitor": "25 or more killed there, or a national total that is heavy for the country.",
@@ -37,9 +46,9 @@ MEANING = {
               "monitor": "10% fewer ships than usual, or 15% fewer dry-bulk ships.",
               "warning": "20% fewer ships than usual, or 25% fewer dry-bulk ships.",
               "alert": "Half the usual ships or less, all ships or dry bulk."},
-    "flood": {"watch": "More flood water than in these weeks of the last five years, with no crop in the field.",
-              "monitor": "More flood water than in these weeks of the last five years, with a crop in the field.",
-              "warning": "Twice the wettest of those years, with a crop in the field.",
+    "flood": {"watch": "More flood water than in these weeks of the last five years, on under 60 km2 or with no crop in the field.",
+              "monitor": "More flood water than in these weeks of the last five years, on 60 km2 or more, with a crop in the field.",
+              "warning": "Twice the wettest of those years, on 120 km2 or more, with a crop in the field.",
               "alert": "Three times the wettest of those years over a large area, with a crop in the field."},
     "river": {"watch": "The highest day of the last week reached a flow seen every other year.",
               "warning": "It reached a flow seen once in five years: a flood.",
@@ -58,6 +67,7 @@ ENDS = {"conflict": "Ends when the three-month total falls under the line.", "tr
 END_DAYS = 7
 BIG_EXPORTER_PCT = 5.0     # % of world exports
 BULK_MIN_PER_DAY = 3.0     # 84 ships in four weeks; chance alone moves that by about 11%, one a day (28 ships) by 19%
+FLOOD_SMALL_PX, FLOOD_WARN_PX = 10, 20      # some 60 and 120 km2: under them a few wet pixels double the usual (our choice)
 FLOOD_ALERT_PX = 40        # map pixels of about 6 km2 at the equator: some 240 km2 in the box
 FIRE_ALERT_N = 100
 CONFLICT_WATCH, CONFLICT_ALERT = 10, 100
@@ -112,12 +122,12 @@ def flood(flooded, water_px, usual_max_px, stage):
     """flooded: build_flood_hotspots.judge(). usual_max_px: the wettest of the earlier years."""
     if not flooded:
         return None
-    if stage in IDLE:
+    if stage in IDLE or water_px < FLOOD_SMALL_PX:
         return "watch"
     times = water_px / max(usual_max_px or 0, 1)
     if times >= 3 and water_px >= FLOOD_ALERT_PX:
         return "alert"
-    return "warning" if times >= 2 else "monitor"
+    return "warning" if times >= 2 and water_px >= FLOOD_WARN_PX else "monitor"
 
 
 def river(return_years):
@@ -138,7 +148,7 @@ def fire(at_risk, now, busiest, can_burn):
     return "warning" if times >= 2 else "monitor"
 
 
-def carry(level, day: str, before: dict | None) -> dict | None:
+def carry(level, day: str, before: dict | None, kind=None) -> dict | None:
     """The step to show on `day`, given the last run's: {"level", "since", "met", "action"}, or None when there is none.
     since: first day at any level without a break; met: last day the shown level's own line was crossed."""
     old = before if before and before.get("level") in STEPS and before.get("met") else None
@@ -148,10 +158,10 @@ def carry(level, day: str, before: dict | None) -> dict | None:
     if not level:
         return None
     # a higher step that has just run out keeps its start date; after a longer gap (no data) the count starts again
-    return {"level": level, "since": old["since"] if old and gap <= 2 * END_DAYS else day, "met": day, "action": ACTION[level]}
+    return {"level": level, "since": old["since"] if old and gap <= 2 * END_DAYS else day, "met": day, "action": action(level, kind)}
 
 
 def legend(kind) -> dict:
     """What a page needs to explain one ladder: written into the data file, so page text and rule cannot drift apart."""
-    return {"steps": [{"level": s, "meaning": MEANING[kind][s], "action": ACTION[s]} for s in STEPS if s in MEANING[kind]], "ends": ENDS[kind],
+    return {"steps": [{"level": s, "meaning": MEANING[kind][s], "action": action(s, kind)} for s in STEPS if s in MEANING[kind]], "ends": ENDS[kind],
             "note": "Beside the crop level, never part of it. The lines are FoodShield judgement."}

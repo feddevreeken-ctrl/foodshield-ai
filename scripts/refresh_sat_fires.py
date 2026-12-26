@@ -561,7 +561,7 @@ def main() -> None:
             x["crop_risk"] = {"at_risk": False, "why": "more fire than last year, but no more than in the busiest of the last five years"}
         x["ladder_today"] = HL.fire(x["crop_risk"]["at_risk"], now, top, r["id"] in can_burn)
     for i, x in regions.items():
-        x["ladder"] = HL.carry(x.get("ladder_today"), cur[-1], steps.get(i))
+        x["ladder"] = HL.carry(x.get("ladder_today"), cur[-1], steps.get(i), "fire")
     countries = {}
     for iso in sorted({r["iso"] for r in rows}):
         byday = per_iso.get(iso, {})

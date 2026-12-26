@@ -94,6 +94,28 @@ def test_flood_water_never_sets_a_step():
         assert level(c, FINE, flood={"fired": True}, sens={"flood": 2}) == "none", c
 
 
+def test_one_strong_reading_is_a_warning_only_near_harvest():
+    weak, strong = (0.2, 0.2), (0.6, 0.25)
+    assert CL.route_a([weak, strong], lead=3) == 3 and CL.route_a([weak, strong], lead=4) == 2
+    assert CL.route_a([strong, strong], lead=3) == 4, "a second one confirms it"
+    assert CL.route_a([strong, strong], here=False, lead=3) == 3, "no harvest record here: never an Alert"
+
+
+def test_bad_plain_readings_give_a_watch_beside_a_usual_chance():
+    dry = {"plants": 30, "dry_now": 2, "irrigated": 0}
+    assert CL.looks_bad(0, dry) and CL.looks_bad(2, None)
+    assert not CL.looks_bad(1, {**dry, "plants": 60}) and not CL.looks_bad(1, {**dry, "irrigated": 0.9})
+
+
+def test_a_level_from_plain_readings_stands_two_weeks():
+    day, now = date(2026, 12, 26), {"route": "B", "level": "none", "step": 0, "year": 2027, "step_reason": None, "hazard": None, "months_of_effect": None}
+    old = {"route": "B", "level": "monitor", "level_year": 2027, "level_met": "2026-12-15", "step_reason": "The plants are weaker.", "hazard": "plants"}
+    assert LL.settle(now, old, day)["level"] == "monitor" and LL.settle(now, old, day)["met"] == "2026-12-15"
+    assert LL.settle(now, old, date(2026, 12, 30))["level"] == "none", "it runs out"
+    assert LL.settle(now, {**old, "level_year": 2026}, day)["level"] == "none", "last season says nothing about this one"
+    assert LL.settle({**now, "route": "A"}, {**old, "route": "A"}, day)["level"] == "none", "the tested chance has its own walk"
+
+
 def test_a_lost_reading_holds_and_never_raises():
     for last, want in ((None, "no_data"), (("watch", "2026-08-10"), "watch"), (("warning", "2026-08-10"), "warning")):
         got = LL.assess(region("corn", None, rule="no_data", last=last))

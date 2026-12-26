@@ -15,15 +15,17 @@ STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
            "monitor": "The crop is under stress, not yet confirmed. Follow it at each update and ask the origin.",
-           "warning": "A loss is likely, and a second reading confirms it. Check your cover and look for a second origin.",
-           "alert": "A clearly poor harvest is likely. Act.",
+           "warning": "A loss is likely: two readings in a row say so, one says it strongly, or a killing frost passed. Check your cover and look for a second origin.",
+           "alert": "A clearly poor harvest is likely, and two readings say so. Act before the harvest starts: cover, switch origin or reprice.",
            "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop at rest in the field, too cold to grow. Only a very dry start or very wet ground is read.", "season_result": "The harvest has started or is over. This is where the level stood, as an estimate of the result."}
 
 # Route A. Chosen on the harvests of 1983-2012 (court of 2026-12-26), then looked at once on 2013-2024.
 SIGNAL, SIGNAL_RATIO = 0.36, 1.5      # chance, and times the usual chance there
 WATCH, WATCH_RATIO = 0.28, 1.2
+DOUBT = 0.8       # bad plain readings give a Watch while the chance is above this part of usual: then 34-36 in 100 harvests were poor, usual 19 (630 seasons to 2012; 37-38 and 20 in 231 since). Under it 9-25 were.
 ALERT = 0.55
+ALONE = 3         # months before harvest from which one reading of 55% or more is enough: at 4 months 5 of 12 came true since 2013, at 1-3 months 14 of 17
 UNDER = 0.04                          # a step is left only this far under its own line
 
 
@@ -33,9 +35,11 @@ def signal(p, u):
 
 def raw_a(read, prev):
     """Step of one read; prev = the read about four weeks earlier or None."""
-    p, u = read
+    p, u = read[:2]
     if signal(p, u):
-        return 2 if not (prev and signal(*prev)) else 4 if p >= ALERT else 3
+        sure, near = prev and signal(*prev[:2]), len(read) < 3 or read[2]       # near: within ALONE months of harvest
+        # one reading of 55% or more there came true in 71 of 100 (76 seasons to 2012), a Warning by two readings in 57
+        return (4 if sure else 3 if near else 2) if p >= ALERT else 3 if sure else 2
     return 1 if p >= WATCH and p >= WATCH_RATIO * u else 0
 
 
@@ -65,8 +69,10 @@ def walk(reads, raw, stay, early=False):
     return step
 
 
-def route_a(reads, here=True, early=False, before_harvest=True):
-    """reads: [(chance, usual chance) or None], oldest first. here: the crop has its own record in this country."""
+def route_a(reads, here=True, early=False, before_harvest=True, lead=0):
+    """reads: [(chance, usual chance) or None], oldest first, one a month. lead: months from the newest to the harvest. here: the crop has its own record in this country."""
+    reads = [r and (r[0], r[1], lead + len(reads) - 1 - i <= ALONE) for i, r in enumerate(reads)]
+
     def stay(step, r):
         return r[0] > r[1] if step is None else r[0] > line(step, r[1]) - UNDER
     step = walk(reads, raw_a, stay, early)
@@ -81,7 +87,7 @@ KEY = {"wheat": (1, 4), "barley": (1, 4), "rye": (1, 4), "oats": (1, 4), "corn":
        "soybeans": (1, 4), "groundnuts": (1, 4), "beans": (1, 3), "peas": (1, 3), "lentils": (1, 3), "chickpeas": (1, 3), "cowpeas": (1, 3),
        "sunflower": (1, 3), "rapeseed": (1, 4), "cotton": (1, 5), "potatoes": (1, 4), "sugar_beet": (1, 5), "sweet_potatoes": "p", "yams": "p"}
 # Crops that may reach Warning by this route. Millet, groundnuts, potatoes and sugar beet: it came true at least 1.5 times as often as
-# usual in 20 or more past harvests (all years, ladder_record.json). The others: the tested chance has skill for the crop, so this route
+# usual in 20 or more past harvests (all years, ladder_record.json; the harvests to 2012 alone pick the same crops, apart from oats and peas with 7 and 18 cases). The others: the tested chance has skill for the crop, so this route
 # only serves places or weeks without that chance; the replay holds no such Warning, so it is unproven there.
 # Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams did not or have too few cases: they stop at Monitor.
 SHOWN = {"wheat", "barley", "rye", "oats", "corn", "sorghum", "millet", "soybeans", "groundnuts", "peas", "sunflower", "rapeseed", "potatoes", "sugar_beet"}
@@ -129,6 +135,13 @@ def raw_b(r, prev):
     if veg and (r["dry_now"] or hit or r["wet"]) or veg == 2 and not r["humid"] and r["irrigated"] < IRRIGATED:
         return 2
     return 1 if veg or r["dry_now"] or hit or r["wet"] else 0
+
+
+def looks_bad(step, r):
+    """Plain readings that earn a Watch where the tested chance gives none: a Monitor by route B, or a very dry month while the plants are
+    in the lowest third (39 of 100 harvests poor in 96 seasons to 2012, 40 of 100 in 55 since; usual 20-22). Dry and hot with normal plants
+    did not (25-27 of 100)."""
+    return step >= 2 or bool(r) and r["irrigated"] < IRRIGATED and r["dry_now"] >= 2 and r["plants"] is not None and r["plants"] <= 35
 
 
 def route_b(reads, crop, proven_country=True, planting=False, early=False):

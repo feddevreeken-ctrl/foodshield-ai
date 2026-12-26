@@ -59,8 +59,8 @@ r = refs("cocoa", WET)
 for m in range(7, 12):
     set_rain(r, 2026, m, 15)
 got = at(r, "cocoa", "CIV", plants=60)
-assert got["level"] == "monitor" and got["months_hit"]["to"] >= "2027-04", got
-assert at(r, "cocoa", "CIV", plants=5)["level"] == "monitor", "weak plants support, they do not raise"
+assert got["level"] == "watch" and got["months_hit"]["to"] >= "2027-04", got      # rain alone is one reading
+assert at(r, "cocoa", "CIV", plants=5)["level"] == "monitor", "weak plants beside it make two readings"
 
 # the wanted dry season: coffee before flowering, cane that ripens
 r = refs("coffee", MINAS)

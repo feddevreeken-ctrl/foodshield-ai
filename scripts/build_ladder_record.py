@@ -31,7 +31,12 @@ def step_of(row, lead, late, route):
     if route == "a":
         k = 2 if late else 0
         got = [None if r is None or r[k] is None else (r[k] / 1000, r[k + 1] / 1000) for r in seen]
-        return None if got[-1] is None else CL.route_a(got, before_harvest=lead > 0)
+        if got[-1] is None:
+            return None
+        step = CL.route_a(got, before_harvest=lead > 0, lead=lead)
+        p, u = got[-1]
+        c = reads[lead]
+        return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]
     if lead == 0:

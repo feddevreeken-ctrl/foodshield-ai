@@ -36,6 +36,8 @@ DAYS = (31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 FIRST = 1981 * 12                    # month number = year * 12 + month - 1
 BASE = range(1991, 2021)
 WATCH, MONITOR = (0.20, 0.05), (0.10, 0.10)   # (rank among 1991-2020, extra shortage as a share of the need)
+FAR = 0.20                           # a shortage this far beyond usual, in no year of 1991-2020 seen before, is a Monitor without weak plants (our choice)
+FLOOD_MEMORY = 90                    # days a long flood keeps its Warning: killed plants do not come back when the water leaves (our choice)
 MIN_SEEN = 0.5                       # share of the deciding months that must be over before they are judged (our choice)
 MIN_HARVESTS = 3                     # crops cut every month: at least a quarter's harvest must be hit, else one odd window of many counts (our choice)
 MAX_LAG_DAYS = 45                    # the newest full month may be this old, else no reading
@@ -251,7 +253,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
            "tested": crop in (test.get("supported") or []), "calendar_source": cal.get("source"), "calendar_url": cal.get("url"), "calendar_grade": cal.get("grade", "none")}
     row = store["regions"].get(rid)
     rain = store["rain"].get(str(row["cell"])) if row else None
-    say, lvl, hit = [], 0, None
+    say, lvl, hit, deep, late = [], 0, None, False, today.day >= 15
     last = None
     if rain:
         last = FIRST + max((i for i, v in enumerate(rain) if v is not None), default=-1)
@@ -276,10 +278,15 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                 h, w = min(hits or [(h, w) for _s, h, w in seen], key=lambda x: x[1]["rank"])
                 out["water"] = {"from": f"{w['from'] // 12}-{w['from'] % 12 + 1:02d}", "to": f"{w['to'] // 12}-{w['to'] % 12 + 1:02d}", "short_mm": round(w["short_mm"]),
                                 "usual_short_mm": round(w["usual_mm"]), "need_mm": round(w["need_mm"]), "rank_pct": round(100 * w["rank"]), "years": "1991-2020", "watered": bool(dry)}
+                if lvl and late and max(x[0][1] for x in hits) <= now:
+                    lvl = 0          # only the harvest of this month is hit and the month is half over: nothing left to act on
+                deep = lvl == 2
+                if deep and not (plants is not None and plants <= 20) and not (w["rank"] == 0 and w["short_mm"] - w["usual_mm"] >= FAR * w["need_mm"]):
+                    lvl = 1          # as for annual crops: a lack of rain alone is one reading, weak plants beside it make two
                 months = f"{span(w['from'], w['to'])}"
                 nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} {'need' if word.endswith('s') else 'needs'}; {round(w['usual_mm'])} mm short is usual"
                 if lvl:
-                    hit = (max(now, min(x[0][0] for x in hits)), max(x[0][1] for x in hits))
+                    hit = (max(now + late, min(x[0][0] for x in hits)), max(x[0][1] for x in hits))
                     n = round(w["rank"] * w["years"])
                     say.append(f"{months}: {nums}. " + ("No year in 1991-2020 was as dry in these months." if n == 0 else f"Only {n} of {w['years']} years in 1991-2020 {'was' if n == 1 else 'were'} as dry or drier in these months."))
                     if now > last and spi is not None and spi >= 0:
@@ -290,7 +297,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                     say.append(f"No unusual water shortage. {months}: {nums}.")
                 if dry:
                     say.append(dry)
-                elif lvl == 2 and out["tested"]:
+                elif deep and out["tested"]:
                     lvl = 3
     cold = {}
     for k in [rid, *(((doc["cold"].get(crop) or {}).get("also_read") or {}).get(rid) or [])]:
@@ -316,9 +323,15 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         return out
     if lvl and hit:
         out["months_hit"] = {"from": f"{hit[0] // 12}-{hit[0] % 12 + 1:02d}", "to": f"{hit[1] // 12}-{hit[1] % 12 + 1:02d}", "text": span(*hit)}
-        say.append(f"The harvest of {span(*hit)} is the one that can suffer.")
+        if rules["lag_from"] == "harvest_start" and not cal.get("main") and lvl < 3:
+            out["months_hit"] = None         # no cited cutting months: the span would only repeat our own delay
+            say.append("The next harvest can suffer; we have no source for its months here.")
+        else:
+            say.append(f"The harvest of {span(*hit)} is the one that can suffer.")
     if lvl and plants is not None:
         say.append("The plants also look weaker than usual from space." if plants <= 20 else "From space the plants do not look weaker than usual.")
+    if lvl and lvl < 3 and not (plants is not None and plants <= 20) and deep and lvl == 1:
+        say.append("One reading only, so it stops at Watch.")
     if lvl == 2:
         say.append("Not a warning: " + untested((test.get("rows") or {}).get(crop), iso))
     out["level"] = ("none", "watch", "monitor", "warning")[lvl]
@@ -425,4 +438,11 @@ def year_round(c):
     vhi, rain = sig.get("vhi") or {}, sig.get("rain") or {}
     got = assess({"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], refs, refs["water"].get("unusual_flood", {}).get(c["rid"]),
                  vhi.get("pct") if vhi.get("basis") == "observed" else None, rain.get("spi_30d") if rain.get("basis") == "observed" else None)
+    wet = refs["water"].setdefault("long_flood", {})
+    if got["reason"].startswith("Flood water") and got["level"] == "warning":
+        if wet.get(c["rid"]) != got["as_of"]:
+            wet[c["rid"]] = got["as_of"]
+            save_store(refs["water"])
+    elif wet.get(c["rid"]) and got["level"] in ("none", "watch", "monitor") and (c["today"] - date.fromisoformat(wet[c["rid"]])).days <= FLOOD_MEMORY:
+        got = {**got, "level": "warning", "reason": f"Flood water stood near the crop for a week or more, until {wet[c['rid']]}. Killed plants do not come back this season. " + got["reason"]}
     return {**got, "months_of_effect": (got["months_hit"] or {}).get("text")}
