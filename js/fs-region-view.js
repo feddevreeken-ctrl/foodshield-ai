@@ -170,6 +170,7 @@
     var nh = cr.next_harvest, when = nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
     return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + (o.name ? o.name + ': ' + esc(T.head.replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) : esc(T.head)) + '.</p>' + (when || o.after ? '<p class="frv-when">' + when + (o.after ? ' ' + o.after : '') + '</p>' : '') +
       (held ? '<p class="frv-w">' + esc(held) + '</p>' : '') +
+      (cr.witness && /^https?:/.test(cr.witness.url || '') ? '<p class="frv-w">Reported by <a href="' + esc(cr.witness.url) + '" target="_blank" rel="noopener">' + esc(cr.witness.source) + '</a>' + (cr.witness.date ? ', ' + esc(day(cr.witness.date)) : '') + '. Not tested on past harvests.</p>' : '') +
       ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level) + (o.name ? '' : seen(cr));
   }
   function answer(cr, im, lvh, flag, ch) {
