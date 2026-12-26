@@ -42,6 +42,8 @@ LABEL = {"corn": "maize", "palm_oil": "palm oil", "sugar_beet": "sugar beet", "s
 FLOW_KEY = {"corn": "maize", "palm_oil": "palmoil", "sugarcane": "sugar", "cassava": "roots", "beans": "pulses",
             "sunflower": "vegoils", "rapeseed": "vegoils", "sugar_beet": "sugar", "peas": "pulses", "chickpeas": "pulses",
             "lentils": "pulses", "cowpeas": "pulses", "yams": "roots", "sweet_potatoes": "roots", "plantains": "bananas"}
+# The flow table holds these as one group, so a share from it is the group's and not the crop's (2026-12-26).
+FLOW_GROUP = {"pulses": "pulses", "vegoils": "vegetable oil", "sugar": "sugar", "roots": "root crops", "bananas": "bananas and plantains"}
 PINK = {"corn": "maize", "soybeans": "soybeans", "wheat": "wheat", "rice": "rice", "palm_oil": "palm_oil",
         "coffee": "coffee", "cocoa": "cocoa", "sugarcane": "sugar", "tea": "tea", "barley": "barley", "sorghum": "sorghum"}
 PRICE_WORD = {"corn": ["maize", "corn"], "wheat": ["wheat", "bread"], "rice": ["rice"], "sorghum": ["sorghum"],
@@ -70,7 +72,7 @@ MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
-RULES_VERSION = "2026-12-25"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES_VERSION = "2026-12-26"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
 RULES = """The level (2026-12-25): where the chance of a poor harvest is tested, the chance sets it. Poor = a yield more than 10% below the
   region's own trend. Watch = 28% or more, Warning = 36%, Alert = 50%, and a Warning or Alert
   also stands 10 points or more above the usual chance there (these lines were set before the test). The chance reads
@@ -196,6 +198,7 @@ def calendar(cals, iso, crop, lat, lon=None, rid=None):
     cal = EW.calendar_for(cals, iso, crop, lat, lon, rid)
     if cal and cal.get("plant") and cal.get("harvest"):
         return {**cal, "perennial": False}
+    base = CR.REGION_CALS.get(rid) or base   # cane: a state's own cutting months
     if base.get("perennial") or (cal or {}).get("perennial") or crop in CR.YEAR_ROUND:
         note, url = CR.YEAR_ROUND.get(crop, ((cal or {}).get("note"), None))
         return {"perennial": True, "harvest": base.get("harvest") or [], "source": base.get("source") or url,
@@ -1309,7 +1312,10 @@ def main() -> int:
 
     history = DATA_DIR / "ref" / "crop_level_history.json"
     changes, history_text = CH.compare(history, today, regions, RULES_VERSION, set(problems) - PRICE_INPUTS)
-    country_crops = rollup(regions, flows)
+    psd, _pm, psdp = _load("usda_psd.json")
+    if psdp:
+        problems["usda_psd.json"] = psdp
+    country_crops = rollup(regions, flows, {} if psdp else psd)
     exposed = add_effects(country_crops, regions, vcache, cals, today, names, problems)
     disruption = add_disruption(today, problems)
     crops = crop_summary(regions, country_crops, pink, pinkm)
@@ -1473,7 +1479,7 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
     return CE.exposed(cc, imports_of, None if ipp else ipc)
 
 
-def rollup(regions, flows):
+def rollup(regions, flows, psd=None):
     out = {}
     groups = {}
     for r in regions:
@@ -1511,7 +1517,7 @@ def rollup(regions, flows):
             "as_of": best_r["as_of"],
             "regions_with_data": sum(r["level"] != "no_data" for r in rs), "driver": best_r["id"],
             "basis_mix": sorted({s.get("basis") for r in rs for s in r["signals"].values() if isinstance(s, dict) and s.get("basis") not in (None, "no_data")}),
-            "trade": trade(iso, raw, flows),
+            "trade": trade(iso, raw, flows, psd),
             "links": {"country": f"?tab=country&country={iso}", "ew": f"?tab=earlywarning#ew-{best_r['id']}",
                       "satellite": best_r["report_href"], "elnino": f"?tab=elnino&sub=ensoharvest&h={hk}",
                       "elnino_has_pair": bool(best_r["signals"].get("enso")),
@@ -1522,18 +1528,32 @@ def rollup(regions, flows):
     return out
 
 
-def trade(iso, crop, flows):
+def psd_trade(iso, crop, psd):
+    """The newest USDA season for a country the flow table does not list, or None. PSD keeps the EU as one total."""
+    b = ((psd or {}).get(iso) or {}).get(crop) or {}
+    tot = sum(_num((v.get(crop) or {}).get("exports_kt")) or 0 for v in (psd or {}).values() if (v.get(crop) or {}).get("quality_flag") != "stale")
+    exp, imp, cons = (_num(b.get(k)) for k in ("exports_kt", "imports_kt", "consumption_kt"))
+    if b.get("quality_flag") == "stale" or exp is None or imp is None or not tot:
+        return None
+    y = b["year"]
+    return {"exports_share": round(100 * exp / tot, 1), "imports_dependency": round(100 * imp / cons, 1) if cons else None,
+            "exports_kt": exp, "imports_kt": imp, "year": f"{y}/{(y + 1) % 100:02d}", "unit": "kt", "source": "usdaPSD", "basis": "published",
+            "group": None, "note": "USDA PSD, newest season; exports_share = share of exports summed over all PSD countries; imports_dependency = imports / consumption"}
+
+
+def trade(iso, crop, flows, psd=None):
     c = flows.get(FLOW_KEY.get(crop, crop)) or {}
     bal = c.get("balances") or {}
     b = bal.get(iso)
     if not isinstance(b, dict):
-        return None
+        return psd_trade(iso, crop, psd)
     tot = sum((_num(x.get("exp")) or 0) for k, x in bal.items() if isinstance(x, dict) and len(k) == 3)
     exp, imp, cons = _num(b.get("exp")), _num(b.get("imp")), _num(b.get("cons"))
     return {"exports_share": round(100 * exp / tot, 1) if exp is not None and tot else None,
             "imports_dependency": round(100 * imp / cons, 1) if imp is not None and cons else None,
             "exports_kt": exp, "imports_kt": imp, "year": b.get("year"), "unit": c.get("unit", "kt"),
             "source": b.get("src"), "basis": "published",
+            "group": FLOW_GROUP.get(FLOW_KEY[crop]) if crop in FLOW_KEY else None,
             "note": "exports_share = share of exports summed over the countries in commodity_flows.json; imports_dependency = imports / consumption"}
 
 

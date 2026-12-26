@@ -297,8 +297,8 @@
   function weight(r) {
     var row = (FSCrop.country(r.iso) || []).filter(function (x) { return x.crop === r.crop; })[0] || {}, t = row.trade, crop = r.crop_label || r.crop, us = r.iso === 'USA', cn = us ? 'the US' : r.country || cty(r.iso), out = [];
     if (r.share_of_national != null) out.push(pcs(r.share_of_national) + ' of ' + (us ? 'the US' : cn + '\'s') + ' ' + crop + ' area');
-    if (t && t.exports_share >= 1) out.push(cn + ' ships ' + pcs(t.exports_share) + ' of world ' + crop + ' exports');
-    else if (t && t.imports_dependency >= 10) out.push(cn + ' imports ' + Math.round(t.imports_dependency) + '% of its ' + crop + ' use');
+    if (t && t.exports_share >= 1) out.push(cn + ' ships ' + pcs(t.exports_share) + ' of world ' + (t.group || crop) + ' exports');
+    else if (t && t.imports_dependency >= 10) out.push(cn + ' imports ' + Math.round(t.imports_dependency) + '% of its ' + (t.group || crop) + ' use');
     else if (t) out.push('little traded, so a domestic supply question');
     return { text: out.join('; '), src: t ? (TSRC[t.source] || 'USDA') + (t.year ? ' ' + t.year : '') : '' };
   }
@@ -342,10 +342,12 @@
     if (dep.length) out.push(esc(cn) + ' imports ' + dep.join(', ') + '.');
     else if (c && typeof c.net === 'number' && isFinite(c.net)) out.push(esc(cn) + ' is a net food ' + (c.net < 0 ? 'importer' : 'exporter') + ' ($' + (Math.abs(c.net) >= 1000 ? (Math.abs(c.net) / 1000).toFixed(1) + 'B' : Math.round(Math.abs(c.net)) + 'M') + ') and imports under 10% of its wheat, rice and maize.');
     var fl = rows.filter(function (r) { return FLAG[r.level]; }), hit = null;
-    fl.some(function (r) { var t = r.trade || {}, k = r.crop_label || r.crop;
+    fl.some(function (r) { var t = r.trade, k = r.crop_label || r.crop;
+      if (!t) { hit = 'No trade figure on file for ' + k + '.'; return true; }   /* not "little traded" */
+      k = t.group || k;
       if (t.exports_share >= 5) hit = 'It ships ' + pcs(t.exports_share) + ' of world ' + k + ' exports: a short crop here tightens world supply.';
       else if (t.imports_dependency >= 10) hit = 'A short ' + k + ' crop adds to an import need already at ' + Math.round(t.imports_dependency) + '% of use.';
-      else hit = cap(k) + ' is little traded: a short crop stays in local markets and prices.';
+      else hit = cap(r.crop_label || r.crop) + ' is little traded: a short crop stays in local markets and prices.';
       return true; });
     out.push(hit ? esc(hit) : rows.length ? 'No flagged crop adds to that import need now.' : '');
     return { html: out.filter(Boolean).join(' '), year: yr };
