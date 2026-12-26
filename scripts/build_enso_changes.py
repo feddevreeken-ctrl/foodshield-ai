@@ -253,11 +253,13 @@ def take_snapshot(now: datetime) -> dict:
     upd = (sit or {}).get("ipc_updates") or {}
     per = {}
     for i in sorted(isos):
-        c = (upd.get(i) or {}).get("phase3plus_count") or ((ipc or {}).get(i) or {}).get("phase3plus_count") or 0
+        r = (ipc or {}).get(i) or {}
+        # a count of part of a country is not summed with national ones
+        c = (upd.get(i) or {}).get("phase3plus_count") or (0 if r.get("count_scope") == "partial" else r.get("phase3plus_count")) or 0
         if c > 0:
             per[i] = c
     if per:
-        v["ipc"] = {"total": sum(per.values()), "countries": len(per), "by_iso": per}
+        v["ipc"] = {"total": sum(per.values()), "countries": len(per), "by_iso": per, "scope": "national"}
     wfp = (sit or {}).get("wfp_projection") or {}
     if isinstance(wfp.get("added_m"), (int, float)):
         v["wfp"] = {"v": wfp["added_m"], "date": wfp.get("date")}
@@ -360,7 +362,8 @@ def compare(prev: dict, cur: dict, names: dict) -> list:
         out.append(mk("impact_reports", txt, "up" if d > 0 else "down" if d < 0 else "changed",
                       "each is an event with a named source, placed on the map", "adds" if d > 0 else "info",
                       max(len(new), len(gone)) / SCALE["impact_reports"][0], "agency", "ensolive", "curated impact report list"))
-    if "ipc" in p and "ipc" in c and p["ipc"]["total"] and p["ipc"]["total"] != c["ipc"]["total"]:
+    # a snapshot from before partial counts were left out is not comparable
+    if "ipc" in p and "ipc" in c and p["ipc"].get("scope") == c["ipc"].get("scope") and p["ipc"]["total"] and p["ipc"]["total"] != c["ipc"]["total"]:
         d = c["ipc"]["total"] - p["ipc"]["total"]
         movers = sorted(((i, c["ipc"]["by_iso"].get(i, 0) - p["ipc"]["by_iso"].get(i, 0)) for i in set(c["ipc"]["by_iso"]) | set(p["ipc"]["by_iso"])),
                         key=lambda x: -abs(x[1]))

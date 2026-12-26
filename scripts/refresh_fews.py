@@ -32,7 +32,8 @@ Authentication — IMPORTANT:
 Output: data/fews.json
   {
     iso3: {
-      "current_phase":     <int 1..5>,         # worst phase observed across the country
+      "current_phase":     <int 1..5>,         # highest phase that 20% of the rated areas are in, or worse
+      "worst_area_phase":  <int 1..5>,         # the single worst area
       "current_phase_label": "Crisis (3)",
       "current_period":    "<label>",          # e.g. "Apr–May 2026"
       "projected_phase":   <int 1..5>,         # 3-month projection (ML1)
@@ -48,9 +49,8 @@ Output: data/fews.json
   }
 
 Notes:
-  - Country-level summary is the worst phase observed across any admin unit
-    that period. This matches how IPC headlines a country (e.g. "Yemen Phase 4
-    in northern governorates"). The per-area geometry detail is NOT flattened
+  - 2026-12-26: the country phase was the worst phase in any one area (Nigeria read
+    Phase 4 from 5 of 305 areas). It is now the COUNTRY_SHARE rule below. The per-area geometry detail is NOT flattened
     here — that's a separate per-area dataset we don't need for FDRS.
   - FEWS NET only covers ~35 countries by design. Countries absent from FEWS
     are absent from this output — that's correct, not a bug.
@@ -122,6 +122,10 @@ SCENARIOS = ("CS", "ML1", "ML2")
 # 2026-12-26: the national rows (fnid=<ISO2>) stopped at July 2026 and carry no ML1/ML2, while FEWS had published its October
 # 2026 outlook per area with both projections. start_date keeps only periods that reach that day or later, so the
 # area rows are a few hundred per country and not the whole history that v84 had to avoid.
+# The phase of a country is the highest phase that at least this share of its rated areas are in, or worse. IPC gives an
+# area the highest phase that 20% of its people are in or worse; this is the same rule one level up. FEWS publishes no
+# population per area here, so areas count equally. The single worst area is kept apart in worst_area_phase.
+COUNTRY_SHARE = 0.20
 AREA_FROM = {"CS": -125, "ML1": 0, "ML2": 60}       # days from today
 
 
@@ -326,10 +330,9 @@ def _fetch_ipcphase(token=None):
 
 
 def _summarize_country(rows):
-    """Reduce per-area rows to one row per scenario, taking the worst phase.
+    """Reduce per-area rows to one row per scenario: the country phase (COUNTRY_SHARE) and the worst area.
 
-    FEWS publishes a phase per admin-2 unit. The country-level headline is the
-    worst classification observed in any unit that period. Returns a dict like:
+    A national fallback row is one row, so it keeps its own phase. Returns a dict like:
       { 'current': (phase, period_label),
         'projected': (...), 'projected2': (...) }
 
@@ -376,10 +379,13 @@ def _summarize_country(rows):
         latest = max((str(x["reporting_date"] or x["end"] or "") for x in lst), default="")
         if latest:
             lst = [x for x in lst if str(x["reporting_date"] or x["end"] or "") == latest] or lst
+        at = lambda p: sum(x["phase"] >= p for x in lst)
+        phase = max(p for p in range(1, 6) if at(p) >= COUNTRY_SHARE * len(lst))
+        top = max(x["phase"] for x in lst)
         worst = max(lst, key=lambda x: x["phase"])
         out[ptype] = {
-            "phase": worst["phase"],
-            "areas": len(lst), "areas_at_phase": sum(x["phase"] == worst["phase"] for x in lst),
+            "phase": phase,
+            "areas": len(lst), "areas_at_phase": at(phase), "worst": top, "areas_at_worst": at(top),
             "period_label": _period_label(worst["start"], worst["end"]),
             "end": worst["end"],
             "reporting_date": worst.get("reporting_date"),
@@ -425,6 +431,7 @@ def main():
             "projected2_period": proj2["period_label"] if proj2 else None,
             "delta": delta,
             "areas_rated": cur["areas"] if cur else None, "areas_at_current_phase": cur["areas_at_phase"] if cur else None,
+            "worst_area_phase": cur["worst"] if cur else None, "areas_at_worst_phase": cur["areas_at_worst"] if cur else None,
             "report_url": f"https://fews.net/{slug}" if slug else "https://fews.net/",
             # The day the classification describes, not the day it was collected (that is _meta.generated_at).
             "as_of": str(((cur or proj)["reporting_date"] or today))[:10],
@@ -444,8 +451,8 @@ def main():
             out,
             source="FEWS NET FDW · IPC-style phase classifications (fdw.fews.net/api/ipcphase/)",
             notes=(
-                f"auth_mode={auth_mode}. Country-level worst-phase summary across "
-                f"areas, from the newest report, with current (CS) + 3-month (ML1) + 6-month (ML2) "
+                f"auth_mode={auth_mode}. Country phase = highest phase that {COUNTRY_SHARE:.0%} of the rated "
+                f"areas are in or worse (worst_area_phase: the single worst area), from the newest report, with current (CS) + 3-month (ML1) + 6-month (ML2) "
                 f"projections where available. Covered {len(out)} of {len(FEWS_COUNTRIES)} "
                 f"FEWS countries. Phases: 1=Minimal, 2=Stressed, 3=Crisis, "
                 f"4=Emergency, 5=Famine."

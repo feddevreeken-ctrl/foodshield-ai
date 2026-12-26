@@ -243,10 +243,11 @@ def main():
     # against a target the model deliberately no longer tracks, and would report
     # the correction as a regression.
     def _truth_pct(d):
-        cov = d.get("analysis_coverage_ratio")
-        nat = d.get("national_phase3plus_pct")
-        if isinstance(cov, (int, float)) and cov < 0.6 and isinstance(nat, (int, float)):
-            return nat
+        # 2026-12-26: a partial analysis gives a floor. A floor of 20% or more proves a crisis; a lower one proves nothing
+        # about the areas not analysed, so it is no reading and not a "no crisis" label.
+        if d.get("count_scope") == "partial":
+            nat = d.get("national_phase3plus_pct")
+            return nat if isinstance(nat, (int, float)) and nat >= 20 else None
         return d.get("phase3plus_pct")
 
     ipc_pct = {iso: _truth_pct(d) for iso, d in ipc.items()

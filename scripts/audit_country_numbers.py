@@ -182,8 +182,7 @@ def audit():
         # Ukraine's published 32% is 32% of an assessed 6.26M, i.e. 5.1% of
         # Ukraine — a score of 34 is not in conflict with that.
         _ipc_row = ipc.get(iso) or {}
-        _cov = _num(_ipc_row.get("analysis_coverage_ratio"))
-        if _cov is not None and _cov < 0.6 and _ipc_row.get("national_phase3plus_pct") is not None:
+        if _ipc_row.get("count_scope") == "partial":
             ipc_pct = _num(_ipc_row.get("national_phase3plus_pct"))
         else:
             ipc_pct = _num(_ipc_row.get("phase3plus_pct"))
@@ -191,13 +190,13 @@ def audit():
             add(iso, "P0", "outcome-contradiction",
                 f"displayed {disp:.0f} but {ipc_pct}% of the national population is in IPC Phase 3+")
 
-        # FEWS `current_phase` is the WORST admin area in the country, not a
-        # national prevalence, so a single Phase 4 district makes the whole
-        # country Phase 4. On its own that is not a contradiction with a
+        # FEWS `worst_area_phase` is the WORST admin area in the country, not a
+        # national prevalence. On its own that is not a contradiction with a
         # mid-range national score — it is a different measurement. Only a
         # famine classification, or a Phase 4 that a high national IPC
         # prevalence corroborates, is a genuine P0.
-        fews_phase = _num((fews.get(iso) or {}).get("current_phase"))
+        _fw = fews.get(iso) or {}
+        fews_phase = _num(_fw.get("worst_area_phase") or _fw.get("current_phase"))
         if fews_phase is not None and disp < 50:
             corroborated = ipc_pct is not None and ipc_pct >= 20
             if fews_phase >= 5 or (fews_phase >= 4 and corroborated):

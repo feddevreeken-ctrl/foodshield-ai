@@ -21,6 +21,8 @@ Output: data/ipc.json
     }
   }
 """
+import csv
+import io
 import json
 from datetime import date, datetime, timezone
 
@@ -31,6 +33,14 @@ from _common import DATA_DIR, http_get, write_json, env
 URL_EWTOOL = "https://ew-tool-api.hungermapdata.org/ew/v1/ipc/food/insecurity/global/recent"
 URL_HUNGERMAP = "https://api.hungermapdata.org/v2/ipc.json"
 URL_OFFICIAL = "https://api.ipcinfo.org/population"
+# IPC's own file of every national analysis since 2017 with all its periods, published on HDX, no key.
+URL_HISTORY = ("https://data.humdata.org/dataset/7a7e7428-b8d7-4d2e-91d3-19100500e016/resource/"
+               "913bd6ac-cdbc-4875-9b74-4ee1eaba000a/download/ipc_global_national_wide.csv")
+
+# A count is the country's total only when the analysis covers at least this share of the population. 60% is the line
+# the score, the validator and the daily summary already used for the percentage; it was not picked for its result.
+MIN_COVERAGE = 0.6
+MAX_AGE_DAYS = 730      # an older nationwide analysis is not used: the outer age bound of the nowcast
 
 
 def _fetch_ewtool():
@@ -210,7 +220,8 @@ def _annotate_coverage(out):
                 f"national population {int(national):,}; the analysis is treated as "
                 f"national (coverage 1.0) and national_phase3plus_pct = phase3plus_pct."
             )
-        if assessed / national < 0.6:
+        row["count_scope"] = "partial" if assessed / national < MIN_COVERAGE else "national"
+        if row["count_scope"] == "partial":
             row["coverage_note"] = (
                 f"phase3plus_pct is {pct}% of the {int(round(assessed)):,} people the IPC "
                 f"analysis covered, not of {iso}'s {int(national):,} population. "
@@ -223,6 +234,88 @@ def _annotate_coverage(out):
         print(f"  [ipc] {flagged} countries carry a subnational analysis denominator "
               f"— coverage annotated")
     return out
+
+
+def _parse_history(text):
+    """{iso3: [reading]} from the HDX file: one reading per analysis and period (current, first and second projection)."""
+    hist = {}
+    for r in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        try:
+            day = datetime.strptime(r["Date of analysis"], "%b %Y").date().isoformat()
+        except ValueError:
+            continue
+        for lab, name in (("current", "Current"), ("first projection", "Projection"), ("second projection", "2nd Projection")):
+            head = lab.capitalize()
+            start, end = r.get(f"{head} from"), r.get(f"{head} to")
+            n = [_int(r.get(f"Phase {k} number {lab}")) for k in range(1, 6)]
+            # "Population analyzed" can be the whole country while the phases add up to a sixth of it (Sudan, Jun-Sep 2026),
+            # so the people analysed are the sum of the five phases, and a missing phase 1-3 means no reading.
+            if not start or not end or None in n[:3]:
+                continue
+            p3 = sum(v or 0 for v in n[2:])
+            total = sum(v or 0 for v in n)
+            if total <= 0:
+                continue
+            f = lambda d: date.fromisoformat(d).strftime("%b %Y")
+            hist.setdefault(r["Country"], []).append({
+                "phase3plus_pct": round(100 * p3 / total, 1), "phase3plus_count": p3,
+                "phase4_count": (n[3] or 0) + (n[4] or 0), "phase5_count": n[4] or 0,      # phase 4 or worse, as in the feed
+                "period": f"{f(start)} - {f(end)} ({name})", "analysis_date": day,
+                "source_via": "HDX (IPC global national file)", "data_source": f"IPC/CH - {f(day)}",
+                "_start": start, "_end": end, "_assessed": total})
+    return hist
+
+
+def _nationwide(readings, national, at_least, today):
+    """The newest nationwide reading, or None. Within one analysis: the period running today, else the last one that ran."""
+    ok = [r for r in readings if r["_assessed"] / national >= MIN_COVERAGE and r["_start"] <= today.isoformat()
+          and (today - date.fromisoformat(r["analysis_date"])).days <= MAX_AGE_DAYS
+          and r["phase3plus_count"] >= at_least]      # a part of the country cannot hold more people than the whole
+    return max(ok, key=lambda r: (r["analysis_date"], r["_end"]), default=None)
+
+
+PARTIAL_KEYS = ("phase3plus_pct", "phase3plus_count", "phase4_count", "phase5_count", "period", "analysis_date", "data_source",
+                "source_via", "assessed_population", "analysis_coverage_ratio", "national_phase3plus_pct")
+
+
+def _prefer_nationwide(out, hist, today, previous=None):
+    """Where the newest analysis covers under MIN_COVERAGE of the country, lead with the newest nationwide one.
+
+    2026-12-26: Sudan read 4.9 million people in crisis from an analysis of 16% of the population, while the last
+    nationwide analysis counts 19.5 million. The newer partial analysis stays in `partial_analysis`. Without a usable
+    nationwide analysis the row keeps its numbers and `count_scope: partial`: a floor, never the country's total.
+    `hist` None means the history could not be read: the nationwide figure of the previous file is kept.
+    """
+    for iso, row in list(out.items()):
+        if not isinstance(row, dict) or row.get("count_scope") != "partial":
+            continue
+        if hist is None:
+            old = (previous or {}).get(iso) or {}
+            best = old if (old.get("partial_analysis") and (today - date.fromisoformat(old["analysis_date"])).days <= MAX_AGE_DAYS
+                           and old["phase3plus_count"] >= row["phase3plus_count"]) else None
+        else:
+            best = _nationwide(hist.get(iso) or [], row["national_population"], row["phase3plus_count"], today)
+        if not best:
+            continue
+        new = {k: v for k, v in best.items() if not k.startswith("_") and k != "partial_analysis"}
+        new["country"] = row.get("country")
+        _annotate_coverage({iso: new})
+        new["partial_analysis"] = {k: row.get(k) for k in PARTIAL_KEYS}
+        out[iso] = new
+        print(f"  [ipc] {iso}: nationwide {new['phase3plus_count']:,} ({new['period']}) leads; "
+              f"newest analysis covers {row['analysis_coverage_ratio']:.0%}")
+    return out
+
+
+def _history():
+    try:
+        hist = _parse_history(http_get(URL_HISTORY, timeout=60).text)
+        if hist:
+            return hist
+        raise RuntimeError("no readings")
+    except Exception as e:
+        print(f"  [warn] IPC history on HDX failed ({e}); nationwide figures of the previous file are kept")
+        return None
 
 
 def main():
@@ -247,6 +340,11 @@ def main():
 
     out = _merge_palestine(out)
     out = _annotate_coverage(out)
+    try:
+        previous = json.loads((DATA_DIR / "ipc.json").read_text()).get("data") or {}
+    except Exception:
+        previous = {}
+    out = _prefer_nationwide(out, _history(), date.today(), previous)
     # 2026-12-14 audit: mark rows whose validity period has ended, so consumers do
     # not have to re-parse the period string (same rule as build_daily_summary).
     from build_daily_summary import _ipc_period_ended
@@ -266,7 +364,10 @@ def main():
             "Phase 3 = Crisis, Phase 4 = Emergency, Phase 5 = Catastrophe/Famine. "
             "PSE is synthesised: the feed keys Gaza (PSG) and the West Bank (PSW) "
             "separately, and every consumer here looks up PSE. "
-            f"Covered {len(out)} countries."
+            f"Covered {len(out)} countries. count_scope 'partial': the analysis covers under {MIN_COVERAGE:.0%} of the "
+            "population and no nationwide analysis of the last two years exists, so the count is a floor and not the country's total. "
+            "partial_analysis: a newer analysis of part of the country, next to the nationwide figure that leads "
+            "(IPC national file on HDX)."
         ),
     )
 

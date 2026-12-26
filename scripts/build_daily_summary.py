@@ -144,17 +144,18 @@ def main():
         # Palestine appears three times (PSE plus the Gaza/West Bank analyses PSG, PSW); count it once.
         if iso in ("PSG", "PSW"):
             continue
-        pct = (row or {}).get("phase3plus_pct") or 0
+        row = row or {}
+        pct = row.get("phase3plus_pct") or 0
         # 2026-12-14 audit: phase3plus_pct is a share of the ANALYSED population (Sudan 59%
         # of the areas analysed). Where the analysis covers < 60% of the country, use the
         # national share instead, same rule as build_nowcast.py, so the bullet's "population"
         # means national population.
-        _cov = (row or {}).get("analysis_coverage_ratio")
-        if isinstance(_cov, (int, float)) and _cov < 0.6 and (row or {}).get("national_phase3plus_pct") is not None:
+        if row.get("count_scope") == "partial":
             pct = row.get("national_phase3plus_pct") or 0
         # Same rule as the Disturbances list: an analysis whose validity period has ended
         # ("Apr 2026 - Jun 2026 (Projection)") is no longer a current crisis count.
-        if _ipc_period_ended((row or {}).get("period")):
+        # A lapsed nationwide analysis stays while a newer one of part of the country runs (Sudan).
+        if _ipc_period_ended((row.get("partial_analysis") or row).get("period")):
             continue
         if pct >= 25:
             high_ipc.append((iso, pct, name_of(iso)))

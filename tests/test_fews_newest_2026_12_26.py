@@ -22,6 +22,14 @@ def test_newest_report_wins_over_older_and_worse():
     assert "Nov 2026" in s["projected"]["period_label"] and "Jan 2027" in s["projected"]["period_label"]
 
 
+def test_country_phase_needs_a_fifth_of_the_areas():
+    cs = lambda phases: F._summarize_country([row("CS", "2026-10-01", "2026-10-01", "2026-10-31", p) for p in phases])["current"]
+    nga = cs([4] * 5 + [3] * 90 + [2] * 210)
+    assert (nga["phase"], nga["areas_at_phase"], nga["worst"], nga["areas_at_worst"], nga["areas"]) == (3, 95, 4, 5, 305), nga
+    assert cs([4] * 2 + [2] * 8)["phase"] == 4 and cs([4] + [2] * 9)["phase"] == 2      # exactly 20% counts; 10% does not
+    assert cs([4])["phase"] == 4        # a national row keeps its phase
+
+
 def test_request_asks_for_areas_and_recent_periods():
     p = F._area_params("NG", "CS", date(2026, 12, 26))
     assert p["country_code"] == "NG" and p["start_date"] == "2026-08-23" and "fnid" not in p
