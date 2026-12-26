@@ -31,7 +31,11 @@ class FreshnessTest(unittest.TestCase):
         # The same expired IPC must cease to score, confer confidence or block FEWS.
         feeds={"ipc.json":{"OLD":{"phase3plus_pct":50,"analysis_date":"2026-01-01","period":"Jan-Mar 2026"},
                            "VALID":{"phase3plus_pct":50,"analysis_date":"2026-01-01","period":"Jun-Sep 2026"},
-                           "OUTER":{"phase3plus_pct":50,"analysis_date":"2023-01-01","period":"Jun-Sep 2026"}},
+                           "OUTER":{"phase3plus_pct":50,"analysis_date":"2023-01-01","period":"Jun-Sep 2026"},
+                           # a lapsed nationwide analysis counts while a newer one of part of the country runs
+                           "LAPSED":{"phase3plus_pct":50,"analysis_date":"2026-01-01","period":"Jan-Mar 2026","count_scope":"national",
+                                     "partial_analysis":{"phase3plus_pct":60,"period":"Jun-Sep 2026"}},
+                           "PART":{"phase3plus_pct":50,"national_phase3plus_pct":5,"analysis_date":"2026-01-01","period":"Jun-Sep 2026","count_scope":"partial"}},
                "fews.json":{"OLD":{"current_phase":4,"current_period":"Jun-Sep 2026"},"STALE":{"current_phase":4,"current_period":"Apr-Apr 2023"}},
                "openmeteo.json":{"UNDATED":{"heat_flag":True,"as_of":"2026-09-17"}},
                "hapi_conflict.json":{"STALE":{"is_live":True,"intensity_score":100,"window_end":"2026-06-19"}}}
@@ -43,6 +47,8 @@ class FreshnessTest(unittest.TestCase):
         self.assertEqual(rows["OLD"]["components"]["fews_kick"],4)
         self.assertEqual(rows["OLD"]["confidence"],"high")
         self.assertEqual(rows["VALID"]["components"]["ipc_pressure"],6)
+        self.assertEqual(rows["LAPSED"]["components"]["ipc_pressure"],6)
+        self.assertEqual(rows["PART"]["components"]["ipc_pressure"],.6)
         for iso in ("OUTER","STALE","UNDATED"):
             self.assertEqual(rows[iso]["adjustment"],0)
             self.assertEqual(rows[iso]["confidence"],"none")

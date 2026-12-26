@@ -227,7 +227,7 @@ def exporter_block(crop_key, meta, psd, tm, ew_rows, restr, enso_rows, names, un
                             "basis": "policy on record", "source": r.get("source_name"), "url": r.get("source_url"),
                             "as_of": r.get("_as_of")})
     for r in enso_rows:
-        if meta["enso"] and r.get("crop") == meta["enso"] and r.get("iso") and r.get("status") == "shown" and (r.get("change_kt_observed") or 0) < 0:
+        if meta["enso"] and r.get("crop") == meta["enso"] and r.get("iso") and r.get("headline") and (r.get("change_kt_observed") or 0) < 0:
             flag(r["iso"], {"type": "el_nino", "text": f"El Niño model: {_mt(r['change_kt_observed'])} ({r.get('change_pct_observed')}%), harvest {r.get('harvest')}",
                             "change_kt": r["change_kt_observed"], "tier": (r.get("model_quality") or {}).get("tier"),
                             "basis": "modelled (FoodShield El Niño harvest model)", "source": "FoodShield El Niño harvest model",
@@ -235,7 +235,7 @@ def exporter_block(crop_key, meta, psd, tm, ew_rows, restr, enso_rows, names, un
     by_iso = {r["iso"]: r for r in exp}
     gains = []
     for r in enso_rows:
-        if meta["enso"] and r.get("crop") == meta["enso"] and r.get("iso") and r.get("status") == "shown" and (r.get("change_kt_observed") or 0) > 0:
+        if meta["enso"] and r.get("crop") == meta["enso"] and r.get("iso") and r.get("headline") and (r.get("change_kt_observed") or 0) > 0:
             e = by_iso.get(r["iso"]) or {}
             gains.append({"iso": r["iso"], "name": e.get("name", names.get(r["iso"], r["iso"])), "share_pct": e.get("share_pct"),
                           "change_kt": r["change_kt_observed"], "tier": (r.get("model_quality") or {}).get("tier"),

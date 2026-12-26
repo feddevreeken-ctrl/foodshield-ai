@@ -108,7 +108,8 @@ def exposed(country_crops, imports_of, ipc=None, limit=25):
             links.sort(key=lambda x: -x["exposed_t"])
             i = (ipc or {}).get(iso) or {}
             out.append({"iso": iso, "imports_t": round(total), "exposed_t": t, "exposed_pct": round(100 * t / total, 1), "links": links[:3], "n_links": len(links),
-                        "ipc_people": i.get("phase3plus_count"), "ipc_period": i.get("period")})
+                        "ipc_people": i.get("phase3plus_count"), "ipc_period": i.get("period"),
+                        "ipc_partial_pct": round(100 * i["analysis_coverage_ratio"]) if i.get("count_scope") == "partial" else None})
     return sorted(out, key=lambda x: -x["exposed_pct"])[:limit]
 
 

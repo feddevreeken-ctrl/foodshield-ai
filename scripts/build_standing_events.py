@@ -10,7 +10,7 @@ Signals per country (points):
   ipc_famine    IPC/CH (data/ipc.json): any population in Phase 5, analysis period not yet ended        3
   ipc_crisis    IPC/CH: Phase 3+ share >= 25% of the analysed population and >= 1 million people,
                 analysis period not yet ended                                                          2
-  fews          FEWS NET (data/fews.json): current phase 4 (Emergency) or 5 (Famine), period <= 9 months
+  fews          FEWS NET (data/fews.json): country phase 4 (Emergency) or worse, or any area in 5 (Famine), period <= 9 months
                 old                                                                             2 (5 -> 3)
   giews         FAO GIEWS (data/giews_crea.json): on the external-assistance list as "exceptional
                 shortfall" or "widespread lack of access"                                              1
@@ -115,13 +115,18 @@ def build(today: date | None = None) -> list:
     for iso, r in ipc.items():
         if not isinstance(r, dict):
             continue
+        nation = r if r.get("partial_analysis") else None      # nationwide but lapsed; a newer analysis of part of it runs
+        r = r.get("partial_analysis") or r
         end = _period_end(r.get("period"))
         if not end or end <= today:
             continue
         src = f"IPC/CH ({r.get('data_source') or 'IPC'}, period {r.get('period')}, via WFP HungerMap)"
         p5, p3, n3 = r.get("phase5_count") or 0, r.get("phase3plus_pct"), r.get("phase3plus_count") or 0
-        ppl = (f"{_fmt_people(n3)} in IPC Phase 3 or worse ({p3:g}% of the {_fmt_people(r['assessed_population'])} analysed)"
+        ppl = (f"{_fmt_people(n3)} in IPC Phase 3 or worse ({p3:g}% of the {_fmt_people(r['assessed_population'])} analysed"
+               + (f", {r['analysis_coverage_ratio']:.0%} of the population)" if (r.get("analysis_coverage_ratio") or 1) < 0.6 else ")")
                if n3 and isinstance(p3, (int, float)) and r.get("assessed_population") else None)
+        if ppl and nation:
+            ppl += f"; {_fmt_people(nation['phase3plus_count'])} nationwide in the last full analysis ({nation['period']})"
         if p5 > 0:
             add(iso, "ipc_famine", 3, "hunger",
                 f"{_fmt_people(p5)} people in IPC Phase 5 (Catastrophe); {ppl or 'Phase 3+ count not given'}. Source: {src}.",
@@ -133,10 +138,15 @@ def build(today: date | None = None) -> list:
 
     for iso, r in fews.items():
         ph = r.get("current_phase") if isinstance(r, dict) else None
+        worst = r.get("worst_area_phase") if isinstance(r, dict) else None
+        n, m = (r.get("areas_at_current_phase"), r.get("areas_rated")) if isinstance(r, dict) else (None, None)
+        if worst == 5:       # famine in any one area always counts
+            ph, n = 5, r.get("areas_at_worst_phase")
         age = _month_age(r.get("current_period"), today) if isinstance(r, dict) else None
         if isinstance(ph, int) and ph >= 4 and age is not None and age <= 9:
             add(iso, "fews", 3 if ph >= 5 else 2, "hunger",
-                f"FEWS NET classifies the worst area at {r.get('current_phase_label') or 'Phase ' + str(ph)} ({r.get('current_period')}). "
+                (f"FEWS NET classifies {n} of {m} areas at Phase {ph} or worse" if n and m and m > 1 else f"FEWS NET classifies it at Phase {ph}")
+                + f" ({r.get('current_period')}). "
                 f"Source: FEWS NET Data Warehouse, {r.get('report_url') or 'fews.net'}.")
 
     for iso, r in crea.items():
@@ -205,7 +215,7 @@ def build(today: date | None = None) -> list:
         if not (("ipc_famine" in keys) or (hunger and pts >= 3)):
             continue
         fews_row = fews.get(iso) if isinstance(fews.get(iso), dict) else {}
-        p5 = "ipc_famine" in keys or (fews_row.get("current_phase") or 0) >= 5
+        p5 = "ipc_famine" in keys or max(fews_row.get("current_phase") or 0, fews_row.get("worst_area_phase") or 0) >= 5
         sev = "critical" if (p5 or pts >= 6) else "high" if pts >= 4 else "medium"
         fam = {s["family"] for s in ss}
         if p5 or "fews" in keys or "ipc_crisis" in keys:

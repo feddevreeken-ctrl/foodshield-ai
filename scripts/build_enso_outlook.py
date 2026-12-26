@@ -272,51 +272,37 @@ def allocate_buyers(total: float, shares: list[dict], cap_of, top: int = 5) -> l
     return rows
 
 
-# Quality tiers for each outlook row, computed from the FORWARD portfolio hindcast only (enso_portfolio_hindcast.json by_pair):
-# each pair's El Nino term refitted on earlier harvests, scored in tonnes against the no-El-Nino yardstick.
-# One-sided binomial chance of at least k right directions in n winters if the direction were a coin flip.
-TIER_RULE = ("Computed from the past-winter test only (each pair refitted on earlier harvests, scored in tonnes against the no-El Niño yardstick). "
-             "Supported: direction right with a coin-flip chance of 10% or less (6 of 7 winters), tonnes error below the yardstick's, "
-             "and at most 1 false alarm (a predicted fall that became a rise). "
-             "Moderate: direction right with a coin-flip chance of 25% or less (5 of 7) and tonnes error below the yardstick's. "
-             "Exploratory: anything else, or not scored forward. Exploratory rows are kept but are not headline figures. "
-             "The pairs were chosen on the full record, so even Supported is an upper bound on skill.")
+# May a row be shown as a figure? One rule since 2026-12-26: it has to beat "no effect" on winters it was not fitted on
+# (enso_portfolio_hindcast.json size_test, rule text there). The older tiers asked for the right direction plus a lower
+# tonnes error with no test for luck; South Africa's maize passed on tonnes and fails on yield.
+TIER_RULE = ("Supported, and shown as a figure: only if the El Niño effect passed the size test. {rule} "
+             "Exploratory: everything else. Those rows keep their fitted numbers in the file for checking, but no page, total or "
+             "scenario may present them as an expected loss or gain.")
 
 
-def binom_tail(k: int, n: int) -> float:
-    return sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n
+def past_words(b: dict) -> str:
+    return (f"past El Niños: {b['el_nino_below']} of {b['el_nino_harvests']} harvests were below trend, against "
+            f"{b['other_below']} of {b['other_harvests']} in years without one")
 
 
-def model_quality(pair: str, status: str, by_pair: dict) -> dict:
-    s = by_pair.get(pair)
-    if status != "shown" or not s or not s.get("events"):
-        return {"tier": "exploratory", "headline": False,
-                "basis": {"events": 0, "sign_right": None, "beats_yardstick": None, "false_alarms": None},
-                "reason": "not scored", "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."}
-    n, k = s["events"], s["sign_right"]
-    p = binom_tail(k, n)
-    beats = bool(s["mae_kt"] < s["mae_yardstick_kt"])
-    fa = s["false_alarms"]
-    if p <= 0.10 and beats and fa <= 1:
-        tier, reason = "supported", "direction right in " + str(k) + " of " + str(n)
-    elif p <= 0.25 and beats:
-        tier, reason = "moderate", "direction right in " + str(k) + " of " + str(n)
-    else:
-        tier = "exploratory"
-        reason = ("direction right in only " + str(k) + " of " + str(n)) if p > 0.25 else ("error above the no-El Niño yardstick")
-    return {"tier": tier, "headline": tier != "exploratory",
-            "basis": {"events": n, "sign_right": k, "beats_yardstick": beats, "false_alarms": fa,
-                      "mae_kt": s["mae_kt"], "mae_yardstick_kt": s["mae_yardstick_kt"], "coin_flip_chance": round(p, 3)},
-            "reason": reason,
-            "rule": (f"Past-winter test, {n} winters: direction right {k} of {n}, tonnes error "
-                     f"{'below' if beats else 'above'} the no-El Niño yardstick, {fa} false alarm{'s' if fa != 1 else ''}.")}
+def model_quality(pair: str, status: str, sizes: dict) -> dict:
+    s = (sizes.get("pairs") or {}).get(pair)
+    if status != "shown" or not s:
+        return {"tier": "exploratory", "headline": False, "basis": {"winters": 0}, "reason": "not scored", "past_el_nino": None,
+                "rule": "Not in the past-winter test: its El Niño slope does not pass the test that puts a pair in the outlook."}
+    ok = bool(s["passes"])
+    return {"tier": "supported" if ok else "exploratory", "headline": ok, "past_el_nino": s["below_trend"],
+            "basis": {k: v for k, v in s.items() if k not in ("below_trend", "passes")},
+            "reason": ("passed the size test; " if ok else "size not shown to beat 'no effect'; ") + past_words(s["below_trend"]),
+            "rule": (f"Size test, {s['winters']} El Niño winters: average yield error {s['error_log_pts']} log points with the El Niño effect, "
+                     f"{s['error_no_effect_log_pts']} without it; q {s['q']}." if s["winters"] else "Size test: too few El Niño winters.")}
 
 
 def main() -> int:
     try:
-        by_pair = body(load("enso_portfolio_hindcast.json")).get("by_pair") or {}
+        sizes = body(load("enso_portfolio_hindcast.json")).get("size_test") or {}
     except (OSError, ValueError):
-        by_pair = {}
+        sizes = {}                                    # no test on file: no row may carry a figure
     enso = body(load("enso.json"))
     model_doc = load("enso_model.json")
     model = body(model_doc)
@@ -427,8 +413,9 @@ def main() -> int:
                     # A single year that is far from the last one moves the tonnes; say so on the row.
                     if isinstance(prev, (int, float)) and prev > 0 and abs(prod / prev - 1) >= 0.15 and isinstance(my_prev, int):
                         base_note = (f"{lab(my)} crop {abs(round((prod / prev - 1) * 100))}% "
-                                     f"{'below' if prod < prev else 'above'} {lab(my_prev)}; "
-                                     f"on the {lab(my_prev)} crop the change would be "
+                                     f"{'below' if prod < prev else 'above'} {lab(my_prev)}")
+                        if ((sizes.get("pairs") or {}).get(f"{iso}/{crop}") or {}).get("passes"):   # tonnes only for a tested effect
+                            base_note += (f"; on the {lab(my_prev)} crop the change would be "
                                      f"{'+' if slope > 0 else '−'}{abs(round(prev * (math.exp(slope / 100 * rec_oni) - 1) / 1000, 1))} million MT at ONI {rec_oni:+.1f}")
                 else:
                     prod, prod_basis = c.get("mean_production_kt"), "FAOSTAT 2015–2024 mean"
@@ -527,9 +514,9 @@ def main() -> int:
                                                if same and usda_kt and row["scenario_kt"] is not None else None)
                 if usd:
                     row["price"] = {"usd_per_t": usd, "series": plabel.strip(), "month": pmonth}
-                mq = model_quality(f"{iso}/{crop}", row["status"], by_pair)
+                mq = model_quality(f"{iso}/{crop}", row["status"], sizes)
                 row["model_quality"] = {k: mq[k] for k in ("tier", "basis", "reason", "rule")}
-                row["headline"] = mq["headline"]
+                row["headline"], row["past_el_nino"] = mq["headline"], mq["past_el_nino"]
                 rows.append(row)
         rows.sort(key=lambda r: abs(r["change_kt_record"] or 0), reverse=True)
         return rows
@@ -604,7 +591,7 @@ def main() -> int:
         seen_w.add((iso, crop))
         qn = c.get("q_nino", 1)
         if r and r["status"] == "shown":
-            why = "El Niño slope passes; past-winter test: " + ((r.get("model_quality") or {}).get("reason") or "not scored")
+            why = "El Niño slope passes; " + ((r.get("model_quality") or {}).get("reason") or "not scored")
         elif c.get("nino_signal") and c.get("enso_specific") is False:
             why = "El Niño slope passes, but the signal is shared with the Indian Ocean Dipole"
         else:
@@ -644,6 +631,7 @@ def main() -> int:
              "production_history": c.get("production_history") or [],
              # Harvests that grew through a strong El Nino winter (DJF ONI +1.5 or more), by the pair's own alignment.
              "strong_nino_harvests": [y - (1 if c.get("alignment") == "djf_next_year" else 0) for y in strong_djf],
+             "past_el_nino": (r or {}).get("past_el_nino"),
              "reason": (w or {}).get("reason") or ((r or {}).get("model_quality") or {}).get("reason"),
              "buyers": [{"iso": d["iso3"], "share_pct": d["share_pct"]} for d in dest
                         if isinstance(d.get("share_pct"), (int, float)) and d["share_pct"] > 0][:5],
@@ -671,7 +659,7 @@ def main() -> int:
     for reg in out_regions:
         for f in reg["fitted"]:
             key = (f["iso"], f["crop"])
-            if (key in seen_chain or not f["in_region"] or f["status"] != "shown" or f["in_season"]
+            if (key in seen_chain or not f["in_region"] or not f["headline"] or f["in_season"]
                     or f.get("crop_group", "staple") != "staple"):   # who pays is a grain-trade accounting
                 continue
             loss = -(f["change_kt_record"] or 0)
@@ -741,7 +729,7 @@ def main() -> int:
     for reg in out_regions:
         for f in reg["fitted"]:
             key = (f["iso"], f["crop"])
-            if key in seen or f["status"] != "shown" or f["in_season"]:
+            if key in seen or not f["headline"] or f["in_season"]:
                 continue
             seen.add(key)
             c = by_crop.setdefault(f["crop"], {"crop": f["crop"], "crop_group": f.get("crop_group", "staple"),
@@ -771,7 +759,8 @@ def main() -> int:
                         + (f"q < 0.10 across all {n_fitted} fitted grain and soybean pairs" if n_fitted else "q < 0.10 across all fitted pairs")
                         + (f"; sugar cane, coffee, cocoa, oil palm, groundnuts, cassava, dry beans and cotton are tested as their own family of {n_fitted_cash} pairs" if n_fitted_cash else "")
                         + (f"; the {_counts.get('pairs_fitted_batch_2026_12_15')} pairs added on 2026-12-15 (more cocoa, coffee, sugar cane, tea, Sahel groundnuts and sorghum) form a third family, declared before their fit." if _counts.get("pairs_fitted_batch_2026_12_15") else ".")),
-        "model_quality_rule": TIER_RULE,
+        "model_quality_rule": TIER_RULE.format(rule=sizes.get("rule") or ""),
+        "pairs_with_a_figure": [f"{r['iso']}/{r['crop']}" for r in rows_all if r["headline"]],
         "regions": out_regions,
         "crops": sorted(by_crop.values(), key=lambda c: c["loss_kt_record"]),
         "rows_all": rows_all,
@@ -788,7 +777,7 @@ def main() -> int:
     }, source="Derived: enso_regions, enso_model, crop_calendars, USDA PSD, World Bank Pink Sheet; live signals from JRC ASAP, GDACS, World Bank RTFP, ReliefWeb, El Niño news feed, trade_restrictions",
        notes="Tonnes first, on an ENSO-neutral baseline with USDA shown beside it; value at stake is tonnes × latest World Bank price, not a price forecast.", status="ok")
     doc = json.loads(path.read_text())
-    doc["_meta"]["model_quality_rule"] = TIER_RULE
+    doc["_meta"]["model_quality_rule"] = TIER_RULE.format(rule=sizes.get("rule") or "")
     doc["_meta"]["maturity"] = MATURITY
     doc["_meta"]["production_ready"] = False   # replaced by maturity (per surface); false as in the model and exposure files
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False))

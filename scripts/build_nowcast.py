@@ -249,9 +249,9 @@ def main():
         # it does. The alternative is worse: letting a narrow assessment outrank
         # a national one purely because it was narrow.
         _ipc_row = ipc.get(iso) or {}
-        _cov = _ipc_row.get("analysis_coverage_ratio")
-        if isinstance(_cov, (int, float)) and _cov < 0.6 and \
-                _ipc_row.get("national_phase3plus_pct") is not None:
+        # 2026-12-26: refresh_ipc now leads with the newest nationwide analysis where there is one (Sudan, Yemen, Benin),
+        # so this floor is left for countries that have only a partial analysis (count_scope "partial").
+        if _ipc_row.get("count_scope") == "partial":
             ipc_p3 = _ipc_row.get("national_phase3plus_pct") or 0
         else:
             ipc_p3 = _ipc_row.get("phase3plus_pct") or 0
@@ -275,7 +275,10 @@ def main():
         # This second gate is the one that moves Syria, DR Congo and Somalia when
         # their analyses lapse; it follows the formula review's Q2 and is the
         # owner's to soften (for example 90/180) if lapsed IPC should linger.
-        ipc_valid_until = _period_end(_ipc_row.get("period")) or _ipc_row.get("analysis_date")
+        # A lapsed nationwide analysis stays in use while a newer analysis of part of the same country runs: the crisis is
+        # still being measured, only not everywhere. Its own age gate above still applies.
+        _runs = _ipc_row.get("partial_analysis") or _ipc_row
+        ipc_valid_until = _period_end(_runs.get("period")) or _runs.get("analysis_date")
         ipc_weight = min(ipc_weight, _freshness_weight(ipc_valid_until))
         # v23 — ACLED only counts as a LIVE nowcast signal when the feed is actually
         # live (is_live=true). On a 12-month-lagged access tier it's a STRUCTURAL
@@ -671,6 +674,7 @@ def main():
             "freshness": freshness,
             "signals": {
                 "ipc_phase3plus_pct":   ipc_p3,
+                "ipc_scope":            _ipc_row.get("count_scope"),
                 "acled_intensity":      conflict,
                 "fews_current_phase":   fews_cur,
                 "fews_projected_phase": fews_proj,

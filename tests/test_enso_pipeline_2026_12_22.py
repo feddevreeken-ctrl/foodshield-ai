@@ -44,11 +44,14 @@ class HarvestTotal(unittest.TestCase):
         pairs = {p["key"]: p for p in D["pairs"]}
         T = D["total"]
         self.assertAlmostEqual(T["baseline_kt"], sum(dist.baseline_kt(rows[k]) for k in T["pairs"]), delta=0.5)
+        for s in D["sensitivity"]["table"]:
+            self.assertAlmostEqual(s["median_kt_linear"], dist.baseline_kt(rows[s["key"]]) * s["median_pct_linear"] / 100, delta=1)
+        if not T["pairs"]:                          # no harvest passed the size test: no total, not a zero (2026-12-26)
+            self.assertIsNone(T["change_kt"])
+            return
         # the mean of a sum is the sum of the means, so the total can be read off the rows whatever the correlation
         by_rows = sum(dist.baseline_kt(rows[k]) * pairs[k]["change_pct"]["mean"] / 100 for k in T["pairs"])
         self.assertAlmostEqual(T["change_kt"]["mean"], by_rows, delta=0.0006 * T["baseline_kt"])
-        for s in D["sensitivity"]["table"]:
-            self.assertAlmostEqual(s["median_kt_linear"], dist.baseline_kt(rows[s["key"]]) * s["median_pct_linear"] / 100, delta=1)
 
 
 def rep(feed, iso, start, end=None, hazard="flood", title="Flood", loc=None, **k):

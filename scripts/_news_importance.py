@@ -528,7 +528,7 @@ class AgencyContext:
 
     def ipc_pct(self, iso):
         row = self.ipc.get(iso) if isinstance(self.ipc, dict) else None
-        v = (row or {}).get("phase3plus_pct")
+        v = (row or {}).get("national_phase3plus_pct" if (row or {}).get("count_scope") == "partial" else "phase3plus_pct")
         return (v, row.get("period"), row.get("data_source")) if isinstance(v, (int, float)) else None
 
 

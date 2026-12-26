@@ -198,6 +198,7 @@ def build(today: date | None = None) -> dict:
                 continue
             # 2026-12-14 audit: PSE already aggregates Gaza (PSG) and the West Bank (PSW);
             # and a projection whose period has ended is not a current crisis.
+            r = r.get("partial_analysis") or r       # the running analysis; the lapsed nationwide one is not news
             if iso in ("PSG", "PSW") or r.get("period_ended") or _ipc_period_ended(r.get("period"), today):
                 continue
             p5, p3 = int(r.get("phase5_count") or 0), r.get("phase3plus_pct")
@@ -206,6 +207,9 @@ def build(today: date | None = None) -> dict:
                 age = 9999   # undated analysis: not news
             if (p5 > 0 and age <= 365) or (isinstance(p3, (int, float)) and p3 >= 25 and age <= 180):
                 share = f"{round(p3)}% of the analysed population in IPC Phase 3 or worse" if isinstance(p3, (int, float)) else "IPC Phase 3 or worse"
+                cov = r.get("analysis_coverage_ratio")
+                if isinstance(cov, (int, float)) and cov < 0.6:
+                    share += f" (the analysis covers {cov:.0%} of the population)"
                 add(id=f"ipc-{iso}-{r.get('data_source')}", kind="observed", severity="high" if p5 > 0 else "watch",
                     iso=iso, country=name_of(iso), title=f"Food crisis: {name_of(iso)}",
                     detail=share + (f"; {p5:,} people in Phase 5" if p5 else "") + f" ({r.get('period') or 'period not stated'}).",
