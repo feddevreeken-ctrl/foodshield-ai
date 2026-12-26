@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T17:34:52.488972+00:00",
+    "generated_at": "2026-12-26T21:20:06.106320+00:00",
     "source": "ECMWF EC46 extended-range ensemble via Open-Meteo seasonal API (51 members, 46 days, daily Tmax, Tmin, rain); NASA POWER daily point API (MERRA-2 / GEOS-IT: PRECTOTCORR, T2M_MAX, T2M_MIN, ), 1991-2020 history for the forecast odds; ERA5 via Open-Meteo archive (rain, 0-100 cm soil moisture) for season so far and soil now, against ERA5 1991-2020; calendars data/crop_calendars.json and archived USDA FAS/IPAD charts",
     "notes": "Forecast MODELLED (raw ensemble, not calibrated against hindcasts); season so far and soil are ERA5 reanalysis (observed-based). NASA POWER is used for 1991-2020 only (its post-2021 GEOS-IT record drifts). One grid point per growing area, not an area average. Weather data by Open-Meteo.com (CC-BY-4.0, free tier non-commercial); NASA POWER data courtesy of NASA Langley.",
     "version": "v23",
@@ -54,8 +54,17 @@
           "status": "out_of_season"
         },
         "observed": {
-          "status": "no_history",
-          "note": "ERA5 1991-2020 history for this point is still being downloaded (one point per run)."
+          "latest_day": "2026-12-20",
+          "soil": {
+            "value": 0.384,
+            "unit": "m3/m3",
+            "from": "2026-12-14",
+            "to": "2026-12-20",
+            "share_years_drier": 0.9,
+            "history_p50": 0.332,
+            "years": 30
+          },
+          "status": "ok"
         },
         "status": "ok"
       },
@@ -168,29 +177,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 62.4,
-            "history_rain_mm_p20": 11.9,
+            "forecast_rain_mm_p50": 86.3,
+            "history_rain_mm_p20": 12.5,
             "history_rain_mm_p50": 28.1,
             "years": 29
           },
           "wet": {
-            "share": 0.647,
+            "share": 0.784,
             "normal": 0.2,
-            "history_rain_mm_p80": 51.0
+            "history_rain_mm_p80": 56.2
           },
           "frost": {
-            "status": "ok",
+            "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 2.0,
-            "forecast_tmin_c_min_p50": -14.4
+            "model_minus_history_c": 2.7,
+            "forecast_tmin_c_min_p50": -13.6
           }
         },
         "observed": {
@@ -245,34 +254,34 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.118,
+            "share": 0.137,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 370.6,
-            "history_rain_mm_p20": 281.9,
-            "history_rain_mm_p50": 416.6,
+            "forecast_rain_mm_p50": 372.7,
+            "history_rain_mm_p20": 291.9,
+            "history_rain_mm_p50": 421.5,
             "years": 29
           },
           "wet": {
-            "share": 0.078,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 507.8
+            "history_rain_mm_p80": 519.3
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": 3.3
+            "model_minus_history_c": 3.2
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.6,
-            "forecast_tmin_c_min_p50": 21.8
+            "model_minus_history_c": 1.5,
+            "forecast_tmin_c_min_p50": 21.6
           }
         },
         "observed": {
@@ -346,22 +355,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 337.5,
-            "history_rain_mm_p20": 190.7,
-            "history_rain_mm_p50": 243.7,
+            "forecast_rain_mm_p50": 342.3,
+            "history_rain_mm_p20": 199.0,
+            "history_rain_mm_p50": 249.5,
             "years": 29
           },
           "wet": {
-            "share": 0.686,
+            "share": 0.667,
             "normal": 0.2,
-            "history_rain_mm_p80": 307.5
+            "history_rain_mm_p80": 315.8
           },
           "heat": {
             "status": "ok",
@@ -370,15 +379,15 @@
             "normal": 0.1,
             "forecast_days_p50": 0.0,
             "history_days_p90": 5.599999999999998,
-            "history_days_mean": 2.1,
-            "model_minus_history_c": -1.1
+            "history_days_mean": 2.2,
+            "model_minus_history_c": -1.2
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.2,
-            "forecast_tmin_c_min_p50": 17.4
+            "model_minus_history_c": 1.1,
+            "forecast_tmin_c_min_p50": 17.5
           }
         },
         "observed": {
@@ -452,34 +461,34 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 417.2,
-            "history_rain_mm_p20": 158.5,
-            "history_rain_mm_p50": 196.1,
+            "forecast_rain_mm_p50": 392.1,
+            "history_rain_mm_p20": 160.9,
+            "history_rain_mm_p50": 214.0,
             "years": 29
           },
           "wet": {
-            "share": 0.922,
+            "share": 0.765,
             "normal": 0.2,
-            "history_rain_mm_p80": 302.6
+            "history_rain_mm_p80": 315.6
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": -2.6
+            "model_minus_history_c": -2.7
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.4,
-            "forecast_tmin_c_min_p50": 14.2
+            "model_minus_history_c": 1.3,
+            "forecast_tmin_c_min_p50": 14.4
           }
         },
         "observed": {
@@ -503,7 +512,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -553,22 +564,22 @@
           "status": "ok",
           "window": {
             "from": "2027-01-01",
-            "to": "2027-02-08",
-            "days": 39
+            "to": "2027-02-09",
+            "days": 40
           },
           "members": 51,
           "dry": {
             "share": 0.098,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 356.2,
-            "history_rain_mm_p20": 254.8,
-            "history_rain_mm_p50": 343.8,
+            "forecast_rain_mm_p50": 360.1,
+            "history_rain_mm_p20": 258.8,
+            "history_rain_mm_p50": 346.5,
             "years": 30
           },
           "wet": {
-            "share": 0.235,
+            "share": 0.137,
             "normal": 0.2,
-            "history_rain_mm_p80": 442.4
+            "history_rain_mm_p80": 445.9
           },
           "heat": {
             "status": "withheld_bias",
@@ -579,8 +590,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.6,
-            "forecast_tmin_c_min_p50": 22.0
+            "model_minus_history_c": 1.5,
+            "forecast_tmin_c_min_p50": 21.8
           }
         },
         "observed": {
@@ -644,22 +655,22 @@
           "status": "ok",
           "window": {
             "from": "2027-01-01",
-            "to": "2027-02-08",
-            "days": 39
+            "to": "2027-02-09",
+            "days": 40
           },
           "members": 51,
           "dry": {
-            "share": 0.059,
+            "share": 0.078,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 299.8,
-            "history_rain_mm_p20": 169.6,
-            "history_rain_mm_p50": 213.4,
+            "forecast_rain_mm_p50": 303.1,
+            "history_rain_mm_p20": 171.5,
+            "history_rain_mm_p50": 220.9,
             "years": 30
           },
           "wet": {
             "share": 0.588,
             "normal": 0.2,
-            "history_rain_mm_p80": 280.7
+            "history_rain_mm_p80": 286.1
           },
           "heat": {
             "status": "ok",
@@ -668,7 +679,7 @@
             "normal": 0.1,
             "forecast_days_p50": 0.0,
             "history_days_p90": 5.200000000000003,
-            "history_days_mean": 1.9,
+            "history_days_mean": 2.0,
             "model_minus_history_c": -1.6
           },
           "frost": {
@@ -676,7 +687,7 @@
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 1.0,
-            "forecast_tmin_c_min_p50": 17.4
+            "forecast_tmin_c_min_p50": 17.5
           }
         },
         "observed": {
@@ -741,34 +752,34 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.392,
+            "share": 0.314,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 138.8,
-            "history_rain_mm_p20": 121.6,
-            "history_rain_mm_p50": 185.4,
+            "forecast_rain_mm_p50": 169.3,
+            "history_rain_mm_p20": 124.0,
+            "history_rain_mm_p50": 185.7,
             "years": 29
           },
           "wet": {
             "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 254.3
+            "history_rain_mm_p80": 255.3
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": -2.4
+            "model_minus_history_c": -2.3
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.3,
-            "forecast_tmin_c_min_p50": 12.2
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 11.6
           }
         },
         "observed": {
@@ -841,34 +852,34 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.235,
+            "share": 0.275,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 168.0,
-            "history_rain_mm_p20": 128.8,
+            "forecast_rain_mm_p50": 180.5,
+            "history_rain_mm_p20": 129.7,
             "history_rain_mm_p50": 190.8,
             "years": 29
           },
           "wet": {
-            "share": 0.118,
+            "share": 0.216,
             "normal": 0.2,
-            "history_rain_mm_p80": 260.5
+            "history_rain_mm_p80": 270.0
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 35.0,
-            "model_minus_history_c": -2.9
+            "model_minus_history_c": -3.0
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.9,
-            "forecast_tmin_c_min_p50": 12.8
+            "model_minus_history_c": 2.0,
+            "forecast_tmin_c_min_p50": 12.9
           }
         },
         "observed": {
@@ -892,7 +903,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -947,15 +960,15 @@
           },
           "members": 51,
           "dry": {
-            "share": 0.333,
+            "share": 0.255,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 87.3,
+            "forecast_rain_mm_p50": 99.8,
             "history_rain_mm_p20": 76.5,
             "history_rain_mm_p50": 97.6,
             "years": 29
           },
           "wet": {
-            "share": 0.157,
+            "share": 0.176,
             "normal": 0.2,
             "history_rain_mm_p80": 132.4
           },
@@ -963,8 +976,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.1,
-            "forecast_tmin_c_min_p50": 9.1
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 9.0
           }
         },
         "observed": {
@@ -1054,29 +1067,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.059,
+            "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 61.6,
-            "history_rain_mm_p20": 30.4,
-            "history_rain_mm_p50": 51.6,
+            "forecast_rain_mm_p50": 78.5,
+            "history_rain_mm_p20": 30.8,
+            "history_rain_mm_p50": 52.3,
             "years": 29
           },
           "wet": {
-            "share": 0.431,
+            "share": 0.647,
             "normal": 0.2,
-            "history_rain_mm_p80": 65.9
+            "history_rain_mm_p80": 66.2
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 5.8,
-            "forecast_tmin_c_min_p50": -11.4
+            "model_minus_history_c": 5.0,
+            "forecast_tmin_c_min_p50": -14.3
           }
         },
         "observed": {
@@ -1192,20 +1205,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.275,
+            "share": 0.098,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 66.7,
-            "history_rain_mm_p20": 51.9,
-            "history_rain_mm_p50": 67.5,
+            "forecast_rain_mm_p50": 92.9,
+            "history_rain_mm_p20": 53.0,
+            "history_rain_mm_p50": 74.4,
             "years": 29
           },
           "wet": {
-            "share": 0.196,
+            "share": 0.549,
             "normal": 0.2,
             "history_rain_mm_p80": 87.6
           },
@@ -1213,8 +1226,8 @@
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 4.5,
-            "forecast_tmin_c_min_p50": -7.9
+            "model_minus_history_c": 4.0,
+            "forecast_tmin_c_min_p50": -10.6
           }
         },
         "observed": {
@@ -1279,29 +1292,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.098,
+            "share": 0.078,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 95.6,
-            "history_rain_mm_p20": 56.1,
-            "history_rain_mm_p50": 75.6,
+            "forecast_rain_mm_p50": 103.9,
+            "history_rain_mm_p20": 56.6,
+            "history_rain_mm_p50": 80.4,
             "years": 29
           },
           "wet": {
-            "share": 0.431,
+            "share": 0.412,
             "normal": 0.2,
-            "history_rain_mm_p80": 102.1
+            "history_rain_mm_p80": 108.9
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.98,
             "history_share_years": 1.0,
-            "model_minus_history_c": 3.2,
-            "forecast_tmin_c_min_p50": -3.8
+            "model_minus_history_c": 2.9,
+            "forecast_tmin_c_min_p50": -4.1
           }
         },
         "observed": {
@@ -1371,29 +1384,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.059,
+            "share": 0.078,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 58.2,
+            "forecast_rain_mm_p50": 53.4,
             "history_rain_mm_p20": 26.2,
-            "history_rain_mm_p50": 53.0,
+            "history_rain_mm_p50": 53.1,
             "years": 29
           },
           "wet": {
-            "share": 0.333,
+            "share": 0.431,
             "normal": 0.2,
-            "history_rain_mm_p80": 68.5
+            "history_rain_mm_p80": 69.5
           },
           "frost": {
             "status": "withheld_bias",
             "share": 1.0,
             "history_share_years": 1.0,
             "model_minus_history_c": 3.9,
-            "forecast_tmin_c_min_p50": -6.7
+            "forecast_tmin_c_min_p50": -7.0
           }
         },
         "observed": {
@@ -1447,20 +1460,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 104.8,
-            "history_rain_mm_p20": 13.4,
+            "forecast_rain_mm_p50": 97.8,
+            "history_rain_mm_p20": 14.4,
             "history_rain_mm_p50": 23.5,
             "years": 29
           },
           "wet": {
-            "share": 0.98,
+            "share": 0.961,
             "normal": 0.2,
             "history_rain_mm_p80": 42.8
           },
@@ -1468,8 +1481,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.069,
-            "model_minus_history_c": 0.4,
-            "forecast_tmin_c_min_p50": 3.4
+            "model_minus_history_c": 0.6,
+            "forecast_tmin_c_min_p50": 3.6
           }
         },
         "observed": {
@@ -1522,22 +1535,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.02,
+            "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 9.6,
-            "history_rain_mm_p20": 0.5,
+            "forecast_rain_mm_p50": 10.9,
+            "history_rain_mm_p20": 0.6,
             "history_rain_mm_p50": 11.9,
             "years": 29
           },
           "wet": {
-            "share": 0.098,
+            "share": 0.176,
             "normal": 0.2,
-            "history_rain_mm_p80": 35.1
+            "history_rain_mm_p80": 36.0
           },
           "frost": {
             "status": "withheld_bias",
@@ -1715,20 +1728,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.02,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 21.0,
+            "forecast_rain_mm_p50": 23.7,
             "history_rain_mm_p20": 7.1,
             "history_rain_mm_p50": 16.0,
             "years": 29
           },
           "wet": {
-            "share": 0.039,
+            "share": 0.118,
             "normal": 0.2,
             "history_rain_mm_p80": 38.7
           },
@@ -1737,17 +1750,17 @@
             "threshold_c": 33.0,
             "share": 0.0,
             "normal": 0.1,
-            "forecast_days_p50": 18.0,
-            "history_days_p90": 33.2,
-            "history_days_mean": 16.6,
-            "model_minus_history_c": 0.2
+            "forecast_days_p50": 16.0,
+            "history_days_p90": 34.2,
+            "history_days_mean": 17.4,
+            "model_minus_history_c": 0.3
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.1,
-            "forecast_tmin_c_min_p50": 20.8
+            "model_minus_history_c": 2.2,
+            "forecast_tmin_c_min_p50": 21.2
           }
         },
         "observed": {
@@ -1771,7 +1784,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -1820,22 +1835,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 622.0,
-            "history_rain_mm_p20": 352.5,
-            "history_rain_mm_p50": 444.3,
+            "forecast_rain_mm_p50": 661.3,
+            "history_rain_mm_p20": 358.1,
+            "history_rain_mm_p50": 467.7,
             "years": 29
           },
           "wet": {
-            "share": 0.549,
+            "share": 0.667,
             "normal": 0.2,
-            "history_rain_mm_p80": 607.7
+            "history_rain_mm_p80": 612.5
           },
           "heat": {
             "status": "ok",
@@ -1852,7 +1867,7 @@
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 0.4,
-            "forecast_tmin_c_min_p50": 21.6
+            "forecast_tmin_c_min_p50": 21.7
           }
         },
         "observed": {
@@ -1876,7 +1891,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -1895,29 +1912,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 487.9,
-            "history_rain_mm_p20": 218.9,
-            "history_rain_mm_p50": 265.8,
+            "forecast_rain_mm_p50": 462.9,
+            "history_rain_mm_p20": 225.5,
+            "history_rain_mm_p50": 268.4,
             "years": 29
           },
           "wet": {
-            "share": 0.902,
+            "share": 0.882,
             "normal": 0.2,
-            "history_rain_mm_p80": 387.6
+            "history_rain_mm_p80": 389.9
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 0.9,
-            "forecast_tmin_c_min_p50": 22.9
+            "forecast_tmin_c_min_p50": 22.7
           }
         },
         "observed": {
@@ -1941,7 +1958,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -1960,29 +1979,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 320.0,
-            "history_rain_mm_p20": 131.4,
-            "history_rain_mm_p50": 266.5,
+            "forecast_rain_mm_p50": 322.8,
+            "history_rain_mm_p20": 132.5,
+            "history_rain_mm_p50": 267.3,
             "years": 29
           },
           "wet": {
-            "share": 0.373,
+            "share": 0.294,
             "normal": 0.2,
-            "history_rain_mm_p80": 344.2
+            "history_rain_mm_p80": 349.7
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 0.1,
-            "forecast_tmin_c_min_p50": 21.6
+            "model_minus_history_c": 0.0,
+            "forecast_tmin_c_min_p50": 21.4
           }
         },
         "observed": {
@@ -2006,7 +2025,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -2062,15 +2083,15 @@
           },
           "members": 51,
           "dry": {
-            "share": 0.157,
+            "share": 0.118,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 46.5,
+            "forecast_rain_mm_p50": 50.4,
             "history_rain_mm_p20": 19.7,
             "history_rain_mm_p50": 42.2,
             "years": 29
           },
           "wet": {
-            "share": 0.333,
+            "share": 0.412,
             "normal": 0.2,
             "history_rain_mm_p80": 63.9
           },
@@ -2078,8 +2099,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.3,
-            "forecast_tmin_c_min_p50": 12.9
+            "model_minus_history_c": 1.4,
+            "forecast_tmin_c_min_p50": 13.8
           }
         },
         "observed": {
@@ -2226,34 +2247,34 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 120.1,
-            "history_rain_mm_p20": 67.5,
+            "forecast_rain_mm_p50": 178.2,
+            "history_rain_mm_p20": 67.7,
             "history_rain_mm_p50": 120.0,
             "years": 29
           },
           "wet": {
-            "share": 0.216,
+            "share": 0.451,
             "normal": 0.2,
-            "history_rain_mm_p80": 180.0
+            "history_rain_mm_p80": 186.0
           },
           "heat": {
             "status": "withheld_bias",
             "threshold_c": 33.0,
-            "model_minus_history_c": -2.3
+            "model_minus_history_c": -3.0
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.1,
-            "forecast_tmin_c_min_p50": 15.7
+            "model_minus_history_c": 0.9,
+            "forecast_tmin_c_min_p50": 15.8
           }
         },
         "observed": {
@@ -2326,22 +2347,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.02,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 181.3,
-            "history_rain_mm_p20": 85.5,
-            "history_rain_mm_p50": 133.6,
+            "forecast_rain_mm_p50": 158.5,
+            "history_rain_mm_p20": 86.5,
+            "history_rain_mm_p50": 137.2,
             "years": 29
           },
           "wet": {
-            "share": 0.51,
+            "share": 0.392,
             "normal": 0.2,
-            "history_rain_mm_p80": 178.5
+            "history_rain_mm_p80": 179.5
           },
           "heat": {
             "status": "ok",
@@ -2351,14 +2372,14 @@
             "forecast_days_p50": 0.0,
             "history_days_p90": 16.0,
             "history_days_mean": 6.4,
-            "model_minus_history_c": -1.9
+            "model_minus_history_c": -1.2
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.3,
-            "forecast_tmin_c_min_p50": 13.9
+            "model_minus_history_c": 1.5,
+            "forecast_tmin_c_min_p50": 14.5
           }
         },
         "observed": {
@@ -2431,22 +2452,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.333,
+            "share": 0.255,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 241.4,
-            "history_rain_mm_p20": 218.7,
-            "history_rain_mm_p50": 297.7,
+            "forecast_rain_mm_p50": 259.1,
+            "history_rain_mm_p20": 219.5,
+            "history_rain_mm_p50": 297.8,
             "years": 29
           },
           "wet": {
-            "share": 0.02,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 414.4
+            "history_rain_mm_p80": 415.6
           },
           "heat": {
             "status": "ok",
@@ -2456,14 +2477,14 @@
             "forecast_days_p50": 0.0,
             "history_days_p90": 3.1999999999999993,
             "history_days_mean": 0.7,
-            "model_minus_history_c": -0.3
+            "model_minus_history_c": -0.2
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 1.1,
-            "forecast_tmin_c_min_p50": 16.7
+            "forecast_tmin_c_min_p50": 16.4
           }
         },
         "observed": {
@@ -2487,7 +2508,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -2536,22 +2559,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.137,
+            "share": 0.176,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 325.3,
-            "history_rain_mm_p20": 230.8,
-            "history_rain_mm_p50": 347.9,
+            "forecast_rain_mm_p50": 355.2,
+            "history_rain_mm_p20": 242.5,
+            "history_rain_mm_p50": 356.1,
             "years": 29
           },
           "wet": {
-            "share": 0.118,
+            "share": 0.137,
             "normal": 0.2,
-            "history_rain_mm_p80": 428.0
+            "history_rain_mm_p80": 434.5
           },
           "heat": {
             "status": "degenerate",
@@ -2563,8 +2586,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.0,
-            "forecast_tmin_c_min_p50": 17.3
+            "model_minus_history_c": 1.1,
+            "forecast_tmin_c_min_p50": 17.1
           }
         },
         "observed": {
@@ -2588,7 +2611,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -2637,32 +2662,32 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.392,
+            "share": 0.314,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 327.9,
-            "history_rain_mm_p20": 294.9,
-            "history_rain_mm_p50": 394.8,
+            "forecast_rain_mm_p50": 342.2,
+            "history_rain_mm_p20": 295.9,
+            "history_rain_mm_p50": 399.9,
             "years": 29
           },
           "wet": {
-            "share": 0.039,
+            "share": 0.118,
             "normal": 0.2,
-            "history_rain_mm_p80": 527.2
+            "history_rain_mm_p80": 531.7
           },
           "heat": {
             "status": "ok",
             "threshold_c": 35.0,
-            "share": 0.0,
+            "share": 0.039,
             "normal": 0.1,
             "forecast_days_p50": 0.0,
             "history_days_p90": 2.1999999999999993,
             "history_days_mean": 0.7,
-            "model_minus_history_c": -0.4
+            "model_minus_history_c": -0.3
           },
           "frost": {
             "status": "ok",
@@ -2693,7 +2718,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -2744,22 +2771,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.627,
+            "share": 0.588,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 227.6,
-            "history_rain_mm_p20": 272.5,
-            "history_rain_mm_p50": 320.1,
+            "forecast_rain_mm_p50": 257.3,
+            "history_rain_mm_p20": 275.3,
+            "history_rain_mm_p50": 332.7,
             "years": 29
           },
           "wet": {
-            "share": 0.02,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 488.8
+            "history_rain_mm_p80": 501.4
           },
           "heat": {
             "status": "ok",
@@ -2768,15 +2795,15 @@
             "normal": 0.1,
             "forecast_days_p50": 1.0,
             "history_days_p90": 11.2,
-            "history_days_mean": 3.9,
-            "model_minus_history_c": -0.2
+            "history_days_mean": 4.0,
+            "model_minus_history_c": -0.1
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 0.2,
-            "forecast_tmin_c_min_p50": 16.9
+            "forecast_tmin_c_min_p50": 17.1
           }
         },
         "observed": {
@@ -2800,7 +2827,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -2920,22 +2949,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.059,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 395.9,
-            "history_rain_mm_p20": 276.3,
-            "history_rain_mm_p50": 411.6,
+            "forecast_rain_mm_p50": 406.2,
+            "history_rain_mm_p20": 280.6,
+            "history_rain_mm_p50": 421.9,
             "years": 29
           },
           "wet": {
-            "share": 0.02,
+            "share": 0.059,
             "normal": 0.2,
-            "history_rain_mm_p80": 542.1
+            "history_rain_mm_p80": 564.0
           },
           "heat": {
             "status": "degenerate",
@@ -2948,7 +2977,7 @@
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 1.8,
-            "forecast_tmin_c_min_p50": 13.6
+            "forecast_tmin_c_min_p50": 13.7
           }
         },
         "observed": {
@@ -2972,7 +3001,9 @@
             "years": 30,
             "basis": "since the first planting month"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 1 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3274,20 +3305,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.137,
+            "share": 0.118,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 15.7,
-            "history_rain_mm_p20": 4.0,
-            "history_rain_mm_p50": 8.9,
+            "forecast_rain_mm_p50": 22.3,
+            "history_rain_mm_p20": 4.9,
+            "history_rain_mm_p50": 11.1,
             "years": 29
           },
           "wet": {
-            "share": 0.294,
+            "share": 0.412,
             "normal": 0.2,
             "history_rain_mm_p80": 25.9
           },
@@ -3295,8 +3326,8 @@
             "status": "ok",
             "share": 1.0,
             "history_share_years": 1.0,
-            "model_minus_history_c": 0.8,
-            "forecast_tmin_c_min_p50": -7.2
+            "model_minus_history_c": 0.4,
+            "forecast_tmin_c_min_p50": -7.8
           }
         },
         "observed": {
@@ -3351,29 +3382,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.412,
+            "share": 0.353,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 28.9,
+            "forecast_rain_mm_p50": 28.6,
             "history_rain_mm_p20": 22.3,
             "history_rain_mm_p50": 46.7,
             "years": 29
           },
           "wet": {
-            "share": 0.0,
+            "share": 0.039,
             "normal": 0.2,
-            "history_rain_mm_p80": 140.8
+            "history_rain_mm_p80": 141.8
           },
           "frost": {
             "status": "ok",
-            "share": 0.294,
+            "share": 0.333,
             "history_share_years": 0.103,
-            "model_minus_history_c": -0.2,
-            "forecast_tmin_c_min_p50": 0.6
+            "model_minus_history_c": -0.4,
+            "forecast_tmin_c_min_p50": 0.7
           }
         },
         "observed": {
@@ -3397,20 +3428,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.314,
+            "share": 0.216,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 8.8,
-            "history_rain_mm_p20": 6.1,
+            "forecast_rain_mm_p50": 11.3,
+            "history_rain_mm_p20": 6.5,
             "history_rain_mm_p50": 17.2,
             "years": 29
           },
           "wet": {
-            "share": 0.0,
+            "share": 0.02,
             "normal": 0.2,
             "history_rain_mm_p80": 40.7
           },
@@ -3418,8 +3449,8 @@
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 3.2,
-            "forecast_tmin_c_min_p50": 16.8
+            "model_minus_history_c": 3.6,
+            "forecast_tmin_c_min_p50": 17.0
           }
         },
         "observed": {
@@ -3443,7 +3474,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3462,29 +3495,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.255,
+            "share": 0.196,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 320.0,
-            "history_rain_mm_p20": 258.9,
-            "history_rain_mm_p50": 339.0,
+            "forecast_rain_mm_p50": 325.4,
+            "history_rain_mm_p20": 263.8,
+            "history_rain_mm_p50": 353.6,
             "years": 29
           },
           "wet": {
-            "share": 0.157,
+            "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 429.6
+            "history_rain_mm_p80": 440.9
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 1.4,
-            "forecast_tmin_c_min_p50": 17.1
+            "model_minus_history_c": 1.3,
+            "forecast_tmin_c_min_p50": 17.0
           }
         },
         "observed": {
@@ -3508,7 +3541,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3527,29 +3562,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 465.1,
-            "history_rain_mm_p20": 111.1,
-            "history_rain_mm_p50": 189.6,
+            "forecast_rain_mm_p50": 495.0,
+            "history_rain_mm_p20": 118.9,
+            "history_rain_mm_p50": 194.7,
             "years": 29
           },
           "wet": {
-            "share": 0.98,
+            "share": 1.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 338.2
+            "history_rain_mm_p80": 341.8
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 4.5,
-            "forecast_tmin_c_min_p50": 14.6
+            "forecast_tmin_c_min_p50": 14.4
           }
         },
         "observed": {
@@ -3573,7 +3608,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3592,29 +3629,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.0,
+            "share": 0.02,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 72.0,
-            "history_rain_mm_p20": 9.2,
-            "history_rain_mm_p50": 40.4,
+            "forecast_rain_mm_p50": 62.3,
+            "history_rain_mm_p20": 13.0,
+            "history_rain_mm_p50": 40.9,
             "years": 29
           },
           "wet": {
-            "share": 0.431,
+            "share": 0.294,
             "normal": 0.2,
-            "history_rain_mm_p80": 77.7
+            "history_rain_mm_p80": 79.8
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.6,
-            "forecast_tmin_c_min_p50": 12.4
+            "model_minus_history_c": 2.5,
+            "forecast_tmin_c_min_p50": 12.2
           }
         },
         "observed": {
@@ -3638,7 +3675,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3657,22 +3696,22 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.373,
+            "share": 0.529,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 23.2,
+            "forecast_rain_mm_p50": 17.8,
             "history_rain_mm_p20": 18.1,
-            "history_rain_mm_p50": 37.3,
+            "history_rain_mm_p50": 39.8,
             "years": 29
           },
           "wet": {
-            "share": 0.0,
+            "share": 0.02,
             "normal": 0.2,
-            "history_rain_mm_p80": 60.6
+            "history_rain_mm_p80": 62.1
           },
           "frost": {
             "status": "withheld_bias",
@@ -3703,7 +3742,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3722,29 +3763,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.765,
+            "share": 0.706,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 6.8,
-            "history_rain_mm_p20": 12.6,
-            "history_rain_mm_p50": 21.1,
+            "forecast_rain_mm_p50": 6.5,
+            "history_rain_mm_p20": 12.7,
+            "history_rain_mm_p50": 22.0,
             "years": 29
           },
           "wet": {
-            "share": 0.039,
+            "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 36.6
+            "history_rain_mm_p80": 37.5
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
             "model_minus_history_c": 3.1,
-            "forecast_tmin_c_min_p50": 20.9
+            "forecast_tmin_c_min_p50": 21.4
           }
         },
         "observed": {
@@ -3768,7 +3809,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3787,20 +3830,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 1.0,
+            "forecast_rain_mm_p50": 1.3,
             "history_rain_mm_p20": 0.0,
             "history_rain_mm_p50": 0.4,
             "years": 29
           },
           "wet": {
-            "share": 0.392,
+            "share": 0.333,
             "normal": 0.2,
             "history_rain_mm_p80": 2.4
           },
@@ -3808,8 +3851,8 @@
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 4.0,
-            "forecast_tmin_c_min_p50": 12.3
+            "model_minus_history_c": 3.8,
+            "forecast_tmin_c_min_p50": 12.1
           }
         },
         "observed": {
@@ -3833,20 +3876,20 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
             "share": 0.0,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 70.0,
+            "forecast_rain_mm_p50": 80.8,
             "history_rain_mm_p20": 14.2,
             "history_rain_mm_p50": 35.3,
             "years": 29
           },
           "wet": {
-            "share": 0.647,
+            "share": 0.725,
             "normal": 0.2,
             "history_rain_mm_p80": 52.1
           },
@@ -3854,8 +3897,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.069,
-            "model_minus_history_c": 1.0,
-            "forecast_tmin_c_min_p50": 4.8
+            "model_minus_history_c": 1.2,
+            "forecast_tmin_c_min_p50": 5.3
           }
         },
         "observed": {
@@ -3879,14 +3922,14 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.235,
+            "share": 0.157,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 2.7,
+            "forecast_rain_mm_p50": 2.9,
             "history_rain_mm_p20": 0.5,
             "history_rain_mm_p50": 2.6,
             "years": 29
@@ -3900,8 +3943,8 @@
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 0.8,
-            "forecast_tmin_c_min_p50": 11.2
+            "model_minus_history_c": 1.3,
+            "forecast_tmin_c_min_p50": 12.1
           }
         },
         "observed": {
@@ -3925,29 +3968,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.255,
+            "share": 0.235,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 344.7,
-            "history_rain_mm_p20": 283.5,
-            "history_rain_mm_p50": 363.8,
+            "forecast_rain_mm_p50": 356.8,
+            "history_rain_mm_p20": 292.0,
+            "history_rain_mm_p50": 370.0,
             "years": 29
           },
           "wet": {
-            "share": 0.157,
+            "share": 0.078,
             "normal": 0.2,
-            "history_rain_mm_p80": 448.0
+            "history_rain_mm_p80": 467.4
           },
           "frost": {
             "status": "withheld_bias",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": 2.2,
-            "forecast_tmin_c_min_p50": 18.9
+            "model_minus_history_c": 2.0,
+            "forecast_tmin_c_min_p50": 18.8
           }
         },
         "observed": {
@@ -3971,7 +4014,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -3990,29 +4035,29 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.824,
+            "share": 0.961,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 167.1,
-            "history_rain_mm_p20": 226.5,
-            "history_rain_mm_p50": 343.5,
+            "forecast_rain_mm_p50": 159.4,
+            "history_rain_mm_p20": 227.2,
+            "history_rain_mm_p50": 344.1,
             "years": 29
           },
           "wet": {
             "share": 0.0,
             "normal": 0.2,
-            "history_rain_mm_p80": 543.5
+            "history_rain_mm_p80": 552.8
           },
           "frost": {
             "status": "ok",
             "share": 0.0,
             "history_share_years": 0.0,
-            "model_minus_history_c": -0.7,
-            "forecast_tmin_c_min_p50": 19.9
+            "model_minus_history_c": -0.8,
+            "forecast_tmin_c_min_p50": 19.8
           }
         },
         "observed": {
@@ -4036,7 +4081,9 @@
             "years": 30,
             "basis": "last 90 days"
           },
-          "status": "ok"
+          "status": "ok",
+          "carried": true,
+          "carried_reason": "NoAnswer: GET https://archive-api.open-meteo.com/v1/archive failed after 2 attempts: ReadTimeout: Read timed out. (read timeout=12"
         },
         "status": "ok"
       },
@@ -4194,26 +4241,26 @@
           "status": "ok",
           "window": {
             "from": "2026-12-26",
-            "to": "2027-02-08",
-            "days": 45
+            "to": "2027-02-09",
+            "days": 46
           },
           "members": 51,
           "dry": {
-            "share": 0.235,
+            "share": 0.118,
             "normal": 0.2,
-            "forecast_rain_mm_p50": 18.2,
+            "forecast_rain_mm_p50": 17.2,
             "history_rain_mm_p20": 7.1,
             "history_rain_mm_p50": 16.9,
             "years": 29
           },
           "wet": {
-            "share": 0.098,
+            "share": 0.118,
             "normal": 0.2,
-            "history_rain_mm_p80": 36.7
+            "history_rain_mm_p80": 37.3
           },
           "frost": {
             "status": "ok",
-            "share": 0.0,
+            "share": 0.02,
             "history_share_years": 0.172,
             "model_minus_history_c": -0.2,
             "forecast_tmin_c_min_p50": 3.3
@@ -4347,8 +4394,8 @@
     ],
     "coverage": {
       "forecast_ok": 56,
-      "observed_ok": 36,
-      "observed_carried": 0,
+      "observed_ok": 37,
+      "observed_carried": 19,
       "total": 56,
       "note": "forecast_ok counts rows whose EC46 block was computed (status ok or out_of_season); observed_ok counts rows with ERA5 season rain or soil readings (status ok)"
     }
