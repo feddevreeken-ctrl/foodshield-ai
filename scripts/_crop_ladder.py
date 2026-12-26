@@ -174,17 +174,13 @@ def plain_monitor(step, crop):
     return 1 if step == 2 and crop in MONITOR_UNPROVEN else step
 
 
-def drought_step(step, dry_now, irrigated, before_harvest):
-    """A tested chance that gives a Watch, with a very dry month beside it, is a Monitor: 37 of 100 such harvests were poor in 1983-2012 and 41 in
-    2013-2024, usual 20-21 (207 harvests). The other Watches: 26-28."""
-    return 2 if step == 1 and dry_now >= 2 and irrigated < IRRIGATED and before_harvest else step
-
-
-def nino_step(step, months, irrigated, clear=False):
+def nino_step(step, months, irrigated, clear=False, own=True):
     """El Nino as a second witness where its harm is proven (build_enso_shift.py) and this crop or month has no tested chance. Alone: a
     Monitor. With stressed plants: a Warning. Up to four months ahead a Watch is stress enough. Further ahead no plant can be
-    read yet: there the record of such years counts itself, and a Warning follows where it is over the Warning line (clear)."""
-    if irrigated >= IRRIGATED or not 1 <= months <= NINO_MONTHS or step >= 3:
+    read yet: there the record of such years counts itself, and a Warning follows where it is over the Warning line (clear).
+    own: this crop itself was hurt in such years there (_enso_shift.own). With it, El Nino alone: 39 of 100 poor in 1983-2012 and 38 in 2013-2024, usual
+    27-29. Without it 27 and 17, usual 29-30: then an El Nino moves nothing (2026-12-26)."""
+    if not own or irrigated >= IRRIGATED or not 1 <= months <= NINO_MONTHS or step >= 3:
         return step
     return 3 if step == 2 or (clear if months > 4 else step == 1) else 2
 

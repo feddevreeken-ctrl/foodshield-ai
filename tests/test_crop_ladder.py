@@ -15,6 +15,8 @@ import _harvest_chance as H  # noqa: E402
 import _level_history as LH  # noqa: E402
 import build_crop_signals as B  # noqa: E402
 import build_ladder_record as BL  # noqa: E402
+import _outside_witness as OW  # noqa: E402
+import refresh_crop_reports as RP  # noqa: E402
 
 REG = json.loads((ROOT / "data/crop_signals.json").read_text())["data"]["regions"]
 BY = {r["id"]: r for r in REG}
@@ -56,9 +58,9 @@ def test_a_normal_season_gives_no_step():
 
 def test_drought_seen_twice_is_a_warning_only_where_such_readings_proved_themselves():
     for c in ANNUAL:
-        assert level(c, WEAK, now=DRY, july=DRY) == ("warning" if c in CL.SHOWN else "monitor"), c
-        assert level(c, WEAK, now=DRY, july=DRY, proven_country=False) == "monitor", c
-        assert level(c, weeks(50, 50, 5), now=DRY) == "monitor", (c, "weak plants at one reading only")
+        most = "watch" if c in CL.MONITOR_UNPROVEN else "monitor"
+        assert level(c, WEAK, now=DRY, july=DRY) == ("warning" if c in CL.SHOWN else most), c
+        assert level(c, WEAK, now=DRY, july=DRY, proven_country=False) == most, c
 
 
 def test_rain_alone_over_healthy_plants_is_no_level_and_small_rain_is_no_drought():
@@ -121,6 +123,36 @@ def test_el_nino_counts_only_where_it_passed():
 
 def test_far_ahead_the_record_of_el_nino_years_counts_itself():
     assert CL.nino_step(0, 5, 0, clear=True) == 3 and CL.nino_step(0, 5, 0) == 2 and CL.nino_step(0, 4, 0, clear=True) == 2 and CL.nino_step(0, 7, 0, clear=True) == 0
+    assert CL.nino_step(0, 3, 0, own=False) == 0 and CL.nino_step(1, 3, 0, own=False) == 1, "a crop that was never hurt more often in such years is not moved"
+
+
+def test_plain_monitors_follow_their_record():
+    for c in ANNUAL:
+        assert level(c, weeks(50, 50, 5), now=DRY) == ("watch" if c in CL.MONITOR_UNPROVEN else "monitor"), c
+
+
+def test_outside_sources_move_a_level_by_the_stated_step():
+    today, base = date(2026, 12, 26), {"result": None, "step_reason": "x", "hazard": None, "one_signal": None, "held_from": None}
+    r = {"iso": "CIV", "crop": "cocoa", "area": "south-west cocoa belt (Soubre)", "stage": "growing", "perennial": True, "disputed": False, "running": False}
+    rep = [{"iso": "CIV", "crops": ["cocoa"], "drop_pct": 48, "text": "t", "source": "s", "url": "u", "date": "2026-12-10"}]
+    asap = {"CIV": {"hotspot_code": 1, "assessment_date": "2026-11-11", "comment": "Poor crop biomass is seen in Soubre and Borgou."}}
+    lv = lambda own, reps=rep, a=None, **k: OW.lift({**base, "level": own}, {**r, **k}, a, reps, today)["level"]   # noqa: E731
+    assert [lv(x) for x in ("none", "watch", "monitor", "warning", "alert")] == ["watch", "warning", "warning", "warning", "alert"]
+    assert lv("watch", [{**rep[0], "date": "2026-09-01"}]) == "watch" and lv("watch", [{**rep[0], "drop_pct": 12}]) == "watch" and lv("watch", crop="coffee") == "watch"
+    assert lv("watch", [], asap) == "watch", "never on a tree crop"
+    assert [lv(x, [], asap, perennial=False) for x in ("none", "watch", "monitor")] == ["watch", "monitor", "monitor"]
+    assert lv("watch", [], asap, perennial=False, area="Abidjan") == "watch" and lv("none", [], asap, perennial=False, stage="planting") == "none" and lv("watch", disputed=True) == "watch"
+    over = OW.lift({**base, "level": "season_result", "result": "watch"}, {**r, "perennial": False, "stage": "harvest", "running": True}, asap, [], today)
+    assert over["level"] == "monitor" and over["result"] is None and over["own"]["level"] == "season_result"
+    assert OW.lift({**base, "level": "season_result", "result": "watch"}, {**r, "perennial": False, "stage": "off season"}, asap, rep, today)["level"] == "season_result"
+
+
+def test_only_a_reported_loss_of_one_crop_in_one_country_counts():
+    c = lambda t: RP.claim(t, "", "s", "https://x", "2026-12-10", date(2026, 12, 26))   # noqa: E731
+    assert c("Ivory Coast cocoa deliveries plunge 48 percent")["iso"] == "CIV" and c("Zambia maize production falls by 54%")["drop_pct"] == 54
+    for t in ("Ghana cocoa prices fell 30% as production rises", "Ghana cocoa output fell 40% in 2022", "Kenya maize harvest up 20%", "Brazil soybean crop down to 12% of world output",
+              "Drought could cut Ghana cocoa output 25%", "Nigeria: food prices drop 25 percent", "Kenya tea earnings drop 22%", "Maize production falls 30%"):
+        assert not c(t), t
 
 
 def test_el_nino_alone_needs_the_record_of_the_crop_itself():
@@ -131,7 +163,7 @@ def test_el_nino_alone_needs_the_record_of_the_crop_itself():
 
 
 def test_el_nino_and_the_harvest():
-    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}}
+    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}, "crop": {"poor": 5, "harvests": 10, "poor_without": 5, "harvests_without": 30}}
     got = lambda day, stage, **k: LL.assess({**region("beans", WEAK, now=DRY, july=DRY, stage=stage, day=day), "nino": nino, **k})   # noqa: E731
     assert got(date(2026, 8, 18), "growing")["level"] == "warning"
     after = got(date(2026, 9, 5), "harvest")
@@ -145,12 +177,13 @@ def test_a_rounding_error_is_no_witness():
 
 
 def test_el_nino_in_a_region_without_a_tested_chance():
-    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}}
+    nino = {"state": "strong", "name": "x", "record": {"poor_pct": 49, "years": 10, "without_pct": 17}, "crop": {"poor": 5, "harvests": 10, "poor_without": 5, "harvests_without": 30}}
     r = lambda **k: LL.assess({**region("corn", FINE), "nino": nino, **k})   # noqa: E731
     alone = r()
     assert alone["level"] == "monitor" and alone["nino"] == "alone" and alone["one_signal"] and "49% of the regional harvests" in alone["step_reason"]
     assert LL.assess({**region("corn", WEAK, now=DRY), "nino": nino})["level"] == "warning"
     assert LL.assess({**region("corn", FINE, irrigated_pct=90), "nino": nino})["level"] == "none", "watered by canals"
+    assert r(nino={**nino, "crop": None})["level"] == "none", "this crop was never hurt more often by one"
 
 
 def test_bad_plain_readings_give_a_watch_beside_a_usual_chance():

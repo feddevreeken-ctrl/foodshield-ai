@@ -23,10 +23,11 @@ ERAS = {"1983-2012": (1983, 2012), "2013-2024": (2013, 2024)}
 BANDS = {"usual under 18%": (0, 0.18), "usual 18-28%": (0.18, 0.28), "usual 28% or more": (0.28, 1.1)}
 
 
+OWN, _own = set(), {}          # (region, crop, harvest year, months before harvest) where the crop itself has an El Nino record, filled by read_nino()
 SHIFT = {}                    # {(region, crop, harvest year): {months before harvest: what El Nino adds}}, filled by read_nino()
 
 
-def step_of(row, lead, late, route):
+def step_of(row, lead, late, route, bare=False):
     """The step of one past season `lead` months before harvest, by the live rule; None where it was not read."""
     crop, humid, irr, no_skill, reads = row[1], row[5], row[6], row[9], row[10]
     seen = reads[lead:][::-1]
@@ -45,15 +46,16 @@ def step_of(row, lead, late, route):
             step = 2                # as _crop_ladder_live.assess: at harvest only a chance over the line itself still counts
         c = reads[lead]
         step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead), next((g[0] for g in reversed(got[:-1]) if g), None))      # rain short in the deciding months, heat, or an El Nino that counts here
-        step = CL.drought_step(step, c[5] or 0, irr / 100, lead > 0)
-        return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
+        return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b", True) or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]
     if lead == 0:
         return None                 # in its harvest month a crop shows the season's result, never a new route B step
     step = CL.route_b(got, crop, not no_skill)
+    if bare:                        # beside a tested chance the plain readings count as they are, as in _crop_ladder_live.assess
+        return step
     step = 2 if step == 3 and CL.KEY[crop] != "p" and not CL.in_key(crop, lead, 0) else step
-    up = CL.nino_step(step, lead, irr / 100) if SHIFT.get((row[0], row[1], row[2]), {}).get(lead) else step
+    up = CL.nino_step(step, lead, irr / 100, own=(row[0], row[1], row[2], lead) in OWN) if SHIFT.get((row[0], row[1], row[2]), {}).get(lead) else step
     return up if up > step else CL.plain_monitor(step, crop)      # as _crop_ladder_live.assess: outside the key months the crop can recover
 
 
@@ -132,7 +134,17 @@ def for_page(rows):
 
 
 def read_nino(rows):
-    SHIFT.update(BE.held_out(BE.seasons(rows)))
+    got = BE.seasons(rows)
+    SHIFT.update(BE.held_out(got))
+    for r, g, st in got:      # the crop's own record, counted without the year itself and its neighbours; from 2013 on from the years to 2012 only
+        for n, s in st.items():
+            if s:
+                k, block = (g, s, r[1]), 0 if r[2] > BE.SPLIT else r[2]
+                if (k, block) not in _own:
+                    x = {w: [q[7] < -10 for q, h, t in got if h == g and q[1] == r[1] and t[BE.LOOK] == w and 1983 <= q[2] <= BE.SPLIT and abs(q[2] - block) > 1] for w in (s, None)}
+                    _own[k, block] = bool(x[s] and x[None]) and E.own({"poor": sum(x[s]), "harvests": len(x[s]), "poor_without": sum(x[None]), "harvests_without": len(x[None])})
+                if _own[k, block]:
+                    OWN.add((r[0], r[1], r[2], n))
 
 
 def main():

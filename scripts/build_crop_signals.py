@@ -83,7 +83,7 @@ MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json
 # a share of the crop map that a national source contradicts: the region then carries no share
 WRONG_SHARE = {"idn-rice-m": "the crop map puts 1.4 million ha of rice in Papua; Statistics Indonesia (BPS) counted about 47,000 ha around Merauke, its main rice area, in 2024"}
 
-RULES_VERSION = "2026-12-26-ladder-7"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES_VERSION = "2026-12-26-ladder-8"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
 RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Watch: one reading is unusual. Monitor: the risk is up, by
   stressed plants or by an El Niño that has hurt this crop before. Warning: a poor harvest is clearly more likely than usual, or a killing frost passed.
   Alert: a clearly poor harvest is likely and two separate signs say so. Poor = a yield more than 10% below the region's own trend.
@@ -94,7 +94,6 @@ Where the chance of a poor harvest is tested for the crop, the chance sets the s
   without harvest records in the test stops at Warning. The chance reads weekly satellite plant health since sowing and compares it with
   the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
   below reach a Monitor, or a very dry month (SPI -1.5) meets plants in the lowest third, and the chance gives no step but is above 0.8 times usual, the level is Watch: about 1 in 3 such harvests was poor, usual 1 in 5.
-  A chance that gives a Watch, with a very dry last month beside it, is a Monitor: 37 of 100 such harvests were poor in 1983-2012 and 41 in 2013-2024, usual 20-21.
 Where the chance is not tested, plain readings set the step and stop at Warning. Weak plants = plant health in the lowest fifth for the
   week (1 point), lowest tenth (2). Dry = 30-day rain at SPI -1 (1) or -1.5 (2) and also less than the crop uses in that month; where 30 days
   normally bring less than 15 mm, rain is not read at all. Beside weak plants a season with 60% of its normal rain or less, 25 mm or more short, also counts as dry (1).
@@ -117,7 +116,8 @@ El Niño (scripts/_enso_shift.py, build_enso_shift.py) counts where it has prove
   without, in 1983-2012 and again in 2013-2024. That is so for summer crops in Africa south of 15°S (ONI 0.5 or more), in Zambia, Malawi, Mozambique and Madagascar north of
   it for a weak one only (0.5-1.0), and in Brazil north of 18°S for a strong one (1.0 or more). It was not so in the Sahel, Ethiopia, India and southern Brazil. Regions
   without official yields on file, such as Australia, Indonesia and Central America, could not be tested, so there it is listed beside the level. Where it counts it raises the tested chance.
-  All summer crops of such a region are taken together: there are too few El Niño harvests to test each crop. Where no chance is tested, El Niño
+  All summer crops of such a region are taken together: there are too few El Niño harvests to test each crop. Where no chance is tested, El Niño counts only for a crop that was itself
+  hurt more often in such years there (7 or more such harvests, poor 1.5 times as often): 38-39 of 100 were poor, usual 27-29. For the other crops it was 17-27 of 100, no more than usual, so it moves nothing. Where it counts it
   alone gives a Monitor, and with stressed plants or a dry month beside it a Warning, also at planting and for crops that otherwise stop at Monitor.
   5 or 6 months before the harvest plants cannot tell yet: there the past record decides, and El Niño alone gives a Warning where poor harvests
   were over the Warning line and this crop itself has 7 or more such harvests there, poor 1.5 times as often as without; else it stays a Monitor. Fields irrigated for 70% or more are left out there. In the replay each period is judged by regions and effects chosen without it.

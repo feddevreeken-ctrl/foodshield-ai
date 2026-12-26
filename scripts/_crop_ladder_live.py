@@ -177,7 +177,6 @@ def assess(c):
             last_two = [r for r in reads if r][-2:]
             firm = CL.firm(step, p, bool(cause), last_two[0][0] if len(last_two) > 1 else None)
             held_back, step = firm < step, firm
-            read_step, step = step, CL.drought_step(step, seen_b.get("dry_now", 0), seen_b.get("irrigated", 0), not closed)
             if held_back and not closed:
                 ch["pct"] = math.floor(100 * p + 1e-9)      # 34% and not "about 35%" beside a line of 35%
             if closed:
@@ -192,14 +191,12 @@ def assess(c):
             plain = reads_b(c, c["veg_day"], c["season_start"]) if not step and p > CL.DOUBT * u else None
             if plain and CL.looks_bad(CL.route_b(plain, c["crop"]), plain[-1]):
                 return finish({**out, "level": "watch", "hazard": "plants", "step_reason": f"Plants, water or heat look bad, but the tested chance of a poor harvest is {ch['pct']}%, near the usual {ch['usual_pct']}%. After such readings about 1 harvest in 3 was poor."})
-            if read_step and CL.raw_a(reads[-1], reads[-2] if len(reads) > 1 else None) < read_step:
+            if step and CL.raw_a(reads[-1], reads[-2] if len(reads) > 1 else None) < step:
                 seen = BETTER
             else:
                 two = len(reads) > 1 and reads[-2] and CL.over(3, *reads[-2][:2])
                 seen = "The reading before said so too." if two and step >= 3 else f"Two separate signs agree: weak {'plant cover on the fields' if st == 'planting' else 'plants'} and an El Niño." if step == 4 else "One reading so far." if step == 3 else "" if held_back else "Not yet confirmed by a second reading." if step == 2 else ""
-            if step > read_step:
-                seen = f"The last month was very dry as well. After both together about 38 of 100 harvests were poor, usual 20. {seen if seen == BETTER else ''}".strip()
-            elif held_back:
+            if held_back:
                 seen = f"{seen} {held_text(cause)}".strip()
             elif step == 3 and cause:
                 seen = f"{cause} {seen}"
@@ -225,9 +222,9 @@ def assess(c):
         if text:      # the reading is of the weeks before the harvest, not of today
             text = text.replace("lants are weaker", "lants were weaker").replace(" for this week", " for the week, just before the harvest").replace(", and weak four weeks ago too", ", and weak four weeks before that too")
         if c.get("nino") and step in (1, 2) and side != "wet" and not cal.get("disputed"):      # the Warning of the month before does not end because the harvest starts
-            up = CL.nino_step(step, 1, reads[-1]["irrigated"])
+            up = CL.nino_step(step, 1, reads[-1]["irrigated"], own=E.own(c["nino"].get("crop")))
             step, text = up, text if up == step else f"{text} The El Niño is a second sign."
-        elif CL.plain_monitor(step, c["crop"]) < step:
+        elif CL.plain_monitor(step, c["crop"]) < step and not reads[-1]["frost"]:
             step, text = 1, f"{text} {UNPROVEN}"
         return at_harvest({**base, "result": CL.STEPS[step], "year": first.year, "step_reason": text, "hazard": side}, st, cal, today)
     reads = reads_b(c, c["veg_day"] or today, c["season_start"])
@@ -241,13 +238,13 @@ def assess(c):
     text, side = why_b(reads, step, step == 2 and st != "planting" and CL.route_b(reads, "corn") >= 3, st == "planting")
     nino, seen = c.get("nino"), step
     if nino and not cal.get("disputed"):
-        step = CL.nino_step(0 if side == "wet" and step < 3 else step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, E.own(nino.get("crop")) and CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100))
+        step = CL.nino_step(0 if side == "wet" and step < 3 else step, (cal["harvest"][0] - today.month) % 12, (c["sig"].get("irrigated_pct") or 0) / 100, E.own(nino.get("crop")) and CL.over(3, nino["record"]["poor_pct"] / 100, nino["record"]["without_pct"] / 100), E.own(nino.get("crop")))
         step = max(step, seen)
     if step > seen:
         rec = nino["record"]
         text = " ".join(x for x in (f"A {nino['state']} El Niño is on: in the {rec['years']} harvest years with one, {rec['poor_pct']}% of the regional harvests in {nino['name']} were poor, against {rec['without_pct']}% without one.", text, "" if text else "It is too early to read this from the plants." if (cal["harvest"][0] - today.month) % 12 > 4 else "The plants are not clearly weaker than usual for the time of year.") if x)
         return finish({**base, "level": CL.STEPS[step], "step_reason": text, "hazard": "dry", "one_signal": not seen, "nino": "with stress" if seen else "alone", "year": today.year + (cal["harvest"][0] < today.month)})
-    if CL.plain_monitor(step, c["crop"]) < step:
+    if CL.plain_monitor(step, c["crop"]) < step and not reads[-1]["frost"]:
         step, text = 1, f"{text.replace(CAPPED, '')} {UNPROVEN}"
     return finish({**base, "level": CL.STEPS[step], "step_reason": text, "hazard": side, "one_signal": bool(step) and text.count("; ") == 0, "year": today.year + (cal["harvest"][0] < today.month)})
 
