@@ -176,6 +176,7 @@ def test_policy_rule_matches_the_page():
     assert f(base, t) and f({**base, "confirmed_date": "2026-09-23"}, t) and not f({**base, "confirmed_date": "2026-09-22"}, t)
     assert f({**base, "confirmed_date": "2026-01-01", "ends_date": "2026-12-22"}, t) and not f({**base, "ends_date": "2026-12-21"}, t)
     assert not f({**base, "lifted_date": "2026-12-01"}, t) and not f({**base, "status": "historical"}, t) and not f({**base, "source_url": ""}, t)
+    assert not f({**base, "effective_date": "2027-01-08"}, t) and f({**base, "effective_date": "2026-12-22"}, t) and f({**base, "effective_date": "2025-11"}, t), "announced is not in force"
 
 
 # ---- new feeds

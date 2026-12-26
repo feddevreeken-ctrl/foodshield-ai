@@ -26,7 +26,8 @@ DOWN = r"(?:plunge[sd]?|fell|falls?|fallen|drop(?:s|ped)?|down|declin(?:e|es|ed)
 PCT = r"(\d{1,2}(?:\.\d+)?)\s?(?:%|per ?cent|percent)"
 LOSS = re.compile(rf"\b{WHAT}\b[^.;]{{0,90}}?\b{DOWN}\b[^.;]{{0,40}}?(?<!to )(?<!from ){PCT}(?! of\b)", re.I)
 NOT_CROP = re.compile(r"\b(prices?|earnings|revenues?|value|stocks?|imports?|inflation|shares|profits?|cost|grind(?:ings?)?|processing|demand)\b", re.I)
-HEDGE = re.compile(r"\b(could|may|might|would|risks?|fears?|threatens?)\b", re.I)      # what might happen is not a reported loss
+HEDGE = re.compile(r"\b(could|might|would|will|risks?|risking|fears?|feared|threatens?|expect(?:s|ed)?|forecasts?|projected|likely|set to|not|never|no longer|denie[sd]|unless|if)\b|\bmay (?=[a-z])", re.I)   # what might happen, or did not, is no reported loss
+NOT_FIELD = re.compile(r"\b(strikes?|smuggl\w+|blockade|protests?|boycott|hoard\w*|withh[eo]ld\w*|power cuts?|port closure)\b", re.I)      # fewer deliveries for another reason than the crop
 UP = re.compile(r"\b(rise[sn]?|rose|up|higher|increas\w+|grow\w*|record high|recover\w*)\b", re.I)
 
 
@@ -35,8 +36,8 @@ def loss(text, today):
     for s in re.split(r"(?<=[a-z)%]\.)\s+", " ".join(html.unescape(re.sub(r"<[^>]+>", " ", str(text or ""))).split())):
         m = LOSS.search(s)
         years = [int(y) for y in re.findall(r"\b(20\d\d)\b", s)]
-        if m and not NOT_CROP.search(m.group(0)) and not UP.search(m.group(0)) and not HEDGE.search(m.group(0)) and (not years or max(years) >= today.year - (today.month < 4)):
-            return float(m.group(1)), re.sub(r"^\[[^\]]+\]\s*", "", s)
+        if m and not NOT_CROP.search(m.group(0)) and not UP.search(m.group(0)) and not HEDGE.search(s[:m.end()]) and not NOT_FIELD.search(s) and (not years or max(years) >= today.year - (today.month < 4)):
+            return float(m.group(1)), re.sub(r"^\[[^\]]+\]\s*", "", s), s[:m.end()]
     return None
 
 
@@ -50,12 +51,12 @@ def claim(title, body, source, url, day, today):
     got = loss(body, today) or loss(title, today)
     if not got:
         return None
-    pct, text = got
-    isos = NC.detect_countries(title) or NC.detect_countries(text)
-    crops = crops_in(text) or crops_in(title)
+    pct, text, upto = got
+    isos = NC.detect_countries(text) or NC.detect_countries(title)      # the sentence with the loss says whose it is; the headline only where it is silent
+    crops = crops_in(upto) or crops_in(text) or crops_in(title)
     if len(isos) != 1 or not crops or len(crops) > 2:
         return None
-    return {"iso": isos[0], "crops": crops, "drop_pct": round(pct), "text": text[:260].rstrip() + ("..." if len(text) > 260 else ""), "title": html.unescape(title), "source": source, "url": url, "date": day}
+    return {"iso": isos[0], "crops": crops, "drop_pct": int(pct), "text": text[:260].rstrip() + ("..." if len(text) > 260 else ""), "title": html.unescape(title), "source": source, "url": url, "date": day}
 
 
 def day_of(s):

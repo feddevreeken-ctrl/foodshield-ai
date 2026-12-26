@@ -150,8 +150,11 @@ def test_outside_sources_move_a_level_by_the_stated_step():
 def test_only_a_reported_loss_of_one_crop_in_one_country_counts():
     c = lambda t: RP.claim(t, "", "s", "https://x", "2026-12-10", date(2026, 12, 26))   # noqa: E731
     assert c("Ivory Coast cocoa deliveries plunge 48 percent")["iso"] == "CIV" and c("Zambia maize production falls by 54%")["drop_pct"] == 54
+    two = RP.claim("Ghana cocoa outlook", "Ivory Coast cocoa production fell 30%.", "s", "https://x", "2026-12-10", date(2026, 12, 26))
+    assert two["iso"] == "CIV" and c("Ghana cocoa production fell 30% while maize was unchanged")["crops"] == ["cocoa"] and c("Ghana cocoa output fell 19.6%")["drop_pct"] == 19
     for t in ("Ghana cocoa prices fell 30% as production rises", "Ghana cocoa output fell 40% in 2022", "Kenya maize harvest up 20%", "Brazil soybean crop down to 12% of world output",
-              "Drought could cut Ghana cocoa output 25%", "Nigeria: food prices drop 25 percent", "Kenya tea earnings drop 22%", "Maize production falls 30%"):
+              "Drought could cut Ghana cocoa output 25%", "Nigeria: food prices drop 25 percent", "Kenya tea earnings drop 22%", "Maize production falls 30%",
+              "Ghana cocoa production did not fall 30%", "Fears that Ghana cocoa production will fall 30%", "Ivory Coast cocoa deliveries fell 48% because a port strike delayed trucks"):
         assert not c(t), t
 
 

@@ -34,8 +34,10 @@ TREES = {
 }
 
 
-def tree(ref, iso, crop, oni):
-    """{name, eras, state} where an El Nino is on and counts for this tree crop or cane, else None."""
+def tree(ref, iso, crop, oni, winter=None):
+    """{name, eras, state} where an El Nino is on, or was on last December (winter: that month's ONI), and counts for this tree crop or cane, else None.
+    The test read the harvest of the year after the winter, so the sign stays for that year when the sea has cooled."""
+    oni = max((v for v in (oni, winter) if v is not None), default=None)
     k = next((k for k, g in TREES.items() if iso in g["iso"] and crop in g["crops"]), None)
     got = ((ref or {}).get("groups") or {}).get(k) or {}
     return {**got, "state": state(oni)} if got.get("used") and state(oni) else None

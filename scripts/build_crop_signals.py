@@ -104,13 +104,13 @@ Where the chance is not tested, plain readings set the step and stop at Warning.
   of a crop that cannot stand it. Planting stops
   at Monitor, unless an El Niño counts there (below). Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Monitor, and so do the countries where
   the test showed no skill (data.chance_record): there such readings have not proved themselves. For maize, wheat, sorghum, groundnuts,
-  soybeans, sugar beet, rapeseed and sweet potatoes a Monitor by plain readings came before a poor harvest no more often than usual, so there it is a Watch until the
-  readings reach a Warning or a second kind of sign (El Niño, an outside report) agrees.
+  soybeans, sugar beet, rapeseed and sweet potatoes a Monitor by plain readings came before a poor harvest hardly more often than usual, all years together, so there it is a Watch until the
+  readings reach a Warning or a second kind of sign (El Niño, an outside report) agrees. For wheat and groundnuts the years to 2012 already said so and 2013-2024 agreed (11 of 100, usual 20). For the others it is a precaution.
 Outside sources (scripts/_outside_witness.py) move a level by a stated step, and the reason names them. The European Commission's crop monitor naming the province
   for weak crops: no level becomes Watch, Watch becomes Monitor, never higher, and not for tree crops or a crop that is only being sown. A dated news report that this crop's harvest or deliveries in the
-  country fell 20% or more: with our own Watch or Monitor it is a Warning, without one a Watch. Both lapse after 75 days. Neither is tested on past harvests.
+  country fell 20% or more: with our own Watch or Monitor it is a Warning, without one a Watch. Both lapse after 75 days. Neither is tested on past harvests, and a country's deliveries are not a region's yield. Forecasts, denials and falls with another cause (a strike, smuggling) are left out.
 Tree crops and sugarcane under an El Niño (build_enso_tree_test.py): it counts for oil palm in South-East Asia and sugarcane in southern Africa. Alone it is a Watch, with a
-  water shortage a Monitor. For cocoa, coffee, bananas, cassava and tea past harvests do not prove it.
+  water shortage a Monitor. It stands for the harvest year after an El Niño winter, as in the test. 14 groups were looked at with few cases each, so it is an early sign. For cocoa, coffee, bananas, cassava and tea past harvests do not prove it.
 The next crop: rain in the months before sowing was tested on 12,678 past seasons and did not hold up, so it is shown and sets no level.
 El Niño (scripts/_enso_shift.py, build_enso_shift.py) counts where it has proved itself: poor harvests were at least 1.5 times as common with one as
   without, in 1983-2012 and again in 2013-2024. That is so for summer crops in Africa south of 15°S (ONI 0.5 or more), in Zambia, Malawi, Mozambique and Madagascar north of
@@ -134,11 +134,11 @@ Time: a level goes up at once and comes down one step at a time, after two bette
   season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give a Watch. Steps of regions on one
   satellite series with the same hazard and season are one event (data.events).
 Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
-  2013-2024 is a check. Where the chance is not tested, a Watch came before a poor harvest no more often than usual, and since 2013 a Monitor
-  hardly more often either (23 of 100, usual 24): an early sign, not a prediction.
+  2013-2024 is a check. Where the chance is not tested, a Watch came before a poor harvest no more often than usual, and a Monitor
+  somewhat more often (33 of 100 in 2013-2024, usual 25; the crops where it says nothing were left out with these same years in view): an early sign, not a prediction.
 Seen, not counted (scripts/_crop_notes.py): readings that are unusual but set no level are named beside the region. Heat on cocoa, coffee, oil palm, bananas
   and sugarcane was tested on 1981-2024 and did not go with poorer harvests; weak plants did not either for tree crops.
-Outside check: countries the European Commission lists as a crop hotspot (JRC ASAP) stand beside our level (data.outside) and never change it.
+Outside check: countries the European Commission lists as a crop hotspot (JRC ASAP) stand beside our level (data.outside). Only a province named in the text moves a level, as said above.
 Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
@@ -1348,7 +1348,7 @@ def main() -> int:
         rec = ((rain or {}).get("regions") or {}).get(rid) or {}
         rows = (vcache.get(key) or {}).get("rows") if sig["vhi"].get("basis") == "observed" else None
         nino = NINO.live(shifts, iso, crop, lat, NINO.known(oni, today.year, today.month)) if not cal["perennial"] else None
-        lad = LL.assess({"nino": nino, "tree_nino": NINO.tree(tree_ref, iso, crop, NINO.known(oni, today.year, today.month)) if cal["perennial"] else None, "nino_at": nino_at, "rid": rid, "iso": iso, "crop": crop, "cal": cal, "today": today, "stage": st, "raw": raw, "ch": ch, "ref": chances, "sensitive": sensitive,
+        lad = LL.assess({"nino": nino, "tree_nino": NINO.tree(tree_ref, iso, crop, NINO.known(oni, today.year, today.month), oni.get((today.year - 1, 12))) if cal["perennial"] else None, "nino_at": nino_at, "rid": rid, "iso": iso, "crop": crop, "cal": cal, "today": today, "stage": st, "raw": raw, "ch": ch, "ref": chances, "sensitive": sensitive,
                          "z": anomalies.get(key) or {}, "sig": sig, "fam": fam, "rule": rule, "rows": rows, "rain_rec": rec if sig["rain"].get("basis") == "observed" else {},
                          "temps": temps, "lat": lat, "lon": lon, "cell": (int((lat + 90) * 2), int(((lon + 360) % 360) * 2)), "mb": EW._months_between,
                          "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid), "closed": closed,

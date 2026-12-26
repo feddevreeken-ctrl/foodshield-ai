@@ -223,8 +223,10 @@ def assess(c):
             text = text.replace("lants are weaker", "lants were weaker").replace(" for this week", " for the week, just before the harvest").replace(", and weak four weeks ago too", ", and weak four weeks before that too")
         if c.get("nino") and step in (1, 2) and side != "wet" and not cal.get("disputed"):      # the Warning of the month before does not end because the harvest starts
             up = CL.nino_step(step, 1, reads[-1]["irrigated"], own=E.own(c["nino"].get("crop")))
-            step, text = up, text if up == step else f"{text} The El Niño is a second sign."
-        elif CL.plain_monitor(step, c["crop"]) < step and not reads[-1]["frost"]:
+            text, moved, step = text if up == step else f"{text} The El Niño is a second sign.", up > step, up
+        else:
+            moved = False
+        if not moved and CL.plain_monitor(step, c["crop"]) < step and not reads[-1]["frost"]:
             step, text = 1, f"{text} {UNPROVEN}"
         return at_harvest({**base, "result": CL.STEPS[step], "year": first.year, "step_reason": text, "hazard": side}, st, cal, today)
     reads = reads_b(c, c["veg_day"] or today, c["season_start"])
