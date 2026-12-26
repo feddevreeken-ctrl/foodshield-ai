@@ -358,7 +358,7 @@
     var fr = (D.fires || {}).regions || {}, judged = rk.list.filter(function (x) { return (fr[x.id] || {}).crop_risk; }), risk = judged.length ? judged.filter(function (x) { return fr[x.id].crop_risk.at_risk; }).length : null;
     var st = rk.stat || {}, items = mapItems(rk, function (r) { var f = (r.satellite || {}).fires || {}; return [tag('NASA FIRMS, 7 days') + esc(f.value_text || ''), tag('Timing') + esc(fireTiming(r))]; }, null, false);
     return { basis: 'Observed', sub: sub,
-      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).') + (rk.list.length && risk != null ? ' In <b>' + risk + '</b> of them fire can hurt what stands in the field now.' : ''),
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).') + (rk.list.length && risk != null ? ' <b>' + risk + '</b> of them also beat every one of the last five years while the crop can burn.' : ''),
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
   }

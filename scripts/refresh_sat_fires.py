@@ -178,7 +178,7 @@ ARCHIVE_NAME = {"AFG": "Afghanistan", "AGO": "Angola", "ALB": "Albania", "ARG": 
                 "TZA": "Tanzania", "UGA": "Uganda", "UKR": "Ukraine", "URY": "Uruguay", "USA": "United_States",
                 "UZB": "Uzbekistan", "VCT": "Saint_Vincent_and_the_Grenadines", "VEN": "Venezuela", "VNM": "Vietnam",
                 "VUT": "Vanuatu", "YEM": "Yemen", "ZAF": "South_Africa", "ZMB": "Zambia", "ZWE": "Zimbabwe"}
-ARCHIVE_BUDGET_S = 240      # the step cap is 600 s; the 28 MB 7-day file takes about a minute
+ARCHIVE_BUDGET_S = 180      # the step cap is 600 s; the 28 MB 7-day file and the border boxes take about two minutes, usual_fires up to 150 s
 ARCHIVE_SPAN_DAYS = 35      # one archive read covers this many days of last year, so most runs read nothing
 PROBE = 4096
 
@@ -198,9 +198,9 @@ def _probe_date(url: str, off: int, size: int) -> str | None:
     return None
 
 
-def _offset_of(url: str, size: int, day: str) -> int:
+def _offset_of(url: str, size: int, day: str, lo: int = 0) -> int:
     """Smallest probe offset whose first whole line has acq_date >= day (binary search, file sorted by date)."""
-    lo, hi = 0, size
+    hi = size
     while hi - lo > PROBE:
         mid = (lo + hi) // 2
         d = _probe_date(url, mid, size)
@@ -230,7 +230,7 @@ def archive_counts(iso: str, rows_iso: list, d_from: date, d_to: date) -> dict:
     whole_year = _written_after(h.headers.get("Last-Modified"), date(d_from.year + 1, 1, 31))
     last = _probe_date(url, max(0, size - PROBE), size) or ""   # date of a line near the end of the file
     a = _offset_of(url, size, d_from.isoformat())
-    b = _offset_of(url, size, (d_to + timedelta(days=1)).isoformat())
+    b = size if whole_year and (d_to.month, d_to.day) == (12, 31) else _offset_of(url, size, (d_to + timedelta(days=1)).isoformat(), a)
     b = min(size, b + 2 * PROBE)
     r = http_get(url, timeout=120, headers={"Range": f"bytes={a}-{b - 1}", "Accept": "*/*"}, retries=3, backoff=3)
     days = [(d_from + timedelta(days=i)).isoformat() for i in range((d_to - d_from).days + 1)]
@@ -318,6 +318,45 @@ def fill_last_year(cache: dict, rows: list, need_days: list[str]) -> tuple[list[
     for iso in cov:
         cov[iso] = [d for d in cov[iso] if d >= keep]
     return read, errs
+
+
+FIRE_USUAL = DATA_DIR / "ref" / "fire_usual.json"
+USUAL_BUDGET_S = 150
+
+
+def usual_fires(rows: list, day: date) -> dict:
+    """{region id: most NOAA-20 detections in one week of this half month over the five years before `day`}; absent when not
+    all five years were read. One earlier year is not a normal: Ghana burns every December, but 2025 had a cloudy fortnight,
+    so on 25 Dec 2026 its palm oil box stood at 65 times last year. Kept per half month in FIRE_USUAL."""
+    half = f"{day.month:02d}{'a' if day.day < 16 else 'b'}"
+    try:
+        store = json.loads(FIRE_USUAL.read_text())
+    except (OSError, ValueError):
+        store = {}
+    if store.get("half") != f"{day.year}-{half}":   # a new half month: the old one is not needed again this year
+        store = {"half": f"{day.year}-{half}", "source": "NASA FIRMS yearly country files, NOAA-20 VIIRS", "regions": {}}
+    got, years = store["regions"], [str(day.year - k) for k in range(1, 6)]
+    jobs = sorted({(r["iso"], y) for r in rows for y in years if y not in got.get(r["id"], {}) and r["iso"] in ARCHIVE_NAME})
+    end = time.monotonic() + USUAL_BUDGET_S
+
+    def job(iso, y):
+        if time.monotonic() > end:
+            return {}
+        a = date(int(y), day.month, 1 if day.day < 16 else 16)
+        b = date(int(y), day.month, 15) if day.day < 16 else date(int(y) + day.month // 12, day.month % 12 + 1, 1) - timedelta(days=1)
+        a = max(a - timedelta(days=6), date(int(y), 1, 1))
+        try:
+            return {k: v for k, v in archive_counts(iso, [r for r in rows if r["iso"] == iso], a, b).items() if not k.startswith("iso:")}
+        except Exception as e:  # noqa: BLE001
+            print(f"  [WARN] fire_usual {iso} {y}: {str(e)[:120]}")
+            return {}
+    with ThreadPoolExecutor(8) as ex:
+        for (iso, y), res in zip(jobs, ex.map(lambda j: job(*j), jobs)):
+            for k, byday in res.items():
+                n = [byday[d] for d in sorted(byday)]
+                got.setdefault(k, {})[y] = max(sum(n[i:i + 7]) for i in range(max(1, len(n) - 6)))
+    FIRE_USUAL.write_text(json.dumps(store, indent=0, sort_keys=True))
+    return {r["id"]: max(got[r["id"]][y] for y in years) for r in rows if all(y in got.get(r["id"], {}) for y in years)}
 
 
 GEO = DATA_DIR / "geo" / "ne_50m_admin_0_countries.geojson"
@@ -498,8 +537,6 @@ def main() -> None:
         if extra.get("area"):
             out["meaning"] = I.meaning_fire(extra["area"], extra.get("crop"), both if both is not None else c7 if c7 is not None else cnt, l7, cls)
             out["crop_risk"] = I.fire_risk(extra.get("crop"), stages.get(extra["id"]), cls["class"])
-            standing = extra.get("crop") in I.TREE | I.DRY_STANDING and stages.get(extra["id"]) not in HL.IDLE
-            out["ladder"] = HL.carry(HL.fire(out["crop_risk"]["at_risk"], cls["class"], both, l7, standing), cur[-1], steps.get(extra["id"]))
         for sat in res:
             if sat != head:
                 out[f"count_7d_{sat.lower()}"] = sum(cache[sat].get(key, {}).get(d, 0) for d in res[sat][3])
@@ -511,6 +548,20 @@ def main() -> None:
         regions[r["id"]] = rec_for(r["id"], sum(byday.values()), high[k], {
             "id": r["id"], "iso": r["iso"], "crop": r["crop"], "area": r["area"], "lat": r["lat"], "lon": r["lon"],
             "box": {"s": s, "n": n, "w": w, "e": e}, "by_day": dict(sorted(byday.items())), "source_url": url})
+    can_burn = {i for i, x in regions.items() if x["crop"] in I.TREE | I.DRY_STANDING and stages.get(i) not in HL.IDLE}
+    ask = [r for r in rows if regions[r["id"]]["crop_risk"]["at_risk"] or (r["id"] in can_burn and regions[r["id"]]["class"] == "much_higher")]
+    busiest = usual_fires(ask, date.fromisoformat(cur[-1]))
+    for r in ask:
+        x, top = regions[r["id"]], busiest.get(r["id"])
+        now = x["days_7"].get("count_own_country", x["days_7"]["count"])
+        x["busiest_week_5y"] = top
+        if x["crop_risk"]["at_risk"] and top is None:
+            x["crop_risk"] = {"at_risk": None, "why": "more fire than last year; earlier years not read yet"}
+        elif x["crop_risk"]["at_risk"] and now <= top:
+            x["crop_risk"] = {"at_risk": False, "why": "more fire than last year, but no more than in the busiest of the last five years"}
+        x["ladder_today"] = HL.fire(x["crop_risk"]["at_risk"], now, top, r["id"] in can_burn)
+    for i, x in regions.items():
+        x["ladder"] = HL.carry(x.get("ladder_today"), cur[-1], steps.get(i))
     countries = {}
     for iso in sorted({r["iso"] for r in rows}):
         byday = per_iso.get(iso, {})

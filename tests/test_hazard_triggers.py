@@ -96,10 +96,16 @@ def test_fire_straw_burning_does_not_fire():
     assert not I.fire_risk("maize", "harvest", "higher")["at_risk"] and not I.fire_risk("rice", "grain fill", "much_higher")["at_risk"]
 
 
+def test_fire_yearly_dry_season_burning_does_not_fire():
+    assert HL.fire(True, 1908, 9000, True) is None                        # over last year, not over the last five
+    assert HL.fire(True, 1908, None, True) is None                        # earlier years not read: no step
+    assert HL.fire(False, 300, 100, True) == "watch" and HL.fire(False, 300, 100, False) is None
+
+
 def test_fire_indonesia_2019_fires():
     cls = I.fire_class(17160, 237)["class"]                               # Central Kalimantan, Sep 2019
     risk = I.fire_risk("palm_oil", "growing", cls)["at_risk"]
-    assert risk and HL.fire(risk, cls, 17160, 237, True) == "alert" and HL.fire(True, "higher", 60, 40, True) == "monitor"
+    assert risk and HL.fire(risk, 17160, 2313, True) == "alert" and HL.fire(True, 60, 40, True) == "monitor"
 
 
 # --- storms

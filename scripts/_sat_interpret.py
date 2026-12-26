@@ -84,7 +84,7 @@ RULES = {
                         "lower <= 0.8x and -10; else similar; under 10 in both weeks: few fires; no stored baseline "
                         "yet: no baseline; no 7-day reading: no reading. A box over a border is compared on its own country's side. "
                         "crop_risk says whether that can hurt the crop at its present stage (trees any month, dry-standing "
-                        "crops from grain fill)",
+                        "crops from grain fill); it also needs more fires than in the busiest week of these two weeks in the last five years",
               "trend": "vs the 7 days before, same cut-offs: rising / falling / steady"},
 }
 

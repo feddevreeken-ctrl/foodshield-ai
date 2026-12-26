@@ -13,6 +13,9 @@ The lines are FoodShield judgement on top of the measured trigger. How often the
          Red Sea attacks (19 Nov 2023): Bab el-Mandeb monitor after 55 days, warning after 65; Suez after 72 and 84.
          Panama drought: warning already on 1 Nov 2023, alert after 19 days. End of the Black Sea deal (17 Jul 2023): monitor
          after 32 days, never a warning in 60: a miss.
+  flood  25 Dec 2026: 17 of 1,344 regions read (3 watch, 4 monitor, 7 warning, 3 alert). False alarms remain: 5 of 9 Bangladesh regions on
+         20 Jul 2023 and 4 of 13 around the Tonle Sap in Oct 2023, both ordinary wet seasons.
+  fire   25 Dec 2026: 18 of 1,616 regions (4 watch, 12 monitor, 2 warning). Against last year alone it would have been 80 at risk.
 """
 from __future__ import annotations
 
@@ -41,10 +44,10 @@ MEANING = {
     "river": {"watch": "The highest day of the last week reached a flow seen every other year.",
               "warning": "It reached a flow seen once in five years: a flood.",
               "alert": "It reached a flow seen once in twenty years."},
-    "fire": {"watch": "More than twice last year's fires near a crop that can burn, but is not dry now.",
-             "monitor": "More fires than last year while the crop can burn.",
-             "warning": "More than twice last year's fires while the crop can burn.",
-             "alert": "Five times last year's fires or more, at least 100 in a week, while the crop can burn."},
+    "fire": {"watch": "More fires than in any of the last five years near a crop that can burn, but is not dry now.",
+             "monitor": "More fires than in any of the last five years while the crop can burn.",
+             "warning": "Twice the busiest of those years while the crop can burn.",
+             "alert": "Three times the busiest of those years, at least 100 in a week, while the crop can burn."},
     # one step each: the source gives no size to grade by
     "storm": {"warning": "Storm-force winds passed over the region while the crop could be hurt."},
     "news": {"watch": "A strike, transport or policy story that names the crop or its route."},
@@ -122,13 +125,17 @@ def river(return_years):
     return {2: "watch", 5: "warning", 20: "alert"}.get(return_years)
 
 
-def fire(at_risk, cls, now, last_year, can_burn):
-    """at_risk and cls from _sat_interpret.fire_risk and fire_class; can_burn: the crop carries fire and stands in the field."""
-    if at_risk and cls in ("higher", "much_higher"):
-        if cls == "higher":
-            return "monitor"
-        return "alert" if now >= FIRE_ALERT_N and now >= 5 * max(last_year or 0, 1) else "warning"
-    return "watch" if can_burn and at_risk is False and cls == "much_higher" else None
+def fire(at_risk, now, busiest, can_burn):
+    """at_risk: _sat_interpret.fire_risk. busiest: most fires in a week in the same half month of the last five years. can_burn:
+    the crop carries fire and stands in the field."""
+    if now is None or busiest is None or now <= busiest:
+        return None
+    if not at_risk:
+        return "watch" if can_burn else None
+    times = now / max(busiest, 1)
+    if times >= 3 and now >= FIRE_ALERT_N:
+        return "alert"
+    return "warning" if times >= 2 else "monitor"
 
 
 def carry(level, day: str, before: dict | None) -> dict | None:
