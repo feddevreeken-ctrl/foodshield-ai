@@ -716,6 +716,7 @@ DATA_DATE = {
     "fao_ffpi": ("month", "monthly"),
     "eurostat_food": ("month", "monthly"),
     "us_drought": ("as_of", "weekly"),
+    "sat_soil": ("date", "daily"),
     "reliefweb_alerts": ("date", "daily"),
     "gdacs": ("to_date", "daily"),
     "asap": ("assessment_date", "monthly"),

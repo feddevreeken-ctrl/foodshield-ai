@@ -3187,11 +3187,11 @@ def main() -> int:
         _sat = (ROOT / "js" / "fs-satellite.js").read_text()
         _dm = (ROOT / "js" / "fs-dist-map.js").read_text()
         check("Map views: Satellite then Risk score; ?mode=warning opens All signals (owner 2026-12-22); Satellite is the default; ?mode=risk and ?country= keep Risk score",
-              "b('satellite', 'Satellite') + b('risk', 'Risk score');" in _sat and "if (mode === 'warning') { mode = 'satellite'; opts = { layer: '', base: opts.base }; }" in _sat
+              "b('satellite', 'Satellite') + b('risk', 'Risk and trade');" in _sat and "if (mode === 'warning') { mode = 'satellite'; opts = { layer: '', base: opts.base }; }" in _sat
               and "if (!mode) mode = p.get('country') ? 'risk' : 'satellite';" in _sat
               and "mode: S.mode === 'satellite' ? null : S.mode" in _sat)
-        check("Risk score layers: Conflict and shocks (ACLED via HDX HAPI outlines, sourced shocks) and Trade flows; no Sea temperature row",
-              "'Conflict and shocks'" in src and "row('mlToggleSST'" not in src and "row('mlToggleFlows'" in src
+        check("Risk score layers: Conflict and shocks (ACLED via HDX HAPI outlines, sourced shocks) with trade in its own row of views (2026-12-26); no Sea temperature row",
+              "'Conflict and shocks'" in src and "row('mlToggleSST'" not in src and "row('mlToggleFlows'" not in src and "'risk', 'Trade at risk'" in (ROOT / "js" / "fs-risk-view.js").read_text()
               and "ACLED via HDX HAPI" in _dm and "fatalities_90d >= 100" in _dm and "Derived by written rules" in src)
         check("Satellite floods: water-blue footprint with no growing, no red squares, GDACS badge carries its start date",
               "[47, 140, 255]" in _sat and "var rr = [0, 0, 0]" in _sat and "r0 >= 235 && g0 <= 50" in _sat and "['rgb(250,30,36)', 'Flood water" not in _sat and "red squares" not in _sat and "fssat-fl-d" in _sat)

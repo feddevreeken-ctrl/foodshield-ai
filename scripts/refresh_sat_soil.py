@@ -24,13 +24,13 @@ from datetime import date, timedelta
 import numpy as np
 from PIL import Image
 
-from _common import DATA_DIR, http_get, keep_last_good, write_json
+from _common import DATA_DIR, NoAnswer, http_get, keep_last_good, write_json
 import _sat_regions as R
 
 BASE = "https://ftp.cpc.ncep.noaa.gov/wd51yf/global_daily/GeoTIFF/w."
 USUAL = DATA_DIR / "ref" / "soil_usual.json.gz"
 OUT = "sat_soil.json"
-MAX_AGE, MIN_OFF = 10, -5
+MAX_AGE, MIN_OFF, MAX_ODD = 10, -5, 0.45
 
 
 def cell(lat, lon):
@@ -74,19 +74,35 @@ def judge(now, past, least=20):
     return {"mm": round(now), "usual_mm": round(usual), "off_pct": round(off), "drier_years": drier, "years": len(past), "class": kind}
 
 
+def usual_years(past, day, first):
+    """The soil at this time of year in each past year. From mid December to mid January the second month belongs to the next year, so the
+    last year of the record has no pair and is left out."""
+    a, b, w = around(day)
+    out = []
+    for n, p in enumerate(past):
+        q = p if b > a else past[n + 1] if n + 1 < len(past) else None
+        if q and p[a - 1] is not None and q[b - 1] is not None and first + n < day.year:
+            out.append((1 - w) * p[a - 1] + w * q[b - 1])
+    return out
+
+
 def newest():
-    last = None
+    """(day, grid) of the newest map. Only "not posted yet" (404) goes back a day; any other failure is a failure."""
     for back in range(1, MAX_AGE + 1):
         day = date.today() - timedelta(days=back)
         try:
-            body = http_get(f"{BASE}{day:%Y%m%d}.tif", retries=1, timeout=60).content
-            a = np.asarray(Image.open(io.BytesIO(body)), float)
-            if a.shape != (302, 722):
-                raise RuntimeError(f"grid is {a.shape}")
-            return day, clean(a)[1:301, 1:721]      # the file has one spare cell on every side
-        except Exception as e:  # noqa: BLE001  a day not posted yet: try the one before
-            last = e
-    raise RuntimeError(f"no soil map in the last {MAX_AGE} days: {last}") from last
+            body = http_get(f"{BASE}{day:%Y%m%d}.tif", retries=2, timeout=60).content
+        except NoAnswer:
+            raise
+        except RuntimeError as e:
+            if "404" not in str(e):
+                raise
+            continue
+        a = np.asarray(Image.open(io.BytesIO(body)), float)
+        if a.shape != (302, 722):
+            raise RuntimeError(f"grid is {a.shape}")
+        return day, clean(a)[1:301, 1:721]      # the file has one spare cell on every side
+    raise RuntimeError(f"no soil map in the last {MAX_AGE} days")
 
 
 def main():
@@ -96,7 +112,12 @@ def main():
     except Exception as e:  # noqa: BLE001
         keep_last_good(OUT, f"NOAA CPC soil moisture: {e}", e)
         raise
-    a, b, w = around(day)
+    try:
+        had = json.loads((DATA_DIR / OUT).read_text())["data"]["date"]
+    except (OSError, KeyError, ValueError, TypeError):
+        had = ""
+    if day.isoformat() < had:
+        keep_last_good(OUT, f"the server's newest map ({day}) is older than ours ({had})")
     first = ref["years"][0]
     out, regs = {}, R.rows()
     for r in regs:
@@ -104,10 +125,12 @@ def main():
         past = ref["cells"].get(f"{place[0]},{place[1]}")
         if not past:
             continue      # a region added after the normals were built has no usual yet
-        years = [(1 - w) * p[a - 1] + w * q[b - 1] for n, p in enumerate(past) for q in [past[n + 1] if b < a and n + 1 < len(past) else p] if p[a - 1] is not None and q[b - 1] is not None and first + n < day.year]
-        x = judge(pick(grid, place), years)
+        x = judge(pick(grid, place), usual_years(past, day, first))
         if x:
             out[r["id"]] = x
+    odd = max(sum(x["class"] in k for x in out.values()) for k in (("driest", "dry"), ("wet",)))
+    if odd > MAX_ODD * len(out):
+        keep_last_good(OUT, f"{odd} of {len(out)} regions read as extreme on one side: a changed unit or a broken map")
     if len(out) < 0.9 * len(regs):
         keep_last_good(OUT, f"only {len(out)} of {len(regs)} regions read")
     write_json(OUT, {"date": day.isoformat(), "years": [first, day.year - 1], "record": ref["record"], "regions": out},

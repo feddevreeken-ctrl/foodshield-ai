@@ -235,12 +235,12 @@ test('Explore instrument preserves controls and dates modelled paint from displa
  assert(get('map-state').textContent.includes('Food disruption risk, 0-100'));
  assert(get('map-state').textContent.includes(live.countries_overlay.AFG.fdrs_displayed_at.slice(0,10)));
  // 2026-12-20 (owner: "if keep take away sea temperature part, fix live disturbances ... or add more about conflicts"):
- // Risk score layers are Conflict and shocks plus Trade flows; Sea temperature lives in Satellite and El Nino.
- for(const label of ['Conflict and shocks','Trade flows'])assert(get('map-layers').textContent.includes(label));
- for(const label of ['Live disturbances','Sea temperature'])assert(!get('map-layers').textContent.includes(label));
- for(const handler of ['mlToggleDist','mlToggleFlows','mlToggleExpand'])assert(get('map-layers').innerHTML.includes(handler+'(event)'));
+ // 2026-12-26 (owner: put the trade flows out more): trade has its own row of views (js/fs-risk-view.js), so this box keeps the conflict switch only.
+ for(const label of ['Conflict and shocks'])assert(get('map-layers').textContent.includes(label));
+ for(const label of ['Live disturbances','Sea temperature','Trade flows'])assert(!get('map-layers').textContent.includes(label));
+ for(const handler of ['mlToggleDist','mlToggleExpand'])assert(get('map-layers').innerHTML.includes(handler+'(event)'));
  assert(!get('map-layers').innerHTML.includes('mlToggleSST(event)'));
- assert(get('map-layers').querySelector('#map-commodity-flows'));
+ const rv=fs.readFileSync('js/fs-risk-view.js','utf8');for(const v of ["'score', 'Country scores'","'risk', 'Trade at risk'","'wheat', 'Wheat'"])assert(rv.includes(v));
  assert.equal(get('map-layers').querySelector('details').getAttribute('open'),undefined);
  live.countries_overlay={A:{fdrs_displayed_at:'2026-01-01T00:00:00Z'},B:{fdrs_displayed_at:'2026-01-02T00:00:00Z'}};
  assert.equal(vm.runInContext('exploreScoreDate()',main),'2026-01-01 to 2026-01-02');

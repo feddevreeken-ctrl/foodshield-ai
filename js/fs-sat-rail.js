@@ -347,14 +347,14 @@
   }
   /* What a mark needs, and how often a poor harvest followed one (ladder_record.signs and sat_soil.record: harvests of 1995-2024, one month before). */
   var NEEDS = { ndvi: 'plants are weaker than in 4 of 5 years for this week, and under VHI 40.', lst: 'there were more days past the crop\'s own heat or frost limit than usual, in a stage that this can harm.',
-    rain: 'the last 30 days were about as dry as 1 year in 6, or drier.', soil: 'the soil holds less water than in 9 of 10 years at this time.',
+    rain: 'the last 30 days were about as dry as 1 year in 6, or drier.', soil: 'the soil holds less water than in 9 of 10 years at this time, and at least 5% less than usual.',
     fires: 'there are more fires in 7 days than last year, and than in the busiest week of five earlier years.', flood: 'there is more flood water within about 100 km than in five earlier years.' };
-  var SIGN = { ndvi: 'plants in the weakest fifth', lst: 'more hot days than usual', rain: 'a dry month', soil: 'soil this dry' };
+  var SIGN = { ndvi: 'plants in the weakest fifth', lst: 'three far hotter months than usual', rain: 'a dry month', soil: 'soil this dry' };
   function trigger(key) {
     if (!NEEDS[key]) return '';
     var rec = key === 'soil' ? ((ranked('soil') || {}).stat || {}).record : (((X.crop || {}).ladder_record || {}).signs || {})[key], q = (rec || []).map(function (e) { return { on: e.on || e.dry, usual: e.usual_pct, y: e.years }; }).filter(function (e) { return e.on; });
     var span = function (f) { var v = q.map(f).sort(function (a, b) { return a - b; }); return v[0] === v[v.length - 1] ? v[0] : v[0] + '-' + v[v.length - 1]; };
-    var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : '')
+    var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : key === 'lst' ? ' The day count itself is not tested.' : '')
       : key === 'fires' || key === 'flood' ? 'Not tested on past harvests.' : '';
     return '<dl class="fsrl-tr"><dt>Marked when</dt><dd>' + NEEDS[key] + '</dd>' + (past ? '<dt>What followed</dt><dd>' + past + '</dd>' : '') + '</dl>';
   }
@@ -385,10 +385,10 @@
         : '<p class="fsrl-more">No orange or red flood alert is current' + (X.D.fail && X.D.fail.gdacs ? ' (alert feed unavailable)' : '') + '.</p>') +
       (wet.length ? '<div class="fsrl-hd">Crops facing a wet 46 days (forecast)</div>' + list(wet.map(function (r) { return item(r, ['#4f8fc6', 'heavy rain forecast'], [tag('ECMWF EC46, modelled') + esc(fired(r, 'fc_wet').value_text)], implication(r, 'wet spell'), false); })) : '');
     return { basis: '', sub: 'VIIRS flood water and GloFAS rivers, ' + day(dd),
-      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have unusual flood water nearby (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
-        : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')) + (nLow ? ' Not drawn, under 20 m³/s: ' + esc(low.join(', ')) + '.' : ''),
+      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have unusual flood water nearby (satellite, 3 days to ' + day(rk.stat.date) + ')' + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
+        : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')),
       body: body,
-      src: 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
+      src: (rk && rk.stat && rk.stat.unread ? rk.stat.unread + ' growing regions could not be read, mostly for winter snow. ' : '') + (nLow ? 'Rivers under 20 m³/s are not drawn: ' + esc(low.join(', ')) + '. ' : '') + 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
   }
   /* All signals: the flagged growing regions (crop_signals levels), worst level first, then the larger share of the
      national crop. The layer picker is the left panel, so this rail no longer lists the layers. */

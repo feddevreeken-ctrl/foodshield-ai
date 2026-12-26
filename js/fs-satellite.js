@@ -806,7 +806,7 @@
     var el = wrap.querySelector('.fsmode-seg');
     var b = function (k, t) { var on = S.mode === k; return '<button type="button" role="radio" data-fsmode="' + k + '" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '">' + t + '</button>'; };
     /* 2026-12-20 (owner): Satellite first, Risk score second. 2026-12-22 (owner): Early warning is part of All signals. */
-    el.innerHTML = b('satellite', 'Satellite') + b('risk', 'Risk score');
+    el.innerHTML = b('satellite', 'Satellite') + b('risk', 'Risk and trade');
   }
   /* Units in full beside the ramp, with what they mean. */
   var UNIT_GLOSS = { 'm³/m³': 'water volume per volume of soil', '°C': 'ground surface, not air', 'mm/hr': 'millimetres of rain per hour' };

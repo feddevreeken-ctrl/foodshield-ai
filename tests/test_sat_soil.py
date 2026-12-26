@@ -29,6 +29,15 @@ def test_around():
     assert S.around(date(2026, 3, 1))[:2] == (2, 3)
 
 
+def test_usual_years():
+    past = [[y * 100 + m for m in range(1, 13)] for y in range(3)]      # 2023, 2024, 2025
+    got = S.usual_years(past, date(2026, 12, 25), 2023)
+    assert len(got) == 2, "December 2025 has no January after it in the record"
+    w = S.around(date(2026, 12, 25))[2]
+    assert abs(got[0] - ((1 - w) * 12 + w * 101)) < 1e-9, "December goes with the January after it"
+    assert len(S.usual_years(past, date(2026, 7, 1), 2023)) == 3
+
+
 def test_cell():
     assert S.cell(89.75, 0.25) == (0, 0) and S.cell(-0.25, -0.25) == (180, 719)
     g = np.full((3, 720), np.nan)

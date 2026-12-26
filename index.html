@@ -25336,6 +25336,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
   // ── Country styling ──
   function styleFeature(f) {
     const c = lookupCountry(f);
+    if (typeof window !== "undefined" && window.FSRisk) { const p = window.FSRisk.paint(c); if (p) return p; }   // a trade view of the map paints sellers and buyers
     // v80 — borders. These were '#000' on a near-black ground, i.e. invisible:
     // unscored land was one undifferentiated mass and the choropleth's own
     // countries were separated only where two fills happened to differ. A pale
@@ -26271,19 +26272,19 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         if (Math.abs(segs[si][1] - segs[si - 1][1]) > 180) runs.push([]);
         runs[runs.length - 1].push(segs[si]);
       }
-      const color = colorOf(f.from);
+      const color = colorOf(f.from, f), good = f.crop || o.label || '';
       const line = L.polyline(runs.length > 1 ? runs : segs, {
-        color, weight: w, opacity: 0.72, lineCap: 'round',
+        color, weight: w, opacity: o.opacity || 0.72, lineCap: 'round',
         dashArray: f.basis === 'mirror' ? '5 4' : null,
         pane: 'flows', className: 'flow-base', interactive: true,
       }).addTo(G.map);
       line._fs = { from: f.from, to: f.to, w };
-      line.bindTooltip(`<b>${nm(f.from)} → ${nm(f.to)}</b><br>${fmtT(f.t)}${f.share_of_importer_pct != null ? ` · ${f.share_of_importer_pct}% of ${nm(f.to)}'s ${o.label || ''} imports` : ''}<br><span style="opacity:.7">${o.year || ''} · ${f.basis === 'mirror' ? 'exporter-reported (importer did not report)' : 'importer-reported'} · FAOSTAT</span>`,
+      line.bindTooltip(`<b>${nm(f.from)} → ${nm(f.to)}</b><br>${fmtT(f.t)}${f.share_of_importer_pct != null ? ` · ${f.share_of_importer_pct}% of ${nm(f.to)}'s ${good} imports` : ''}<br><span style="opacity:.7">${o.year || ''} · ${f.basis === 'mirror' ? 'exporter-reported (importer did not report)' : 'importer-reported'} · FAOSTAT</span>`,
         { sticky: true, direction: 'top', className: 'map-tip' });
       line.on('mouseover', () => { line.setStyle({ opacity: 1, weight: w + 1.5 }); line.bringToFront(); });
       line.on('mouseout', () => line.setStyle({ opacity: G._flowFocus ? (G._flowFocus(line) ? 0.95 : 0.08) : 0.72, weight: w }));
-      line.on('click', (e) => flowCard(e.latlng, { from: f.from, to: f.to, color, label: o.label ? o.label[0].toUpperCase() + o.label.slice(1) : 'Trade', year: o.year,
-        amount: fmtT(f.t), share: f.share_of_importer_pct != null ? `${f.share_of_importer_pct}% of ${nm(f.to)}'s ${o.label || ''} imports` : '',
+      line.on('click', (e) => flowCard(e.latlng, { from: f.from, to: f.to, color, label: good ? good[0].toUpperCase() + good.slice(1) : 'Trade', year: o.year,
+        amount: fmtT(f.t), share: f.share_of_importer_pct != null ? `${f.share_of_importer_pct}% of ${nm(f.to)}'s ${good} imports` : '',
         basis: `FAOSTAT Detailed Trade Matrix · ${f.basis === 'mirror' ? 'exporter-reported (the importer did not report)' : 'importer-reported'}` }));
       G.flowLines.push(line); lines.push(line);
       drawn++;
@@ -26293,17 +26294,17 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       lines.forEach(ln => ln.setStyle({ opacity: !iso ? 0.72 : (G._flowFocus(ln) ? 0.95 : 0.08) }));
     };
     const nodes = (list, kind) => {
-      const maxN = Math.max(1, ...list.map(n => n.t || 0));
       list.forEach(n => {
         const at = getCoord(n.iso);
         if (!at) return;
-        const r = 3 + 11 * Math.sqrt((n.t || 0) / maxN);
+        const r = kind === 'exp' ? 6 : 4.5;   /* one size: the line carries the volume */
         const c = kind === 'exp' ? colorOf(n.iso) : '#f2efe6';
-        const m = L.circleMarker(at, {
+        const lv = kind === 'exp' && o.iconOf ? o.iconOf(n.iso) : null, svg = lv && window.FSWarnMap ? FSWarnMap.icon(lv, 18) : '';
+        const m = svg ? L.marker(at, { pane: 'flowmarkers', keyboard: false, icon: L.divIcon({ className: 'fsdot', iconSize: [18, 18], html: svg }) }).addTo(G.map) : L.circleMarker(at, {
           pane: 'flowmarkers', radius: r, color: kind === 'exp' ? '#0b0c0e' : c, weight: kind === 'exp' ? 1.5 : 1.6,
           fillColor: c, fillOpacity: kind === 'exp' ? 0.95 : 0.08, interactive: true,
         }).addTo(G.map);
-        m.bindTooltip(`<b>${nm(n.iso)}</b><br>${kind === 'exp' ? 'Exports' : 'Imports'} ${fmtT(n.t)} · ${n.share_pct}% of world ${o.label || ''} trade<br><span style="opacity:.7">${o.year || ''} · FAOSTAT</span>`, { direction: 'top', className: 'map-tip' });
+        m.bindTooltip(`<b>${nm(n.iso)}</b><br>${kind === 'exp' ? 'Exports' : 'Imports'} ${fmtT(n.t)} · ${n.share_pct}% of world ${n.crop || o.label || ''} trade<br><span style="opacity:.7">${o.year || ''} · FAOSTAT</span>`, { direction: 'top', className: 'map-tip' });
         m.on('mouseover', () => focus(n.iso));
         m.on('mouseout', () => focus(null));
         m.on('click', () => { const c2 = typeof byISO === 'function' ? byISO(n.iso) : null; if (c2 && typeof openPanel === 'function') openPanel(c2); });
@@ -26815,7 +26816,7 @@ function updateURL(patch) {
     if (!('ew' in patch)) u.searchParams.delete('ew');
     if (host !== 'scenario' && !('scenario' in patch)) u.searchParams.delete('scenario');
     /* The map's view (Satellite / Early warning, layer, date) belongs to the map only. */
-    if ((host || 'global') !== 'global') ['mode', 'layer', 'date', 'base', 'region', 'sat_q'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });
+    if ((host || 'global') !== 'global') ['mode', 'layer', 'date', 'base', 'region', 'sat_q', 'flow'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });
   }
   for (const [k, v] of Object.entries(patch)) {
     if (k === 'tab' || k === 'country' || k === 'commodity') continue;
@@ -37310,7 +37311,8 @@ function renderExploreMapState() {
   if (key) key.textContent = '';
   /* 2026-12-21: no date known -> the date clause is left out, never "unavailable". A range reads "dated a to b". */
   var known = /^\d{4}-\d{2}-\d{2}/.test(date), asOf = known ? (date.indexOf(' to ') > 0 ? 'Data dated ' : 'Data as of ') + date + '. ' : '';
-  if (state) state.textContent = (typeof _scnPaintOn !== 'undefined' && _scnPaintOn)
+  const flowText = window.FSRisk ? FSRisk.stateText() : '';
+  if (state) state.textContent = flowText ? flowText : (typeof _scnPaintOn !== 'undefined' && _scnPaintOn)
     ? 'Modelled: scenario FDRS change by country' + (known ? '; baseline data as of ' + date : '') + '. Source: FoodShield scenario model.'
     : 'Food disruption risk, 0-100: exposure to import, climate, conflict and price shocks. Risk score by country, modelled. ' + asOf + 'Structural baseline May 2026. Ground: Sentinel-2 cloudless 2024 (EOX), fills at 85%.';
 }
@@ -37331,18 +37333,12 @@ function renderMapLayers(){
   var subs = ML_TYPES.filter(function (x) { return (counts[x.t] || 0) > 0; }).map(function (x) { return '<button type="button" class="mlp-subrow" aria-pressed="'+(st.distOn && !st.hidden.has(x.t))+'" onclick="mlToggleType(event,\''+x.t+'\')">'+
     chk(st.distOn && !st.hidden.has(x.t),true)+'<span class="mlp-dot" style="color:'+x.c+'">'+distIconSVG(x.t,13)+'</span><span class="mlp-label">'+x.l+'</span><span class="mlp-count">'+(counts[x.t] || 0)+'</span></button>'; }).join('');
   el.innerHTML = '<details class="mlp-instrument"'+((st.panelOpen == null ? !window.matchMedia('(max-width:600px)').matches : st.panelOpen) ? ' open' : '')+' ontoggle="window._mlState.panelOpen=this.open">'+
-    '<summary class="mlp-head">Map layers <span>Conflict · Trade</span></summary><div class="mlp-body">'+
+    '<summary class="mlp-head">Marks on this map</summary><div class="mlp-body">'+
     '<div class="mlp-dist-row">'+row('mlToggleDist',st.distOn,'◉','Conflict and shocks','<span class="mlp-count">'+distTotal+'</span>')+
     '<button type="button" class="mlp-chev'+(st.expanded ? ' open' : '')+'" onclick="mlToggleExpand(event)" aria-label="Show disturbance types" aria-expanded="'+st.expanded+'">▸</button></div>'+
     (st.expanded ? '<div class="mlp-sub">'+subs+'</div>' : '')+(st.distOn && window.FSDistMap && FSDistMap.outlineKey ? FSDistMap.outlineKey() : '')+
-    /* 2026-12-20 (owner): Sea temperature left Risk score; it lives in Satellite > Sea temp and on El Niño > Ocean. */
-    row('mlToggleFlows',st.flowsOn,'━','Trade flows')+
-    '<select class="mlp-select" id="map-commodity-flows" aria-label="Trade commodity" onfocus="populateCommodityFlowSelect()" onchange="toggleCommodityFlowOverlay(this.value)" style="'+(st.flowsOn ? '' : 'display:none')+'"><option value="">Choose a commodity…</option></select></div></details>';
-  if (st.flowsOn && typeof populateCommodityFlowSelect === 'function') {
-    populateCommodityFlowSelect();
-    const _sel = document.getElementById('map-commodity-flows');
-    if (_sel && typeof _atlasFlowKey !== 'undefined' && _atlasFlowKey) _sel.value = _atlasFlowKey;
-  }
+    /* 2026-12-20 (owner): Sea temperature left this map. 2026-12-26 (owner): trade flows have their own row of views (js/fs-risk-view.js). */
+    '</div></details>';
 }
 function mlToggleDist(ev){ ev.stopPropagation(); var st = window._mlState; st.distOn = !st.distOn; st.expanded = st.distOn; /* the sub-list folds away with the layer */ applyMapLayers(); renderMapLayers(); }
 function mlToggleExpand(ev){ ev.stopPropagation(); window._mlState.expanded = !window._mlState.expanded; renderMapLayers(); }
@@ -43130,9 +43126,11 @@ function ctrOpenCountry(iso) {
 }
 function commodityOnMap(dataKey) {
   if (typeof showTab === 'function') showTab('global', document.querySelector('.nav-btn'));
+  loadTradeMatrix().then(tm => { if (window.FSRisk && tm && tm[dataKey]) { FSRisk.show(dataKey); return; }
   const st = window._mlState; if (st) st.flowsOn = true;
   if (typeof renderMapLayers === 'function') renderMapLayers();
   setTimeout(() => { const sel = document.getElementById('map-commodity-flows'); if (sel) { if (typeof populateCommodityFlowSelect === 'function') populateCommodityFlowSelect(); sel.value = dataKey; } toggleCommodityFlowOverlay(dataKey); }, 250);
+  });
 }
 function closeCommodityDetail() {
   const d = document.getElementById('commodity-detail');
@@ -56840,6 +56838,8 @@ function fsReportMailHref() {
 <script src="js/fs-region-view.js"></script>
 <!-- 2026-12-15 — Satellite mode right rail ("What the satellite says now") + the "What this means" text (js/fs-sat-rail.js). -->
 <script src="js/fs-sat-rail.js"></script>
+<!-- 2026-12-26 — "Risk and trade": country scores, trade at risk and one trade view per crop. -->
+<script src="js/fs-risk-view.js"></script>
 <!-- 2026-12-21 — "Now" strip above the home map + the Rankings validation line (js/fs-now-strip.js; data/*.json at runtime). -->
 <script src="js/fs-rules.js"></script>
 <script src="js/fs-now-strip.js"></script>
