@@ -176,7 +176,7 @@
         (down ? '<div class="fsr-s">' + CS_DOWN + '</div>' : '') + '<div class="fsr-s">Stage now: ' + esc(r.stage_now || 'n/a') + '</div>' + (r.why && r.why.length ? '<div class="fsr-m">' + esc(r.why.join('; ')) + '</div>' : '') + oddsHtml(r.id) +
         '<button type="button" class="fsr-go fsr-sm" data-ew-open="' + esc(r.id) + '">Open the row</button></div>';
     }).join('') + (D.ew.levels_from && D.ew.levels_from.used === false ? '<div class="fsr-s">Levels from fallback rules; crop-signal file was stale</div>' : '') +
-      '<div class="fsr-src">' + (rows.every(function (r) { return r.level === 'unavailable'; }) ? CS_DOWN + '.' : 'Levels: FoodShield crop-signal rules on observed satellite and reanalysis readings; forecasts and El Niño can raise a level one step, never set one.') + ' Table as of ' + esc(fmt(D.ew.as_of)) + '. Odds: ECMWF EC46 (51 runs) via Open-Meteo against ERA5 1991-2020, issued ' + esc(fmt(D.ewwIssued)) + ', modelled. Bar: driest fifth, middle, wettest fifth; ticks at the normal 20%.</div>';
+      '<div class="fsr-src">' + (rows.every(function (r) { return r.level === 'unavailable'; }) ? CS_DOWN + '.' : 'Levels: FoodShield crop-signal rules on observed satellite and reanalysis readings and, where it is tested, the chance of a poor harvest; forecasts and El Niño can raise a level one step, never set one.') + ' Table as of ' + esc(fmt(D.ew.as_of)) + '. Odds: ECMWF EC46 (51 runs) via Open-Meteo against ERA5 1991-2020, issued ' + esc(fmt(D.ewwIssued)) + ', modelled. Bar: driest fifth, middle, wettest fifth; ticks at the normal 20%.</div>';
   }
   var MKT = { wheat: 'wheat', maize: 'maize', corn: 'maize', rice: 'rice', soybeans: 'soybeans', 'palm oil': 'palm_oil', palm_oil: 'palm_oil', sugar: 'sugar', coffee: 'coffee', cocoa: 'cocoa', 'soybean oil': 'soybean_oil' };
   function ctxHtml(iso, crops) {
@@ -192,14 +192,14 @@
     if (D.fail.market_briefs) out.push('<li class="fsr-e">Market brief feed unavailable.</li>');
     else if (lead) {
       var p = D.mkt.crops[lead].price || {};
-      if (p.percentile_10y != null) out.push('<li>' + esc(D.mkt.crops[lead].label || lead) + ' price (' + esc(p.series) + ', ' + esc(p.value) + ' ' + esc(p.unit) + '): <b>' + esc(p.percentile_10y) + 'th percentile</b> of the last 10 years <span class="fsr-s">(' + esc(p.source || 'World Bank Pink Sheet') + ', ' + esc(p.month) + ')</span></li>');
+      if (p.percentile_10y != null) out.push('<li>' + esc(D.mkt.crops[lead].label || lead) + ' price (' + esc(p.series) + ', ' + esc(p.value) + ' ' + esc(p.unit) + '): higher than in <b>' + esc(p.percentile_10y) + '%</b> of months in the last 10 years <span class="fsr-s">(' + esc(p.source || 'World Bank Pink Sheet') + ', ' + esc(p.month) + ')</span></li>');
     }
     if (D.fail.enso_outlook) out.push('<li class="fsr-e">El Niño outlook feed unavailable.</li>');
     else {
       (D.enso.regions || []).filter(function (r) { return (r.iso3 || []).indexOf(iso) >= 0; }).forEach(function (r) {
         out.push('<li>El Niño region ' + esc(r.label) + ': usually ' + esc(r.rain || r.sign) + ' (' + esc(r.confidence) + ' confidence)</li>');
       });
-      var fit = (D.enso.rows_all || []).filter(function (r) { return r.iso === iso && r.status === 'shown'; }).map(function (r) { return cropName(r.crop) + (r.harvest ? ' (' + r.harvest + ')' : ''); });
+      var fit = (D.enso.rows_all || []).filter(function (r) { return r.iso === iso && r.status === 'shown'; }).map(function (r) { return cropName(r.crop) + (r.harvest ? ' (' + String(r.harvest).replace(/\u2013/g, '-') + ')' : ''); });
       if (fit.length) out.push('<li>El Niño yield response fitted for: ' + esc(fit.join(', ')) + '</li>');
       if (out.length && /El Niño/.test(out.join(''))) src.push('El Niño: FoodShield outlook, pattern-consistent, not attributed, built ' + fmt(D.ensoAt));
     }
@@ -222,10 +222,8 @@
       ' · <button type="button" class="fsr-go" data-ew-open="">Early warning</button></p>';
   }
   /* ---------- reports ---------- */
-  /* 2026-12-16 (owner: "badge soup"): an analyst's briefing. One verdict sentence, then one aligned row per crop, then
-     the trade consequence (js/fs-sat-crops.js). Provenance is a footer line per block; the 46-day odds and the trade
-     lists and news sit in two folds. A region opens the region view (js/fs-region-view.js). Without the crop-signal
-     file the report falls back to the earlier layout. */
+  /* The country report is written by js/fs-country-report.js; here it gets its folds and links. Without the crop-signal file
+     the report falls back to the earlier layout. */
   /* "Risk score panel": the Risk-score mode with this country's side panel open (js/ctry-panel.js), same crop lines. */
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-fsr-risk]'); if (!t || typeof openPanel !== 'function' || typeof byISO !== 'function') return;
@@ -240,14 +238,13 @@
   }
   function report(iso) {
     var ews = (D.ew.rows || []).filter(function (x) { return x.iso === iso; }), regCrops = D.rows.filter(function (x) { return x.iso === iso; }).map(function (x) { return x.crop; });
-    var cr = cropsHtml(iso), C = window.FSSatCrops && FSSatCrops.ok() ? FSSatCrops : null;
-    if (!C) return { cr: cr, html: '<p class="fsr-e">The crop-signal file did not load (data/crop_signals.json), so there is no crop read.</p>' + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) + foot(iso, cr.crops.concat(regCrops)) };
-    var b = C.brief(iso, { cname: cname(iso), ew: ewCover() });
-    return { cr: cr, html: b.verdict + (b.crops ? sec('Each crop', b.crops) : '') +
-      (b.method ? foldSec('Method and coverage', b.method) : '') +
+    var cr = cropsHtml(iso), b = window.FSCountryReport ? FSCountryReport.html(iso, { cname: cname(iso), ew: ewCover() }) : null;
+    if (!b) return { cr: cr, html: '<p class="fsr-e">The crop-signal file did not load (data/crop_signals.json), so there is no crop read.</p>' + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) + foot(iso, cr.crops.concat(regCrops)) };
+    return { cr: cr, html: b.top + '<div class="fcr-folds">' + (b.numbers ? foldSec(b.n > 1 ? 'All ' + b.n + ' crops in numbers' : 'The crop in numbers', b.numbers) : '') +
       (ews.length ? foldSec('Rain odds for the next 46 days', ewHtml(ews)) : '') +
       foldSec('Imports, exports, prices and news', ctxHtml(iso, cr.crops.concat(regCrops)) + '<div style="margin-top:8px">' + newsHtml(iso, null, null) + '</div>') +
-      foot(iso, cr.crops.concat(regCrops)) };
+      (b.method ? foldSec('Method and coverage', b.method) : '') + '</div>' +
+      '<div class="frv-links">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Trade and prices') : '') + '<button type="button" class="fsr-go" data-fsr-risk="' + esc(iso) + '">Risk score</button><button type="button" class="fsr-go" data-ew-open="">Early warning</button></div>' };
   }
   /* 2026-12-16: a region can arrive as its id or, from older links, as "<area>, <country>" (crop_signals report_href
      before today). Either resolves to the region id, so a region-titled link always opens that region, never the
@@ -270,7 +267,7 @@
   }
   function countryReport(key) {
     var iso = String(key).replace(/^iso:/, '');
-    show(cname(iso), 'Country report · click a region row for its point', 'iso:' + iso, report(iso).html, null, null);
+    show(cname(iso), 'Country report', 'iso:' + iso, report(iso).html, null, null, 'is-country');
   }
   function cropReport(key) {
     var c = key.replace(/^crop:/, ''), regs = D.rows.filter(function (x) { return x.crop === c; });
