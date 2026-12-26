@@ -1099,6 +1099,15 @@ _COMTRADE_YEAR = 2024
 _MAX_YEAR_GAP = 2
 
 
+def _source_reason(entry, code):
+    """The builder's reason for flag `code` when an odd price is what the source itself reports, else None. It also needs
+    the source's own total to cover our partner sum, so a double count can never pass as a doubtful source."""
+    total = entry.get("source_total_usd")
+    if not total or entry["total_value_usd"] > total * 1.02:
+        return None
+    return next((f["reason"] for f in entry.get("quality_flags") or [] if f["code"] == code), None)
+
+
 def validate_comtrade_unit_prices():
     """Catch double-counted Comtrade rows by checking implied USD per tonne.
 
@@ -1120,6 +1129,8 @@ def validate_comtrade_unit_prices():
     Two independent sources, both already on disk. No network access needed.
     """
     failures = []
+    doubtful = []        # outside the band, but shown to be what the source reports: see _source_reason
+    no_total = 0
     forecast_skips = 0   # v73: pairs skipped because PSD vintage is a forecast year
     cp = DATA_DIR / 'comtrade_staples.json'
     pp = DATA_DIR / 'usda_psd.json'
@@ -1142,6 +1153,14 @@ def validate_comtrade_unit_prices():
         if not isinstance(psd_body, dict):
             continue
         for cmd, entry in commodities.items():
+            # 2026-12-26: the direct test. The price band below missed TUR (doubled, yet inside the band) and cannot
+            # see DEU and ESP (no USDA tonnage) or six of the ten commodities.
+            total = entry.get("source_total_usd") if isinstance(entry, dict) else None
+            no_total += not total
+            if total and entry["total_value_usd"] > total * 1.02:
+                failures.append(f"{iso}/{cmd}: partners add up to {entry['total_value_usd']:,.0f} USD, the source's own "
+                                f"total is {total:,.0f} - USD over-counted (duplicated Comtrade rows)")
+                continue
             bounds = COMTRADE_UNIT_PRICE_BOUNDS.get(cmd)
             if not bounds or not isinstance(entry, dict):
                 continue
@@ -1183,6 +1202,10 @@ def validate_comtrade_unit_prices():
                 # (the v45 row-duplication bug). Too low means the USD side is
                 # short or the tonnage is overstated -- a coverage/vintage gap,
                 # a different failure entirely. Do not conflate them.
+                accepted = _source_reason(entry, "declared_value_high" if implied > hi else "customs_record_incomplete")
+                if accepted:
+                    doubtful.append(f"{iso}/{cmd}: implied {implied:,.0f} USD/t outside [{lo}, {hi}], accepted as flagged: {accepted}")
+                    continue
                 if implied > hi:
                     why = "USD over-counted (duplicated Comtrade rows?)"
                 else:
@@ -1211,6 +1234,12 @@ def validate_comtrade_unit_prices():
           + (" — check is DORMANT until PSD carries actuals or Comtrade year advances"
              if forecast_skips and not failures else ""))
     _over = sum(1 for m in failures if 'over-counted' in m)
+    if no_total:
+        print(f"  WITHOUT the source's own total, so not checked for double counting: {no_total} pairs")
+    if doubtful:
+        print(f"  outside band, flagged on the data, not double counting: {len(doubtful)}")
+        for m in doubtful:
+            print(f"    - {m}")
     print(f"  outside band:          {len(failures)} "
           f"({_over} over-counted = blocking, {len(failures) - _over} below band = warning)")
     return failures
