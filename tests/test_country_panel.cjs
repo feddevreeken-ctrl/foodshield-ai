@@ -26,6 +26,9 @@ ok('its headline and bars are those of the region report', flagged.filter(i => {
   const r = lead(i), t = V.top(said(r)); if (!t) return true;
   return !out[i].top.includes(V.rowsHtml(t.rows, r.level)) || !ctx.FSRegionView.html(r, {}).includes(V.rowsHtml(t.rows, r.level)) || !bare(out[i].top).toLowerCase().includes(t.head.toLowerCase().replace(/&/g, '&amp;')) ; }));
 ok('a level held below its readings says why', flagged.filter(i => { const r = lead(i); return !r.chance.tested && ORD[r.rule_level] > ORD[r.level] && !/The readings (alone|and the models together) reach/.test(out[i].top); }));
+const buyers = i => { const h = out[i].top, k = h.indexOf('largest buyers'); return k < 0 ? '' : h.slice(k, h.indexOf('</p>', h.indexOf('frv-meta', k))); };
+const part = isos.filter(i => /full list of buyers is not on record/.test(buyers(i)));
+ok('an incomplete list of buyers (' + part.length + ' countries) gives volumes and no shares of the exports', part.length ? part.filter(i => /<b>\d+%<\/b>|Bar = share/.test(buyers(i)) || !/<b>[^<]*MT<\/b>/.test(buyers(i))) : ['no case found']);
 ok('a country without a flag says so', isos.filter(i => !flagged.includes(i) && !/is flagged\.|is not flagged\./.test(out[i].top)));
 ok('a country without crop data says so', /No growing area/.test(ctx.FSCountryReport.html('ISL', { cname: 'Iceland', ew: null }).top) ? [] : ['ISL']);
 ok('every crop is in the numbers fold', isos.filter(i => (out[i].numbers.match(/<li>/g) || []).length !== d.country_crops[i].length));

@@ -11,7 +11,13 @@ const F=storyFacts(),text=k=>storyLeadHTML(F.lead[k]).replace(/<[^>]+>/g,' ');
 
 // Harvests: the loss, what is left, and the strip quote one row of enso_outlook.json, as a loss ("less"), never as the harvest itself.
 const O=S.outlook.rows_all,big=S.dist.pairs.map(p=>O.find(r=>r.iso===p.iso&&r.crop===p.crop)).filter(r=>r&&!r.in_season&&r.crop_group!=='cash_root'&&(r.model_quality||{}).tier!=='exploratory').sort((a,b)=>a.change_kt_record-b.change_kt_record)[0];
-if(F.lead.ensoharvest){
+if(F.lead.ensoharvest&&!big){   // no pair's size beat "no effect" on unseen winters: counts only, never a loss in MT
+ const t=text('ensoharvest'),n=[...t.matchAll(/(\d+) of (\d+)/g)].slice(0,2).map(m=>m[1]+'/'+m[2]);
+ assert(!/million MT|\d MT|\d+% (less|smaller|below)/.test(t+F.chain.ensoharvest.n),'a loss is quoted without a tested size');
+ const known=O.filter(r=>r.past_el_nino).map(r=>r.past_el_nino.el_nino_below+'/'+r.past_el_nino.el_nino_harvests);
+ assert(n.length&&n.every(x=>known.includes(x)),'the counts are not those of enso_outlook.json: '+n);
+}
+if(F.lead.ensoharvest&&big){
  const loss=(Math.abs(big.change_kt_record)/1000).toFixed(1)+' million MT less';
  assert(text('ensoharvest').includes(loss));assert(F.chain.ensoharvest.n.startsWith(loss) && F.chain.ensoharvest.n.endsWith(", scenario"));
  assert(text('ensoharvest').includes((big.scenario_kt_record/1000).toFixed(1)+' million MT'));

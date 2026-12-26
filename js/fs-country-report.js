@@ -69,7 +69,7 @@
   }
 
   /* Bars with a label left and the value right. */
-  var bars = function (L) { return '<ul class="fcr-b">' + L.map(function (b) { return '<li><span class="fcr-bl">' + b[0] + '</span><b>' + b[1] + '%</b>' + E().meter(b[1], null, 100, '') + (b[2] ? '<small>' + b[2] + '</small>' : '') + '</li>'; }).join('') + '</ul>'; };
+  var bars = function (L) { return '<ul class="fcr-b">' + L.map(function (b) { return '<li><span class="fcr-bl">' + b[0] + '</span><b>' + (b[3] || b[1] + '%') + '</b>' + (b[3] ? '' : E().meter(b[1], null, 100, '')) + (b[2] ? '<small>' + b[2] + '</small>' : '') + '</li>'; }).join('') + '</ul>'; };
   var ctyA = function (iso, n) { return typeof fsCountryLink === 'function' ? fsCountryLink(iso, n) : esc(n); };
   function buys(iso, cn, c) {
     var L = S().staples(iso, c), un = [], yr = ''; if (!L.list.length) return L.low ? '<p class="fcr-n">' + esc(cap(the(iso, cn))) + ' buys under 10% of its wheat, rice and maize abroad (USDA).</p>' : '';
@@ -90,7 +90,7 @@
     var x = big(rows.filter(hit), w) || big(rows, function (y) { return y.effect.exports.t || 0; }); if (!x) return '';
     var e = x.effect.exports, p = one(E().pname(x)) + (E().noShare(x.crop) ? ' (all kinds)' : ''), top = (e.top || []).filter(function (y) { return y.share_pct >= 3; }).slice(0, 3); if (!top.length) return '';
     return '<p class="fcr-n">' + (x === lead ? 'The largest buyers of its ' + esc(p) + ':' : esc(cap(the(iso, cn))) + ' ships <b>' + Math.round(e.world_pct) + '%</b> of world ' + esc(p) + ' exports ' + E().period(e) + (hit(x) ? '. The largest buyers:' : '; that crop is not flagged. The largest buyers:')) + '</p>' +
-      bars(top.map(function (y) { return [ctyA(y.iso, y.name), Math.round(y.share_pct), (e.buyers_partial ? 'of the buyers on record. ' : '') + (y.need_pct >= 1 ? Math.round(Math.min(y.need_pct, 100)) + '% of what ' + esc(the(y.iso, y.name)) + ' imports of it' : '')]; })) + '<p class="frv-meta">Bar = share of ' + esc(poss(the(iso, cn))) + ' ' + esc(one(E().pname(x))) + ' exports, ' + esc(e.buyers_source || 'FAOSTAT') + ' ' + esc(e.year) + '.</p>';
+      bars(top.map(function (y) { return [ctyA(y.iso, y.name), Math.round(y.share_pct), (y.need_pct >= 1 ? Math.round(Math.min(y.need_pct, 100)) + '% of what ' + esc(the(y.iso, y.name)) + ' imports of it' : ''), e.buyers_partial ? E().mt(y.t) : '']; })) + '<p class="frv-meta">' + (e.buyers_partial ? 'What each buyer reported; the full list of buyers is not on record. ' : 'Bar = share of ' + esc(poss(the(iso, cn))) + ' ' + esc(one(E().pname(x))) + ' exports, ') + esc(e.buyers_source || 'FAOSTAT') + ' ' + esc(e.year) + '.</p>';
   }
   function supply(iso, cn, c, rows) {
     var x = rows.filter(function (y) { return FLAG[(S().regs(y)[0] || y).level]; })[0], b = buys(iso, cn, c), s = sells(iso, cn, rows, x);
