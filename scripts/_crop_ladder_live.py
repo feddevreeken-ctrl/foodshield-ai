@@ -10,6 +10,7 @@ import _harvest_chance as HC
 
 STEP_DAYS = 28                                         # "about four weeks earlier"
 DRY_SEASON_MM = 15                                     # a normal of less rain than this in 30 days is a dry season
+STOOD = "It had a Warning earlier this season, and the chance is still at least 1.3 times the usual one, so the Warning stays."
 BETTER = "Better at this reading; the level comes down after a second better one."
 UNPROVEN = "In past seasons such readings alone did not go with poorer harvests of this crop, so the level stops at Watch."
 CAPPED = " Such readings have no proven record for this crop or country, so the level stops at Monitor."
@@ -174,10 +175,11 @@ def assess(c):
             seen_b = now[-1] if now else {}
             dry = seen_b.get("irrigated", 0) < CL.IRRIGATED and seen_b.get("dry_key", 0) >= 1
             cause = "Rain was short in the months that decide the yield too." if dry else "There were more hot days than usual too." if seen_b.get("hot") else "An El Niño that has hurt this crop here before is on." if len(next(r for r in reversed(reads) if r)) > 2 else ""
-            last_two = [r for r in reads if r][-2:]
-            firm = CL.firm(step, p, bool(cause), last_two[0][0] if len(last_two) > 1 else None)
+            newest = max(i for i, r in enumerate(reads) if r)
+            firm = CL.firm(step, p, bool(cause), u, reads[:newest])
+            stood = firm == 3 and CL.firm(step, p, bool(cause)) < 3      # only the Warning given earlier this season holds it
             held_back, step = firm < step, firm
-            if held_back and not closed:
+            if (held_back or stood) and not closed:
                 ch["pct"] = math.floor(100 * p + 1e-9)      # 34% and not "about 35%" beside a line of 35%
             if closed:
                 got = [r for r in reads if r]
@@ -196,7 +198,9 @@ def assess(c):
             else:
                 two = len(reads) > 1 and reads[-2] and CL.over(3, *reads[-2][:2])
                 seen = "The reading before said so too." if two and step >= 3 else f"Two separate signs agree: weak {'plant cover on the fields' if st == 'planting' else 'plants'} and an El Niño." if step == 4 else "One reading so far." if step == 3 else "" if held_back else "Not yet confirmed by a second reading." if step == 2 else ""
-            if held_back:
+            if stood:
+                seen = STOOD
+            elif held_back:
                 seen = f"{seen} {held_text(cause)}".strip()
             elif step == 3 and cause:
                 seen = f"{cause} {seen}"

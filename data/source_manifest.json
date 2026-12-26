@@ -1,22 +1,22 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T21:53:49.153716+00:00",
+    "generated_at": "2026-12-26T22:43:13.984403+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
   },
   "data": {
     "summary": {
-      "total_sources": 87,
-      "ok_sources": 69,
+      "total_sources": 88,
+      "ok_sources": 70,
       "manual_sources": 15,
       "degraded_sources": 3,
       "setup_required_sources": 0,
       "failed_sources": 0,
-      "healthy_sources": 84,
+      "healthy_sources": 85,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-26T21:53:48.337968+00:00",
+      "loaded_at": "2026-12-26T22:43:13.197655+00:00",
       "headline_status": "attention"
     },
     "sources": {
@@ -997,14 +997,14 @@
         "reason": "healthy",
         "cadence": "6h derived",
         "mode": "live",
-        "generated_at": "2026-12-26T21:53:17.684294+00:00",
+        "generated_at": "2026-12-26T22:42:42.672023+00:00",
         "count": 5,
         "source": "FoodShield daily summary (composite of nowcast + IPC + FFPI + Open-Meteo + INFORM)",
         "notes": "Deterministic text built from actual signal deltas. No LLM. Regenerates every workflow tick (6h). Surfaced at the top of the Disturbances tab.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T21:53:17.684294+00:00"
+        "last_ok_at": "2026-12-26T22:42:42.672023+00:00"
       },
       "lpi": {
         "label": "WB Logistics Performance Index",
@@ -1422,6 +1422,22 @@
         "stale": false,
         "last_ok_at": "2026-12-26T17:40:10.945211+00:00"
       },
+      "sat_soil": {
+        "label": "Soil water at crop regions (NOAA CPC)",
+        "file": "sat_soil.json",
+        "status": "ok",
+        "reason": "healthy",
+        "cadence": "6h fetch / daily upstream",
+        "mode": "live",
+        "generated_at": "2026-12-26T22:40:26.913065+00:00",
+        "count": 1847,
+        "source": "NOAA CPC global daily soil moisture, 0.5 degree",
+        "notes": "Modelled: a water balance of the top 1.6 m from measured rain and temperature. Set against the same time of year since 1995.",
+        "latest_period": null,
+        "age_days": 0,
+        "stale": false,
+        "last_ok_at": "2026-12-26T22:40:26.913065+00:00"
+      },
       "sat_fires": {
         "label": "Satellite fires at crop regions (NASA FIRMS VIIRS, 7 days)",
         "file": "sat_fires.json",
@@ -1493,14 +1509,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "live",
-        "generated_at": "2026-12-26T21:52:44.468771+00:00",
+        "generated_at": "2026-12-26T22:42:14.246252+00:00",
         "count": 56,
         "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
         "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T21:52:44.468771+00:00"
+        "last_ok_at": "2026-12-26T22:42:14.246252+00:00"
       },
       "market_briefs": {
         "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",
@@ -1509,14 +1525,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "market",
-        "generated_at": "2026-12-26T21:53:48.337968+00:00",
+        "generated_at": "2026-12-26T22:43:13.197655+00:00",
         "count": 16,
         "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
         "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T21:53:48.337968+00:00"
+        "last_ok_at": "2026-12-26T22:43:13.197655+00:00"
       }
     }
   }

@@ -42,10 +42,10 @@ def step_of(row, lead, late, route, bare=False):
             return None
         step = CL.route_a(got, before_harvest=lead > 0)
         p, u = got[-1][:2]
+        c = reads[lead]
+        step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead), u, got[:-1])      # rain short in the deciding months, heat, or an El Nino that counts here
         if not lead and step >= 3 and not CL.over(3, p, u):
             step = 2                # as _crop_ladder_live.assess: at harvest only a chance over the line itself still counts
-        c = reads[lead]
-        step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead), next((g[0] for g in reversed(got[:-1]) if g), None))      # rain short in the deciding months, heat, or an El Nino that counts here
         return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b", True) or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]
@@ -125,6 +125,22 @@ def page(rows, lead, late=False):
             "levels": {n: {"poor_pct": pct(y[s == i]), "usual_pct": pct(u[s == i]), "said_pct": pct(p[s == i]), "seasons": int((s == i).sum())} for i, n in enumerate(CL.STEPS)}}
 
 
+SIGNS = {"ndvi": lambda c, irr: None if c[4] is None else c[4] <= 20, "rain": lambda c, irr: None if irr >= 100 * CL.IRRIGATED else (c[5] or 0) >= 1, "lst": lambda c, irr: bool(c[7])}
+
+
+def signs(rows):
+    """What one sign by itself meant a month before harvest, for the satellite layers: weak plants (lowest fifth), a dry month, heat.
+    Harvests from 1995 on; no level and no chance is used."""
+    out = {}
+    for k, on in SIGNS.items():
+        out[k] = []
+        for a, b in ((1995, 2012), (2013, 2024)):
+            got = [(hit, r[7] < -10) for r in rows if a <= r[2] <= b and r[10][LEAD] for hit in [on(r[10][LEAD], r[6])] if hit is not None]
+            poor = [p for hit, p in got if hit]
+            out[k].append({"years": [a, b], "usual_pct": round(100 * sum(p for _, p in got) / len(got)), "on": {"harvests": len(poor), "poor_pct": round(100 * sum(poor) / len(poor))} if len(poor) >= 30 else None})
+    return out
+
+
 def for_page(rows):
     own = [r for r in rows if r[8]]
     crops = {c: page([r for r in own if r[1] == c], LEAD) for c in sorted({r[1] for r in own})}
@@ -154,7 +170,7 @@ def main():
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
                      "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting; El Nino 5 or 6 months before harvest, where it can give a Warning by itself: that rests on the counts in enso_shift.json"},
-           **record(doc["rows"]), "page": for_page(doc["rows"])}
+           **record(doc["rows"]), "signs": signs(doc["rows"]), "page": for_page(doc["rows"])}
     (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
     for route in "ab":
         for era, x in out[route]["eras"].items():

@@ -21071,6 +21071,7 @@ const DATASTATUS_FEEDS = {
   wfp_acr: 'a link in the country panel',
   usda_gain: 'a link in the crop panel',
   sat_rain: 'observed rain in every crop level in Early warning',
+  sat_soil: 'the soil marks on the satellite map',
   sat_vegetation: 'plant health in every crop level in Early warning',
   sat_fires: 'fire marks on the satellite map; context only',
   edo_drought: 'the drought index beside European crop regions; never sets a level',
@@ -36086,7 +36087,7 @@ function _aboutMethodFill(tries) {
 
     /* Levels: the lines come from the rule text in the file, the record from data.chance_record. */
     const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
-    const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '45% or more, or 35% with a second cause such as short rain, heat or El Niño', monitor: '23% or more, and 1.2 times usual', watch: '20% or more, and 1.1 times usual', none: 'lower' };
+    const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '45% or more, or 35% with a second cause such as short rain, heat or El Niño; it stays while the chance is 1.3 times usual', monitor: '23% or more, and 1.2 times usual', watch: '20% or more, and 1.1 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
     const flagged = regs.filter(r => ['alert', 'warning', 'monitor', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
     if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>

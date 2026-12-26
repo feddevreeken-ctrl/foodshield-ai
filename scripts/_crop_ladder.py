@@ -49,12 +49,16 @@ def raw_a(read, prev):
     return next((n for n in (3, 2, 1) if over(n, p, u)), 0)
 
 
-def firm(step, p, cause, before=None):
+def firm(step, p, cause, u=0.0, earlier=()):
     """A Warning on the chance alone came true in 41 of 100 cases, hardly more than a Monitor should. With rain short in the deciding months
     (or heat) and 35%, or with 45% or more, it was 62 of 100 in 1983-2012 and 61-62 in 2013-2024. The others are a Monitor (2026-12-26).
-    before: the chance of the read before. A Warning that stood is left only half of UNDER below its line, so 46, 44, 46% does not flicker."""
-    ok = lambda x, room=0.0: x >= CLEAR - room or cause and x >= FIRM - room   # noqa: E731
-    return 2 if step == 3 and not (ok(p) or before is not None and ok(before) and ok(p, UNDER / 2)) else step
+    earlier: this season's reads before this one. A Warning once given stands while the chance is still 1.3 times the usual one: of those
+    that would have dropped to Monitor, 46 of 100 ended poor to 2012 and 48 in 2013-2024 (usual 20 and 23; other Monitors 33 and 33)."""
+    ok = lambda x, why: x >= CLEAR or why and x >= FIRM   # noqa: E731
+    if step not in (2, 3):
+        return step
+    stood = p >= LINES[3][1] * u and any(r and over(3, *r[:2]) and ok(r[0], cause or len(r) > 2) for r in earlier)
+    return 3 if step == 3 and ok(p, cause) or stood else 2
 
 
 def line(step, u):

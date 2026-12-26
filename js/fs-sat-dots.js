@@ -30,8 +30,8 @@
   var plc = function (r) { var c = (window.FSCrop && FSCrop.region && FSCrop.region(r.id)) || {}; return String(c.place || r.area || r.id).replace(/\s*\(.*\)\s*$/, ''); };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
   var phone = function () { return window.matchMedia && window.matchMedia('(max-width:600px)').matches; };
-  var FILES = { veg: 'sat_vegetation', rain: 'sat_rain', fires: 'sat_fires', ew: 'early_warning', enso: 'enso', crop: 'crop_signals', fhot: 'flood_hotspots' };
-  var NEED = { ndvi: ['veg', 'crop'], rain: ['crop'], fires: ['fires', 'crop'], flood: ['fhot', 'crop'], lst: ['crop'], soil: ['ew', 'crop'], sst: ['enso'], none: ['crop'] };
+  var FILES = { veg: 'sat_vegetation', rain: 'sat_rain', fires: 'sat_fires', ew: 'early_warning', enso: 'enso', crop: 'crop_signals', fhot: 'flood_hotspots', soil: 'sat_soil' };
+  var NEED = { ndvi: ['veg', 'crop'], rain: ['crop'], fires: ['fires', 'crop'], flood: ['fhot', 'crop'], lst: ['crop'], soil: ['soil', 'crop'], sst: ['enso'], none: ['crop'] };
   /* Court spec colours (21 Dec 2026). Brown/green was rejected: it fails the protan check and green fights the NDVI imagery. */
   var C = { mod: '#d98b3a', strong: '#a4531a', better: '#4aa3c7', tick: '#9aa3ad', case: '#0b0d10' };
   /* Court verdict 21 Dec 2026: three brown steps where a class scale has them (VHI, SPI dry); wet = blue-teal outline steps. */
@@ -57,6 +57,7 @@
       '.fsd-sq{display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--c);border:1.5px solid #f4f1ea;box-shadow:0 0 0 1.5px #0b0d10;}' +
       '#map-canvas:not(.fs-near) .fsd-sq:not(.is-o){width:11px;height:11px;border-width:1px;}' +
       '@media (max-width:600px){#map-canvas:not(.fs-near) .fsd-sq:not(.is-o){width:8px;height:8px;border-width:0;}}' +
+      '.fsd-sq.is-m{border-style:dashed;}' +
       '.fsd-sq.is-o{background:rgba(11,13,16,.55);border:2.5px solid var(--c);width:13px;height:13px;}.fsd-sq.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#0b0d10 2px 4px);}' +
       '.fsd-fl{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#0e1218;border:2px solid var(--c);color:var(--c);box-shadow:0 0 0 1px #0b0d10;}.fsd-fl.is-much{background:var(--c);border-color:#f4f1ea;color:#fff;}' +
       '.fsdot:focus-visible .fsd-sq,.fsdot:focus-visible .fsd-fl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}.fsdot:hover .fsd-sq,.fsdot:hover .fsd-fl{filter:brightness(1.2);}' +
@@ -190,7 +191,6 @@
   var tickRow = function (txt, n) { return '<div class="fsk-r"><i class="fsk-t"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   var noRow = function (txt, n) { return '<div class="fsk-r is-x"><i class="fsk-n"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   var hatchRow = function (txt, n, col) { return n ? '<div class="fsk-r"><i class="fsk-s is-h" style="--c:' + (col || '#c8ccd2') + '"></i><span>' + txt + '</span><b>' + n + '</b></div>' : ''; };
-  var markRow = function (col, txt, n) { return '<div class="fsk-r"><span class="fsk-m"><i style="--c:' + col + '"></i></span><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   /* Court legend: the swatch is the on-map mark, one count per row, one source line; the full class list sits in a fold. */
   var legend = function (rows, foot, fold) { return '<div class="fsk">' + rows.filter(Boolean).join('') + '</div>' + (foot ? '<div class="fsk-d">' + foot + '</div>' : '') +
     (fold ? '<details class="fsk-f" name="fsk"><summary>' + fold[0] + '</summary><ul>' + fold[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' : ''); };
@@ -356,28 +356,28 @@
       line: legend([sw('#b3261e', 'Many hot days', n[2]), sw('#e8703a', 'More hot days than usual', n[1]), sw('#4aa3c7', 'Frost', n['-1']), tickRow('Usual', n[0]), tickRow('Not in season', off)], '',
         ['How to read', ['A mark needs more days past the crop\'s own limit than usual, in a stage that heat or frost can harm.', lim0 + ' regions in season have no mark: no published limit for this crop and stage, or no reading.', 'NOAA CPC daily station temperature, observed, 30 days to ' + dmy(last) + '.']]) };
   }
-  /* Soil (court, 21 Dec 2026): ERA5 via Open-Meteo is read only at the early-warning points and is modelled, so this layer draws no crop
-     box: a dashed dot at each point (dry brown, wet blue-teal, not flagged grey), linked to its growing region by id. */
+  /* Soil (26 Dec 2026; it was 36 early-warning points): every growing region, NOAA's daily soil water against the same time of year since
+     1995 (refresh_sat_soil.py). Modelled, so the box is dashed. Wet soil is an outline and never counted: no more poor harvests came after it. */
+  var SCLS = { driest: 2, dry: 1, wet: -1 };
   function bSoil() {
-    var CR = inCrop() || {}, pts = [], rk = [], last = '', n = { 2: 0, 1: 0, 0: 0, '-1': 0 };
-    ((X.d.ew || {}).rows || []).forEach(function (r) {
-      var ind = (r.indicators || []).filter(function (i) { return i.key === 'soil'; })[0], g = r.geo || {}, lat = ok(g.lat) ? g.lat : r.lat, lon = ok(g.lon) ? g.lon : r.lon;
-      if (!ind || ind.fired == null || /^(withheld|not computed)/.test(String(ind.value_text || '')) || !ok(lat) || !ok(lon)) return;
-      if (ind.as_of > last) last = ind.as_of;
-      var wet = ind.direction === 'soil_wet', s = !ind.fired ? 0 : wet ? -1 : ind.strong ? 2 : 1;
+    var CR = (X.d.crop || {}).regions || [], D = X.d.soil || {}, S = D.regions || {}, pts = [], rk = [], n = { 2: 0, 1: 0, 0: 0, '-1': 0 }, off = 0, wat = 0, none = 0, since = (D.years || [])[0];
+    CR.forEach(function (c) {
+      var g = S[c.id]; if (!g || !ok(c.lat) || !ok(c.lon)) { none++; return; }
+      var val = Math.abs(g.off_pct) + '% ' + (g.off_pct < 0 ? 'less' : 'more') + ' soil water than usual', s = SCLS[g['class']] || 0;
+      if (!live(c)) { off++; pts.push(tick(c, c.id, val, rest(c))); return; }
+      if (s > 0 && watered(c)) { wat++; n[0]++; pts.push(tick(c, c.id, val, 'dry soil, but the crop is irrigated')); return; }
       n[s]++;
-      var col = s === 2 ? C.strong : s === 1 ? C.mod : s < 0 ? C.better : '#9aa0a8';
-      var what = !s ? 'root zone near normal' : wet ? 'wetter than usual' : ind.strong ? 'very dry root zone' : 'dry root zone';
-      var c = CR[r.id];
-      if (s && c) rk.push(flagRow(c, ind.strong ? 0 : 1, col, what, what, wet ? 'wet' : 'dry'));
-      pts.push({ id: r.id, lat: lat, lon: lon, col: col, modelled: true, flag: !!s, row: c, lab: !!s, label: plc(r) + ', ' + cropName(r.crop), val: what, pri: (s ? 100 : 0) + (ind.strong ? 10 : 0), plain: ttl(r) + ': ' + what + ' (modelled, ERA5 at the early-warning point)',
-        tip: tip(ttl(r), what, s ? col : null, [ind.label + ': ' + ind.value_text, ind.percentile_text, 'Modelled: ERA5 reanalysis at this one point, not a regional reading.', 'To ' + dmy(ind.as_of)], (ind.source || 'ERA5 reanalysis via Open-Meteo') + kept('ew')) });
+      if (!s) { pts.push(tick(c, c.id, val, 'soil water near usual')); return; }
+      var col = s === 2 ? B3[3] : s === 1 ? B3[1] : WET[1], what = s === 2 ? 'driest since ' + since : s === 1 ? 'very dry soil' : 'very wet soil';
+      if (s > 0) rk.push(flagRow(c, s === 2 ? 0 : 1, col, what, val, 'dry'));
+      pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, modelled: true, outline: s < 0, flag: s > 0, pri: s > 0 ? s * 1000 - g.off_pct : 10, lab: s > 0,
+        label: plc(c) + ', ' + cropName(c.crop), val: Math.abs(g.off_pct) + '% ' + (g.off_pct < 0 ? 'less' : 'more') + ' soil water', plain: ttl(c) + ': ' + what + ', ' + val,
+        tip: tip(ttl(c), what.charAt(0).toUpperCase() + what.slice(1), col, [val + ' (' + g.mm + ' mm, usual ' + g.usual_mm + ' mm)', s > 0 ? (g.drier_years ? g.drier_years + ' of ' + g.years + ' years since ' + since + ' were drier at this time' : 'Every year since ' + since + ' had more water at this time') : (g.years - g.drier_years) + ' of ' + g.years + ' years since ' + since + ' were wetter at this time. Not counted as a problem.', 'On ' + dmy(D.date) + '. Modelled from measured rain and temperature.'], 'NOAA CPC soil moisture, 0.5 degree' + kept('soil')) });
     });
-    var read = n[0] + n[1] + n[2] + n['-1'], total = Object.keys(CR).length;
-    var dot = markRow;
-    var rows = [dot(C.strong, 'Very dry root zone', n[2]), dot(C.mod, 'Dry root zone', n[1]), dot(C.better, 'Wetter than usual', n['-1']), dot('#9aa0a8', 'Near normal', n[0])];
-    return { pts: pts, count: n[1] + n[2] + n['-1'], rank: rk, stat: { read: read, flagged: n[1] + n[2] + n['-1'], dry: n[1] + n[2], wet: n['-1'], total: total },
-      line: legend(rows, '', ['How to read', ['Soil water 0-100 cm deep, read at ' + read + ' points only. A place without a dot has no reading.', 'Modelled: ERA5 via Open-Meteo, to ' + dmy(last) + '.']]) };
+    var read = n[0] + n[1] + n[2] + n['-1'];
+    return { pts: pts, count: n[1] + n[2], rank: rk, stat: { read: read, off: off, flagged: n[1] + n[2], driest: n[2], wet: n['-1'], total: CR.length, date: D.date, since: since, record: D.record },
+      line: legend([sw(B3[3], 'Driest since ' + since, n[2]), sw(B3[1], 'Very dry soil', n[1]), sw(WET[1], 'Very wet soil', n['-1'], 'is-o'), tickRow('Usual', n[0]), tickRow('Not in season', off)], '',
+        ['How to read', ['Marks compare the water in the top 1.6 m of soil with the same time of year since ' + since + '.', 'Very dry: drier than in 9 of 10 years. Very wet: wetter than in 9 of 10.', wat ? wat + ' dry regions carry no mark because at least 70% of the crop is irrigated.' : '', none ? none + ' regions have no reading.' : '', 'NOAA CPC, modelled from measured rain and temperature, on ' + dmy(D.date) + '. The picture is another model, NASA SMAP.'].filter(Boolean)]) };
   }
   /* All signals (court, 21 Dec 2026): flagged growing regions only, coloured by level; no normal ticks and no fire pills
      (fires live on the Fires layer). Below zoom 4 every flagged region is one mark sized by its level;
@@ -533,7 +533,7 @@
   function iconFor(p, o) {
     if (p.box && p.lv && map().getZoom() < 4) return L.divIcon({ className: 'fsdot', iconSize: [18, 18], iconAnchor: [9 - (o ? o[0] : 0), 9 - (o ? o[1] : 0)], html: p.lv === 'alert' ? FSWarnMap.icon('alert', MARK.alert) : '<span class="fsd-w is-' + p.lv + '" style="width:' + MARK[p.lv] + 'px;height:' + MARK[p.lv] + 'px;--c:' + p.col + '"></span>' });
     if (p.box) return L.divIcon({ className: 'fsdot', iconSize: [22, 22], iconAnchor: [11 - (o ? o[0] : 0), 11 - (o ? o[1] : 0)], html: p.lv ? FSWarnMap.icon(p.lv, 18) : p.fire ? '<span class="fsd-fl' + (p.much ? ' is-much' : '') + '" style="--c:' + p.col + '">' + FLAME + '</span>'
-      : '<span class="fsd-sq' + (p.outline ? ' is-o' : p.hatch ? ' is-h' : '') + '" style="--c:' + p.col + '"></span>' });
+      : '<span class="fsd-sq' + (p.outline ? ' is-o' : p.hatch ? ' is-h' : '') + (p.modelled ? ' is-m' : '') + '" style="--c:' + p.col + '"></span>' });
     return p.icon || (p.icon = p.tick ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' })
       : L.divIcon({ className: 'fsdot', iconSize: [20, 20], html: '<span class="fsd' + (p.modelled ? ' is-m' : '') + (p.flag ? ' is-f' : '') + '" style="--c:' + p.col + '"></span>' }));
   }
@@ -619,7 +619,7 @@
           var bounds = [[p.box[1], p.box[0] + sh], [p.box[3], p.box[2] + sh]];
           /* 1.5 px solid stroke, 28% fill, a 1 px dark casing under the stroke; hatched = a published stand-in (national average,
              dry season); wet = outline only (weight is its step). Dashed is kept for modelled marks, never a box. */
-          var style = { color: p.col, weight: p.weight || 1.5, opacity: 1, fillColor: p.col, fill: !p.outline, fillOpacity: 0.28, dashArray: null };
+          var style = { color: p.col, weight: p.weight || 1.5, opacity: 1, fillColor: p.col, fill: !p.outline, fillOpacity: 0.28, dashArray: p.modelled ? '4 3' : null };
           if (p.outline) style.fillOpacity = 0;
           if (p.hatch) { style.fillColor = hatch(p.col); style.fillOpacity = 1; }
           var rect = k === 0 && report[p.id] ? report[p.id] : null; if (rect) delete report[p.id];
@@ -729,7 +729,7 @@
     if (key !== 'sst') draw();
     load(key).then(function () {
       if (tok !== X.tok) return;
-      var need = (NEED[key] || []).filter(function (k) { return k !== 'crop' || /^(none|rain|flood|lst)$/.test(key); }), bad = need.filter(function (k) { return X.err[k] || !X.d[k] || (k === 'crop' && !(X.d.crop.regions || []).length); });
+      var need = (NEED[key] || []).filter(function (k) { return k !== 'crop' || /^(none|rain|flood|lst|soil)$/.test(key); }), bad = need.filter(function (k) { return X.err[k] || !X.d[k] || (k === 'crop' && !(X.d.crop.regions || []).length); });
       if (bad.length) {
         X.info = { n: 0, line: '<div class="fsk-d">Signals unavailable: ' + esc(bad.map(function (k) { return (FILES[k] || 'crop_signals') + ' feed missing'; }).join(', ')) + '.</div>' };
         X.rank = []; X.stat = { failed: bad.map(function (k) { return FILES[k] || 'crop_signals'; }) }; fire(); return;   /* the rail says "feed missing", not "Reading..." */

@@ -986,7 +986,7 @@
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     }
     {
-      about.push('Marks on Vegetation, Heat and Rain: a crop in the field whose reading is unusual for this time of year. Fires and Floods mark any growing region, in or out of season. A small grey dot is a region that reads as usual or is out of season. Soil is read at the early-warning points only. Click a mark for its region.');
+      about.push('Marks on Vegetation, Heat, Soil moisture and Rain: a crop in the field whose reading is unusual for this time of year. Fires and Floods mark any growing region, in or out of season. A small grey dot is a region that reads as usual or is out of season. Click a mark for its region.');
       /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
          it" fold is merged in as "Source and method", so nothing is said twice. */

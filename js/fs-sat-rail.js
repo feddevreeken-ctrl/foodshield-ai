@@ -7,7 +7,7 @@
    filters that also filter the map.
    2026-12-21: the counts and ranked lists for vegetation, heat, rain and fires run over the 641 crop_signals growing regions
    (FSCrop), joined by region id to sat_vegetation / sat_rain / sat_fires. early_warning.json (56 rows) only supplies detail
-   (forecast and soil indicators), never a count.
+   (forecast indicators), never a count.
    Reads only published files: crop_signals.json, early_warning.json rows (indicators), sat_vegetation /
    sat_rain / sat_fires (via FSSatReport), countries.json (Comtrade exports, USDA PSD imports, FAOSTAT import dependency),
    enso.json (NOAA CPC), enso_outlook.json, openmeteo_flood.json (GloFAS), gdacs.json. Nothing is classified here: every
@@ -36,6 +36,7 @@
     '.fsrl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;}' +
     '.fsrl-h2,.fsrl-card h2{margin:0;font:600 16px/1.3 Geist,sans-serif;color:var(--t1);text-wrap:balance;}' +
     '.fsrl-sub{font:11px/1.4 Geist,sans-serif;color:var(--t-meta);}' +
+    '.fsrl-tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:12px;line-height:1.45;}.fsrl-tr dt{color:var(--t3);white-space:nowrap;}.fsrl-tr dd{margin:0;color:var(--t2);}.fsrl-tr b{color:var(--t1);font-weight:600;}' +
     '.fsrl-lede{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--t1);}' +
     '.fsrl-list{list-style:none;margin:6px 0 0;padding:0;counter-reset:fsrl;}' +
     '.fsrl-it{padding:12px 0;border-top:1px solid var(--b1);transition:background-color .3s;}.fsrl-it.fsrl-flash{background:var(--accent-bg,rgba(122,184,255,.12));}' +   /* a map label click lands here */
@@ -270,7 +271,7 @@
       return vals;
     }, function () { return 'stress'; });
     return { basis: 'Observed', sub: sub,
-      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' crops in the field are weaker than in 4 of 5 years for this week.' + (st.better ? ' ' + st.better + ' are clearly better than normal.' : '') + (st.off ? ' ' + st.off + ' more are out of season and not judged.' : '')
+      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' crops in the field have unusually weak plants.' + (st.better ? ' ' + st.better + ' are clearly better than normal.' : '') + (st.off ? ' ' + st.off + ' more are out of season and not judged.' : '')
         : 'No crop in the field is unusually weak this week (' + st.read + ' read).',
       body: list(items),
       src: 'Ranked as the map labels: VHI class (drought first), then the crop-signal level, then share of the national crop. NOAA STAR Vegetation Health on cropland, observed, ' + st.total + ' growing regions. The map colours are VIIRS NDVI, a separate greenness reading.' };
@@ -283,24 +284,13 @@
       body: list(items),
       src: 'Days past the published limit of each crop in the last 30, against the usual number for these weeks. NOAA CPC daily temperature from weather stations, 0.5 degree, observed. The map colours are MODIS land surface temperature: the ground, not the air.' };
   }
-  /* The feed's reading in plain words; the raw text stays when it does not parse. */
-  function soilWords(t) {
-    var m = String(t).match(/^([\d.]+) m3\/m3.*?(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d) \(normal ([\d.]+)\)/); if (!m || !(+m[4])) return t;
-    var d = Math.round(100 * (m[1] / m[4] - 1));
-    return Math.abs(d) + '% ' + (d < 0 ? 'less' : 'more') + ' soil water than normal, week to ' + m[3] + ' (' + m[1] + ' against ' + m[4] + ' m³/m³)';
-  }
   function soilLayer() {
-    var all = rows(), sub = 'ERA5 week to ' + day((all.map(function (r) { return ind(r, 'soil'); }).filter(Boolean)[0] || {}).as_of || ''), rk = ranked('soil'); if (!rk) return pending('soil', sub); if (failed(rk)) return missing('soil', sub, failed(rk));
-    var st = rk.stat || {}, items = mapItems(rk, function (r) {
-      var s = r._c.signals.soil, w = fired(r, 'fc_wet'), vals = [];
-      if (s && s.value_text) vals.push(tag('ERA5 reanalysis, 0-100 cm') + esc(soilWords(s.value_text)));
-      if (w) vals.push(tag('Forecast, modelled') + esc(w.value_text));
-      return vals;
-    }, function (f) { return f.kind === 'wet' ? 'wet spell' : 'dry soil'; });
+    var rk = ranked('soil'), st = (rk && rk.stat) || {}, sub = 'NOAA CPC soil water' + (st.date ? ', ' + day(st.date) : ''); if (!rk) return pending('soil', sub); if (failed(rk)) return missing('soil', sub, failed(rk));
+    var items = mapItems(rk, function (r, f) { var w = fired(r, 'fc_dry') || fired(r, 'fc_wet'); return [tag('NOAA CPC, top 1.6 m') + esc(f.val)].concat(w ? [tag('Next 46 days, modelled') + esc(w.value_text)] : []); }, function () { return 'dry soil'; });
     return { basis: 'Modelled', sub: sub,
-      lede: '<b>' + (st.dry || 0) + '</b> early-warning point' + (st.dry === 1 ? '' : 's') + ' with a dry root zone and <b>' + (st.wet || 0) + '</b> wetter than usual, of ' + st.read + ' read. Modelled (ERA5) at points, not per region.',
+      lede: (st.flagged ? '<b>' + st.flagged + '</b> of ' + st.read + ' crops in the field stand in unusually dry soil' + (st.driest ? ', <b>' + st.driest + '</b> of them the driest since ' + st.since : '') + '.' : 'No crop in the field stands in unusually dry soil (' + st.read + ' read).') + (st.wet ? ' ' + st.wet + ' stand in very wet soil.' : ''),
       body: list(items),
-      src: 'Root-zone soil moisture: ERA5 reanalysis, a model with observations folded in, read only at the early-warning points and joined to their growing region by id. Forecast: ECMWF EC46, 46 days. The map is SMAP L4, also modelled.' };
+      src: 'NOAA CPC daily soil moisture, 0.5 degree: a water balance of the top 1.6 m from measured rain and temperature, modelled. Usual is the same time of year since ' + st.since + '. The map picture is NASA SMAP L4, another model.' };
   }
   function rainLayer() {
     var D = X.D, sub = 'CHIRPS 30 days to ' + day((D.rain || {}).data_date), rk = ranked('rain'); if (!rk) return pending('rain', sub); if (failed(rk)) return missing('rain', sub, failed(rk));
@@ -351,9 +341,22 @@
     var fr = (D.fires || {}).regions || {}, judged = rk.list.filter(function (x) { return (fr[x.id] || {}).crop_risk; }), risk = judged.length ? judged.filter(function (x) { return fr[x.id].crop_risk.at_risk; }).length : null;
     var st = rk.stat || {}, items = mapItems(rk, function (r) { var f = (r.satellite || {}).fires || {}; return [tag('NASA FIRMS, 7 days') + esc(f.value_text || ''), tag('Timing') + esc(fireTiming(r))]; }, null, false);
     return { basis: 'Observed', sub: sub,
-      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions checked have more fires than last year and than in the busiest week at this time of the last five years.' : 'No growing region has unusual fires (' + st.read + ' checked).') + (rk.list.length && risk != null ? ' In <b>' + risk + '</b> of them the crop can burn: trees, or grain that is dry or being cut.' : ''),
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions checked have unusual fires.' : 'No growing region has unusual fires (' + st.read + ' checked).') + (rk.list.length && risk != null ? ' In <b>' + risk + '</b> of them the crop can burn: trees, or grain that is dry or being cut.' : ''),
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
+  }
+  /* What a mark needs, and how often a poor harvest followed one (ladder_record.signs and sat_soil.record: harvests of 1995-2024, one month before). */
+  var NEEDS = { ndvi: 'plants are weaker than in 4 of 5 years for this week, and under VHI 40.', lst: 'there were more days past the crop\'s own heat or frost limit than usual, in a stage that this can harm.',
+    rain: 'the last 30 days were about as dry as 1 year in 6, or drier.', soil: 'the soil holds less water than in 9 of 10 years at this time.',
+    fires: 'there are more fires in 7 days than last year, and than in the busiest week of five earlier years.', flood: 'there is more flood water within about 100 km than in five earlier years.' };
+  var SIGN = { ndvi: 'plants in the weakest fifth', lst: 'more hot days than usual', rain: 'a dry month', soil: 'soil this dry' };
+  function trigger(key) {
+    if (!NEEDS[key]) return '';
+    var rec = key === 'soil' ? ((ranked('soil') || {}).stat || {}).record : (((X.crop || {}).ladder_record || {}).signs || {})[key], q = (rec || []).map(function (e) { return { on: e.on || e.dry, usual: e.usual_pct, y: e.years }; }).filter(function (e) { return e.on; });
+    var span = function (f) { var v = q.map(f).sort(function (a, b) { return a - b; }); return v[0] === v[v.length - 1] ? v[0] : v[0] + '-' + v[v.length - 1]; };
+    var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : '')
+      : key === 'fires' || key === 'flood' ? 'Not tested on past harvests.' : '';
+    return '<dl class="fsrl-tr"><dt>Marked when</dt><dd>' + NEEDS[key] + '</dd>' + (past ? '<dt>What followed</dt><dd>' + past + '</dd>' : '') + '</dl>';
   }
   /* River flow against the usual for the month, as on the map (FSSat.gaugePct). */
   var flowPct = function (g) { return g && typeof g.pct_of_usual === 'number' ? g.pct_of_usual - 100 : null; };
@@ -382,7 +385,7 @@
         : '<p class="fsrl-more">No orange or red flood alert is current' + (X.D.fail && X.D.fail.gdacs ? ' (alert feed unavailable)' : '') + '.</p>') +
       (wet.length ? '<div class="fsrl-hd">Crops facing a wet 46 days (forecast)</div>' + list(wet.map(function (r) { return item(r, ['#4f8fc6', 'heavy rain forecast'], [tag('ECMWF EC46, modelled') + esc(fired(r, 'fc_wet').value_text)], implication(r, 'wet spell'), false); })) : '');
     return { basis: '', sub: 'VIIRS flood water and GloFAS rivers, ' + day(dd),
-      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have more flood water in their box than in these weeks of the last five years (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
+      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have unusual flood water nearby (satellite, 3 days to ' + day(rk.stat.date) + ')' + (rk.stat.unread ? '; ' + rk.stat.unread + ' more could not be read, mostly for winter snow' : '') + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
         : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')) + (nLow ? ' Not drawn, under 20 m³/s: ' + esc(low.join(', ')) + '.' : ''),
       body: body,
       src: 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
@@ -434,7 +437,7 @@
     try { r = (BUILD[key] || overview)(); } catch (e) { r = { basis: '', sub: '', lede: 'This reading could not be built from the published files (' + esc(e.message) + ').', body: '', src: '' }; }
     el.innerHTML = '<div class="fsrl-card"><h2 class="fsrl-h2">' + (r.title || esc(layerName(key)) + ' now') + '</h2><div class="fsrl-h"><div class="fsrl-sub">' + r.sub + '</div>' +
       (r.basis ? '<span class="fssat-basis is-' + r.basis.toLowerCase() + '">' + r.basis + '</span>' : '') + '</div>' + (r.pre || '') + (key && key !== 'sst' && FSSat.behind > 10 ? '<p class="fsrl-more">The picture is older. These are the newest readings, not those of its date.</p>' : '') +
-      '<p class="fsrl-lede">' + r.lede + '</p>' + r.body + '<details class="fsrl-srcd"><summary>Sources and basis</summary><p class="fsrl-src">' + esc(r.src) + ' Trade lines: Comtrade 2024 exports, USDA PSD imports, FAOSTAT 2024 cereal import dependency; crop signals as of ' + esc(asOfLine()) + '.</p></details></div>';
+      '<p class="fsrl-lede">' + r.lede + '</p>' + trigger(key) + r.body + '<details class="fsrl-srcd"><summary>Sources and basis</summary><p class="fsrl-src">' + esc(r.src) + ' Trade lines: Comtrade 2024 exports, USDA PSD imports, FAOSTAT 2024 cereal import dependency; crop signals as of ' + esc(asOfLine()) + '.</p></details></div>';
   }
   function sync() { render(); if (window.FSSat && FSSat.mode === 'satellite') load().then(function () { render(); if (FSSat.renderPanel) FSSat.renderPanel(); }, function () {}); }
   document.addEventListener('fssat:mode', sync);
@@ -468,7 +471,7 @@
              'Weak plants at flowering and grain fill cost the most yield.'],
       lst: ['A red or orange mark is a crop with more days past its own heat limit than usual. Blue is frost. In the picture, lighter red is hotter ground, not hotter air.',
             'Ground above about 40 °C while a crop flowers can cut the yield.'],
-      soil: ['Brown is dry soil and teal is wet soil, down to 1 m. A dashed ring marks a growing region that is clearly too dry or too wet.',
+      soil: ['Brown marks are crops in the field with far less soil water than usual for the time of year, blue rings far more. The picture shows how wet the soil is, not whether that is unusual: a desert is always brown.',
              'Dry soil at flowering cuts the yield. Wet soil at harvest keeps machines off the field.'],
       rain: ['Brown marks are crops in the field with clearly less rain than normal over the last 30 days, blue-teal marks clearly more. The picture under them shows one day of rain.',
              'Dry weather at planting delays sowing. Heavy rain at harvest spoils grain in the field.'],

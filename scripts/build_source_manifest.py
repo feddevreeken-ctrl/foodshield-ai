@@ -636,6 +636,13 @@ SOURCES = [
         "mode": "live",
     },
     {
+        "key": "sat_soil",
+        "file": "sat_soil.json",
+        "label": "Soil water at crop regions (NOAA CPC)",
+        "cadence": "6h fetch / daily upstream",
+        "mode": "live",
+    },
+    {
         "key": "sat_fires",
         "file": "sat_fires.json",
         "label": "Satellite fires at crop regions (NASA FIRMS VIIRS, 7 days)",
@@ -773,7 +780,7 @@ def payload_count(key, payload):
         return len(payload.get("rows") or [])
     if key == "crop_stress":
         return len(payload.get("points") or [])
-    if key in ("sat_rain", "sat_fires", "sat_vegetation", "edo_drought"):
+    if key in ("sat_rain", "sat_soil", "sat_fires", "sat_vegetation", "edo_drought"):
         return len(payload.get("regions") or {})
     if key == "us_drought":
         return len(payload.get("states") or {})

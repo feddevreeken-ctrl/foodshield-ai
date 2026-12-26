@@ -246,22 +246,27 @@ def test_the_chance_reads_no_later_week():
 def test_the_published_record_is_the_replay_of_this_rule():
     doc = json.load(gzip.open(ROOT / "data/ref/ladder_cases.json.gz", "rt"))
     BL.read_nino(doc["rows"])
-    got = json.loads(json.dumps({**BL.record(doc["rows"]), "page": BL.for_page(doc["rows"])}))
+    got = json.loads(json.dumps({**BL.record(doc["rows"]), "signs": BL.signs(doc["rows"]), "page": BL.for_page(doc["rows"])}))
     old = json.loads((ROOT / "data/ref/ladder_record.json").read_text())
     assert {k: v for k, v in old.items() if k != "_meta"} == got
     a = old["a"]["eras"]
     for era in a.values():
         s = era["all"]["steps"]
         got = [s[k]["poor_pct"] for k in ("none", "watch", "monitor", "warning", "alert")]
-        assert got == sorted(set(got)), got                                            # every step is a worse sign than the one below it
+        assert got == sorted(got) and got[3] > got[2] > got[0], got                    # no step is a better sign than the one below it
         assert s["warning"]["poor_pct"] >= 2 * s["warning"]["usual_pct"], "at least twice as often as usual there"
+    both = [sum(e["all"]["steps"][k]["harvests"] * e["all"]["steps"][k]["poor_pct"] for e in a.values()) / sum(e["all"]["steps"][k]["harvests"] for e in a.values()) for k in ("none", "watch", "monitor", "warning", "alert")]
+    assert both == sorted(set(both)), both                                             # both periods together: every step a worse sign (a Watch and a Monitor were equal in 2013-2024)
     w = [era["all"]["steps"]["warning"] for era in a.values()]
     assert sum(x["harvests"] * x["poor_pct"] for x in w) > 50 * sum(x["harvests"] for x in w), "MEANING says more than half, taken together"
 
 
 def test_a_warning_on_the_chance_needs_a_cause_or_a_high_chance():
     assert [CL.firm(3, p, c) for p, c in ((.30, True), (.36, True), (.36, False), (.46, False))] == [2, 3, 2, 3]
-    assert CL.firm(3, .44, False, .46) == 3 and CL.firm(3, .40, False, .46) == 2 and CL.firm(3, .44, False, .30) == 2, "a Warning that stood is not dropped for one point"
+    was = [None, (.46, .2)]
+    assert CL.firm(3, .40, False, .2, was) == CL.firm(2, .26, False, .2, was) == 3, "a Warning that stood stays while the chance is 1.3 times usual"
+    assert CL.firm(2, .25, False, .2, was) == 2 and CL.firm(3, .44, False, .2, [(.30, .2)]) == 2 and CL.firm(1, .4, True, .2, was) == 1
+    assert CL.firm(2, .30, False, .2, [(.36, .2)]) == 2 and CL.firm(2, .30, False, .2, [(.36, .2, .3)]) == 3, "35% counts only with a cause, such as an El Nino at that reading"
     assert CL.firm(4, .36, False) == 4 and CL.firm(1, .9, True) == 1
 
 

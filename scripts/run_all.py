@@ -38,6 +38,7 @@ import build_flood_hotspots
 import refresh_crop_stress   # EC46 heat-day and dry-spell outlook at El Nino-exposed growing areas (Open-Meteo)
 import refresh_ew_weather    # early-warning weather at 56 growing areas: EC46 odds and frost vs NASA POWER 1991-2020; ERA5 soil and season rain
 import refresh_sat_vegetation  # NOAA STAR Vegetation Health, cropland averages per country and province (keyless)
+import refresh_sat_soil        # NOAA CPC daily soil water at the crop regions, against 1995 on (keyless)
 import refresh_sat_rain        # CHIRPS 30-day, 90-day and season-to-date rain vs 1991-2020 at the crop rows (keyless)
 import refresh_sat_fires       # NASA FIRMS VIIRS 7-day fire detections in boxes around the crop rows (keyless)
 import refresh_usgs_water
@@ -170,6 +171,7 @@ STEPS = [
     # Satellite crop signals at the same rows (scripts/_sat_regions.py), read by build_early_warning.py.
     ("Satellite vegetation",   refresh_sat_vegetation.main,     "sat_vegetation.json"),  # NOAA STAR VHI/VCI/TCI
     ("Satellite rain",         refresh_sat_rain.main,           "sat_rain.json"),        # CHIRPS 30d/90d/season
+    ("Soil water",             refresh_sat_soil.main,           "sat_soil.json"),        # NOAA CPC daily, 0.5 degree
     ("Satellite fires",        refresh_sat_fires.main,          "sat_fires.json"),       # FIRMS VIIRS 7-day
     ("EDO drought",            refresh_edo_drought.main,        "edo_drought.json"),     # Copernicus EDO CDI, European regions
     ("USGS Water",            refresh_usgs_water.main,         "usgs_water.json"),

@@ -83,13 +83,14 @@ MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json
 # a share of the crop map that a national source contradicts: the region then carries no share
 WRONG_SHARE = {"idn-rice-m": "the crop map puts 1.4 million ha of rice in Papua; Statistics Indonesia (BPS) counted about 47,000 ha around Merauke, its main rice area, in 2024"}
 
-RULES_VERSION = "2026-12-26-ladder-8"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES_VERSION = "2026-12-26-ladder-9"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
 RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Watch: one reading is unusual. Monitor: the risk is up, by
   stressed plants or by an El Niño that has hurt this crop before. Warning: a poor harvest is clearly more likely than usual, or a killing frost passed.
   Alert: a clearly poor harvest is likely and two separate signs say so. Poor = a yield more than 10% below the region's own trend.
 Where the chance of a poor harvest is tested for the crop, the chance sets the step. Watch = 20% or more and 1.1 times the usual chance
   there. Monitor = 23% or more and 1.2 times. Warning = 27% or more and 1.3 times, and besides that
-  45% or more, or 35% with a second cause: rain short in the months that decide the yield, more hot days than usual, or an El Niño that counts there. Without it the level is Monitor. Alert = 50% or more and 1.8 times, with two signs that each reach
+  45% or more, or 35% with a second cause: rain short in the months that decide the yield, more hot days than usual, or an El Niño that counts there. Without it the level is Monitor. A Warning once given stays for the season while the chance is still 1.3 times
+  the usual one: of those that would have dropped, 46 of 100 ended in a poor harvest to 2012 and 48 in 2013-2024, usual about 21. Alert = 50% or more and 1.8 times, with two signs that each reach
   33% and 1.4 times: the plants themselves, and beside them the reading of about four weeks earlier or an El Niño. At or below the usual chance there is no step. A country
   without harvest records in the test stops at Warning. The chance reads weekly satellite plant health since sowing and compares it with
   the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
