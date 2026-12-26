@@ -51,6 +51,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import stamp_inputs, write_json  # noqa: E402
+from _trade_sources import destinations, load_matrix_countries  # noqa: E402
 from pipeline_dag import MATURITY  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -222,21 +223,6 @@ def parse_date(s: str | None):
             return None
 
 
-def comtrade_year_of(doc: dict) -> int | None:
-    """The trade year behind comtrade_exports.json. The merged file carries no
-    year field, so fall back to the year its pipeline requests (config.YEAR)."""
-    import re
-    m = re.search(r"\b(20\d\d)\b", " ".join(str((doc.get("_meta") or {}).get(k, "")) for k in ("source", "notes", "year")))
-    if m:
-        return int(m.group(1))
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent / "trade_pipeline"))
-        import config as trade_config  # noqa: E402
-        return int(trade_config.YEAR)
-    except Exception:
-        return None
-
-
 def allocate_buyers(total: float, shares: list[dict], cap_of, top: int = 5) -> list[dict]:
     """Split `total` kt over named buyers by value share. A buyer cannot lose more
     than it normally imports (USDA PSD); the excess a cap removes is re-spread pro
@@ -333,7 +319,7 @@ def main() -> int:
     relief = body(load("reliefweb_alerts.json")).get("events", [])
     news = body(load("enso_news.json")).get("items", [])
     restr = body(load("trade_restrictions.json"))
-    exports_dest = body(load("comtrade_exports.json"))
+    exports_dest, matrix_rows = body(load("comtrade_exports.json")), load_matrix_countries(DATA / "tm")
     try:
         neutral_doc = load("enso_neutral.json")
         neutral = body(neutral_doc).get("pairs") or {}
@@ -619,7 +605,6 @@ def main() -> int:
     # 2026-12-15 (owner: "be able to click like for example siera leonne -> cocoa production"): one entry per fitted pair
     # the page lists (main table, in-season or weak evidence), for the country -> crop drill-down. Production history is
     # FAOSTAT as fitted (enso_model.json); buyers are Comtrade export shares by value, no tonnes are allocated here.
-    comtrade_year_d = comtrade_year_of(load("comtrade_exports.json"))
     weak_keys = {(w["iso"], w["crop"]) for w in weak}
     drill = []
     strong_djf = sorted(h["year"] for h in enso["history"] if h.get("season") == "DJF" and h["anom"] >= 1.5)
@@ -631,7 +616,7 @@ def main() -> int:
         else:
             where, tier = "weak", "exploratory"
         cal_e = (cal.get(iso) or {}).get(crop) or {}
-        dest = ((exports_dest.get(iso) or {}).get(BUYER_KEY.get(crop, "")) or {}).get("top_destinations") or []
+        dest, dest_basis, _y = destinations(iso, BUYER_KEY.get(crop, ""), exports_dest, matrix_rows)
         w = next((x for x in weak if x["iso"] == iso and x["crop"] == crop), None)
         e = {"iso": iso, "crop": crop, "crop_group": c.get("crop_group", "staple"), "where": where, "tier": tier,
              "q_family": c.get("q_family") or c.get("crop_group", "staple"), "q_family_size": c.get("q_family_size"),
@@ -647,8 +632,7 @@ def main() -> int:
              "reason": (w or {}).get("reason") or ((r or {}).get("model_quality") or {}).get("reason"),
              "buyers": [{"iso": d["iso3"], "share_pct": d["share_pct"]} for d in dest
                         if isinstance(d.get("share_pct"), (int, float)) and d["share_pct"] > 0][:5],
-             "buyers_basis": (f"UN Comtrade {comtrade_year_d or ''} export shares by value, "
-                              f"{BUYER_KEY[crop].replace('_', ' ')}").replace("  ", " ") if dest else None}
+             "buyers_basis": f"{dest_basis}, {BUYER_KEY[crop].replace('_', ' ')}" if dest else None}
         if r:
             e.update({"harvest": r.get("harvest"), "change_pct_record": r.get("change_pct_record"),
                       "change_pct_record_90": r.get("change_pct_record_90"), "change_pct_observed": r.get("change_pct_observed"),
@@ -666,7 +650,6 @@ def main() -> int:
     # Priced at today's World Bank price. Stocks are reported as a buffer in
     # weeks of use, not subtracted, because how much is drawn is a policy choice.
     COMTRADE_KEY = {"corn": "maize", "wheat": "wheat", "rice": "rice", "soybeans": "soybeans"}
-    comtrade_year = comtrade_year_of(load("comtrade_exports.json"))
     chain, seen_chain = [], set()
     for reg in out_regions:
         for f in reg["fitted"]:
@@ -691,7 +674,7 @@ def main() -> int:
             exports, stocks, use = p.get("exports_kt") or 0, p.get("stocks_kt"), p.get("consumption_kt")
             lost_exports = min(loss, exports)
             extra_import = loss - lost_exports
-            dest = ((exports_dest.get(f["iso"]) or {}).get(COMTRADE_KEY.get(f["crop"], "")) or {}).get("top_destinations") or []
+            dest, dest_basis, dest_year = destinations(f["iso"], COMTRADE_KEY.get(f["crop"], ""), exports_dest, matrix_rows)
             shares = [d for d in dest if isinstance(d.get("share_pct"), (int, float)) and d["share_pct"] > 0]
             buyers = allocate_buyers(lost_exports, shares, lambda iso3: (
                 ((psd.get(iso3) or {}).get(PSD_KEY.get(f["crop"], "")) or {}).get("imports_kt")))
@@ -706,9 +689,9 @@ def main() -> int:
                 "exports_kt": exports, "lost_exports_kt": lost_exports_kt,
                 # "Other buyers" is what the named buyers leave, so the parts add to the whole.
                 "buyers": buyers, "other_buyers_kt": lost_exports_kt - sum(b["kt"] for b in buyers),
-                "buyers_basis": ("UN Comtrade export shares by value, capped at each buyer's USDA PSD imports; "
+                "buyers_basis": (f"{dest_basis}, capped at each buyer's USDA PSD imports; "
                                  "what a cap removes is spread over the uncapped named buyers") if shares else None,
-                "comtrade_year": comtrade_year if shares else None,
+                "comtrade_year": dest_year if shares else None,
                 "extra_import_kt": round(extra_import),
                 "extra_import_usd_m": round(extra_import * 1000 * usd / 1e6) if usd else None,
                 "lost_exports_usd_m": round(lost_exports * 1000 * usd / 1e6) if usd else None,

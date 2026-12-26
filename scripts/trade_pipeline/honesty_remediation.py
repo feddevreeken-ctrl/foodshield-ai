@@ -128,8 +128,9 @@ def comtrade_url(reporter_iso, flow, cmd_codes, period, partner_iso=None):
     rep = ISO3_TO_M49.get(reporter_iso)
     if rep is None or not cmd_codes or not period:
         return None
+    # Aggregate rows only: without these three filters the answer repeats every shipment per transport mode and procedure.
     url = (f"{COMTRADE_API}?reporterCode={rep}&period={period}"
-           f"&flowCode={flow}&cmdCode={cmd_codes}")
+           f"&flowCode={flow}&cmdCode={cmd_codes}&motCode=0&partner2Code=0&customsCode=C00")
     if partner_iso:
         p = ISO3_TO_M49.get(partner_iso)
         if p is None:

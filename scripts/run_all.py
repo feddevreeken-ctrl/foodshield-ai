@@ -30,6 +30,7 @@ import refresh_fao_ffpi
 import refresh_reliefweb
 import refresh_ipc
 import refresh_comtrade
+import refresh_comtrade_partners
 import refresh_feeding_america
 import refresh_openmeteo
 import refresh_openmeteo_flood
@@ -153,6 +154,8 @@ STEPS = [
     ("ReliefWeb",              refresh_reliefweb.main,          "reliefweb_alerts.json"),
     ("IPC",                    refresh_ipc.main,                "ipc.json"),
     ("Comtrade",               refresh_comtrade.main,           "comtrade_staples.json"),
+    ("Comtrade exports",       refresh_comtrade_partners.main,  "comtrade_exports.json"),   # keyless, a few countries a run
+    ("Comtrade imports",       refresh_comtrade_partners.main_imports, "comtrade_imports.json"),
     ("Feeding America",        refresh_feeding_america.main,    "feeding_america_states.json"),
     ("Open-Meteo Weather",     refresh_openmeteo.main,          "openmeteo.json"),
     ("Open-Meteo Flood",       refresh_openmeteo_flood.main,    "openmeteo_flood.json"),
