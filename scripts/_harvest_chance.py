@@ -159,7 +159,9 @@ def chance(ref, z, cal, sensitive, today, iso, crop, rid):
     m, lib = ref["models"][str(lead)], ref["library"][str(lead)][crop]
     i = nearest(x[1], np.asarray(lib["t"], float) / 100)
     poor = [lib["y"][j] < ref["poor_below_pct"] for j in i]
-    p = float(blend(prob(m, design(x[0], usual))[0], like_chance(poor, c["usual"])))
+    parts = float(prob(m, design(x[0], usual))[0]), float(like_chance(poor, c["usual"]))
+    p = float(blend(*parts))
     top = [{"year": lib["yr"][j], **dict(zip(("place", "iso"), ref["places"][lib["r"][j]])), "yield_pct": round(lib["y"][j])} for j in i[:5]]
     return {"tested": True, "p": round(p, 3), "pct": round5(p), "usual_pct": round5(usual), "usual_basis": "region" if own else "crop", "months": left, "lead": lead, "level": level(p, usual, lead, here), "read_to": f"{x_end[0]}-{x_end[1]:02d}",
-            "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "top": top}}
+            "here": here, "like": {"n": len(poor), "poor": int(sum(poor)), "usual_pct": round5(c["usual"]), "top": top},
+            "parts": {"model_pct": round5(parts[0]), "model_weight": 2, "like_pct": round5(parts[1]), "like_weight": 1}}

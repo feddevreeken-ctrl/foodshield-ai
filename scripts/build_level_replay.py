@@ -26,6 +26,7 @@ cals=data('crop_calendars.json')['data']; veg=data('sat_vegetation.json')['data'
 vh=json.load(gzip.open(DATA_DIR/'ref'/'sat_vhp_history.json.gz','rt'))['series']; copies=BCS.SV.copies_for(veg,vh)
 sig=data('crop_signals.json'); sig=sig.get('data') or sig
 REG=[r for r in sig['regions']]
+IRR=data('ref/irrigated_share.json')['share']
 panel,hist,_u,_t=CS.load()
 _bm=CE.by_month; _bmc={}
 def _memo(rows):
@@ -108,6 +109,7 @@ def one(r):
             res=[]
             for hh in (hist,{}):
                 s2={a:dict(b) for a,b in sg.items()}
+                if (IRR.get(r['id']) or 0)>=BCS.IRRIGATED: s2['irrigated_pct']=round(100*IRR[r['id']])
                 BCS.crop_stress(s2,crop,cal,r['lat'],r['lon'],today,season,(panel,hh,None,None),rec,vh.get(k) or {},{'fired':False})
                 if st=='dormant': fam={}
                 else: fam,_m=BCS.score(st,s2,crop)

@@ -70,7 +70,7 @@ MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
-RULES_VERSION = "2026-12-25"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES_VERSION = "2026-12-26"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
 RULES = """The level (2026-12-25): where the chance of a poor harvest is tested, the chance sets it. Poor = a yield more than 10% below the
   region's own trend. Watch = 28% or more, Warning = 36%, Alert = 50%, and a Warning or Alert
   also stands 10 points or more above the usual chance there (these lines were set before the test). The chance reads
@@ -131,6 +131,10 @@ Observed signals score at planting, growing and grain fill, under those weights.
   heat        ERA5 heat-limit days above 90% of 1991-2020 seasons, at growing or grain fill: 1.
 Dry and wet readings are never added together: the side with more points counts (a tie counts as dry); low vegetation
   and cold count with either side. Cold alone is never lifted by a dry forecast.
+Irrigated land (2026-12-26): where 75% or more of the crop's land is irrigated (MIRCA2000), a lack of rain, dry soil, a dry
+  forecast and a drought index are not scored, and vegetation counts only when severe (below 26). In such regions a poor harvest
+  followed a moderate plant reading in 16 of 100 seasons and a dry month in 16, against 16 and 14 usually (1983-2012, 105 and 89
+  cases; no better in 2013-2024). Too much rain, flood, heat and cold still count.
 A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest, and in Europe the
@@ -578,6 +582,7 @@ def sig_price(iso, crop, fpma):
 
 WINTER_DRY_PCT = 70
 EXTREME_SPI = 2.5   # beyond one month in 160
+IRRIGATED = 0.75    # this share of the crop's land irrigated: rain shortage is not scored, and only a severe plant reading is (RULES)
 
 
 def _cap(sens, side, p):
@@ -653,7 +658,7 @@ def score(st, sig, crop=None):
             p = 1
         if (v.get("weeks_stressed") or 0) >= 3 and v.get("pct") is not None and v["pct"] <= 30:
             p = max(p, 1)
-        if p:
+        if p > (sig.get("irrigated_pct") is not None):
             fam["veg"] = p
     p, rule, _val = rain_rule(st, r, crop, sens)
     if p:
@@ -693,8 +698,8 @@ def score(st, sig, crop=None):
     elif is_wet:
         modelled = st in SENSITIVE and bool((fc.get("wet") or {}).get("fired"))
     else:
-        ahead = any((fc.get(k) or {}).get("fired") for k in ("dry", "heat")) or bool(en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5)
-        index = bool(drought_index(sig).get("fired"))
+        ahead = any((fc.get(k) or {}).get("fired") for k in (("heat",) if sig.get("irrigated_pct") is not None else ("dry", "heat"))) or bool(en and _num(en.get("change_pct")) is not None and en["change_pct"] <= -5)
+        index = sig.get("irrigated_pct") is None and bool(drought_index(sig).get("fired"))
         modelled = st in SENSITIVE and (ahead or index)
         if modelled and not ahead:
             sig["index_only"] = True   # a drought index mixes the same rain and greenness: no separate reading for an alert
@@ -960,7 +965,9 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
     if lvl != "no_data" and st != "off season":
         if _no_reading(v):
             miss.append("no vegetation reading")
-        if r.get("dry_season"):
+        if sig.get("irrigated_pct") is not None:
+            miss.append(f"{sig['irrigated_pct']}% of this crop's land here is irrigated, so a lack of rain is not scored")
+        elif r.get("dry_season"):
             miss.append("dry season, rain not scored")
         elif _no_reading(r):
             miss.append("rain not read yet" if r.get("not_read") else "no rain reading")
@@ -1008,7 +1015,7 @@ def chance_record(ref):
     one, past, m = ref["record"]["1"], ref["past_only"], ref["_meta"]
     fig = lambda x: {k: x[k] for k in ("seasons", "right_pct", "flags_usual_pct", "caught_pct")}   # noqa: E731
     return {"years": ref["years"], "regions": ref["regions"], "seasons": one["seasons"], "usual_pct": one["usual_pct"], "right_pct": one["right_pct"],
-            "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "levels": one["levels"],
+            "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "by_loss": one.get("by_loss"), "missed_green_pct": one.get("missed_green_pct"), "levels": one["levels"],
             "past_only": {"years": past["years"], "crops": len(past["crops"]), **fig(past["1"])}, "every_crop": fig(ref["every_crop"]), "by_months": [{"months": int(k), **fig(v)} for k, v in ref["record"].items()],
             "by_crop": {CROP_KEY.get(k, k): {a: b for a, b in v.items() if a != "usual"} for k, v in ref["by_crop"].items()},
             "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}
@@ -1047,6 +1054,9 @@ def crop_stress(sig, crop, cal, lat, lon, today, season, refs, rain_rec, series,
         sig["flood"] = {"basis": "observed", "source": "NASA VIIRS flood water, 3 days",
                         "url": "https://www.earthdata.nasa.gov/data/instruments/viirs/near-real-time-data", **flood}
     earlier = CS.earlier_rain(rain_rec.get("stages"), crop, today, cal, mb, sig["vhi"], panel, hist, WET_MM_30D)
+    if sig.get("irrigated_pct") is not None:   # canals and wells water this crop: neither rain nor soil modelled from rain shows its shortage
+        (sig.get("sens") or {}).pop("dry", None)
+        earlier = [e for e in earlier if e["side"] != "dry"]
     if temps:
         newest = date.fromisoformat(temps["_meta"]["newest"])
         cell = (int((lat + 90) * 2), int(((lon + 360) % 360) * 2))   # as build_temp_day_counts.cell
@@ -1072,7 +1082,7 @@ def crop_stress(sig, crop, cal, lat, lon, today, season, refs, rain_rec, series,
                                         "state": state, "points": p, "lift": ws[s]["lift"], "say": (ws[s]["rule"] or {}).get("say")})
     if now == "harvest":
         sr = CS.season_result(series.get("rows"), cal, today, mb)
-        if sr and sr["points"]:
+        if sr and sr["points"] > (sig.get("irrigated_pct") is not None):
             earlier.append({**sr, "side": "season", "stage": "harvest", "stage_label": "the season", "state": "stays"})
     if earlier:
         sig["earlier"] = earlier
@@ -1222,6 +1232,7 @@ def main() -> int:
     if chp:
         keep_last_good(OUT, f"ref/harvest_chance.json.gz {chp}: the levels rest on it")
     anomalies = {}
+    irrigated = json.loads((DATA_DIR / "ref" / "irrigated_share.json").read_text())["share"]
     regions, dropped = [], []
     eo_asof = str(eom.get("generated_at", ""))[:10] or None
     pub_asof = str(pubm.get("reviewed_at") or pubm.get("generated_at", ""))[:10] or None
@@ -1246,7 +1257,9 @@ def main() -> int:
         state = CR.US_AREA[rid][1] if rid in CR.US_AREA else None
         if state:
             sig["usdm"] = sig_usdm(state, usdm, today, usdmp)
-        sig["rain"]["drought_agrees"] = bool(drought_index(sig).get("fired"))
+        if (irrigated.get(rid) or 0) >= IRRIGATED:
+            sig["irrigated_pct"] = round(100 * irrigated[rid])
+        sig["rain"]["drought_agrees"] = "irrigated_pct" not in sig and bool(drought_index(sig).get("fired"))
         full = crop_stress(sig, crop, cal, lat, lon, today, season, (panel, shist, usual, temps), ((rain or {}).get("regions") or {}).get(rid) or {},
                     vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": flooded.get(rid), "as_of": floods.get("date")})
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
@@ -1294,6 +1307,7 @@ def main() -> int:
             "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and rule != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
                       "one_signal": lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1},
             "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
+            "vhi_series": chance_series(veg, rid, iso, copies, vcache) if sig["vhi"].get("basis") == "observed" else None,
             "signals": sig, "reason": (f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. " if tested else "")
             + reason(crop, sst, sig, fam, rule, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
@@ -1306,6 +1320,11 @@ def main() -> int:
         })
     if not regions:
         keep_last_good(OUT, "no region resolved")
+    series_rows = {}
+    for r in regions:
+        series_rows.setdefault((r["vhi_series"], r["crop"]), []).append(r["id"])
+    for r in regions:   # rows of one crop on one plant-health series are one signal, not several that agree
+        r["vhi_shared_with"] = [i for i in series_rows[(r["vhi_series"], r["crop"])] if i != r["id"]] if r["vhi_series"] else []
 
     history = DATA_DIR / "ref" / "crop_level_history.json"
     changes, history_text = CH.compare(history, today, regions, RULES_VERSION, set(problems) - PRICE_INPUTS)
