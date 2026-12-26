@@ -2,7 +2,7 @@
    2026-12-21. Every number is read from data/*.json at runtime and carries its as-of date in the link title.
    A chip whose data is missing stays hidden; nothing is estimated.
    Answer (2026-12-21 round 8b instrument bar): data/crop_signals.json regions[], with the crop count from fsFlaggedHarvests()
-     in index.html (same as the welcome modal); "Most at stake" = the top 3 country crops by exports at Warning or Alert.
+     in index.html (same as the welcome modal); "Most stressed now" = the three countries with the worst growing regions.
    "Also moving" chips:
      1. export measures in force: data/trade_restrictions.json (data[]; as of _meta.reviewed_at), filtered by
         FSRules.restrictionInForce (js/fs-rules.js). One measure is named, several are counted.
@@ -66,8 +66,8 @@
   function showGroup(slot) { var g = slot && slot.closest && slot.closest('.fsn-grp'); if (g) g.hidden = false; }
 
   /* ---------- answer (2026-12-21 round 8b: "this top bar needs to be better") ----------
-     The bar is an instrument row: the answer (big count, level counts, as-of date), "Most at stake" (the top 3 country crops by
-     the part of world exports at Warning or Alert), "Also moving" (the events) and the selects. 2026-12-25: plain text, no boxed
+     The bar is an instrument row: the answer (big count, level counts, as-of date), "Most stressed now" (the three countries with
+     the worst growing regions), "Also moving" (the events) and the selects. 2026-12-25: plain text, no boxed
      chips; the crop count stays in the link's title, so the bar counts one thing, growing regions.
      Counts are crop_signals regions[] (the boxes the map draws); the crop count comes from fsFlaggedHarvests(). */
   var ORD = { alert: 3, warning: 2, watch: 1 };
@@ -85,17 +85,57 @@
       ((+sb.observed || 0) - (+sa.observed || 0)) || ((+b.share_of_national || 0) - (+a.share_of_national || 0)) || String(a.id).localeCompare(String(b.id));
   }
   window.fsRankFlagged = rankFlagged;
+  /* "Most stressed now" (2026-12-26). The group used to list only crops with 1% or more of world exports at Warning or Alert and hid
+     itself without one: on 25 Dec 2026 seven regions stood at Alert and the bar showed "Also moving" alone. It now names the three
+     countries with the worst growing regions, is always first, and says so when nothing is flagged. */
+  function note(slot, text) {
+    if (!slot) return;
+    slot.textContent = ''; slot.appendChild(el('span', 'fsn-gl', 'Most stressed now')); slot.appendChild(el('span', 'fsn-c fsn-note', text));
+  }
+  /* Level first, then the tested chance of a poor harvest, then how many of its regions stand at that level. Shared with the test. */
+  function worstCountries(hit, n) {
+    var by = {}; hit.forEach(function (r) { (by[r.iso] = by[r.iso] || []).push(r); });
+    var pc = function (r) { return r.chance && r.chance.tested && r.chance.pct != null ? r.chance.pct : -1; };
+    return Object.keys(by).map(function (iso) {
+      var L = by[iso].sort(function (a, b) { return ORD[b.level] - ORD[a.level] || pc(b) - pc(a) || (+b.share_of_national || 0) - (+a.share_of_national || 0); }), lv = L[0].level, at = L.filter(function (r) { return r.level === lv; }), crops = [];
+      at.forEach(function (r) { if (crops.indexOf(cropWord(r)) < 0) crops.push(cropWord(r)); });
+      return { iso: iso, country: L[0].country || iso, level: lv, n: at.length, pct: pc(L[0]), crops: crops, top: L[0] };
+    }).sort(function (a, b) { return ORD[b.level] - ORD[a.level] || b.pct - a.pct || b.n - a.n || a.country.localeCompare(b.country); }).slice(0, n || 3);
+  }
+  window.fsWorstCountries = worstCountries;
+  function stressed(slot, hit, asOf) {
+    var W = worstCountries(hit, 3);
+    if (!W.length) return note(slot, 'No growing region is flagged.');
+    slot.textContent = ''; slot.appendChild(el('span', 'fsn-gl', 'Most stressed now'));
+    W.forEach(function (o) {
+      var q = 'iso:' + o.iso, w = el('a', 'fsn-c fsn-worst'), crops = o.crops.slice(0, 2).join(', ') + (o.crops.length > 2 ? ' +' + (o.crops.length - 2) : '');
+      w.href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(q) : '?tab=map&sat_q=' + encodeURIComponent(q);
+      w.title = o.country + ': ' + o.n + ' growing ' + plural(o.n, 'region', 'regions') + ' at ' + WORD[o.level] + ' (' + o.crops.join(', ') + '), as of ' + asOf + '. Open the country report on the map.';
+      var dot = el('i', 'fsn-dot is-' + o.level); dot.setAttribute('aria-hidden', 'true');
+      if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(o.level, 13);   /* the map's own mark */
+      w.appendChild(dot);
+      w.appendChild(document.createTextNode(o.country + ' '));
+      w.appendChild(el('span', 'fsn-cty', crops));
+      w.setAttribute('aria-label', o.country + ', ' + crops + ': ' + WORD[o.level]);
+      w.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.FSSatReport || !FSSatReport.go) return;
+        e.preventDefault(); FSSatReport.go(q);
+      });
+      slot.appendChild(w);
+    });
+  }
   function answerLine(line, worstSlot) {
     var tries = 0;
     (function go() {
       if (!window.FSCrop || typeof FSCrop.load !== 'function' || typeof fsFlaggedHarvests !== 'function') {
         if (++tries < 80) setTimeout(go, 250);  /* up to about 20 s for FSCrop to arrive */
-        else warn('answer', 'FSCrop or fsFlaggedHarvests never loaded');
+        else { warn('answer', 'FSCrop or fsFlaggedHarvests never loaded'); note(worstSlot, 'The crop levels did not load.'); }
         return;
       }
       FSCrop.load().then(function (d) {
         var R = (d && d.regions) || [], f = fsFlaggedHarvests(d);
-        if (!R.length || !f) { warn('answer', 'no regions or no as-of date in crop_signals'); return; }
+        if (R.length && !f) { note(worstSlot, 'No growing region is flagged.'); return; }
+        if (!R.length) { warn('answer', 'no regions in crop_signals'); note(worstSlot, 'The crop levels did not load.'); return; }
         var hit = R.filter(function (r) { return r && ORD[r.level]; }), n = { alert: 0, warning: 0, watch: 0 };
         hit.forEach(function (r) { n[r.level]++; });
         var firm = n.alert + n.warning;   /* Watch is an early reading: shown beside the count, not in it */
@@ -114,41 +154,8 @@
         var on = el('span', 'fsn-asof'); on.appendChild(el('span', 'fsn-pre', 'as of ')); on.appendChild(document.createTextNode(f.asOf)); sub.appendChild(on);
         line.appendChild(sub);
         line.hidden = false;
-        /* Most at stake: the three country crops with the largest part of world exports growing at Warning or Alert. A chip
-           opens the region that weighs most there. */
-        var byId = {}, worst = []; hit.forEach(function (r) { byId[r.id] = r; });
-        Object.keys(d.country_crops || {}).forEach(function (iso) { d.country_crops[iso].forEach(function (x) {
-          var s = window.FSEffect ? FSEffect.stake(x) : 0; if (s < 1) return;
-          var r = x.regions.map(function (i) { return byId[i]; }).filter(Boolean).sort(rankFlagged)[0];
-          if (r) worst.push({ r: r, pct: s, x: Object.assign({ iso: iso }, x) });
-        }); });
-        var ch = window.FSEffect && FSEffect.hasChance && FSEffect.hasChance();
-        worst = worst.sort(function (a, b) { return (ch ? FSEffect.byRiskRow(a.x, b.x) : 0) || b.pct - a.pct; }).slice(0, 3);
-        if (worstSlot && worst.length) {
-          worstSlot.textContent = '';
-          worstSlot.appendChild(el('span', 'fsn-gl', 'Most at stake'));
-          worst.forEach(function (o, i) {
-            /* The share counts fields at Warning or Alert only, so the mark is the level of the region that opens. */
-            var r = o.r, lv = r.level, share = Math.round(o.pct) + '% of world ' + cropWord(r) + ' exports';
-            var w = el('a', 'fsn-c fsn-worst');
-            w.href = window.FSSatReport && FSSatReport.href ? FSSatReport.href(r.id) : '?tab=map&region=' + encodeURIComponent(r.id);
-            w.title = share + ' grows at Warning or Alert in ' + (r.country || r.iso) + ' (by crop area, not a loss). ' + WORD[r.level] + ' in the region ' + (r.place || r.area) + ': ' + (r.reason || '') + ' Open the region on the map.';
-            var dot = el('i', 'fsn-dot is-' + lv); dot.setAttribute('aria-hidden', 'true');
-            if (window.FSWarnMap && FSWarnMap.icon) dot.innerHTML = FSWarnMap.icon(lv, 13);   /* the map's own mark */
-            w.appendChild(dot);
-            w.appendChild(document.createTextNode(cap(cropWord(r)) + ', ' + (r.country || r.iso)));
-            w.appendChild(document.createTextNode(' '));
-            w.appendChild(el('span', 'fsn-cty', Math.round(o.pct) + '%' + (i ? '' : ' of world exports')));   /* the first one names the unit, the rest repeat it */
-            w.setAttribute('aria-label', cap(cropWord(r)) + ', ' + (r.country || r.iso) + ': ' + WORD[lv] + ', ' + share);
-            w.addEventListener('click', function (e) {
-              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.FSSatReport || !FSSatReport.go) return;
-              e.preventDefault(); FSSatReport.go(r.id);
-            });
-            worstSlot.appendChild(w);
-          });
-          worstSlot.hidden = false;
-        }
-      }).catch(function (e) { warn('answer', e); });
+        if (worstSlot) stressed(worstSlot, hit, f.asOf);
+      }).catch(function (e) { warn('answer', e); note(worstSlot, 'The crop levels did not load.'); });
     })();
   }
 
@@ -325,10 +332,10 @@
       var chips = document.getElementById('fsn-chips'), line = document.getElementById('fsn-line');
       var worst = null, also = null;
       if (chips) {
-        /* Two groups, each hidden until it has a chip: "Worst now" (answer data), then "Also moving" (event chips, one slot
-           per chip so the order stays fixed whichever file answers first). */
+        /* Two groups: "Most stressed now", always there and always first, then "Also moving", hidden until it has a chip (one slot per
+           chip, so the order stays fixed whichever file answers first). */
         chips.textContent = '';
-        worst = el('div', 'fsn-grp fsn-grp-w'); worst.hidden = true; chips.appendChild(worst);
+        worst = el('div', 'fsn-grp fsn-grp-w'); note(worst, 'Loading crop levels'); chips.appendChild(worst);
         var g = el('div', 'fsn-grp fsn-grp-e'); g.hidden = true; g.appendChild(el('span', 'fsn-gl', 'Also moving')); chips.appendChild(g);
         also = [0, 1].map(function () { var s = el('span'); s.style.display = 'contents'; g.appendChild(s); return s; });
       }

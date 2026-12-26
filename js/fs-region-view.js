@@ -147,9 +147,7 @@
      chance sets the level; where it shows no flag but the readings reach Warning, the level is Watch). Not tested: FSEffect says why. */
   function chance(cr) {
     var c = cr.chance || {}, F = window.FSEffect || {}; if (!c.tested || c.pct == null) return F.chanceLead ? F.chanceLead(cr) : '';
-    var w = function (p) { return p <= 0 ? 'Under 5%' : p >= 100 ? 'Over 95%' : Math.round(p) + '%'; }, u = c.usual_pct, why = '', src = String(((FSCrop.data() || {}).chance_record || {}).source || '').split(' (')[0];
-    if (cr.level === 'watch' && c.level === 'none' && /^(warning|alert)$/.test(cr.rule_level)) why = 'The readings alone reach ' + esc(FSCrop.word[cr.rule_level]) + '. The chance worked out from past seasons is ' + (u != null && c.pct <= u ? 'not above usual' : 'only a little above usual') + ', so the level is held at Watch.';
-    else if (cr.level === 'watch' && c.level === 'watch' && u != null && c.pct <= u) why = 'This crop often fails here, so ' + w(c.pct) + ' is enough for Watch even though it is not above usual.';
+    var w = function (p) { return p <= 0 ? 'Under 5%' : p >= 100 ? 'Over 95%' : Math.round(p) + '%'; }, u = c.usual_pct, why = window.FSEvidence ? esc(FSEvidence.held(cr)) : '', src = String(((FSCrop.data() || {}).chance_record || {}).source || '').split(' (')[0];
     return '<div class="frv-ch"><div class="frv-chn"><p><b>' + w(c.pct) + '</b>chance of a poor harvest</p>' + (u != null ? '<p class="is-usual"><b>' + w(u) + '</b>' + (c.usual_basis === 'crop' ? 'usual for this crop' : 'usual here') + '</p>' : '') + '</div>' + (why ? '<p class="frv-chw">' + why + '</p>' : '') +
       '<p class="frv-meta">Poor means a yield more than 10% below this region\'s trend.' + (c.here === false ? ' Tested on this crop in other countries, not in this one.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
   }
@@ -164,10 +162,13 @@
   /* 25 Dec 2026 (owner: "one more design improve of this top part"): a flagged region opens with what went wrong in one short line, when the
      harvest is, the tested chance if there is one, then every cause as a value against its normal. The share of the crop and the buyers
      stand under "What it could mean", and so does the reason why a chance is missing. */
-  function flagTop(cr, said, lvh, ch) {
+  /* The country report opens with the same block for its worst region (o.name: the crop and place, as a link; o.after: one more line). */
+  function flagTop(cr, said, lvh, ch, o) {
     var T = window.FSEvidence && FSEvidence.top(said); if (!T) return '';
+    o = o || {}; var held = (cr.chance || {}).tested ? '' : FSEvidence.held(cr);
     var nh = cr.next_harvest, when = nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
-    return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + esc(T.head) + '.</p>' + (when ? '<p class="frv-when">' + when + '</p>' : '') +
+    return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + (o.name ? o.name + ': ' + esc(T.head.replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) : esc(T.head)) + '.</p>' + (when || o.after ? '<p class="frv-when">' + when + (o.after ? ' ' + o.after : '') + '</p>' : '') +
+      (held ? '<p class="frv-w">' + esc(held) + '</p>' : '') +
       ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level);
   }
   function answer(cr, im, lvh, flag, ch) {
@@ -250,16 +251,20 @@
     if (e && o.enso_state) out.state = esc(o.enso_state);
     return out;
   }
+  var lvChip = function (lv) { return (window.FSSatCrops && FSSatCrops.lv(lv)) || '<span class="fsc-lv is-none"><i></i>' + esc(FSCrop.word[lv]) + '</span>'; };
+  var saidOf = function (cr) { return window.FSEffect && FSEffect.noChance ? Object.assign({}, cr, { reason: FSEffect.noChance(cr.reason) }) : cr; };
+  /* For js/fs-country-report.js: the opening of a flagged region, with its name in the headline. '' when no cause can be read. */
+  function lead(cr, o) { return flagTop(cr, saidOf(cr), lvChip(cr.level), chance(cr), o); }
   function html(cr, ctx) {
     var D = H.data || {}, e = (D.regions || {})[cr.id] || {}, h = { vhi: e.vhi ? (D.vhi || {})[e.vhi] : null, rain: e.rain ? (D.rain || {})[e.rain] : null, rain_note: e.rain_note }, s = cr.signals || {}, lv = FSCrop.colour[cr.level] ? cr.level : 'no_data';
-    var lvh = (window.FSSatCrops && FSSatCrops.lv(lv)) || '<span class="fsc-lv is-none"><i></i>' + esc(FSCrop.word[lv]) + '</span>';
+    var lvh = lvChip(lv);
     var rc = ctx.d && ctx.d.rain && (ctx.d.rain.regions || {})[cr.id], vg = ctx.d && ctx.d.veg && (ctx.d.veg.regions || {})[cr.id];
     M.cell = rc && rc.cell ? [rc.cell.center_lat, rc.cell.center_lon, rc.cell.size_deg] : null;
     var nm = ['soil', 'heat'].filter(function (k) { return !((s[k] || {}).basis === 'observed' && s[k].value_text); });
     /* ERA5 lines in the fold: only the readings the Why bullets did not already give. */
     var era = ['soil', 'heat'].filter(function (k) { return nm.indexOf(k) < 0 && !s[k].fired; }).map(function (k) { return '<li><em>' + cap(k) + '</em><span>' + era5Line(cr, k, ctx) + '</span></li>'; }).join('');
     var nmWhy = !cr.early_warning_row ? 'ERA5 is read only at the early-warning points' : ((ctx.d && ctx.d.eww && ctx.d.eww[cr.id] || {}).observed || {}).status === 'no_history' ? 'this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run)' : 'no ERA5 reading this run';
-    var F = window.FSEffect || {}, C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, said = F.noChance ? Object.assign({}, cr, { reason: F.noChance(cr.reason) }) : cr, im = C ? C.implication(said) : null, miss = [];
+    var F = window.FSEffect || {}, C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, said = saidOf(cr), im = C ? C.implication(said) : null, miss = [];
     if (nm.length) miss.push(nm.join(' and ') + ' (' + nmWhy + ')');
     var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level);
     var ch = chance(cr), like = F.likeHtml ? F.likeHtml(cr) : '';
@@ -360,5 +365,5 @@
     fit(); setTimeout(fit, 120);
     var fold = host.closest && host.closest('details'); if (fold) fold.addEventListener('toggle', function () { if (fold.open) fit(); });   /* the inset sits in the fold (round 6) */
   }
-  window.FSRegionView = { load: load, html: html, mount: mount, title: title, sub: sub };
+  window.FSRegionView = { load: load, html: html, lead: lead, chip: lvChip, mount: mount, title: title, sub: sub };
 })();

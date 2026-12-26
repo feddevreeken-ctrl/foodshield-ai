@@ -1542,7 +1542,7 @@ body {
 #map-wrap { flex: 1; position: relative; overflow: hidden; background: #14141a;
             display: flex; flex-direction: column; min-width: 0; }
 #map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
-/* Bar above the map (js/fs-now-strip.js), two text rows. Left the answer: big count, level counts, as-of date. Middle "Most at stake"
+/* Bar above the map (js/fs-now-strip.js), two text rows. Left the answer: big count, level counts, as-of date. Middle "Most stressed now"
    and "Also moving", one line each. Right the two selects. 2026-12-25: no boxed chips; what does not fit is left out whole. */
 #fs-now { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 32px; min-height: 64px; padding: 8px 16px 8px 20px; box-sizing: border-box;
   background: var(--bg1); border-bottom: 1px solid var(--b1); font: 400 12px/1.35 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--t2); }
@@ -1560,8 +1560,10 @@ body {
 #fs-now .fsn-chips:empty { display: none; }
 /* A row takes one line; an item that does not fit drops to a hidden second line, so no word is cut. Focus scrolls it into view. */
 #fs-now .fsn-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; height: 24px; min-width: 0; overflow: hidden; }
-#fs-now .fsn-gl { flex: none; width: 76px; line-height: 24px; color: var(--t3); white-space: nowrap; margin-right: -4px; }
-#fs-now .fsn-c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; max-width: calc(100% - 92px); box-sizing: border-box; border-radius: 3px;
+#fs-now .fsn-note { font-weight: 400; color: var(--t2); }
+#fs-now .fsn-note:hover { text-decoration: none; }
+#fs-now .fsn-gl { flex: none; width: 112px; line-height: 24px; color: var(--t3); white-space: nowrap; margin-right: -4px; }
+#fs-now .fsn-c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; max-width: calc(100% - 128px); box-sizing: border-box; border-radius: 3px;
   color: var(--t1); font: 500 12px/1 'Geist', sans-serif; text-decoration: none; white-space: nowrap; }
 #fs-now .fsn-c > .fsn-evt { overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 #fs-now .fsn-c:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -1572,19 +1574,21 @@ body {
 #fs-now .fsn-sels { display: flex; flex-direction: column; gap: 4px; flex: none; }
 #fs-now .fsn-sel { font-size: 12px; height: 24px; min-height: 24px; padding: 2px 22px 2px 8px; width: 116px; max-width: 100%; }
 #fs-now .fsn-num { font-variant-numeric: tabular-nums; }
-@media (min-width: 721px) and (max-width: 1399px) { #fs-now { column-gap: 16px; } #fs-now .fsn-gl { width: 70px; } #fs-now .fsn-pre { display: none; } #fs-now .fsn-sub { gap: 12px; } #fs-now .fsn-grp { column-gap: 14px; } }
+@media (min-width: 721px) and (max-width: 1399px) { #fs-now { column-gap: 16px; } #fs-now .fsn-gl { width: 108px; } #fs-now .fsn-pre { display: none; } #fs-now .fsn-sub { gap: 12px; } #fs-now .fsn-grp { column-gap: 14px; } }
 .rk-validation { margin-top: 4px; color: var(--t3); }
 .rk-validation .rk-val-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
 .rk-validation .fsn-num { font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; color: var(--t2); }
-/* 720px and below: the answer, then ONE sideways-scrolling line with a fade at the right edge, then the two selects 50/50. */
+/* 720px and below: the answer, the most stressed places, one sideways-scrolling line of events, then the two selects 50/50. */
 @media (max-width: 720px) {
   #fs-now { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 8px 14px; min-height: 0; max-width: 100%; overflow: hidden; contain: inline-size; }  /* contain: its own content no longer widens the page past the phone */
   #fs-now .fsn-top { flex-wrap: wrap; }
   #fs-now .fsn-sub { flex-wrap: wrap; gap: 4px 12px; }
-  #fs-now .fsn-chips { display: flex; flex-wrap: nowrap; gap: 16px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: 28px;
+  /* 2026-12-26: the most stressed places stand in full on their own lines; only "Also moving" still scrolls sideways. */
+  #fs-now .fsn-chips { gap: 0; }
+  #fs-now .fsn-grp-w { height: auto; gap: 0 16px; }
+  #fs-now .fsn-grp-e { flex-wrap: nowrap; height: 32px; gap: 0 16px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: 28px;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
-  #fs-now .fsn-chips::-webkit-scrollbar { display: none; }
-  #fs-now .fsn-grp { display: contents; }
+  #fs-now .fsn-grp-e::-webkit-scrollbar { display: none; }
   #fs-now .fsn-gl { width: auto; line-height: 32px; }
   #fs-now .fsn-c { height: 32px; max-width: none; }
   #fs-now .fsn-sels { flex-direction: row; gap: 8px; }
@@ -59077,7 +59081,7 @@ function fsReportMailHref() {
 <script src="js/fs-effect.js"></script><script src="js/fs-gap.js"></script><script src="js/fs-exposed.js"></script>  <!-- 2026-12-24: one effect row for every tab -->
 <script src="js/fs-sat-crops.js"></script>
 <script src="js/fs-sat-report.js"></script>
-<script src="js/fs-evidence.js"></script>
+<script src="js/fs-evidence.js"></script><script src="js/fs-country-report.js"></script>
 <script src="js/fs-region-view.js"></script>
 <!-- 2026-12-15 — Satellite mode right rail ("What the satellite says now") + the "What this means" text (js/fs-sat-rail.js). -->
 <script src="js/fs-sat-rail.js"></script>

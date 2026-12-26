@@ -2,7 +2,8 @@
    data/crop_signals.json gives each cause as one long sentence with its numbers inside. read() splits a sentence into a short
    headline and one measured row: what, the value, its normal and a bar. Nothing is worked out here that the sentence does not say;
    a sentence with an unknown shape is shown whole, so no cause can get lost.
-     window.FSEvidence = { read(clause), top(region) -> { head, rows }, rowsHtml(rows) } */
+     window.FSEvidence = { read(clause), top(region) -> { head, rows }, rowsHtml(rows), held(region) }
+   held(): why the level stands below what the readings alone reach (data.rules), so a strong cause never sits beside a Watch without a reason. */
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -46,10 +47,15 @@
     return { head: cap(t.replace(/\s*\([^)]*\)/g, '')), k: cap(t), whole: 1 };
   }
   /* The headline is the first cause that counts; every cause that counts gets a row. */
-  /* Healthy or usual readings and dry soil at harvest are in the sentence for completeness; they are no cause. */
-  var NOT = /^vegetation: favou?rable|usual for this region at this time|only wet soil counts/i;
+  /* Healthy or usual readings, dry soil at harvest and rain short of the line that sets a level are in the sentence for completeness; they
+     are no cause. A level that rests on the chance alone says so. */
+  var NOT = /^vegetation: favou?rable|usual for this region at this time|only wet soil counts|line that sets a level/i;
+  function byChance(r) {
+    var c = r.chance || {}; if (!c.tested || c.pct == null || c.usual_pct == null || !(RANK[r.level] > 0)) return null;
+    return { head: c.pct > c.usual_pct ? 'A poor harvest is ' + (c.pct - c.usual_pct < 10 ? 'a little ' : '') + 'more likely than usual' : 'No clear stress signal, but this crop often fails here', rows: [] };
+  }
   function top(r) {
-    var E = window.FSEffect, c = (E && E.clauses ? E.clauses(r.reason) : []).filter(function (t) { return !NOT.test(t); }); if (!c.length) return null;
+    var E = window.FSEffect, c = (E && E.clauses ? E.clauses(r.reason) : []).filter(function (t) { return !NOT.test(t); }); if (!c.length) return byChance(r);
     var rows = c.map(read), h = rows[0].head;
     /* The headline already says when the rain failed, so its row does not say it again. */
     if (rows[0].n === h) rows[0].n = '';
@@ -64,7 +70,20 @@
       return '<li><div class="fev-h"><span>' + esc(x.k) + '</span>' + (x.v ? '<span><b>' + esc(x.v) + '</b>' + (x.u ? ', normal ' + esc(x.u) : '') + '</span>' : '') + '</div>' + bar + (!rank && x.n ? '<p>' + esc(x.n) + '.</p>' : '') + '</li>';
     }).join('') + '</ul>' : '';
   }
-  window.FSEvidence = { read: read, top: top, rowsHtml: rowsHtml };
+  var RANK = { none: 0, watch: 1, warning: 2, alert: 3 };
+  function held(r) {
+    var c = r.chance || {}, u = c.usual_pct, W = window.FSCrop && FSCrop.word || {}, p = window.FSEffect && FSEffect.pctWord ? FSEffect.pctWord(c.pct) : c.pct + '%';
+    var REACH = (r.score || {}).lifted ? 'The readings and the models together reach ' : 'The readings alone reach ';   /* lifted: a forecast, drought index or El Niño effect added a step */
+    if (c.tested) {
+      if (r.level === 'watch' && c.level === 'none' && /^(warning|alert)$/.test(r.rule_level)) return REACH + W[r.rule_level] + '. The chance worked out from past seasons is ' + (u != null && c.pct <= u ? 'not above usual' : 'only a little above usual') + ', so the level is held at Watch.';
+      if (r.level === 'watch' && c.level === 'watch' && u != null && c.pct <= u) return 'This crop often fails here, so ' + p + ' is enough for Watch even though it is not above usual.';
+      return '';
+    }
+    if (!(RANK[r.rule_level] > RANK[r.level])) return '';
+    var why = c.why === 'too_early' ? 'Harvest is more than four months away, too early to say what they mean for it' : c.why === 'no_skill_crop' ? 'Past flags on this crop did no better than the usual chance' : '';
+    return REACH + W[r.rule_level] + '. ' + (why ? why + ', so the level stops at ' + W[r.level] + '.' : 'The level stops at ' + W[r.level] + ' because the chance of a poor harvest is not tested here.');
+  }
+  window.FSEvidence = { read: read, top: top, rowsHtml: rowsHtml, held: held };
   if (typeof document === 'undefined' || !document.head) return;
   var st = document.createElement('style'); st.id = 'fs-evidence-styles';
   st.textContent = '.fev{list-style:none;margin:16px 0 0;padding:0;}.fev li{padding:0 0 14px;}.fev li:last-child{padding-bottom:0;}.fev-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;font-size:13px;line-height:1.4;color:var(--t2);font-variant-numeric:tabular-nums;}.fev-h b{font-size:14px;font-weight:600;color:var(--t1);}' +
