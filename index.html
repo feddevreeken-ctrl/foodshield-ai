@@ -11,7 +11,7 @@
      country page renders with that country's name + score in the link preview. -->
 <!-- Pipeline count is also derived at runtime by updatePageTitle(); keep this
      static copy in step with data/source_manifest.json summary.total_sources. -->
-<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 83 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 86 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta name="theme-color" content="#0b0b0d">
 <!-- middleware.js rewrites the title, description, og:* and twitter:* tags below and adds
      the canonical for each page path, from seo.json; updatePageTitle() keeps them in step
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoodShield">
 <meta property="og:title" content="FoodShield: food intelligence platform for global food risk">
-<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 193 countries + 50 US states and 83 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 86 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta property="og:url" content="https://www.foodshield.nl/">
 <meta property="og:image" content="https://www.foodshield.nl/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FoodShield: food intelligence platform for global food risk">
-<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 193 countries + 50 US states across 83 public pipelines.">
+<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 86 public pipelines.">
 <meta name="twitter:image" content="https://www.foodshield.nl/og-image.png">
 <meta name="twitter:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
 
@@ -47,7 +47,7 @@
       "@id": "https://www.foodshield.nl/#website",
       "url": "https://www.foodshield.nl/",
       "name": "FoodShield",
-      "description": "Open-data food-security risk dashboard tracking 193 countries + 50 US states across 83 public pipelines.",
+      "description": "Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 86 public pipelines.",
       "inLanguage": "en",
       "publisher": { "@id": "https://www.foodshield.nl/#org" }
     },
@@ -70,7 +70,7 @@
     {
       "@type": "Dataset",
       "name": "FoodShield Food Disruption Risk Score (FDRS)",
-      "description": "Composite food-security risk index for 193 countries + 50 US states. Observations and operational feeds refresh automatically through the day; fitted research models are versioned and rebuilt separately when inputs or methodology change.",
+      "description": "Composite food-security risk index for 214 countries and territories + 50 US states. Observations and operational feeds refresh automatically through the day; fitted research models are versioned and rebuilt separately when inputs or methodology change.",
       "url": "https://www.foodshield.nl/",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "isAccessibleForFree": true,
@@ -21006,6 +21006,9 @@ function showLiveStatusDialog() {
 // What each source feeds — narrative descriptions to help reviewers connect
 // a JSON file back to the user-facing surface. Keyed by manifest source-key.
 const DATASTATUS_FEEDS = {
+  comtrade_imports: 'who a country buys a crop from, where its own customs filing is newer than FAOSTAT',
+  storm_regions: 'cyclone wind over growing regions, shown beside the crop level and never part of it',
+  trade_policy_reports: 'export measures as AMIS reports them each month; never shown as in force',
   wfp_country: 'currency falls and child wasting and stunting; the live part of the risk score',
   ipc: 'people in food crisis or worse (IPC phase 3+) in the country report',
   worldbank_wdi: 'yearly World Bank figures behind the risk score',
@@ -26926,7 +26929,7 @@ window.addEventListener('popstate', () => {
 const SITE_URL = 'https://www.foodshield.nl';
 /* TAB_SEO:BEGIN generated by scripts/build_seo.py from seo.json; edit seo.json, not these lines */
 const TAB_SEO = {
-  global: ["FoodShield: food intelligence platform for global food risk", "How exposed each country's food supply is to trade, climate and conflict shocks, for 193 countries and 50 US states, every figure sourced and dated."],
+  global: ["FoodShield: food intelligence platform for global food risk", "How exposed each country's food supply is to trade, climate and conflict shocks: 214 countries and territories and 50 US states, sourced and dated."],
   elnino: ["El Niño 2026 and the food supply · FoodShield", "The 2026-27 El Niño traced from the Pacific to harvests, shipping lanes and food prices, from NOAA, BoM and FAO data, observed and modelled kept apart."],
   ensorain: ["El Niño and rain: where it shifts, and now · FoodShield", "Where published studies find El Niño shifts rain, beside the rain CHIRPS measured over the main crop belts in the last 30 days."],
   ensoharvest: ["El Niño and harvests: crops at risk · FoodShield", "Which harvests past El Niños hit hardest, fitted on FAOSTAT yields since 1961, with the volume at stake and the countries that would need to import more."],
@@ -26934,14 +26937,14 @@ const TAB_SEO = {
   ensomoney: ["El Niño and food prices · FoodShield", "Staple food prices in countries El Niño has hit before, from FAO GIEWS and the World Bank, beside the price paths of past El Niños."],
   ensolive: ["El Niño impacts reported now · FoodShield", "Floods, droughts and export decisions reported during the 2026-27 El Niño, from GDACS, ReliefWeb and agency bulletins, mapped by country."],
   ensomech: ["How El Niño works · FoodShield", "How El Niño works across the Pacific: trade winds, the Walker circulation, the warm pool and upwelling, each step shown with this week's readings."],
-  country: ["Country food-security reports · FoodShield", "Trade dependency, climate exposure, governance and conflict indicators for 193 countries and 50 US states, each figure with its source and date."],
+  country: ["Country food-security reports · FoodShield", "Trade dependency, climate, governance and conflict indicators for 214 countries and territories and 50 US states, each with its source and date."],
   commodities: ["Staple crops: who depends on whom · FoodShield", "Producers, importers and supplier concentration for staple crops, from FAOSTAT bilateral trade and USDA supply data."],
   disturbances: ["Live food-supply disturbances · FoodShield", "Hazards, conflict and export restrictions that touch food supply, from GDACS, ReliefWeb and HDX, scheduled every six hours."],
-  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions where satellite readings point to a poor harvest; a forecast only raises a level one step. Each level has a written rule, source and date."],
+  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions under stress in four steps: Watch, Monitor, Warning, Alert. Each has a written rule, a source, a date and its record on past harvests."],
   gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
   scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
-  score: ["Rankings: every country by food disruption risk · FoodShield", "All 193 countries ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
+  score: ["Rankings: every country by food disruption risk · FoodShield", "All 214 countries and territories ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
   compare: ["Compare countries' food-supply risk · FoodShield", "Pin up to four countries to see their risk scores, score components and sourced indicators side by side."],
   news: ["Trade news: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade corridors they touch. Headlines are publisher claims; corridor volume are sourced."],
   companies: ["Where food and fertilizer companies source · FoodShield", "Sourcing countries of major grain traders and fertilizer producers, taken from each company's own annual reports and filings, with citations."],
@@ -26972,7 +26975,7 @@ function updatePageTitle() {
   // <meta> tags this function overwrites. Read it from the manifest we already
   // load; fall back to naming no number rather than shipping a stale one.
   const _pipes = Number(LIVE?.manifest?.summary?.total_sources) || null;
-  let desc = `Open-data food-security risk dashboard tracking 193 countries + 50 US states across ${_pipes ? _pipes + ' public pipelines' : 'the FoodShield public pipelines'}. FDRS scores, climate vulnerability, trade dependency, live disturbances.`;
+  let desc = `Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across ${_pipes ? _pipes + ' public pipelines' : 'the FoodShield public pipelines'}. FDRS scores, climate vulnerability, trade dependency, live disturbances.`;
   const _seo = s.tab && TAB_SEO[s.tab];
   if (_seo) { title = _seo[0]; desc = _seo[1]; }
   if (s.country) {

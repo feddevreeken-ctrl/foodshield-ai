@@ -1004,6 +1004,8 @@ def infer_status(spec, envelope, count, period):
     if count == 0:
         if spec["mode"] == "manual":
             return "degraded", "manual source has no rows"
+        if spec["file"] == "storm_regions.json" and isinstance(meta.get("storms_read"), int):
+            return "ok", f"no storm wind over a growing region ({meta['storms_read']} storms read)"
         return "degraded", "empty payload"
     # One rule for every hand-built file: it is a curated snapshot, not a healthy feed.
     if spec["mode"] == "manual":

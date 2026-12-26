@@ -127,7 +127,7 @@ def main():
             q[10][lead] = [round(1000 * float(res[0][n])), round(1000 * float(res[2][n])), *past.get((k, y), [None, None]),
                            *readings(r, crop, cal_of[k], H.months(cal_of[k], y, lead), lead, wx.at(r["lat"], r["lon"]), rank[key(r)]), int(d[0][i][1] >= 0)]
         print(lead, len(ids), "seasons", len(past), "judged from earlier years", flush=True)
-    body = {"_meta": {"hand_run": True, "columns": COLUMNS,
+    body = {"_meta": {"hand_run": True, "next_review_due": date.today().replace(year=date.today().year + 1, day=min(date.today().day, 28)).isoformat(), "columns": COLUMNS,
                       "reads": "0 to 4 months before the harvest starts: chance and usual chance (per mille; tested in six-year blocks), the same judged from earlier years only (2013 on), rank of "
                                "plant health for the week, dry points of the month, worst dry points of the key months so far, hot (0/1), plant health of the last three months at or above usual (0/1)",
                       "source": "Yields: official state and province statistics as in build_harvest_chance.py. Plants: NOAA STAR VHI. Rain: NOAA PREC/L, 2.5 degrees. Heat and water need: NASA POWER "

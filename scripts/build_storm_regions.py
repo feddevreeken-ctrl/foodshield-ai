@@ -64,12 +64,12 @@ def main():
     try:
         r = http_get(LIST, params={"eventlist": "TC", "alertlevel": "Green;Orange;Red", "fromDate": (today - timedelta(days=DAYS)).isoformat(),
                                    "pageSize": 100, "pageNumber": 1}, timeout=40)
-        storms = [] if r.status_code == 204 or not r.text.strip() else r.json().get("features") or []   # 204 = no storm
+        storms = [] if r.status_code == 204 else r.json().get("features") or []   # 204 = no storm
         out: dict = {}
         for s in storms:
             p = s["properties"]
             geo = http_get(p["url"]["geometry"], timeout=60)
-            feats = [] if geo.status_code == 204 or not geo.text.strip() else geo.json().get("features") or []
+            feats = [] if geo.status_code == 204 else geo.json().get("features") or []
             for rid, w in winds_over(regions, feats).items():
                 out.setdefault(rid, []).append({"name": p.get("eventname") or p.get("name"), "wind_kmh": w, "from": p["fromdate"][:10], "to": p["todate"][:10],
                                                 "ongoing": date.fromisoformat(p["todate"][:10]) >= today - timedelta(days=1), "alert": p.get("alertlevel"),

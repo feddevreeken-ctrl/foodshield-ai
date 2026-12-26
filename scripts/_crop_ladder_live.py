@@ -8,6 +8,7 @@ import _harvest_chance as HC
 
 STEP_DAYS = 28                                         # "about four weeks earlier"
 DRY_SEASON_MM = 15                                     # a normal of less rain than this in 30 days is a dry season
+BETTER = "Better at this reading; the level comes down after a second better one."
 CHANCE_CLASS = {"off_season", "no_reading"}            # crop and country are tested; only this season or this week is not read
 
 
@@ -100,7 +101,7 @@ def why_b(reads, step, capped, planting=False):
             side = name if side == "plants" else side
     if not step:
         return None, None
-    held = "Better at this reading; the level comes down after a second better one."
+    held = BETTER
     if not bits:
         return held, side
     s = "; ".join(bits)
@@ -131,7 +132,8 @@ def assess(c):
         c = {**c, **c["closed"]}
         cal, ch = c["cal"], c["ch"]
         why = ch and ch.get("why")
-    if ch and (ch["tested"] or closed and why in CHANCE_CLASS):
+    known = c["ref"] and (c["ref"]["by_crop"].get(c["crop"]) or {}).get("works") and c["iso"] not in c["ref"]["no_skill_countries"]      # "no_reading" is set before the crop is looked up
+    if ch and (ch["tested"] or closed and why in CHANCE_CLASS and known):
         year, lead = (HC.closed_year(cal, today), 0) if closed else (ch["year"], ch["lead"])
         reads = HC.season_reads(c["ref"], c["z"], cal, c["sensitive"], year, lead, c["crop"], c["rid"])
         if closed and reads[-1] is None:       # the harvest month is not read yet: the month before stands
@@ -144,13 +146,16 @@ def assess(c):
                 return finish({**out, "level": "season_result", "result": CL.STEPS[step]})
             if not step and p > u and CL.route_b(reads_b(c, c["veg_day"], c["season_start"]), c["crop"]) >= 3:
                 return finish({**out, "level": "watch", "hazard": "plants", "step_reason": "The readings look bad, but the tested chance of a poor harvest is hardly above usual."})
-            seen = "The reading before said so too." if step >= 3 else "Not yet confirmed by a second reading." if step == 2 else ""
+            if step and CL.raw_a(reads[-1], reads[-2] if len(reads) > 1 else None) < step:
+                seen = BETTER
+            else:
+                seen = "The reading before said so too." if step >= 3 else "Not yet confirmed by a second reading." if step == 2 else ""
             return finish({**out, "level": CL.STEPS[step], "one_signal": False, "step_reason": f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. {seen}".strip() if step else None})
         if closed:
             return finish({**base, "level": "not_in_season"})
     just_sown = why == "no_reading" and not c["last"] and c["season_start"] and (today - c["season_start"]).days <= 45 and c["veg_day"]
     if why == "no_reading" and not just_sown or c["rule"] == "no_data":      # losing a reading never raises a level: the last one stands for 21 days
-        lv, day = c["last"] or ("no_data", None)
+        lv, day = c["last"] or ("not_in_season" if closed else "no_data", None)
         return finish({**base, "route": "A" if why == "no_reading" else "B", "level": lv, "held_from": day})
     if closed:
         first = date(HC.closed_year(cal, today), cal["harvest"][0], 1)
@@ -162,6 +167,8 @@ def assess(c):
         return finish({**base, "level": "season_result", "result": CL.STEPS[step], "year": first.year, "hazard": why_b(reads, step, False)[1]})
     reads = reads_b(c, c["veg_day"] or today, c["season_start"])
     step = CL.route_b(reads, c["crop"], c["proven_country"], st == "planting")
+    if not c["rain_rec"] and c["last"] and (CL.STEP.get(c["last"][0]) or 0) > step:      # no rain reading is not a normal rain reading: the last level stands for 21 days
+        return finish({**base, "level": c["last"][0], "held_from": c["last"][1]})
     if step == 3 and not reads[-1]["frost"] and not CL.in_key(c["crop"], (cal["harvest"][0] - today.month) % 12, (today.month - cal["plant"][0]) % 12):
         step = 2                               # outside the months that decide the yield the crop can still recover
     if cal.get("disputed"):                    # sources disagree on the season: the stage may be wrong

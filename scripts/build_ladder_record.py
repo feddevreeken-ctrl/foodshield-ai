@@ -34,7 +34,10 @@ def step_of(row, lead, late, route):
         return None if got[-1] is None else CL.route_a(got, before_harvest=lead > 0)
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]
-    return CL.route_b(got, crop, not no_skill)
+    if lead == 0:
+        return None                 # in its harvest month a crop shows the season's result, never a new route B step
+    step = CL.route_b(got, crop, not no_skill)
+    return 2 if step == 3 and CL.KEY[crop] != "p" and not CL.in_key(crop, lead, 0) else step      # as _crop_ladder_live.assess: outside the key months the crop can recover
 
 
 def table(cases):
@@ -116,7 +119,7 @@ def main():
         doc = json.load(fh)
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
-                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days"},
+                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting"},
            **record(doc["rows"]), "page": for_page(doc["rows"])}
     (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
     for route in "ab":

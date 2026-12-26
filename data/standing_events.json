@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T04:00:33.153429+00:00",
+    "generated_at": "2026-12-26T09:30:30.462342+00:00",
     "source": "Derived (no network): data/ipc.json, fews.json, giews_crea.json, hapi_conflict.json, asap.json, gdacs.json, fpma_prices.json, hapi_idps.json",
-    "notes": "Rule-based standing crises for the Disturbances board; every sentence is one feed row with its source and date. Rules:\n(points):\n  ipc_famine    IPC/CH (data/ipc.json): any population in Phase 5, analysis period not yet ended        3\n  ipc_crisis    IPC/CH: Phase 3+ share >= 25% of the analysed population and >= 1 million people,\n                analysis period not yet ended                                                          2\n  fews          FEWS NET (data/fews.json): current phase 4 (Emergency) or 5 (Famine), period <= 9 months\n                old                                                                             2 (5 -> 3)\n  giews         FAO GIEWS (data/giews_crea.json): on the external-assistance list as \"exceptional\n                shortfall\" or \"widespread lack of access\"                                              1\n  conflict      ACLED via HDX HAPI (data/hapi_conflict.json): >= 500 conflict deaths in the window\n                (>= 2,000 -> 2 points)                                                               1-2\n  crop          JRC ASAP (data/asap.json): \"major hotspot\"                                             1\n  drought       GDACS (data/gdacs.json): current drought alert, Orange or Red, naming the country\n                among at most 10 affected countries                                                    1\n  prices        FAO GIEWS FPMA (data/fpma_prices.json): staple price >= 50% above a year earlier,\n                month within the last 4 months                                                         1\n  displacement  HDX HAPI (data/hapi_idps.json): >= 1 million internally displaced, round within 24 months 1\n\nA country is a standing crisis when it has at least one hunger signal (ipc_famine, ipc_crisis, fews, giews) and\n3 points or more, or an IPC Phase 5 population on its own. Severity: critical with Phase 5 (IPC or FEWS) or 6+\npoints; high with 4-5 points; otherwise medium. The card type follows the strongest signal family. At most 14 cards,\nmost points first.",
+    "notes": "Rule-based standing crises for the Disturbances board; every sentence is one feed row with its source and date. Rules:\n(points):\n  ipc_famine    IPC/CH (data/ipc.json): any population in Phase 5, analysis period not yet ended        3\n  ipc_crisis    IPC/CH: Phase 3+ share >= 25% of the analysed population and >= 1 million people,\n                analysis period not yet ended                                                          2\n  fews          FEWS NET (data/fews.json): country phase 4 (Emergency) or worse, or any area in 5 (Famine), period <= 9 months\n                old                                                                             2 (5 -> 3)\n  giews         FAO GIEWS (data/giews_crea.json): on the external-assistance list as \"exceptional\n                shortfall\" or \"widespread lack of access\"                                              1\n  conflict      ACLED via HDX HAPI (data/hapi_conflict.json): >= 500 conflict deaths in the window\n                (>= 2,000 -> 2 points)                                                               1-2\n  crop          JRC ASAP (data/asap.json): \"major hotspot\"                                             1\n  drought       GDACS (data/gdacs.json): current drought alert, Orange or Red, naming the country\n                among at most 10 affected countries                                                    1\n  prices        FAO GIEWS FPMA (data/fpma_prices.json): staple price >= 50% above a year earlier,\n                month within the last 4 months                                                         1\n  displacement  HDX HAPI (data/hapi_idps.json): >= 1 million internally displaced, round within 24 months 1\n\nA country is a standing crisis when it has at least one hunger signal (ipc_famine, ipc_crisis, fews, giews) and\n3 points or more, or an IPC Phase 5 population on its own. Severity: critical with Phase 5 (IPC or FEWS) or 6+\npoints; high with 4-5 points; otherwise medium. The card type follows the strongest signal family. At most 14 cards,\nmost points first.",
     "version": "v23",
     "status": "ok"
   },
@@ -16,7 +16,7 @@
       "iso": "SDN",
       "lat": 15.5,
       "lng": 32.56,
-      "detail": "71,424 people in IPC Phase 5 (Catastrophe); 4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed). Source: IPC/CH (IPC - Jan 2026, period Oct 2026 - Jan 2027 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/sudan. 4,634 conflict deaths and 1,169 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (conflict, high food prices). Source: FAO GIEWS, List of November 2026. JRC ASAP rates it a major agricultural hotspot (16 crop and 14 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. Staple food prices +307% on a year earlier (Millet, Sorghum, Wheat (flour); median of 21 series, 2026-11). Source: FAO GIEWS FPMA. 8.6 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "71,424 people in IPC Phase 5 (Catastrophe); 4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed, 16% of the population); 19.5 million nationwide in the last full analysis (Feb 2026 - May 2026 (Current)). Source: IPC/CH (IPC - Jan 2026, period Oct 2026 - Jan 2027 (2nd Projection), via WFP HungerMap). FEWS NET classifies it at Phase 4 (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/sudan. 4,634 conflict deaths and 1,169 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (conflict, high food prices). Source: FAO GIEWS, List of November 2026. JRC ASAP rates it a major agricultural hotspot (16 crop and 14 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. Staple food prices +305% on a year earlier (Millet, Sorghum, Wheat (flour); median of 22 series, 2026-11). Source: FAO GIEWS FPMA. 8.6 million people internally displaced (round of 2026-10-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
       "date": "2026-12-26",
       "live": true,
@@ -34,7 +34,7 @@
         "Sorghum",
         "Wheat (flour)"
       ],
-      "peopleAffected": "4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed), 71,424 in Phase 5",
+      "peopleAffected": "4.9 million in IPC Phase 3 or worse (59% of the 8.3 million analysed, 16% of the population); 19.5 million nationwide in the last full analysis (Feb 2026 - May 2026 (Current)), 71,424 in Phase 5",
       "signals": [
         {
           "key": "ipc_famine",
@@ -76,7 +76,7 @@
       "iso": "SSD",
       "lat": 4.85,
       "lng": 31.58,
-      "detail": "152,035 people in IPC Phase 5 (Catastrophe); 7.3 million in IPC Phase 3 or worse (48% of the 15.1 million analysed). Source: IPC/CH (IPC - Oct 2026, period Dec 2026 - Mar 2027 (Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 1,026 conflict deaths and 390 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "detail": "152,035 people in IPC Phase 5 (Catastrophe); 7.3 million in IPC Phase 3 or worse (48% of the 15.1 million analysed). Source: IPC/CH (IPC - Oct 2026, period Dec 2026 - Mar 2027 (Projection), via WFP HungerMap). FEWS NET classifies it at Phase 4 (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/south-sudan. FAO GIEWS lists it as requiring external assistance: widespread lack of access (economic downturn, conflict, floods). Source: FAO GIEWS, List of November 2026. 1,026 conflict deaths and 390 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. JRC ASAP rates it a major agricultural hotspot (5 crop and 4 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11. 2.0 million people internally displaced (round of 2025-02-28). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
       "date": "2026-12-26",
       "live": true,
@@ -120,54 +120,6 @@
       "points": 9
     },
     {
-      "id": "standing_HTI",
-      "type": "famine",
-      "severity": "critical",
-      "title": "Standing crisis: Haiti (hunger, conflict)",
-      "country": "Haiti",
-      "iso": "HTI",
-      "lat": 18.55,
-      "lng": -72.34,
-      "detail": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed). Source: IPC/CH (Analyse de l'insécurité alimentaire aiguë - HT septembre 2026 - Oct 2026, period Sep 2026 - Feb 2027 (Current), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/haiti. FAO GIEWS lists it as requiring external assistance: widespread lack of access (civil insecurity, adverse weather conditions, high food prices). Source: FAO GIEWS, List of November 2026. 1,044 conflict deaths and 385 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. 1.5 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
-      "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
-      "date": "2026-12-26",
-      "live": true,
-      "derived": true,
-      "affectedISOs": [
-        "HTI"
-      ],
-      "affectedLabels": [
-        "Haiti: conflict, displacement, fews, giews, ipc_crisis (7 points under the written rules)"
-      ],
-      "duration": "IPC analysis period: Sep 2026 - Feb 2027 (Current).",
-      "foodImpact": "JRC ASAP assessment 2026-11-11: In November, the harvest period of the main cycle of rice and the second cycle of maize should be concluded constrained by El Niño‑related dry conditions. The third cycle of maize and rice should enter the sowing stage and the sorghum cycle should enter in the harvest stage. Rainfall in the past month has been generally average to above average, benefitting the third cycle crops and sorghum, but insecurity remains the primary driver of the crisis as expanding armed group activity continues to disrupt livelihoods, agricultural production, markets and access to food and essential services.A new IPC analysis indicates that 53% of the population in Haiti, 5.94 million people will face acute food insecurity at Crisis or worse level (IPC Phase 3 or above) through February 2027, to possibly raise to 6.35 million in the projection period of March - May 2027. with 1.8 million in Emergency phase (IPC Phase 4) ([https://www.ipcinfo.org/ipc-country-analysis/details-map/en/c/1165477/?iso3=HTI] IPC). The [https://agricultural-production-hotspots.ec.europa.eu/seasonal_forecast.php?sfreg=north_america\" target=\"_blank] Copernicus C3S Multimodel forecast, there is a high probability that conditions will be wetter than normal through the end of the year and beginning of 2027.",
-      "commoditiesAffected": [],
-      "peopleAffected": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed)",
-      "signals": [
-        {
-          "key": "ipc_crisis",
-          "points": 2
-        },
-        {
-          "key": "fews",
-          "points": 2
-        },
-        {
-          "key": "giews",
-          "points": 1
-        },
-        {
-          "key": "conflict",
-          "points": 1
-        },
-        {
-          "key": "displacement",
-          "points": 1
-        }
-      ],
-      "points": 7
-    },
-    {
       "id": "standing_SOM",
       "type": "famine",
       "severity": "critical",
@@ -176,7 +128,7 @@
       "iso": "SOM",
       "lat": 2.04,
       "lng": 45.34,
-      "detail": "5.3 million in IPC Phase 3 or worse (27% of the 19.8 million analysed). Source: IPC/CH (IPC - Nov 2026, period Oct 2026 - Dec 2026 (Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/somalia. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (floods, high food prices, civil insecurity). Source: FAO GIEWS, List of November 2026. 1,858 conflict deaths and 1,506 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. JRC ASAP rates it a major agricultural hotspot (1 crop and 1 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11.",
+      "detail": "5.3 million in IPC Phase 3 or worse (27% of the 19.8 million analysed). Source: IPC/CH (IPC - Nov 2026, period Oct 2026 - Dec 2026 (Projection), via WFP HungerMap). FEWS NET classifies 54 of 217 areas at Phase 4 or worse (Oct 2026). Source: FEWS NET Data Warehouse, https://fews.net/somalia. FAO GIEWS lists it as requiring external assistance: exceptional shortfall in aggregate food production/supplies (floods, high food prices, civil insecurity). Source: FAO GIEWS, List of November 2026. 1,858 conflict deaths and 1,506 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. JRC ASAP rates it a major agricultural hotspot (1 crop and 1 rangeland warning areas). Source: JRC ASAP, assessment 2026-11-11.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
       "date": "2026-12-26",
       "live": true,
@@ -224,7 +176,7 @@
       "iso": "YEM",
       "lat": 15.37,
       "lng": 44.19,
-      "detail": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed). Source: IPC/CH (IPC - Apr 2026, period Oct 2026 - Dec 2026 (2nd Projection), via WFP HungerMap). FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/yemen. 12,121 conflict deaths and 6,321 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic deterioration). Source: FAO GIEWS, List of November 2026.",
+      "detail": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed, 25% of the population); 18.1 million nationwide in the last full analysis (Sep 2025 - Feb 2026 (Projection)). Source: IPC/CH (IPC - Apr 2026, period Oct 2026 - Dec 2026 (2nd Projection), via WFP HungerMap). FEWS NET classifies 74 of 145 areas at Phase 4 or worse (Oct 2026). Source: FEWS NET Data Warehouse, https://fews.net/yemen. 12,121 conflict deaths and 6,321 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, economic deterioration). Source: FAO GIEWS, List of November 2026.",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
       "date": "2026-12-26",
       "live": true,
@@ -238,7 +190,7 @@
       "duration": "IPC analysis period: Oct 2026 - Dec 2026 (2nd Projection).",
       "foodImpact": "JRC ASAP assessment 2026-11-11: In Yemen, in the highlands, harvest of kharif cereals (sorghum, millet) and summer wheat is close to completion and prospects are good thanks to average to above average crop biomass (Ibb, Dhamar, Sana’A, part of Hajjah) while in the Coastal areas (Al Hodeidah, Hajjah, Ta’Iz), the bulk of the sorghum and millet harvest will start in December with also favourable prospects. In the Eastern Plateau (Al Jawf, the main wheat producing governorate) wheat growth has started with delay with respect to previous seasons. \nFood insecurity remains high with about 18 million food insecure people out of 40 million people according to [https://www.wfp.org/countries/yemen] WFP, mainly as a result of the economic freefall, conflict and trade disruption and a strong aid reduction (see [https://www.democracynow.org/2026/12/3/yemen_jan_egeland_humanitarian_crisis] interview of Jan Egeland, the secretary general of the Norwegian Refugee Council).",
       "commoditiesAffected": [],
-      "peopleAffected": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed)",
+      "peopleAffected": "5.4 million in IPC Phase 3 or worse (51% of the 10.5 million analysed, 25% of the population); 18.1 million nationwide in the last full analysis (Sep 2025 - Feb 2026 (Projection))",
       "signals": [
         {
           "key": "ipc_crisis",
@@ -260,36 +212,32 @@
       "points": 7
     },
     {
-      "id": "standing_NGA",
+      "id": "standing_HTI",
       "type": "famine",
-      "severity": "critical",
-      "title": "Standing crisis: Nigeria (hunger, conflict)",
-      "country": "Nigeria",
-      "iso": "NGA",
-      "lat": 9.06,
-      "lng": 7.49,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/nigeria. 4,516 conflict deaths and 3,067 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, macroeconomic challenges, adverse weather conditions). Source: FAO GIEWS, List of November 2026. 2.4 million people internally displaced (round of 2026-03-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "severity": "high",
+      "title": "Standing crisis: Haiti (hunger, conflict)",
+      "country": "Haiti",
+      "iso": "HTI",
+      "lat": 18.55,
+      "lng": -72.34,
+      "detail": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed). Source: IPC/CH (Analyse de l'insécurité alimentaire aiguë - HT septembre 2026 - Oct 2026, period Sep 2026 - Feb 2027 (Current), via WFP HungerMap). FAO GIEWS lists it as requiring external assistance: widespread lack of access (civil insecurity, adverse weather conditions, high food prices). Source: FAO GIEWS, List of November 2026. 1,044 conflict deaths and 385 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. 1.5 million people internally displaced (round of 2026-07-31). Source: HDX HAPI (IOM DTM / UNHCR).",
       "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
       "date": "2026-12-26",
       "live": true,
       "derived": true,
       "affectedISOs": [
-        "NGA"
+        "HTI"
       ],
       "affectedLabels": [
-        "Nigeria: conflict, displacement, fews, giews (6 points under the written rules)"
+        "Haiti: conflict, displacement, giews, ipc_crisis (5 points under the written rules)"
       ],
-      "duration": "No end date: listed while the feeds keep meeting the rules.",
-      "foodImpact": "JRC ASAP assessment 2026-11-11: At the end of the main 2026 cropping season, poor end-of-season biomass conditions are observed across the Middle Belt and the North East, affecting particularly Niger, Adamawa, Bauchi,\n Kaduna, Plateau, Nasarawa, Borno and Gombe. Similarly, poor pastoral conditions are present across parts of the Middle Belt, Northeast, and Northwest, where about 30% to 45% of the active rangeland area is affected by a greenness anomaly. According to a report from the Foreign Agricultural Service (FAS) of the US Department of Agriculture, Nigeria’s wheat, corn, and rice production for 2026-27 is projected to drop by 8%, 5%, and 6% respectively due to rising input costs, rural insecurity, and reduced farmer incentives ([https://www.world-grain.com/articles/23294-nigeria-expects-lower-wheat-rice-and-corn-production] World Grain). Similarly, poor pastoral conditions are observed across parts of the North West, Middle Belt, and North East, affecting Kebbi, Niger, Bauchi, Gombe, and Adamawa. Consequently, pastures are projected to deplete starting in February 2027, and as early as January in the north, while insecurity and grazing bans are expected to restrict typical north-to-south livestock migration ([https://fews.net/west-africa/nigeria/food-security-outlook/october-2026] FEWS NET (October 2026)).",
+      "duration": "IPC analysis period: Sep 2026 - Feb 2027 (Current).",
+      "foodImpact": "JRC ASAP assessment 2026-11-11: In November, the harvest period of the main cycle of rice and the second cycle of maize should be concluded constrained by El Niño‑related dry conditions. The third cycle of maize and rice should enter the sowing stage and the sorghum cycle should enter in the harvest stage. Rainfall in the past month has been generally average to above average, benefitting the third cycle crops and sorghum, but insecurity remains the primary driver of the crisis as expanding armed group activity continues to disrupt livelihoods, agricultural production, markets and access to food and essential services.A new IPC analysis indicates that 53% of the population in Haiti, 5.94 million people will face acute food insecurity at Crisis or worse level (IPC Phase 3 or above) through February 2027, to possibly raise to 6.35 million in the projection period of March - May 2027. with 1.8 million in Emergency phase (IPC Phase 4) ([https://www.ipcinfo.org/ipc-country-analysis/details-map/en/c/1165477/?iso3=HTI] IPC). The [https://agricultural-production-hotspots.ec.europa.eu/seasonal_forecast.php?sfreg=north_america\" target=\"_blank] Copernicus C3S Multimodel forecast, there is a high probability that conditions will be wetter than normal through the end of the year and beginning of 2027.",
       "commoditiesAffected": [],
-      "peopleAffected": "",
+      "peopleAffected": "5.9 million in IPC Phase 3 or worse (53% of the 11.2 million analysed)",
       "signals": [
         {
-          "key": "fews",
-          "points": 2
-        },
-        {
-          "key": "conflict",
+          "key": "ipc_crisis",
           "points": 2
         },
         {
@@ -297,11 +245,15 @@
           "points": 1
         },
         {
+          "key": "conflict",
+          "points": 1
+        },
+        {
           "key": "displacement",
           "points": 1
         }
       ],
-      "points": 6
+      "points": 5
     },
     {
       "id": "standing_PSG",
@@ -338,6 +290,46 @@
         },
         {
           "key": "conflict",
+          "points": 1
+        }
+      ],
+      "points": 4
+    },
+    {
+      "id": "standing_NGA",
+      "type": "conflict",
+      "severity": "high",
+      "title": "Standing crisis: Nigeria (hunger, conflict)",
+      "country": "Nigeria",
+      "iso": "NGA",
+      "lat": 9.06,
+      "lng": 7.49,
+      "detail": "4,516 conflict deaths and 3,067 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26. FAO GIEWS lists it as requiring external assistance: widespread lack of access (conflict, macroeconomic challenges, adverse weather conditions). Source: FAO GIEWS, List of November 2026. 2.4 million people internally displaced (round of 2026-03-31). Source: HDX HAPI (IOM DTM / UNHCR).",
+      "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
+      "date": "2026-12-26",
+      "live": true,
+      "derived": true,
+      "affectedISOs": [
+        "NGA"
+      ],
+      "affectedLabels": [
+        "Nigeria: conflict, displacement, giews (4 points under the written rules)"
+      ],
+      "duration": "No end date: listed while the feeds keep meeting the rules.",
+      "foodImpact": "JRC ASAP assessment 2026-11-11: At the end of the main 2026 cropping season, poor end-of-season biomass conditions are observed across the Middle Belt and the North East, affecting particularly Niger, Adamawa, Bauchi,\n Kaduna, Plateau, Nasarawa, Borno and Gombe. Similarly, poor pastoral conditions are present across parts of the Middle Belt, Northeast, and Northwest, where about 30% to 45% of the active rangeland area is affected by a greenness anomaly. According to a report from the Foreign Agricultural Service (FAS) of the US Department of Agriculture, Nigeria’s wheat, corn, and rice production for 2026-27 is projected to drop by 8%, 5%, and 6% respectively due to rising input costs, rural insecurity, and reduced farmer incentives ([https://www.world-grain.com/articles/23294-nigeria-expects-lower-wheat-rice-and-corn-production] World Grain). Similarly, poor pastoral conditions are observed across parts of the North West, Middle Belt, and North East, affecting Kebbi, Niger, Bauchi, Gombe, and Adamawa. Consequently, pastures are projected to deplete starting in February 2027, and as early as January in the north, while insecurity and grazing bans are expected to restrict typical north-to-south livestock migration ([https://fews.net/west-africa/nigeria/food-security-outlook/october-2026] FEWS NET (October 2026)).",
+      "commoditiesAffected": [],
+      "peopleAffected": "",
+      "signals": [
+        {
+          "key": "conflict",
+          "points": 2
+        },
+        {
+          "key": "giews",
+          "points": 1
+        },
+        {
+          "key": "displacement",
           "points": 1
         }
       ],
@@ -526,42 +518,6 @@
         },
         {
           "key": "giews",
-          "points": 1
-        }
-      ],
-      "points": 3
-    },
-    {
-      "id": "standing_MLI",
-      "type": "famine",
-      "severity": "medium",
-      "title": "Standing crisis: Mali (hunger, conflict)",
-      "country": "Mali",
-      "iso": "MLI",
-      "lat": 12.64,
-      "lng": -8.0,
-      "detail": "FEWS NET classifies the worst area at Emergency (4) (Jul 2026). Source: FEWS NET Data Warehouse, https://fews.net/mali. 1,323 conflict deaths and 579 political-violence events, 2026-09-01 to 2026-11-30 (calendar months). Source: ACLED via HDX HAPI, collected 2026-12-26.",
-      "source": "Derived by written rules from IPC, FEWS NET, FAO GIEWS, ACLED (HDX HAPI), JRC ASAP, GDACS and FAO FPMA",
-      "date": "2026-12-26",
-      "live": true,
-      "derived": true,
-      "affectedISOs": [
-        "MLI"
-      ],
-      "affectedLabels": [
-        "Mali: conflict, fews (3 points under the written rules)"
-      ],
-      "duration": "No end date: listed while the feeds keep meeting the rules.",
-      "foodImpact": "JRC ASAP assessment 2026-11-11: Harvesting of the 2026 main season coarse grains crops is underway and it is due to conclude in December, while harvesting of main season rice crops is underway and it is expected to conclude in January 2027. At the end of the main 2026 cropping season, poor end-of-season biomass conditions are observed across Ségou, Sikasso, Koulikoro and Mopti. As reported by [https://fews.net/west-africa/mali/food-security-outlook/october-2026] FEWS NET (October 2026), cereal production is projected to be average to below-average at the national level, with total cultivated area down 7 percent year-on-year due to erratic rainfall, low fertilizer availability, and insecurity-driven field abandonment. Regarding livestock production, despite below-average pond levels and mostly deficient vegetative biomass outside select southern and western regions, livestock body conditions remain generally good and markets are relatively well-supplied ([https://drive.google.com/file/d/1AM2bl_cALiR2OD9wv0SfW--bWk2Otvw4/view] Point sur la situation alimentaire au Sahel, November 2026).",
-      "commoditiesAffected": [],
-      "peopleAffected": "",
-      "signals": [
-        {
-          "key": "fews",
-          "points": 2
-        },
-        {
-          "key": "conflict",
           "points": 1
         }
       ],

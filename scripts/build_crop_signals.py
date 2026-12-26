@@ -72,7 +72,7 @@ WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 DRY_SEASON_MM = 25        # a season shortfall under this many mm is a large percentage of very little rain: not scored
 SIGNAL_MAX_DAYS = 21      # a vegetation or rain reading older than this counts as no reading
 MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack a calendar
-MAX_AGE = {"comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45, "storm_regions.json": 3, "trade_policy_reports.json": 45,
+MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json": 60, "comtrade_exports.json": 60, "early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45, "storm_regions.json": 3, "trade_policy_reports.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
 RULES_VERSION = "2026-12-26-ladder"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
@@ -1233,7 +1233,7 @@ def main() -> int:
     floods, _fm, flp = _load("flood_hotspots.json")
     if flp:
         problems["flood_hotspots.json"] = flp
-    flooded = {} if flp else {x["id"]: x for x in floods.get("crop_regions") or []}
+    flooded = {} if flp else {x["id"]: x for x in floods.get("crop_regions") or [] if not x.get("carried")}      # a carried step is not a new sighting
     chances, chp = load_chance()
     if chp:
         keep_last_good(OUT, f"ref/harvest_chance.json.gz {chp}: the levels rest on it")
@@ -1288,7 +1288,7 @@ def main() -> int:
             old = cal if st == "harvest" else {"perennial": False, **last_harvest(base, today)}
             grown = {m for m in range(1, 13) if CS.stage_of(old, m, EW._months_between) in ("middle", "filling")}
             closed = {"cal": old, "sensitive": grown, "ch": {"tested": False, "why": "season_disputed" if old.get("disputed") else "no_record"} if old.get("name") or old.get("disputed") else
-                      {**HC.chance(chances, anomalies.get(key) or {}, old, grown, today, iso, crop, rid), "tested": False}}
+                      HC.chance(chances, anomalies.get(key) or {}, old, grown, today, iso, crop, rid)}
         tested = bool(ch and ch["tested"])
         rule = level_of(sst, sig, fam, False)      # what the older readings rule says: kept for the reason text and for year-round crops
         rec = ((rain or {}).get("regions") or {}).get(rid) or {}
@@ -1566,7 +1566,9 @@ def load_trade(problems):
         got[n] = d if isinstance(d, dict) else {}
     try:
         world = json.loads((DATA_DIR / "ref" / "market_psd_world.json").read_text())["crops"]
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError) as e:
+        problems["ref/market_psd_world.json"] = f"unreadable ({type(e).__name__}); world shares fall back to the FAOSTAT totals"
+        print(f"[WARN] crop_signals: ref/market_psd_world.json unreadable ({e})")
         world = {}
     return TS.Trade(TS.load_matrix_countries(DATA_DIR / "tm"), {"imp": got["comtrade_imports.json"], "exp": got["comtrade_exports.json"]},
                     {"main": got["usda_psd.json"], "more": got["usda_psd_more.json"]}, got["trade_matrix.json"], world)

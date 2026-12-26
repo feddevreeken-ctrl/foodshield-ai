@@ -13,7 +13,7 @@ import gzip
 import json
 import math
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -244,7 +244,7 @@ def main():
         models[str(n)] = {k: [round(float(x), 6) for x in a] for k, a in m.items()}
         lib[str(n)] = {c: {"t": [[int(round(100 * z)) for z in x] for x in t[crop == c]], "y": [round(float(x), 1) for x in v[crop == c]],
                            "yr": [int(x) for x in yr[crop == c]], "r": [ids.index(k) for k in reg[crop == c]]} for c in keep[0]}
-    out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "source": "NOAA STAR vegetation health against official state and province yields "
+    out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "source": "NOAA STAR vegetation health against official state and province yields "
                      "(USDA NASS, Eurostat, IBGE, Statistics Canada, HarvestStat Africa, CY-Bench)", "poor": "yield more than 10% below the region's own trend"},
            "poor_below_pct": POOR, "years": [FIRST, LAST], "regions": len(set(d[1][5])), "record": {str(n): rec[n] for n in H.LEADS}, "every_crop": every, "past_only": {"years": [SPLIT + 1, LAST], "crops": keep12[0], **{str(n): past[n] for n in H.LEADS}},
            "by_crop": {k: {**x, "usual": round(float(c_usual[k]), 4)} for k, x in by.items()}, "no_skill_countries": keep[1], "usual": {str(k): round(float(x), 4) for k, x in r_usual.items()},

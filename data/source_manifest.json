@@ -1,22 +1,22 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T04:10:06.044544+00:00",
+    "generated_at": "2026-12-26T09:36:13.372533+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
   },
   "data": {
     "summary": {
-      "total_sources": 83,
-      "ok_sources": 66,
-      "manual_sources": 16,
-      "degraded_sources": 1,
+      "total_sources": 86,
+      "ok_sources": 69,
+      "manual_sources": 15,
+      "degraded_sources": 2,
       "setup_required_sources": 0,
       "failed_sources": 0,
-      "healthy_sources": 82,
+      "healthy_sources": 84,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-26T04:10:05.379021+00:00",
+      "loaded_at": "2026-12-26T09:36:12.811678+00:00",
       "headline_status": "attention"
     },
     "sources": {
@@ -43,14 +43,14 @@
         "reason": "healthy",
         "cadence": "daily",
         "mode": "live",
-        "generated_at": "2026-12-26T03:32:46.398844+00:00",
+        "generated_at": "2026-12-26T08:17:31.401707+00:00",
         "count": 58,
         "source": "WFP HungerMap LIVE re-publishing IPC/CH (ew-tool-api .../ew/v1/ipc/food/insecurity/global/recent)",
-        "notes": "Phase 3 = Crisis, Phase 4 = Emergency, Phase 5 = Catastrophe/Famine. PSE is synthesised: the feed keys Gaza (PSG) and the West Bank (PSW) separately, and every consumer here looks up PSE. Covered 58 countries.",
+        "notes": "Phase 3 = Crisis, Phase 4 = Emergency, Phase 5 = Catastrophe/Famine. PSE is synthesised: the feed keys Gaza (PSG) and the West Bank (PSW) separately, and every consumer here looks up PSE. Covered 58 countries. count_scope 'partial': the analysis covers under 60% of the population and no nationwide analysis of the last two years exists, so the count is a floor and not the country's total. partial_analysis: a newer analysis of part of the country, next to the nationwide figure that leads (IPC national file on HDX).",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:32:46.398844+00:00"
+        "last_ok_at": "2026-12-26T08:17:31.401707+00:00"
       },
       "worldbank_wdi": {
         "label": "World Bank WDI",
@@ -265,19 +265,36 @@
         "last_ok_at": "2026-12-26T03:35:59.449908+00:00"
       },
       "comtrade_exports": {
-        "label": "UN Comtrade Plus exports",
+        "label": "UN Comtrade exports by destination",
         "file": "comtrade_exports.json",
-        "status": "manual",
-        "reason": "curated snapshot; pulled by hand (scripts/trade_pipeline)",
-        "cadence": "pulled by hand (scripts/trade_pipeline)",
-        "mode": "manual",
-        "generated_at": "2026-09-23T23:46:38.389241+00:00",
-        "count": 120,
-        "source": "UN Comtrade Plus (comtradeapi.un.org) — HS6 exports, merged batches",
-        "notes": "Merged pull: +0 new, 10 updated, 0 kept. 120 reporters total.",
+        "status": "degraded",
+        "reason": "source reported degraded or partial results",
+        "cadence": "checked every run; a country is read again when it files",
+        "mode": "trade",
+        "generated_at": "2026-12-26T08:12:04.479499+00:00",
+        "count": 23,
+        "source": "UN Comtrade public preview (comtradeapi.un.org/public/v1/preview/C/A/HS), exports by HS heading",
+        "notes": "Each country at the newest year it filed (2025: 15, 2024: 4, 2023: 4 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 141 countries wait for the next run. Countries that filed none of the last 3 years have no row.",
         "latest_period": null,
-        "age_days": 94,
-        "stale": false
+        "age_days": 0,
+        "stale": false,
+        "last_ok_at": null
+      },
+      "comtrade_imports": {
+        "label": "UN Comtrade imports by origin",
+        "file": "comtrade_imports.json",
+        "status": "degraded",
+        "reason": "source reported degraded or partial results",
+        "cadence": "checked every run; a country is read again when it files",
+        "mode": "trade",
+        "generated_at": "2026-12-26T08:30:48.053000+00:00",
+        "count": 27,
+        "source": "UN Comtrade public preview (comtradeapi.un.org/public/v1/preview/C/A/HS), imports by HS heading",
+        "notes": "Each country at the newest year it filed (2025: 18, 2024: 4, 2023: 5 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 137 countries wait for the next run. Countries that filed none of the last 3 years have no row.",
+        "latest_period": null,
+        "age_days": 0,
+        "stale": false,
+        "last_ok_at": null
       },
       "feeding_america_states": {
         "label": "Feeding America",
@@ -317,14 +334,14 @@
         "reason": "healthy",
         "cadence": "daily",
         "mode": "live",
-        "generated_at": "2026-12-26T03:36:09.960640+00:00",
+        "generated_at": "2026-12-26T08:21:13.811083+00:00",
         "count": 30,
         "source": "Open-Meteo Flood API (flood-api.open-meteo.com/v1/flood)",
-        "notes": "River discharge anomalies for 30 flood-exposed countries (GloFAS model). flood_flag = 7d mean discharge >+75% vs 30d baseline and at least 20 m3/s. off_channel = 30-day mean under 20 m3/s: no anomaly is given and the map does not draw it (a side cell, or a main channel at its dry-season low, as the Mangoky at Banian in December).",
+        "notes": "River discharge anomalies for 30 flood-exposed countries (GloFAS model). flood_flag = the highest day of the last 7 reached the river's 5-year flood level at this point (flood_level_m3s, GloFAS 1997-2020, Gumbel fit; GloFAS itself warns at 2, 5 and 20 years). pct_of_usual = 7-day mean against the median flow of the month in 1997-2020. discharge_anomaly_pct (7 days against 30) says only that the river rises. off_channel = 30-day mean under 20 m3/s: no anomaly is given and the map does not draw it (a side cell, or a main channel at its dry-season low, as the Mangoky at Banian in December).",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:36:09.960640+00:00"
+        "last_ok_at": "2026-12-26T08:21:13.811083+00:00"
       },
       "usgs_water": {
         "label": "USGS Water Services",
@@ -524,6 +541,38 @@
         "stale": false,
         "last_ok_at": "2026-12-25T13:02:38.555782+00:00"
       },
+      "storm_regions": {
+        "label": "GDACS cyclone wind fields over growing regions",
+        "file": "storm_regions.json",
+        "status": "ok",
+        "reason": "no storm wind over a growing region (3 storms read)",
+        "cadence": "every refresh",
+        "mode": "live",
+        "generated_at": "2026-12-26T07:58:02.752429+00:00",
+        "count": 0,
+        "source": "GDACS cyclone wind fields (JTWC tracks)",
+        "notes": "Growing regions in season inside a cyclone's wind field: 90 km/h for tall and tree crops and for rice from grain fill, 120 km/h for the rest (FoodShield rule). An empty list with storms_read says no storm crossed a growing region.",
+        "latest_period": null,
+        "age_days": 0,
+        "stale": false,
+        "last_ok_at": "2026-12-26T07:58:02.752429+00:00"
+      },
+      "trade_policy_reports": {
+        "label": "AMIS Market Monitor: export measures (FAO)",
+        "file": "trade_policy_reports.json",
+        "status": "ok",
+        "reason": "healthy",
+        "cadence": "daily fetch / monthly upstream",
+        "mode": "live",
+        "generated_at": "2026-12-26T07:57:01.163119+00:00",
+        "count": 1,
+        "source": "AMIS Market Monitor, policy developments (FAO)",
+        "notes": "Export measures as AMIS reports them, once a month (no issue in January and August). Reports, not checked legal texts; never shown as in force. direction is read from the wording, null when unclear.",
+        "latest_period": null,
+        "age_days": 0,
+        "stale": false,
+        "last_ok_at": "2026-12-26T07:57:01.163119+00:00"
+      },
       "hapi_conflict": {
         "label": "ACLED conflict events (HDX HAPI)",
         "file": "hapi_conflict.json",
@@ -603,10 +652,10 @@
         "reason": "healthy",
         "cadence": "daily fetch / weekly upstream release (Tuesdays)",
         "mode": "live",
-        "generated_at": "2026-12-26T03:51:13.418593+00:00",
+        "generated_at": "2026-12-26T08:17:10.428128+00:00",
         "count": 28,
         "source": "IMF PortWatch (Daily_Chokepoints_Data, ArcGIS FeatureServer)",
-        "notes": "Daily AIS-derived transit counts for 28 maritime chokepoints. Each row is the mean transits/day over the 28 days ending 2026-12-20 (2026-11-23..2026-12-20), compared with the SAME calendar window one year earlier (2025-11-23..2025-12-20) — a calendar baseline, not a rolling average, because shipping seasonality is real. PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the previous Sunday; this run is 6 days behind. Status: collapsed = total down >=50% YoY; disrupted = total down >=10% or any of dry bulk / tanker / container down >=25%; else normal. Chokepoints averaging under 1 transits/day in the baseline are never flagged (percentage change on near-zero traffic is noise) and carry low_volume=true. Counts are transits, not tonnage or cargo value. Source: IMF PortWatch (portwatch.imf.org), redistributed with attribution under IMF terms.",
+        "notes": "Daily AIS-derived transit counts for 28 maritime chokepoints. Each row is the mean transits/day over the 28 days ending 2026-12-20 (2026-11-23..2026-12-20). vs_usual compares it with the median of the same days in 2019-2023 (fixed years, before the Red Sea attacks thinned Suez), yoy with the same days a year earlier (2025-11-23..2025-12-20). PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the previous Sunday; this run is 6 days behind. Status is against the usual: collapsed = all ships at least 50% under; disrupted = all ships at least 20% or dry bulk at least 25% under; else normal, more ships than usual included. Chokepoints with under 1 usual transit a day are never flagged and carry low_volume=true. Counts are transits, not tonnage or cargo value. Source: IMF PortWatch (portwatch.imf.org), redistributed with attribution under IMF terms.",
         "latest_period": null,
         "age_days": 0,
         "latest_data_date": "2026-12-20",
@@ -614,7 +663,7 @@
         "data_granularity": "daily",
         "data_stale_after_days": 10,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:51:13.418593+00:00"
+        "last_ok_at": "2026-12-26T08:17:10.428128+00:00"
       },
       "enso": {
         "label": "NOAA CPC ENSO state: ONI, weekly Nino regions, event analogs",
@@ -730,7 +779,7 @@
         "reason": "curated snapshot; manual rebuild (build_enso_exposure.py) after each USDA PSD release",
         "cadence": "manual rebuild (build_enso_exposure.py) after each USDA PSD release",
         "mode": "manual",
-        "generated_at": "2026-12-26T04:09:33.210414+00:00",
+        "generated_at": "2026-12-26T09:30:30.478923+00:00",
         "count": 104,
         "source": null,
         "notes": null,
@@ -745,12 +794,12 @@
         "reason": "static reference, reviewed 2026-09-01, next review 2027-09-01",
         "cadence": "manual; upstream retired",
         "mode": "manual",
-        "generated_at": "2026-12-24T00:00:00+00:00",
+        "generated_at": "2026-12-26T00:31:16.094162+00:00",
         "count": 141,
         "source": "USDA IPAD crop calendars (FAO/GIEWS + FAS/GMA), read from Wayback-archived images; IPAD is retired",
         "notes": "harvest months drive the ENSO seasonal alignment in build_enso_model.py: harvest Jan-Aug uses ONI DJF(Y), Sep-Dec uses DJF(Y+1)",
         "latest_period": null,
-        "age_days": 2,
+        "age_days": 0,
         "stale": false
       },
       "enso_regions": {
@@ -833,15 +882,15 @@
         "label": "FAOSTAT Detailed Trade Matrix: bilateral food trade in tonnes",
         "file": "trade_matrix.json",
         "status": "manual",
-        "reason": "FAOSTAT bulk file of Tue, 23 Dec 2025 12:07:47 GMT; last checked for a newer one 2026-12-15",
+        "reason": "FAOSTAT bulk file of Tue, 23 Dec 2025 12:07:47 GMT; last checked for a newer one 2026-12-26",
         "cadence": "checked against FAOSTAT on the 1st and 16th (rebuild-models.yml), rebuilt when FAOSTAT publishes a new file (about yearly)",
         "mode": "manual",
-        "generated_at": "2026-12-15T14:56:56.454762+00:00",
+        "generated_at": "2026-12-26T08:07:45.512610+00:00",
         "count": 45,
         "source": "FAOSTAT Detailed Trade Matrix (TM), bulk normalized download: https://bulks-faostat.fao.org/production/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip; urea, DAP and potash from the FAOSTAT fertilizer trade matrix: https://bulks-faostat.fao.org/production/Fertilizers_DetailedTradeMatrix_E_All_Data_(Normalized).zip",
-        "notes": "Corridor tonnes = importer-reported import quantity (FAO element 5610); where the importer did not report, the exporter-reported export quantity (5910) to it, flagged basis='mirror'. Items summed on a product-weight basis per commodity. Year = latest with a reported world total >= 85% of the year before. Top 300 corridors kept per commodity; shares are of the importer's total and of world trade. Bulk file last modified 2026-09-26.",
+        "notes": "Corridor tonnes = importer-reported import quantity (FAO element 5610); where the importer did not report, the exporter-reported export quantity (5910) to it, flagged basis='mirror'. share_of_importer_pct is null where the importer filed nothing and a likely supplier neither: its total is then a lower bound. Items summed on a product-weight basis per commodity. Year = latest with a reported world total >= 85% of the year before. Top 300 corridors kept per commodity; shares are of the importer's total and of world trade. Bulk file last modified 2026-09-26; fertilizer bulk file 2026-12-15.",
         "latest_period": null,
-        "age_days": 11,
+        "age_days": 0,
         "stale": false
       },
       "faostat_import_dep": {
@@ -851,14 +900,14 @@
         "reason": "healthy",
         "cadence": "daily fetch / annual upstream",
         "mode": "reference",
-        "generated_at": "2026-12-26T03:48:02.775787+00:00",
+        "generated_at": "2026-12-26T07:47:58.399318+00:00",
         "count": 179,
         "source": "FAOSTAT Food Balance Sheets bulk download",
         "notes": "Cereal import dependency ratio: cereal imports as a share of cereal domestic supply, per FAO's own definition, across wheat, rice and maize. Replaces the hand-authored FDRS c[0] literal, which carried weight 0.23 with no source and no data year. Clamped to 0-100 — re-exporting entrepots can post imports above domestic supply. Covered 179 countries.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:48:02.775787+00:00"
+        "last_ok_at": "2026-12-26T07:47:58.399318+00:00"
       },
       "faostat_prod_index": {
         "label": "FAOSTAT gross food production index",
@@ -915,14 +964,14 @@
         "reason": "healthy",
         "cadence": "6h derived",
         "mode": "live",
-        "generated_at": "2026-12-26T04:10:04.284000+00:00",
+        "generated_at": "2026-12-26T09:36:12.811678+00:00",
         "count": 5,
         "source": "FoodShield daily summary (composite of nowcast + IPC + FFPI + Open-Meteo + INFORM)",
         "notes": "Deterministic text built from actual signal deltas. No LLM. Regenerates every workflow tick (6h). Surfaced at the top of the Disturbances tab.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T04:10:04.284000+00:00"
+        "last_ok_at": "2026-12-26T09:36:12.811678+00:00"
       },
       "lpi": {
         "label": "WB Logistics Performance Index",
@@ -995,14 +1044,14 @@
         "reason": "healthy",
         "cadence": "6h fetch / quarterly upstream",
         "mode": "forecast",
-        "generated_at": "2026-12-26T03:52:35.971868+00:00",
+        "generated_at": "2026-12-26T08:21:13.012368+00:00",
         "count": 28,
         "source": "FEWS NET FDW · IPC-style phase classifications (fdw.fews.net/api/ipcphase/)",
-        "notes": "auth_mode=public/unauthenticated. Country-level worst-phase summary across admin-2 units, with current (CS) + 3-month (ML1) + 6-month (ML2) projections where available. Covered 28 of 35 FEWS countries. Phases: 1=Minimal, 2=Stressed, 3=Crisis, 4=Emergency, 5=Famine.",
+        "notes": "auth_mode=public/unauthenticated. Country phase = highest phase that 20% of the rated areas are in or worse (worst_area_phase: the single worst area), from the newest report, with current (CS) + 3-month (ML1) + 6-month (ML2) projections where available. Covered 28 of 35 FEWS countries. Phases: 1=Minimal, 2=Stressed, 3=Crisis, 4=Emergency, 5=Famine.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:52:35.971868+00:00"
+        "last_ok_at": "2026-12-26T08:21:13.012368+00:00"
       },
       "wfp_acr": {
         "label": "WFP Annual Country Reports (static helper)",
@@ -1098,10 +1147,10 @@
         "reason": "healthy",
         "cadence": "6h fetch / monthly upstream",
         "mode": "market",
-        "generated_at": "2026-12-26T03:58:47.698520+00:00",
-        "count": 121,
+        "generated_at": "2026-12-26T08:35:03.988601+00:00",
+        "count": 123,
         "source": "FAO GIEWS FPMA Tool (domestic prices API) (https://fpma.fao.org/giews/v4/global/price_module/api/v1)",
-        "notes": "Staple food (cereals, flour, bread, cassava/gari) price change, NOMINAL local currency, latest month vs the same month a year earlier; median across series; retail series preferred, wholesale only where a country has no retail series. staple_price_real_yoy_pct uses FPMA's CPI-deflated price where published. In high-inflation or redenominated economies the nominal figure mostly measures currency depreciation; read it with the real figure and FX. Covered 121 countries from 1385 series; latest months 2026-08..2026-12. Series without a same-month-last-year observation are skipped, never imputed.",
+        "notes": "Staple food (cereals, flour, bread, cassava/gari) price change, NOMINAL local currency, latest month vs the same month a year earlier; median across series; retail series preferred, wholesale only where a country has no retail series. staple_price_real_yoy_pct uses FPMA's CPI-deflated price where published. In high-inflation or redenominated economies the nominal figure mostly measures currency depreciation; read it with the real figure and FX. Covered 123 countries from 1409 series; latest months 2026-08..2026-12. Series without a same-month-last-year observation are skipped, never imputed.",
         "latest_period": null,
         "age_days": 0,
         "latest_data_date": "2026-12-01",
@@ -1109,7 +1158,7 @@
         "data_granularity": "monthly",
         "data_stale_after_days": 60,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:58:47.698520+00:00"
+        "last_ok_at": "2026-12-26T08:35:03.988601+00:00"
       },
       "giews_crea": {
         "label": "FAO GIEWS: countries requiring external assistance for food",
@@ -1311,34 +1360,34 @@
         "reason": "healthy",
         "cadence": "6h fetch / daily upstream",
         "mode": "live",
-        "generated_at": "2026-12-25T22:17:44.905447+00:00",
+        "generated_at": "2026-12-26T08:17:35.057834+00:00",
         "count": 300,
         "source": "NOAA CPC Global Unified Temperature, 0.5 degree",
         "notes": null,
         "latest_period": null,
-        "age_days": 1,
+        "age_days": 0,
         "latest_data_date": "2026-12-24",
         "data_age_days": 2,
         "data_granularity": "daily",
         "data_stale_after_days": 7,
         "stale": false,
-        "last_ok_at": "2026-12-25T22:17:44.905447+00:00"
+        "last_ok_at": "2026-12-26T08:17:35.057834+00:00"
       },
       "sat_rain": {
         "label": "Satellite rain at crop regions (CHIRPS v3)",
         "file": "sat_rain.json",
-        "status": "degraded",
-        "reason": "last refresh failed since 2026-12-25: CHC Early Estimates listing failed: NoAnswer: GET https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/moving_06pentad/global/tifs/archive/ failed after 4 attempts: 403 Clien...",
+        "status": "ok",
+        "reason": "healthy",
         "cadence": "6h fetch / pentad upstream",
         "mode": "live",
-        "generated_at": "2026-12-25T12:52:28.928226+00:00",
-        "count": 1616,
+        "generated_at": "2026-12-26T08:55:47.795670+00:00",
+        "count": 1633,
         "source": "CHIRPS v3.0 via CHC Early Estimates (https://data.chc.ucsb.edu/products/Early_Estimates/v3/Recent_Rainfall/observed/), normal: CHIRPS v3.0 final pentads 1991-2020",
         "notes": "Observed rain (satellite and gauge) against the 1991-2020 normal of the same product",
         "latest_period": null,
-        "age_days": 1,
+        "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-25T12:52:28.928226+00:00"
+        "last_ok_at": "2026-12-26T08:55:47.795670+00:00"
       },
       "sat_fires": {
         "label": "Satellite fires at crop regions (NASA FIRMS VIIRS, 7 days)",
@@ -1347,14 +1396,14 @@
         "reason": "healthy",
         "cadence": "6h",
         "mode": "live",
-        "generated_at": "2026-12-26T03:45:01.416226+00:00",
+        "generated_at": "2026-12-26T09:09:32.021762+00:00",
         "count": 1616,
         "source": "NASA FIRMS (LANCE) VIIRS C2 active fires, global 7-day CSVs (keyless)",
         "notes": "Observed fire detections in boxes around crop regions; approximate; context only",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:45:01.416226+00:00"
+        "last_ok_at": "2026-12-26T09:09:32.021762+00:00"
       },
       "edo_drought": {
         "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
@@ -1379,14 +1428,14 @@
         "reason": "healthy",
         "cadence": "6h fetch / weekly upstream",
         "mode": "live",
-        "generated_at": "2026-12-26T03:39:13.406255+00:00",
-        "count": 1599,
+        "generated_at": "2026-12-26T08:14:11.442954+00:00",
+        "count": 1616,
         "source": "NOAA NESDIS STAR Global Vegetation Health, 4 km blended, cropland averages by admin region (https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/vh_adminMean.php?type=Province_Weekly_MeanPlot)",
         "notes": "Observed satellite vegetation indices, weekly; NOAA's published area averages",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T03:39:13.406255+00:00"
+        "last_ok_at": "2026-12-26T08:14:11.442954+00:00"
       },
       "wfp_prices": {
         "label": "WFP market prices via HDX",
@@ -1411,14 +1460,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "live",
-        "generated_at": "2026-12-26T04:09:44.551595+00:00",
+        "generated_at": "2026-12-26T09:35:55.988073+00:00",
         "count": 56,
         "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
         "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T04:09:44.551595+00:00"
+        "last_ok_at": "2026-12-26T09:35:55.988073+00:00"
       },
       "market_briefs": {
         "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",
@@ -1427,14 +1476,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "market",
-        "generated_at": "2026-12-26T04:10:05.379021+00:00",
+        "generated_at": "2026-12-26T09:31:40.767888+00:00",
         "count": 16,
         "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
         "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-26T04:10:05.379021+00:00"
+        "last_ok_at": "2026-12-26T09:31:40.767888+00:00"
       }
     }
   }

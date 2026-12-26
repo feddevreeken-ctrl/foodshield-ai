@@ -70,4 +70,6 @@ def national_verdict(iso, deaths, per_million, usual) -> dict:
         return {"counts": True, "why": f"{per_million:.0f} deaths per million people in three months"}
     if usual is not None and deaths >= TIMES_USUAL * max(usual, 1):
         return {"counts": True, "why": f"{deaths / max(usual, 1):.1f} times its usual quarter ({usual:,.0f})"}
+    if usual is None:
+        return {"counts": False, "why": "low for its population; its usual level could not be read, so that was not compared"}
     return {"counts": False, "why": "not above the country's own usual, and low for its population"}

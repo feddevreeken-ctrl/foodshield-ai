@@ -299,6 +299,8 @@ def _take(group, answers, today, out, failed, levels=None):
 
 def main():
     out, failed, levels = {}, {}, load_levels()
+    if not levels:
+        keep_last_good("openmeteo_flood.json", "river flood levels unreadable: without them every gauge would read as no flood")
     # One cut-off for the whole run: forecast_days=1 adds today, which is a forecast and is dropped (2026-12-15).
     today = datetime.now(timezone.utc).date()
     started = time.time()

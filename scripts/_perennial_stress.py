@@ -262,6 +262,9 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
             dry = watered(doc, crop, iso, row.get("irrigated"), normal_share_missed(miss, need))
             seen = [(step(w), h, w) for h in windows(rules, cal, now) if (w := read_window(miss, need, h[2], h[3], last))]
             out["as_of"] = end.isoformat()
+            gap = [h for h in windows(rules, cal, now) if h[2] <= last and None in rain[max(0, h[2] - FIRST):min(h[3], last) + 1 - FIRST]]
+            if not seen and gap:
+                return {**out, "level": "no_data", "reason": "A month of rain is missing for this place, so its water cannot be judged yet."}
             if not seen:
                 say.append("The months that set the next harvest are still to come, so there is nothing to judge yet.")
             else:
@@ -298,7 +301,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         lvl, hit = 3, (f["first"], f["last"])
         out["frost"] = {"month": f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}", "min_c": f["c"], "limit_c": f["limit_c"]}
         say.insert(0, f"Frost: {f['c']:g} C in {mon(f['month'])} in the 50 km grid cell. {word.capitalize()} is harmed at {f['limit_c']:g} C.")
-        out["as_of"] = max(out["as_of"] or "", f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}-28")
+        out["as_of"] = max(out["as_of"] or "", min(today.isoformat(), f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}-28"))
     days = sorted(flood or [])
     if days and crop in FLOOD_CROPS and spi is not None and spi >= FLOOD_SPI and (today - date.fromisoformat(days[-1])).days <= 10:
         first = next(d for d in days if (date.fromisoformat(days[-1]) - date.fromisoformat(d)).days <= 21)
@@ -343,9 +346,15 @@ def load():
 def update_store(store, pentads, temps, floods, today):
     """Add what the scheduled run has read since: full months of rain, each month's lowest night, flood dates. True when changed.
     pentads: sat_rain_pentads.json.gz "pentads" {"2026_70": {cell: mm}}; temps: crop_temp_days.json; floods: {id: date}."""
-    state = lambda: json.dumps([store.get("cold") or {}, store.get("unusual_flood") or {}, "flood" in store, len(next(iter(store["rain"].values())))], sort_keys=True)   # noqa: E731
+    state = lambda: json.dumps([store.get("cold") or {}, store.get("unusual_flood") or {}, "flood" in store, len(next(iter(store["rain"].values()))), sum(x is None for v in store["rain"].values() for x in v[-6:])], sort_keys=True)   # noqa: E731
     before = state()
     n = len(next(iter(store["rain"].values())))
+    for back in range(1, 7):         # a cell that missed one pentad gets its month as soon as the pentad is there
+        y, m = divmod(FIRST + n - back, 12)
+        keys = [f"{y}_{m * 6 + k}" for k in range(1, 7)]
+        for c, v in store["rain"].items():
+            if v[-back] is None and None not in (x := [(pentads.get(k) or {}).get(c) for k in keys]):
+                v[-back] = round(sum(x))
     while True:                      # rain: the next month, when most cells have all six pentads
         y, m = divmod(FIRST + n, 12)
         keys = [f"{y}_{m * 6 + k}" for k in range(1, 7)]

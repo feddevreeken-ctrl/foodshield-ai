@@ -1660,10 +1660,11 @@ def hand_run_overdue(today=None):
     from datetime import date as _date
     today = (today or _date.today()).isoformat()
     out = []
-    for path in sorted(DATA_DIR.glob("**/*.json")):
+    import gzip as _gzip
+    for path in sorted([*DATA_DIR.glob("**/*.json"), *(DATA_DIR / "ref").glob("*.json.gz")]):
         if path.name.startswith("enso") or path.parent.name == "ref" or path.name in REFERENCE_FILES:
             try:
-                head = json.loads(path.read_text())
+                head = json.loads(_gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_text())
             except Exception:
                 continue
             m = (head.get("_meta") or {}) if isinstance(head, dict) else {}

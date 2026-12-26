@@ -1,21 +1,21 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T04:10:05.379021+00:00",
+    "generated_at": "2026-12-26T09:31:40.767888+00:00",
     "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
     "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
     "version": "v23",
     "status": "ok",
     "inputs": {
       "worldbank_pink_sheet.json": "2026-12-26T03:32:44.904256+00:00",
-      "early_warning.json": "2026-12-26T04:09:44.551595+00:00",
+      "early_warning.json": "2026-12-26T09:30:45.542843+00:00",
       "trade_restrictions.json": "2026-12-14T11:24:52+00:00",
-      "enso_outlook.json": "2026-12-26T04:09:33.357893+00:00",
-      "trade_matrix.json": "2026-12-15T14:56:56.454762+00:00",
-      "tm_staples.json": "2026-12-15T14:56:56.252482+00:00",
+      "enso_outlook.json": "2026-12-26T09:30:30.757446+00:00",
+      "trade_matrix.json": "2026-12-26T08:07:45.512610+00:00",
+      "tm_staples.json": "2026-12-26T08:07:45.367960+00:00",
       "fx_rates.json": "2026-12-26T04:00:48.979014+00:00",
-      "fpma_prices.json": "2026-12-26T03:58:47.698520+00:00",
+      "fpma_prices.json": "2026-12-26T08:35:03.988601+00:00",
       "rtfp.json": "2026-12-26T03:51:13.312328+00:00",
-      "enso_price_outlook.json": "2026-12-26T04:09:43.107004+00:00",
+      "enso_price_outlook.json": "2026-12-26T09:30:44.613032+00:00",
       "data/ref/market_psd_world.json": "2026-12-16T21:25:58+00:00"
     }
   },
@@ -693,22 +693,10 @@
               "share_pct": 0.0
             }
           },
-          "enso_gains": [
-            {
-              "iso": "USA",
-              "name": "United States",
-              "share_pct": 9.8,
-              "change_kt": 6397.0,
-              "tier": "moderate",
-              "text": "El Niño model: +6.4 million MT (11.7%), harvest Jul-Aug 2027",
-              "basis": "modelled (FoodShield El Niño harvest model)",
-              "source": "FoodShield El Niño harvest model",
-              "as_of": "2026-12-26"
-            }
-          ],
+          "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -765,22 +753,12 @@
             "as_of": "2026-11"
           }
         },
-        "drivers": [
-          {
-            "rule": "el_nino_gain",
-            "direction": "downward",
-            "evidence": "United States (9.8% of world exports): El Niño model: +6.4 million MT (11.7%), harvest Jul-Aug 2027",
-            "number": 6397.0,
-            "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-26",
-            "basis": "modelled"
-          }
-        ],
+        "drivers": [],
         "balance_of_drivers": {
           "upward": 0,
-          "downward": 1,
+          "downward": 0,
           "watch": 0,
-          "text": "0 upward, 1 downward",
+          "text": "0 upward, 0 downward",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Wheat (Wheat, US SRW) averaged $239.4/MT in Nov 2026, 60th percentile of the last 10 years and 6.3% above a year earlier. USDA puts 2026/27 world stocks at 34.3% of use, above the 5-year average of 34.2%."
@@ -1416,23 +1394,6 @@
           "label": "Exports from origins with an active flag",
           "rows": [
             {
-              "iso": "ZAF",
-              "name": "South Africa",
-              "exports_kt": 2200.0,
-              "share_pct": 1.1,
-              "flags": [
-                {
-                  "type": "el_nino",
-                  "text": "El Niño model: -7.0 million MT (-40.9%), harvest Jun-Jul 2027",
-                  "change_kt": -6985.0,
-                  "tier": "moderate",
-                  "basis": "modelled (FoodShield El Niño harvest model)",
-                  "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-26"
-                }
-              ]
-            },
-            {
               "iso": "MWI",
               "name": "Malawi",
               "exports_kt": 25.0,
@@ -1447,83 +1408,22 @@
                   "as_of": "2026-12-14"
                 }
               ]
-            },
-            {
-              "iso": "KEN",
-              "name": "Kenya",
-              "exports_kt": 5.0,
-              "share_pct": 0.0,
-              "flags": [
-                {
-                  "type": "early_warning",
-                  "level": "warning",
-                  "id": "ken-corn",
-                  "area": "Rift Valley (Uasin Gishu and Trans Nzoia)",
-                  "rated_areas": 1,
-                  "text": "Warning in Rift Valley (Uasin Gishu and Trans Nzoia); the only rated area, one point, not area-weighted",
-                  "basis": "rules over observed and forecast weather",
-                  "source": "FoodShield early warning",
-                  "as_of": "2026-12-26"
-                }
-              ]
-            },
-            {
-              "iso": "MOZ",
-              "name": "Mozambique",
-              "exports_kt": 0,
-              "share_pct": 0,
-              "flags": [
-                {
-                  "type": "early_warning",
-                  "level": "warning",
-                  "id": "moz-corn",
-                  "area": "Manica and Sofala",
-                  "rated_areas": 1,
-                  "text": "Warning in Manica and Sofala; the only rated area, one point, not area-weighted",
-                  "basis": "rules over observed and forecast weather",
-                  "source": "FoodShield early warning",
-                  "as_of": "2026-12-26"
-                }
-              ]
-            },
-            {
-              "iso": "ZWE",
-              "name": "Zimbabwe",
-              "exports_kt": 0,
-              "share_pct": 0,
-              "flags": [
-                {
-                  "type": "el_nino",
-                  "text": "El Niño model: -503,000 MT (-49.9%), harvest May-Jun 2027",
-                  "change_kt": -503.0,
-                  "tier": "supported",
-                  "basis": "modelled (FoodShield El Niño harvest model)",
-                  "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-26"
-                }
-              ]
             }
           ],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
               "basis": "rules over observed and forecast weather",
-              "origins": [
-                "Kenya",
-                "Mozambique"
-              ],
-              "exports_kt": 5.0,
+              "origins": [],
+              "exports_kt": 0,
               "share_pct": 0.0
             },
             "el_nino": {
               "label": "El Niño model loss",
               "basis": "modelled",
-              "origins": [
-                "South Africa",
-                "Zimbabwe"
-              ],
-              "exports_kt": 2200.0,
-              "share_pct": 1.1
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
             },
             "restriction": {
               "label": "Export measure in force",
@@ -1536,9 +1436,9 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 2230.0,
-          "share_pct": 1.1,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "volume_kt": 25.0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -1615,15 +1515,6 @@
             "basis": "USDA estimate"
           },
           {
-            "rule": "el_nino_loss",
-            "direction": "upward",
-            "evidence": "South Africa (1.1% of world exports): El Niño model: -7.0 million MT (-40.9%), harvest Jun-Jul 2027",
-            "number": -6985.0,
-            "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-26",
-            "basis": "modelled"
-          },
-          {
             "rule": "concentrated",
             "direction": "watch",
             "evidence": "Top 3: United States 39.4%, Brazil 21.0%, Argentina 19.5%",
@@ -1634,10 +1525,10 @@
           }
         ],
         "balance_of_drivers": {
-          "upward": 3,
+          "upward": 2,
           "downward": 0,
           "watch": 1,
-          "text": "3 upward, 0 downward, 1 to watch",
+          "text": "2 upward, 0 downward, 1 to watch",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Maize averaged $211.8/MT in Nov 2026, 64th percentile of the last 10 years and 4.9% above a year earlier. USDA puts 2026/27 world stocks at 21.6% of use, below the 5-year average of 25.1%."
@@ -2271,25 +2162,7 @@
         },
         "flagged": {
           "label": "Exports from origins with an active flag",
-          "rows": [
-            {
-              "iso": "BRA",
-              "name": "Brazil",
-              "exports_kt": 1400.0,
-              "share_pct": 2.3,
-              "flags": [
-                {
-                  "type": "el_nino",
-                  "text": "El Niño model: -594,000 MT (-8.0%), harvest Feb-May 2027",
-                  "change_kt": -594.0,
-                  "tier": "exploratory",
-                  "basis": "modelled (FoodShield El Niño harvest model)",
-                  "source": "FoodShield El Niño harvest model",
-                  "as_of": "2026-12-26"
-                }
-              ]
-            }
-          ],
+          "rows": [],
           "by_type": {
             "early_warning": {
               "label": "Weather Alert or Warning",
@@ -2301,11 +2174,9 @@
             "el_nino": {
               "label": "El Niño model loss",
               "basis": "modelled",
-              "origins": [
-                "Brazil"
-              ],
-              "exports_kt": 1400.0,
-              "share_pct": 2.3
+              "origins": [],
+              "exports_kt": 0,
+              "share_pct": 0.0
             },
             "restriction": {
               "label": "Export measure in force",
@@ -2316,9 +2187,9 @@
             }
           },
           "enso_gains": [],
-          "volume_kt": 1400.0,
-          "share_pct": 2.3,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "volume_kt": 0,
+          "share_pct": 0.0,
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -2375,15 +2246,6 @@
             "basis": "USDA estimate"
           },
           {
-            "rule": "el_nino_loss",
-            "direction": "upward",
-            "evidence": "Brazil (2.3% of world exports): El Niño model: -594,000 MT (-8.0%), harvest Feb-May 2027",
-            "number": -594.0,
-            "source": "FoodShield El Niño harvest model",
-            "as_of": "2026-12-26",
-            "basis": "modelled"
-          },
-          {
             "rule": "concentrated",
             "direction": "watch",
             "evidence": "Top 3: India 38.4%, Vietnam 12.9%, Thailand 12.2%",
@@ -2394,10 +2256,10 @@
           }
         ],
         "balance_of_drivers": {
-          "upward": 2,
+          "upward": 1,
           "downward": 0,
           "watch": 1,
-          "text": "2 upward, 0 downward, 1 to watch",
+          "text": "1 upward, 0 downward, 1 to watch",
           "note": "Count of written rules that fired. Not a forecast; rules carry no weights."
         },
         "headline": "Rice (Rice, Thai 5%) averaged $512.0/MT in Nov 2026, 79th percentile of the last 10 years and 39.1% above a year earlier. USDA puts 2026/27 world stocks at 36.7% of use, above the 5-year average of 36.0%."
@@ -3058,7 +2920,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -3759,7 +3621,7 @@
           "enso_gains": [],
           "volume_kt": 21600.0,
           "share_pct": 49.4,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -4482,7 +4344,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -5164,7 +5026,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-11-17"
         },
@@ -5882,7 +5744,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-16"
         },
@@ -6519,7 +6381,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "FAOSTAT detailed trade matrix",
           "as_of": "2024"
         },
@@ -7195,7 +7057,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-16"
         },
@@ -7832,7 +7694,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "FAOSTAT detailed trade matrix",
           "as_of": "2024"
         },
@@ -8504,7 +8366,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -9204,7 +9066,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -9904,7 +9766,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -10586,7 +10448,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -11286,7 +11148,7 @@
           "enso_gains": [],
           "volume_kt": 0,
           "share_pct": 0.0,
-          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch does not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
+          "rule": "Whole-country export volume of each origin with at least one active flag on this crop: an early-warning Alert or Warning (Watch and Monitor do not count), an export measure in force, or a modelled El Niño loss (headline rows only). Each origin is counted once in the total and once per flag type. A weather flag rates one point in one growing area, not the national crop, and is not area-weighted, so this is the export volume of origins where something is flagged, not the volume at risk.",
           "source": "USDA PSD bulk file",
           "as_of": "2026-12-10"
         },
@@ -11391,7 +11253,7 @@
             "bill_now_usd_m": 8763.2,
             "bill_change_usd_m": 405.5,
             "price_basis": "Maize, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.3,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11406,7 +11268,7 @@
             "bill_now_usd_m": 4170.2,
             "bill_change_usd_m": 1172.9,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.1,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11557,16 +11419,16 @@
           "as_of": "2026-12-26"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 7.0,
-          "staple_real_yoy_median_pct": 0.3,
+          "staple_nominal_yoy_median_pct": 8.2,
+          "staple_real_yoy_median_pct": 1.1,
           "food_yoy_median_pct": 10.7,
           "n_fpma": 10,
           "n_food": 3,
           "by_country": {
             "DZA": {
-              "staple_yoy_pct": 7.4,
-              "staple_real_yoy_pct": -1.6,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": 10.0,
+              "staple_real_yoy_pct": 0.5,
+              "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             },
@@ -11640,7 +11502,8 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 1,
+          "monitor": 1,
+          "watch": 0,
           "rows": [
             {
               "id": "mar-wheat",
@@ -11648,7 +11511,7 @@
               "country": "Morocco",
               "crop": "wheat",
               "area": "Chaouia",
-              "level": "watch"
+              "level": "monitor"
             }
           ],
           "source": "FoodShield early warning",
@@ -11724,7 +11587,7 @@
             "bill_now_usd_m": 280.0,
             "bill_change_usd_m": 13.0,
             "price_basis": "Maize, 2026-11 vs a year earlier",
-            "from_flagged_pct": 2.1,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11739,7 +11602,7 @@
             "bill_now_usd_m": 5862.4,
             "bill_change_usd_m": 1648.8,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 3.9,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -11920,7 +11783,7 @@
             "GIN": {
               "staple_yoy_pct": -3.4,
               "staple_real_yoy_pct": -8.8,
-              "staple_month": "2026-10",
+              "staple_month": "2026-09",
               "food_yoy_pct": 7.1,
               "food_as_of": "2026-11-01"
             },
@@ -12001,15 +11864,16 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 1,
+          "monitor": 1,
+          "watch": 0,
           "rows": [
             {
-              "id": "gha-cocoa",
-              "iso": "GHA",
-              "country": "Ghana",
+              "id": "civ-cocoa",
+              "iso": "CIV",
+              "country": "Cote d'Ivoire",
               "crop": "cocoa",
-              "area": "Ashanti cocoa belt",
-              "level": "watch"
+              "area": "south-west cocoa belt (Soubre)",
+              "level": "monitor"
             }
           ],
           "source": "FoodShield early warning",
@@ -12077,7 +11941,7 @@
             "bill_now_usd_m": 439.5,
             "bill_change_usd_m": 20.3,
             "price_basis": "Maize, 2026-11 vs a year earlier",
-            "from_flagged_pct": 5.0,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12265,7 +12129,7 @@
             "KEN": {
               "staple_yoy_pct": 1.0,
               "staple_real_yoy_pct": -5.8,
-              "staple_month": "2026-11",
+              "staple_month": "2026-10",
               "food_yoy_pct": 4.0,
               "food_as_of": "2026-11-15"
             },
@@ -12277,8 +12141,8 @@
               "food_as_of": null
             },
             "SDN": {
-              "staple_yoy_pct": 306.6,
-              "staple_real_yoy_pct": 193.6,
+              "staple_yoy_pct": 304.7,
+              "staple_real_yoy_pct": 192.0,
               "staple_month": "2026-11",
               "food_yoy_pct": 198.7,
               "food_as_of": "2026-11-15"
@@ -12291,8 +12155,8 @@
               "food_as_of": "2026-11-01"
             },
             "SSD": {
-              "staple_yoy_pct": 15.4,
-              "staple_real_yoy_pct": -44.6,
+              "staple_yoy_pct": 16.7,
+              "staple_real_yoy_pct": -44.0,
               "staple_month": "2026-11",
               "food_yoy_pct": 42.9,
               "food_as_of": "2026-11-15"
@@ -12317,32 +12181,16 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 1,
-          "watch": 1,
-          "rows": [
-            {
-              "id": "ken-corn",
-              "iso": "KEN",
-              "country": "Kenya",
-              "crop": "maize",
-              "area": "Rift Valley (Uasin Gishu and Trans Nzoia)",
-              "level": "warning"
-            },
-            {
-              "id": "tza-corn",
-              "iso": "TZA",
-              "country": "Tanzania",
-              "crop": "maize",
-              "area": "Southern Highlands",
-              "level": "watch"
-            }
-          ],
+          "warning": 0,
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [],
         "el_nino": [],
-        "headline": "Staple import bill $1,088 m higher than at prices a year ago (this year's USDA volumes); median currency 1.1% weaker against the dollar; 1 growing area at Alert or Warning."
+        "headline": "Staple import bill $1,088 m higher than at prices a year ago (this year's USDA volumes); median currency 1.1% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
         "id": "southern_africa",
@@ -12402,7 +12250,7 @@
             "bill_now_usd_m": 430.0,
             "bill_change_usd_m": 19.9,
             "price_basis": "Maize, 2026-11 vs a year earlier",
-            "from_flagged_pct": 87.5,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12417,7 +12265,7 @@
             "bill_now_usd_m": 1868.8,
             "bill_change_usd_m": 525.6,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.1,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12652,8 +12500,9 @@
         },
         "warnings": {
           "alert": 0,
-          "warning": 1,
-          "watch": 2,
+          "warning": 0,
+          "monitor": 3,
+          "watch": 1,
           "rows": [
             {
               "id": "moz-corn",
@@ -12661,7 +12510,7 @@
               "country": "Mozambique",
               "crop": "maize",
               "area": "Manica and Sofala",
-              "level": "warning"
+              "level": "monitor"
             },
             {
               "id": "mwi-corn",
@@ -12669,7 +12518,7 @@
               "country": "Malawi",
               "crop": "maize",
               "area": "Southern Region",
-              "level": "watch"
+              "level": "monitor"
             },
             {
               "id": "zwe-corn",
@@ -12677,6 +12526,14 @@
               "country": "Zimbabwe",
               "crop": "maize",
               "area": "Mashonaland West",
+              "level": "monitor"
+            },
+            {
+              "id": "zmb-corn",
+              "iso": "ZMB",
+              "country": "Zambia",
+              "crop": "maize",
+              "area": "Central Province",
               "level": "watch"
             }
           ],
@@ -12694,41 +12551,8 @@
             "url": "https://times.mw/maize-export-ban-still-intact-ministry/"
           }
         ],
-        "el_nino": [
-          {
-            "iso": "ZAF",
-            "crop": "corn",
-            "change_kt": -6985.0,
-            "harvest": "Jun-Jul 2027",
-            "tier": "moderate",
-            "basis": "modelled"
-          },
-          {
-            "iso": "ZWE",
-            "crop": "corn",
-            "change_kt": -503.0,
-            "harvest": "May-Jun 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          },
-          {
-            "iso": "ZWE",
-            "crop": "sorghum",
-            "change_kt": -60.0,
-            "harvest": "Jun 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          },
-          {
-            "iso": "ZAF",
-            "crop": "sorghum",
-            "change_kt": -53.0,
-            "harvest": "May-Jun 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          }
-        ],
-        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.9% weaker against the dollar; 1 growing area at Alert or Warning."
+        "el_nino": [],
+        "headline": "Staple import bill $912 m higher than at prices a year ago (this year's USDA volumes); median currency 1.9% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
         "id": "south_asia",
@@ -12778,7 +12602,7 @@
             "bill_now_usd_m": 491.4,
             "bill_change_usd_m": 22.7,
             "price_basis": "Maize, 2026-11 vs a year earlier",
-            "from_flagged_pct": 0.4,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -12936,7 +12760,7 @@
         },
         "inflation": {
           "staple_nominal_yoy_median_pct": 4.7,
-          "staple_real_yoy_median_pct": -1.5,
+          "staple_real_yoy_median_pct": -4.2,
           "food_yoy_median_pct": 5.2,
           "n_fpma": 6,
           "n_food": 3,
@@ -12949,8 +12773,8 @@
               "food_as_of": "2026-11-15"
             },
             "BGD": {
-              "staple_yoy_pct": 1.5,
-              "staple_real_yoy_pct": -6.1,
+              "staple_yoy_pct": -2.0,
+              "staple_real_yoy_pct": -9.3,
               "staple_month": "2026-11",
               "food_yoy_pct": 2.4,
               "food_as_of": "2026-11-01"
@@ -12971,7 +12795,7 @@
             },
             "NPL": {
               "staple_yoy_pct": 5.0,
-              "staple_real_yoy_pct": 56.9,
+              "staple_real_yoy_pct": null,
               "staple_month": "2026-10",
               "food_yoy_pct": null,
               "food_as_of": null
@@ -12990,19 +12814,11 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 1,
-          "rows": [
-            {
-              "id": "ind-cotton",
-              "iso": "IND",
-              "country": "India",
-              "crop": "cotton",
-              "area": "Gujarat (Saurashtra)",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [],
         "el_nino": [],
@@ -13219,10 +13035,10 @@
           "as_of": "2026-12-26"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 23.4,
-          "staple_real_yoy_median_pct": 6.3,
+          "staple_nominal_yoy_median_pct": 21.9,
+          "staple_real_yoy_median_pct": 0.0,
           "food_yoy_median_pct": 7.0,
-          "n_fpma": 6,
+          "n_fpma": 7,
           "n_food": 3,
           "by_country": {
             "IDN": {
@@ -13232,6 +13048,13 @@
               "food_yoy_pct": 2.5,
               "food_as_of": "2026-11-15"
             },
+            "KHM": {
+              "staple_yoy_pct": -18.2,
+              "staple_real_yoy_pct": -25.7,
+              "staple_month": "2026-10",
+              "food_yoy_pct": null,
+              "food_as_of": null
+            },
             "LAO": {
               "staple_yoy_pct": 0.0,
               "staple_real_yoy_pct": -7.1,
@@ -13240,9 +13063,9 @@
               "food_as_of": "2026-11-01"
             },
             "MMR": {
-              "staple_yoy_pct": 25.0,
+              "staple_yoy_pct": 29.0,
               "staple_real_yoy_pct": null,
-              "staple_month": "2026-11",
+              "staple_month": "2026-10",
               "food_yoy_pct": 28.5,
               "food_as_of": "2026-11-01"
             },
@@ -13274,43 +13097,11 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 4,
-          "rows": [
-            {
-              "id": "idn-rice",
-              "iso": "IDN",
-              "country": "Indonesia",
-              "crop": "rice",
-              "area": "East Java",
-              "level": "watch"
-            },
-            {
-              "id": "mys-palm-sabah",
-              "iso": "MYS",
-              "country": "Malaysia",
-              "crop": "palm oil",
-              "area": "eastern Sabah (Kinabatangan)",
-              "level": "watch"
-            },
-            {
-              "id": "tha-rice",
-              "iso": "THA",
-              "country": "Thailand",
-              "crop": "rice",
-              "area": "Central Plain",
-              "level": "watch"
-            },
-            {
-              "id": "vnm-rice",
-              "iso": "VNM",
-              "country": "Viet Nam",
-              "crop": "rice",
-              "area": "Mekong Delta",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [
           {
@@ -13323,24 +13114,7 @@
             "url": "https://en.antaranews.com/news/418648/indonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift"
           }
         ],
-        "el_nino": [
-          {
-            "iso": "MYS",
-            "crop": "palm_oil",
-            "change_kt": -9246.0,
-            "harvest": "Jan-Dec 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          },
-          {
-            "iso": "THA",
-            "crop": "palm_oil",
-            "change_kt": -2168.0,
-            "harvest": "Jan-Dec 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          }
-        ],
+        "el_nino": [],
         "headline": "Staple import bill $4,048 m higher than at prices a year ago (this year's USDA volumes); median currency 3.3% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
@@ -13428,7 +13202,7 @@
             "bill_now_usd_m": 2009.6,
             "bill_change_usd_m": 565.2,
             "price_basis": "Rice, Thai 5%, 2026-11 vs a year earlier",
-            "from_flagged_pct": 5.0,
+            "from_flagged_pct": 0.0,
             "from_flagged_basis": "FAOSTAT 2024 imports by partner (largest 8 per country)"
           },
           {
@@ -13697,47 +13471,14 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 2,
-          "rows": [
-            {
-              "id": "bra-soy-mt",
-              "iso": "BRA",
-              "country": "Brazil",
-              "crop": "soybeans",
-              "area": "Mato Grosso",
-              "level": "watch"
-            },
-            {
-              "id": "bra-sugar",
-              "iso": "BRA",
-              "country": "Brazil",
-              "crop": "sugarcane",
-              "area": "Sao Paulo (Ribeirao Preto)",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [],
-        "el_nino": [
-          {
-            "iso": "BRA",
-            "crop": "sugarcane",
-            "change_kt": 21257.0,
-            "harvest": "Apr-Nov 2027",
-            "tier": "exploratory",
-            "basis": "modelled"
-          },
-          {
-            "iso": "BRA",
-            "crop": "rice",
-            "change_kt": -594.0,
-            "harvest": "Feb-May 2027",
-            "tier": "exploratory",
-            "basis": "modelled"
-          }
-        ],
+        "el_nino": [],
         "headline": "Staple import bill $3,443 m higher than at prices a year ago (this year's USDA volumes); median currency 2.3% weaker against the dollar; no growing area at Alert or Warning."
       },
       {
@@ -13954,6 +13695,7 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
+          "monitor": 0,
           "watch": 0,
           "rows": [],
           "source": "FoodShield early warning",
@@ -14151,31 +13893,14 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 1,
-          "rows": [
-            {
-              "id": "usa-cotton",
-              "iso": "USA",
-              "country": "United States",
-              "crop": "cotton",
-              "area": "Texas High Plains (Lubbock)",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [],
-        "el_nino": [
-          {
-            "iso": "USA",
-            "crop": "wheat",
-            "change_kt": 6397.0,
-            "harvest": "Jul-Aug 2027",
-            "tier": "moderate",
-            "basis": "modelled"
-          }
-        ],
+        "el_nino": [],
         "headline": "Ships 44.7% of world rapeseed oil exports and 40.8% of world maize exports; no growing area at Alert or Warning."
       },
       {
@@ -14399,47 +14124,14 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 2,
-          "rows": [
-            {
-              "id": "bra-soy-mt",
-              "iso": "BRA",
-              "country": "Brazil",
-              "crop": "soybeans",
-              "area": "Mato Grosso",
-              "level": "watch"
-            },
-            {
-              "id": "bra-sugar",
-              "iso": "BRA",
-              "country": "Brazil",
-              "crop": "sugarcane",
-              "area": "Sao Paulo (Ribeirao Preto)",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [],
-        "el_nino": [
-          {
-            "iso": "BRA",
-            "crop": "sugarcane",
-            "change_kt": 21257.0,
-            "harvest": "Apr-Nov 2027",
-            "tier": "exploratory",
-            "basis": "modelled"
-          },
-          {
-            "iso": "BRA",
-            "crop": "rice",
-            "change_kt": -594.0,
-            "harvest": "Feb-May 2027",
-            "tier": "exploratory",
-            "basis": "modelled"
-          }
-        ],
+        "el_nino": [],
         "headline": "Ships 68.4% of world soybeans exports and 61.4% of world soybean oil exports; no growing area at Alert or Warning."
       },
       {
@@ -14669,16 +14361,16 @@
           "as_of": "2026-12-26"
         },
         "inflation": {
-          "staple_nominal_yoy_median_pct": 17.2,
-          "staple_real_yoy_median_pct": 11.0,
+          "staple_nominal_yoy_median_pct": 15.1,
+          "staple_real_yoy_median_pct": 9.8,
           "food_yoy_median_pct": null,
           "n_fpma": 20,
           "n_food": 0,
           "by_country": {
             "AUT": {
-              "staple_yoy_pct": 12.4,
-              "staple_real_yoy_pct": 8.6,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": 6.8,
+              "staple_real_yoy_pct": 3.1,
+              "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             },
@@ -14781,9 +14473,9 @@
               "food_as_of": null
             },
             "PRT": {
-              "staple_yoy_pct": 18.3,
-              "staple_real_yoy_pct": 14.8,
-              "staple_month": "2026-10",
+              "staple_yoy_pct": 13.4,
+              "staple_real_yoy_pct": 10.1,
+              "staple_month": "2026-09",
               "food_yoy_pct": null,
               "food_as_of": null
             },
@@ -14822,6 +14514,7 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
+          "monitor": 0,
           "watch": 0,
           "rows": [],
           "source": "FoodShield early warning",
@@ -15017,6 +14710,7 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
+          "monitor": 0,
           "watch": 0,
           "rows": [],
           "source": "FoodShield early warning",
@@ -15263,51 +14957,11 @@
         "warnings": {
           "alert": 0,
           "warning": 0,
-          "watch": 5,
-          "rows": [
-            {
-              "id": "idn-rice",
-              "iso": "IDN",
-              "country": "Indonesia",
-              "crop": "rice",
-              "area": "East Java",
-              "level": "watch"
-            },
-            {
-              "id": "ind-cotton",
-              "iso": "IND",
-              "country": "India",
-              "crop": "cotton",
-              "area": "Gujarat (Saurashtra)",
-              "level": "watch"
-            },
-            {
-              "id": "mys-palm-sabah",
-              "iso": "MYS",
-              "country": "Malaysia",
-              "crop": "palm oil",
-              "area": "eastern Sabah (Kinabatangan)",
-              "level": "watch"
-            },
-            {
-              "id": "tha-rice",
-              "iso": "THA",
-              "country": "Thailand",
-              "crop": "rice",
-              "area": "Central Plain",
-              "level": "watch"
-            },
-            {
-              "id": "vnm-rice",
-              "iso": "VNM",
-              "country": "Viet Nam",
-              "crop": "rice",
-              "area": "Mekong Delta",
-              "level": "watch"
-            }
-          ],
+          "monitor": 0,
+          "watch": 0,
+          "rows": [],
           "source": "FoodShield early warning",
-          "as_of": "2026-12-26"
+          "as_of": null
         },
         "restrictions": [
           {
@@ -15320,24 +14974,7 @@
             "url": "https://en.antaranews.com/news/418648/indonesia-introduces-new-palm-oil-export-rules-ahead-of-2027-shift"
           }
         ],
-        "el_nino": [
-          {
-            "iso": "MYS",
-            "crop": "palm_oil",
-            "change_kt": -9246.0,
-            "harvest": "Jan-Dec 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          },
-          {
-            "iso": "THA",
-            "crop": "palm_oil",
-            "change_kt": -2168.0,
-            "harvest": "Jan-Dec 2027",
-            "tier": "supported",
-            "basis": "modelled"
-          }
-        ],
+        "el_nino": [],
         "headline": "Ships 88.9% of world palm oil exports and 72.4% of world rice exports; no growing area at Alert or Warning."
       }
     ],
@@ -15431,7 +15068,7 @@
         "sugar": "Tue, 17 Nov 2026 20:02:06 GMT"
       },
       "reused_cache": true,
-      "note": null,
+      "note": "USDA PSD HEAD failed (HTTPSConnectionPool(host='apps.fas.usda.gov', port=443): Max retries exceeded with url: /psdonline/downloads/psd_coffee_csv.zip (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x107dc7610>, 'Connection to apps.fas.usda.gov timed out. (connect timeout=30)'))); last parsed bulk reused",
       "snapshots_started": "2026-12-10"
     },
     "pink": {

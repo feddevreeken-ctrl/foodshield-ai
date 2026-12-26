@@ -116,7 +116,7 @@
   /* A winter crop at rest is in the ground, so it is never "no crop in the field". */
   function restWords(rows) {
     var z = rows.filter(function (row) { return regs(row).some(function (r) { return r.dormant; }); }), o = rows.length - z.length, nm = function (a) { return a.map(function (r) { return r.crop_label || r.crop; }).join(', ').replace(/, ([^,]*)$/, ' and $1'); };
-    return z.length ? cap(nm(z)) + (z.length > 1 ? ' rest' : ' rests') + ' in the ground for the winter' + (o ? '; the other ' + (o > 1 ? o + ' crops are' : 'crop is') + ' between harvest and planting' : '') : 'No crop is in the field now';
+    return z.length ? cap(nm(z)) + (z.length > 1 ? ' rest' : ' rests') + ' in the ground for the winter' + (o ? '; the other ' + (o > 1 ? o + ' crops are' : 'crop is') + ' between harvest and planting' : '') : 'None of the crops checked here is in the field now';
   }
   function offLine(rows) {
     if (!rows.length) return '';

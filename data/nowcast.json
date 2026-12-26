@@ -1,19 +1,19 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T04:10:03.253233+00:00",
+    "generated_at": "2026-12-26T09:36:12.498466+00:00",
     "source": "Composite: IPC + ACLED (HDX HAPI) + FAO FFPI + ReliefWeb + Open-Meteo (weather/flood) + OpenAQ + USGS Water + per-country FX (derived) + Eurostat food HICP + FAOSTAT food CPI + FEWS NET forward projection + HDX HAPI internal displacement + INFORM risk + WB WGI rule of law + USDA PSD staples shortfall",
     "notes": "Adjustment range -10 to +35 added to structural FDRS to produce nowcast score. See methodology page for component formula. v25: each country carries a 'confidence' flag (high/monitored/low/none). 'high' = a core crisis feed (IPC, FEWS NET, or >=100k internally displaced) backs the adjustment; 'low' = only secondary signals present; 'none' = no live signal, so the ~0 adjustment reflects absence of data, NOT confirmed calm.",
     "coverage": {
       "ipc_feed_live": true,
       "crisis_feeds_live": true,
       "ipc_scored_countries": 27,
-      "countries_high_confidence": 85,
-      "countries_monitored": 141,
+      "countries_high_confidence": 88,
+      "countries_monitored": 138,
       "countries_low_confidence": 8,
       "countries_no_live_signal": 30,
       "secondary_feeds_empty": [],
       "acled_conflict_live_countries": 83,
-      "fews_scored_countries": 0,
+      "fews_scored_countries": 12,
       "displacement_scored_countries": 26
     },
     "version": "stage-e-freshness-v1"
@@ -118,6 +118,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -151,7 +152,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
@@ -196,8 +197,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -245,6 +246,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 38.0,
+        "ipc_scope": "national",
         "acled_intensity": 35.3,
         "fews_current_phase": 3,
         "fews_projected_phase": null,
@@ -372,6 +374,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 6.0,
+        "ipc_scope": "national",
         "acled_intensity": 2.05,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -499,6 +502,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -626,6 +630,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -753,6 +758,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -847,7 +853,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -880,6 +886,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 1.2,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1007,6 +1014,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 18.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1134,6 +1142,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1261,6 +1270,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1388,6 +1398,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1515,6 +1526,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1642,6 +1654,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 2.56,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -1675,7 +1688,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
@@ -1720,8 +1733,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -1769,9 +1782,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 18.0,
+        "ipc_scope": "national",
         "acled_intensity": 18.24,
         "fews_current_phase": 2,
-        "fews_projected_phase": null,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 103070,
         "idps_as_of": "2026-07-31",
@@ -1896,6 +1910,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2022,7 +2037,8 @@
         }
       },
       "signals": {
-        "ipc_phase3plus_pct": 1.4,
+        "ipc_phase3plus_pct": 2.4,
+        "ipc_scope": "national",
         "acled_intensity": 0.94,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2150,6 +2166,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2180,17 +2197,17 @@
     },
     "BFA": {
       "adjustment": 3.6,
-      "confidence": "monitored",
+      "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 2.6,
         "caseload_kick": 0,
-        "fews_kick": 0.0,
+        "fews_kick": 0,
         "displacement_kick": 0.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -2228,8 +2245,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -2277,10 +2294,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 51.46,
-        "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_current_phase": 2,
+        "fews_projected_phase": 2,
+        "fews_basis": null,
         "idps_total": 10293,
         "idps_as_of": "2019-08-30",
         "idps_age_days": 2675,
@@ -2371,7 +2389,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -2404,6 +2422,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 10.3,
+        "ipc_scope": "partial",
         "acled_intensity": 8.71,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2531,6 +2550,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2658,6 +2678,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2785,6 +2806,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -2912,6 +2934,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3039,6 +3062,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 2.85,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3166,6 +3190,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 64.25,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3293,6 +3318,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3420,6 +3446,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 16.43,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3514,7 +3541,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -3547,6 +3574,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 42.37,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3674,6 +3702,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3801,6 +3830,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -3928,6 +3958,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4055,6 +4086,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4084,18 +4116,18 @@
       }
     },
     "CAF": {
-      "adjustment": 10.7,
+      "adjustment": 11.3,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 3.2,
         "conflict_kick": 2.3,
         "caseload_kick": 1.1,
-        "fews_kick": 0,
+        "fews_kick": 0.6,
         "displacement_kick": 1.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -4133,8 +4165,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -4182,10 +4214,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 27.0,
+        "ipc_scope": "national",
         "acled_intensity": 46.1,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_projected_phase": 3,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 381483,
         "idps_as_of": "2026-08-31",
         "idps_age_days": 117,
@@ -4309,6 +4342,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.34,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4436,6 +4470,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4563,6 +4598,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 5.84,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4657,7 +4693,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -4690,6 +4726,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.14,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4817,6 +4854,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 5.0,
+        "ipc_scope": "national",
         "acled_intensity": 1.26,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4944,6 +4982,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 10.0,
+        "ipc_scope": "national",
         "acled_intensity": 45.14,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -4977,7 +5016,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
@@ -5022,8 +5061,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -5071,9 +5110,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 23.0,
+        "ipc_scope": "national",
         "acled_intensity": 36.53,
-        "fews_current_phase": 3,
-        "fews_projected_phase": null,
+        "fews_current_phase": 2,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 5285730,
         "idps_as_of": "2026-07-31",
@@ -5198,6 +5238,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5292,7 +5333,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -5325,6 +5366,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 14.0,
+        "ipc_scope": "national",
         "acled_intensity": 41.01,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5452,6 +5494,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5579,6 +5622,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5706,6 +5750,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 4.7,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5833,6 +5878,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -5960,6 +6006,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6087,6 +6134,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6214,6 +6262,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6341,6 +6390,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6468,6 +6518,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 25.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6595,6 +6646,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6722,6 +6774,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6849,6 +6902,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 8.0,
+        "ipc_scope": "national",
         "acled_intensity": 17.3,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -6976,6 +7030,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 3.23,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7103,6 +7158,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 16.0,
+        "ipc_scope": "national",
         "acled_intensity": 62.76,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7197,7 +7253,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -7230,6 +7286,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7357,6 +7414,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 16.75,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7484,6 +7542,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7611,6 +7670,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7705,7 +7765,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -7738,6 +7798,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 43.12,
         "fews_current_phase": 3,
         "fews_projected_phase": null,
@@ -7865,6 +7926,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -7992,6 +8054,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8119,6 +8182,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.41,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8246,6 +8310,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8373,6 +8438,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8500,6 +8566,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8627,6 +8694,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8754,6 +8822,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -8881,6 +8950,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 4.0,
+        "ipc_scope": "national",
         "acled_intensity": 15.86,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9008,6 +9078,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 14.0,
+        "ipc_scope": "national",
         "acled_intensity": 1.78,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9135,6 +9206,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 11.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9262,6 +9334,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 8.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9389,6 +9462,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9516,6 +9590,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9643,6 +9718,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9770,6 +9846,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -9803,7 +9880,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
@@ -9848,8 +9925,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -9897,9 +9974,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 18.0,
+        "ipc_scope": "national",
         "acled_intensity": 47.32,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 13157,
         "idps_as_of": "2020-11-30",
@@ -10024,6 +10102,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -10151,6 +10230,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 17.51,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -10278,6 +10358,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -10311,7 +10392,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
@@ -10356,8 +10437,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -10405,9 +10486,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 18.0,
+        "ipc_scope": "national",
         "acled_intensity": 51.85,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 25465,
         "idps_as_of": "2020-11-30",
@@ -10532,6 +10614,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -10561,18 +10644,18 @@
       }
     },
     "HTI": {
-      "adjustment": 14.7,
+      "adjustment": 15.2,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 6.4,
         "conflict_kick": 3.2,
         "caseload_kick": 2.1,
-        "fews_kick": 0,
+        "fews_kick": 0.6,
         "displacement_kick": 3.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -10610,8 +10693,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -10626,7 +10709,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -10659,10 +10742,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 53.0,
+        "ipc_scope": "national",
         "acled_intensity": 64.28,
-        "fews_current_phase": 4,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_current_phase": 3,
+        "fews_projected_phase": 3,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 1494456,
         "idps_as_of": "2026-07-31",
         "idps_age_days": 148,
@@ -10786,6 +10870,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -10880,7 +10965,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -10913,6 +10998,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 5.24,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11040,6 +11126,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11134,7 +11221,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -11167,6 +11254,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 2.07,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11294,6 +11382,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11421,6 +11510,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 21.05,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11548,6 +11638,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 17.73,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11675,6 +11766,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11802,6 +11894,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 3.72,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -11929,6 +12022,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12056,6 +12150,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 48.7,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12183,6 +12278,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 15.31,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12310,6 +12406,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12437,6 +12534,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12470,7 +12568,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
@@ -12515,8 +12613,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -12564,6 +12662,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 4.4,
+        "ipc_scope": "partial",
         "acled_intensity": 28.71,
         "fews_current_phase": 3,
         "fews_projected_phase": null,
@@ -12691,6 +12790,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12785,7 +12885,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -12818,6 +12918,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -12945,6 +13046,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13072,6 +13174,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13199,6 +13302,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13326,6 +13430,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 8.6,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13420,7 +13525,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -13453,6 +13558,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 11.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13580,6 +13686,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 21.0,
+        "ipc_scope": "national",
         "acled_intensity": 35.75,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13707,6 +13814,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 9.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13834,6 +13942,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 33.36,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -13961,6 +14070,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14088,6 +14198,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14215,6 +14326,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 24.0,
+        "ipc_scope": "national",
         "acled_intensity": 1.26,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14342,6 +14454,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 20.0,
+        "ipc_scope": "national",
         "acled_intensity": 14.2,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14469,6 +14582,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14596,6 +14710,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14723,6 +14838,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14850,6 +14966,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -14977,6 +15094,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15104,6 +15222,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 2.4,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15231,6 +15350,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15358,6 +15478,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15387,18 +15508,18 @@
       }
     },
     "MDG": {
-      "adjustment": 5.7,
+      "adjustment": 6.3,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 1.3,
         "conflict_kick": 0.7,
         "caseload_kick": 1.7,
-        "fews_kick": 0,
+        "fews_kick": 0.6,
         "displacement_kick": 0.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -15436,8 +15557,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -15452,7 +15573,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -15485,10 +15606,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 11.0,
+        "ipc_scope": "national",
         "acled_intensity": 14.13,
-        "fews_current_phase": 2,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_current_phase": 3,
+        "fews_projected_phase": 3,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 90219,
         "idps_as_of": "2022-09-30",
         "idps_age_days": 1548,
@@ -15612,6 +15734,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15739,6 +15862,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 43.53,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15866,6 +15990,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -15993,6 +16118,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16026,14 +16152,14 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 2.9,
         "caseload_kick": 0.0,
-        "fews_kick": 0.0,
+        "fews_kick": 0,
         "displacement_kick": 1.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -16071,8 +16197,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -16087,7 +16213,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -16120,10 +16246,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 6.0,
+        "ipc_scope": "national",
         "acled_intensity": 57.04,
-        "fews_current_phase": 4,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_current_phase": 2,
+        "fews_projected_phase": 2,
+        "fews_basis": null,
         "idps_total": 414524,
         "idps_as_of": "2025-09-30",
         "idps_age_days": 452,
@@ -16247,6 +16374,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16341,7 +16469,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -16374,6 +16502,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 23.0,
+        "ipc_scope": "national",
         "acled_intensity": 58.03,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16501,6 +16630,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16628,6 +16758,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16755,6 +16886,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -16788,7 +16920,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
@@ -16833,8 +16965,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -16849,7 +16981,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -16882,9 +17014,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 5.2,
+        "ipc_scope": "partial",
         "acled_intensity": 29.98,
-        "fews_current_phase": 3,
-        "fews_projected_phase": null,
+        "fews_current_phase": 2,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 663769,
         "idps_as_of": "2026-06-30",
@@ -17009,6 +17142,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 10.92,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": 2,
         "fews_projected_phase": null,
@@ -17136,6 +17270,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 13.74,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -17169,7 +17304,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
@@ -17214,8 +17349,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -17230,7 +17365,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -17263,9 +17398,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 14.0,
+        "ipc_scope": "national",
         "acled_intensity": 5.33,
         "fews_current_phase": 2,
-        "fews_projected_phase": null,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 139312,
         "idps_as_of": "2024-12-31",
@@ -17390,6 +17526,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.78,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -17517,6 +17654,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 13.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -17644,6 +17782,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -17673,18 +17812,18 @@
       }
     },
     "NER": {
-      "adjustment": 3.4,
+      "adjustment": 4.5,
       "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 2.4,
         "caseload_kick": 0.0,
-        "fews_kick": 0.0,
+        "fews_kick": 1.1,
         "displacement_kick": 1.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -17722,8 +17861,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -17738,7 +17877,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -17771,10 +17910,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 9.0,
+        "ipc_scope": "national",
         "acled_intensity": 47.72,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_projected_phase": 3,
+        "fews_basis": "current_phase_gapfill_aged",
         "idps_total": 491302,
         "idps_as_of": "2026-04-30",
         "idps_age_days": 240,
@@ -17800,18 +17940,18 @@
       }
     },
     "NGA": {
-      "adjustment": 7.1,
+      "adjustment": 8.3,
       "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 2.1,
         "caseload_kick": 0.0,
-        "fews_kick": 0.0,
+        "fews_kick": 1.1,
         "displacement_kick": 4.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -17849,8 +17989,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -17865,7 +18005,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -17898,10 +18038,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 16.65,
+        "ipc_scope": "national",
         "acled_intensity": 42.94,
-        "fews_current_phase": 4,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_current_phase": 2,
+        "fews_projected_phase": 3,
+        "fews_basis": "projected_deterioration_aged",
         "idps_total": 2368731,
         "idps_as_of": "2026-03-31",
         "idps_age_days": 270,
@@ -18025,6 +18166,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 14.3,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18152,6 +18294,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18279,6 +18422,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 1.5,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18406,6 +18550,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18533,6 +18678,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18660,6 +18806,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18787,6 +18934,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18914,6 +19062,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 20.82,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -18943,18 +19092,18 @@
       }
     },
     "PAK": {
-      "adjustment": 8.4,
+      "adjustment": 9.0,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 0.7,
         "conflict_kick": 1.8,
         "caseload_kick": 3.0,
-        "fews_kick": 0,
+        "fews_kick": 0.6,
         "displacement_kick": 2.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -18992,8 +19141,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -19008,7 +19157,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -19041,10 +19190,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 5.7,
+        "ipc_scope": "partial",
         "acled_intensity": 35.39,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_projected_phase": 3,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 523083,
         "idps_as_of": "2025-10-31",
         "idps_age_days": 421,
@@ -19168,6 +19318,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19262,7 +19413,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -19295,6 +19446,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 3.64,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19389,7 +19541,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -19422,6 +19574,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 12.37,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19549,6 +19702,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19676,6 +19830,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 32.88,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19803,6 +19958,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 4.66,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -19930,6 +20086,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 37.36,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20057,6 +20214,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20184,6 +20342,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20278,7 +20437,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -20311,6 +20470,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20438,6 +20598,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 44.5,
+        "ipc_scope": "national",
         "acled_intensity": 69.36,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20565,6 +20726,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20692,6 +20854,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20819,6 +20982,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -20946,6 +21110,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 21.14,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21073,6 +21238,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": 1,
         "fews_projected_phase": null,
@@ -21200,6 +21366,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 20.16,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21229,7 +21396,7 @@
       }
     },
     "SDN": {
-      "adjustment": 10.3,
+      "adjustment": 15.4,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
@@ -21237,9 +21404,9 @@
         "idp": true
       },
       "components": {
-        "ipc_pressure": 1.1,
+        "ipc_pressure": 4.9,
         "conflict_kick": 3.2,
-        "caseload_kick": 1.9,
+        "caseload_kick": 3.3,
         "fews_kick": 0,
         "displacement_kick": 4.0,
         "global_food_kick": 0.0,
@@ -21294,7 +21461,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -21326,7 +21493,8 @@
         }
       },
       "signals": {
-        "ipc_phase3plus_pct": 9.5,
+        "ipc_phase3plus_pct": 41.0,
+        "ipc_scope": "national",
         "acled_intensity": 64.6,
         "fews_current_phase": 4,
         "fews_projected_phase": null,
@@ -21454,6 +21622,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 4.0,
+        "ipc_scope": "national",
         "acled_intensity": 1.44,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21581,6 +21750,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21708,6 +21878,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21835,6 +22006,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 14.0,
+        "ipc_scope": "national",
         "acled_intensity": 4.2,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -21962,6 +22134,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 12.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22089,6 +22262,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22118,18 +22292,18 @@
       }
     },
     "SOM": {
-      "adjustment": 10.5,
+      "adjustment": 11.1,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 3.2,
         "conflict_kick": 3.3,
         "caseload_kick": 2.0,
-        "fews_kick": 0,
+        "fews_kick": 0.6,
         "displacement_kick": 2.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -22167,8 +22341,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -22216,10 +22390,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 27.0,
+        "ipc_scope": "national",
         "acled_intensity": 65.34,
         "fews_current_phase": 4,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_projected_phase": 4,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 3262080,
         "idps_as_of": "2024-09-30",
         "idps_age_days": 817,
@@ -22343,6 +22518,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 2.04,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22437,7 +22613,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -22470,6 +22646,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 48.0,
+        "ipc_scope": "national",
         "acled_intensity": 63.7,
         "fews_current_phase": 4,
         "fews_projected_phase": null,
@@ -22597,6 +22774,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22724,6 +22902,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22851,6 +23030,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 4.51,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -22978,6 +23158,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23105,6 +23286,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23232,6 +23414,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 23.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23359,6 +23542,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23388,18 +23572,18 @@
       }
     },
     "SYR": {
-      "adjustment": 6.3,
+      "adjustment": 7.4,
       "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 2.3,
         "caseload_kick": 0.0,
-        "fews_kick": 0.0,
+        "fews_kick": 1.1,
         "displacement_kick": 4.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -23437,8 +23621,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -23486,10 +23670,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 29.0,
+        "ipc_scope": "national",
         "acled_intensity": 45.01,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_projected_phase": 3,
+        "fews_basis": "current_phase_gapfill_aged",
         "idps_total": 5692804,
         "idps_as_of": "2026-08-31",
         "idps_age_days": 117,
@@ -23515,18 +23700,18 @@
       }
     },
     "TCD": {
-      "adjustment": 3.7,
-      "confidence": "monitored",
+      "adjustment": 4.9,
+      "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 1.7,
         "caseload_kick": 0.0,
-        "fews_kick": 0.0,
+        "fews_kick": 1.1,
         "displacement_kick": 0.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -23564,8 +23749,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -23613,10 +23798,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 18.0,
+        "ipc_scope": "national",
         "acled_intensity": 34.49,
         "fews_current_phase": 3,
-        "fews_projected_phase": null,
-        "fews_basis": "current_phase_gapfill_stale",
+        "fews_projected_phase": 3,
+        "fews_basis": "current_phase_gapfill_aged",
         "idps_total": 23332,
         "idps_as_of": "2025-12-31",
         "idps_age_days": 360,
@@ -23740,6 +23926,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 5.0,
+        "ipc_scope": "national",
         "acled_intensity": 1.58,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23834,7 +24021,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -23867,6 +24054,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 3.05,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -23994,6 +24182,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 7.0,
+        "ipc_scope": "national",
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24121,6 +24310,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24248,6 +24438,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24375,6 +24566,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24502,6 +24694,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 54.75,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24629,6 +24822,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24756,6 +24950,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.17,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -24883,6 +25078,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25010,6 +25206,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25137,6 +25334,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0.7,
+        "ipc_scope": "partial",
         "acled_intensity": 4.2,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25170,7 +25368,7 @@
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
@@ -25215,8 +25413,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -25264,9 +25462,10 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 5.7,
+        "ipc_scope": "partial",
         "acled_intensity": 14.4,
-        "fews_current_phase": 3,
-        "fews_projected_phase": null,
+        "fews_current_phase": 2,
+        "fews_projected_phase": 2,
         "fews_basis": null,
         "idps_total": 1611,
         "idps_as_of": "2025-05-31",
@@ -25391,6 +25590,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 7.3,
+        "ipc_scope": "partial",
         "acled_intensity": 86.29,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25518,6 +25718,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25645,6 +25846,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25772,6 +25974,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -25899,6 +26102,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26026,6 +26230,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26153,6 +26358,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26280,6 +26486,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26407,6 +26614,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26534,6 +26742,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26661,6 +26870,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26788,6 +26998,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -26915,6 +27126,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27042,6 +27254,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27169,6 +27382,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27296,6 +27510,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27423,6 +27638,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27550,6 +27766,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27677,6 +27894,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27804,6 +28022,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -27931,6 +28150,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28058,6 +28278,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28185,6 +28406,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28312,6 +28534,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28439,6 +28662,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28566,6 +28790,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28693,6 +28918,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28820,6 +29046,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -28947,6 +29174,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29074,6 +29302,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29201,6 +29430,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29328,6 +29558,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29455,6 +29686,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29582,6 +29814,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29709,6 +29942,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29836,6 +30070,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -29963,6 +30198,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30090,6 +30326,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30217,6 +30454,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30344,6 +30582,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30471,6 +30710,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30598,6 +30838,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30725,6 +30966,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30852,6 +31094,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -30979,6 +31222,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31106,6 +31350,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31233,6 +31478,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31360,6 +31606,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31487,6 +31734,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31614,6 +31862,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31741,6 +31990,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31868,6 +32118,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -31962,7 +32213,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -31995,6 +32246,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0.45,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32122,6 +32374,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32249,6 +32502,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32343,7 +32597,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -32376,6 +32630,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 22.86,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32503,6 +32758,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32597,7 +32853,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -32630,6 +32886,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32757,6 +33014,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -32884,6 +33142,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -33011,6 +33270,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 0,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -33040,18 +33300,18 @@
       }
     },
     "YEM": {
-      "adjustment": 8.6,
+      "adjustment": 9.7,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": true
       },
       "components": {
-        "ipc_pressure": 1.6,
+        "ipc_pressure": 2.7,
         "conflict_kick": 4.1,
-        "caseload_kick": 2.0,
-        "fews_kick": 0,
+        "caseload_kick": 1.4,
+        "fews_kick": 0.6,
         "displacement_kick": 1.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -33069,12 +33329,12 @@
       },
       "freshness": {
         "ipc_pressure": {
-          "weight": 1.0,
+          "weight": 0.4301369863013699,
           "date": "2026-12-31",
           "basis": "full weight through the assessment's validity end (or analysis_date), then 30/90-day decay; analysis_date must also be within 365 days (zero at 730)"
         },
         "caseload_kick": {
-          "weight": 1.0,
+          "weight": 0.4301369863013699,
           "date": "2026-12-31",
           "basis": "full weight through the assessment's validity end (or analysis_date), then 30/90-day decay; analysis_date must also be within 365 days (zero at 730)"
         },
@@ -33089,8 +33349,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -33137,11 +33397,12 @@
         }
       },
       "signals": {
-        "ipc_phase3plus_pct": 12.9,
+        "ipc_phase3plus_pct": 52.0,
+        "ipc_scope": "national",
         "acled_intensity": 81.32,
         "fews_current_phase": 4,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_projected_phase": 4,
+        "fews_basis": "sustained_projection_aged",
         "idps_total": 175201,
         "idps_as_of": "2026-10-03",
         "idps_age_days": 84,
@@ -33265,6 +33526,7 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 0,
+        "ipc_scope": null,
         "acled_intensity": 11.13,
         "fews_current_phase": null,
         "fews_projected_phase": null,
@@ -33294,18 +33556,18 @@
       }
     },
     "ZMB": {
-      "adjustment": 6.1,
+      "adjustment": 7.3,
       "confidence": "high",
       "core_signals_present": {
         "ipc": true,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 0.8,
         "conflict_kick": 0.1,
         "caseload_kick": 0.9,
-        "fews_kick": 0,
+        "fews_kick": 1.1,
         "displacement_kick": 0.7,
         "global_food_kick": 0.0,
         "fx_shock": 0.6,
@@ -33343,8 +33605,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -33359,7 +33621,7 @@
         },
         "flood_kick": {
           "weight": 1.0,
-          "date": "2026-12-26T03:36:09.960640+00:00",
+          "date": "2026-12-26T08:21:13.811083+00:00",
           "basis": "live fetch: the file's generated_at is the observation time; no per-row date exists"
         },
         "aq_kick": {
@@ -33392,10 +33654,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 7.0,
+        "ipc_scope": "national",
         "acled_intensity": 2.4,
-        "fews_current_phase": 2,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_current_phase": 1,
+        "fews_projected_phase": 2,
+        "fews_basis": "projected_deterioration_aged",
         "idps_total": 140261,
         "idps_as_of": "2024-12-31",
         "idps_age_days": 725,
@@ -33421,18 +33684,18 @@
       }
     },
     "ZWE": {
-      "adjustment": 0.0,
-      "confidence": "monitored",
+      "adjustment": 1.2,
+      "confidence": "high",
       "core_signals_present": {
         "ipc": false,
-        "fews": false,
+        "fews": true,
         "idp": false
       },
       "components": {
         "ipc_pressure": 0.0,
         "conflict_kick": 0.0,
         "caseload_kick": 0.0,
-        "fews_kick": 0,
+        "fews_kick": 1.1,
         "displacement_kick": 0.0,
         "global_food_kick": 0.0,
         "fx_shock": 0.0,
@@ -33470,8 +33733,8 @@
           "basis": "FFPI reporting month end"
         },
         "fews_kick": {
-          "weight": 0.0,
-          "date": "2026-07-31",
+          "weight": 0.5666666666666667,
+          "date": "2026-10-31",
           "basis": "FEWS current_period end; collection as_of ignored"
         },
         "fx_shock": {
@@ -33519,10 +33782,11 @@
       },
       "signals": {
         "ipc_phase3plus_pct": 16.0,
+        "ipc_scope": "national",
         "acled_intensity": 0.82,
-        "fews_current_phase": 2,
-        "fews_projected_phase": null,
-        "fews_basis": null,
+        "fews_current_phase": 3,
+        "fews_projected_phase": 3,
+        "fews_basis": "current_phase_gapfill_aged",
         "idps_total": 45799,
         "idps_as_of": "2024-12-31",
         "idps_age_days": 725,

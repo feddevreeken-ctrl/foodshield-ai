@@ -55,7 +55,7 @@
     year_round: 'No tested record for tree crops and other year-round crops, so no chance is given.',
     too_early: 'It is too early in the season to give a chance.',
     no_reading: 'There is no crop reading to work from, so no chance is given.',
-    off_season: 'No crop is in the field now, so no chance is given.',
+    off_season: 'No crop is growing now, so no chance is given.',
     season_disputed: 'Sources disagree on when this crop is harvested, so no chance is given.'
   };
   /* A region's reason opens with the chance when it is tested: taken off wherever the block already says it, or shows only the cause. */

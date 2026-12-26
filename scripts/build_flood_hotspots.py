@@ -180,6 +180,7 @@ def usual_water(boxes, day: date, deadline) -> dict:
                     for xy in _box_tiles(la, lo):
                         want.setdefault((layer, d.isoformat(), *xy), []).append((key, yr, la, lo))
     got: dict = {}
+    read: set = set()   # past tiles that answered, blank ones too
     if want:
         ex = ThreadPoolExecutor(max_workers=16)
         futs = {ex.submit(_count, t[1], t[2], t[3], t[0]): t for t in want}
@@ -187,6 +188,8 @@ def usual_water(boxes, day: date, deadline) -> dict:
             for fu in as_completed(futs, timeout=max(1, deadline - time.monotonic())):
                 c, _err = fu.result()
                 t = futs[fu]
+                if c:
+                    read.add(t)
                 if c and c[2]:   # a blank tile is a day without a picture, not a dry day
                     ll = [_px_latlon(t[2], t[3], px, py) for px, py in c[3] + c[4]]
                     for key, yr, la, lo in want[t]:
@@ -194,8 +197,11 @@ def usual_water(boxes, day: date, deadline) -> dict:
         except FuturesTimeout:
             print(f"  [flood usual] time is up: {sum(f.done() for f in futs)} of {len(futs)} past tiles read; the rest in the next run")
         ex.shutdown(wait=False, cancel_futures=True)
+    cut = {(key, yr) for t, boxed in want.items() if t not in read for key, yr, _la, _lo in boxed}   # a year read in part would make "usual" too low for good
     for (key, yr, layer, _d), parts in got.items():
         la, lo = map(float, key.split(","))
+        if (key, yr) in cut:
+            continue            # read again in the next run
         if len(parts) < len(_box_tiles(la, lo)):
             continue
         n = round(sum(parts) * (MODIS_TO_VIIRS if layer == MODIS_LAYER else 1))
@@ -301,6 +307,12 @@ def main():
         if flooded is not None:
             row["ladder"] = HL.carry(HL.flood(flooded, total[i], top, r.get("stage")), day, before.get(i))
         (uncompared if flooded is None else hit if flooded else normal).append(row)
+    was = {x["id"]: x for k in ("crop_regions", "normal_water_regions") for x in old.get(k) or [] if x.get("ladder")}
+    judged = {x["id"] for x in (*hit, *normal)}
+    for i, x in was.items():      # no water today, or cloud, or a failed tile: a step ends after a week under its line, not after one look
+        if i in by_id and i not in judged and (step := HL.carry(None, day, x["ladder"])):
+            uncompared = [u for u in uncompared if u["id"] != i]
+            hit.append({**x, "ladder": step, "carried": True})
     seen = {xy for xy, c in res.items() if c}
     tile = lambda la, lo: (int((lo + 180) / 360 * 2 ** Z) % 2 ** Z, _row(la))   # noqa: E731
     wet = set(near)
