@@ -19,7 +19,7 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var day = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? String(s || 'n/a') : d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   var mon = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? '' : MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
-  var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'palm oil', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
+  var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'palm oil', sugarcane: 'sugarcane', groundnuts: 'groundnuts', lemons_limes: 'lemons and limes' };
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };
   /* Crop key -> the names countries.json uses in its imports (USDA PSD) and exports (Comtrade) lists. */
   var TRADE = { corn: 'Maize', soybeans: 'Soybeans', wheat: 'Wheat', rice: 'Rice', palm_oil: 'Palm oil', sugarcane: 'Sugar', cocoa: 'Cocoa', coffee: 'Coffee', sorghum: 'Sorghum', barley: 'Barley' };
@@ -111,12 +111,13 @@
         satellite: {
           vhi: g.vhi && g.vhi.class ? { class: g.vhi.class, class_label: g.vhi.label, colour: v.colour } : null,
           spi: g.rain && g.rain.class ? { class: g.rain.class, class_label: g.rain.label, colour: rr.colour } : null,
-          fires: f.class ? { class: f.class, class_label: f.class_label, colour: f.colour, value_text: f.count_7d != null ? f.count_7d + ' fire detections in 7 days' + (f.last_year_7d != null ? ', ' + f.last_year_7d + ' the same week last year' : '') : (f.meaning || '') } : null } };   /* the numbers the map label uses (the meaning text can lag them) */
+          fires: f.class ? { class: f.class, class_label: f.class_label, colour: f.colour, value_text: n7(f) != null ? n7(f) + ' fire detections in 7 days' + (f.busiest_week_5y != null ? ', at most ' + f.busiest_week_5y + ' in a week at this time in five earlier years' : '') : (f.meaning || '') } : null } };   /* the numbers the map label uses (the meaning text can lag them) */
     });
     return X.cs;
   }
   var ind = function (r, key) { return (r.indicators || []).filter(function (i) { return i.key === key; })[0] || null; };
   var fired = function (r, key) { var i = ind(r, key); return i && i.fired ? i : null; };
+  var n7 = function (f) { var w = f.days_7 || {}; return w.count_own_country != null ? w.count_own_country : w.count; };   /* the seven whole days the test uses */
   var inSeason = function (r) { return r.stage_now && r.stage_now !== 'out of season'; };
   var cname = function (r) { return r.country || r.iso; };
   function harvest(r) {
@@ -261,7 +262,6 @@
     var F0 = {}; rk.list.forEach(function (f) { F0[f.id] = f; });
     return byPlace(rk.list.map(function (f) { return byId[f.id]; }).filter(Boolean), function (r) { return F0[r.id].word; }).map(function (rs) { var r = rs[0], f = F0[r.id]; return card(rs, [f.col, f.word], vals(r, f), what ? perCrop(rs, what(f)) : '', withEnso); });
   }
-  var inSea = function (rk) { var byId = {}; cs().forEach(function (r) { byId[r.id] = r; }); return rk.list.filter(function (f) { return byId[f.id] && inSeason(byId[f.id]); }).length; };
   function vegLayer() {
     var D = X.D, sub = 'NOAA VHI, week to ' + day((D.veg || {}).data_date), rk = ranked('ndvi'); if (!rk) return pending('ndvi', sub); if (failed(rk)) return missing('ndvi', sub, failed(rk));
     var st = rk.stat || {}, items = mapItems(rk, function (r) {
@@ -270,21 +270,18 @@
       return vals;
     }, function () { return 'stress'; });
     return { basis: 'Observed', sub: sub,
-      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions read show stressed or drought-hit vegetation (' + inSea(rk) + ' in season).' + (st.better ? ' ' + st.better + ' read better than normal.' : '')
-        : 'No growing region shows vegetation stress this week (' + st.read + ' read).',
+      lede: rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' crops in the field are weaker than in 4 of 5 years for this week.' + (st.better ? ' ' + st.better + ' are clearly better than normal.' : '') + (st.off ? ' ' + st.off + ' more are out of season and not judged.' : '')
+        : 'No crop in the field is unusually weak this week (' + st.read + ' read).',
       body: list(items),
       src: 'Ranked as the map labels: VHI class (drought first), then the crop-signal level, then share of the national crop. NOAA STAR Vegetation Health on cropland, observed, ' + st.total + ' growing regions. The map colours are VIIRS NDVI, a separate greenness reading.' };
   }
   function heatLayer() {
-    /* The heat reading's own date (newest obs_heat as_of), not the vegetation week (2026-12-21 review). */
-    var hd = rows().map(function (r) { return (ind(r, 'obs_heat') || {}).as_of || ''; }).sort().pop();
-    var sub = 'ERA5 hot days, to ' + day(hd), rk = ranked('lst'); if (!rk) return pending('lst', sub); if (failed(rk)) return missing('lst', sub, failed(rk));
-    var st = rk.stat || {}, items = mapItems(rk, function (r) { var h = r._c.signals.heat; return h && h.value_text ? [tag('ERA5 reanalysis') + esc(heatWords(h.value_text))] : []; }, function () { return 'heat'; });
-    return { basis: 'Modelled', sub: sub,
-      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' early-warning points with a heat reading had a run of hot days.' : 'None of the ' + st.read + ' early-warning points with a heat reading had a run of hot days.') +
-        ' Modelled (ERA5) at points, not per region.',
+    var rk = ranked('lst'), st = (rk && rk.stat) || {}, sub = 'NOAA CPC, 30 days' + (st.last ? ' to ' + day(st.last) : ''); if (!rk) return pending('lst', sub); if (failed(rk)) return missing('lst', sub, failed(rk));
+    var items = mapItems(rk, function (r, f) { return [tag('NOAA CPC, 30 days') + esc(f.val)]; }, function (f) { return f.kind === 'cold' ? 'frost' : 'heat'; });
+    return { basis: 'Observed', sub: sub,
+      lede: (st.hot ? '<b>' + st.hot + '</b> of ' + st.read + ' crops in a stage that heat can harm had more hot days than usual.' : 'None of the ' + st.read + ' crops in a stage that heat can harm had more hot days than usual.') + (st.cold ? ' <b>' + st.cold + '</b> had frost.' : ''),
       body: list(items),
-      src: 'Season days at or above the crop’s heat limit (33 °C for rice, 35 °C for the others), ERA5 reanalysis via Open-Meteo, read only at the early-warning points and joined to their growing region by id. The map colours are MODIS land surface temperature, the ground, not the air.' };
+      src: 'Days past the published limit of each crop in the last 30, against the usual number for these weeks. NOAA CPC daily temperature from weather stations, 0.5 degree, observed. The map colours are MODIS land surface temperature: the ground, not the air.' };
   }
   /* The feed's reading in plain words; the raw text stays when it does not parse. */
   function soilWords(t) {
@@ -292,7 +289,6 @@
     var d = Math.round(100 * (m[1] / m[4] - 1));
     return Math.abs(d) + '% ' + (d < 0 ? 'less' : 'more') + ' soil water than normal, week to ' + m[3] + ' (' + m[1] + ' against ' + m[4] + ' m³/m³)';
   }
-  function heatWords(t) { return String(t).replace(/^(\d+) days at or above (\d+) (?:°)?C \(mean ([\d.]+)\)$/, '$1 days of $2 °C or more this season, against $3 in a normal one'); }
   function soilLayer() {
     var all = rows(), sub = 'ERA5 week to ' + day((all.map(function (r) { return ind(r, 'soil'); }).filter(Boolean)[0] || {}).as_of || ''), rk = ranked('soil'); if (!rk) return pending('soil', sub); if (failed(rk)) return missing('soil', sub, failed(rk));
     var st = rk.stat || {}, items = mapItems(rk, function (r) {
@@ -316,15 +312,15 @@
       return vals;
     }, function (f) { return f.kind === 'dry' ? 'dry spell' : 'wet spell'; });
     return { basis: 'Observed', sub: sub,
-      lede: (st.dry ? '<b>' + st.dry + '</b> of ' + st.read + ' growing regions read were dry over the last 30 days (SPI -1 or lower; ' + inSea({ list: rk.list.filter(function (f) { return f.kind === 'dry'; }) }) + ' in season).' : 'No growing region read was dry over the last 30 days (' + st.read + ' read).') +
+      lede: (st.dry ? '<b>' + st.dry + '</b> of ' + st.read + ' regions with a crop in the field were dry over the last 30 days.' : 'No region with a crop in the field was dry over the last 30 days (' + st.read + ' read).') +
         (st.wet ? ' ' + st.wet + ' were very or extremely wet; ' + (st.tooWet ? '<b>' + st.tooWet + '</b> of these ' + (st.tooWet === 1 ? 'is' : 'are') + ' too wet for the crop now.' : 'none is too wet for its crop now.') : ''),
       body: list(items),
       src: 'CHIRPS v3 satellite and gauge rain against its 1991-2020 normal, observed; WMO SPI classes, the same as Early warning. Ranked as the map labels: class, then crop-signal level, then share of the national crop. The map is GPM IMERG daily rain rate, a different product.' };
   }
-  var num = function (s, re) { var m = re.exec(s || ''); return m ? parseFloat(m[1]) : null; };
   function seaLayer() {
-    var e = X.enso.data || {}, w = e.weekly_nino34 || {}, l = e.latest || {}, all = rows();
-    var hit = all.filter(function (r) { return fired(r, 'enso'); }).sort(function (a, b) { return (num(fired(a, 'enso').value_text, /^(-?[\d.]+)%/) || 0) - (num(fired(b, 'enso').value_text, /^(-?[\d.]+)%/) || 0); });
+    var e = X.enso.data || {}, w = e.weekly_nino34 || {}, l = e.latest || {};
+    /* The regions whose level counts El Niño in, the same sum as the level itself (26 Dec 2026). */
+    var hit = cs().filter(function (r) { return r._c.level_by_nino && ORD[r._c.level] != null; }).sort(function (x, y) { return ORD[x._c.level] - ORD[y._c.level] || (typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(x._c, y._c) : rank(x, y)); });
     var wk = ((e.weekly_regions || {}).rows || []), lastW = wk[wk.length - 1] || {}, dW = function (t) { var m = /^(\d{2})([A-Z]{3})(\d{4})$/.exec(t || ''); return m ? (+m[1]) + ' ' + m[2].charAt(0) + m[2].slice(1).toLowerCase() : 'n/a'; };
     var sg = function (v, d) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(d); };
     var ser = wk.map(function (q) { return q.nino34; }).filter(function (v) { return typeof v === 'number'; });
@@ -334,16 +330,13 @@
     var head = (w.anom != null ? '<div class="fsrl-sea"><div><b>' + sg(w.anom, 1) + ' °C</b><span>Niño 3.4, week of ' + dW(w.date) + '</span></div>' + line + '</div>' : '') +
       (l.anom != null ? '<p class="fsrl-more" style="font-size:12px;color:var(--t2)">' + esc(String(l.band || '').replace(/Nino/, 'Niño')) + ': the three-month index (ONI) is ' + sg(l.anom, 1) + ' °C for ' + esc(l.season + ' ' + l.year) + '. Dashed line: +0.5, where El Niño starts.</p>' : '') +
       '<div class="fsrl-hd">Across the Pacific, west to east</div>' + bars.map(function (b) { var v = lastW[b[0]]; return typeof v !== 'number' ? '' : '<div class="fsrl-nb"><span>' + b[1] + '</span><span class="fsrl-b"><i style="width:' + (Math.abs(v) / mx * 100).toFixed(0) + '%;--c:' + (v > 0.5 ? '#ff8a66' : v < -0.5 ? '#6aa8f0' : '#8a8f97') + '"></i></span><b>' + sg(v, 1) + '</b></div>'; }).join('');
-    var items = hit.map(function (r) {
-      var f = fired(r, 'enso'), lit = ind(r, 'enso_lit');
-      return item(r, ['#e8913a', 'El Niño loss, modelled'], [tag('FoodShield El Niño model') + esc(f.value_text)].concat(lit && lit.fired ? [tag('Published') + esc(lit.value_text)] : []), implication(r, 'El Niño loss'));
-    });
+    var items = byPlace(hit).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
     var regs = (((X.D && X.D.enso) || {}).regions || []).filter(function (g) { return g.confidence === 'high' && g.rain; });
-    var regHtml = regs.length ? '<div class="fsrl-hd">Where El Niño usually bites (published, high confidence)</div><ul class="fsr-ul">' + regs.map(function (g) { return '<li>' + esc(g.label) + ': ' + esc(g.rain) + ' (' + esc(g.damage_season || '') + ')</li>'; }).join('') + '</ul>' : '';
+    var regHtml = regs.length ? '<div class="fsrl-hd">Where El Niño usually bites (published, high confidence)</div><ul class="fsr-ul">' + regs.map(function (g) { return '<li>' + esc(g.label) + ': ' + esc(g.rain) + ' (' + esc(String(g.damage_season || '').replace(/\u2013/g, '-')) + ')</li>'; }).join('') + '</ul>' : '';
     return { basis: 'Observed', sub: 'NOAA CPC, ONI ' + esc((l.season || '') + ' ' + (l.year || '')),
-      lede: (w.nino12_anom > w.anom ? 'The warmest water sits off Peru, so the coast there is hit first. ' : '') + (hit.length ? '<b>' + hit.length + '</b> of the ' + all.length + ' regions the model covers have a modelled El Niño loss.' : 'No region the model covers has a modelled El Niño loss.'),
-      pre: head, body: '<div class="fsrl-hd">Crops with a modelled El Niño loss</div>' + list(items) + regHtml + '<p class="fsrl-more"><a href="/?tab=elnino&amp;sub=ensoharvest" data-tabgo="ensoharvest" style="color:var(--accent)">All harvests in El Niño Harvests</a></p>',
-      src: 'Niño 3.4 weekly and ONI: NOAA CPC, observed. Yield change: FoodShield El Niño model on FAOSTAT 1961-2024, modelled; pattern-consistent, not attributed. Regions: published ENSO literature.' };
+      lede: (w.nino12_anom > w.anom ? 'The warmest water sits off Peru, so the coast there is hit first. ' : '') + (hit.length ? '<b>' + hit.length + '</b> flagged harvests have El Niño counted into their chance.' : 'No flagged harvest has El Niño counted into its chance.'),
+      pre: head, body: '<div class="fsrl-hd">Flagged harvests with El Niño counted in</div>' + list(items) + regHtml + '<p class="fsrl-more"><a href="/?tab=elnino&amp;sub=ensoharvest" data-tabgo="ensoharvest" style="color:var(--accent)">All harvests in El Niño Harvests</a></p>',
+      src: 'Niño 3.4 weekly and ONI: NOAA CPC, observed. Chance of a poor harvest: FoodShield rule, which counts El Niño only where past El Niño harvests in that part of the world were clearly worse. Regions: published ENSO literature.' };
   }
   function fireTiming(r) {
     var s = r.stage_now;
@@ -358,7 +351,7 @@
     var fr = (D.fires || {}).regions || {}, judged = rk.list.filter(function (x) { return (fr[x.id] || {}).crop_risk; }), risk = judged.length ? judged.filter(function (x) { return fr[x.id].crop_risk.at_risk; }).length : null;
     var st = rk.stat || {}, items = mapItems(rk, function (r) { var f = (r.satellite || {}).fires || {}; return [tag('NASA FIRMS, 7 days') + esc(f.value_text || ''), tag('Timing') + esc(fireTiming(r))]; }, null, false);
     return { basis: 'Observed', sub: sub,
-      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions with a last-year baseline have more fire detections than the same week last year (' + st.total + ' tracked).' : 'No growing region has more fires than the same week last year (' + st.read + ' have a baseline, ' + st.total + ' tracked).') + (rk.list.length && risk != null ? ' <b>' + risk + '</b> of them also beat every one of the last five years while the crop can burn.' : ''),
+      lede: (rk.list.length ? '<b>' + rk.list.length + '</b> of ' + st.read + ' growing regions checked have more fires than last year and than in the busiest week at this time of the last five years.' : 'No growing region has unusual fires (' + st.read + ' checked).') + (rk.list.length && risk != null ? ' In <b>' + risk + '</b> of them the crop can burn: trees, or grain that is dry or being cut.' : ''),
       body: list(items),
       src: 'NASA FIRMS VIIRS hot spots, observed, counted in the 2° box. FIRMS does not say what burned: the timing line reads the crop calendar, an inference.' };
   }
@@ -380,7 +373,7 @@
     var wet = rows().filter(function (r) { return inSeason(r) && fired(r, 'fc_wet'); }).sort(rank);
     var rk = ranked('flood'), wetC = '';
     if (rk && !failed(rk)) {
-      var its = mapItems(rk, function () { return []; }, function () { return 'flooding'; }, false);
+      var its = mapItems(rk, function (r, f) { return f.val ? [tag('NASA VIIRS, 3 days') + esc(f.val)] : []; }, function () { return 'flooding'; }, false);
       wetC = '<div class="fsrl-hd">Growing regions with more flood water than usual</div>' + (rk.stat.ready ? (its.length ? list(its) : '<p class="fsrl-more">No tracked growing region has more flood water in its box than in the last five years.</p>') : '<p class="fsrl-more">The crop check runs with the next data refresh.</p>');
     }
     var body = wetC + '<div class="fsrl-hd">Rivers furthest above usual (modelled)</div>' + (up.length ? up.map(function (k) { return riverRow(k, g[k]); }).join('') : '<p class="fsrl-more">No river point is above its usual flow.</p>') +
@@ -399,7 +392,7 @@
   function pass(c) { return (!F.lv || c.level === F.lv) && (!F.crop || c.crop === F.crop) && (!F.zone || zoneOf(c.iso) === F.zone); }
   function overview() {
     var all = cs(), W = (window.FSCrop && FSCrop.word) || {};
-    var hit = all.filter(function (r) { return ORD[r._c.level] != null; }).sort(function (a, b) { return typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a._c, b._c) : ORD[a._c.level] - ORD[b._c.level] || rank(a, b); });   /* the one ranking: answer line, rail and map labels */
+    var hit = all.filter(function (r) { return ORD[r._c.level] != null; }).sort(function (a, b) { return ORD[a._c.level] - ORD[b._c.level] || (typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a._c, b._c) : rank(a, b)); });   /* worst level first, as on Early warning; inside a level the shared ranking */
     var n = { alert: 0, warning: 0, monitor: 0, watch: 0 }, crops = {}, zones = {};
     hit.forEach(function (r) { n[r._c.level]++; crops[r._c.crop] = (crops[r._c.crop] || 0) + 1; var z = zoneOf(r.iso); zones[z] = (zones[z] || 0) + 1; });
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.crop) : null, shown = hit.filter(function (r) { return pass(r._c); });
@@ -409,7 +402,7 @@
     var tools = hit.length ? '<div class="fsrl-f"><select class="fs-select" data-fsrl-f="lv" aria-label="Level"><option value="">All levels (' + hit.length + ')</option>' + Object.keys(n).map(function (k) { return '<option value="' + k + '"' + (k === F.lv ? ' selected' : '') + '>' + esc(W[k] || up1(k)) + ' (' + n[k] + ')</option>'; }).join('') + '</select><select class="fs-select" data-fsrl-f="crop" aria-label="Crop">' + opt(crops, F.crop, 'All crops') + '</select><select class="fs-select" data-fsrl-f="zone" aria-label="Part of the world">' + opt(zones, F.zone, 'Whole world') + '</select></div>' : '';
     var items = byPlace(shown).map(function (rs) { return card(rs, null, [], perCrop(rs, 'stress')); });
     return { title: 'Harvests in trouble now', basis: '', sub: 'As of ' + (fh ? fh.asOf : asOfLine()),
-      lede: hit.length ? (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? 'Most world exports at risk first.' : 'Worst first.') : 'No growing region is flagged (' + all.length + ' tracked).',
+      lede: hit.length ? 'Worst level first, then most world exports at risk.' : 'No growing region is flagged (' + all.length + ' tracked).',
       body: tools + (F.lv || F.crop || F.zone ? '<p class="fsrl-more">' + shown.length + ' of ' + hit.length + ' flagged regions match, here and on the map. <button type="button" class="fsrl-clr" data-fsrl-clear>Clear</button></p>' : '') + list(items) +
         '<p class="fsrl-more"><a href="/?tab=warning" data-tabgo="warning" style="color:var(--accent)">Every crop and the written rules</a></p>',
       src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5; forecasts are shown beside them and never set a level. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };
@@ -440,12 +433,13 @@
     var key = FSSat.overlay, r;
     try { r = (BUILD[key] || overview)(); } catch (e) { r = { basis: '', sub: '', lede: 'This reading could not be built from the published files (' + esc(e.message) + ').', body: '', src: '' }; }
     el.innerHTML = '<div class="fsrl-card"><h2 class="fsrl-h2">' + (r.title || esc(layerName(key)) + ' now') + '</h2><div class="fsrl-h"><div class="fsrl-sub">' + r.sub + '</div>' +
-      (r.basis ? '<span class="fssat-basis is-' + r.basis.toLowerCase() + '">' + r.basis + '</span>' : '') + '</div>' + (r.pre || '') +
+      (r.basis ? '<span class="fssat-basis is-' + r.basis.toLowerCase() + '">' + r.basis + '</span>' : '') + '</div>' + (r.pre || '') + (key && key !== 'sst' && FSSat.behind > 10 ? '<p class="fsrl-more">The picture is older. These are the newest readings, not those of its date.</p>' : '') +
       '<p class="fsrl-lede">' + r.lede + '</p>' + r.body + '<details class="fsrl-srcd"><summary>Sources and basis</summary><p class="fsrl-src">' + esc(r.src) + ' Trade lines: Comtrade 2024 exports, USDA PSD imports, FAOSTAT 2024 cereal import dependency; crop signals as of ' + esc(asOfLine()) + '.</p></details></div>';
   }
   function sync() { render(); if (window.FSSat && FSSat.mode === 'satellite') load().then(function () { render(); if (FSSat.renderPanel) FSSat.renderPanel(); }, function () {}); }
   document.addEventListener('fssat:mode', sync);
   document.addEventListener('fssat:layer', function () { X.all = false; sync(); });
+  document.addEventListener('fssat:date', function () { if (X.D && window.FSSat && FSSat.mode === 'satellite') render(); });
   /* The map layer's ranked list arrives after the rail's own files: render again so the rail lists exactly what the map draws. */
   document.addEventListener('fssat:dots', function () { if (X.D && window.FSSat && FSSat.mode === 'satellite') render(); });
   /* Filters act on the side panel and on the map marks together. */
@@ -470,17 +464,17 @@
   function means(key) {
     var D = X.D, L = { lede: '', now: '', next: '' };
     var tx = {
-      ndvi: ['Brown marks are growing regions where the plants are weaker than normal for this week. In the picture, green is live plants and tan is bare or cut fields.',
+      ndvi: ['Brown marks are crops in the field that are weaker than in 4 of 5 years for this week. In the picture, green is live plants and tan is bare or cut fields.',
              'Weak plants at flowering and grain fill cost the most yield.'],
-      lst: ['A dashed ring marks a growing region with a run of hot days. In the picture, lighter red is hotter ground, not hotter air.',
+      lst: ['A red or orange mark is a crop with more days past its own heat limit than usual. Blue is frost. In the picture, lighter red is hotter ground, not hotter air.',
             'Ground above about 40 °C while a crop flowers can cut the yield.'],
       soil: ['Brown is dry soil and teal is wet soil, down to 1 m. A dashed ring marks a growing region that is clearly too dry or too wet.',
              'Dry soil at flowering cuts the yield. Wet soil at harvest keeps machines off the field.'],
-      rain: ['Brown marks had clearly less rain than normal over the last 30 days, blue-teal marks clearly more. The picture under them shows one day of rain.',
+      rain: ['Brown marks are crops in the field with clearly less rain than normal over the last 30 days, blue-teal marks clearly more. The picture under them shows one day of rain.',
              'Dry weather at planting delays sowing. Heavy rain at harvest spoils grain in the field.'],
       sst: ['Red sea is warmer than normal, blue is cooler. A warm band along the equator in the Pacific is El Niño.',
             'El Niño often dries out southern Africa, Australia and Southeast Asia, and brings rain to southeast South America.'],
-      fires: ['A flame marks a growing region with more fires than in the same week last year. Red specks are hot spots seen from space.',
+      fires: ['A flame marks a growing region with more fires than last year and than in the busiest week at this time of the last five years. Red specks are hot spots seen from space.',
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
       flood: ['Bright blue is flood water seen in the last three days. A blue box is a growing region with more flood water near it than in these weeks of the last five years, and river dots run from brown (low) to blue (high).',
               'Flooded fields cannot be harvested, and roads to market close.'] };

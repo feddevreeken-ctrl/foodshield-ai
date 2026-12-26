@@ -22,4 +22,10 @@ const a = { x: 0, y: 0, lv: 'watch', rank: 1 }, b = { x: 3, y: 0, lv: 'watch', r
 assert.deepStrictEqual(beside(a, [a, b, c, d]), [c, b]);
 /* No region is dropped before drawing: only the side panel's filter may take one out. */
 assert(!/hid\[/.test(src), 'draw() leaves regions out again');
+/* A layer marks only crops in the field: not before sowing, not in winter rest, not after harvest. */
+const lf = src.indexOf('  var LIVE_NOT ='), live = new Function(src.slice(lf, src.indexOf('  var rest =', lf)) + 'return live;')();
+assert(live({ stage: 'growing', level: 'none' })); assert(live({ stage: 'harvest', level: 'watch' }));
+[{ stage: 'off season', level: 'none' }, { stage: 'growing', dormant: true, level: 'none' }, { stage: 'harvest', level: 'none', state: 'season_result' }, { stage: 'growing', level: 'winter_rest' }, null].forEach(c => assert(!live(c)));
+/* The fire mark counts the seven whole days its test used, never the part-filled newest file. */
+assert(!/count_7d/.test(src.slice(src.indexOf('  function bFires('), src.indexOf('  function bFlood('))));
 console.log('ok map marks');

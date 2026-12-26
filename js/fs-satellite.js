@@ -20,7 +20,7 @@
              note: 'Rolling 8-day composite ending on the date. Greener means more live vegetation; clouds and snow leave gaps.',
              credit: 'VIIRS NOAA-20 NDVI, rolling 8-day, via NASA GIBS', noReading: 'No reading: snow, cloud or polar night' },
     lst:   { id: 'MODIS_Aqua_L3_Land_Surface_Temp_8Day_Day', tms: 'GoogleMapsCompatible_Level7', ext: 'png', cm: 'MODIS_Land_Surface_Temp',
-             name: 'Heat', long: 'Land surface temperature, day, 8-day composite', basis: 'observed', basisText: 'Observed by satellite', kelvin: true,
+             name: 'Heat', pic: 'Ground temperature', long: 'Land surface temperature, day, 8-day composite', basis: 'observed', basisText: 'Observed by satellite', kelvin: true,
              range: [-10, 60], ticks: [-10, 0, 20, 40, 60], clipC: -10,
              pal: [[-10, 49, 84, 165, 1], [5, 94, 168, 214, 1], [17, 171, 217, 196, 1], [27, 254, 224, 139, 1], [37, 246, 142, 72, 1], [47, 214, 47, 39, 1], [60, 128, 0, 38, 1]], south: -58,  /* south: Antarctic ice is not cropland and read as green specks */
              note: 'Temperature of the ground surface in the early-afternoon pass, averaged over the 8 days from the date, not air temperature. Cloud-free days only; ground colder than -10 °C (snow, ice) is not drawn.',
@@ -31,8 +31,8 @@
              note: 'NASA land model with SMAP satellite readings assimilated (SMAP Level 4), 12:00 UTC. A model value, not a direct reading.',
              credit: 'SMAP L4 analysed root-zone soil moisture, via NASA GIBS', noReading: 'No reading: outside the model land mask (ice, open water)' },
     rain:  { id: 'IMERG_Precipitation_Rate', tms: 'GoogleMapsCompatible_Level6', ext: 'png', cm: 'GPM_Precipitation_Rate',
-             range: [.1, 50], ticks: [.1, 1, 10, 50], log: true,
-             name: 'Rain', long: 'Rain rate, daily', basis: 'observed', basisText: 'Satellite estimate',
+             range: [.1, 50], ticks: [.1, 1, 50], log: true, dim: .55,  /* one day of rain under marks that stand for 30 days */
+             name: 'Rain', pic: 'Rain on one day', long: 'Rain rate, daily', basis: 'observed', basisText: 'Satellite estimate',
              note: 'GPM IMERG rain estimate merged from several satellites, shown as a rate in mm per hour. Light rain below 0.1 mm/h is not drawn.',
              credit: 'GPM IMERG precipitation rate, via NASA GIBS', noReading: 'Pale blue to purple is snow. No colour: no rain, or under 0.1 mm/h' },
     fires: { id: 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', wms: true, dim: .5,  /* the hot spots sit under the crop marks (2026-12-22) */
@@ -484,6 +484,7 @@
   function drawOverlay() {
     var m = map(), key = S.overlay, o = OVERLAYS[key]; if (!m || !o) return;
     var d = S.date[key]; if (!d) return;
+    try { document.dispatchEvent(new CustomEvent('fssat:date')); } catch (e) {}   /* the marks follow the date (js/fs-sat-dots.js) */
     /* WMTS layers are rebuilt on a date change: Leaflet 1.9 setUrl() redraws at the map's fractional zoom (zoomSnap 0.25)
        and asks GIBS for tiles like .../2.5/2/4.png, which answer HTTP 400. */
     if (S.layers.data && S.layers.data._fsKey === key && o.wms) { S.layers.data.setParams({ TIME: d }); S.layers.data.setOpacity(dataOp()); return; }
@@ -816,7 +817,7 @@
   function legendHtml(key) {
     var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
     var notes = noReadingHtml(key) + (kn ? (Array.isArray(kn) ? '<ul class="fssat-note fssat-north fssat-kn fssat-knl">' + kn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>') : '') + northNote(key);
-    return legendCore(key) + (key === 'flood' ? gaugeKey() : '') + (notes ? '<details class="fssat-kn fsk-f"><summary>Notes</summary>' + notes + '</details>' : '');
+    return '<div class="fssat-col">' + legendCore(key) + (key === 'flood' ? gaugeKey() : '') + '</div>' + (notes ? '<details class="fssat-kn fsk-f" name="fsk"><summary>Notes</summary><div class="fsk-pop">' + notes + '</div></details>' : '');
   }
   /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
   function gaugeKey() {
@@ -874,8 +875,8 @@
     if (S.overlay || S.base === 'daily') html = '<div>' + html + '</div><div class="fssat-k2">';
     if (S.mode === 'satellite' && S.overlay) {
       var o = OVERLAYS[S.overlay];
-      html += '<div class="fssat-kh fssat-imgh"><b>Imagery: ' + esc(o.name) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
-        legendHtml(S.overlay) + dateHtml(S.overlay);
+      html += '<div class="fssat-kh fssat-imgh"><b>Picture: ' + esc((o.pic || o.name).toLowerCase()) + '</b><span class="fssat-basis is-' + o.basis + '">' + esc(o.basis === 'modelled' ? 'Modelled' : 'Observed') + '</span></div>' +
+        legendHtml(S.overlay) + '<div class="fssat-when">' + dateHtml(S.overlay) + '</div>';
     }
     if (S.mode === 'satellite' && !S.overlay && S.base === 'daily') {
       html += '<div class="fssat-kh fssat-imgh"><b>NASA daily true colour</b><span class="fssat-basis is-observed">Observed</span></div>' + dateHtml('daily') + northNote('daily');
@@ -985,7 +986,7 @@
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     }
     {
-      about.push('Boxes: each layer draws its own footprint (the 2° crop box, or the 2.5° CHIRPS cell for rain). Brown is worse than normal, blue-teal outline is much wetter, a small grey tick is a region read as normal, and no mark means no reading. Heat and soil read only at early-warning points, so they are dots. Click a box for its region.');
+      about.push('Marks on Vegetation, Heat and Rain: a crop in the field whose reading is unusual for this time of year. Fires and Floods mark any growing region, in or out of season. A small grey dot is a region that reads as usual or is out of season. Soil is read at the early-warning points only. Click a mark for its region.');
       /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
          it" fold is merged in as "Source and method", so nothing is said twice. */
@@ -1136,7 +1137,7 @@
     } else { S.applying = true; setMode('risk'); S.applying = false; }
   }
   window.FSSat = { openEwRow: openEwRow, focusOn: focusOn, unfocus: unfocus, setMode: setMode, layout: layout, renderState: renderState, renderKey: renderKey, renderPanel: renderPanel, sync: syncUrl, defaultDate: defaultDate,
-                   get mode() { return S.mode; }, get overlay() { return S.overlay; }, setLayer: function (k) { if (S.mode === 'satellite') { setOverlay(k || null); renderState(); } },
+                   get mode() { return S.mode; }, get overlay() { return S.overlay; }, get behind() { var k = S.overlay, n = k && S.dates[k] && S.dates[k].length ? defaultDate(k, S.dates[k]) : null; return n && S.date[k] && S.date[k] < n ? daysBetween(S.date[k], n) : 0; }, setLayer: function (k) { if (S.mode === 'satellite') { setOverlay(k || null); renderState(); } },
                    loadGdacs: loadGdacs, floodMarkers: floodMarkers, spark: spark, gaugeCol: gaugeCol, gaugeOk: gaugeOk, overlays: OVERLAYS, bases: BASES,
                    loadDates: loadDates, gibsWmsThumb: function (key, d) {
                      var o = OVERLAYS[key]; return GIBS + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + encodeURIComponent(o.id) +
