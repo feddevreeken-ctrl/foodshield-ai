@@ -19,12 +19,15 @@
     Object.keys(data.chokepoints || {}).forEach(function (k) {
       var cp = data.chokepoints[k], place = (L.chokepoints || []).find(function (p) { return p.id === k; });
       (cp.exposed || []).forEach(function (e) {
-        if (e.iso !== c.iso || !(e.share_of_imports_pct >= 10)) return;
+        /* A cited share for a whole country (Chatham House: 74% of Japan's wheat through Panama) does not follow from the suppliers drawn
+           beside it (41% from the United States), so only shares computed from the same trade records are used. */
+        if (e.iso !== c.iso || !(e.share_of_imports_pct >= 10) || e.basis === 'food_role_cited') return;
         var r = window.FSTrade && FSTrade.ready(c.iso) ? FSTrade.row(c, e.commodity, 'import') : null;
         out.push({ id: k, name: place && place.name ? place.name.replace(/\s*\(.*\)/, '') : k.replace(/_/g, ' '),
           coord: place && Number.isFinite(place.lng) && Number.isFinite(place.lat) ? [place.lng, place.lat] : null,
           commodity: e.commodity, share: e.share_of_imports_pct, canState: !!(r && r.canState),
-          staple: STAPLES.indexOf(e.commodity) >= 0, noalt: cp.no_alternative });
+          staple: STAPLES.indexOf(e.commodity) >= 0, noalt: cp.no_alternative, year: e.share_year || null,
+          loaders: (/\(([A-Z]{3}(?:, [A-Z]{3})*)\)/.exec(e.share_source || '') || ['', ''])[1].split(', ').filter(Boolean) });
       });
     });
     return out.sort(function (a, b) { return b.share - a.share; });
@@ -35,7 +38,7 @@
     var G = [];
     CtrFlowMap.chokes(c).filter(function (x) { return x.canState; }).forEach(function (x) {
       var g = G.find(function (y) { return y.commodity === x.commodity && Math.round(y.share) === Math.round(x.share); });
-      if (g) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; } else G.push({ commodity: x.commodity, share: x.share, staple: x.staple, names: [x.name], noalt: x.noalt });
+      if (g) { g.names.push(x.name); g.noalt = g.noalt && x.noalt; } else G.push({ commodity: x.commodity, share: x.share, staple: x.staple, names: [x.name], noalt: x.noalt, year: x.year, loaders: x.loaders || [] });
     });
     G.forEach(function (g) { g.name = 'the ' + g.names.sort().reverse().join(' and '); });
     return G;

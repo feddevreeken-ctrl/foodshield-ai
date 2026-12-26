@@ -34,6 +34,16 @@
     var sp = prov(c, 'import_dep').sub_provenance || {};
     return sp.imports_kt > 0 && sp.domestic_supply_kt > 0 ? { ratio: sp.imports_kt / sp.domestic_supply_kt, im: sp.imports_kt, sup: sp.domestic_supply_kt, year: prov(c, 'import_dep').as_of } : null;
   }
+  /* The newest answer to the same question: USDA's current season, when it has wheat, rice and maize for that country. EU members have no row of
+     their own and keep the food balance above. The score itself stays on importShare, the figure it is built from. */
+  function buys(c) {
+    var p = live('psd', c.iso), R = ['wheat', 'rice', 'corn'].map(function (k) { return p && p[k]; }), s = importShare(c), of = function (r, tail) {
+      return { ratio: r, text: r > 1 ? 'imports more wheat, maize and rice than it uses' + tail : 'buys ' + (r <= 0.2 ? 'only ' : '') + Math.round(100 * r) + '% of its wheat, maize and rice abroad' + tail }; };
+    var ok = FoodShieldScore.EU27.indexOf(c.iso) < 0 && R.every(function (r) { return r && r.quality_flag !== 'stale' && r.year === R[0].year && fin(r.imports_kt) && r.consumption_kt > 0; });
+    if (ok) return of(R.reduce(function (t, r) { return t + r.imports_kt; }, 0) / R.reduce(function (t, r) { return t + r.consumption_kt; }, 0), ' in ' + season(R[0].year) + ' (USDA forecast)');
+    return s ? of(s.ratio, /^\d{4}/.test(String(s.year)) ? ' (' + String(s.year).slice(0, 4) + ')' : '') : null;
+  }
+  var season = function (y) { return y + '/' + String(+y + 1).slice(2); };
   var mt = function (kt) { return kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; };
 
   var weeks = function (ratio) { var w = Math.round(ratio * 52); return w >= 52 ? 'more than a year' : w < 1 ? 'less than a week' : 'about ' + w + ' week' + (w === 1 ? '' : 's'); };
@@ -183,8 +193,10 @@
     if (pe && !P.blend) { G[0][1].sort(function (a, b) { return diff(b) - diff(a); }); G[2][1].sort(function (a, b) { return diff(a) - diff(b); }); }
     /* the lead names the parts that differ most from a typical country, never a cause the row itself does not show */
     var pick = function (l) { return l.filter(function (r) { return Math.abs(diff(r)) >= 1; }).slice(0, 2).map(function (r) { return low(r.name) + ' (' + (diff(r) > 0 ? '+' : '-') + f1(Math.abs(diff(r))) + ')'; }); };
-    var est = P.rows.reduce(function (s, r) { return s + estPts(r); }, 0), estLine = !P.blend && est >= 1 ? ' About ' + Math.round(est) + ' of its points are FoodShield\'s own estimates (hatched), the rest come from published data.' : '';
+    var est = P.rows.reduce(function (s, r) { return s + estPts(r); }, 0), estLine = !P.blend && est >= 1 ? ' About ' + Math.round(est) + ' of its points are FoodShield\'s own estimates; the rest come from published data.' : '';
     var up = P.blend || !pe ? [] : pick(G[0][1]), dn = P.blend || !pe ? [] : pick(G[2][1]);
+    var bars = pe && !P.blend ? L.filter(function (r) { return Math.abs(diff(r)) >= 1; }).sort(function (a, b) { return diff(b) - diff(a); }) : [];
+    if (bars.length) up = dn = [];   /* the picture under the lead names them */
     var lede = name + ' scores ' + P.shown + ' out of 100' + (pe ? ', ' + standing(c, pe).replace(/^(higher|lower) than/, 'a $1 risk than') : '') + '.'
       + (up.length ? ' More points than a ' + typ + ' for ' + words(up) + '.' : '') + (dn.length ? ' ' + (up.length ? 'Fewer' : 'Fewer points than a ' + typ) + ' for ' + words(dn) + '.' : '') + estLine;
     var bench = pe ? '<p class="sb-key"><span>Risk score of a ' + typ + ': ' + pe.world + (pe.region != null ? '. ' + esc(pe.rname) + ': ' + pe.region : '') + '</span><span><i class="k-b"></i>points from published data</span>' + (est >= 1 && !P.blend ? '<span><i class="k-e"></i>our own estimates</span>' : '') + '<span><i class="k-m"></i>the most this part can add</span><span><i class="k-t"></i>a ' + typ + '</span></p>' : '';
@@ -218,7 +230,16 @@
     var hm = H && I[0].est === 0.4 && fin(H[0]) ? importShare(c) : null, m0 = hm ? Math.round(Math.min(1, hm.ratio) * 100) : 0;
     if (!P.us) N.push('FoodShield estimate: a value FoodShield set by hand before a data source was connected (dated May 2026). Where a source now exists the part is 60% source, 40% that estimate.' + (hm ? ' Import dependence here: 0.6 × ' + m0 + ' + 0.4 × ' + H[0] + ' = ' + P.d.components[0] + '.' : ''));
     if (pe) N.push('Typical = the median of ' + pe.n + ' ' + them + (P.us ? '' : ' with 1 million people or more') + ', part by part, so the typical parts do not add up to the typical score.');
-    return '<p class="ctr-lead sb-lead">' + lede + '</p>' + bench + list + now + tot + tail + miss + cap100
+    var body = bench + list + now + tot + tail + cap100;
+    /* 26 Dec 2026: one picture answers "why higher or lower than others"; every part with its source is one press away. */
+    if (bars.length) {
+      var ds = bars.map(diff), lo = Math.min(0, Math.min.apply(null, ds)), hi = Math.max(0, Math.max.apply(null, ds)), at = function (v) { return 100 * (v - lo) / (hi - lo); };
+      body = '<p class="sb-note">Points ' + (hi > 0 ? 'above' : '') + (hi > 0 && lo < 0 ? ' or ' : '') + (lo < 0 ? 'below' : '') + ' a ' + typ + ', for the parts that differ by a point or more.</p><div class="sv" role="table" aria-label="Points against a ' + typ + '">' + bars.map(function (r) {
+        var d = diff(r);
+        return '<div class="sv-r" role="row"><span role="rowheader">' + esc(r.name) + '</span><span class="sv-b" aria-hidden="true"><i class="' + (d < 0 ? 'is-l' : '') + '" style="left:' + at(Math.min(0, d)).toFixed(1) + '%;width:' + (at(Math.abs(d)) - at(0)).toFixed(1) + '%"></i><u style="left:' + at(0).toFixed(1) + '%"></u></span><b role="cell">' + (d > 0 ? '+' : '-') + f1(Math.abs(d)) + '</b></div>';
+      }).join('') + '</div><details class="ctr-more"><summary>All parts of the score, with their sources</summary><div class="ctr-more-body">' + body + '</div></details>';
+    }
+    return '<p class="ctr-lead sb-lead">' + lede + '</p>' + body + miss
       + '<details class="ctr-more"><summary>The arithmetic: weights and formula</summary><div class="ctr-more-body"><div class="ctr-tbl-wrap"><table class="sc-t"><thead><tr><th scope="col">Part, as named in the method</th><th scope="col" class="n">Part score</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Points</th><th scope="col">FoodShield estimate</th></tr></thead><tbody>' + trs + '</tbody></table></div><ul class="sc-notes">' + N.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul></div></details>';
   }
 
@@ -245,5 +266,5 @@
     '@media (max-width:600px){#compare-body .fs-table:not(:has(th:nth-child(4))){min-width:0!important;}}' +   /* two countries fit a phone without scrolling */
     '#subview-compare :is(.cmp-pin-score,.cmp-add-result-score){color:var(--t2)!important;font-family:Geist,sans-serif!important;}';
     document.head.appendChild(st); }
-  window.CtrScore = { section: section, standing: standing, importShare: importShare, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks, pool: pool, regionName: regionName, rank: rank, fraction: fraction, weeks: weeks, median: median, words: words };
+  window.CtrScore = { section: section, standing: standing, importShare: importShare, buys: buys, season: season, parts: parts, inputs: inputs, peers: peers, drivers: drivers, stocks: stocks, pool: pool, regionName: regionName, rank: rank, fraction: fraction, weeks: weeks, median: median, words: words };
 })();

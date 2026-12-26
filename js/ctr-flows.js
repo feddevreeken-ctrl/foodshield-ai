@@ -36,12 +36,33 @@
     var canState = fromTm ? (listed > 0 && prT / listed <= 0.5 && (!useBench || Math.max(rep, listed) / T >= 0.5)) : !!r.canState;
     return { key: r.key, label: r.label, dir: r.dir, t: T, rep: rep, year: year, partners: parts, canState: canState, fromTm: fromTm,
       useBench: useBench, bench: r.bench, benchYear: r.benchYear, untraced: useBench ? Math.max(0, T - Math.max(rep, listed)) : 0,
-      unlisted: Math.max(0, rep - listed), src: r };
+      unlisted: Math.max(0, rep - listed), gap: r.gap || [],
+      /* This country filed nothing: the total is what its partners reported, so a lower bound, and no partner has a known share of it. */
+      low: fromTm && !useBench && listed > 0 && prT >= listed - 0.5, src: r };
+  }
+  /* The current season's total from USDA, beside the bar and never in it: the bar is the last year with partners on record. */
+  function nowOf(c, r) {
+    var dir = r.dir === 'export' ? 'exports_kt' : 'imports_kt', x = { palmoil: 'palm_oil', sugar: 'sugar' }[r.key], m = x && typeof LIVE !== 'undefined' && ((LIVE.psd_more || {})[c.iso] || {})[x];
+    var b = m && m.quality_flag !== 'stale' && m[dir] > 0 ? { t: m[dir] * 1000, year: m.year } : r.bench > 0 ? { t: r.bench, year: r.benchYear } : null;
+    return b && (+b.year > +r.year || !r.partners.length) ? { t: b.t, season: CtrScore.season(b.year) } : null;
+  }
+  /* One source and one year per bar (26 Dec 2026). FSTrade scales the FAOSTAT partners down to make room for an exporter it adds from the
+     hand-made atlas (Russian wheat to Algeria), so a bar labelled FAOSTAT showed MT that nobody reported. Here the FAOSTAT row stands as published;
+     an exporter it cannot see is named in r.gap, with the atlas share beside it as a modelled figure that is never drawn. */
+  function oneSource(c, r) {
+    var tm = typeof countryTrade === 'function' ? countryTrade(c.iso) : null, tr = ((tm && tm[r.dir === 'export' ? 'exp' : 'imp']) || {})[r.key];
+    if (!tr || !(tr.t > 0) || !(tr.partners || []).length) return r;
+    var gap = (r.dir === 'import' && tr.mix_incomplete || []).map(function (iso) {
+      var p = r.partners.filter(function (x) { return x.iso === iso && isMod(x); })[0];
+      return { name: _nameFromISO(iso), est: p ? p.t / r.t : null };
+    });
+    if (!r.partners.some(function (p) { return p.kind === 'curated' || isMod(p); })) return Object.assign({}, r, { gap: gap });
+    return Object.assign({}, r, { gap: gap, rep: tr.t, year: tr.year, partners: tr.partners.map(function (p) { return { iso: p.iso, name: _nameFromISO(p.iso), t: p.t, kind: p.basis === 'mirror' ? 'mirror' : 'reported', src: 'faostat_tm', year: tr.year }; }) });
   }
   /* Every row this way, re-totalled and sorted by volume. */
   function rowsOf(c, dir) {
     var T = window.FSTrade; if (!T || !T.ready(c.iso)) return [];
-    return T.rows(c, dir).map(flowRow).filter(Boolean).sort(function (a, b) { return b.t - a.t; });
+    return T.rows(c, dir).map(function (r) { var f = flowRow(oneSource(c, r)); if (f) f.now = nowOf(c, r); return f; }).filter(Boolean).sort(function (a, b) { return b.t - a.t; });
   }
   function pick(c) {
     var im = rowsOf(c, 'import'), ex = rowsOf(c, 'export');
@@ -84,17 +105,24 @@
   /* "Egypt imports 13.1 million MT of wheat; 69% comes from Russia." The top row by volume on each side. */
   function answer(c, pk) {
     var out = [], im = pk.imports[0], ex = pk.exports[0];
-    if (im) {
+    /* two vintages in one sentence, each with its own date */
+    var two = function (r, verb, noun) {
+      var q = r.partners[0];
+      return ' ' + kt(r.now.t) + ' in ' + r.now.season + ' (USDA forecast)' + (q ? r.canState ? '; ' + pct(q.t / r.t) + ' ' + verb + ' ' + (/^(United |Netherlands|Philippines)/.test(q.name) ? 'the ' : '') + esc(q.name) + ' in ' + esc(r.year) : '; the largest ' + noun + ' on record in ' + esc(r.year) + ' is ' + esc(q.name) + ' (' + kt(q.t) + ')' : '') + '.';
+    };
+    if (im && im.now) out.push(esc(c.name) + ' imports' + two(im, 'came from', 'supplier').replace(' in ', ' of ' + esc(im.label.toLowerCase()) + ' in '));
+    else if (im) {
       var p = im.partners[0];
-      out.push(esc(c.name) + ' imports ' + kt(im.t) + ' of ' + esc(im.label.toLowerCase())
-        + (p && im.canState ? '; ' + pct(p.t / im.t) + ' comes from ' + esc(p.name) + (isMod(p) ? ' (modelled)' : '') : p ? '; the largest supplier on record is ' + esc(p.name) + ' (' + kt(p.t) + ')' : '') + '.');
+      out.push(esc(c.name) + ' imported ' + (im.low ? 'at least ' : '') + kt(im.t) + ' of ' + esc(im.label.toLowerCase()) + (im.year ? ' in ' + esc(im.year) : '')
+        + (p && im.canState ? '; ' + pct(p.t / im.t) + ' came from ' + (/^(United |Netherlands|Philippines)/.test(p.name) ? 'the ' : '') + esc(p.name) + (isMod(p) ? ' (modelled)' : '') : p ? '; the largest supplier on record is ' + esc(p.name) + ' (' + kt(p.t) + ')' : '') + '.');
     }
     if (ex) {
       var q = ex.partners[0];
-      out.push((im ? 'Its' : esc(c.name) + '\'s') + ' largest export is ' + esc(ex.label.toLowerCase()) + ', ' + kt(ex.t) + (q && ex.canState ? '; ' + pct(q.t / ex.t) + ' goes to ' + esc(q.name) : q ? '; the largest buyer on record is ' + esc(q.name) + ' (' + kt(q.t) + ')' : '') + '.');
+      if (ex.now) out.push((im ? 'Its' : esc(c.name) + '\'s') + ' largest export is ' + esc(ex.label.toLowerCase()) + ',' + two(ex, 'went to', 'buyer'));
+      else out.push((im ? 'Its' : esc(c.name) + '\'s') + ' largest export was ' + esc(ex.label.toLowerCase()) + ', ' + (ex.low ? 'at least ' : '') + kt(ex.t) + (ex.year ? ' in ' + esc(ex.year) : '') + (q && ex.canState ? '; ' + pct(q.t / ex.t) + ' went to ' + (/^(United |Netherlands|Philippines)/.test(q.name) ? 'the ' : '') + esc(q.name) : q ? '; the largest buyer on record is ' + esc(q.name) + ' (' + kt(q.t) + ')' : '') + '.');
     }
     /* A net exporter (exports outweigh imports by tonnes) leads with its exports. */
-    if (out.length === 2 && sum(pk.allEx || []) > sum(pk.allIm || [])) out = [out[1].replace(/^Its largest export is/, esc(c.name) + '\'s largest export is'), 'It ' + out[0].slice(esc(c.name).length + 1)];
+    if (out.length === 2 && sum(pk.allEx || []) > sum(pk.allIm || [])) out = [out[1].replace(/^Its largest export/, esc(c.name) + '\'s largest export'), 'It ' + out[0].slice(esc(c.name).length + 1)];
     return out.join(' ');
   }
   /* Source and year of one block. */
@@ -103,7 +131,7 @@
     var who = r.partners.length && !r.partners.some(function (p) { return !isPR(p); }) ? 'reported by its partners' : 'reported by ' + esc(c.name);
     var s = 'FAOSTAT ' + esc(r.year || '(year unavailable)') + ', ' + who;
     if (r.useBench) s += '; total from USDA PSD ' + esc(r.benchYear);
-    else if (r.bench && r.dir !== 'export') s += '. USDA PSD, market year ' + esc(r.benchYear) + ': ' + kt(r.bench);
+    else if (r.now) s += '. USDA forecast for ' + r.now.season + ': ' + kt(r.now.t);
     return s;
   }
   function band(r, p, max, M) {
@@ -125,7 +153,7 @@
     var bs = bands(r);
     return '<div class="fb-blk"><div class="fb-h"><b>' + esc(r.label) + '</b><span class="fb-t">' + kt(r.t) + ' ' + (r.dir === 'export' ? 'exported' : 'imported') + '</span></div>'
       + '<ul class="fb-list">' + bs.map(function (p) { return band(r, p, max, M); }).join('') + '</ul>'
-      + '<p class="fb-src">' + srcLine(c, r) + (r.canState ? '' : '. No shares: most of this flow is reported only by partners') + '.</p></div>';
+      + '<p class="fb-src">' + srcLine(c, r) + (r.canState ? '' : '. No shares: most of this flow is reported only by partners' + (r.low ? ', so the total is a lower bound' : '')) + '.</p></div>';
   }
   function side(c, list, M, title) {
     if (!list.length) return '';
@@ -150,7 +178,7 @@
     var T = window.FSTrade; if (!T || !T.ready(c.iso)) return '';
     var pk = pick(c), all = pk.imports.concat(pk.exports), yrs = [], mod = [];
     all.forEach(function (r) { if (r.year && yrs.indexOf(r.year) < 0) yrs.push(r.year); r.partners.forEach(function (p) { if (isMod(p) && mod.indexOf(p.note || p.src) < 0) mod.push(p.note || p.src); }); });
-    return 'FAOSTAT Detailed Trade Matrix ' + (yrs.sort().join(', ') || '(year unavailable)') + ', MT. USDA PSD totals are used only in the same year as the partner data; '
+    return 'FAOSTAT Detailed Trade Matrix ' + (yrs.sort().join(', ') || '(year unavailable)') + ', MT. USDA season totals stand beside the bars above, not in this table; '
       + 'a different market year is shown beside the row, not mixed in. Partner-reported = the partner\'s own report of the flow.' + (mod.length ? ' Modelled partners from ' + mod.join('; ') + '.' : '');
   }
   function tradedKeys(c) {
@@ -164,7 +192,7 @@
     return '<div class="ctr-tbl-wrap"><table class="cf-all"><thead><tr><th>Commodity</th><th>Flow</th><th>Volume</th><th>Largest partner</th></tr></thead><tbody>'
       + rows.map(function (r) {
         var p = r.partners[0], q = p ? (isPR(p) ? ' (partner-reported)' : isMod(p) ? ' (modelled)' : '') : '';
-        return '<tr><td>' + esc(r.label) + '</td><td>' + (r.dir === 'export' ? 'Export' : 'Import') + '</td><td>' + kt(r.t) + '</td><td>' + (p ? esc(p.name) + ' ' + (r.canState ? pct(p.t / r.t) : kt(p.t)) + esc(q) : 'not recorded') + '</td></tr>';
+        return '<tr><td>' + esc(r.label) + '</td><td>' + (r.dir === 'export' ? 'Export' : 'Import') + '</td><td>' + (r.low ? 'at least ' : '') + kt(r.t) + '</td><td>' + (p ? esc(p.name) + ' ' + (r.canState ? pct(p.t / r.t) : kt(p.t)) + esc(q) : 'not recorded') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="ctr-note">FAOSTAT ' + esc(years.sort().join(', ') || '(year unavailable)') + ', MT. A share is shown only where the flow is mostly the country\'s own report; otherwise the partner shows MT.</p>';
   }
   var api = { flagFor: flagFor, flowRow: flowRow, rows: rowsOf, pick: pick, bands: bands, answer: answer, diagram: diagram, flowSource: flowSource, tradedKeys: tradedKeys, allTable: allTable };

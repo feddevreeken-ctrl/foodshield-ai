@@ -217,10 +217,10 @@ test('Egypt export bug (r10): a different-year USDA total never becomes the expo
   assert.deepEqual([...pk.exports.map(r => r.key)], ['citrus', 'wheat']);
   const out = ctx.CtrFlowMap.diagram(c, model);
   assert(!out.includes('not traced') && !out.includes('1.7 Mt') && !out.includes('mirror'));
-  assert(out.includes('USDA PSD, market year 2026: 12500 kt'));         // shown beside the row, not mixed into it
-  assert(/Its largest export is citrus/.test(out) && /Exports, largest first/.test(out));
+  assert(out.includes('USDA forecast for 2026/27: 12500 kt'));         // shown beside the row, not mixed into it
+  assert(/Its largest export was citrus, 2162 kt in 2024/.test(out) && /Exports, largest first/.test(out));
   assert(out.includes('Russia <span class="fb-tag">partner-reported</span>'));
-  assert.match(out, /^<p class="ctr-lead fb-ans">Test country imports 13096 kt of wheat; 69% comes from Russia\./);
+  assert.match(out, /^<p class="ctr-lead fb-ans">Test country imports 11000 kt of wheat in 2026\/27 \(USDA forecast\); 69% came from Russia in 2024\./);
   assert(out.includes('title="SOM: &lt;1 kt (the partner'));
 });
 // The corridor map is retired. Snapshot coverage tests its replacement and fixed-size fallback marks.
@@ -292,7 +292,7 @@ test('failed blocks identify their section while the remaining blocks still draw
 });
 test('shell order and chart ids survive consolidation; method has no nested details', () => {
   const shell = html.slice(html.indexOf('  <div class="ctr-grid">', html.indexOf('function renderCountryTab()')), html.indexOf('// TRADE TAB', html.indexOf('function renderCountryTab()')));
-  const ids = ['verdict', 'snapshot', 'supply', 'effect', 'flows', 'stress', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure with its trade folds; the comparison stands next to the score
+  const ids = ['verdict', 'snapshot', 'supply', 'effect', 'stress', 'flows', 'data', 'score', 'prices', 'method'];   // 24 Dec 2026 (owner): the crop region map first, then exposure with its trade folds; the comparison stands next to the score
   const offsets = ids.map(id => shell.indexOf('id="ctr-s-' + id + '"'));
   assert(offsets.every((x, i) => x >= 0 && (!i || x > offsets[i - 1])));
   const fold = shell.slice(shell.indexOf('<details id="ctr-s-method"'), shell.indexOf('   <!-- v47'));
@@ -438,11 +438,11 @@ test('header: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
-  assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*FAO GIEWS.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
+  assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*Food aid.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
   assert.equal((row.match(/class="cv-score"/g) || []).length, 1); assert.equal((row.match(/class="cv-f is-2"/g) || []).length, 2);   // 25 Dec 2026: crops at home and suppliers are the two blocks under the header
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
-  assert(ctx.CtrReport.factRow(c).includes('Not on the list, Nov 2026'));
+  assert(ctx.CtrReport.factRow(c).includes('Not on the FAO list of countries that need it, Nov 2026'));
   ctx.LIVE.fpma_prices = { TST: { staple_price_real_yoy_pct: -17.5, staple_price_yoy_pct: -12.2, latest_month: '2026-10' } };
   assert.equal(ctx.CtrReport.priceFact(c, model), '17.5% lower than a year ago, after inflation <span class="cv-when">2026-10</span>');
   /* The figure the score and the comparison use leads; the real market price is named once beside it. */
@@ -546,7 +546,7 @@ test('F8: an exporter with no imports on record is named, not "Its"', () => {
   trade = { imp: {}, exp: { citrus: { t: 2000000, year: 2024, partners: [{ iso: 'RUS', t: 1500000 }] } } };
   ctx.LIVE.psd = {};
   const out = ctx.CtrFlowMap.diagram(c, model);
-  assert(/Test country's largest export is citrus/.test(out) && !/Its largest export/.test(out), out.slice(0, 200));
+  assert(/Test country's largest export was citrus/.test(out) && !/Its largest export/.test(out), out.slice(0, 200));
 });
 test('supply: two chokepoints with different shares are both shown, equal shares are joined', () => {
   const real = ctx.CtrFlowMap.chokes, x = (name, share) => ({ canState: true, commodity: 'wheat', name, share, noalt: false });
@@ -554,5 +554,36 @@ test('supply: two chokepoints with different shares are both shown, equal shares
   const out = ctx.CtrSupply.spread(c, model);
   ctx.CtrFlowMap.chokes = real;
   assert.match(out, /42%<\/b> via the Strait of Malacca and Lombok/); assert.match(out, /34%<\/b> via the Panama Canal/);
+});
+/* 26 Dec 2026: every percentage a reader can add up does add up, from one source and one year. */
+const pcts = out => { const n = [...out.matchAll(/<li><span>.*?<b>(\d+)%<\/b>/g)].map(m => +m[1]); return n.reduce((a, b) => a + b, 0); };
+test('supply: the bar and the full list each add up to 100', () => {
+  const t = [334, 176, 126, 116, 86, 56, 46, 60];
+  trade.imp.wheat = { t: 1e6, year: 2024, partners: t.map((x, i) => ({ iso: i ? 'P' + i : 'RUS', t: x * 1000 })) };
+  const out = ctx.CtrSupply.spread(c, model), bar = [...out.split('</ul>')[0].matchAll(/<b>(\d+)%<\/b>/g)].reduce((a, m) => a + +m[1], 0);
+  assert.equal(pcts(out), 100); assert.equal(bar, 100); assert.match(out, /and 5 more/);
+});
+test('supply: a row keeps the FAOSTAT flows; an atlas exporter is named as missing, never drawn', () => {
+  ctx.LIVE.psd = {};
+  trade.imp.wheat = { t: 1e6, year: 2024, mix_incomplete: ['RUS'], partners: [{ iso: 'BRA', t: 1e6, basis: 'mirror' }] };
+  const T = ctx.FSTrade.rows; ctx.FSTrade.rows = () => [{ key: 'wheat', label: 'Wheat', dir: 'import', year: 2023, t: 1e6, rep: 1e6, partners: [{ iso: 'BRA', t: 600000, kind: 'mirror', src: 'faostat_tm' }, { iso: 'RUS', t: 400000, kind: 'curated', src: 'curated' }] }];
+  const r = ctx.CtrFlows.rows(c, 'import')[0]; ctx.FSTrade.rows = T;
+  assert.deepEqual(r.partners.map(p => [p.iso, p.t]), [['BRA', 1e6]]); assert.equal(r.year, 2024); assert.equal(r.gap[0].name, 'Russia');
+  const out = ctx.CtrSupply.spread(c, model); /* the total is a lower bound: said, no percentages, and the bar stops short */
+  assert.match(out, /at least 1000 kt, 2024/); assert.match(out, /Counted from what exporters reported; Russia did not report\./); assert.match(out, /rest unknown/); assert.equal(pcts(out), 0);
+});
+test('newest source: the USDA season is the total, the bar keeps its own year, and shares are not computed across the two', () => {
+  ctx.LIVE.psd = { TST: { wheat: { imports_kt: 1500, consumption_kt: 2000, year: 2026 }, rice: { imports_kt: 100, consumption_kt: 1000, year: 2026 }, corn: { imports_kt: 200, consumption_kt: 1000, year: 2026 } } };
+  const out = ctx.CtrSupply.spread(c, model);
+  assert.match(out, /1500 kt, 2026\/27<\/span><span>suppliers in 2024/); assert.match(out, /Russia <b>100%/); assert.match(out, /These flows add up to 800 kt in 2024 \(FAOSTAT\)/);
+  assert.equal(ctx.CtrScore.buys(c).text, 'buys 45% of its wheat, maize and rice abroad in 2026/27 (USDA forecast)');
+  ctx.LIVE.psd.TST.rice.year = 2024; assert.equal(ctx.CtrScore.buys(c), null);   /* one season or none */
+});
+test('route: a cited whole-country share is not used, and the text names the suppliers that load there', () => {
+  const e = { iso: c.iso, commodity: 'wheat', share_of_imports_pct: 81, share_year: 2024, share_source: 'FAOSTAT exporters (RUS, UKR)' };
+  ctx.LIVE.chokepoint_flows.chokepoints.turkish_straits = { no_alternative: true, exposed: [e] };
+  ctx.LIVE.chokepoints = [{ id: 'turkish_straits', name: 'Turkish Straits', lat: 41, lng: 29 }];
+  assert.match(ctx.CtrSupply.spread(c, model), /That is the wheat from Russia\. Route modelled from geography, shares from 2024 trade/);
+  e.basis = 'food_role_cited'; assert.equal(ctx.CtrFlowMap.routes(c).length, 0);
 });
 console.log(passed + ' country report checks passed');
