@@ -160,11 +160,14 @@ def load_wdi(ind):
 
 
 def load_hapi():
-    app = base64.b64encode(b"foodshield:fedde.vreeken@gmail.com").decode()
     rows, off = [], 0
     p = CACHE / "hapi_food_security_adm0.json"
     if p.exists():
         return json.loads(p.read_text())
+    contact = os.environ.get("HAPI_CONTACT_EMAIL")   # HAPI asks for a contact address; it is never kept in the code
+    if not contact:
+        raise SystemExit("Set HAPI_CONTACT_EMAIL to download the IPC history from HDX HAPI")
+    app = base64.b64encode(f"foodshield:{contact}".encode()).decode()
     while True:
         b = json.loads(urllib.request.urlopen(HAPI.format(app, off), timeout=240).read())["data"]
         rows += b
