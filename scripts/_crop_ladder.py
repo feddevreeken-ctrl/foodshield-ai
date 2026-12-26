@@ -14,10 +14,10 @@ LEVELS = [*STATES, *STEPS]                                  # rising; the page c
 STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
-           "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is not tested, it is an early sign and not a prediction.",
-           "warning": "A poor harvest is clearly more likely than usual, or a killing frost passed. Check your cover and look for a second origin.",
+           "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is tested, about 1 in 3 such harvests was poor. Where it is not, it is an early sign and not a prediction.",
+           "warning": "A poor harvest is likely: where the chance is tested, more than half of such harvests were poor. Or a killing frost passed. Check your cover and look for a second origin.",
            "alert": "A clearly poor harvest is likely, and two separate signs say so. Act now: cover, switch origin or reprice.",
-           "none": "Readings are in, and they do not add up to a step. A single dry or wet month can still be named beside it.", "no_data": "No usable reading.",
+           "none": "Readings are in, and they do not add up to a step. A dry month or a run of hot days can still be named beside it.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop or a fruit tree at rest, too cold to grow. For a winter crop only a very dry start or very wet ground is read.", "season_result": "The season is closed. This is where the level stood, as an estimate of the result."}
 
 # Route A. The lines were chosen on the harvests of 1983-2012 and then set against 2013-2024 (build_ladder_record.py). They are set to
@@ -28,6 +28,7 @@ LINES = {4: (0.50, 1.8), 3: (0.27, 1.3), 2: (0.23, 1.2), 1: (0.20, 1.1)}      # 
 WITNESS = (0.33, 1.4)                 # what each of the two signs of an Alert must reach
 DOUBT = 0.8       # bad plain readings give a Watch while the chance is above this part of usual (looks_bad)
 UNDER = 0.04                          # a step is left only this far under its own line
+FIRM, CLEAR = 0.35, 0.45              # a Warning needs FIRM with a cause beside it (short rain, heat or a proven El Nino), or CLEAR by itself: firm()
 
 
 def over(step, p, u):
@@ -46,6 +47,12 @@ def raw_a(read, prev):
     if over(4, p, u) and witness(plants, u) and (len(read) > 2 or prev and witness(*prev[:2])):
         return 4
     return next((n for n in (3, 2, 1) if over(n, p, u)), 0)
+
+
+def firm(step, p, cause):
+    """A Warning on the chance alone came true in 41 of 100 cases, hardly more than a Monitor should. With rain short in the deciding months
+    (or heat) and 35%, or with 45% or more, it was 62 of 100 in 1983-2012 and 61-62 in 2013-2024. The others are a Monitor (2026-12-26)."""
+    return 2 if step == 3 and not (p >= CLEAR or p >= FIRM and cause) else step
 
 
 def line(step, u):
@@ -99,7 +106,7 @@ KC = {"planting": 0.5, "early": 0.8, "middle": 1.15, "filling": 0.9, "harvest": 
 
 
 def in_key(crop, before_harvest, since_planting):
-    k = KEY[crop]
+    k = KEY.get(crop, (1, 3))
     return 0 <= since_planting <= 3 if k == "p" else k[0] <= before_harvest <= k[1]
 
 
@@ -137,7 +144,10 @@ def raw_b(r, prev):
     # plants alone said nothing in humid climates (cloud, trees) or on irrigated land; rain alone said nothing anywhere while the plants looked normal
     if veg and (r["dry_now"] or hit or r["wet"]) or veg == 2 and not r["humid"] and r["irrigated"] < IRRIGATED:
         return 2
-    return 1 if veg or r["dry_now"] or hit or r["wet"] else 0
+    # a dry month over plants that are read and look normal came before a poor harvest no more often than usual (15 of 100, usual 18, one
+    # month before harvest): it is named, not a step. At planting there is no crop to look at yet, so there it stays a Watch.
+    dry = r["dry_now"] and (r["plants"] is None or r["plants"] <= 20 or r.get("sowing"))
+    return 1 if veg or dry or hit or r["wet"] else 0
 
 
 def looks_bad(step, r):
@@ -180,7 +190,9 @@ def _self_check():
     ok = {"plants": 50, "dry_now": 0, "dry_key": 0, "hot": 0, "cold": 0, "wet": 0, "frost": False, "humid": False, "irrigated": 0.0}
     b = lambda *r, crop="corn", **k: STEPS[route_b([{**ok, **x} for x in r], crop, **k)]   # noqa: E731
     dry = {"plants": 8, "dry_now": 2, "dry_key": 2}
-    assert [b({}), b({"dry_now": 2, "dry_key": 2}), b(dry), b(dry, dry), b(dry, dry, crop="rice"), b(dry, dry, planting=True)] == ["none", "watch", "monitor", "warning", "monitor", "monitor"]
+    assert b({"dry_now": 2, "plants": None}) == b({"dry_now": 2, "sowing": True}) == "watch"
+    assert [firm(3, 0.36, True), firm(3, 0.36, False), firm(3, 0.45, False), firm(3, 0.3, True), firm(4, 0.5, False)] == [3, 2, 3, 2, 4]
+    assert [b({}), b({"dry_now": 2, "dry_key": 2}), b(dry), b(dry, dry), b(dry, dry, crop="rice"), b(dry, dry, planting=True)] == ["none", "none", "monitor", "warning", "monitor", "monitor"]
     assert b({"plants": 5, "irrigated": 0.9}) == "watch" and b({"dry_now": 2, "dry_key": 2, "irrigated": 0.9}) == "none" and b({"plants": 15, "irrigated": 0.9}) == "none" and b({"frost": True}) == "warning"
     assert [nino_step(*x, 0.0) for x in ((0, 6), (1, 3), (1, 5), (2, 6), (3, 2), (0, 8))] == [2, 3, 2, 3, 3, 0] and nino_step(1, 3, 0.9) == 1
     assert dry_points(-2, 160, 140) == 0 and dry_points(-2, 60, 140) == 2 and dry_points(None, 0, 9) == 0

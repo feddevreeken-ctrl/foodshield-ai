@@ -67,6 +67,11 @@ def check_all(reader=dag.read, now: datetime | None = None) -> list[tuple[str, s
     def warn(code, msg):
         out.append(("WARN", code, msg))
 
+    conflict = reader("hapi_conflict.json")      # without these fields every map and level reads "no conflict"
+    rows = [v for v in (dag.body_of(conflict) or {}).values() if isinstance(v, dict)] if conflict else []
+    if rows and not any("crop_trigger" in v for v in rows):
+        warn("conflict_rule", "hapi_conflict.json has no crop_trigger: an older collector wrote it, so no conflict shows until its next run")
+
     # 1 + 3: order, recorded stamps, window, hand-run marking
     for name, node in dag.NODES.items():
         doc = reader(name)

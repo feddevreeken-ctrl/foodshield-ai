@@ -70,6 +70,16 @@
     }).catch(function (e) { S.err = String(e.message || e); S.p = null; throw e; });
     return S.p;
   }
+  /* What was read but set no level (region.noted, scripts/_crop_notes.py): the first n, plain sentences. */
+  function notedHtml(r, n) {
+    var L = (r && r.noted || []).slice(0, n || 9); if (!L.length) return '';
+    return '<div class="fsc-noted"><b>Seen, not counted</b>' + L.map(function (x) { return '<p>' + esc(x.text) + '</p>'; }).join('') + '</div>';
+  }
+  /* The European Commission's own verdict on a country's crops (data.outside, JRC ASAP), beside ours. */
+  function outsideHtml(iso) {
+    var o = S.data && S.data.outside && S.data.outside[iso]; if (!o) return '';
+    return '<div class="fsc-noted"><b>EU crop monitor: ' + esc(o.label) + '</b>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + '<p>' + (o.gap ? 'That is more serious than our own level (' + esc(WORD[o.our_level] || 'none') + ').' : 'Our own levels say so too.') + ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">JRC ASAP</a>, judged ' + esc(fmtDate(o.date)) + '.</p></div>';
+  }
   function country(iso) { return (S.data && S.data.country_crops[String(iso || '').toUpperCase()]) || []; }
   function crop(name) {
     if (!S.data) return null;
@@ -197,6 +207,6 @@
   }
   window.FSCrop = { load: load, country: country, crop: crop, region: region, chip: chip, line: line, card: card, meta: meta, stale: stale,
                     links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, cropsOf: cropsOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },
-                    levels: ['alert', 'warning', 'monitor', 'watch', 'none', 'no_data'], stateText: stateText, colour: COLOUR, word: WORD,
+                    levels: ['alert', 'warning', 'monitor', 'watch', 'none', 'no_data'], stateText: stateText, notedHtml: notedHtml, outsideHtml: outsideHtml, colour: COLOUR, word: WORD,
                     error: function () { return S.err; }, data: function () { return S.data; } };
 })();

@@ -35,7 +35,7 @@ def test_river_monsoon_rise_is_not_a_flood():
                                                           "river_discharge": [4000 + (top - 4000) * (i / 29) ** 4 for i in range(30)]}}, today, {"1,2": lv})
     usual, flood = ask(20500), ask(30000)
     assert usual["discharge_anomaly_pct"] > 75     # the old rule called this ordinary rise a flood
-    assert not usual["flood_flag"] and flood["flood_flag"] and flood["ladder"] in ("warning", "alert")
+    assert not usual["flood_flag"] and flood["flood_flag"] and flood["ladder"] in ("monitor", "warning")
 
 
 # --- routes
@@ -44,6 +44,12 @@ def test_route_small_change_and_quiet_strait_do_not_fire():
     assert P._status({"total_pct": -4.0, "dry_bulk_pct": -9.0}, usual) == "normal" and HL.route(-4, -9, 60, 18, False) is None
     assert P._pct(7 / 28, 11 / 28) is None         # Bering: under one usual ship a day, so no percentage
     assert P._status({"total_pct": -5.0, "dry_bulk_pct": -44.0}, {"total": 30.0, "dry_bulk": 1.5}) == "normal"   # dry bulk too thin
+
+
+def test_route_dry_bulk_alone_is_never_an_alert_and_an_old_level_settles():
+    assert HL.route(-18.6, -58.6, 30, 12, True) == "warning" and HL.route(10.0, -30.0, 30, 12, False) != "warning"
+    old = {"level": "alert", "since": "2024-01-28", "met": "2026-12-20", "action": ""}
+    assert HL.settled(old, "2026-12-20", 5.2)["level"] == "monitor" and HL.settled(old, "2026-12-20", -17.2)["level"] == "alert"
 
 
 def test_route_red_sea_fires_against_the_usual():
@@ -86,7 +92,7 @@ def test_flood_wet_season_water_does_not_fire():
 
 def test_flood_pakistan_2022_fires():
     hit, top = F.judge("wheat", 376, 376, {"a": 34, "b": 20, "c": 11})
-    assert hit and HL.flood(hit, 376, top, "off season") == "watch" and HL.flood(hit, 376, top, "growing") == "alert"
+    assert hit and HL.flood(hit, 376, top, "off season") is None and HL.flood(hit, 376, top, "growing") == "alert"
 
 
 # --- fire
@@ -105,7 +111,7 @@ def test_fire_yearly_dry_season_burning_does_not_fire():
 def test_fire_indonesia_2019_fires():
     cls = I.fire_class(17160, 237)["class"]                               # Central Kalimantan, Sep 2019
     risk = I.fire_risk("palm_oil", "growing", cls)["at_risk"]
-    assert risk and HL.fire(risk, 17160, 2313, True) == "alert" and HL.fire(True, 60, 40, True) == "monitor"
+    assert risk and HL.fire(risk, 17160, 2313, True) == "alert" and HL.fire(True, 90, 60, True) == "monitor" and HL.fire(True, 111, 109, True) == "watch"
 
 
 # --- storms
@@ -131,7 +137,7 @@ def test_trade_india_rice_ban_2023_is_read():
     got = T.items("rice", "<li>On 20 July, India prohibited exports of non-basmati white rice with immediate effect.</li>", date(2023, 9, 7))
     assert got and got[0]["iso"] == "IND" and got[0]["date"] == "2023-07-20" and got[0]["crops"] == ["rice"] and got[0]["direction"] == "tighter"
     assert HL.trade("reported") == "monitor" and HL.trade("in_force", "Export ban", 40) == "alert"
-    assert HL.trade("in_force", "Export ban", 0.3) == "warning" and HL.trade("in_force", "Export quota", 40) == "warning"
+    assert HL.trade("in_force", "Export ban", 0.3) == "monitor" and HL.trade("in_force", "Export ban", 2) == "warning" and HL.trade("in_force", "Export duty suspended", 40) == "warning" and HL.trade("in_force", "Export quota", 40) == "warning"
 
 
 # --- the ladder itself

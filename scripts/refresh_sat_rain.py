@@ -37,7 +37,7 @@ import os
 import re
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -348,6 +348,8 @@ def main() -> None:
                                       built_from="CHC single-pentad totals as posted (CHIRPS preliminary)")
         if s and s["in_season"] and s["start"] <= end:
             rec["stages"] = stage_history(pc, norm, i, k, s, (y, p))
+        elif cal and (old := last_season(cal, today, EW)):      # the season just closed: its rain is still needed to say how it ended
+            rec["last_season"] = [{q: st.get(q) for q in ("stage", "to", "driest")} for st in stage_history(pc, norm, i, k, old, (y, p))]
         rec["d30_anom_pct"] = (rec.get("d30") or {}).get("anom_pct")
         rec["d30_pct"] = (rec.get("d30") or {}).get("pct")
         rec["d90_anom_pct"] = (rec.get("d90") or {}).get("anom_pct")
@@ -435,6 +437,11 @@ def _spi_earlier(pc: dict, norm: dict, k: int, y: int, p: int, m: dict):
         return None
     nd = sum((F.pentad_dates(*x)[1] - F.pentad_dates(*x)[0]).days + 1 for x in w[:6])
     return round(SPI.spi_chirps(sum(vals), nd, fits[k], m["zero_mm"], m["n_years"]), 2)
+
+
+def last_season(cal: dict, today: date, EW) -> dict | None:
+    """The season that ended last, up to nine months ago; None for year-round crops."""
+    return next((s for n in range(1, 10) if (s := EW.season_for(cal, today - timedelta(days=30 * n))) and s["in_season"] and s["end"] < today), None)
 
 
 def stage_history(pc: dict, norm: dict, i: int, k: int, season: dict, newest: tuple[int, int]) -> list[dict]:

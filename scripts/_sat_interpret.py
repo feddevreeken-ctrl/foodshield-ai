@@ -146,7 +146,7 @@ def fire_class(now, last_year):
     return {"class": k, "class_label": FIRE_LABEL[k], "colour": FIRE_COLOURS[k]}
 
 
-TREE = {"palm_oil", "cocoa", "coffee", "tea", "rubber", "bananas", "plantains",
+TREE = {"palm_oil", "cocoa", "coffee", "tea", "rubber",
         "apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts", "dates"}
 DRY_STANDING = {"wheat", "barley", "oats", "rye", "maize", "corn", "sorghum", "millet", "soybeans", "sunflower", "rapeseed", "cotton",
                 "beans", "peas", "chickpeas", "lentils", "cowpeas"}

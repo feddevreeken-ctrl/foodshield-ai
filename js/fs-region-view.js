@@ -20,6 +20,7 @@
   var H = { p: null, data: null, err: null }, M = { map: null, seq: 0 };
 
   var CSS = '.frv-lv{margin:8px 0 2px;font-size:14px;line-height:1.5;color:var(--t1);}.frv-lv .fsc-lv{margin-right:4px;}.frv-lv .is-none i{background:#8a887e;}' +
+    '.fsc-noted{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsc-noted b{font-weight:600;color:var(--t1);}#sat-report .fsc-noted p,.fsc-noted p{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsbx .fsc-noted{margin-top:10px;padding-top:9px;border-top:1px solid var(--b2);}' +
     '.frv-meta{font-size:11px;color:var(--t-meta);margin:2px 0 0;line-height:1.45;}' +
     '.frv-map{height:150px;margin:8px 0 2px;border:1px solid var(--b1);border-radius:3px;background:#15151b;}' +
     '.frv-map .leaflet-container{background:#15151b !important;}' +
@@ -169,7 +170,7 @@
     var nh = cr.next_harvest, when = nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
     return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + (o.name ? o.name + ': ' + esc(T.head.replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) : esc(T.head)) + '.</p>' + (when || o.after ? '<p class="frv-when">' + when + (o.after ? ' ' + o.after : '') + '</p>' : '') +
       (held ? '<p class="frv-w">' + esc(held) + '</p>' : '') +
-      ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level);
+      ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level) + (o.name ? '' : seen(cr));
   }
   function answer(cr, im, lvh, flag, ch) {
     var parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
@@ -186,7 +187,12 @@
     }
     var why = flag ? causes(parts) : '';
     return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
-      ch + why + facts(cr);
+      ch + why + seen(cr) + facts(cr);
+  }
+  /* Readings that set no level, and what is never read for this crop. */
+  function seen(cr) {
+    var hd = (cr.signals || {}).hot_days;
+    return (FSCrop.notedHtml ? FSCrop.notedHtml(cr) : '') + (hd || cr.state ? '' : '<p class="frv-meta">Heat is not read for ' + esc(crLabel(cr)) + ': we have no published limit for it.</p>');
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */
   function causes(parts) {

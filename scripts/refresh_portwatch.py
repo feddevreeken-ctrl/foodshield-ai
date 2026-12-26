@@ -697,7 +697,11 @@ def main():
             out, latest, lag, cur_start, base_start, base_end, where = build(latest, known)
             seeded = {} if any("ladder" in r for r in (stored or {}).values() if isinstance(r, dict)) else seed_ladders(latest)
             for slug, r in out.items():
-                r["ladder"] = HL.carry(r["ladder_today"], r["latest_date"], seeded.get(slug) or ((stored or {}).get(slug) or {}).get("ladder"))
+                if slug not in HL.FOOD_STRAITS:
+                    r["ladder"] = r["ladder_today"] = None
+                    continue
+                was = seeded.get(slug) or ((stored or {}).get(slug) or {}).get("ladder")
+                r["ladder"] = HL.settled(HL.carry(r["ladder_today"], r["latest_date"], was), r["latest_date"], (r.get("yoy") or {}).get("total_pct"))
             fetch = {"upstream_latest_date": latest.isoformat(), "reused_stored_rows": False,
                      "served_by": dict(SERVED)}
     except Exception as e:

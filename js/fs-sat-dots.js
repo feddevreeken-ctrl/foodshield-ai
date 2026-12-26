@@ -60,7 +60,7 @@
       '.fsd-sq.is-o{background:rgba(11,13,16,.55);border:2.5px solid var(--c);width:13px;height:13px;}.fsd-sq.is-h{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#0b0d10 2px 4px);}' +
       '.fsd-fl{display:flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#0e1218;border:2px solid var(--c);color:var(--c);box-shadow:0 0 0 1px #0b0d10;}.fsd-fl.is-much{background:var(--c);border-color:#f4f1ea;color:#fff;}' +
       '.fsdot:focus-visible .fsd-sq,.fsdot:focus-visible .fsd-fl{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}.fsdot:hover .fsd-sq,.fsdot:hover .fsd-fl{filter:brightness(1.2);}' +
-      '.fsd-q{display:block;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:#8f99a3;border:1px solid #0b0f14;opacity:.8;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}' +
+      '.fsd-q{display:block;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:#8f99a3;border:1px solid #0b0f14;opacity:.8;}.fsd-q.is-nd{background:#0b0f14;border:1.5px dashed #c3cbd3;}.fsd-q.is-past{width:9px;height:9px;border-radius:1px;transform:rotate(45deg);background:#0b0f14;border:1.5px solid var(--c);opacity:1;}.fsd-q.is-jrc{width:11px;height:11px;background:radial-gradient(circle,var(--c) 0 1.75px,#0b0f14 2.25px);border:1.5px solid var(--c);opacity:1;}' +
       '.fs-all-signals .leaflet-fsSatLabels-pane{opacity:.6;}.fsd-w.is-monitor{background:#0b0d10 !important;border:2.200px solid var(--c);box-sizing:border-box;}.fsd-w{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(8,11,15,.9);}.fsdot.is-point{z-index:9000 !important;}.fsdot.is-point::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0b0d10,inset 0 0 0 1.5px #0b0d10;pointer-events:none;}#map-canvas:not(.fs-near) .fsk-near{display:none;}.fsdot:has(.fsd-w){display:flex;align-items:center;justify-content:center;}.fsdot:hover .fsd-w{box-shadow:0 0 0 1px #0b0d10,0 0 0 2.5px #f2efe6;}' +
       '.fsd-t{display:block;width:3px;height:3px;border-radius:50%;background:' + C.tick + ';opacity:.55;}' +
       '.fsdot:focus-visible .fsd,.fsdot:focus-visible .fsd-t{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
@@ -143,6 +143,7 @@
     var why = flag && E ? E.clauses(r.reason).slice(0, 2).map(function (t) { return t.replace(/\s*\((\d+-day )?(SPI|VHI)[^)]*\)/g, ''); }) : [], now = '', hm = r.harvest_months || [], nh = r.next_harvest;
     if (ok(v.value)) now += row('Plant health', Math.round(v.value), ok(v.normal) ? Math.round(v.normal) : null, '', 100);
     if (ok(rn.mm_30d) && ok(rn.normal_mm_30d)) now += row('Rain, 30 days', mm(rn.mm_30d), mm(rn.normal_mm_30d), ' mm', 1.25 * Math.max(rn.mm_30d, rn.normal_mm_30d, 1));
+    var ht = g.hot_days || {}; if (ht.points > 0) now += row('Days over ' + ht.limit_c + ' °C', ht.days, Math.round(ht.usual_days), '', ht.days_read || 30);
     var so = g.soil && g.soil.fired && /^([\d.]+) m3\/m3.*normal ([\d.]+)/.exec(g.soil.value_text || '');
     if (so) now += row('Soil, modelled', Math.round(100 * so[1] / so[2]), 100, '%', 150);
     var season = r.dormant ? 'Winter rest' : nh === 'all year' ? 'Harvested all year' : r.perennial && !nh ? 'Grows all year' : r.perennial && hm.indexOf(new Date().getUTCMonth() + 1) >= 0 ? 'Harvest on now, ' + nh : r.stage === 'harvest' ? 'Harvest on now, ' + r.next_harvest : up(r.stage) + (r.next_harvest ? ', harvest ' + r.next_harvest : '');
@@ -150,7 +151,7 @@
       '<div class="fsbx-p">' + esc(plc(r)) + (r.country ? ', ' + esc(r.country) : '') + '</div>' +
       (ch ? '<div class="fsbx-c"><b>' + E.pctWord(ch.pct) + '</b> chance of a poor harvest, usual ' + E.pctWord(ch.usual_pct) + E.meter(ch.pct, ch.usual_pct, 100, r.level) + '</div>' : '') +
       (why.length ? '<div class="fsbx-w">' + why.map(function (t) { return '<p>' + esc(up(t)) + '.</p>'; }).join('') + '</div>' : '') +
-      (now ? '<div class="fsbx-n">' + now + '</div>' : '') +
+      (now ? '<div class="fsbx-n">' + now + '</div>' : '') + (window.FSCrop && FSCrop.notedHtml ? FSCrop.notedHtml(r, 2) : '') +
       '<div class="fsbx-f">' + (season ? esc(season) + '. ' : '') + 'Readings to ' + dmy(r.as_of) + '. Click for the full report.</div></div>';
   }
   /* The box opens beside its mark and stays inside the map, under the buttons at the top (25 Dec 2026). A narrow map keeps it above or below. */
@@ -173,7 +174,7 @@
   var LIVE_NOT = /^(not_in_season|season_result|winter_rest)$/;
   function live(c) { return !!c && !c.dormant && c.stage !== 'off season' && !LIVE_NOT.test(c.state || c.level); }
   var rest = function (c) { return c.dormant || c.state === 'winter_rest' ? 'winter rest, not judged' : 'crop not in the field, not judged'; };
-  var watered = function (c) { return +((c.signals || {}).irrigated_pct) >= 75; };
+  var watered = function (c) { return +((c.signals || {}).irrigated_pct) >= 70; };   /* the line of the level itself (_crop_ladder.py IRRIGATED) */
   /* 2026-12-21 (owner: "why is it only blocks at vegetation and not the other ones", "fix logic of all"): one grammar for every
      crop-region layer, and ONE ranking per layer shared by the map labels and the right rail (FSSatDots.ranked()):
      the layer's severity (0 = worst), then the crop-signal level, then the larger share of the national crop. */
@@ -286,7 +287,7 @@
       line: legend([sw(B3[3], 'Extremely dry', n[3]), sw(B3[2], 'Severely dry', n[2]), sw(B3[1], 'Moderately dry', n[1]),
         sw(WET[2], 'Very wet', n['-2'] + n['-1'], 'is-o'), tooWet ? sw(WET[1], 'Too wet for the crop', tooWet) : '', tickRow('Usual', n[0]), tickRow('Not in season', off),
         hatchRow('Dry season', ds, GREY)], '',
-        ['How to read', ['Marks compare the last 30 days with 1991-2020, only where a crop is in the field.', 'Moderately dry: SPI -1 to -1.49, about 1 year in 6. Severely: -1.5 to -1.99. Extremely: -2 or lower. Wet: +1.5 or higher.', wat ? wat + ' dry regions carry no mark because at least 75% of the crop is irrigated.' : '', none ? none + ' regions have no 30-day reading.' : '', 'CHIRPS v3 satellite and gauge rain, observed, to ' + dmy(last) + '.'].filter(Boolean)]) };
+        ['How to read', ['Marks compare the last 30 days with 1991-2020, only where a crop is in the field.', 'Moderately dry: SPI -1 to -1.49, about 1 year in 6. Severely: -1.5 to -1.99. Extremely: -2 or lower. Wet: +1.5 or higher.', wat ? wat + ' dry regions carry no mark because at least 70% of the crop is irrigated.' : '', none ? none + ' regions have no 30-day reading.' : '', 'CHIRPS v3 satellite and gauge rain, observed, to ' + dmy(last) + '.'].filter(Boolean)]) };
   }
   /* Fires: VIIRS detections in the 2-degree box. Colour = the fire step (_hazard_ladder.py): more than the busiest of five earlier years.
      Before 2026-12-26 it was against last year alone: Higher = light brown, much higher = dark
@@ -322,7 +323,7 @@
   function bFlood() {
     var F = X.d.fhot || {}, CR = inCrop() || {}, pts = [], rk = [], col = '#4d9dff';
     (F.crop_regions || []).forEach(function (h) {
-      var c = CR[h.id]; if (!c || !ok(c.lat) || !ok(c.lon)) return;
+      var c = CR[h.id]; if (!c || !ok(c.lat) || !ok(c.lon) || !(h.ladder || {}).level) return;   /* water with no crop in the field has no step */
       var word = c.stage && c.stage !== 'off season' ? c.stage : 'off season', x = h.usual_max_px >= 1 ? h.water_px / h.usual_max_px : 0, more = x >= 2 ? Math.round(x) + ' times the wettest of the last five years' : 'more than in the last five years', val = (x >= 2 ? Math.round(x) + ' times the wettest of 5 years' : 'more water than in 5 years') + (word === 'off season' ? ', off season' : '');
       rk.push(flagRow(c, word === 'off season' ? 1 : 0, col, 'more flood water', val, 'wet'));
       pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, outline: true, weight: 2, flag: true, pri: h.flood_px, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: val,
@@ -341,12 +342,12 @@
       if (!live(c)) { off++; pts.push(tick(c, c.id, c.stage || 'stage unknown', rest(c))); return; }
       if (!t) { lim0++; return; }
       if (t.as_of > last) last = t.as_of;
-      var s = !(t.points > 0) ? 0 : cold ? -1 : t.points > 1 ? 2 : 1, what = cold ? 'frost' : s === 2 ? 'many hot days' : 'more hot days than usual', lim = t.limit_c + ' °C', side = t === f ? ' nights of ' + lim + ' or colder' : ' days of ' + lim + ' or more', val = t.days + side + ', usual ' + t.usual_days;
+      var s = !(t.points > 0) ? 0 : cold ? -1 : t.points > 1 ? 2 : 1, what = cold ? (t.limit_c > 3 ? 'cold nights' : 'frost') : s === 2 ? 'many hot days' : 'more hot days than usual', lim = t.limit_c + ' °C', side = t === f ? ' nights of ' + lim + ' or colder' : ' days of ' + lim + ' or more', val = t.days + side + ', usual ' + t.usual_days;
       n[s]++;
       if (!s) { pts.push(tick(c, c.id, val + ', 30 days to ' + dm(t.as_of), 'no unusual heat or frost')); return; }
       var col = s === 2 ? '#b3261e' : s === 1 ? '#e8703a' : '#4aa3c7';
       rk.push(flagRow(c, s === 2 ? 0 : 1, col, what, val, cold ? 'cold' : 'hot'));
-      pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, flag: true, pri: 100 * Math.abs(s) + Math.min(99, t.days - t.usual_days), lab: true, label: plc(c) + ', ' + cropName(c.crop), val: t.days + (cold ? ' frost nights' : ' days over ' + lim), plain: ttl(c) + ': ' + val,
+      pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, flag: true, pri: 100 * Math.abs(s) + Math.min(99, t.days - t.usual_days), lab: true, label: plc(c) + ', ' + cropName(c.crop), val: t.days + (cold ? (t.limit_c > 3 ? ' cold nights' : ' frost nights') : ' days over ' + lim), plain: ttl(c) + ': ' + val,
         tip: tip(ttl(c), what.charAt(0).toUpperCase() + what.slice(1), col, [val + ', in the 30 days to ' + dmy(t.as_of), (cold ? 'Coldest night: ' : 'Hottest day: ') + num(t.extreme_c, 1) + ' °C', 'Limit for this crop: ' + (t.limit_source || 'published source') + '. Stage: ' + c.stage], 'NOAA CPC daily temperature, observed') });
     });
     var read = n[0] + n[1] + n[2] + n['-1'];
@@ -390,13 +391,30 @@
     if (f.indexOf('heat') >= 0) return 'run of hot days';
     return (rn.label && rn['class'] !== 'near_normal') ? rn.label : (FSCrop && FSCrop.word && FSCrop.word[r.level]) || r.level;
   }
+  /* A harvest that ended at Warning or Alert stays on the map for two months after its last harvest month: a poor crop is felt after it is in. */
+  function justIn(r) {
+    if (r.state !== 'season_result' || !(r.result === 'warning' || r.result === 'alert')) return false;
+    var m = new Date().getUTCMonth() + 1, h = r.harvest_months || [];
+    return r.stage === 'harvest' || h.some(function (x) { return (m - x + 12) % 12 <= 2; });
+  }
+  /* Countries the European Commission's crop monitor lists as a hotspot while our own levels are lower (crop_signals.outside). One mark each, at the largest growing region. */
+  function outsideMarks(R) {
+    var O = (X.d.crop || {}).outside || {};
+    return Object.keys(O).filter(function (iso) { return O[iso].gap; }).map(function (iso) {
+      var r = R.filter(function (x) { return x.iso === iso && ok(x.lat) && ok(x.lon); }).sort(function (a, b) { return (b.share_of_national || 0) - (a.share_of_national || 0); })[0], o = O[iso]; if (!r) return null;
+      var ours = (window.FSCrop && FSCrop.word && FSCrop.word[o.our_level]) || 'No flag';
+      return { id: r.id, row: r, lat: r.lat - 0.6, lon: r.lon + 0.6, quiet: 'jrc', col: '#c3cbd3', pri: -1, plain: r.country + ': the EU crop monitor lists a ' + o.label + ', our highest level is ' + ours,
+        tip: '<div class="fsbx"><div class="fsbx-h"><b>' + esc(r.country) + '</b><span>EU crop monitor: ' + esc(o.label) + '</span></div><div class="fsbx-w">' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + '<p>Our own highest level there is ' + esc(ours) + '.</p></div><div class="fsbx-f">JRC ASAP, judged ' + dmy(o.date) + '.</div></div>' };
+    }).filter(Boolean);
+  }
   function bLevel() {
-    var R = (X.d.crop || {}).regions || [], pts = [], W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 5, warning: 4, monitor: 3, watch: 2, none: 1 }, last = '', n = { alert: 0, warning: 0, monitor: 0, watch: 0 }, ticks = 0, nod = 0;
+    var R = (X.d.crop || {}).regions || [], pts = [], W = (window.FSCrop && FSCrop.word) || {}, ORD = { alert: 5, warning: 4, monitor: 3, watch: 2, none: 1 }, last = '', n = { alert: 0, warning: 0, monitor: 0, watch: 0 }, ticks = 0, nod = 0, past = 0, jrc = outsideMarks(R);
     R.forEach(function (r) {
       /* 2026-12-22 (owner: "you dont have a lot of european farm data"): from zoom 4 a tracked region without a flag is a small dot, so a
          calm part of the world does not look untracked. Zoomed out they stay off (draw() skips p.near). */
       if (r.level === 'none' || r.level === 'no_data') {
         if (r.level === 'none') ticks++; else nod++;
+        if (justIn(r) && ok(r.lat) && ok(r.lon)) { past++; pts.push({ id: r.id, row: r, lat: r.lat, lon: r.lon, quiet: 'past', col: LV[r.result], pri: -1, plain: ttl(r) + ': ' + FSCrop.stateText(r).toLowerCase(), tip: card(r) }); return; }
         if (ok(r.lat) && ok(r.lon)) pts.push({ id: r.id, row: r, lat: r.lat, lon: r.lon, near: true, quiet: r.level === 'no_data' ? 'nd' : 'ok', pri: -1,
           plain: ttl(r) + ': ' + (r.level === 'none' ? String(window.FSCrop && FSCrop.stateText ? FSCrop.stateText(r) : 'No flag').toLowerCase() : 'no data'),
           tip: card(r) });
@@ -410,6 +428,7 @@
         plain: ttl(r) + ': ' + (W[r.level] || r.level),
         tip: card(r) });
     });
+    jrc.forEach(function (p) { pts.push(p); });
     var count = n.alert + n.warning + n.monitor + n.watch;
     /* Fires are not drawn here (court); the count of flagged fire boxes is named in the legend, pointing at the Fires layer. */
     var fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; });
@@ -417,6 +436,8 @@
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.d.crop) : null;  /* as-of date, shared with the answer line */
     var line = legend([FSWarnMap.levels(n, { key: true })].concat([
       '<div class="fsk-r fsk-near"><span class="fsk-m"><span class="fsd-q"></span></span><span>No flag</span></div>',   /* drawn from zoom 4, so the key shows it from there */ nod ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-nd"></span></span><span>Not enough data to judge</span><b>' + nod + '</b></div>' : '',
+      past ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-past" style="--c:' + LV.warning + '"></span></span><span>Just harvested, likely poor</span><b>' + past + '</b></div>' : '',
+      jrc.length ? '<div class="fsk-r"><span class="fsk-m"><span class="fsd-q is-jrc" style="--c:#c3cbd3"></span></span><span>EU crop monitor sees more than we do</span><b>' + jrc.length + '</b></div>' : '',
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '', X.err.gdacs ? noRow('Flood feed missing (GDACS), so no floods are shown') : '',
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
@@ -615,7 +636,7 @@
           if (p.lab) X.drawn.push({ p: p, lat: p.box[3], lon: (p.box[0] + p.box[2]) / 2 + sh });
           continue;
         }
-        var o = off[p.id + ':' + k], mk = L.marker([p.lat, lo], { pane: X.pane, icon: p.quiet ? L.divIcon({ className: 'fsdot', iconSize: [15, 15], html: '<span class="fsd-q' + (p.quiet === 'nd' ? ' is-nd' : '') + '"></span>' }) : p.tick && p.box ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' }) : iconFor(p, o), keyboard: !p.tick, zIndexOffset: p.tick || p.quiet ? -500 : p.lv === 'alert' ? 3000 : p.flag ? 1000 + Math.min(900, order.indexOf(p)) : 0 });
+        var o = off[p.id + ':' + k], mk = L.marker([p.lat, lo], { pane: X.pane, icon: p.quiet ? L.divIcon({ className: 'fsdot', iconSize: [15, 15], html: '<span class="fsd-q' + (p.quiet === 'ok' ? '' : ' is-' + p.quiet) + '"' + (p.col ? ' style="--c:' + p.col + '"' : '') + '></span>' }) : p.tick && p.box ? L.divIcon({ className: 'fsdot', iconSize: [9, 9], html: '<span class="fsd-t"></span>' }) : iconFor(p, o), keyboard: !p.tick, zIndexOffset: p.tick || p.quiet ? -500 : p.lv === 'alert' ? 3000 : p.flag ? 1000 + Math.min(900, order.indexOf(p)) : 0 });
         var by = more[p.id + ':' + k];
         /* A touch screen has no hover: a tap names the mark or opens the region, so no box covers the small map. */
         if (!noHover) mk.bindTooltip(p.tip + (by ? '<div class="fsbx-m"><span>Also here</span>' + by.slice(0, 3).map(function (q) { return '<div>' + (window.FSEffect ? FSEffect.icon(q.level, 12) : '') + esc(cropName(q.crop_label || q.crop).replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' + plc(q)) + '</div>'; }).join('') + (by.length > 3 ? '<div>' + (by.length - 3) + ' more, zoom in to see each</div>' : '') + '</div>' : ''), { direction: 'top', offset: [0, p.tick ? -4 : -8], className: 'fssat-tip fsdot-tw' });

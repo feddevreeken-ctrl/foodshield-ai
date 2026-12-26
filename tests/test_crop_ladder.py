@@ -61,9 +61,11 @@ def test_drought_seen_twice_is_a_warning_only_where_such_readings_proved_themsel
         assert level(c, weeks(50, 50, 5), now=DRY) == "monitor", (c, "weak plants at one reading only")
 
 
-def test_rain_alone_stops_at_watch_and_small_rain_is_no_drought():
-    for c in ANNUAL:
-        assert level(c, FINE, now=(-3.0, 0, 90), july=(-3.0, 0, 90)) == "watch", c
+def test_rain_alone_over_healthy_plants_is_no_level_and_small_rain_is_no_drought():
+    for c in [*ANNUAL, "chia"]:                 # chia has no key months on file
+        assert level(c, FINE, now=(-3.0, 0, 90), july=(-3.0, 0, 90)) == "none", c
+        assert level(c, None, now=(-3.0, 0, 90)) == "watch", (c, "plants not read: the rain is all there is")
+        assert level(c, FINE, now=(-3.0, 0, 90), stage="planting") == "watch", (c, "seed needs a moist bed")
         assert level(c, FINE, now=(-2.5, 230, 400)) == "none", (c, "less than usual, more than the crop uses")
         assert level(c, FINE, now=(-2.5, 2.6, 12.4)) == "none", (c, "desert: 2.6 mm against 12.4 mm")
 
@@ -189,7 +191,9 @@ def test_a_poor_harvest_stands_until_it_is_in():
     fine = LL.assess(region("corn", FINE, july=(0.0, 100, 100), stage="harvest", day=date(2026, 9, 5)))
     assert fine["level"] == "season_result" and fine["step"] is None and fine["result"] == "none"
     d, cal = {"result": "alert", "step_reason": "x"}, {"harvest": [9, 10, 11, 12]}
-    assert [LL.at_harvest(d, "harvest", cal, date(2026, m, 5))["level"] for m in (9, 11, 12)] == ["alert", "alert", "season_result"], "three months at most"
+    assert [LL.at_harvest(d, "harvest", cal, date(2026, m, 5))["level"] for m in (9, 11, 12)] == ["alert"] * 3
+    assert LL.at_harvest({**d, "result": "monitor"}, "harvest", cal, date(2026, 10, 5))["level"] == "monitor" and LL.at_harvest({**d, "result": "watch"}, "harvest", cal, date(2026, 10, 5))["level"] == "season_result"
+    assert LL.at_harvest(d, "harvest", {"harvest": [1, 2, 3, 4, 5, 6, 7, 8]}, date(2026, 7, 5))["level"] == "season_result", "six months at most"
     assert LL.assess(region("corn", WEAK, july=DRY, now=DRY, stage="off season", raw="dormant"))["level"] == "winter_rest"
 
 
@@ -212,8 +216,21 @@ def test_the_published_record_is_the_replay_of_this_rule():
     a = old["a"]["eras"]
     for era in a.values():
         s = era["all"]["steps"]
-        lo, mid = sorted((s["watch"]["poor_pct"], s["monitor"]["poor_pct"]))      # 131 and 110 harvests: too few to tell these two apart (31 and 30 in 100 since 2013)
-        assert s["none"]["poor_pct"] < lo and mid - lo <= 5 and mid < s["warning"]["poor_pct"] < s["alert"]["poor_pct"]
+        got = [s[k]["poor_pct"] for k in ("none", "watch", "monitor", "warning", "alert")]
+        assert got == sorted(set(got)), got                                            # every step is a worse sign than the one below it
+        assert s["warning"]["poor_pct"] >= 50, "a Warning came true more often than not"
+
+
+def test_a_warning_on_the_chance_needs_a_cause_or_a_high_chance():
+    assert [CL.firm(3, p, c) for p, c in ((.30, True), (.36, True), (.36, False), (.46, False))] == [2, 3, 2, 3]
+    assert CL.firm(4, .36, False) == 4 and CL.firm(1, .9, True) == 1
+
+
+def test_a_closed_season_is_judged_on_its_own_rain():
+    r = region("corn", WEAK, now=(0.0, 100, 100), stage="off season", day=date(2026, 11, 5))
+    r["rain_rec"] = {"d30": r["rain_rec"]["d30"], "last_season": [{"to": "2026-08-31", "driest": spell("2026-07-20", *DRY)}]}
+    got = LL.assess(r)
+    assert got["level"] == "season_result" and got["result"] in ("monitor", "warning"), got
 
 
 def test_todays_file():

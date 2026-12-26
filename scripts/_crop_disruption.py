@@ -5,7 +5,7 @@ reading. One list per country; each item names its kind, the crops it touches (n
   conflict  ACLED via HDX HAPI, by the lines in _conflict_rules.py: the province of a growing region where ACLED gives
             provinces, else a national total that is heavy for that country. Names the regions, crops and field work it can hit.
   curb      an export curb on record and in force by the site's one rule (_policy_rules.restriction_in_force), so an open-ended
-            measure nobody has confirmed for 90 days drops out here too.
+            measure nobody has confirmed for 90 days shows as Monitor for a year, with the day it was last confirmed.
   curb_news a tighter export measure as the AMIS Market Monitor reported it in the last REPORT_DAYS (data/trade_policy_reports.json):
             reported, not confirmed by us.
   storm     growing regions inside a cyclone's wind field in the last two weeks (data/storm_regions.json).
@@ -84,13 +84,19 @@ def build(today, conflict, stories, restrictions, regions=(), reports=None, stor
             add(iso, kind="conflict", **item)
     for r in restrictions or []:
         start = r.get("effective_date") or r.get("announced_date")
-        if r.get("status") != "official" or not restriction_in_force(r, today):
+        if r.get("status") != "official":
+            continue
+        if not restriction_in_force(r, today):      # open-ended, never lifted, not confirmed for 90 days: say so for a year
+            seen = str(r.get("confirmed_date") or "")[:10]
+            if seen and not r.get("ends_date") and not r.get("lifted_date") and (today - date.fromisoformat(seen)).days <= 365:
+                add(r["iso"], kind="curb", crops=_crops([r.get("commodity")]) or [str(r.get("commodity")).lower()], level="monitor", export_share=None,
+                    text=f"{r.get('commodity')}: {r.get('measure')} last confirmed on {date.fromisoformat(seen):%-d %b %Y}, never reported as lifted", source=r.get("source_name"), url=r["source_url"], date=start, checked=seen)
             continue
         ahead = bool(start) and start[:10] > today.isoformat()[: len(start)]
         named = _crops([r.get("commodity")]) or [str(r.get("commodity")).lower()]
         share = max((shares or {}).get((r["iso"], c)) or 0 for c in named)
         add(r["iso"], kind="curb", crops=named, text=f"{r.get('commodity')}: {r.get('measure')} " + (f"announced for {start}" if ahead else "in force"),
-            level=HL.trade("announced" if ahead else "in_force", r.get("measure"), share), export_share=share or None,
+            level=HL.trade("announced" if ahead else "in_force", r.get("measure"), share or None), export_share=share or None,
             source=r.get("source_name"), url=r["source_url"], date=start, checked=r.get("confirmed_date"))
     for r in reports or []:
         if r.get("crops") and r.get("direction") == "tighter" and (today - date.fromisoformat(r["date"])).days <= REPORT_DAYS:
@@ -137,7 +143,7 @@ if __name__ == "__main__":   # self-check
                 [{"iso": "ZMB", "commodity": "Maize", "measure": "export ban", "status": "official", "announced_date": "2026-11", "confirmed_date": "2026-12-01", "source_url": "x"},
                  {"iso": "MWI", "commodity": "Maize", "measure": "export ban", "status": "official", "announced_date": "2025-11", "confirmed_date": "2026-06-02", "source_url": "x"},
                  {"iso": "IND", "commodity": "Sugar", "measure": "export ban", "status": "official", "effective_date": "2026-05-13", "ends_date": "2026-09-30", "source_url": "x"}], regs)
-    assert set(got) == {"SDN", "ARG", "ZMB"} and len(got["ARG"]) == 1, got
+    assert set(got) == {"SDN", "ARG", "ZMB", "MWI"} and got["MWI"][0]["level"] == "monitor" and len(got["ARG"]) == 1, got
     assert got["SDN"][0]["regions"] == ["a"] and got["SDN"][0]["level"] == "alert", got["SDN"]
     assert got["ZMB"][0]["level"] == "warning" and got["ARG"][0]["level"] == "watch", got
     assert for_crop(got["ARG"], "soybeans") and not for_crop(got["ARG"], "wheat") and for_crop(got["SDN"], "millet") and not for_crop(got["SDN"], "wheat")
