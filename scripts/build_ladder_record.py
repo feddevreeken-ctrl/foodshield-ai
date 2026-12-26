@@ -44,7 +44,7 @@ def step_of(row, lead, late, route):
         if not lead and step >= 3 and not CL.over(3, p, u):
             step = 2                # as _crop_ladder_live.assess: at harvest only a chance over the line itself still counts
         c = reads[lead]
-        step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead))      # rain short in the deciding months, heat, or an El Nino that counts here
+        step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead), next((g[0] for g in reversed(got[:-1]) if g), None))      # rain short in the deciding months, heat, or an El Nino that counts here
         return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]

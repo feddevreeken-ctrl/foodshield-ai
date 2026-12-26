@@ -15,7 +15,7 @@ STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
            "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is tested, about 1 in 3 such harvests was poor. Where it is not, it is an early sign and not a prediction.",
-           "warning": "A poor harvest is likely: where the chance is tested, more than half of all past Warnings, taken together, ended in one. Or a killing frost passed. Check your cover and look for a second origin.",
+           "warning": "A poor harvest is much more likely than usual: where the chance is tested, more than half of all past Warnings, taken together, ended in one. Or a killing frost passed. Check your cover and look for a second origin.",
            "alert": "A clearly poor harvest is likely, and two separate signs say so. Act now: cover, switch origin or reprice.",
            "none": "Readings are in, and they do not add up to a step. A dry month or a run of hot days can still be named beside it.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop or a fruit tree at rest, too cold to grow. For a winter crop only a very dry start or very wet ground is read.", "season_result": "The season is closed. This is where the level stood, as an estimate of the result."}
@@ -49,10 +49,12 @@ def raw_a(read, prev):
     return next((n for n in (3, 2, 1) if over(n, p, u)), 0)
 
 
-def firm(step, p, cause):
+def firm(step, p, cause, before=None):
     """A Warning on the chance alone came true in 41 of 100 cases, hardly more than a Monitor should. With rain short in the deciding months
-    (or heat) and 35%, or with 45% or more, it was 62 of 100 in 1983-2012 and 61-62 in 2013-2024. The others are a Monitor (2026-12-26)."""
-    return 2 if step == 3 and not (p >= CLEAR or p >= FIRM and cause) else step
+    (or heat) and 35%, or with 45% or more, it was 62 of 100 in 1983-2012 and 61-62 in 2013-2024. The others are a Monitor (2026-12-26).
+    before: the chance of the read before. A Warning that stood is left only half of UNDER below its line, so 46, 44, 46% does not flicker."""
+    ok = lambda x, room=0.0: x >= CLEAR - room or cause and x >= FIRM - room   # noqa: E731
+    return 2 if step == 3 and not (ok(p) or before is not None and ok(before) and ok(p, UNDER / 2)) else step
 
 
 def line(step, u):

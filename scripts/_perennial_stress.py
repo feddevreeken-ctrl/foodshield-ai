@@ -270,7 +270,7 @@ def watered(doc, crop, iso, irr, missed, rid=None):
         known = own.get("url")
         return ("Most fields here are irrigated in the dry season, so" if known else "We assume these fields are irrigated (no source on file), so") + " rain counts for a watch at most."
     if missed is not None and missed > 0.5:
-        return "In a normal year rain covers under half of what this crop needs, so it is probably irrigated or our rain reading is too low here. Local rain is not scored."
+        return "Over a whole normal year rain covers under half of what this crop needs, so it is probably irrigated or our rain reading is too low here. A lack of rain is not scored."
     return None
 
 
@@ -363,7 +363,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
                 if deep and not (plants is not None and plants <= 20) and not (w["rank"] == 0 and w["short_mm"] - w["usual_mm"] >= FAR * w["need_mm"]):
                     lvl = 1          # as for annual crops: a lack of rain alone is one reading, weak plants beside it make two
                 months = f"{span(w['from'], w['to'])}"
-                nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} {'need' if word.endswith('s') else 'needs'}; {round(w['usual_mm'])} mm short is usual"
+                nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} {'need' if word.endswith('s') else 'needs'}; {'none is usual' if round(w['usual_mm']) == 0 else str(round(w['usual_mm'])) + ' mm short is usual'}"
                 if lvl:
                     hit = (max(now + late, min(x[0][0] for x in hits)), max(x[0][1] for x in hits))
                     n = round(w["rank"] * w["years"])

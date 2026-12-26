@@ -1306,7 +1306,7 @@ def main() -> int:
             sig["irrigated_pct"] = round(100 * irrigated[rid])
         sig["rain"]["drought_agrees"] = "irrigated_pct" not in sig and bool(drought_index(sig).get("fired"))
         full = crop_stress(sig, crop, cal, lat, lon, today, season, (panel, shist, usual, temps), ((rain or {}).get("regions") or {}).get(rid) or {},
-                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": (flooded.get(rid) or {}).get("flood_px"), "unusual": (flooded.get(rid) or {}).get("usual_max_px") is not None, "as_of": floods.get("date")})
+                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": (flooded.get(rid) or {}).get("flood_px"), "unusual": (flooded.get(rid) or {}).get("usual_max_px") is not None, "step": ((flooded.get(rid) or {}).get("ladder") or {}).get("level"), "as_of": floods.get("date")})
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
         fam, modelled = score(sst, sig, crop)
         if chances:

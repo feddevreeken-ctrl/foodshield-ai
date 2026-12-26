@@ -124,7 +124,7 @@ def build(today, conflict, stories, restrictions, regions=(), reports=None, stor
         iso = s.get("place_iso") or ((s.get("countries") or [None])[0])
         if kind != "strike" and ASKS.search(s.get("title") or ""):
             continue
-        if not kind or not iso or old > NEWS_DAYS or not (crops or (kind in ("strike", "logistics") and route)):
+        if not kind or not iso or old > NEWS_DAYS or not (crops or kind == "strike" and route):
             continue
         add(iso, kind=kind, level=HL.trade("news") if kind == "curb_news" else "watch", crops=crops or None, text=s.get("title"), source=s.get("source"), url=s.get("url"), date=seen)
     return out

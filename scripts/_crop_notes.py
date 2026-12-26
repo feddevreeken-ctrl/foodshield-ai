@@ -22,9 +22,9 @@ def noted(r):
         out.append({"kind": "heat", "text": f"{hot['days']} days above {hot['limit_c']} °C in {hot['days_read']} days, usual is {round(hot['usual_days'])}. "
                     + ("In past years such heat did not go with poorer harvests of this crop." if trees else "Heat alone sets no level here; it counts beside weak plants.")})
     v = sig.get("vhi") or {}
-    if v.get("basis") == "observed" and (v.get("pct") if v.get("pct") is not None else 50) <= 20 and side != "plants" and (trees or not r["step"]):
+    if v.get("basis") == "observed" and (v.get("pct") if v.get("pct") is not None else 50) <= 20 and side != "plants" and (trees or not r["step"]) and "look weaker than usual" not in (r.get("step_reason") or ""):
         out.append({"kind": "plants", "text": f"The plants are weaker than in {round(100 - v['pct'])}% of years for this week. "
-                    + ("For tree and year-round crops that did not go with poorer harvests, so the water balance decides." if trees else
+                    + ("For tree and year-round crops that alone did not go with poorer harvests, so the water balance decides." if trees else
                        "Canals water this crop, so the level waits for a stronger sign." if wet_feet else "One such reading is not enough for a level.")})
     rain = sig.get("rain") or {}
     if (rain.get("spi_30d") or 0) <= -1.3 and (rain.get("normal_mm_30d") or 0) >= 15 and (trees or not r["step"]) and side != "dry":
@@ -32,7 +32,8 @@ def noted(r):
                     + ("One dry month is too short to judge a tree crop." if trees else "Canals water this crop." if wet_feet else
                        "A dry month alone did not go with poorer harvests.")})
     if (sig.get("flood") or {}).get("fired"):
-        out.append({"kind": "flood", "text": "More flood water than usual within about 100 km. It has its own level on the Floods map."})
+        step = sig["flood"].get("step")
+        out.append({"kind": "flood", "text": f"More flood water than usual within about 100 km: {'a flood ' + CL.WORD[step] if step in CL.STEP and step != 'none' else 'no flood level'} on the Floods map. It is counted apart from the crop level."})
     return out
 
 

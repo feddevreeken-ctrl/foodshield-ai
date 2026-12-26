@@ -225,6 +225,7 @@
       if (c && !live(c)) { off++; pts.push(tick(r, id, when, rest(c))); return; }
       byCls[cls] = (byCls[cls] || 0) + 1;
       if (s && pct > 20) { n[0]++; pts.push(tick(r, id, when, 'low, but usual for this week of the year')); return; }
+      if (s && pct > 10 && c && watered(c)) { n[0]++; pts.push(tick(r, id, when, 'weak, but the crop is irrigated: only the lowest tenth counts')); return; }
       n[s]++;
       if (!s) { pts.push(tick(r, id, when, cls === 'favorable' ? 'better than normal' : 'normal')); return; }
       if (fb) nat++;

@@ -128,7 +128,7 @@
     var li = function (h) { return h ? '<li>' + h + '</li>' : ''; };
     return '<p class="ew-ans">' + lead + '</p><ul class="ew-ans2 ew-ansl">' +
       li(!al.length && !wa.length && inF < d.regions.length ? 'Of ' + d.regions.length.toLocaleString('en-GB') + ' regions, ' + inF.toLocaleString('en-GB') + ' have a crop growing now. The rest are harvested, between seasons or resting for winter.' : '') +
-      li(likely.length ? 'Closest to a Warning: ' + byCountry(likely) + ', <b>' + likely[0].chance.pct + '%</b> chance of a poor harvest where ' + likely[0].chance.usual_pct + '% is usual. A Warning starts at 27% and 1.3 times the usual chance.' : '') +
+      li(likely.length ? 'Closest to a Warning: ' + byCountry(likely) + ', <b>' + likely[0].chance.pct + '%</b> chance of a poor harvest where ' + likely[0].chance.usual_pct + '% is usual. A Warning starts at 45%, or at 35% with a second cause such as short rain, heat or an El Niño.' : '') +
       (big.length ? li('Largest world exports from fields under stress: ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join(', ') + '.') : li(warnHtml(flagged, n, chance && al.length))) + li(trustLine()) + '</ul>';
   }
   /* No region with 1% of world exports is flagged: say how many stand at Warning and which of them the world buys most from. */
@@ -201,7 +201,7 @@
     var B = L && L.b && L.b.eras && L.b.eras['2013-2024'], b = B && B.all && B.all.steps, wm = b && b.warning, mo = b && b.monitor;
     return '<section class="ew-trust" aria-labelledby="ew-trust"><h2 class="ew-cl-h3" id="ew-trust" tabindex="-1">How far to trust this</h2><div class="ew-top">' + rightHtml(R) + '<ul class="ew-bul ew-tr-l">' +
       '<li><b>' + (100 - R.right_pct) + ' of 100 Warnings and Alerts were false alarms:</b> no poor harvest followed.' + (P ? ' In the stricter test it was ' + (100 - P.right_pct) + '.' : '') + '</li>' +
-      (un ? '<li><b>' + un + ' of the ' + hi.length + ' regions have no tested chance.</b> Plain readings set their level.' + (wm && mo ? ' In 2013-2024 such a Warning was right ' + wm.poor_pct + ' times in 100 (' + wm.usual_pct + ' is usual), but a Monitor only ' + mo.poor_pct + ' (' + mo.usual_pct + ' is usual). Read a Monitor there as an early sign, not a prediction.' : '') + '</li>' : '') +
+      (un ? '<li><b>' + un + ' of the ' + hi.length + ' regions have no tested chance.</b> Plain readings set their level.' + (wm && mo ? ' In 2013-2024 such a Warning was right ' + wm.poor_pct + ' times in 100 (' + wm.usual_pct + ' is usual), but a Monitor only ' + mo.poor_pct + ' (' + mo.usual_pct + ' is usual). Read a Monitor there as an early sign, not a prediction.' + (B.all.caught_pct != null ? ' Such Warnings came before only ' + B.all.caught_pct + ' of 100 poor harvests.' : '') : '') + '</li>' : '') +
       (yr ? '<li><b>' + yr + ' are year-round crops,</b> such as cocoa, sugarcane, cassava and fruit trees. Their level is not tested on past harvests.</li>' : '') + '</ul></div>' +
       '<details class="ew-fold" id="ew-record-fold"><summary>The full record, by month and by crop</summary>' + recordHtml(R) + '</details></section>';
   }

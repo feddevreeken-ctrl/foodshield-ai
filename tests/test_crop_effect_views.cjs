@@ -48,7 +48,7 @@ test('no old record is shown, and a Monitor says it is not confirmed', () => {
   const x = ctx.FSEffect.all()[0], say = (crop, families, level = 'warning') => ctx.FSEffect.means(x, { flagged: true, region: { crop, level, score: { families } } });
   assert(!d.track_record);   // replaced by data.ladder_record on 2026-12-26, told once on Early warning
   assert.doesNotMatch(say('wheat', ['rain', 'veg']), /How often right/);
-  assert.match(say('wheat', ['rain'], 'monitor'), /under stress, but a second reading has not confirmed it yet/);
+  assert.match(say('wheat', ['rain'], 'monitor'), /under stress. Without a tested chance/);
 });
 test('a country dry in one region and wet in another names both', () => {
   const keep = ctx.FSCrop.region, R = { a: { level: 'warning', place: 'North', share_of_national: 0.4, driver: { side: 'dry' } }, b: { level: 'watch', place: 'South', share_of_national: 0.3, driver: { side: 'flood' } }, c: { level: 'none', place: 'East', share_of_national: 0.3, driver: { side: 'wet' } } };

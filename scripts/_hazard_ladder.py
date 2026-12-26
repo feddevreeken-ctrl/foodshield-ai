@@ -25,7 +25,7 @@ STEPS = ("watch", "monitor", "warning", "alert")
 ACTION = {"watch": "Note it and check the crop calendar.", "monitor": "Ask the supplier or carrier every week.",
           "warning": "Line up a second origin or route.", "alert": "Use the second origin or route and check contracts."}
 # floods and fires hit a place, not a route: first find out how much of the crop was hit
-FIELD = {"flood": {"alert": "Count this crop as damaged until the supplier shows otherwise. Cover what you buy from this region.", "monitor": "Ask the supplier how much of the crop stood in water.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."},
+FIELD = {"flood": {"alert": "Ask today if the fields stood in water, and hold a second origin ready. The water is seen near the crop, not on it.", "monitor": "Ask the supplier how much of the crop stood in water.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."},
          "fire": {"monitor": "Ask the supplier if fields or stores burned.", "warning": "Ask for a damage report, and look for a second origin if you buy from this region."}}
 
 

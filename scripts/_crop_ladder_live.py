@@ -166,16 +166,19 @@ def assess(c):
                 [r for r in reads_b(c, c["veg_day"], c["season_start"]) if r]
             seen_b = now[-1] if now else {}
             dry = seen_b.get("irrigated", 0) < CL.IRRIGATED and seen_b.get("dry_key", 0) >= 1
-            cause = "Rain was short in the months that decide the yield too." if dry else "There were more hot days than usual too." if seen_b.get("hot") else "The El Niño stands beside it." if len(next(r for r in reversed(reads) if r)) > 2 else ""
-            firm = CL.firm(step, p, bool(cause))
+            cause = "Rain was short in the months that decide the yield too." if dry else "There were more hot days than usual too." if seen_b.get("hot") else "An El Niño that has hurt this crop here before is on." if len(next(r for r in reversed(reads) if r)) > 2 else ""
+            last_two = [r for r in reads if r][-2:]
+            firm = CL.firm(step, p, bool(cause), last_two[0][0] if len(last_two) > 1 else None)
             held_back, step = firm < step, firm
+            if held_back and not closed:
+                ch["pct"] = math.floor(100 * p + 1e-9)      # 34% and not "about 35%" beside a line of 35%
             if closed:
                 got = [r for r in reads if r]
                 if CL.raw_a(got[-1], got[-2] if len(got) > 1 else None) < step:
                     cause = f"{cause} The reading before was worse, and one better reading does not end a level.".strip()
                 elif step == 4:
                     cause = f"{cause} {'The reading before said so too.' if len(got) > 1 and CL.witness(*got[-2][:2]) else 'Weak plants and an El Niño say so together.'}".strip()
-                return at_harvest({**out, "result": CL.STEPS[min(step, 4 if CL.over(3, p, u) else 2)], "step_reason": f"About {close(p, u, step)}. That is the last reading {'at' if lead == 0 else 'before'} harvest. {held_text(cause, p) if held_back and step < 3 else cause if step >= 3 or cause.endswith('end a level.') else ''}".strip()}, st, cal, today)
+                return at_harvest({**out, "result": CL.STEPS[min(step, 4 if CL.over(3, p, u) else 2)], "step_reason": f"About {close(p, u, step)}. That is the last reading {'at' if lead == 0 else 'before'} harvest. {held_text(cause) if held_back and step < 3 else cause if step >= 3 or cause.endswith('end a level.') else ''}".strip()}, st, cal, today)
             if seen_b.get("frost") and step < 3:      # the chance reads plants, and they show a frost only weeks later
                 return finish({**out, "level": "warning", "hazard": "cold", "one_signal": True, "step_reason": f"A night colder than this crop stands was measured this season. The plants do not show that yet: the tested chance is {ch['pct']}%, usual {ch['usual_pct']}%."})
             plain = reads_b(c, c["veg_day"], c["season_start"]) if not step and p > CL.DOUBT * u else None
@@ -187,7 +190,7 @@ def assess(c):
                 two = len(reads) > 1 and reads[-2] and CL.over(3, *reads[-2][:2])
                 seen = "The reading before said so too." if two and step >= 3 else f"Two separate signs agree: weak {'plant cover on the fields' if st == 'planting' else 'plants'} and an El Niño." if step == 4 else "One reading so far." if step == 3 else "" if held_back else "Not yet confirmed by a second reading." if step == 2 else ""
             if held_back:
-                seen = f"{seen} {held_text(cause, p)}".strip()
+                seen = f"{seen} {held_text(cause)}".strip()
             elif step == 3 and cause:
                 seen = f"{cause} {seen}"
             no = ch.get("without_nino_pct")
@@ -259,17 +262,17 @@ def settle(now, before, today):
     return {**now, "met": today.isoformat()}
 
 
-def held_text(cause, p):
+def held_text(cause):
     """Why a chance over the Warning line is shown as a Monitor (CL.firm)."""
     need = CL.FIRM if cause else CL.CLEAR
-    return f"That is under the Warning line ({math.floor(100 * p)}% against {100 * need:.0f}%{'' if cause else ' when no short rain, heat or El Niño is read beside it'})."
+    return f"A Warning starts at {100 * need:.0f}% here{'' if cause else ', because no short rain, heat or El Niño is read beside the plants'}."
 
 
 def close(p, u, step):
     """'30% chance of a poor harvest, usual here is 20%'; whole percents where rounding to five would make the two look equal."""
     a, b = HC.round5(p), HC.round5(u)
-    if step and a <= b:
-        a, b = round(100 * p), round(100 * u)
+    if step and a <= b or step == 2 and p >= CL.LINES[3][0]:      # near a line the whole percent says on which side it is
+        a, b = math.floor(100 * p + 1e-9), round(100 * u)
     return f"{a}% chance of a poor harvest, usual here is {b}%"
 
 

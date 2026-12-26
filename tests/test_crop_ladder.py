@@ -218,11 +218,14 @@ def test_the_published_record_is_the_replay_of_this_rule():
         s = era["all"]["steps"]
         got = [s[k]["poor_pct"] for k in ("none", "watch", "monitor", "warning", "alert")]
         assert got == sorted(set(got)), got                                            # every step is a worse sign than the one below it
-        assert s["warning"]["poor_pct"] >= 50, "a Warning came true more often than not"
+        assert s["warning"]["poor_pct"] >= 2 * s["warning"]["usual_pct"], "at least twice as often as usual there"
+    w = [era["all"]["steps"]["warning"] for era in a.values()]
+    assert sum(x["harvests"] * x["poor_pct"] for x in w) > 50 * sum(x["harvests"] for x in w), "MEANING says more than half, taken together"
 
 
 def test_a_warning_on_the_chance_needs_a_cause_or_a_high_chance():
     assert [CL.firm(3, p, c) for p, c in ((.30, True), (.36, True), (.36, False), (.46, False))] == [2, 3, 2, 3]
+    assert CL.firm(3, .44, False, .46) == 3 and CL.firm(3, .40, False, .46) == 2 and CL.firm(3, .44, False, .30) == 2, "a Warning that stood is not dropped for one point"
     assert CL.firm(4, .36, False) == 4 and CL.firm(1, .9, True) == 1
 
 
@@ -237,7 +240,7 @@ def test_a_closed_tested_season_reads_its_saved_rain():
     import inspect
     src = inspect.getsource(LL.assess)
     assert src.index("last_season") < src.index('ch["tested"]'), "both routes judge a closed season on its own rain"
-    assert "35%" not in LL.held_text(True, .3496).split(" against")[0]
+    assert LL.close(.3496, .2, 2).startswith("34%"), "34.96 is under a line of 35"
 
 
 def test_todays_file():
