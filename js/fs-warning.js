@@ -109,12 +109,17 @@
     return '<p class="ew-ans">' + (al.length ? al.length + ' growing region' + (one ? ' has' : 's have') + (chance ? ' at least an even chance of a poor harvest: ' : ' crops at Alert: ') + byCountry(al) + '.' + (chance && al.every(function (r) { return FSEffect.harvestIn(r) === 0; }) ? (one ? ' Its harvest is' : ' Their harvests are') + ' already under way.' : '') : n.warning ? 'No growing region is at Alert. ' + n.warning + (n.warning === 1 ? ' is' : ' are') + ' at Warning.' : 'No growing region is at Alert or Warning.') + '</p>' +
       (big.length ? '<p class="ew-ans2">' + (none ? 'The largest world exports at risk grow elsewhere, at Warning: ' : 'The largest world exports at risk: ') + big.map(function (r) { return esc(cropOf(r) + ' in ' + plain(r.place || r.area) + ', ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join('; ') + '. ' + (none ? 'There the chance of a poor harvest is not tested.' : '') + '</p>' : '');
   }
+  /* What the flags miss, from the tested record (chance_record.by_loss: one month before harvest, by how far the yield fell). */
+  function missText(R) {
+    var L = (R.by_loss || []).filter(function (x) { return x.from_pct === 20 && x.to_pct === 100; })[0];
+    return L ? 'Of harvests more than 20% below normal, ' + L.flag_pct + ' in 100 had a Warning or Alert a month before, ' + L.watch_pct + ' a Watch and ' + (100 - L.flag_pct - L.watch_pct) + ' nothing.' : 'About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag.';
+  }
   /* The record beside the answer, on the same scale as the chance column. */
   function rightHtml(R) {
     var l = function (t, y, v, u) { return '<div class="ew-rt"><dt>' + t + '<small>' + y[0] + '-' + y[1] + '</small></dt><dd><span class="ew-bar1" aria-hidden="true"><i style="width:' + v + '%"></i><u style="left:' + u + '%"></u></span><b>' + v + ' of 100</b><small>usual ' + u + '</small></dd></div>'; };
     var P = R.past_only, hi = (((CS.d || {}).regions) || []).filter(function (r) { return ORD[r.level] <= 1; });
     return '<aside class="ew-right" aria-labelledby="ew-rh"><h2 id="ew-rh">Flagged harvests that turned out poor</h2><dl>' + l('All past seasons', R.years, R.right_pct, R.flags_usual_pct) + (P ? l('Stricter: judged from earlier years', P.years, P.right_pct, P.flags_usual_pct) : '') + '</dl>' +
-      '<p>About ' + Math.round((100 - R.caught_pct) / 10) + ' in 10 poor harvests got no flag. ' + (hi.length ? 'This record covers the ' + hi.filter(isTested).length + ' of ' + hi.length + ' regions below that have a tested chance. ' : '') + '<a href="#ew-record" data-ew-rec>The record</a></p></aside>';
+      '<p>' + missText(R) + ' ' + (hi.length ? 'This record covers the ' + hi.filter(isTested).length + ' of ' + hi.length + ' regions below that have a tested chance. ' : '') + '<a href="#ew-record" data-ew-rec>The record</a></p></aside>';
   }
   /* What drives the flags, counted over the flagged crops by the reading families that fired. */
   var FAMILY = { veg: 'plants under stress', heat: 'heat' };
@@ -160,7 +165,7 @@
     var crops = Object.keys(R.by_crop || {}).sort().map(function (k) { var c = R.by_crop[k]; return '<tr><th scope="row">' + esc(nm(k)) + '</th><td>' + (c.right_pct != null ? c.right_pct + '%' : '-') + '</td><td>' + (c.usual_pct != null ? c.usual_pct + '%' : '-') + '</td><td>' + (c.flags != null ? c.flags.toLocaleString('en-GB') : '-') + '</td><td>' + (c.works ? 'Yes' : 'No') + '</td></tr>'; }).join('');
     return '<h3 class="ew-cl-h3" id="ew-record">How often it was right</h3><ul class="ew-bul ew-tr-l">' +
       '<li>After a Warning or Alert one month before harvest, the harvest was poor <b>' + R.right_pct + ' times in 100</b>.' + usual(R) + '</li>' +
-      '<li><b>About ' + n10(R.caught_pct) + ' in 10 poor harvests got no flag.</b></li>' +
+      '<li><b>' + missText(R) + '</b>' + (R.missed_green_pct != null ? ' In ' + R.missed_green_pct + ' of 100 harvests missed without any level, the plants had looked normal or greener from space.' : '') + '</li>' +
       (past ? '<li>Stricter test, ' + past.years[0] + '-' + past.years[1] + ' judged from earlier years only: right ' + past.right_pct + ' times in 100' + (past.flags_usual_pct != null ? ', where ' + past.flags_usual_pct + ' is usual' : '') + ', and about ' + n10(past.caught_pct) + ' in 10 poor harvests got no flag.</li>' : '') +
       (R.every_crop ? '<li>These figures are for the crops and countries where flags proved useful. Over every crop tested, flags were right ' + R.every_crop.right_pct + ' times in 100, where ' + R.every_crop.flags_usual_pct + ' is usual.</li>' : '') +
       '<li>Poor means a yield more than 10% below the region\'s trend. ' + R.regions.toLocaleString('en-GB') + ' regions, ' + R.seasons.toLocaleString('en-GB') + ' seasons, ' + R.years[0] + '-' + R.years[1] + '.</li></ul>' +

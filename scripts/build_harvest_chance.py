@@ -134,7 +134,7 @@ def predict(d, te, tr):
         if len(b) >= 120:
             for i in np.where(crop[te] == k)[0]:
                 like[i] = H.like_chance(y[b][H.nearest(t[at[i]], t[b])], y[b].mean())
-    return H.blend(p, like), y[te], u[te], d[3][te], crop[te], d[6][te]
+    return H.blend(p, like), y[te], u[te], d[3][te], crop[te], d[6][te], v[te].astype(float), f[te][:, 1].astype(float)
 
 
 def test(d, first, last):
@@ -165,7 +165,7 @@ def skill(m, y, u):
 
 def crops_that_work(res, draws=400):
     """{crop: record}; works = skill and the gain of its flags are both above zero in 97.5% of resampled years."""
-    m, y, u, yr, crop, _iso = res
+    m, y, u, yr, crop = res[:5]
     flag = (m >= FLAG) & (m - u >= H.CLEAR)
     rng, ys = np.random.default_rng(1), np.unique(yr)
     at, out = {a: np.where(yr == a)[0] for a in ys}, {}
@@ -190,18 +190,21 @@ def pct(x):
 
 
 def flags(res, keep, lead):
-    m, y, u, _yr, crop, iso = res
+    m, y, u, _yr, crop, iso, off, plants = res
     j = np.isin(crop, keep[0]) & ~np.isin(iso, keep[1])
     lv = np.array([H.level(p, q, lead) for p, q in zip(m, u)])
     w = j & np.isin(lv, ("warning", "alert"))
     return {"seasons": int(j.sum()), "usual_pct": pct(y[j]), "right_pct": pct(y[w]), "flags_usual_pct": pct(u[w]), "caught_pct": round(100 * float((w & y).sum() / y[j].sum())),
+            "by_loss": [{"from_pct": a, "to_pct": b, "poor": int(q.sum()), "flag_pct": pct(w[q]), "watch_pct": pct(lv[q] == "watch")}
+                        for a, b, q in ((a, b, j & (off < -a) & (off >= -b)) for a, b in ((10, 20), (20, 30), (30, 50), (50, 100), (20, 100)))],
+            "missed_green_pct": pct(plants[j & y & (lv == "none")] >= 0),   # no level at all, and plant health of the last three months at or above usual
             "levels": {k: {"poor_pct": pct(y[j & (lv == k)]), "said_pct": pct(m[j & (lv == k)]), "seasons": int((j & (lv == k)).sum())} for k in ("none", "watch", "warning", "alert")}}
 
 
 def chosen(res12):
     """(crops that work, countries without skill) from the 1- and 2-month tests together."""
     both = [np.concatenate(x) for x in zip(*res12)]
-    m, y, u, _yr, crop, iso = both
+    m, y, u, _yr, crop, iso = both[:6]
     by, out = crops_that_work(both), []
     shown = np.isin(crop, [k for k, v in by.items() if v["works"]])   # only crops the page flags
     for k in sorted(set(iso)):   # out: no skill on enough rows, or 8 flags or more per test that did not beat the usual rate
