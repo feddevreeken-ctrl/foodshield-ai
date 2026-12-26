@@ -1,14 +1,27 @@
 """What was read but set no level, and where an outside monitor sees more than our levels do. Neither ever changes a level.
 Called by build_crop_signals.py; shown on the hover card, in the region view and on the Early warning page."""
-import re
 from datetime import date
 
 import _crop_ladder as CL
+import _outside_witness as OW
 
-ASAP_DAYS = 75          # JRC judges once a month; two rounds missed is too old to stand beside today's levels
 ASAP_NEEDS = {1: 2, 2: 3}      # hotspot: our Monitor or higher agrees; major hotspot: Warning or higher
-TROUBLE = re.compile(r"deficit|below[- ]average|below average|poor\b(?! house)|failure|drought|dryness|dry spell|flood|reduced|delay|low (yield|productiv|biomass)", re.I)
-JRC_URL = "https://agricultural-production-hotspots.ec.europa.eu/"
+
+
+MONTH = "January February March April May June July August September October November December".split()
+
+
+def next_crop(r, plant, d90, today):
+    """The line on the crop that comes next, where it is sown within four months. Rain before sowing was tested on 12,678 past seasons and said
+    too little about the harvest to set a level, so it is information."""
+    ahead = [(m - today.month) % 12 for m in plant or []]
+    if r["perennial"] or r["stage"] not in ("off season", "harvest") or not ahead or not 0 < min(ahead) <= 4:
+        return None
+    sown = MONTH[(today.month - 1 + min(ahead)) % 12]
+    mm, usual = (d90 or {}).get("mm"), (d90 or {}).get("normal_mm")
+    rain = "" if None in (mm, usual) else f" The last 90 days are a dry season here ({round(usual)} mm is normal)." if usual < 60 else f" {round(mm)} mm of rain fell in the last 90 days, usual is {round(usual)}. That is the water it starts with; in past seasons it did not tell how the harvest would be."
+    nino = " An El Niño has hurt summer crops here before; it counts from six months before the harvest." if r.get("nino") else ""
+    return {"kind": "next", "text": f"The next crop is sown from {sown}.{rain}{nino}"} if rain or nino else None
 
 
 def noted(r):
@@ -47,15 +60,13 @@ def outside(asap, regions, today):
     out = {}
     for iso, a in sorted((asap or {}).items()):
         code, day = a.get("hotspot_code"), str(a.get("assessment_date") or "")[:10]
-        if code not in ASAP_NEEDS or not day or (today - date.fromisoformat(day)).days > ASAP_DAYS:
+        if code not in ASAP_NEEDS or not day or (today - date.fromisoformat(day)).days > OW.ASAP_DAYS:
             continue
-        said = re.split(r"(?<=[a-z)%]\.)\s+", " ".join(re.sub(r"\[?https?://[^\s\]]+\]?", "", str(a.get("comment") or "")).split()))
-        first = next((x for x in said if TROUBLE.search(x)), "")
-        first = first.replace("dekads", "ten-day periods")
-        first = re.sub(r"^(However|Moreover|In addition|Additionally|Furthermore), (.)", lambda m: m[2].upper(), first)      # the sentence that says why; without one, the label and the link do
+        said = OW.trouble(a.get("comment"))
+        first = said[0] if said else "Its text names no crop in trouble now: the country is listed for hunger, conflict or its economy."
         out[iso] = {"code": code, "label": "major hotspot" if code == 2 else "hotspot", "date": day, "text": first[:320].rstrip() + ("..." if len(first) > 320 else ""),
-                    "our_level": CL.STEPS[best[iso]] if iso in best else None, "gap": best.get(iso, 0) < ASAP_NEEDS[code],
-                    "source": "European Commission JRC, ASAP crop hotspots", "url": JRC_URL}
+                    "our_level": CL.STEPS[best[iso]] if iso in best else None, "gap": bool(said) and best.get(iso, 0) < ASAP_NEEDS[code],
+                    "source": "European Commission JRC, ASAP crop hotspots", "url": OW.JRC_URL}
     return out
 
 
@@ -65,7 +76,10 @@ if __name__ == "__main__":
     got = noted({**base, "signals": {"hot_days": hot}})
     assert got[0]["text"].startswith("29 days above 33 °C in 30 days, usual is 17."), got
     assert not noted({**base, "stage": "off season", "signals": {"hot_days": hot}}) and not noted({**base, "hazard": "hot", "step": 1, "level": "watch", "signals": {"hot_days": hot}})
-    a = {"GHA": {"hotspot_code": 1, "assessment_date": "2026-11-11", "comment": "Rain was poor. More."}, "OLD": {"hotspot_code": 2, "assessment_date": "2026-08-01"}, "SDN": {"hotspot_code": 2, "assessment_date": "2026-11-11"}}
+    a = {"GHA": {"hotspot_code": 1, "assessment_date": "2026-11-11", "comment": "Rain was poor. More. "}, "OLD": {"hotspot_code": 2, "assessment_date": "2026-08-01"}, "SDN": {"hotspot_code": 2, "assessment_date": "2026-11-11"}}
     o = outside(a, [base, {**base, "iso": "SDN", "level": "season_result", "result": "alert"}], date(2026, 12, 26))
     assert set(o) == {"GHA", "SDN"} and o["GHA"]["gap"] and o["GHA"]["text"] == "Rain was poor." and not o["SDN"]["gap"], o
+    assert not outside({"SYR": {"hotspot_code": 1, "assessment_date": "2026-11-11", "comment": "Sowing goes on under favourable rain."}}, [], date(2026, 12, 26))["SYR"]["gap"]
+    old = {**base, "stage": "off season", "perennial": False}
+    assert "from March. 40 mm" in next_crop(old, [3], {"mm": 40, "normal_mm": 90}, date(2026, 12, 26))["text"] and not next_crop(old, [8], {}, date(2026, 12, 26)) and not next_crop(old, [12], {}, date(2026, 12, 26))
     print("ok")

@@ -102,6 +102,10 @@ KEY = {"wheat": (1, 4), "barley": (1, 4), "rye": (1, 4), "oats": (1, 4), "corn":
 # only serves places or weeks without that chance; the replay holds no such Warning, so it is unproven there.
 # Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams did not or have too few cases: they stop at Monitor.
 SHOWN = {"wheat", "barley", "rye", "oats", "corn", "sorghum", "millet", "soybeans", "groundnuts", "peas", "sunflower", "rapeseed", "potatoes", "sugar_beet"}
+# A Monitor by plain readings, all past harvests together: in these crops a poor harvest was no more common after one than usual (under 1.1 times:
+# sorghum 21 of 100 against 25, wheat 10 against 18, groundnuts 25 against 28, sugar beet 15 against 14, maize 26 against 24, soybeans 21 against 21,
+# rapeseed 9 against 25, sweet potatoes 9 against 21). There such readings stop at Watch, until they reach a Warning or a second kind of sign agrees.
+MONITOR_UNPROVEN = {"sorghum", "wheat", "groundnuts", "sugar_beet", "corn", "soybeans", "rapeseed", "sweet_potatoes"}
 NINO_MONTHS = 6                       # El Nino is read up to this long before harvest
 IRRIGATED = 0.70                      # from this share of the crop's land on, rain and soil say nothing about its water
 KC = {"planting": 0.5, "early": 0.8, "middle": 1.15, "filling": 0.9, "harvest": 0.5}   # crop water use against reference (FAO-56, rounded)
@@ -163,6 +167,17 @@ def route_b(reads, crop, proven_country=True, planting=False, early=False):
     """reads: [dict for raw_b or None], oldest first."""
     step = walk(reads, raw_b, lambda step, r: None, early)
     return min(step, 3 if crop in SHOWN and proven_country and not planting else 2)
+
+
+def plain_monitor(step, crop):
+    """A Monitor that rests on plain readings alone, for the crops where it proved nothing, is a Watch."""
+    return 1 if step == 2 and crop in MONITOR_UNPROVEN else step
+
+
+def drought_step(step, dry_now, irrigated, before_harvest):
+    """A tested chance that gives a Watch, with a very dry month beside it, is a Monitor: 37 of 100 such harvests were poor in 1983-2012 and 41 in
+    2013-2024, usual 20-21 (207 harvests). The other Watches: 26-28."""
+    return 2 if step == 1 and dry_now >= 2 and irrigated < IRRIGATED and before_harvest else step
 
 
 def nino_step(step, months, irrigated, clear=False):

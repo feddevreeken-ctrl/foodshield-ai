@@ -21,6 +21,26 @@ GROUPS = {
 }
 
 
+# Tree crops and sugarcane: groups fixed before the test (build_enso_tree_test.py), which says where an El Nino counts.
+_T = lambda name, crops, iso: {"name": name, "crops": tuple(crops.split()), "iso": tuple(iso.split())}      # noqa: E731
+TREES = {
+    "palm_se_asia": _T("South-East Asia", "palm_oil", "MYS IDN THA PNG PHL"), "palm_west_africa": _T("West Africa", "palm_oil", "CIV GHA NGA CMR BEN LBR SLE GIN"),
+    "cocoa_west_africa": _T("West Africa", "cocoa", "CIV GHA NGA CMR"), "cocoa_rest": _T("Asia and Latin America", "cocoa", "IDN ECU BRA PNG DOM COL PER"),
+    "coffee_asia": _T("Asia", "coffee", "VNM IDN LAO PNG THA PHL IND"), "coffee_central_america": _T("Central America and Colombia", "coffee", "COL HND GTM CRI NIC SLV MEX"),
+    "coffee_east_africa": _T("East Africa", "coffee", "ETH UGA KEN TZA RWA BDI"), "cane_southern_africa": _T("southern Africa", "sugarcane", "ZAF SWZ ZWE MOZ ZMB MWI MDG"),
+    "cane_asia": _T("South and South-East Asia", "sugarcane", "IND THA PHL IDN PAK VNM MMR"), "cane_west_africa": _T("West Africa", "sugarcane", "CIV GHA NGA CMR SEN BFA"),
+    "bananas_west_africa": _T("West Africa", "bananas plantains", "CIV GHA CMR NGA GIN BEN"), "cassava_west_africa": _T("West Africa", "cassava", "CIV GHA NGA BEN TGO CMR LBR SLE GIN"),
+    "cassava_se_asia": _T("South-East Asia", "cassava", "THA IDN VNM PHL KHM"), "tea": _T("the main tea countries", "tea", "KEN IND LKA MWI IDN"),
+}
+
+
+def tree(ref, iso, crop, oni):
+    """{name, eras, state} where an El Nino is on and counts for this tree crop or cane, else None."""
+    k = next((k for k, g in TREES.items() if iso in g["iso"] and crop in g["crops"]), None)
+    got = ((ref or {}).get("groups") or {}).get(k) or {}
+    return {**got, "state": state(oni)} if got.get("used") and state(oni) else None
+
+
 def group(iso, crop, lat):
     crop = "corn" if crop == "maize" else crop
     return next((k for k, g in GROUPS.items() if iso in g["iso"] and g["lat"][0] < lat <= g["lat"][1] and crop in g["crops"]), None)

@@ -100,6 +100,7 @@ import build_price_risk_band      # derived: grey 3/6/12-month price-risk bands 
 import refresh_giews_crea       # FAO GIEWS countries requiring external assistance (3x/yr list)
 import refresh_imf_food_cpi     # IMF CPI food (CP01) YoY, monthly, fresher than FAOSTAT's CPI
 import refresh_commodity_news   # v46 — GDELT + EC RSS commodity headlines (claims, not data)
+import refresh_crop_reports    # dated news sentences on a fall of one crop in one country (keyless)
 import refresh_enso_news        # El Niño wire: headlines that name the event (claims, not data)
 import refresh_enso_auto_events  # El Niño map marks picked by rule from GDACS, ReliefWeb and the El Niño wire (no network)
 import refresh_cpc_strengths    # CPC RONI strength odds by season (how strong, how long)
@@ -248,6 +249,7 @@ STEPS = [
     # GDELT throttles (routine under CI egress), so it's in EMPTY_OK; the script
     # preserves last-good items rather than blanking them on a zero-item run.
     ("Commodity news",         refresh_commodity_news.main,     "commodity_news.json"),
+    ("Reported crop losses",   refresh_crop_reports.main,       "crop_reports.json"),      # reads the commodity news; read by crop signals
     # El Niño wire: ReliefWeb reports, the same publisher feeds, one GDELT query,
     # all asked for the event by name. Keeps last-good items across a bad run.
     ("El Niño news",           refresh_enso_news.main,          "enso_news.json"),

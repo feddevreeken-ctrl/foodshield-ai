@@ -245,6 +245,13 @@ SOURCES = [
         "mode": "live",
     },
     {
+        "key": "crop_reports",
+        "file": "crop_reports.json",
+        "label": "Reported crop losses in the news (allAfrica, CNBC Africa, Cocoa Post)",
+        "cadence": "every refresh",
+        "mode": "live",
+    },
+    {
         "key": "storm_regions",
         "file": "storm_regions.json",
         "label": "GDACS cyclone wind fields over growing regions",
@@ -715,6 +722,7 @@ DATA_DATE = {
     "rain_anomaly": ("end", "daily"),  # window.end / week.end: the newest CPC day
     "enso_bulletins": ("published", "weekly"),
     "commodity_news": ("published_at", "daily"),
+    "crop_reports": ("as_of", "daily"),
     "enso_news": ("published_at", "daily"),
     # FPMA / IMF: newest month across countries (per-country months vary; each row
     # carries its own). giews_crea is a 3x-yearly list, so not date-gated here.

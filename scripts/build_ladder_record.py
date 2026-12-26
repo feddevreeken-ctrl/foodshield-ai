@@ -45,6 +45,7 @@ def step_of(row, lead, late, route):
             step = 2                # as _crop_ladder_live.assess: at harvest only a chance over the line itself still counts
         c = reads[lead]
         step = CL.firm(step, p, irr / 100 < CL.IRRIGATED and (c[6] or 0) >= 1 or c[7] or moved.get(lead), next((g[0] for g in reversed(got[:-1]) if g), None))      # rain short in the deciding months, heat, or an El Nino that counts here
+        step = CL.drought_step(step, c[5] or 0, irr / 100, lead > 0)
         return 1 if not step and lead and p > CL.DOUBT * u and CL.looks_bad(step_of(row, lead, late, "b") or 0, {"plants": c[4], "dry_now": c[5], "irrigated": irr / 100}) else step
     got = [None if r is None else {"plants": r[4], "dry_now": r[5], "dry_key": r[6], "hot": r[7], "cold": 0, "wet": 0, "frost": False,
                                    "humid": bool(humid), "irrigated": irr / 100} for r in seen]
@@ -52,7 +53,8 @@ def step_of(row, lead, late, route):
         return None                 # in its harvest month a crop shows the season's result, never a new route B step
     step = CL.route_b(got, crop, not no_skill)
     step = 2 if step == 3 and CL.KEY[crop] != "p" and not CL.in_key(crop, lead, 0) else step
-    return CL.nino_step(step, lead, irr / 100) if SHIFT.get((row[0], row[1], row[2]), {}).get(lead) else step      # as _crop_ladder_live.assess: outside the key months the crop can recover
+    up = CL.nino_step(step, lead, irr / 100) if SHIFT.get((row[0], row[1], row[2]), {}).get(lead) else step
+    return up if up > step else CL.plain_monitor(step, crop)      # as _crop_ladder_live.assess: outside the key months the crop can recover
 
 
 def table(cases):
