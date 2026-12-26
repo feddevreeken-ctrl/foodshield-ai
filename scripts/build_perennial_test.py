@@ -88,7 +88,7 @@ def country_rows(crop, refs, fao, us, shares, lag=None, soil=None):
                 continue
             row = store["regions"][rid]
             miss, need = PS.shortage(store["rain"][str(row["cell"])], row["et0"], rules)
-            if PS.watered(doc, crop, iso, refs["irrigated"].get(rid), PS.normal_share_missed(miss, need)):
+            if PS.watered(doc, crop, iso, row.get("irrigated"), PS.normal_share_missed(miss, need)):
                 continue
             w = (us.get(rid) or shares.get(rid) or {}).get("share") or 0.01
             for y, s in season_reading(miss, need, rules, cal).items():

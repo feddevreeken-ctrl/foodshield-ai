@@ -34,8 +34,10 @@ DAYS = (31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 FIRST = 1981 * 12                    # month number = year * 12 + month - 1
 BASE = range(1991, 2021)
 WATCH, MONITOR = (0.20, 0.05), (0.10, 0.10)   # (rank among 1991-2020, extra shortage as a share of the need)
-MIN_SEEN = 0.6                       # share of the deciding months that must be over before they are judged (our choice)
+MIN_SEEN = 0.5                       # share of the deciding months that must be over before they are judged (our choice)
+MIN_HARVESTS = 3                     # crops cut every month: at least a quarter's harvest must be hit, else one odd window of many counts (our choice)
 MAX_LAG_DAYS = 45                    # the newest full month may be this old, else no reading
+SPIKE = 100                          # tenths of a degree: a night this far from both its neighbours is a faulty reading (our choice)
 FLOOD_CROPS = {"bananas", "plantains", "cassava"}      # crop_stress_panel.json: standing water kills or rots them
 FLOOD_DAYS, FLOOD_SPI = 7, 1.5       # water seen at least this many days apart, with very heavy rain (our choice)
 
@@ -196,7 +198,7 @@ def frost(doc, crop, cal, cold, now):
     lim = doc["cold"].get(crop)
     if not lim or not cold:
         return None
-    line = lim["limit_c"] + lim.get("grid_margin_c", 0)
+    line = lim["limit_c"]
     for key in sorted(cold, reverse=True):
         y, m = map(int, key.split("-"))
         i = y * 12 + m - 1
@@ -211,20 +213,22 @@ def frost(doc, crop, cal, cold, now):
             if crop == "coffee":     # a frost kills the wood that would flower next: the harvest after the present one
                 while a <= i:
                     a += 12
-            elif a + n - 1 < i:
-                a += 12
+            else:
+                a += 12 if a + n - 1 < i else 0
+                if a - i > 3:
+                    continue         # just cut: a freeze then finds stubble, not cane (our choice: three months before the harvest)
             b = a + n - 1
         else:
-            a, b = i, i + 12
+            a, b = i, i + 5          # no cited harvest months: half a year (our choice)
         if b >= now:
-            return {"month": i, "c": cold[key], "limit_c": lim["limit_c"], "line_c": line, "first": max(a, now), "last": b}
+            return {"month": i, "c": cold[key], "limit_c": line, "first": max(a, now), "last": b}
     return None
 
 
-def assess(region, today, refs, flood=None, plants=None, spi=None):
+def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
     """The level of one region.
     region: {id, iso, crop, lat}; refs: load(); flood: dates (ISO) with flood water near the crop; plants: VHI percentile or None;
-    spi: 30-day rain index. Returns level, reason (sentences), phase, months hit, evidence date, tested."""
+    spi: 30-day rain index; upto: last month to read, for replays. Returns level, reason (sentences), phase, months hit, evidence date, tested."""
     doc, store, test = refs["calendar"], refs["water"], refs["test"]
     crop, rid, iso = region["crop"], region["id"], region["iso"]
     cal = entry(doc, crop, iso, rid, region["lat"])
@@ -239,22 +243,26 @@ def assess(region, today, refs, flood=None, plants=None, spi=None):
     last = None
     if rain:
         last = FIRST + max((i for i, v in enumerate(rain) if v is not None), default=-1)
+        last = min(last, upto) if upto else last
         end = date((last + 1) // 12, (last + 1) % 12 + 1, 1) - timedelta(days=1)
         if (today - end).days <= MAX_LAG_DAYS:
             miss, need = shortage(rain, row["et0"], rules)
-            dry = watered(doc, crop, iso, (refs.get("irrigated") or {}).get(rid), normal_share_missed(miss, need))
+            dry = watered(doc, crop, iso, row.get("irrigated"), normal_share_missed(miss, need))
             seen = [(step(w), h, w) for h in windows(rules, cal, now) if (w := read_window(miss, need, h[2], h[3], last))]
-            if seen:
-                out["as_of"] = end.isoformat()
-                top = max(s for s, _h, _w in seen)
-                hits = [(h, w) for s, h, w in seen if s == top] if top else []
+            out["as_of"] = end.isoformat()
+            if not seen:
+                say.append("The months that set the next harvest are still to come, so there is nothing to judge yet.")
+            else:
+                enough = 1 if seasonal(rules, cal) or crop == "tea" else MIN_HARVESTS
+                top = max(k for k in (0, 1, 2) if k == 0 or sum(s >= k for s, _h, _w in seen) >= enough)
+                hits = [(h, w) for s, h, w in seen if s >= top] if top else []
                 cap = 2 if not dry else 1 if "at most" in dry else 0
                 lvl = min(top, cap)
                 h, w = min(hits or [(h, w) for _s, h, w in seen], key=lambda x: x[1]["rank"])
                 out["water"] = {"from": f"{w['from'] // 12}-{w['from'] % 12 + 1:02d}", "to": f"{w['to'] // 12}-{w['to'] % 12 + 1:02d}", "short_mm": round(w["short_mm"]),
                                 "usual_short_mm": round(w["usual_mm"]), "need_mm": round(w["need_mm"]), "rank_pct": round(100 * w["rank"]), "years": "1991-2020", "watered": bool(dry)}
                 months = f"{span(w['from'], w['to'])}"
-                nums = f"the {word} missed {round(w['short_mm'])} mm of the {round(w['need_mm'])} mm it needs; {round(w['usual_mm'])} mm is usual"
+                nums = f"rain and soil water fell {round(w['short_mm'])} mm short of the {round(w['need_mm'])} mm the {word} needs; {round(w['usual_mm'])} mm short is usual"
                 if lvl:
                     hit = (max(now, min(x[0][0] for x in hits)), max(x[0][1] for x in hits))
                     n = round(w["rank"] * w["years"])
@@ -262,17 +270,21 @@ def assess(region, today, refs, flood=None, plants=None, spi=None):
                     if now > last and spi is not None and spi >= 0:
                         say.append("Rain in the last 30 days was normal or better, but the months before it already set this harvest.")
                 elif top and dry:
-                    say.append(f"Rain was short in {months} ({nums}).")
+                    say.append(f"Rain was short. {months}: {nums}.")
                 else:
-                    say.append(f"No unusual water shortage: in {months} {nums}.")
+                    say.append(f"No unusual water shortage. {months}: {nums}.")
                 if dry:
                     say.append(dry)
                 elif lvl == 2 and out["tested"]:
                     lvl = 3
-    f = frost(doc, crop, cal, (store.get("cold") or {}).get(rid), now)
+    cold = {}
+    for k in [rid, *(((doc["cold"].get(crop) or {}).get("also_read") or {}).get(rid) or [])]:
+        for m, v in ((store.get("cold") or {}).get(k) or {}).items():
+            cold[m] = min(v, cold.get(m, v))
+    f = frost(doc, crop, cal, cold, now)
     if f:
         lvl, hit = 3, (f["first"], f["last"])
-        out["frost"] = {"month": f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}", "min_c": f["c"], "limit_c": f["limit_c"], "grid_line_c": f["line_c"]}
+        out["frost"] = {"month": f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}", "min_c": f["c"], "limit_c": f["limit_c"]}
         say.insert(0, f"Frost: {f['c']:g} C in {mon(f['month'])} in the 50 km grid cell. {word.capitalize()} is harmed at {f['limit_c']:g} C.")
         out["as_of"] = max(out["as_of"] or "", f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}-28")
     days = sorted(flood or [])
@@ -312,8 +324,7 @@ def _read(name, default=None):
 
 
 def load():
-    return {"calendar": _read("perennial_calendar.json"), "water": _read("perennial_water.json.gz"), "test": _read("perennial_test.json", {}),
-            "irrigated": (_read("irrigated_share.json", {}) or {}).get("share") or {}}
+    return {"calendar": _read("perennial_calendar.json"), "water": _read("perennial_water.json.gz"), "test": _read("perennial_test.json", {})}
 
 
 def update_store(store, pentads, temps, floods, today):
@@ -337,10 +348,12 @@ def update_store(store, pentads, temps, floods, today):
             if i is None:
                 continue
             low = store.setdefault("cold", {}).setdefault(rid, {})
-            for d, (_hot, night) in temps["days"].items():
-                v = night[i]
-                if v is not None and -600 < v < 500:
-                    low[d[:7]] = min(low.get(d[:7], 99.0), v / 10)
+            days = sorted(temps["days"])
+            v = [temps["days"][d][1][i] for d in days]
+            for k, d in enumerate(days):
+                near = [x for x in (*v[max(0, k - 1):k], *v[k + 1:k + 2]) if x is not None]
+                if v[k] is not None and any(abs(v[k] - x) <= SPIKE for x in near):
+                    low[d[:7]] = min(low.get(d[:7], 99.0), v[k] / 10)
             for k in sorted(low)[:-30]:
                 del low[k]
     log = store.setdefault("flood", {})
