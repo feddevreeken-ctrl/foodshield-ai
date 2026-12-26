@@ -128,7 +128,7 @@
     var li = function (h) { return h ? '<li>' + h + '</li>' : ''; };
     return '<p class="ew-ans">' + lead + '</p><ul class="ew-ans2 ew-ansl">' +
       li(!al.length && !wa.length && inF < d.regions.length ? 'Of ' + d.regions.length.toLocaleString('en-GB') + ' regions, ' + inF.toLocaleString('en-GB') + ' have a crop growing now. The rest are harvested, between seasons or resting for winter.' : '') +
-      li(likely.length ? 'Closest to a Warning: ' + byCountry(likely) + ', <b>' + likely[0].chance.pct + '%</b> chance of a poor harvest where ' + likely[0].chance.usual_pct + '% is usual. A Warning starts at 45%, or at 35% with a second cause such as short rain, heat or an El Niño.' : '') +
+      li(likely.length ? 'Closest to a Warning: ' + byCountry(likely) + '. The highest chance of a poor harvest among them is <b>' + likely[0].chance.pct + '%</b>, where ' + likely[0].chance.usual_pct + '% is usual. A Warning starts at 45%, or at 35% with a second cause such as short rain, heat or an El Niño.' : '') +
       (big.length ? li('Largest world exports from fields under stress: ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + cname(r.iso, r)) + ' <b>' + FSEffect.regionStake(r).toFixed(1) + '%</b>'; }).join(', ') + '.') : li(warnHtml(flagged, n, chance && al.length))) + li(trustLine()) + '</ul>';
   }
   /* No region with 1% of world exports is flagged: say how many stand at Warning and which of them the world buys most from. */

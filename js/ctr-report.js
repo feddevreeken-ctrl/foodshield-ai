@@ -571,7 +571,7 @@
     if (cp) return { kind: 'choke', text: Math.round(cp.share) + '% of its ' + cp.commodity + ' imports pass ' + cp.name + (cp.noalt ? ', with no practical alternative route.' : '.') };
     var staples = window.CtrFlowMap ? CtrFlowMap.staples : ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
     var row = T.rows(c, 'import').find(function (r) { return staples.indexOf(r.key) >= 0 && r.canState && r.partners[0] && r.partners[0].share >= 0.5; });
-    if (row) return { kind: 'supplier', text: T.pct(row.partners[0].share) + ' of its ' + row.label.toLowerCase() + ' imports come from ' + (/^(United |Netherlands|Philippines)/.test(row.partners[0].name) ? 'the ' : '') + row.partners[0].name + (row.partners[0].kind === 'modelled' ? ' (modelled).' : '.') };
+    if (row) return { kind: 'supplier', text: T.pct(row.partners[0].share) + ' of the ' + row.label.toLowerCase() + ' it imports comes from ' + (/^(United |Netherlands|Philippines)/.test(row.partners[0].name) ? 'the ' : '') + row.partners[0].name + (row.partners[0].kind === 'modelled' ? ' (modelled).' : '.') };
     /* A US state's score is 70% its food insecurity rate (Feeding America), so the parts below it are not the reason. */
     if (/^US-/.test(c.iso || '') && typeof c._usMmgFI === 'number') return { kind: 'state', text: c._usMmgFI + '% of its people are food insecure, which sets most of its risk score.' };
     if (own && own.ratio >= 0.5) return { kind: 'imports', text: 'It ' + own.text + '.' };

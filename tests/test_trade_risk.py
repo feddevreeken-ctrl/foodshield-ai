@@ -40,6 +40,7 @@ def test_published():
         assert all(level[i] in ("warning", "alert") for i in s["flagged"]), f"{s['iso']} {s['key']}: a flagged region is no longer at that level; rebuild"
         assert s["area_pct"] is None or 0 <= s["area_pct"] <= 100
     for s in d["sellers"]:
+        assert s["season"] or s["year"], f"{s['iso']} {s['key']}: no period for what it sold"
         top = {b["iso"]: b for b in s["buyers"]}
         rows = next(x for x in load("crop_signals.json")["country_crops"][s["iso"]] if x["crop"] == s["crop"])["effect"]["exports"]["top"]
         for b in rows:

@@ -14575,6 +14575,9 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 @media (max-width: 700px) {
   body:not(:has(#tab-elnino.active)) #bottom-bar { display: flex; height: 44px; }
   body:not(:has(#tab-elnino.active)) #main { padding-bottom: 44px; }
+  /* The list under the map has to be reachable: the page scrolls, and a strip of the list shows below the map. */
+  #main:has(> #tab-global.active) { display: block; overflow-y: auto; }
+  #tab-global #map-canvas { height: 50vh; min-height: 0; flex: none; }
   #bottom-bar .bb-text-btn, #bottom-bar .bb-report-btn { min-height: 32px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 420px) { #bottom-bar .bb-report-q { display: none; } #bottom-bar .bb-tag { display: none; } }
@@ -28942,7 +28945,7 @@ function openPanel(c, skipDrilldown) {
     if (sEl) sEl.textContent = (struct != null) ? Math.round(struct) : 'n/a';
     /* For a US state the first cell is the Feeding America blend, not the structural score. */
     const sLab = document.getElementById('sp-split-struct-lab');
-    if (sLab) sLab.textContent = String(c.iso || '').startsWith('US-') ? 'Blended (FA 70%)' : 'Structural';
+    if (sLab) sLab.textContent = String(c.iso || '').startsWith('US-') ? 'Blended (FA 70%)' : 'Yearly data';
     if (nEl) nEl.textContent = (now != null) ? now : 'n/a';
     const hasAdj = (adj != null) && (adj !== 0);
     const sign = adj > 0 ? '+' : ''; // v71: Shared sign for the strip value and moved why-link.
@@ -30642,6 +30645,7 @@ function fsAskCrop(label, c, q){
   const ago = last && H.find(x => x.month === (+last.month.slice(0, 4) - 1) + last.month.slice(4));
   if (last && ago) h += `<p>World price in ${new Date(last.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}: <b>${pc(100 * (last.value / ago.value - 1))}</b> against a year earlier (World Bank).</p>`;
   if (mx && mx.top_exporters && mx.top_exporters.length) h += `<p>Largest sellers in ${mx.year} (FAOSTAT): ` + mx.top_exporters.slice(0, 4).map(e => `${_fsAskEsc(_nameFromISO(e.iso) || e.iso)} ${Math.round(e.share_pct)}%`).join(', ') + `.</p>`;
+  if (mx && mx.top_exporters && mx.top_exporters.length > 2) h += `<p>The three largest supply ${Math.round(mx.top_exporters.slice(0, 3).reduce((a, e) => a + e.share_pct, 0))}% of world trade.</p>`;
   const crop = key && window.FSCrop && FSCrop.data() ? FSCrop.crop(FSCrop.cropOf(key)) : null, W = crop ? crop.regions.filter(r => r.level === 'alert' || r.level === 'warning') : [];
   if (crop) h += W.length ? `<p>Harvest at risk now, at Warning or Alert: ` + [...new Set(W.map(r => r.iso))].slice(0, 5).map(i => _fsAskEsc(_nameFromISO(i) || i)).join(', ') + `. A Warning is a raised chance of a poor harvest, not a loss.</p>` : `<p>No growing region we watch is at Warning or Alert for ${_fsAskEsc(low)} now.</p>`;
   if (c && window.FSTrade){ const r = FSTrade.row(c, key, 'import'); if (r) h += `<p>${_fsAskEsc(c.name)}: ${FSTrade.partnerLine(r)}</p>`; }
@@ -30668,8 +30672,11 @@ function fsAskExplain(c){
   return h;
 }
 function fsAskSuppliers(c, commodity){
-  let sup = [];
-  try { sup = commoditySuppliers(c, commodity) || []; } catch (e) {}
+  let sup = [], when = '';
+  /* One crop: the row the country page shows, with its year. The older supplier lists only where that has no shares. */
+  const row = commodity && window.FSTrade ? FSTrade.row(c, (_fsAskCommodityMeta(commodity) || {}).dataKey || commodity, 'import') : null;
+  if (row && row.canState){ sup = row.partners.map(p => ({ name: p.name, pct: 100 * p.share })); when = row.year; }
+  else try { sup = commoditySuppliers(c, commodity) || []; } catch (e) {}
   if (!sup.length && c.suppliers && c.suppliers.length){
     sup = c.suppliers.map((s, i) => ({ name: _nameFromISO(s) || s, pct: (c.supPct && c.supPct[i]) || 0 }));
   }
@@ -30682,7 +30689,7 @@ function fsAskSuppliers(c, commodity){
   else if (!sup.length){ h += `<p>No cited supplier flows for ${c.name}${commodity ? ` in ${lbl}` : ''} in the current data.</p>`; }
   else sup.slice(0, 6).forEach(s => { const p = Math.round(_supplierSharePct(sup, s) || 0); h += `<div class="fs-ask-row"><span class="fs-ask-lab">${s.name}</span><span class="fs-ask-track"><span class="fs-ask-fill" style="width:${Math.min(p,100)}%;background:${p>=50?'#c44b3c':'#d27a3e'}"></span></span><span class="fs-ask-num">${p ? p + '%' : 'n/a'}</span></div>`; });
   h += `<div class="fs-ask-open" role="button" tabindex="0" onclick="fsAskClose();openPanel(byISO('${c.iso}'))">Open full ${c.name} profile →</div>`;
-  h += `<div class="fs-ask-foot">Supplier shares from UN Comtrade / curated trade flows where available.</div></div>`;
+  h += `<div class="fs-ask-foot">Share of its imports${when ? ' in ' + when + ', FAOSTAT' : ', UN Comtrade and published trade flows'}.</div></div>`;
   return h;
 }
 function fsAskCompare(a, b){

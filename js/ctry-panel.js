@@ -381,7 +381,10 @@
   var css = [
     '#sidepanel.spb-on:not(.spb-open)>:not(.sp-header):not(#sp-brief){display:none!important}',
     '#sidepanel.spb-on .sp-open-report{display:none}',
-    '#sidepanel.spb-on .sp-eyebrow{visibility:hidden}',
+    /* The brief carries the name; of the old header only the close button stays, always in reach. */
+    '#sidepanel.spb-on .sp-header{position:sticky;top:0;z-index:6;flex:none;height:0;padding:0;border:0;overflow:visible}',
+    '#sidepanel.spb-on .sp-header::before,#sidepanel.spb-on .sp-header>:not(.sp-close){display:none!important}',
+    '#sidepanel.spb-on .sp-close{background:var(--bg1)}#sidepanel.spb-on #sp-brief{padding-top:18px}',
     '.spb-name{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--t1);line-height:1.2;padding-right:36px}',
     '.spb-name small{display:block;font-size:12px;font-weight:400;color:var(--t3);margin-top:2px}',
     '.spb{padding:2px 18px 18px;font-size:13px;line-height:1.5;color:var(--t2);min-width:0;overflow-wrap:break-word}',

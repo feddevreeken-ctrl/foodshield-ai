@@ -268,18 +268,18 @@
         + (r.sup ? '<td>' + (o.level == null ? '<span class="cp-mute">Not tracked</span>' : RANK[o.level] != null ? K.lv(o.level) : '<span class="cp-mute">' + word(o.level) + '</span>') + '</td>' : '') + (hv ? '<td class="cp-hm">' + (esc(harvestOf(r, o.iso)) || '<span class="cp-mute">-</span>') + '</td>' : '') + '</tr>'; });
     var buy, cap1;
     if (B.length) {
-      cap1 = 'Largest buyers from flagged countries, ' + mx.year;
+      cap1 = 'Largest buyers from flagged countries, ' + mx.year + ' (FAOSTAT)';
       buy = '<table class="cp-mini cx-buy"><caption>' + cap1 + '</caption><thead><tr><th scope="col">Country</th><th scope="col" class="n cp-hm">Bought there</th><th scope="col" class="n">Of its imports</th><th scope="col">From</th></tr></thead>'
         + rows5(B.map(function (b) { var it = mx.top_importers.find(function (e) { return e.iso === b.iso; }); return '<tr><td>' + clink(b.iso) + '<small class="cp-ph">' + K.tonnes(b.t) + '</small></td><td class="n cp-hm">' + K.tonnes(b.t) + '</td><td class="n">' + Math.round(Math.min(100, b.share)) + '%' + (it ? thin(b.iso, it.t) : '') + '</td><td>' + b.from.slice(0, 2).map(function (f) { return clink(f.iso) + ' <span class="cp-num">' + share(f.share) + '</span>'; }).join(', ') + (b.from.length > 2 ? ' <span class="cp-mute">and ' + (b.from.length - 2) + ' more</span>' : '') + '</td></tr>'; }), 'buyers');
     } else {
       var big = {}; (mx.flows || []).forEach(function (f) { if (!big[f.to] || f.share_of_importer_pct > big[f.to].share_of_importer_pct) big[f.to] = f; });
-      buy = '<table class="cp-mini cx-buy"><caption>Largest buyers, ' + mx.year + '</caption><thead><tr><th scope="col">Country</th><th scope="col" class="n">Imports</th><th scope="col">Main supplier, share</th></tr></thead>'
+      buy = '<table class="cp-mini cx-buy"><caption>Largest buyers, ' + mx.year + ' (FAOSTAT)</caption><thead><tr><th scope="col">Country</th><th scope="col" class="n">Imports</th><th scope="col">Main supplier, share</th></tr></thead>'
         + rows5(mx.top_importers.map(function (e) { var f = big[e.iso]; return '<tr><td>' + clink(e.iso) + '</td><td class="n">' + K.tonnes(e.t) + '</td><td>' + (f && f.share_of_importer_pct != null ? clink(f.from) + ' <span class="cp-num">' + Math.round(f.share_of_importer_pct) + '%</span>' : f ? 'share not known' : '-') + thin(e.iso, e.t) + '</td></tr>'; }), 'buyers');
     }
     var s3 = X.slice(0, 3).reduce(function (a, o) { return a + o.share; }, 0);
     o.label = X.length ? 'Who ships it: ' + esc(K.cname(X[0].iso)) + ' ' + share(X[0].share) + (X.length > 2 ? ', top three ' + Math.round(s3) + '%' : '') : 'Who ships it';
     o.html = bar(r, X, A) + buy + noRule + '<details class="cp-fold"><summary>All ' + X.length + ' sellers</summary><table class="cp-mini cx-sell"><thead><tr><th scope="col">Country</th><th scope="col" class="n cp-hm">Exports</th><th scope="col">Share of world exports</th>' + (r.sup ? '<th scope="col">Crop now</th>' : '') + (hv ? '<th scope="col" class="cp-hm">Next harvest</th>' : '') + '</tr></thead><tbody>' + ex.join('') + '</tbody></table></details>';
-    o.prov = 'FAOSTAT trade matrix ' + mx.year + '.' + (known && A.total + A.show.watch >= 1 ? ' Colour: exports times flagged share of crop area. It shows exposure, not loss.' : '') + (rep ? ' "Partial": the matrix sees under half of that country\'s imports.' : '');
+    o.prov = 'FAOSTAT trade matrix ' + mx.year + '.' + (known && A.total + A.show.watch >= 1 ? ' Early warning and Trade at risk use each buyer\'s newest filing, so a share can differ there. Colour: exports times flagged share of crop area. It shows exposure, not loss.' : '') + (rep ? ' "Partial": the matrix sees under half of that country\'s imports.' : '');
     return o;
   }
 
@@ -322,7 +322,7 @@
     var f = (x.effect || {}).flagged_share_pct, multi = r.sup.crops.length > 1, known = r.m.dataKey !== 'pulses';
     var cell = function (k, t) { return '<span class="cx-c-' + k + '">' + t + '</span>'; };
     var head = cell('lv', K.lv(x.level)) + '<b class="cx-c-n">' + esc(K.cname(x.iso)) + (multi ? ', ' + esc(String(x.crop_label || x.crop).toLowerCase()) : '') + '</b>'
-      + cell('ex', known && c.share ? share(c.share) + ' of exports' : '') + cell('fl', f ? f + '% of crop flagged' : '') + cell('why', esc(causeShort(L))) + cell('hv', esc(harvestHit(r, x)));
+      + cell('ex', known && c.share ? share(c.share) + ' of exports' : '') + cell('fl', f ? f + '% of crop flagged, Watch or higher' : '') + cell('why', esc(causeShort(L))) + cell('hv', esc(harvestHit(r, x)));
     /* A sentence every region repeats is said once, above the table. */
     var parts = L.map(function (g) { return reading(g).split(/(?<=\.)\s+(?=[A-Z])/); }), common = parts.length > 1 ? parts[0].filter(function (s) { return parts.every(function (p) { return p.indexOf(s) >= 0; }); }) : [];
     var rows = L.slice(0, 8).map(function (g, i) {
