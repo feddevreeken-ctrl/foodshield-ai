@@ -157,7 +157,7 @@ class Trade:
         silent = iso in ((self.matrix.get(product) or {}).get("exporters_not_reporting") or []) and (row or {}).get("source") == "FAOSTAT"
         # A partner list far below the season total describes something else (Egypt's wheat exports are flour, which USDA
         # counts as grain and customs do not): then no buyer is named.
-        top = [] if not row or (row["thin"] and not silent) else [{**p, "need_pct": self.need(p["iso"], iso, product, p["t"], row["year"])} for p in row["partners"][:5]]
+        top = [] if not row or (row["thin"] and not silent) else [{**p, "need_pct": self.need(p["iso"], iso, product, p["t"], row["year"]), "need_year": (self.partners(p["iso"], product, "imp") or {}).get("year")} for p in row["partners"][:5]]
         return {**{k: v for k, v in tot.items() if k != "year"}, "total_year": tot.get("year"),
                 "year": (row or {}).get("year"), "buyers_t": (row or {}).get("t"), "buyers_source": (row or {}).get("source"),
                 # the matrix's own total, for a page that divides matrix flows (js/fs-gap.js): never the season total

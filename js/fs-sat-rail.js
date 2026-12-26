@@ -179,7 +179,7 @@
   function effectLine(c) {
     var x = FSCrop.country(c.iso).filter(function (y) { return y.crop === (c.crop === 'corn' ? 'maize' : c.crop); })[0], e = x && x.effect; if (!e) return '';
     var h = e.harvest, m = h && h.linked && h.fits !== 'no' ? Math.round(h.mean_pct) : null, p = e.exports && e.exports.world_pct >= 1 ? Math.round(e.exports.world_pct) : 0;
-    return [m != null ? 'Weak seasons here cost the national harvest <b>' + m + '%</b> on average' : '', p ? (m != null ? 'it ships ' : 'The country ships ') + '<b>' + p + '%</b> of world exports' : ''].filter(Boolean).join('; ') + (m != null || p ? '.' : '');
+    return [m != null ? 'Weak seasons here cost the national harvest <b>' + m + '%</b> on average' : '', p ? (m != null ? 'it ships ' : 'The country ships ') + '<b>' + p + '%</b> of world exports' + (e.exports.season ? ' (USDA forecast, ' + e.exports.season + ')' : e.exports.year ? ' (' + e.exports.year + ')' : '') : ''].filter(Boolean).join('; ') + (m != null || p ? '.' : '');
   }
   /* The facts a reader needs per place, always in this order: what the country ships, this place's part of the crop, the harvest. */
   function facts(r, c, timing) {

@@ -89,7 +89,7 @@
     var w = e.exports, im = e.imports, mt = FSEffect.mt;
     if (w && w.world_pct >= 1 && w.t >= 10000) {
       var b = (w.top || []).filter(function (y) { return y.share_pct >= 3 && y.need_pct >= 5; }).sort(function (p, q) { return q.need_pct - p.need_pct; }).slice(0, 2);
-      if (b.length) return b.map(function (y) { return '<span class="ew-by">' + clink(y.iso, y.name) + ' <i>' + Math.round(Math.min(y.need_pct, 100)) + '%</i></span>'; }).join('') + '<small>of ' + (b.length > 1 ? 'their' : 'its') + ' imports come from ' + esc(cname(g.iso, g)) + '</small>';
+      if (b.length) return b.map(function (y) { return '<span class="ew-by">' + clink(y.iso, y.name) + ' <i>' + Math.round(Math.min(y.need_pct, 100)) + '%</i></span>'; }).join('') + '<small>of ' + (b.length > 1 ? 'their' : 'its') + ' imports came from ' + esc(cname(g.iso, g)) + (b[0].need_year ? ' in ' + esc(b[1] && b[1].need_year && b[1].need_year !== b[0].need_year ? Math.min(b[0].need_year, b[1].need_year) + '-' + Math.max(b[0].need_year, b[1].need_year) : b[0].need_year) : '') + '</small>';
     }
     return 'Mostly ' + esc(cname(g.iso, g)) + ' itself<small>' + (im && im.t >= 1000 && (!w || im.t > w.t) ? 'it buys ' + (im.kind === 'at_least' ? 'at least ' : '') + mt(im.t) + ' abroad ' + FSEffect.period(im) : w ? (w.t < 10000 ? 'it sells almost none abroad' : 'it sells ' + mt(w.t) + ' abroad ' + FSEffect.period(w)) : '') + '</small>';
   }

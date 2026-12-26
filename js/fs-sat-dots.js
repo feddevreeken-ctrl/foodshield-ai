@@ -315,7 +315,7 @@
            'Counted in the 2° box around the region point, not on a cropland map: forest, grass, flares and towns are in the box.', '7 days to ' + dmy(w7.to)].concat(held ? ['The mark stays for a week after the fires passed the line.'] : []),
           'NASA FIRMS VIIRS NOAA-20, observed by satellite' + kept('fires')) });
     });
-    return { pts: pts, count: n[1] + n[2], rank: rk, stat: { read: n[0] + n[1] + n[2], flagged: n[1] + n[2], total: CR ? Object.keys(CR).length : n[0] + n[1] + n[2] + nob },
+    return { pts: pts, count: n[1] + n[2], regions: n[1] + n[2], rank: rk, stat: { read: n[0] + n[1] + n[2], flagged: n[1] + n[2], total: CR ? Object.keys(CR).length : n[0] + n[1] + n[2] + nob },
       line: legend([sw('#d6451f', 'Twice the busiest week of five years', n[2]), sw('#f0a24a', 'Above that week', n[1]), tickRow('No unusual fire', n[0])], '', ['How to read', [
       'A flame needs more fires in 7 days than last year, and more than in the busiest week at this time of year in the last five years.', 'It counts places near a crop, in and out of season.', 'Fires are counted in a 2° box round the region, so forest and grass count too.', ((CR ? Object.keys(CR).length - n[0] - n[1] - n[2] : nob) || 0) + ' regions have no earlier years to compare.', 'The mark stays for a week after the line was passed. It does not set the crop level.', 'NASA FIRMS VIIRS, observed, 7 days to ' + dmy(last) + '.']]) };
   }
@@ -325,7 +325,8 @@
     var F = X.d.fhot || {}, CR = inCrop() || {}, pts = [], rk = [], col = '#4d9dff';
     (F.crop_regions || []).forEach(function (h) {
       var c = CR[h.id]; if (!c || !ok(c.lat) || !ok(c.lon) || !(h.ladder || {}).level) return;   /* water with no crop in the field has no step */
-      var word = c.stage && c.stage !== 'off season' ? c.stage : 'off season', x = h.usual_max_px >= 1 ? h.water_px / h.usual_max_px : 0, more = x >= 2 ? Math.round(x) + ' times the wettest of the last five years' : 'more than in the last five years', val = (x >= 2 ? Math.round(x) + ' times the wettest of 5 years' : 'more water than in 5 years') + (word === 'off season' ? ', off season' : '');
+      var word = c.stage && c.stage !== 'off season' ? c.stage : 'off season', x = h.usual_max_px >= 1 ? h.water_px / h.usual_max_px : 0, much = x >= 10 ? 'over 10' : String(Math.round(x)),   /* a nearly dry normal makes any ratio huge */
+        more = x >= 2 ? much + ' times the wettest of the last five years' : 'more than in the last five years', val = (x >= 2 ? much + ' times the wettest of 5 years' : 'more water than in 5 years') + (word === 'off season' ? ', off season' : '');
       rk.push(flagRow(c, word === 'off season' ? 1 : 0, col, 'more flood water', val, 'wet'));
       pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: col, outline: true, weight: 2, flag: true, pri: h.flood_px, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: val,
         plain: ttl(c) + ': more flood water than usual in the 2-degree box', tip: tip(ttl(c), 'More flood water than usual', col, [(h.carried ? 'Last seen on ' + dmy(h.ladder.met) + ', not in the newest pictures: a step ends after a week. Then: ' : 'Water in the box: ') + more + ', in these weeks', 'Crop stage: ' + word, 'Seen within about 100 km of the region point. It can be a river, a wetland or a reservoir, so it is not proof of flooded fields.', '3 days to ' + dmy(F.date)], 'NASA VIIRS flood product, observed by satellite' + kept('fhot')) });
@@ -432,7 +433,7 @@
     jrc.forEach(function (p) { pts.push(p); });
     var count = n.alert + n.warning + n.monitor + n.watch;
     /* Fires are not drawn here (court); the count of flagged fire boxes is named in the legend, pointing at the Fires layer. */
-    var fire = X.err.fires ? [] : bFires().pts.filter(function (p) { return p.flag; });
+    var fire = X.err.fires ? 0 : bFires().regions;
     X.floods = X.err.gdacs ? [] : FSSat.floodMarkers({ data: X.d.gdacs }, X.pane);
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.d.crop) : null;  /* as-of date, shared with the answer line */
     var line = legend([FSWarnMap.levels(n, { key: true })].concat([
@@ -445,7 +446,7 @@
         'Each mark is one growing region. A bigger mark is a higher level, not a larger crop.',
         'Marks move a little so that none covers another. Zoom in for the exact place, and for the ' + ticks.toLocaleString('en-GB') + ' regions without a flag.',
         X.err.gdacs || !X.floods.length ? '' : pl(X.floods.length, 'flood alert', 'flood alerts') + ' on ' + dm(X.m.gdacs.generated_at) + ' (GDACS).',
-        X.err.fires || !fire.length ? '' : pl(fire.length, 'region has', 'regions have') + ' more fires than in five earlier years: see the Fires layer.',
+        X.err.fires || !fire ? '' : pl(fire, 'region has', 'regions have') + ' more fires than in five earlier years: see the Fires layer.',
         'Sources: NOAA plant health, CHIRPS rain, NOAA CPC heat and frost and ERA5 soil, as of ' + (fh ? fh.asOf : dmy(X.d.crop.as_of_date)) + '.'].filter(Boolean)]);
     return { pts: pts, count: count + X.floods.length, line: line };
   }

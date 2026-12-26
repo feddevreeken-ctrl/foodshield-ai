@@ -38,7 +38,7 @@
      their own and keep the food balance above. The score itself stays on importShare, the figure it is built from. */
   function buys(c) {
     var p = live('psd', c.iso), R = ['wheat', 'rice', 'corn'].map(function (k) { return p && p[k]; }), s = importShare(c), of = function (r, tail) {
-      return { ratio: r, text: r > 1 ? 'imports more wheat, maize and rice than it uses' + tail : 'buys ' + (r <= 0.2 ? 'only ' : '') + Math.round(100 * r) + '% of its wheat, maize and rice abroad' + tail }; };
+      return { ratio: r, text: r > 1 ? 'buys at least as much wheat, maize and rice abroad as it uses' + tail : 'buys ' + (r <= 0.2 ? 'only ' : '') + Math.round(100 * r) + '% of its wheat, maize and rice abroad' + tail }; };
     var ok = FoodShieldScore.EU27.indexOf(c.iso) < 0 && R.every(function (r) { return r && r.quality_flag !== 'stale' && r.year === R[0].year && fin(r.imports_kt) && r.consumption_kt > 0; });
     if (ok) return of(R.reduce(function (t, r) { return t + r.imports_kt; }, 0) / R.reduce(function (t, r) { return t + r.consumption_kt; }, 0), ' in ' + season(R[0].year) + ' (USDA forecast)');
     return s ? of(s.ratio, /^\d{4}/.test(String(s.year)) ? ' (' + String(s.year).slice(0, 4) + ')' : '') : null;

@@ -12,8 +12,8 @@
   /* Each rule: the sentence, then { head: the headline, k: the row's name, v / u: value and normal in words, a / b / max: the bar, n: a note }. */
   var RULES = [
     [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (none|\d+ mm short) is usual(?:\. (.+))?$/i, function (m) {
-      m[5] = m[5] === 'none' ? '0' : m[5].replace(' mm short', '');
-      return { head: 'The ' + m[4] + ' missed more water than usual', k: 'Water the crop missed, ' + m[1], v: m[2] + ' mm of the ' + m[3] + ' mm it needs', u: m[5] + ' mm', a: +m[2], b: +m[5], max: +m[3], n: m[6] || '' }; }],
+      m[5] = m[5] === 'none' ? '0' : m[5].replace(' mm short', '');   /* a usual season misses nothing: said in words, "normal 0 mm" read as a fault */
+      return { head: 'The ' + m[4] + ' missed more water than usual', k: 'Water the crop missed, ' + m[1], v: m[2] + ' mm of the ' + m[3] + ' mm it needs', u: +m[5] ? m[5] + ' mm' : 'none', a: +m[2], b: +m[5], max: +m[3], n: m[6] || '' }; }],
     [/^the (plants|plant cover around the fields)(?: is| are)? (?:is |are )?weaker than in (\d+)% of years for this week(, and weak four weeks ago too)?$/i, function (m) {
       return { head: 'The plants are weaker than usual' + (m[3] || ''), k: m[1] === 'plants' ? 'Plant health this week' : 'Plant cover around the fields this week', v: 'lower than ' + m[2] + '% of years', rank: 100 - m[2], n: ['greenest', 'weakest'] }; }],
     [/^more heat-limit days than (\d+)% of past seasons$/i, function (m) { return { head: 'More hot days than usual', k: 'Days above the crop\'s heat limit', v: 'more than ' + m[1] + '% of seasons' }; }],

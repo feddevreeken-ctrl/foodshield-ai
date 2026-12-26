@@ -15,8 +15,8 @@ STEP = {n: i for i, n in enumerate(STEPS)}
 WORD = {"none": "no flag", "watch": "Watch", "monitor": "Monitor", "warning": "Warning", "alert": "Alert"}
 MEANING = {"watch": "One reading is unusual. Note it and look again.",
            "monitor": "The risk is up, by stressed plants or by an El Niño that has hurt this crop before. Follow it at each update and ask the origin. Where the chance is tested, about 1 in 3 such harvests was poor. Where it is not, it is an early sign and not a prediction.",
-           "warning": "A poor harvest is much more likely than usual: where the chance is tested, more than half of all past Warnings, taken together, ended in one. Or a killing frost passed, or a fall of 20% or more in the harvest was reported where our own reading is bad too; neither of these is tested. Check your cover and look for a second origin.",
-           "alert": "A clearly poor harvest is likely, and two separate signs say so. Act now: cover, switch origin or reprice.",
+           "warning": "A poor harvest is much more likely than usual: where the chance is tested, more than half of all past Warnings, taken together, ended in one. Or a killing frost passed, or a fall of 20% or more in the harvest, or in what growers deliver to port, was reported where our own reading is bad too; neither of these is tested. Check your cover and look for a second origin.",
+           "alert": "A clearly poor harvest is likely, and two separate signs say so. If you buy from here, look at your cover and at other origins now.",
            "none": "Readings are in, and they do not add up to a step. A dry month or a run of hot days can still be named beside it.", "no_data": "No usable reading.",
            "not_in_season": "The crop is not in the field.", "winter_rest": "A winter crop or a fruit tree at rest, too cold to grow. For a winter crop only a very dry start or very wet ground is read.", "season_result": "The season is closed. This is where the level stood, as an estimate of the result."}
 

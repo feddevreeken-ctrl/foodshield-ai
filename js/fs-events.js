@@ -1,6 +1,6 @@
 /* FoodShield - Watch > Disturbances: what moves food now, since when, which product and countries, and what is new this week
    (2026-12-26). One block per question, in the order a buyer asks them:
-     ships      dry-bulk ships a day per sea lane against the same days a year earlier (IMF PortWatch)
+     ships      dry-bulk ships a day per sea lane against the same days in 2019-2023 (IMF PortWatch)
      since      export rules on record and GDACS alerts on one time axis
      fresh      reports published in the last 7 days
    The table of countries and the list of all reports stay in index.html (renderDisturbanceList), which calls these.
@@ -117,7 +117,7 @@
   /* The answer: the lanes that lost most ships, then the rules. */
   function answer(events, o) {
     var D = lanes(events, o.laneOf).filter(isDown), big = D.filter(function (x) { return x.l.pct <= -25; }).slice(0, 3), R = spells(events, o.rules, o.now).filter(function (x) { return x.kind === 'rule'; });
-    var a = big.length ? 'Far fewer dry-bulk ships, the type that carries grain, pass ' + and(big.map(function (x) { return esc(x.name.replace(/^Strait/, 'the Strait').replace(/^(Turkish Straits|Panama Canal|Suez Canal|Bab el-Mandeb Strait|Black Sea ports)$/, 'the $1')) + ' (' + pct(x.l.pct) + ')'; })) + ' than a year ago.' : D.length ? 'Ship traffic is down on ' + D.length + ' food sea lanes.' : 'No food sea lane is down 10% or more on a year ago.';
+    var a = big.length ? 'Far fewer dry-bulk ships, the type that carries grain, pass ' + and(big.map(function (x) { return esc(x.name.replace(/^Strait/, 'the Strait').replace(/^(Turkish Straits|Panama Canal|Suez Canal|Bab el-Mandeb Strait|Black Sea ports)$/, 'the $1')) + ' (' + pct(x.l.pct) + ')'; })) + ' than usual for the time of year.' : D.length ? 'Ship traffic is down on ' + D.length + ' food sea lanes.' : 'No food sea lane is 10% or more below its usual traffic.';
     var rl = R.map(function (x) { return esc(x.r.country) + ' has ' + (/^export permits/i.test(x.r.measure) ? 'export permits' : (/^[aeiou]/i.test(x.r.measure) ? 'an ' : 'a ') + esc(low(x.r.measure))) + ' on ' + esc(low(x.r.commodity)) + ' since ' + day(x.from) + (x.ok ? '' : ', last confirmed ' + day(x.to)); });
     return '<p class="ew-ans">' + a + '</p>' + (rl.length ? '<p class="ew-ans2">' + rl.join('. ') + '.</p>' : '');
   }

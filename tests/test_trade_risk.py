@@ -12,14 +12,16 @@ REG = [{"id": "ZAF-a-maize", "iso": "ZAF", "crop": "maize", "level": "warning", 
        {"id": "ZAF-b-maize", "iso": "ZAF", "crop": "maize", "level": "watch", "share_of_national": 20},
        {"id": "MWI-a-maize", "iso": "MWI", "crop": "maize", "level": "alert", "share_of_national": 50}]
 TRADE = {"maize": {"world_t": 1e8, "year": 2024, "top_exporters": [{"iso": "ZAF", "t": 2e6}]}}
-buy = lambda t, share, **k: {"imp": {"maize": {"t": 100 * t / share, **k, "partners": [{"iso": "ZAF", "t": t, "share_pct": share, "basis": "reported"}]}}}  # noqa: E731
+buy = lambda t, share, **k: {"imp": {"maize": {"t": 100 * t / share, "year": 2024, "declared": True, **k, "partners": [{"iso": "ZAF", "t": t, "share_pct": share, "basis": "reported"}]}}}  # noqa: E731
 MATRIX = {"BWA": buy(200000, 99), "FRA": buy(500, 40), "KEN": buy(9000, 5), "ETH": buy(20000, 94), "SDN": buy(20000, 90),
-          "LBY": buy(50000, 98, mix_incomplete=["RUS"]), "NAM": buy(50000, 100)}
-PSD = {"BWA": {"corn": {"consumption_kt": 300, "imports_kt": 270}}, "ETH": {"corn": {"consumption_kt": 9000, "imports_kt": 10}}, "NAM": {"corn": {"consumption_kt": 400, "imports_kt": 200}}}
+          "LBY": buy(50000, 98, mix_incomplete=["RUS"]), "NAM": buy(50000, 100), "ZAF": {"exp": {"maize": {"t": 2e6, "year": 2024, "partners": []}}}}
+use = lambda c, i: {"corn": {"year": 2026, "consumption_kt": c, "imports_kt": i, "exports_kt": 0}}  # noqa: E731
+PSD = {"BWA": use(300, 270), "ETH": use(9000, 10), "NAM": use(400, 200)}
+BOOK = T.TS.Trade(MATRIX, {}, {"main": PSD, "more": {}}, TRADE)
 
 
 def test_build():
-    rows, home = T.build(REG, TRADE, MATRIX, PSD)
+    rows, home = T.build(REG, BOOK, PSD)
     assert [r["iso"] for r in rows] == ["ZAF"] and [r["iso"] for r in home] == ["MWI"], "a harvest that is not exported stays at home"
     z = rows[0]
     assert (z["level"], z["area_pct"], z["world_pct"], z["regions"]) == ("warning", 40, 2.0, 2), "only the flagged regions count"
@@ -28,7 +30,7 @@ def test_build():
 
 
 def test_lean():
-    assert [(x["iso"], x["from"], x["use_pct"]) for x in T.lean("maize", "corn", MATRIX, PSD)] == [("BWA", "ZAF", 89)]
+    assert [(x["iso"], x["from"], x["use_pct"]) for x in T.lean("maize", "corn", BOOK, PSD)] == [("BWA", "ZAF", 89)]
 
 
 def test_published():
@@ -38,9 +40,11 @@ def test_published():
         assert all(level[i] in ("warning", "alert") for i in s["flagged"]), f"{s['iso']} {s['key']}: a flagged region is no longer at that level; rebuild"
         assert s["area_pct"] is None or 0 <= s["area_pct"] <= 100
     for s in d["sellers"]:
-        for b in s["buyers"]:
-            p = next(q for q in load(f"tm/{b['iso']}.json")["imp"][s["key"]]["partners"] if q["iso"] == s["iso"])
-            assert abs(p["share_pct"] - b["share_pct"]) <= 0.5 and (b["use_pct"] is None or b["use_pct"] <= b["share_pct"])
+        top = {b["iso"]: b for b in s["buyers"]}
+        rows = next(x for x in load("crop_signals.json")["country_crops"][s["iso"]] if x["crop"] == s["crop"])["effect"]["exports"]["top"]
+        for b in rows:
+            if b["iso"] in top and b.get("need_pct"):
+                assert abs(top[b["iso"]]["share_pct"] - b["need_pct"]) <= 0.6, f"{b['name']}: the map and the warning list give another share of its imports"
 
 
 for name, fn in list(globals().items()):

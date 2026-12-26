@@ -217,25 +217,31 @@
 
   /* Shows the fields of `crops` alone (null: all) and names places: tags = [{ iso, crops, text }]. A name goes to the free spot nearest its
      fields, with a thin line back to them; a name without a free spot is left out. */
+  /* Do two lines [x1, y1, x2, y2] cross? */
+  function cross(p, q) {
+    var s = function (a, x, y) { return (a[2] - a[0]) * (y - a[1]) - (a[3] - a[1]) * (x - a[0]); };
+    return s(p, q[0], q[1]) * s(p, q[2], q[3]) < 0 && s(q, p[0], p[1]) * s(q, p[2], p[3]) < 0;
+  }
   function focus(fig, crops, tags) {
     var g = fig._px, box = fig.querySelector('.tags'); if (!g || !box) return;
-    var mine = function (m, c) { return !c || c.indexOf(m.crop) >= 0; }, seen = {}, used = [], o = '', live = g.m.filter(function (m) { return m.on && mine(m, crops); });
+    var mine = function (m, c) { return !c || c.indexOf(m.crop) >= 0; }, seen = {}, used = [], lines = [], o = '', live = g.m.filter(function (m) { return m.on && mine(m, crops); });
     live.forEach(function (m) { seen[m.iso] = 1; });
     fig.querySelectorAll('a[data-crop]').forEach(function (a) { a.classList.toggle('is-off', !mine({ crop: a.getAttribute('data-crop') }, crops)); });
     fig.querySelectorAll('.ct').forEach(function (p) { p.classList.toggle('is-on', !!crops && !!seen[p.getAttribute('data-iso')]); });
     (tags || []).forEach(function (t) {
       var P = live.filter(function (m) { return m.iso === t.iso && mine(m, t.crops); }); if (!P.length) return;
       var hi = Math.max.apply(null, P.map(function (m) { return m.lv; })); P = P.filter(function (m) { return m.lv === hi; });   // the line ends at one of its worst fields
-      var cx = P.reduce(function (a, m) { return a + m.x; }, 0) / P.length, cy = P.reduce(function (a, m) { return a + m.y; }, 0) / P.length, d2 = function (m) { return (m.x - cx) * (m.x - cx) + (m.y - cy) * (m.y - cy); }, a = P.slice().sort(function (p, q) { return d2(p) - d2(q); })[0], w = t.text.length * 6.7 + 6, best = null;
-      [18, 32, 48, 66, 88, 112].forEach(function (d) { for (var k = 0; k < 16; k++) {
+      var cx = P.reduce(function (a, m) { return a + m.x; }, 0) / P.length, cy = P.reduce(function (a, m) { return a + m.y; }, 0) / P.length, d2 = function (m) { return (m.x - cx) * (m.x - cx) + (m.y - cy) * (m.y - cy); }, a = P.slice().sort(function (p, q) { return d2(p) - d2(q); })[0], w = t.text.length * 6.7 + 6, best = null, far = Math.max(32, g.W * 0.13);   // on a phone a longer line ends on another continent
+      [18, 32, 48, 66, 88, 112].forEach(function (d) { if (d > far) return; for (var k = 0; k < 16; k++) {
         var an = k * Math.PI / 8, ex = a.x + d * Math.cos(an), ey = a.y + d * Math.sin(an), right = Math.cos(an) > -0.01, b = [right ? ex : ex - w, ey - 9, right ? ex + w : ex, ey + 8];
         if (b[0] < 2 || b[2] > g.W - 2 || b[1] < 2 || b[3] > g.H - 2 || (g.fr && b[3] > g.H - 70 && (b[0] < 130 || b[2] > g.W - 130))) continue;
         if (used.some(function (u) { return b[0] < u[2] + 4 && b[2] > u[0] - 4 && b[1] < u[3] + 2 && b[3] > u[1] - 2; })) continue;
+        if (lines.some(function (l) { return cross(l, [a.x, a.y, ex, ey]) || cross(l, [b[0], b[1], b[2], b[3]]) || cross(l, [b[0], b[3], b[2], b[1]]); })) continue;   // no line runs through another line or name
         var cost = d / 14 + 5 * g.m.filter(function (m) { return (m.on || g.fr) && mine(m, crops) && m.x > b[0] - 6 && m.x < b[2] + 6 && m.y > b[1] - 5 && m.y < b[3] + 5; }).length;
         if (!best || cost < best.c) best = { c: cost, b: b, ex: ex, ey: ey, right: right };
       } });
       if (!best) return;
-      used.push(best.b);
+      used.push(best.b); lines.push([a.x, a.y, best.ex, best.ey]);
       o += '<path d="M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + best.ex.toFixed(1) + ' ' + best.ey.toFixed(1) + '"/><text x="' + (best.ex + (best.right ? 3 : -3)).toFixed(1) + '" y="' + (best.ey + 4).toFixed(1) + '" text-anchor="' + (best.right ? 'start' : 'end') + '">' + esc(t.text) + '</text>';
     });
     box.innerHTML = o;

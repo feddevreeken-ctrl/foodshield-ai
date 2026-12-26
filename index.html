@@ -1541,7 +1541,7 @@ body {
    overlay (stat strip, layers panel, legend), which are unchanged. */
 #map-wrap { flex: 1; position: relative; overflow: hidden; background: #14141a;
             display: flex; flex-direction: column; min-width: 0; }
-#map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+#map-canvas { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; isolation: isolate; /* its buttons and key never sit on top of the country panel */ }
 /* Bar above the map (js/fs-now-strip.js), two text rows. Left the answer: big count, level counts, as-of date. Middle "Most stressed now"
    and "Also moving", one line each. Right the two selects. 2026-12-25: no boxed chips; what does not fit is left out whole. */
 #fs-now { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 32px; min-height: 64px; padding: 8px 16px 8px 20px; box-sizing: border-box;
@@ -2709,7 +2709,7 @@ body {
    Start modal, ONCE per browser. Directs them to click a country or search. Auto-dismisses after 8s. */
 .first-hint {
   position: fixed;
-  bottom: 80px; left: 50%;
+  bottom: 150px; left: 50%; /* above the map key */
   transform: translateX(-50%) translateY(20px);
   background: var(--bg1);
   border: 1px solid var(--accent-dim);
@@ -9147,7 +9147,7 @@ table.enso-tbl thead th:first-child { z-index:3; }
 .fs-ask-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0;}
 .fs-ask-row .fs-ask-lab{width:150px;color:var(--t2);flex:none;}
 .fs-ask-row .fs-ask-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
-.fs-ask-row .fs-ask-fill{height:100%;border-radius:3px;}
+.fs-ask-row .fs-ask-fill{display:block;height:100%;border-radius:3px;}
 .fs-ask-row .fs-ask-num{width:62px;text-align:right;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;color:var(--t3);font-size:11px;flex:none;}
 .fs-ask-foot {font-size: var(--fs-prose);color:var(--t3);border-top:1px solid var(--b1);margin-top:10px;padding-top:8px;line-height:1.5;}
 .fs-ask-open{display:inline-block;background:transparent;font-family:inherit;margin-top:8px;margin-right:6px;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;border:1px solid var(--b2);border-radius:3px;padding:4px 10px;}
@@ -13600,7 +13600,6 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     <button class="nav-btn" data-group="analyze" onclick="showGroup('analyze',this)">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="8"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="3" width="4" height="18"/></svg>
       Analyze
-      <span class="nav-shock-dot" title="Stress test available"></span>
     </button>
     <button class="nav-btn" data-group="live" onclick="showGroup('live',this)">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M20.49 3.51a12 12 0 0 1 0 16.98M3.51 20.49a12 12 0 0 1 0-16.98"/></svg>
@@ -13842,17 +13841,17 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
              Replaces the hover-only tooltip so the split isn't hidden. -->
         <div class="sp-score-split" id="sp-score-split" hidden>
           <div class="sp-score-split-cell">
-            <span class="sp-score-split-lab" id="sp-split-struct-lab">Structural</span>
+            <span class="sp-score-split-lab" id="sp-split-struct-lab">Yearly data</span>
             <span class="sp-score-split-val" id="sp-split-struct">…</span>
           </div>
           <div class="sp-score-split-arrow">→</div>
           <div class="sp-score-split-cell">
-            <span class="sp-score-split-lab">Live adj</span>
+            <span class="sp-score-split-lab">Recent events</span>
             <span class="sp-score-split-val" id="sp-split-adj">…</span>
           </div>
           <div class="sp-score-split-arrow">→</div>
           <div class="sp-score-split-cell">
-            <span class="sp-score-split-lab">Nowcast</span>
+            <span class="sp-score-split-lab">Score now</span>
             <span class="sp-score-split-val sp-score-split-val--now" id="sp-split-now">…</span>
           </div>
         </div>
@@ -14626,7 +14625,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <div class="instr-sheet" onclick="event.stopPropagation()">
     <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)">✕</button>
     <h1 class="instr-title" id="instr-title-id">FoodShield watches the world's harvests and shows who depends on them</h1>
-    <p class="instr-for">For commodity buyers, food-security analysts and journalists.</p>
+    <p class="instr-for">For anyone who wants to know where food comes from and which harvests are in trouble.</p>
     <figure class="instr-map" id="instr-map">
       <div class="instr-map-box"><svg viewBox="0 6 120 36" role="img" aria-labelledby="instr-map-cap"><g class="instr-map-land"></g><g class="instr-map-hits"></g></svg><div id="instr-map-labs" aria-hidden="true"></div></div>
       <figcaption id="instr-map-cap"></figcaption>
@@ -20938,7 +20937,7 @@ function updateLiveStatusUI() {
     const age = formatAge(summary.loaded_at);
     // v20.30 — compact label. The full status (X/Y healthy · age) shows in
     // the modal and in the footer 'Data status' link tooltip.
-    label.textContent = `${healthy}/${total}`;
+    label.textContent = `${healthy}/${total} feeds`;
     label.style.color = color;
     dot.style.background = color;
     dot.style.boxShadow = `0 0 6px ${color}`;
@@ -28963,7 +28962,7 @@ function openPanel(c, skipDrilldown) {
       ? `<span id="sp-nowcast-toggle" role="button" tabindex="0" style="color:var(--accent);cursor:pointer;font-size:11px;font-weight:600;margin-left:6px;padding:1px 8px;border:1px solid var(--accent)55;border-radius:3px;white-space:nowrap;">▸ why ${sign}${adj}?</span><div id="sp-nowcast-breakdown" style="display:none;margin-top:6px;padding:8px 10px;background:var(--bg2);border:1px solid var(--b1);border-radius:6px;font-size:var(--fs-prose);line-height:1.7;color:var(--t2);text-align:left;white-space:normal;"></div>`
       : '';
     let noteTxt = '';
-    if (!hasAdj) noteTxt = 'no live adjustment';
+    if (!hasAdj) noteTxt = 'recent events do not change it';
     if (confLabel) noteTxt += (noteTxt ? ' · ' : '') + 'Live feed: ' + confLabel;
     // v31 — SCORE COMPLETENESS. The 9-component FDRS defaults a missing component to 0,
     // which biases an incomplete country's score DOWNWARD (looks more resilient than it is).
@@ -29284,11 +29283,11 @@ function openPanel(c, skipDrilldown) {
         anchEl.style.display = 'block';
         let html = '';
         if (items.length) {
-          html += `<div style="font-size:11px;color:var(--t3);text-transform:none;letter-spacing:normal;margin-bottom:6px;">Absolute anchors · live</div>` +
+          html += `<div style="font-size:11px;color:var(--t3);text-transform:none;letter-spacing:normal;margin-bottom:6px;">Latest official figures</div>` +
             items.map(s => `<div style="font-size:12px;color:var(--t1);padding:2px 0;">${s}</div>`).join('');
         }
         if (liveShocks.length) {
-          html += `<div style="font-size:11px;color:var(--accent);text-transform:none;letter-spacing:normal;margin:${items.length?10:0}px 0 6px;">Active live shocks</div>` +
+          html += `<div style="font-size:11px;color:var(--accent);text-transform:none;letter-spacing:normal;margin:${items.length?10:0}px 0 6px;">Recent events in the score</div>` +
             liveShocks.map(s => `<div style="font-size:12px;color:var(--t1);padding:2px 0;">${s}</div>`).join('');
         }
         if (signalGaps.length) {
@@ -29341,9 +29340,10 @@ function openPanel(c, skipDrilldown) {
     /* Only entries written by the same scoring method as the latest one: a method change is not a change in risk. */
     const all = h ? Object.keys(h).filter(d => h[d] && typeof h[d].fdrs === 'number').sort() : [];
     const m = all.length ? h[all[all.length - 1]].method : undefined;
-    const ds = m ? all.filter(d => h[d].method === m) : [];
+    /* A change is a change in the country only when it spans two weeks on one method and one set of inputs: reserves and import shares were corrected on 26 Dec 2026. */
+    const ds = m ? all.filter(d => h[d].method === m && d >= '2026-12-26') : [];
     const deltaEl0 = document.getElementById('sp-delta');
-    if (ds.length < 2) { if (deltaEl0) deltaEl0.innerHTML = ''; return; }
+    if (ds.length < 14) { if (deltaEl0) deltaEl0.innerHTML = ''; return; }
     const delta = h[ds[ds.length - 1]].fdrs - h[ds[0]].fdrs;
     const prevYear = 'structural score, ' + new Date(ds[0] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const deltaEl = document.getElementById('sp-delta');
@@ -30162,7 +30162,7 @@ async function downloadCountryBrief(iso, btn){
 // instead, templating the same figures without a language model.
 const FS_ASK_LABELS = ['Staple Import Dep.','Supplier Concentration','Production Trend','Food Inflation','Climate Volatility','Conflict / Logistics','Supply-Chain Exposure','Economic Access','Grain Reserve Buffer'];
 var FS_ASK_WEIGHTS = FoodShieldScore.weights;
-const FS_ASK_COMMODITIES = {wheat:'Wheat', rice:'Rice', maize:'Maize', corn:'Maize', soy:'Soybeans', soybean:'Soybeans', soybeans:'Soybeans', 'palm oil':'Palm oil', palm:'Palm oil', sugar:'Sugar', beef:'beef', coffee:'Coffee', barley:'Barley', sorghum:'Sorghum', poultry:'poultry', pork:'pork', dairy:'dairy'};
+const FS_ASK_COMMODITIES = {wheat:'Wheat', rice:'Rice', maize:'Maize', corn:'Maize', soy:'Soybeans', soybean:'Soybeans', soybeans:'Soybeans', 'palm oil':'Palm oil', palm:'Palm oil', sugar:'Sugar', beef:'beef', coffee:'Coffee', barley:'Barley', sorghum:'Sorghum', poultry:'poultry', pork:'pork', dairy:'dairy', cocoa:'Cocoa', chocolate:'Cocoa', bread:'Wheat', flour:'Wheat', pasta:'Wheat', chicken:'poultry', milk:'dairy', cheese:'dairy', potato:'Potatoes', chips:'Potatoes', fries:'Potatoes'};
 
 let _fsAskPrevFocus = null;
 function _fsAskInertBg(on){
@@ -30266,8 +30266,11 @@ function fsAskFindCountries(q, qRaw){
   return hits.map(h => h.c);
 }
 function fsAskFindCommodity(q){
-  for (const k of Object.keys(FS_ASK_COMMODITIES).sort((a, b) => b.length - a.length)){ if (q.includes(k)) return FS_ASK_COMMODITIES[k]; }
-  return null;
+  /* Whole words only: "price" is not rice. The list first, then every commodity that has a page. */
+  const has = w => new RegExp('\\b' + w.replace(/[^a-z0-9 ]/g, '.') + '(e?s)?\\b').test(q);
+  for (const k of Object.keys(FS_ASK_COMMODITIES).sort((a, b) => b.length - a.length)){ if (has(k)) return FS_ASK_COMMODITIES[k]; }
+  const m = (typeof COMMODITY_META !== 'undefined' ? [...COMMODITY_META] : []).sort((a, b) => b.key.length - a.key.length).find(x => has(x.key.toLowerCase()) || has(String(x.dataKey).toLowerCase()));
+  return m ? m.key : null;
 }
 function fsAskHint(){
   const ex = ["Why is Egypt's score high?", "What if Russia bans wheat?", "Who's most at risk in Africa?", "Who supplies Egypt's wheat?", "Compare Nigeria and Ethiopia", "How concentrated is the rice market?"];
@@ -30559,6 +30562,7 @@ async function fsAskAsk(q){
   thread.appendChild(turn); _fsAskScroll();
   const aEl = turn.querySelector('.fs-ask-a');
   const offline = note => { aEl.innerHTML = (note ? `<div class="fs-ask-note">${_fsAskEsc(note)}</div>` : '') + fsAskDeterministic(q); _fsAskScroll(); };
+  if (typeof loadTradeMatrix === 'function') await loadTradeMatrix();   // the largest sellers of a crop
   if (_fsAsk.ai === false){ offline(''); return; }
 
   _fsAskBusy(true);
@@ -30624,8 +30628,25 @@ function fsAskDeterministic(qRaw){
   if (isCompare)        return fsAskCompare(countries[0], countries[1]);
   if (isRanking)        return fsAskRanking(q);
   if (isSupplier)       return fsAskSuppliers(countries[0], commodity);
+  if (commodity)        return fsAskCrop(commodity, countries[0], q);
   if (countries.length) return fsAskExplain(countries[0]);
-  return `<div class="fs-ask-note">Offline mode reads country names and ISO codes (e.g. EGY). None matched “${_fsAskEsc(qRaw)}”.</div>`;
+  return `<div class="fs-ask-note">No country or crop was recognised in “${_fsAskEsc(qRaw)}”. Name one, for example “Egypt”, “wheat” or “coffee”.</div>`;
+}
+/* A crop, asked without the model: where it comes from, its price, and which big sellers have a harvest at risk now. */
+function fsAskCrop(label, c, q){
+  const meta = _fsAskCommodityMeta(label), key = meta && meta.dataKey, mx = key && typeof _tmCommodity === 'function' ? _tmCommodity(key) : null;
+  const name = meta ? (meta.key === 'Corn' ? 'Maize' : meta.key) : label, low = name.toLowerCase(), pc = v => (v > 0 ? '+' : '') + v.toFixed(0) + '%';
+  let h = `<div class="fs-ask-ans"><h4>${_fsAskEsc(name)}</h4>`;
+  if (/\b(price|prices|expensive|dear|dearer|cheap|cheaper|cost|costs)\b/.test(q)) h += `<p><b>This site does not forecast shop prices.</b> It can show the world price and the harvests behind it.</p>`;
+  const s = key && LIVE.pink_sheet && LIVE.pink_sheet.series && LIVE.pink_sheet.series[COMMODITY_PINK_KEY[meta.key]], H = s && !s.discontinued ? s.history || [] : [], last = H[H.length - 1];
+  const ago = last && H.find(x => x.month === (+last.month.slice(0, 4) - 1) + last.month.slice(4));
+  if (last && ago) h += `<p>World price in ${new Date(last.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}: <b>${pc(100 * (last.value / ago.value - 1))}</b> against a year earlier (World Bank).</p>`;
+  if (mx && mx.top_exporters && mx.top_exporters.length) h += `<p>Largest sellers in ${mx.year} (FAOSTAT): ` + mx.top_exporters.slice(0, 4).map(e => `${_fsAskEsc(_nameFromISO(e.iso) || e.iso)} ${Math.round(e.share_pct)}%`).join(', ') + `.</p>`;
+  const crop = key && window.FSCrop && FSCrop.data() ? FSCrop.crop(FSCrop.cropOf(key)) : null, W = crop ? crop.regions.filter(r => r.level === 'alert' || r.level === 'warning') : [];
+  if (crop) h += W.length ? `<p>Harvest at risk now, at Warning or Alert: ` + [...new Set(W.map(r => r.iso))].slice(0, 5).map(i => _fsAskEsc(_nameFromISO(i) || i)).join(', ') + `. A Warning is a raised chance of a poor harvest, not a loss.</p>` : `<p>No growing region we watch is at Warning or Alert for ${_fsAskEsc(low)} now.</p>`;
+  if (c && window.FSTrade){ const r = FSTrade.row(c, key, 'import'); if (r) h += `<p>${_fsAskEsc(c.name)}: ${FSTrade.partnerLine(r)}</p>`; }
+  if (key) h += `<div class="fs-ask-open" role="button" tabindex="0" onclick="fsAskClose();fsGoCrop('${key}')">Open the ${_fsAskEsc(low)} page →</div>`;
+  return h + `<div class="fs-ask-foot">From this page's own data, without a language model.</div></div>`;
 }
 
 function fsAskExplain(c){
@@ -30637,14 +30658,13 @@ function fsAskExplain(c){
   const amp = (typeof window.fdrsV2Amp === 'function') ? window.fdrsV2Amp(cv) : null;
   const sup = (c.suppliers && c.suppliers[0]) || null, supP = (c.supPct && c.supPct[0]) || null;
   const spark = (typeof fsFdrsSparkline === 'function') ? fsFdrsSparkline(c.iso) : '';
-  let h = `<div class="fs-ask-ans"><h4>${c.name} <span class="fs-ask-score" style="color:${col}">FDRS ${c.fdrs}</span> <span style="font-size:11px;color:${col}">${bnd}</span></h4>`;
-  h += `<p>${c.name}'s food-disruption risk is <b>${c.fdrs}/100</b> (${bnd}). The score is a weighted composite of 9 structural components; the largest contributors are:</p>`;
+  let h = `<div class="fs-ask-ans"><h4>${c.name} <span class="fs-ask-score" style="color:${col}">${c.fdrs}</span> <span style="font-size:11px;color:${col}">${bnd}</span></h4>`;
+  h += `<p>${c.name}'s food-disruption risk is <b>${c.fdrs}/100</b> (${bnd}). It is built from nine yearly measures. These add most to it:</p>`;
   drivers.forEach(d => { const dc = riskColor(d.v); h += `<div class="fs-ask-row"><span class="fs-ask-lab">${d.lab}</span><span class="fs-ask-track"><span class="fs-ask-fill" style="width:${Math.min(d.v,100)}%;background:${dc}"></span></span><span class="fs-ask-num">${d.contrib.toFixed(1)} pts</span></div>`; });
-  if (amp != null && amp > 0.05) h += `<p style="font-size:12px;color:var(--t3)">Plus a +${amp.toFixed(1)} import×access amplifier: high import dependence and constrained economic access compound each other.</p>`;
-  if (sup) h += `<p>Top staple supplier: <b>${_nameFromISO(sup) || sup}</b>${supP ? ` (~${Math.round(supP)}% of tracked staple imports)` : ''}.</p>`;
+  if (amp != null && amp > 0.05) h += `<p style="font-size:12px;color:var(--t3)">Another +${amp.toFixed(1)} points because it imports much of its food while many people can afford little of it.</p>`;
   if (spark) h += spark;
   h += `<div class="fs-ask-open" role="button" tabindex="0" onclick="fsAskClose();openPanel(byISO('${c.iso}'))">Open full ${c.name} profile →</div>`;
-  h += `<div class="fs-ask-foot">The figures above come from this page's own data, assembled without a language model. FDRS is a structural synthesis, not a forecast.</div></div>`;
+  h += `<div class="fs-ask-foot">The figures above come from this page's own data, assembled without a language model. The score is not a forecast.</div></div>`;
   return h;
 }
 function fsAskSuppliers(c, commodity){
@@ -30771,7 +30791,7 @@ function fsTrendMini(iso){
      structural score, and the title says which, so the arrow is not read against the displayed number beside it. */
   const allDs0 = Object.keys(h).sort(), lastM = allDs0.length ? (h[allDs0[allDs0.length - 1]] || {}).method : undefined;
   /* Same scoring method only (entries carry `method` from 2026-09-25); older entries sit on earlier methods. */
-  const allDs = lastM ? allDs0.filter(d => h[d] && h[d].method === lastM) : [];
+  const allDs = lastM ? allDs0.filter(d => h[d] && h[d].method === lastM && d >= '2026-12-26') : [];   // inputs were corrected on 26 Dec 2026
   const shownDs = allDs.filter(d => h[d] && typeof h[d].displayed === 'number');
   const key = shownDs.length >= 2 ? 'displayed' : 'fdrs';
   const ds = key === 'displayed' ? shownDs : allDs.filter(d => h[d] && typeof h[d].fdrs === 'number');
@@ -36075,7 +36095,7 @@ function _aboutMethodFill(tries) {
     if (d) $('ab-can').innerHTML = li([
       `Which of ${gb(regs.length)} growing regions in ${Object.keys(d.country_crops || {}).length} countries have a crop in trouble, and which reading says so: ${go('warning', 'Early warning')}.`,
       `Which countries buy a crop, from whom and how much: ${go('commodities', 'Commodities')} and ${go('country', 'Country reports')}.`,
-      `How exposed each country's food supply is, on one scale: ${go('ranks', 'Rankings')}.`
+      `How exposed each country's food supply is, on one scale: ${go('score', 'Rankings')}.`
     ]);
     const lag = [asof.vhi && `plant health to ${hd(asof.vhi)}`, asof.rain && `rain to ${hd(asof.rain)}`, asof.soil && `soil and heat to ${hd(asof.soil)}`].filter(Boolean).join(', ');
     const unmon = d && Array.isArray(d.unmonitored) ? d.unmonitored.length : null;
@@ -36218,7 +36238,7 @@ function _landingFacts(d) {
   if (o && typeof o.oni_raw === 'number' && q) {
     const v = o.oni_raw, a = Math.abs(v), val = (v > 0 ? '+' : '') + v.toFixed(1) + ' °C';
     const say = a < 0.5 ? `<b>The tropical Pacific is neutral</b>: ${val} against normal, inside the 0.5 °C that would mark El Niño or La Niña.`
-      : `<b>${v > 0 ? 'El Niño' : 'La Niña'} is ${a >= 2 ? 'very strong' : a >= 1.5 ? 'strong' : a >= 1 ? 'moderate' : 'weak'}</b>: the tropical Pacific is ${a.toFixed(1)} °C ${v > 0 ? 'warmer' : 'cooler'} than normal. ${v > 0 ? 'El Niño' : 'La Niña'} starts at 0.5 °C.`;
+      : `<b>${v > 0 ? 'El Niño' : 'La Niña'} is ${a >= 2 ? 'very strong' : a >= 1.5 ? 'strong' : a >= 1 ? 'moderate' : 'weak'}</b>: the tropical Pacific was ${a.toFixed(1)} °C ${v > 0 ? 'warmer' : 'cooler'} than normal on average over three months. ${v > 0 ? 'El Niño' : 'La Niña'} starts at 0.5 °C.`;
     const MON3 = { DJF: 'Dec-Feb', JFM: 'Jan-Mar', FMA: 'Feb-Apr', MAM: 'Mar-May', AMJ: 'Apr-Jun', MJJ: 'May-Jul', JJA: 'Jun-Aug', JAS: 'Jul-Sep', ASO: 'Aug-Oct', SON: 'Sep-Nov', OND: 'Oct-Dec', NDJ: 'Nov-Jan' };
     out.push([say, `NOAA CPC, ${MON3[q[1]] || q[1]} ${q[2]}`]);
   }
@@ -36313,6 +36333,7 @@ function showFirstHint() {
     document.body.appendChild(el);
   }
   requestAnimationFrame(() => el.classList.add('show'));
+  ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, dismissFirstHint, { once: true }));   // the reader has started
   // auto-dismiss after 8s — enough time to actually read, not so long it nags
   clearTimeout(window._firstHintTimer);
   window._firstHintTimer = setTimeout(dismissFirstHint, 8000);
@@ -36908,7 +36929,7 @@ window.addEventListener('load',()=>{
 document.addEventListener('DOMContentLoaded', () => {
   try {
     const _qs = new URLSearchParams(location.search), _st = readURLState();
-    if ((_st.tab && _st.tab !== 'global') || _st.country || _st.commodity || _qs.get('company')) return;
+    if ((_st.tab && _st.tab !== 'global') || _st.country || _st.commodity || _qs.get('company') || _qs.get('region') || _qs.get('flow') || _qs.get('layer')) return;
     if (localStorage.getItem('foodshield_skip_intro') === '1') return;
   } catch (e) {}
   openInstructions();
@@ -43421,6 +43442,7 @@ function showCommodityDetail(key) {
   </div>
   <nav class="bb-group bb-center" aria-label="Footer">
     <button type="button" class="bb-text-btn" id="bb-tour" onclick="startTour()">Take the tour</button>
+    <button type="button" class="bb-text-btn" id="bb-copy" onclick="fsCopyLink(this)">Copy link</button>
     <a class="bb-contact" href="https://www.linkedin.com/in/feddevreeken/" target="_blank" rel="noopener" title="Fedde Vreeken on LinkedIn">By Fedde Vreeken</a>
     <a class="bb-contact" href="mailto:fedde.vreeken@gmail.com?subject=FoodShield" title="Email Fedde">Contact</a>
     <a class="bb-contact" href="https://github.com/feddevreeken-ctrl/foodshield-ai" target="_blank" rel="noopener" title="Source code on GitHub">Source</a>
@@ -43446,6 +43468,12 @@ function showCommodityDetail(key) {
   </div>
 </footer>
 <script>
+/* Copies the address of the view that is open; the address already holds the tab, country, crop and map layer. */
+function fsCopyLink(b) {
+  const say = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 2000); };
+  if (!navigator.clipboard) return say('Copy it from the address bar');
+  navigator.clipboard.writeText(location.href).then(() => say('Link copied'), () => say('Copy it from the address bar'));
+}
 /* 2026-12-16 footer "Email me": a mailto to the Contact address, subject "Report request: <what is open>".
    What is open = the country panel, else the country and commodity in the URL. Nothing is stored. */
 function fsReportMailHref() {

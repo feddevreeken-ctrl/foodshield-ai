@@ -107,6 +107,8 @@
     var cov, covBasis;
     if (useBench) { cov = Math.min(1, obsT / bench.t); covBasis = 'psd'; }
     else if (sumP && mirrorT / sumP <= 0.5 && !parts.some(function (p) { return p.kind === 'modelled' || p.kind === 'curated'; })) { cov = 1; covBasis = 'importer'; }
+    /* Only the sellers reported it: USDA's import figure, of a year close by, then says how much of the trade the list holds (Botswana maize: 317,000 MT listed, 275,000 in the USDA season). */
+    else if (dir === 'import' && bench && bench.t > 0 && sumP && listed && !(tr && (tr.mix_incomplete || []).length) && !parts.some(function (p) { return p.kind === 'modelled' || p.kind === 'curated'; })) { cov = Math.min(1, obsT / bench.t); covBasis = 'psd'; }
     else { cov = null; covBasis = null; }
     parts.forEach(function (p) { p.share = total > 0 ? p.t / total : 0; });
     return { key: key, label: label(key), group: group(key), dir: dir, year: (tr && tr.year) || (parts[0] && parts[0].year) || (useBench ? bench.year : null),

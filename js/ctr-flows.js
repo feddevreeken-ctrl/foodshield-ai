@@ -33,12 +33,14 @@
     /* Shares are stated when the flow is mostly the country's own report (not partner-reported) and, against a same-year
        USDA total, the partners on record cover half of it or more. Rows built from the curated atlas keep FSTrade's gate. */
     var prT = sum(parts.filter(isPR));
-    var canState = fromTm ? (listed > 0 && prT / listed <= 0.5 && (!useBench || Math.max(rep, listed) / T >= 0.5)) : !!r.canState;
+    /* Only the sellers reported it, but USDA counts about the same total: then the list is whole and shares can be stated. */
+    var checked = !useBench && r.covBasis === 'psd' && r.cov >= 0.9;
+    var canState = checked || (fromTm ? (listed > 0 && prT / listed <= 0.5 && (!useBench || Math.max(rep, listed) / T >= 0.5)) : !!r.canState);
     return { key: r.key, label: r.label, dir: r.dir, t: T, rep: rep, year: year, partners: parts, canState: canState, fromTm: fromTm,
       useBench: useBench, bench: r.bench, benchYear: r.benchYear, untraced: useBench ? Math.max(0, T - Math.max(rep, listed)) : 0,
       unlisted: Math.max(0, rep - listed), gap: r.gap || [],
       /* This country filed nothing: the total is what its partners reported, so a lower bound, and no partner has a known share of it. */
-      low: fromTm && !useBench && listed > 0 && prT >= listed - 0.5, src: r };
+      low: fromTm && !useBench && !checked && listed > 0 && prT >= listed - 0.5, src: r };
   }
   /* The current season's total from USDA, beside the bar and never in it: the bar is the last year with partners on record. */
   function nowOf(c, r) {

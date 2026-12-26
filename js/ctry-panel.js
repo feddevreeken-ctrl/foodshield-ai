@@ -89,6 +89,8 @@
   var MORE = 'Reference cards, key metrics, background and actions';
   var kt = function (t) { return fn('_ctrKt') ? _ctrKt(t / 1000) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
   var money = function (v) { var a = Math.abs(v); return '$' + (a >= 1000 ? (a / 1000).toFixed(1) + 'B' : Math.round(a) + 'M'); };
+  /* A member state has no figure of its own at USDA: the figure is the EU's, and the sentence says so. */
+  var bloc = function (c) { return typeof FoodShieldScore !== 'undefined' && FoodShieldScore.EU27.indexOf(c.iso) >= 0; };
   function depList(c) {
     if (!fn('commodityTradeDependency')) return [];
     return [['Wheat', 'wheat'], ['Rice', 'rice'], ['Maize', 'maize']].map(function (p) {
@@ -103,8 +105,8 @@
     var dep = depList(c).filter(function (d) { return d.v >= 30; }).sort(function (a, b) { return b.v - a.v; })[0];
     var sells = (ex || []).slice(0, 2).map(function (r) { return r.label.toLowerCase(); });
     var s = 'Net food trade <b class="spb-num">' + (c.net < 0 ? '-' : '+') + money(c.net) + '</b>, ';
-    if (c.net >= 0 && dep) return s + 'a net exporter by value: ' + (sells.length ? sells.join(' and ') + ' sales' : 'exports') + ' outweigh the import bill, yet ' + dep.v + '% of the ' + dep.k + ' it eats is imported.';
-    if (c.net < 0 && dep) return s + 'a net importer by value; ' + dep.v + '% of the ' + dep.k + ' it eats is imported.';
+    if (c.net >= 0 && dep) return s + 'a net exporter by value: ' + (sells.length ? sells.join(' and ') + ' sales' : 'exports') + ' outweigh the import bill, ' + (bloc(c) ? 'while the EU as a whole imports ' + dep.v + '% of its ' + dep.k + '.' : 'yet ' + dep.v + '% of the ' + dep.k + ' it uses is imported.');
+    if (c.net < 0 && dep) return s + 'a net importer by value; ' + (bloc(c) ? 'the EU as a whole imports ' + dep.v + '% of its ' + dep.k + '.' : dep.v + '% of the ' + dep.k + ' it uses is imported.');
     return s + (c.net < 0 ? 'a net importer' : 'a net exporter') + ' by value.';
   }
   function trade(c) {
