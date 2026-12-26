@@ -5,8 +5,8 @@
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
   var STAPLES = ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
-  var colours = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a', none: '#8a887e' };
-  var WORDS = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag' };
+  var colours = { alert: '#d0402f', warning: '#e8703a', monitor: '#eb9540', watch: '#e8c25a', none: '#8a887e' };
+  var WORDS = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch', none: 'No flag' };
   /* Source jargon in place names ("Zambezia (main rice province)") is dropped everywhere in the report. */
   function clean(s) {
     return String(s == null ? '' : s).replace(/\s*\([^)]*(?:MIRCA\d*|crop signals|(?:main|second|further)\b[^)]*province)[^)]*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
@@ -77,8 +77,8 @@
     var v = m.real_change_pct, what = v === 0 ? 'unchanged on a year ago, after inflation' : esc(Math.abs(v)) + '% ' + (v > 0 ? 'higher' : 'lower') + ' than a year ago, after inflation (' + (v > 0 ? 'rising' : 'easing') + ')';
     return '<p class="ctr-note">Food prices ' + what + ' (' + esc(m.source) + ', as of ' + esc(dt(m.as_of)) + ').</p>';
   }
-  var flagged = function (r) { return r.level === 'alert' || r.level === 'warning' || r.level === 'watch'; };
-  var LV = { none: 0, no_data: 0, watch: 1, warning: 2, alert: 3 };
+  var flagged = function (r) { return r.level === 'alert' || r.level === 'warning' || r.level === 'monitor' || r.level === 'watch'; };
+  var LV = { none: 0, no_data: 0, watch: 1, monitor: 2, warning: 3, alert: 4 };
   /* A region's place without a repeat of its crop ("Para cassava" for cassava reads "Para"). */
   function place(r) {
     var a = clean(r && r.area), k = String(r && (r.crop_label || r.crop) || '').toLowerCase();
@@ -120,8 +120,8 @@
       for (var go = true, k = 0; go && k < 500; k++) { go = false; for (var i = 0; i < G.length; i++) for (var j = i + 1; j < G.length; j++) if (cross(G[i], G[j], x)) { var t = G[i].y; G[i].y = G[j].y; G[j].y = t; go = true; } }
     };
     var tangled = function () { return L.some(function (a, i) { return L.some(function (b, j) { return j > i && cross(a, b, x); }); }); };
-    var up = function (a, b) { return a.xy[1] - b.xy[1]; }, lv = ['alert', 'warning', 'watch'].filter(function (k) { return L.some(function (l) { return l.r.level === k; }); });
-    var orders = !heads ? [] : lv.length < 3 ? [lv, lv.slice().reverse()] : [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(function (o) { return o.map(function (i) { return lv[i]; }); });
+    var up = function (a, b) { return a.xy[1] - b.xy[1]; }, lv = ['alert', 'warning', 'monitor', 'watch'].filter(function (k) { return L.some(function (l) { return l.r.level === k; }); });
+    var orders = !heads ? [] : lv.length !== 3 ? [lv, lv.slice().reverse()] : [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(function (o) { return o.map(function (i) { return lv[i]; }); });
     for (var q = 0; q < orders.length; q++) {
       var hs = [], seq = [], by = orders[q].map(function (k) { var g = L.filter(function (l) { return l.r.level === k; }).sort(up), hd = { lv: k }; hs.push(hd); seq.push(hd); seq = seq.concat(g); return g; });
       put(seq); by.forEach(untangle);
@@ -210,7 +210,7 @@
     visual += (focus ? '' : '</g>') + '<path d="' + (path(feature) || '') + '" fill="#30363a" stroke="#697078"/>' + (focus ? '</g>' : '');
     var link = function (r, body) { return '<a href="' + esc(CtrReport.regionHref(r.id)) + '" data-satgo="' + esc(r.id) + '"><title>' + esc(cap(clean(r.crop_label || r.crop)) + ', ' + place(r) + ': ' + (WORDS[r.level] || r.level).toLowerCase() + ', as of ' + dt(r.as_of)) + '</title>' + body + '</a>'; };
     var mark = function (lv, x, y, k) {
-      var px = ({ alert: 19, warning: 17, watch: 18 }[lv] || 13) * (k || (narrow ? 0.85 : 1));
+      var px = ({ alert: 19, warning: 17, monitor: 17, watch: 18 }[lv] || 13) * (k || (narrow ? 0.85 : 1));
       return window.FSWarnMap ? FSWarnMap.icon(lv, px).replace('<svg ', '<svg x="' + (x - px / 2).toFixed(1) + '" y="' + (y - px / 2).toFixed(1) + '" ') : '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + (colours[lv] || colours.none) + '"/>';
     };
     labels.forEach(function (l) { l.xy = projection([l.r.lon, l.r.lat]); });
@@ -226,7 +226,7 @@
     });
     if (focus && !narrow) visual += locator(feature, focus, H);
     visual += '</svg>';
-    var key = ['alert', 'warning', 'watch', 'none'].filter(function (k) { return located.some(function (r) { return r.level === k; }); }).map(function (k) { return '<span>' + (window.FSWarnMap ? FSWarnMap.icon(k, 13) : '') + (k === 'none' ? 'Tracked, no flag' : WORDS[k]) + '</span>'; }).join('');
+    var key = ['alert', 'warning', 'monitor', 'watch', 'none'].filter(function (k) { return located.some(function (r) { return r.level === k; }); }).map(function (k) { return '<span>' + (window.FSWarnMap ? FSWarnMap.icon(k, 13) : '') + (k === 'none' ? 'Tracked, no flag' : WORDS[k]) + '</span>'; }).join('');
     return '<figure class="cf-figure cf-mapfig">' + visual + '<figcaption>' + key + '<span>' + esc(rows.length + ' growing region' + (rows.length === 1 ? '' : 's') + ', ' + dt(date) + '.' + (focus ? ' Zoomed in on the ' + (nFlag && !wide ? 'flagged' : 'tracked') + ' regions.' : note) + (hidden ? ' ' + hidden + ' more flagged places are marked without a name.' : '')) + '</span></figcaption></figure>';
   }
   /* The second line of a label: the tested chance of a poor harvest beside its usual value, else the part of the national crop area and the harvest time. */

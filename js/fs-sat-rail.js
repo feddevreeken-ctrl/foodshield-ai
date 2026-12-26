@@ -25,7 +25,7 @@
   var TRADE = { corn: 'Maize', soybeans: 'Soybeans', wheat: 'Wheat', rice: 'Rice', palm_oil: 'Palm oil', sugarcane: 'Sugar', cocoa: 'Cocoa', coffee: 'Coffee', sorghum: 'Sorghum', barley: 'Barley' };
   var X = { p: null, D: null, enso: null, flood: null, fail: {} };
   var CAP = 8, F = { lv: '', crop: '', zone: '' };   /* cards shown before "Show all"; the All signals filters */
-  var ORD = { alert: 0, warning: 1, watch: 2 };
+  var ORD = { alert: 0, warning: 1, monitor: 2, watch: 3 };
   var zoneOf = function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && (typeof regionOf === 'function' ? regionOf(c) : c.region)) || 'Other'; };
   var up1 = function (t) { return String(t || '').replace(/^./, function (x) { return x.toUpperCase(); }); };
 
@@ -400,7 +400,7 @@
   function overview() {
     var all = cs(), W = (window.FSCrop && FSCrop.word) || {};
     var hit = all.filter(function (r) { return ORD[r._c.level] != null; }).sort(function (a, b) { return typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a._c, b._c) : ORD[a._c.level] - ORD[b._c.level] || rank(a, b); });   /* the one ranking: answer line, rail and map labels */
-    var n = { alert: 0, warning: 0, watch: 0 }, crops = {}, zones = {};
+    var n = { alert: 0, warning: 0, monitor: 0, watch: 0 }, crops = {}, zones = {};
     hit.forEach(function (r) { n[r._c.level]++; crops[r._c.crop] = (crops[r._c.crop] || 0) + 1; var z = zoneOf(r.iso); zones[z] = (zones[z] || 0) + 1; });
     var fh = typeof window.fsFlaggedHarvests === 'function' ? window.fsFlaggedHarvests(X.crop) : null, shown = hit.filter(function (r) { return pass(r._c); });
     var opt = function (o, cur, t) { return '<option value="">' + t + '</option>' + Object.keys(o).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(up1(k.replace(/_/g, ' '))) + ' (' + o[k] + ')</option>'; }).join(''); };
@@ -412,7 +412,7 @@
       lede: hit.length ? (window.FSEffect && FSEffect.hasChance && FSEffect.hasChance() ? 'Most world exports at risk first.' : 'Worst first.') : 'No growing region is flagged (' + all.length + ' tracked).',
       body: tools + (F.lv || F.crop || F.zone ? '<p class="fsrl-more">' + shown.length + ' of ' + hit.length + ' flagged regions match, here and on the map. <button type="button" class="fsrl-clr" data-fsrl-clear>Clear</button></p>' : '') + list(items) +
         '<p class="fsrl-more"><a href="/?tab=warning" data-tabgo="warning" style="color:var(--accent)">Every crop and the written rules</a></p>',
-      src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5, with modelled forecasts as support. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };
+      src: 'Levels: FoodShield rules over observed NOAA VHI, CHIRPS rain and ERA5; forecasts are shown beside them and never set a level. Ranked by level, then the number of signals agreeing, then share of the national crop area.' };
   }
   var BUILD = { ndvi: vegLayer, lst: heatLayer, soil: soilLayer, rain: rainLayer, sst: seaLayer, fires: fireLayer, flood: floodLayer };
 

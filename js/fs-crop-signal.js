@@ -19,8 +19,14 @@
   /* The one level palette for the site (EW table, satellite popups, cards). Alert-warning-watch is a one-hue ordinal
      ramp checked with the dataviz validator (--ordinal, dark surface #0f0f12: monotone L, step gaps, 35 deg hue spread);
      none and no data are neutral greys and always carry their word. */
-  var COLOUR = { alert: '#d0402f', warning: '#e8703a', watch: '#e8c25a', none: '#8a887e', no_data: '#6b6b6b' };
-  var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag', no_data: 'No data' };
+  var COLOUR = { alert: '#d0402f', warning: '#e8703a', monitor: '#eb9540', watch: '#e8c25a', none: '#8a887e', no_data: '#6b6b6b' };
+  var WORD = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch', none: 'No flag', no_data: 'No data' };
+  /* 2026-12-26: three states of the file are no level at all: nothing in the field, harvested, or resting for winter. load() keeps the state
+     beside the row and reads its level as "no flag", so every view compares real levels only. */
+  var STATE = { not_in_season: 'Not in season', season_result: 'Season over', winter_rest: 'Winter rest' };
+  function settle(r) { if (STATE[r.level]) { r.state = r.level; r.level = 'none'; } }
+  /* "Season over, ended at Alert" / "Not in season" / "No flag" */
+  function stateText(r) { return !r ? '' : r.state ? STATE[r.state] + (r.state === 'season_result' && r.result && r.result !== 'none' ? ', ended at ' + WORD[r.result] : '') : WORD[r.level] || WORD.no_data; }
   /* 2026-12-16: CSS reads the same palette (--lv-alert ... in index.html); this keeps the two from drifting. */
   try { Object.keys(COLOUR).forEach(function (k) { document.documentElement.style.setProperty('--lv-' + k, COLOUR[k]); }); } catch (e) {}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -55,7 +61,8 @@
       var d = j && j.data;
       if (!d || !Array.isArray(d.regions) || !d.country_crops || typeof d.country_crops !== 'object' || !d.crops || typeof d.crops !== 'object') throw new Error('crop_signals.json malformed');
       d._meta = j._meta || {}; S.data = d; S.byId = {};
-      d.regions.forEach(function (r) { S.byId[r.id] = r; });
+      d.regions.forEach(function (r) { settle(r); S.byId[r.id] = r; });
+      Object.keys(d.country_crops).forEach(function (iso) { d.country_crops[iso].forEach(settle); });
       /* wording never costs the reader the data */
       try { d.regions.forEach(function (r) { plain(r, r.crop); }); Object.keys(d.country_crops).forEach(function (iso) { d.country_crops[iso].forEach(function (x) { plain(x, x.crop); }); }); } catch (e) { console.warn('[FoodShield] crop wording failed', e); }
       return d;
@@ -93,8 +100,8 @@
     if (!row) return '';
     var lv = lvOf(row), b = basisOf(row);
     var mark = b === 'none' ? 'no reading' : b === 'observed' ? 'observed' : b === 'published' ? 'published, not scored' : 'modelled, not scored';
-    return '<span class="fscrop-chip is-' + esc(lv) + '" style="display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:3px;font-size:12px;line-height:1.5;background:' + COLOUR[lv] + '22;border:1px solid ' + COLOUR[lv] + ';color:inherit" title="' + esc(WORD[lv] + ' (' + mark + ')') + '">' +
-      '<i style="width:7px;height:7px;border-radius:50%;background:' + COLOUR[lv] + ';display:inline-block"></i>' + esc(WORD[lv]) +
+    return '<span class="fscrop-chip is-' + esc(lv) + '" style="display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:3px;font-size:12px;line-height:1.5;background:' + COLOUR[lv] + '22;border:1px solid ' + COLOUR[lv] + ';color:inherit" title="' + esc(stateText(row) + ' (' + mark + ')') + '">' +
+      '<i style="width:7px;height:7px;border-radius:50%;background:' + COLOUR[lv] + ';display:inline-block"></i>' + esc(row.state ? STATE[row.state] : WORD[lv]) +
       '<span style="opacity:.7;font-size:11px">' + (b === 'none' ? '' : b === 'observed' ? 'obs' : b === 'published' ? 'pub' : 'mod') + '</span></span>';
   }
   function line(row) {
@@ -183,6 +190,6 @@
   }
   window.FSCrop = { load: load, country: country, crop: crop, region: region, chip: chip, line: line, card: card, meta: meta, stale: stale,
                     links: links, linksHtml: linksHtml, cropLink: cropLink, commodityKey: commodityKey, cropOf: cropOf, cropsOf: cropsOf, linkedCommodities: function () { return Object.keys(FROM_COMMODITY).filter(function (k) { return k !== 'cassava'; }); },
-                    levels: ['alert', 'warning', 'watch', 'none', 'no_data'], colour: COLOUR, word: WORD,
+                    levels: ['alert', 'warning', 'monitor', 'watch', 'none', 'no_data'], stateText: stateText, colour: COLOUR, word: WORD,
                     error: function () { return S.err; }, data: function () { return S.data; } };
 })();

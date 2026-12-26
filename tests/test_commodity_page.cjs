@@ -1,7 +1,8 @@
 // The Commodities tab on the real data files: levels, El Niño labels, export shares, buyers. Run: node tests/test_commodity_page.cjs
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
 const J = f => JSON.parse(fs.readFileSync('data/' + f + '.json', 'utf8'));
-const file = J('crop_signals'), cs = Object.assign(file.data, { _meta: file._meta }), tm = J('trade_matrix');
+const file = J('crop_signals'); require('./levels.cjs').ready(file.data);
+const cs = Object.assign(file.data, { _meta: file._meta }), tm = J('trade_matrix');
 const html = fs.readFileSync('index.html', 'utf8');
 const META = vm.runInNewContext(/const COMMODITY_META = (\[[\s\S]*?\n\]);/.exec(html)[1]);
 const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, textContent: '' });
@@ -13,15 +14,15 @@ ctx.CC_NAME = names;
 for (const f of ['fs-crop-signal', 'fs-effect', 'cmd-page', 'cmd-chart', 'cmd-risk', 'cmd-detail']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
 ctx.FSCrop.load = () => Promise.resolve(cs);
 let passed = 0; const test = (n, fn) => { fn(); passed++; console.log('ok - ' + n); };
-const ORD = { alert: 0, warning: 1, watch: 2 };
+const ORD = { alert: 0, warning: 1, monitor: 2, watch: 3 };
 (async () => {
   Object.assign(ctx.FSCrop, { data: () => cs, region: id => cs.regions.find(r => r.id === id), country: i => cs.country_crops[i] || [], crop: k => { const regs = cs.regions.filter(r => r.crop === k); if (!regs.length) return null; const n = {}; regs.forEach(r => { n[r.level] = (n[r.level] || 0) + 1; }); return { key: k, level_counts: n }; } });
   await ctx.CmdPage.ensure();
   const K = ctx.CmdKit, D = ctx.CmdDetail, rows = K.all().map(m => K.row(m)), by = k => rows.find(r => r.m.dataKey === k);
   test('a country stands at its worst region, and keeps the national level beside it', () => {
     rows.filter(r => r.sup).forEach(r => r.sup.rows.forEach(x => {
-      const worst = Math.min(ORD[x.national], ...x.regions.map(id => ORD[cs.regions.find(g => g.id === id).level] ?? 9));
-      assert.equal(ORD[x.level], worst, x.iso + ' ' + x.crop);
+      const worst = Math.min(ORD[x.national] ?? 9, ...x.regions.map(id => ORD[cs.regions.find(g => g.id === id).level] ?? 9));
+      assert.equal(ORD[x.level] ?? 9, worst, x.iso + ' ' + x.crop);
     }));
   });
   test('an El Niño figure for all cereals is never shown as the crop\'s own', () => rows.filter(r => r.enso).forEach(r => assert(r.enso.regs.every(g => g.signals.enso.match !== 'cereals'), r.m.dataKey)));
@@ -35,7 +36,7 @@ const ORD = { alert: 0, warning: 1, watch: 2 };
   });
   test('the levels in the header add up, and no country has more in flagged fields than it exports', () => rows.filter(r => r.mx).forEach(r => {
     const X = D.exporters(r), A = D.atRisk(r, X);
-    assert.equal(A.show.alert + A.show.warning, A.total, r.m.dataKey);   // Watch is told beside the total, never in it
+    assert.equal(A.show.alert + A.show.warning + A.show.monitor, A.total, r.m.dataKey);   // Watch is told beside the total, never in it
     assert(A.sum <= 100.5, r.m.dataKey + ' ' + A.sum);
     X.forEach(o => assert(o.flagged <= o.share + 0.6, r.m.dataKey + ' ' + o.iso + ' ' + o.flagged + ' of ' + o.share));
   }));
@@ -55,8 +56,8 @@ const ORD = { alert: 0, warning: 1, watch: 2 };
     cs.regions.filter(g => g.level in ORD).forEach(g => assert(D.reading(g).length > 12, g.id));
   });
   test('the main level carries the most exports; a level nobody ships from never leads', () => {
-    assert.equal(K.mainLevel({ alert: 0, warning: 0.4, watch: 23 }, 'warning'), 'watch');
-    assert.equal(K.mainLevel({ alert: 0, warning: 0, watch: 0 }, 'alert'), 'alert');
+    assert.equal(K.mainLevel({ alert: 0, warning: 0.4, monitor: 0, watch: 23 }, 'warning'), 'watch');
+    assert.equal(K.mainLevel({ alert: 0, warning: 0, monitor: 0, watch: 0 }, 'alert'), 'alert');
   });
   test('every price is per MT, and a price quoted per kg is multiplied by 1,000', () => {
     const P = J('worldbank_pink_sheet').data.series;

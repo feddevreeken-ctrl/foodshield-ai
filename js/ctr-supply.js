@@ -56,7 +56,7 @@
     var R = [].concat.apply([], X.map(function (x) { return (x.regions || []).map(function (id) { return FSCrop.region(id); }); })).filter(function (g) { return g && LV[g.level]; }).sort(function (p, q) { return LV[q.level] - LV[p.level] || (q.share_of_national || 0) - (p.share_of_national || 0); });
     return { world: r.key === 'pulses' ? 0 : w, tracked: true, lv: R[0] ? R[0].level : '', where: R.slice(0, 2).map(function (g) { return CtrFlowMap.place(g).replace(/\s*\([^)]*\)/g, ''); }), more: Math.max(0, R.length - 2) };
   }
-  var LV = { watch: 1, warning: 2, alert: 3 }, capW = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var LV = { watch: 1, monitor: 2, warning: 3, alert: 4 }, capW = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
   /* 26 Dec 2026 (owner: "very cluttered"): the bar names the main partners; one short line under it says what is unusual and opens the rest. */
   function row(c, r, M, W) {
     if (r.low) W -= 92;   /* the bar stops short of the full width: how much is missing is not known */

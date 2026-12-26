@@ -1,8 +1,8 @@
 /* js/fs-evidence.js: every cause in data/crop_signals.json reaches the reader, with the numbers of its own sentence. Run: node tests/test_evidence.cjs */
-const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const root = path.join(__dirname, '..'), d = JSON.parse(fs.readFileSync(path.join(root, 'data/crop_signals.json'), 'utf8')).data;
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), L = require('./levels.cjs');
+const root = path.join(__dirname, '..'), d = L.ready(JSON.parse(fs.readFileSync(path.join(root, 'data/crop_signals.json'), 'utf8')).data);
 const ctx = vm.createContext({ console, document: { getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {} }), head: { appendChild() {} }, addEventListener() {}, documentElement: { style: { setProperty() {} } } } });
-ctx.window = ctx; ctx.FSCrop = { data: () => d, word: {}, region: i => d.regions.find(r => r.id === i), country: i => d.country_crops[i] || [], commodityKey: c => c };
+ctx.window = ctx; ctx.FSCrop = { data: () => d, word: L.WORD, region: i => d.regions.find(r => r.id === i), country: i => d.country_crops[i] || [], commodityKey: c => c };
 for (const f of ['fs-effect.js', 'fs-evidence.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f), 'utf8'), ctx);
 const V = ctx.FSEvidence, E = ctx.FSEffect;
 let n = 0; const ok = (t, c, x) => { assert(c, t + (x ? ': ' + x : '')); n++; console.log('ok ' + t); };
@@ -16,7 +16,11 @@ ok('modelled soil is drawn as modelled', V.read('Root-zone soil 15% drier than n
 const odd = V.read('Locusts <b>seen</b> on 4 farms');
 ok('an unknown sentence is shown whole and escaped', V.rowsHtml([odd], 'watch').includes('Locusts &lt;b&gt;seen&lt;/b&gt; on 4 farms'));
 
-const flagged = d.regions.filter(r => /^(alert|warning|watch)$/.test(r.level)), bad = [];
+const wb = V.top({ level: 'monitor', chance: {}, reason: 'Apr-Nov 2026: rain and soil water fell 333 mm short of the 1228 mm the sugarcane needs; 117 mm short is usual. Only 1 of 30 years in 1991-2020 was as dry or drier in these months. The harvest of Dec 2026-May 2027 is the one that can suffer. From space the plants do not look weaker than usual. Not a warning: past harvests hold only 8 such dry spells, too few to show how often a poor crop follows.' });
+ok('a year-round water balance is one row with its normal', wb.rows.length === 1 && wb.rows[0].a === 333 && wb.rows[0].b === 117 && /Dec 2026-May 2027/.test(wb.rows[0].n), JSON.stringify(wb));
+const nc = { level: 'monitor', chance: {}, reason: "The plants are weaker than in 95% of years for this week; less rain than usual, and less than the crop uses. Not yet confirmed by a second reading. Only 80 mm of rain in the last 30 days against a normal 192 mm; maize harvest Feb-Mar 2027." };
+ok('"less rain than usual" gives way to the clause with the numbers, and the step note stands apart', V.top(nc).rows.length === 2 && V.held(nc) === 'Not yet confirmed by a second reading.', JSON.stringify(V.top(nc)));
+const flagged = d.regions.filter(r => /^(alert|warning|monitor|watch)$/.test(r.level)), bad = [];
 flagged.forEach(r => {
   const t = V.top(r); if (!t) return;
   const h = V.rowsHtml(t.rows, r.level);
@@ -25,5 +29,5 @@ flagged.forEach(r => {
 });
 ok('all ' + flagged.length + ' flagged regions read cleanly and add no number', !bad.length, bad.slice(0, 5).join('; '));
 const high = flagged.filter(r => r.level !== 'watch' && !V.top(r)).map(r => r.id);
-ok('every Alert and Warning names a cause', !high.length, high.join(', '));
+ok('every region at Monitor or higher names a cause', !high.length, high.join(', '));
 console.log(n + ' evidence checks passed');

@@ -1,11 +1,11 @@
 // The shared effect rows, the exposure table and the gap presets on the real crop file. Run: node tests/test_crop_effect_views.cjs
-const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
-const file = JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')), d = Object.assign(file.data, { _meta: file._meta });
+const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict'), L = require('./levels.cjs');
+const file = JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')), d = Object.assign(L.ready(file.data), { _meta: file._meta });
 let old = false;
 const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, textContent: '' });
 const ctx = vm.createContext({ console, document: { getElementById: () => null, createElement: el, head: el(), addEventListener() {}, documentElement: { style: { setProperty() {} } } } });
 ctx.window = ctx;
-ctx.FSCrop = { data: () => d, stale: () => old, word: { alert: 'Alert', warning: 'Warning', watch: 'Watch' }, region: id => d.regions.find(r => r.id === id), country: i => d.country_crops[i] || [] };
+ctx.FSCrop = { data: () => d, stale: () => old, word: L.WORD, region: id => d.regions.find(r => r.id === id), country: i => d.country_crops[i] || [] };
 for (const f of ['fs-effect', 'fs-exposed']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), ctx);
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok - ' + name); };
@@ -38,19 +38,17 @@ test('links to the gap tool open the right harvest in a new tab too', () => asse
 test('the export share split by region level adds up to the country share', () => {
   for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.monitor + b.watch - ctx.FSEffect.stakeAll(x)) < 1e-6, x.iso + ' ' + x.crop); }
 });
-test('exports at stake count Warning and Alert only, and page and file agree', () => {
-  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x), s = ctx.FSEffect.stake(x); assert(Math.abs(b.alert + b.warning - s) <= 0.6, `${x.iso} ${x.crop} ${b.alert + b.warning} ${s}`); }
+test('exports at stake count Monitor and higher only, and page and file agree', () => {
+  for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x), s = ctx.FSEffect.stake(x); assert(Math.abs(b.alert + b.warning + b.monitor - s) <= 0.6, `${x.iso} ${x.crop} ${b.alert + b.warning + b.monitor} ${s}`); }
 });
 test('every column of the effect table has text', () => {
   for (const x of ctx.FSEffect.all().slice(0, 200)) assert.doesNotMatch(html(x), /\b(null|undefined|NaN)\b/, x.iso + ' ' + x.crop);
 });
-test('the record is shown only for what the replay tested', () => {
+test('no old record is shown, and a Monitor says it is not confirmed', () => {
   const x = ctx.FSEffect.all()[0], say = (crop, families, level = 'warning') => ctx.FSEffect.means(x, { flagged: true, region: { crop, level, score: { families } } });
-  if (!d.track_record) return assert.doesNotMatch(say('wheat', ['rain', 'veg']), /How often right/);   // replaced by data.ladder_record on 2026-12-26: without a record the row falls away
-  assert.match(say('wheat', ['rain', 'veg']), /ended more than 5% below trend/);
-  assert.match(say('wheat', ['rain', 'soil']), /Not tested: this level rests partly on dry or wet soil/);
-  assert.match(say('rice', ['rain']), /No proven record/);
-  assert.doesNotMatch(say('wheat', ['rain'], 'watch'), /How often right/);
+  assert(!d.track_record);   // replaced by data.ladder_record on 2026-12-26, told once on Early warning
+  assert.doesNotMatch(say('wheat', ['rain', 'veg']), /How often right/);
+  assert.match(say('wheat', ['rain'], 'monitor'), /under stress, but a second reading has not confirmed it yet/);
 });
 test('a country dry in one region and wet in another names both', () => {
   const keep = ctx.FSCrop.region, R = { a: { level: 'warning', place: 'North', share_of_national: 0.4, driver: { side: 'dry' } }, b: { level: 'watch', place: 'South', share_of_national: 0.3, driver: { side: 'flood' } }, c: { level: 'none', place: 'East', share_of_national: 0.3, driver: { side: 'wet' } } };
@@ -65,7 +63,8 @@ test('a country dry in one region and wet in another names both', () => {
     fetch: async () => ({ ok: true, json: async () => JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')) }) });
   c2.window = c2; vm.runInContext(fs.readFileSync('js/fs-crop-signal.js', 'utf8'), c2);
   const got = await c2.FSCrop.load(), raw = JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')).data;
-  assert.deepEqual(got.regions.map(r => r.id + r.level), raw.regions.map(r => r.id + r.level));
+  assert.deepEqual(got.regions.map(r => r.id + (r.state || r.level)), raw.regions.map(r => r.id + r.level));   // a season state is kept beside the row, its level reads "none"
+  assert(got.regions.every(r => r.level in L.RANK)); assert(Object.values(got.country_crops).flat().every(r => r.level in L.RANK));
   assert(!got.regions.some(r => /sugar_?beet|potato|cassava/.test(r.crop) && /\bflowering\b/.test(r.reason || '')), 'a root crop is judged "at flowering"');
   assert(!got.regions.some(r => /m3\/m3 at 0-100 cm/.test(r.reason || '') && /[Rr]oot-zone soil (dry|wet) \([\d.]+ m3/.test(r.reason) && !/normal/.test(r.reason)));
   passed++; console.log('ok - wording on load keeps every region and level'); console.log(passed + ' passed');

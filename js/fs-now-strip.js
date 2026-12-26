@@ -70,8 +70,8 @@
      the worst growing regions), "Also moving" (the events) and the selects. 2026-12-25: plain text, no boxed
      chips; the crop count stays in the link's title, so the bar counts one thing, growing regions.
      Counts are crop_signals regions[] (the boxes the map draws); the crop count comes from fsFlaggedHarvests(). */
-  var ORD = { alert: 3, warning: 2, watch: 1 };
-  var WORD = { alert: 'Alert', warning: 'Warning', watch: 'Watch' };
+  var ORD = { alert: 4, warning: 3, monitor: 2, watch: 1 };
+  var WORD = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch' };
   var cropWord = function (r) { return String(r.crop_label || r.crop || '').replace(/_/g, ' ').replace(/^corn$/, 'maize'); };
   var cap = function (s) { return String(s || '').replace(/^./, function (c) { return c.toUpperCase(); }); };
   /* "East Java" from "East Java"; "Johor" from "Johor, Peninsular Malaysia"; no bracketed method text. */
@@ -136,15 +136,15 @@
         var R = (d && d.regions) || [], f = fsFlaggedHarvests(d);
         if (R.length && !f) { note(worstSlot, 'No growing region is flagged.'); return; }
         if (!R.length) { warn('answer', 'no regions in crop_signals'); note(worstSlot, 'The crop levels did not load.'); return; }
-        var hit = R.filter(function (r) { return r && ORD[r.level]; }), n = { alert: 0, warning: 0, watch: 0 };
+        var hit = R.filter(function (r) { return r && ORD[r.level]; }), n = { alert: 0, warning: 0, monitor: 0, watch: 0 };
         hit.forEach(function (r) { n[r.level]++; });
-        var firm = n.alert + n.warning;   /* Watch is an early reading: shown beside the count, not in it */
+        var firm = n.alert + n.warning + n.monitor;   /* Watch is an early reading: shown beside the count, not in it */
         line.textContent = '';
         var top = el('div', 'fsn-top');
-        var a = tabLink('warning', 'fsn-big', firm + ' of ' + R.length + ' growing regions at Warning or Alert, ' + n.watch + ' more on Watch. All levels: ' + f.n + ' ' + plural(f.n, 'crop', 'crops') + ' (one crop in one country) in ' +
+        var a = tabLink('warning', 'fsn-big', firm + ' of ' + R.length + ' growing regions under stress (Monitor or higher), ' + n.watch + ' more on Watch. All levels: ' + f.n + ' ' + plural(f.n, 'crop', 'crops') + ' (one crop in one country) in ' +
           f.countries + ' ' + plural(f.countries, 'country', 'countries') + '. As of ' + f.asOf + '. Source: FoodShield crop signals (data/crop_signals.json). Open Early warning.');
         a.appendChild(el('span', 'fsn-n', String(firm)));
-        a.appendChild(document.createTextNode(' growing ' + plural(firm, 'region', 'regions') + ' at Warning or Alert'));
+        a.appendChild(document.createTextNode(' growing ' + plural(firm, 'region', 'regions') + ' under stress'));
         top.appendChild(a);
         var tags = el('span', 'fsn-tags');
         if (window.FSWarnMap && FSWarnMap.levels) tags.innerHTML = FSWarnMap.levels(n);   /* counts and fixed words only */

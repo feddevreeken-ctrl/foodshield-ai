@@ -6,7 +6,7 @@
    Called from openPanel() in index.html: FSCtryPanel.render(c). */
 (function () {
   'use strict';
-  var RANK = { alert: 3, warning: 2, watch: 1, none: 0, unmonitored: -1 };
+  var RANK = { alert: 4, warning: 3, monitor: 2, watch: 1, none: 0, unmonitored: -1 };
   var LABELS = ['Staple import dependence', 'Supplier concentration', 'Production trend', 'Food inflation', 'Climate volatility',
     'Conflict / logistics', 'Supply-chain exposure', 'Economic access', 'Grain reserve buffer'];
   var esc = function (s) { return (typeof _escFeed === 'function') ? _escFeed(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };

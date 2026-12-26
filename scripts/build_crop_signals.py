@@ -1299,6 +1299,8 @@ def main() -> int:
                          "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid), "closed": closed,
                          "veg_day": date.fromisoformat(sig["vhi"]["as_of"][:10]) if rows else None})
         lvl = lad["level"]
+        dirn = direction(sst, sig, fam, crop)
+        used, used_dir = used_by(lad, sig, fam, dirn)
         if tested:
             y, m = map(int, ch["read_to"].split("-"))   # the reading stops at harvest start: its own month, not today's week
             ch["as_of"] = min(sig["vhi"]["as_of"][:10], (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat())
@@ -1326,10 +1328,10 @@ def main() -> int:
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": None if other else sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(in_field(base, date(today.year, m, 15)), date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": False, "direction": direction(sst, sig, fam, crop),
+            "score": {"observed": strength(fam), "families": used, "modelled_agrees": modelled, "lifted": False, "direction": used_dir,
                       "one_signal": lad["one_signal"] if lad["one_signal"] is not None else bool(lad["step"]) and len(kinds(fam)) == 1},
             "driver": ({"side": lad["hazard"], "stage_label": "earlier months", "tested": None, "when": "earlier", "say": PERENNIAL_SAY[lad["hazard"]]} if lad["step"] else None) if lad["phase"]
-            else driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
+            else used_driver(lad, driver_of(sig, fam, dirn, full) if fam else None, CS.STAGE_WORD.get(sig.get("stress_stage")) or st),
             "vhi_series": chance_series(veg, rid, iso, copies, vcache) if sig["vhi"].get("basis") == "observed" else None,
             "signals": sig, "reason": ladder_reason(lad, "" if lad["phase"] else reason(crop, sst, sig, fam, rule, harvest, False, raw == "dormant", lad["route"] != "C" and raw != "dormant"), st == "off season"), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
@@ -1434,17 +1436,36 @@ def unmonitored(cals, regions):
     return out
 
 
+def used_by(lad, sig, fam, dirn):
+    """(families, direction): the readings that carry the step, so the page marks those and not what the older rule fired on."""
+    if not lad["step"] or lad["phase"] is None and not lad["step_reason"]:      # no step, or winter rest, which reads the older signals
+        return sorted(fam), dirn
+    if lad["phase"]:                                                            # months of rain against the need of the crop, no reading of today
+        return [], lad["hazard"]
+    t = lad["step_reason"]
+    got = {k for k, words in (("veg", r"weaker than in|chance"), ("rain", "less rain|dry spell|too much water"), ("heat", "heat limit"), ("cold", "cold limit")) if re.search(words, t)}
+    return sorted(got), {"hot": "dry", "plants": None}.get(lad["hazard"], lad["hazard"])
+
+
+def used_driver(lad, old, stage_word):
+    """The older driver where it names the same hazard (or only the plants are weak); else a plain one for the hazard of the step."""
+    side = lad["hazard"]
+    if not lad["step"] or side in (None, "plants") or old and old["side"] == side:
+        return old
+    return {"side": side, "stage_label": stage_word, "tested": None, "say": GENERIC[side], "source": None, "url": None, "when": "now"}
+
+
 def ladder_reason(lad, text, off=False):
     """The reason of the step first, then what the readings say."""
     if lad["level"] == "season_result":
-        text = re.sub(r"^(No stress signal|Off season)[^;.]*[;.] ?", "", text)
+        text = re.sub(r"^(No stress signal|Off season).*?[;.](?=\s|$)\s*", "", text)      # a decimal point does not end the sentence
         if off:                                        # the harvest named at the end is the next one, not the one this result is about
             text = re.sub(r"[^;.]* harvest ([A-Z][a-z]{2}[^;.]*\.)$", r" the next harvest is \1", text).strip()
         return f"Season result, estimated: {CL.WORD[lad['result']]} when the harvest began. " + text[:1].upper() + text[1:]
     if lad["held_from"]:
         return f"No new reading; the level of {day_text(lad['held_from'])} stands for up to 21 days. " + text
     if lad["step"]:
-        text = re.sub(r"^No stress signal[^;.]*[;.] ?", "", text)
+        text = re.sub(r"^No stress signal.*?[;.](?=\s|$)\s*", "", text)
         text = text[:1].upper() + text[1:]
     return " ".join(x for x in (lad["step_reason"], text) if x)
 
@@ -1522,7 +1543,7 @@ def add_effects(cc, regions, vcache, cals, today, names, problems):
                                     top["driver"] if flagged else None, price,
                                     [] if wp else CE.routes(iso, raw, {t["iso"] for t in (sells or {}).get("top") or []}, flows, watch), names,
                                     {"harvest": x["next_harvest"], "from": top["harvest_from"], "months": top["harvest_in_months"], "stage": top["stage"]},
-                                    sum(r["share_of_national"] or 0 for r in rs if RANK[r["level"]] >= RANK["warning"]))
+                                    sum(r["share_of_national"] or 0 for r in rs if RANK[r["level"]] >= RANK["monitor"]))
             x["cause"] = (top["driver"] or {}).get("say") if flagged else None
             wp_ = _num((x["effect"].get("exports") or {}).get("world_pct"))
             for r in flagged:   # orders the flagged regions of one level: the part of world exports that stands there, by area

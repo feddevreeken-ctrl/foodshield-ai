@@ -12,7 +12,7 @@
     var d = new Date((s.length === 7 ? s + '-01' : s.slice(0, 10)) + 'T00:00:00Z'); if (isNaN(d)) return s;
     return (s.length === 7 ? '' : d.getUTCDate() + ' ') + MON[d.getUTCMonth()] + (s.length === 7 ? ' ' + d.getUTCFullYear() : '');
   };
-  var ORD = { alert: 0, warning: 1, watch: 2, none: 3, no_data: 4 }, FLAG = { alert: 1, warning: 1, watch: 1 };
+  var ORD = { alert: 0, warning: 1, monitor: 2, watch: 3, none: 4, no_data: 5 }, FLAG = { alert: 1, warning: 1, monitor: 1, watch: 1 };
   var SENS = { planting: 1, growing: 1, 'grain fill': 1 };
   var cap = function (s) { return String(s || '').replace(/^./, function (c) { return c.toUpperCase(); }); };
   var sgn = function (v, dp) { return (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(dp || 0); };

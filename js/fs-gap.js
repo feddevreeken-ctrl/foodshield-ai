@@ -7,7 +7,7 @@
                          data {row, matrix, psd, country(iso)} (each defaults to the page globals) */
 (function () {
   'use strict';
-  var LV = { alert: 3, warning: 2, watch: 1 };
+  var LV = { alert: 4, warning: 3, monitor: 2, watch: 1 };
   /* crop-monitor crop -> trade matrix key (mirrors TRADE in scripts/_crop_effect.py) */
   var KEY = { maize: 'maize', corn: 'maize', wheat: 'wheat', rice: 'rice', soybeans: 'soybeans', barley: 'barley', sorghum: 'sorghum', millet: 'millet',
     palm_oil: 'palmoil', sugarcane: 'sugar', coffee: 'coffee', cocoa: 'cocoa', tea: 'tea', bananas: 'bananas', potatoes: 'potatoes',

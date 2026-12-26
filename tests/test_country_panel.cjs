@@ -2,17 +2,17 @@
    data/crop_signals.json the headline, level and bars agree with the region report, and nothing is said that the row does not carry.
    Run: node tests/test_country_panel.cjs */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), d = JSON.parse(read('data/crop_signals.json')).data;
+const L = require('./levels.cjs'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), d = L.ready(JSON.parse(read('data/crop_signals.json')).data);
 const node = () => ({ style: {}, setAttribute() {}, appendChild() {} });
 const ctx = vm.createContext({ console: { log() {}, warn() {} }, setTimeout() {}, URL, fetch: () => new Promise(() => {}), document: { readyState: 'loading', getElementById: () => null, createElement: node, head: { appendChild() {} }, addEventListener() {}, documentElement: { style: { setProperty() {} } } } });
 ctx.window = ctx; ctx.addEventListener = () => {};
 const R = {}; d.regions.forEach(r => { R[r.id] = r; });
 const names = {}; d.regions.forEach(r => { names[r.iso] = r.country; });
 ctx.byISO = i => ({ iso: i, name: names[i] || i, fdrs: 40, c: null });
-ctx.FSCrop = { data: () => d, word: { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag', no_data: 'No data' }, colour: { alert: 1, warning: 1, watch: 1, none: 1 }, region: i => R[i], country: i => d.country_crops[i] || [], commodityKey: c => c, cropLink: (c, l) => l, linksHtml: () => '' };
+ctx.FSCrop = { data: () => d, word: L.WORD, stateText: L.stateText, colour: { alert: 1, warning: 1, monitor: 1, watch: 1, none: 1 }, region: i => R[i], country: i => d.country_crops[i] || [], commodityKey: c => c, cropLink: (c, l) => l, linksHtml: () => '' };
 for (const f of ['fs-effect.js', 'fs-sat-crops.js', 'fs-evidence.js', 'fs-region-view.js', 'fs-country-report.js', 'fs-now-strip.js']) vm.runInContext(read('js/' + f), ctx);
 let n = 0; const ok = (t, bad) => { assert(!bad.length, t + ': ' + bad.slice(0, 5).join('; ')); n++; console.log('ok ' + t); };
-const ORD = { alert: 3, warning: 2, watch: 1, none: 0, no_data: -1 }, S = ctx.FSSatCrops, V = ctx.FSEvidence, bare = h => h.replace(/<[^>]*>/g, '');
+const ORD = L.RANK, S = ctx.FSSatCrops, V = ctx.FSEvidence, bare = h => h.replace(/<[^>]*>/g, '');
 const isos = Object.keys(d.country_crops).filter(i => d.country_crops[i].length), out = {};
 isos.forEach(i => { out[i] = ctx.FSCountryReport.html(i, { cname: names[i] || i, ew: null }); });
 
@@ -25,7 +25,7 @@ const said = r => Object.assign({}, r, { reason: ctx.FSEffect.noChance(r.reason)
 ok('its headline and bars are those of the region report', flagged.filter(i => {
   const r = lead(i), t = V.top(said(r)); if (!t) return true;
   return !out[i].top.includes(V.rowsHtml(t.rows, r.level)) || !ctx.FSRegionView.html(r, {}).includes(V.rowsHtml(t.rows, r.level)) || !bare(out[i].top).toLowerCase().includes(t.head.toLowerCase().replace(/&/g, '&amp;')) ; }));
-ok('a level held below its readings says why', flagged.filter(i => { const r = lead(i); return !r.chance.tested && ORD[r.rule_level] > ORD[r.level] && !/The readings (alone|and the models together) reach/.test(out[i].top); }));
+ok('a step that waits for a second reading, or cannot go higher, says so', flagged.filter(i => { const r = lead(i), t = /Not yet confirmed by a second reading|Better at this reading|no proven record for this crop or country/.exec(r.reason); return t && !out[i].top.includes(t[0]); }));
 const buyers = i => { const h = out[i].top, k = h.indexOf('largest buyers'); return k < 0 ? '' : h.slice(k, h.indexOf('</p>', h.indexOf('frv-meta', k))); };
 const part = isos.filter(i => /full list of buyers is not on record/.test(buyers(i)));
 ok('an incomplete list of buyers (' + part.length + ' countries) gives volumes and no shares of the exports', part.length ? part.filter(i => /<b>\d+%<\/b>|Bar = share/.test(buyers(i)) || !/<b>[^<]*MT<\/b>/.test(buyers(i))) : ['no case found']);

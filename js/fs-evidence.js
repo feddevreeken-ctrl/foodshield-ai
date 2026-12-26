@@ -3,7 +3,7 @@
    headline and one measured row: what, the value, its normal and a bar. Nothing is worked out here that the sentence does not say;
    a sentence with an unknown shape is shown whole, so no cause can get lost.
      window.FSEvidence = { read(clause), top(region) -> { head, rows }, rowsHtml(rows), held(region) }
-   held(): why the level stands below what the readings alone reach (data.rules), so a strong cause never sits beside a Watch without a reason. */
+   held(): what the step still waits for: a second reading before it goes up, or a second better one before it comes down. */
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -11,6 +11,11 @@
   var room = function (a, b) { return 1.25 * Math.max(a, b, 1); };
   /* Each rule: the sentence, then { head: the headline, k: the row's name, v / u: value and normal in words, a / b / max: the bar, n: a note }. */
   var RULES = [
+    [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (\d+) mm short is usual(?:\. (.+))?$/i, function (m) {
+      return { head: 'The ' + m[4] + ' missed more water than usual', k: 'Water the crop missed, ' + m[1], v: m[2] + ' mm of the ' + m[3] + ' mm it needs', u: m[5] + ' mm', a: +m[2], b: +m[5], max: +m[3], n: m[6] || '' }; }],
+    [/^the (plants|plant cover around the fields)(?: is| are)? (?:is |are )?weaker than in (\d+)% of years for this week(, and weak four weeks ago too)?$/i, function (m) {
+      return { head: 'The plants are weaker than usual' + (m[3] || ''), k: m[1] === 'plants' ? 'Plant health this week' : 'Plant cover around the fields this week', v: 'lower than ' + m[2] + '% of years', rank: 100 - m[2], n: ['greenest', 'weakest'] }; }],
+    [/^more heat-limit days than (\d+)% of past seasons$/i, function (m) { return { head: 'More hot days than usual', k: 'Days above the crop\'s heat limit', v: 'more than ' + m[1] + '% of seasons' }; }],
     [/^(very|unusually) (dry|wet) (.+?): (\d+) mm of rain in the 30 days to (.+?) against a normal (\d+) mm(?:, (.+))?$/i, function (m) {
       return { head: cap(m[1]) + ' ' + m[2] + ' ' + m[3] + (m[7] ? ', ' + m[7] : ''), k: 'Rain, 30 days to ' + m[5], v: m[4] + ' mm', u: m[6] + ' mm', a: +m[4], b: +m[6], max: room(+m[4], +m[6]), n: cap(m[1]) + ' ' + m[2] + ' ' + m[3] + (m[7] ? ', ' + m[7] : '') }; }],
     [/^(only|under) (\d+) mm of rain in the last 30 days against a normal (\d+) mm(?:, as dry as this (.+))?$/i, function (m) {
@@ -55,7 +60,7 @@
     return { head: c.pct > c.usual_pct ? 'A poor harvest is ' + (c.pct - c.usual_pct < 10 ? 'a little ' : '') + 'more likely than usual' : 'No clear stress signal, but this crop often fails here', rows: [] };
   }
   function top(r) {
-    var E = window.FSEffect, c = (E && E.clauses ? E.clauses(r.reason) : []).filter(function (t) { return !NOT.test(t); }); if (!c.length) return byChance(r);
+    var E = window.FSEffect, c = (E && E.clauses ? E.clauses(r.reason) : []).filter(function (t) { return !NOT.test(t); }); if (!c.length) return byChance(r) || (/better/i.test(held(r)) ? { head: 'The latest reading is better', rows: [] } : null);
     var rows = c.map(read), h = rows[0].head;
     /* The headline already says when the rain failed, so its row does not say it again. */
     if (rows[0].n === h) rows[0].n = '';
@@ -70,19 +75,9 @@
       return '<li><div class="fev-h"><span>' + esc(x.k) + '</span>' + (x.v ? '<span><b>' + esc(x.v) + '</b>' + (x.u ? ', normal ' + esc(x.u) : '') + '</span>' : '') + '</div>' + bar + (!rank && x.n ? '<p>' + esc(x.n) + '.</p>' : '') + '</li>';
     }).join('') + '</ul>' : '';
   }
-  var RANK = { none: 0, watch: 1, warning: 2, alert: 3 };
-  function held(r) {
-    var c = r.chance || {}, u = c.usual_pct, W = window.FSCrop && FSCrop.word || {}, p = window.FSEffect && FSEffect.pctWord ? FSEffect.pctWord(c.pct) : c.pct + '%';
-    var REACH = (r.score || {}).lifted ? 'The readings and the models together reach ' : 'The readings alone reach ';   /* lifted: a forecast, drought index or El Niño effect added a step */
-    if (c.tested) {
-      if (r.level === 'watch' && c.level === 'none' && /^(warning|alert)$/.test(r.rule_level)) return REACH + W[r.rule_level] + '. The chance worked out from past seasons is ' + (u != null && c.pct <= u ? 'not above usual' : 'only a little above usual') + ', so the level is held at Watch.';
-      if (r.level === 'watch' && c.level === 'watch' && u != null && c.pct <= u) return 'This crop often fails here, so ' + p + ' is enough for Watch even though it is not above usual.';
-      return '';
-    }
-    if (!(RANK[r.rule_level] > RANK[r.level])) return '';
-    var why = c.why === 'too_early' ? 'Harvest is more than four months away, too early to say what they mean for it' : c.why === 'no_skill_crop' ? 'Past flags on this crop did no better than the usual chance' : '';
-    return REACH + W[r.rule_level] + '. ' + (why ? why + ', so the level stops at ' + W[r.level] + '.' : 'The level stops at ' + W[r.level] + ' because the chance of a poor harvest is not tested here.');
-  }
+  var RANK = { none: 0, watch: 1, monitor: 2, warning: 3, alert: 4 };
+  /* One line when the step waits for a second reading, up or down (js/fs-effect.js stepNote). */
+  function held(r) { return RANK[r.level] > 0 && window.FSEffect && FSEffect.stepNote ? FSEffect.stepNote(r) : ''; }
   window.FSEvidence = { read: read, top: top, rowsHtml: rowsHtml, held: held };
   if (typeof document === 'undefined' || !document.head) return;
   var st = document.createElement('style'); st.id = 'fs-evidence-styles';

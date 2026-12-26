@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var RANK = { alert: 3, warning: 2, watch: 1, none: 0, unmonitored: -1 };
+  var RANK = { alert: 4, warning: 3, monitor: 2, watch: 1, none: 0, unmonitored: -1 };
   var esc = function (s) { s = String(s == null ? '' : s).replace(/[\u2013\u2014]/g, '-'); return (typeof _escFeed === 'function') ? _escFeed(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var lvlWord = function (l) { return l === 'unmonitored' ? 'Not monitored' : (typeof _cnLevel === 'function' ? _cnLevel(l) : l); };
   var KIND = { sat_vhi: 'vegetation', sat_vci: 'vegetation', sat_tci: 'heat', obs_heat: 'heat', fc_heat: 'heat',
@@ -202,7 +202,7 @@
     var fl = rows.filter(function (r) { return (RANK[r.level] || 0) >= 1; });
     if (!fl.length) return 'None of the ' + rows.length + ' tracked crops is flagged (' + date + ').';
     /* Within a level the crop the world buys most of here comes first, with its share of world exports. */
-    var said = 0, parts = ['alert', 'warning', 'watch'].map(function (l) {
+    var said = 0, parts = ['alert', 'warning', 'monitor', 'watch'].map(function (l) {
       var n = fl.filter(function (r) { return r.level === l; }).map(function (r) { return { n: r.crop.toLowerCase(), s: exportShare(c.iso, r.key) }; }).sort(function (a, b) { return b.s - a.s; });
       var big = n.filter(function (x) { return x.s >= 5; }).length, keep = n.length > 3 ? Math.min(3, big) : n.length;
       var w = n.slice(0, keep).map(function (x) { return esc(x.n) + (x.s >= 5 ? ' (' + Math.round(x.s) + '%' + (said++ ? '' : ' of world exports') + ')' : ''); });

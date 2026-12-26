@@ -65,7 +65,7 @@
   function chip(iso, crop) {
     if (!window.FSCrop || !FSCrop.country || !FSCrop.colour) return null;
     var k = crop === 'corn' ? 'maize' : crop, row = (FSCrop.country(iso) || []).filter(function (r) { return r.crop === k; })[0];
-    if (!row || ['alert', 'warning', 'watch'].indexOf(row.level) < 0) return null;
+    if (!row || ['alert', 'warning', 'monitor', 'watch'].indexOf(row.level) < 0) return null;
     if (((/>(obs|mod|pub)</.exec(FSCrop.chip(row)) || [])[1] || '') !== 'obs') return null;
     var s = document.createElement('span');
     s.className = 'enso-lvchip is-' + row.level;

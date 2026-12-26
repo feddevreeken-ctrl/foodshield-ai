@@ -182,6 +182,7 @@
       more = /^No stress signal/.test(clause) || !clause ? '' : head + (rest = parts.join('; '), rest ? '; ' + esc(rest) : '') + '.';
       head = cr.dormant ? 'No sign of stress; the crop rests for winter' : cr.stage === 'off season' ? 'No crop in the field now' : 'No sign of stress' + (cr.stage ? ' during ' + esc(cr.stage) : '');
       if (cr.dormant || cr.stage === 'off season') more = '';
+      if (cr.state === 'season_result' && cr.result && cr.result !== 'none') { head = 'The last season ended at ' + esc(FSCrop.word[cr.result]) + ', by our estimate'; more = 'That is where the level stood when the harvest began. Official yields come later and can differ.'; }
     }
     var why = flag ? causes(parts) : '';
     return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
@@ -208,7 +209,7 @@
     if (v.value != null) {
       var last = h.vhi && h.vhi.points ? (h.vhi.points.filter(function (p) { return p[1] != null; }).pop() || []) : [];
       var nrm = v.normal != null ? v.normal : last[2] != null ? Math.round(last[2]) : null, nat = v.basis_scope === 'national';
-      row(fam.indexOf('veg') >= 0 && v.value < 40, 'Plant health', esc(Math.round(v.value)) + ' of 100', (nrm != null ? 'Normal ' + esc(Math.round(nrm)) + ' this week, stress under 40' : 'Stress under 40') + (nat ? '; national average' : ''),
+      row(fam.indexOf('veg') >= 0, 'Plant health', esc(Math.round(v.value)) + ' of 100', (nrm != null ? 'Normal ' + esc(Math.round(nrm)) + ' this week, stress under 40' : 'Stress under 40') + (nat ? '; national average' : ''),
         v.value, nrm, v.value < 40 ? DRY : OK, 'NOAA, ' + esc(day(v.as_of)));
     }
     if (r.basis === 'observed') {
@@ -227,7 +228,7 @@
     });
     if (d.share_warning_pct != null) row(false, 'Drought indicator', esc(d.share_warning_pct) + '% of area', 'at Warning or Alert; modelled, supports a level only', d.share_warning_pct, null, d.fired ? DRY : OK, 'Copernicus, ' + esc(day(d.as_of)));
     if (um.share_drought_pct != null) row(false, 'Drought in ' + esc(um.state), Math.round(um.share_drought_pct) + '% of the state', 'Moderate or worse; supports a level only', um.share_drought_pct, null, um.fired ? DRY : OK, 'US Drought Monitor, ' + esc(day(um.as_of)));
-    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|watch)$/.test(cr.level) ? ' Today\'s readings are not what raised the level: it comes from earlier in this season, listed above.' : '') + '</p>' : '';
+    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|monitor|watch)$/.test(cr.level) ? ' Today\'s readings are not what raised the level: it comes from the months before, listed above.' : '') + '</p>' : '';
   }
   /* The 46-day forecast bullet, the El Nino line (printed once: modelled fit, else the published sentence as written)
      and the ENSO state for the fold. Never a certainty: each says modelled or published, not a forecast. */
@@ -266,7 +267,7 @@
     var nmWhy = !cr.early_warning_row ? 'ERA5 is read only at the early-warning points' : ((ctx.d && ctx.d.eww && ctx.d.eww[cr.id] || {}).observed || {}).status === 'no_history' ? 'this point\'s ERA5 1991-2020 history is still loading (one point each 6-hour run)' : 'no ERA5 reading this run';
     var F = window.FSEffect || {}, C = window.FSSatCrops && FSSatCrops.implication ? FSSatCrops : null, said = saidOf(cr), im = C ? C.implication(said) : null, miss = [];
     if (nm.length) miss.push(nm.join(' and ') + ' (' + nmWhy + ')');
-    var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|watch)$/.test(cr.level);
+    var nx = next(cr, miss), charts = vhiBlock(h, cr, miss) + rainBlock(h, cr, miss), flag = FSCrop.colour[cr.level] && /^(alert|warning|monitor|watch)$/.test(cr.level);
     var ch = chance(cr), like = F.likeHtml ? F.likeHtml(cr) : '';
     var top = (flag && flagTop(cr, said, lvh, ch)) || (im ? answer(cr, im, lvh, flag, ch) : ch + '<p class="frv-lv">' + lvh + ' ' + esc(said.reason || '') + '</p><p class="frv-meta">Level as of ' + esc(day(cr.as_of)) + '.</p>');
     var p = s.price, price = p && p.change_pct != null ? '<b>Staple price ' + esc(sgn(p.change_pct, 1)) + '%</b> on the year. <span class="frv-meta">FAO FPMA' + (p.as_of ? ', ' + esc(day(p.as_of)) : '') + ', observed.</span>' : '';

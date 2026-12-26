@@ -1,11 +1,11 @@
 // The chance of a poor harvest on the page, on the real crop file plus made-up chance fields. Run: node tests/test_chance_views.cjs
-const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict'), { patch } = require('./chance_fixture.cjs');
-const load = () => JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')).data;
+const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict'), { patch } = require('./chance_fixture.cjs'), L = require('./levels.cjs');
+const load = () => L.ready(JSON.parse(fs.readFileSync('data/crop_signals.json', 'utf8')).data);
 const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, textContent: '' });
 function page(d) {
   const ctx = vm.createContext({ console, document: { getElementById: () => null, createElement: el, head: el(), addEventListener() {}, documentElement: { style: { setProperty() {} } } } });
   ctx.window = ctx;
-  ctx.FSCrop = { data: () => d, word: { alert: 'Alert', warning: 'Warning', watch: 'Watch' }, region: id => d.regions.find(r => r.id === id), country: i => d.country_crops[i] || [], commodityKey: c => c };
+  ctx.FSCrop = { data: () => d, word: L.WORD, region: id => d.regions.find(r => r.id === id), country: i => d.country_crops[i] || [], commodityKey: c => c };
   vm.runInContext(fs.readFileSync('js/fs-effect.js', 'utf8'), ctx);
   return ctx.FSEffect;
 }
@@ -33,7 +33,7 @@ test('each untested reason has its own sentence and no number', () => {
 });
 test('similar seasons lead with the 40, then five rows', () => {
   const h = E.likeHtml(reg());
-  assert(h.indexOf('17 of the 40 most similar past seasons ended in a poor harvest.') < h.indexOf('<table'));
+  assert(h.indexOf('17 of the 40 most similar past seasons, from all countries, ended in a poor harvest.') < h.indexOf('<table'));
   assert.equal((h.match(/<tr><td>/g) || []).length, 5); assert.match(h, /-24%/);
   assert.match(h, /A similar season does not have to end the same way\./);
 });
@@ -68,11 +68,11 @@ test('rows show the range of the tested flagged regions, or say not tested where
   assert.equal(E.rowChance(x), ''); assert.equal(E.rowChance(x, true), 'Poor harvest chance not tested');
 });
 test('the Early warning record is computed from chance_record', () => {
-  const src = fs.readFileSync('js/fs-warning.js', 'utf8'), miss = src.slice(src.indexOf('  function missText'), src.indexOf('  /* The record beside the answer')), fn = miss + src.slice(src.indexOf('  function recordHtml'), src.indexOf('  function renderCropList'));
+  const src = fs.readFileSync('js/fs-warning.js', 'utf8'), miss = src.slice(src.indexOf('  function missText'), src.indexOf('  /* The record of the flags, on the same scale')), fn = miss + src.slice(src.indexOf('  function recordHtml'), src.indexOf('  function trustHtml'));
   const h = new Function('R', "const esc=String, cap=s=>s, fmtDate=String, FSCrop={crop:()=>null};" + fn + 'return recordHtml(R);')(d.chance_record);
   assert.match(h, /poor <b>47 times in 100<\/b>\. In those same regions 29 is usual\./);
   assert.doesNotMatch(h, /22 is usual|Usual is 22/);
-  assert.match(h, /About 7 in 10 poor harvests got no flag\./);
+  assert.match(h, /About 7 in 10 poor harvests came without a Warning or Alert\./);
   // with the record split by size of loss, the page says what the levels catch of the large losses
   const m = new Function('R', miss + 'return missText(R);')({ caught_pct: 28, by_loss: [{ from_pct: 20, to_pct: 30, flag_pct: 25, watch_pct: 19 }, { from_pct: 20, to_pct: 100, flag_pct: 37, watch_pct: 18 }] });
   assert.equal(m, 'Of harvests more than 20% below normal, 37 in 100 had a Warning or Alert a month before, 18 a Watch and 45 nothing.');

@@ -3353,10 +3353,11 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 /* 2026-12-16: early-warning level colours come from the one site palette, FSCrop.colour (js/fs-crop-signal.js), which
    sets --lv-* on :root at load. These defaults match it (ordinal ramp, dataviz validator --ordinal on dark: PASS).
    The -ink steps are the level hue lifted toward white so text on the 20% tint clears 4.5:1. */
-:root { --lv-alert:#d0402f; --lv-warning:#e8703a; --lv-watch:#e8c25a; --lv-none:#8a887e; --lv-no_data:#6b6b6b;
-  --lv-alert-ink:color-mix(in srgb, var(--lv-alert) 62%, #fff); --lv-warning-ink:color-mix(in srgb, var(--lv-warning) 75%, #fff); --lv-watch-ink:var(--lv-watch); }
+:root { --lv-alert:#d0402f; --lv-warning:#e8703a; --lv-monitor:#eb9540; --lv-watch:#e8c25a; --lv-none:#8a887e; --lv-no_data:#6b6b6b;
+  --lv-alert-ink:color-mix(in srgb, var(--lv-alert) 62%, #fff); --lv-warning-ink:color-mix(in srgb, var(--lv-warning) 75%, #fff); --lv-watch-ink:var(--lv-watch); --lv-monitor-ink:color-mix(in srgb, var(--lv-monitor) 80%, #fff); }
 .ew-chip.is-alert { background:color-mix(in srgb, var(--lv-alert) 20%, transparent); color:var(--lv-alert-ink); }
 .ew-chip.is-warning { background:color-mix(in srgb, var(--lv-warning) 18%, transparent); color:var(--lv-warning-ink); }
+.ew-chip.is-monitor { background:color-mix(in srgb, var(--lv-monitor) 16%, transparent); color:var(--lv-monitor-ink); }
 .ew-chip.is-watch { background:color-mix(in srgb, var(--lv-watch) 14%, transparent); color:var(--lv-watch-ink); }
 .ew-list { border-top:1px solid var(--b1); }
 .ew-row { border-bottom:1px solid var(--b1); }
@@ -3429,7 +3430,7 @@ a.fs-ent:hover, a.fs-ent:focus-visible { color:var(--accent); text-decoration-co
 .mb-tbl td.n { font-family:Geist, sans-serif; font-variant-numeric: tabular-nums; color:var(--t1); white-space:nowrap; }
 .mb-tbl td:first-child { color:var(--t1); }
 .mb-flag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:3px; background:var(--bg3); color:var(--t2); margin:0 4px 3px 0; }
-.mb-flag.alert { background:color-mix(in srgb, var(--lv-alert) 20%, transparent); color:var(--lv-alert-ink); } .mb-flag.warning { background:color-mix(in srgb, var(--lv-warning) 18%, transparent); color:var(--lv-warning-ink); } .mb-flag.watch { background:color-mix(in srgb, var(--lv-watch) 14%, transparent); color:var(--lv-watch-ink); }
+.mb-flag.alert { background:color-mix(in srgb, var(--lv-alert) 20%, transparent); color:var(--lv-alert-ink); } .mb-flag.warning { background:color-mix(in srgb, var(--lv-warning) 18%, transparent); color:var(--lv-warning-ink); } .mb-flag.monitor { background:color-mix(in srgb, var(--lv-monitor) 16%, transparent); color:var(--lv-monitor-ink); } .mb-flag.watch { background:color-mix(in srgb, var(--lv-watch) 14%, transparent); color:var(--lv-watch-ink); }
 .mb-lk { font-size:11px; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:2px; margin-right:8px; white-space:nowrap; }
 .mb a { color:var(--accent); }
 .mb-asof { font-size:11px; color:var(--t3); font-family:Geist, sans-serif; font-variant-numeric: tabular-nums; margin-top:14px; line-height:1.6; }
@@ -12956,6 +12957,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-lvchip::before { content:''; width:7px; height:7px; border-radius:50%!important; background:var(--lv-watch); }
 #tab-elnino .enso-lvchip::after { content:attr(data-word); }
 #tab-elnino .enso-lvchip.is-warning { color:var(--lv-warning-ink); } #tab-elnino .enso-lvchip.is-warning::before { background:var(--lv-warning); }
+#tab-elnino .enso-lvchip.is-monitor { color:var(--lv-monitor-ink); } #tab-elnino .enso-lvchip.is-monitor::before { background:var(--lv-monitor); }
 #tab-elnino .enso-lvchip.is-alert { color:var(--lv-alert-ink); } #tab-elnino .enso-lvchip.is-alert::before { background:var(--lv-alert); }
 #tab-elnino .enso-lvchip.is-none { color:var(--t3); } #tab-elnino .enso-lvchip.is-none::before { background:transparent; border:1px solid var(--lv-none); width:5px; height:5px; }
 #tab-elnino .enso-lvchip.is-mod::before { background:transparent; border:1px dashed currentColor; width:5px; height:5px; }
@@ -13510,7 +13512,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   function xy(lat, lon) { return [(lon + 180) / 3, (81 - lat) / 3]; }
   /* flagged growing regions as fixed-size dots (never size-scaled), worst level drawn last */
   function hits(regions, r, colour) {
-    var order = { watch: 1, warning: 2, alert: 3 }, h = '';
+    var order = { watch: 1, monitor: 2, warning: 3, alert: 4 }, h = '';
     (regions || []).filter(function (g) { return g && order[g.level] && isFinite(g.lat) && isFinite(g.lon); })
       .sort(function (a, b) { return order[a.level] - order[b.level]; })
       .forEach(function (g) { var p = xy(g.lat, g.lon); h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + r + '" fill="' + ((colour && colour[g.level]) || '#dc7a48') + '" style="animation-delay:' + (p[0] / W * 1.1).toFixed(2) + 's"/>'; });
@@ -29521,11 +29523,11 @@ function openPanel(c, skipDrilldown) {
       <div class="comp-val" style="color:var(--t3)">n/a</div>
     </div>`;
     const ord = n => { const k = Math.round(n), t = k % 100; return k + ((t >= 11 && t <= 13) ? 'th' : ({1:'st',2:'nd',3:'rd'})[k % 10] || 'th'); };
-    const lvl = l => ({none:'No warning', watch:'Watch', warning:'Warning', alert:'Alert'})[l] || l;
+    const lvl = l => ({none:'No warning', watch:'Watch', monitor:'Monitor', not_in_season:'Not in season', season_result:'Season over', winter_rest:'Winter rest', warning:'Warning', alert:'Alert'})[l] || l;
     const rows = (Array.isArray(p.rows) ? p.rows : []).slice(0, 3).map(r =>
       `<li>${e(c.name)} ${e(r.crop)}, ${e(r.area)}: ${lvl(r.level)}, as of ${e(p.as_of)}${typeof r.vhi_pct === 'number' ? `; VHI ${ord(r.vhi_pct)} percentile, as of ${e(r.vhi_as_of)}` : '; no fresh VHI'}</li>`).join('');
     const badge = (typeof provenanceBadge === 'function') ? provenanceBadge(p.quality_flag || 'modeled') : '';
-    const tip = 'Crop-region levels (none 0, watch 1, warning 2, alert 3, the regions the crop report shows) and the in-season satellite VHI percentile, weighted by each region\'s share of national ' + ((p.sub_provenance || {}).share_basis || 'crop area') + '. Adds to Climate: climate + crop x (100 - climate) / 100. At most 9 points on the score.' + (p.note ? ' ' + p.note + '.' : '');
+    const tip = 'Crop-region levels (none 0, watch 1, monitor 2, warning 3, alert 4, the regions the crop report shows) and the in-season satellite VHI percentile, weighted by each region\'s share of national ' + ((p.sub_provenance || {}).share_basis || 'crop area') + '. Adds to Climate: climate + crop x (100 - climate) / 100. At most 9 points on the score.' + (p.note ? ' ' + p.note + '.' : '');
     return `
     <div class="comp-row" title="${e(tip)}">
       <div class="comp-label">${label}${badge}</div>
@@ -31287,7 +31289,7 @@ function _cnSrc(label, url) {
   const u = (typeof _safeUrl === 'function') ? _safeUrl(url) : '';
   return u ? `<a href="${_escFeed(u)}" target="_blank" rel="noopener noreferrer">${_escFeed(label)}</a>` : _escFeed(label);
 }
-function _cnLevel(l) { return ({ none: 'No warning', watch: 'Watch', warning: 'Warning', alert: 'Alert' })[l] || String(l || ''); }
+function _cnLevel(l) { return ({ none: 'No warning', watch: 'Watch', monitor: 'Monitor', warning: 'Warning', alert: 'Alert' })[l] || String(l || ''); }
 function _cnWait(what) { return `<p class="cn-wait">Loading ${what}…</p>`; }
 
 function ctrNowLoad() {
@@ -31323,7 +31325,7 @@ function ctrNowModel(c) {
   M.ewAsOf = ew ? ew.data.as_of : null;
   M.ewKept = ew && ew.meta ? (ew.meta.kept_last_good || null) : null;
   M.ewMine = M.ewRows ? M.ewRows.filter(r => r.iso === c.iso) : [];
-  const rank = { none: 0, watch: 1, warning: 2, alert: 3 };
+  const rank = { none: 0, watch: 1, monitor: 2, warning: 3, alert: 4 };
   M.worst = M.ewMine.slice().sort((a, b) => (rank[b.level] || 0) - (rank[a.level] || 0))[0] || null;
   M.cc = (typeof c.crop_condition === 'number' && isFinite(c.crop_condition)) ? c.crop_condition : null;
   M.ccProv = (c._provenance || {}).crop_condition || {};
@@ -31334,8 +31336,8 @@ function ctrNowModel(c) {
   const flagsOf = (iso, key) => {
     const out = [];
     /* 2026-12-24: the public level of the supplier's crop, Watch included (data/crop_signals.json); the early-warning rows only when that file is absent. */
-    if (window.FSCrop && FSCrop.data && FSCrop.data()) FSCrop.country(iso).forEach(x => { if (FSCrop.commodityKey(x.crop) === key && FSCrop.levels.indexOf(x.level) < 3) { const g = FSCrop.region(x.driver) || {}; out.push({ type: 'weather', cls: 'is-' + x.level, level: x.level, area: g.place || g.area, asOf: x.as_of, id: x.driver }); } });
-    else (M.ewRows || []).forEach(r => { if (r.iso === iso && _cnKey(r.crop) === key && (r.level === 'alert' || r.level === 'warning')) out.push({ type: 'weather', cls: 'is-' + r.level, level: r.level, area: r.area, asOf: M.ewAsOf, id: r.id }); });
+    if (window.FSCrop && FSCrop.data && FSCrop.data()) FSCrop.country(iso).forEach(x => { if (FSCrop.commodityKey(x.crop) === key && FSCrop.levels.indexOf(x.level) < 4) { const g = FSCrop.region(x.driver) || {}; out.push({ type: 'weather', cls: 'is-' + x.level, level: x.level, area: g.place || g.area, asOf: x.as_of, id: x.driver }); } });
+    else (M.ewRows || []).forEach(r => { if (r.iso === iso && _cnKey(r.crop) === key && /^(alert|warning|monitor)$/.test(r.level)) out.push({ type: 'weather', cls: 'is-' + r.level, level: r.level, area: r.area, asOf: M.ewAsOf, id: r.id }); });
     restr.forEach(r => { if (r.iso === iso && _cnKey(r.commodity) === key) out.push({ type: 'measure', cls: 'is-measure', measure: r.measure, status: r.status, url: r.source_url, asOf: r.confirmed_date || null }); });
     return out;
   };
@@ -36061,26 +36063,24 @@ function _aboutMethodFill(tries) {
     const unmon = d && Array.isArray(d.unmonitored) ? d.unmonitored.length : null;
     $('ab-limits').innerHTML = li([
       'Whether a harvest will fail or where a price will go. A level says where to look.',
-      R && R.caught_pct != null ? `That a place without a flag is safe. <b>About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests got no flag</b> in the test on ${R.years[0]}-${R.years[1]}.` : '',
+      R && R.caught_pct != null ? `That a place without a flag is safe. <b>About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests came without a Warning or Alert</b> a month before, in the test on ${R.years[0]}-${R.years[1]}.` : '',
       lag ? `What happened in the last few days. The readings run to different dates: ${esc(lag)}. One more than 21 days old is not used.` : '',
       unmon ? `Anything about ${unmon} country crops that have no cited crop calendar or no mapped area yet.` : ''
     ]);
 
     /* Levels: the lines come from the rule text in the file, the record from data.chance_record. */
     const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
-    const line = /Watch = (\d+)% or more, Warning = (\d+)%, Alert = (\d+)%/.exec(rulesTxt), pts = /stands (\d+) points or more above/.exec(rulesTxt.replace(/\s+/g, ' '));
-    const at = line ? { watch: +line[1], warning: +line[2], alert: +line[3] } : {};
+    const need = { alert: '55% or more, before harvest', warning: 'The same as Monitor, twice in four weeks', monitor: '36% or more, and 1.5 times usual', watch: '28% or more, and 1.2 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
-    const flagged = regs.filter(r => ['alert', 'warning', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
+    const flagged = regs.filter(r => ['alert', 'warning', 'monitor', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
     if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
-      <table class="ab-rules"><thead><tr><th scope="col">Level</th>${line ? '<th scope="col">Chance needed</th>' : ''}${R ? `<th scope="col">Past seasons that ended poor (line: ${R.usual_pct}% is usual)</th><th scope="col" class="n"></th>` : ''}<th scope="col" class="n">Regions now</th></tr></thead><tbody>${
-      ['alert', 'warning', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + k[0].toUpperCase() + k.slice(1)}</td>${line ? `<td>${at[k] ? at[k] + '% or more' : 'lower'}</td>` : ''}${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
+      <table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Chance needed</th>${R ? `<th scope="col">Past seasons that ended poor (line: ${R.usual_pct}% is usual)</th><th scope="col" class="n"></th>` : ''}<th scope="col" class="n">Regions now</th></tr></thead><tbody>${
+      ['alert', 'warning', 'monitor', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + k[0].toUpperCase() + k.slice(1)}</td><td>${need[k]}</td>${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
     }</tbody></table>
       <ul class="ab-limits" style="margin-top:14px">${li([
         R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
-        pts ? `A Warning or Alert must also stand ${pts[1]} points above the usual chance in that region.` : '',
-        flagged.length ? `<b>${tested} of today's ${flagged.length} flags have a tested chance.</b> The others follow written rules on plant health, rain, soil and heat, and those stop at Warning.` : '',
-        'A forecast or El Niño can raise a level by one step, and only where no chance is tested.'
+        flagged.length ? `<b>${tested} of today's ${flagged.length} flags have a tested chance.</b> The others follow written rules on plants, water, heat and frost, with limits per crop. Those stop at Warning, and at Monitor where such readings have not proved themselves.` : '',
+        'Forecasts, El Niño, conflict, floods and prices are shown beside a level. They do not set it.'
       ])}</ul>
       <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
 
@@ -36162,7 +36162,7 @@ function _releaseFocusTrap(modal) {
 /* One count of flagged crop-country pairs, shared by the boot screen, About and the "Now" strip (js/fs-now-strip.js).
    d = FSCrop.load() result. Returns null when nothing is flagged or the file has no as-of date. */
 function fsFlaggedHarvests(d) {
-  const lv = { alert: 0, warning: 0, watch: 0 }, isos = new Set(); let n = 0;
+  const lv = { alert: 0, warning: 0, monitor: 0, watch: 0 }, isos = new Set(); let n = 0;
   Object.keys((d && d.country_crops) || {}).forEach(iso => (d.country_crops[iso] || []).forEach(r => {
     if (r && lv[r.level] != null) { lv[r.level]++; n++; isos.add(iso); }
   }));
@@ -36183,7 +36183,7 @@ function _landingFacts(d) {
   const day = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
   const out = [];
   if (d && Array.isArray(d.regions) && d.as_of_date) {
-    const al = d.regions.filter(r => r.level === 'alert'), wa = d.regions.filter(r => r.level === 'warning').length;
+    const al = d.regions.filter(r => r.level === 'alert'), wa = d.regions.filter(r => r.level === 'warning').length, mo = d.regions.filter(r => r.level === 'monitor').length;
     const by = new Map(); al.forEach(r => { const c = name(r), k = String(r.crop_label || r.crop).toLowerCase(); by.has(c) || by.set(c, new Set()); by.get(c).add(k); });
     const where = and([...by].slice(0, 4).map(([c, k]) => and([...k]) + ' in ' + c)) + (by.size > 4 ? ' and ' + (by.size - 4) + ' more countries' : '');
     /* "even chance" only when every Alert carries a tested chance of 50% or more */
@@ -36191,7 +36191,8 @@ function _landingFacts(d) {
     const total = d.regions.length.toLocaleString('en-GB');
     out.push([al.length
       ? `<b>${al.length} growing region${one ? ' has' : 's have'} ${even ? 'at least an even chance of a poor harvest' : (one ? 'a crop' : 'crops') + ' at Alert, the highest level'}</b>: ${where}. ${wa} more are at Warning, of ${total} watched.`
-      : `<b>No growing region is at Alert.</b> ${wa} of the ${total} watched ${wa === 1 ? 'is' : 'are'} at Warning.`, 'FoodShield crop levels, ' + day(d.as_of_date)]);
+      : wa ? `<b>No growing region is at Alert.</b> ${wa} of the ${total} watched ${wa === 1 ? 'is' : 'are'} at Warning.`
+      : `<b>No growing region is at Warning or Alert now.</b> ${mo} of the ${total} watched ${mo === 1 ? 'is' : 'are'} at Monitor: under stress, not yet confirmed.`, 'FoodShield crop levels, ' + day(d.as_of_date)]);
   }
   const o = LIVE.enso_outlook && LIVE.enso_outlook.cases && LIVE.enso_outlook.cases.observed;
   const q = /^([A-Z]{3}) (\d{4})/.exec((o && o.label) || '');
@@ -36213,12 +36214,12 @@ function _landingFacts(d) {
 }
 function _landingMap(d) {
   const box = document.getElementById('instr-map'); if (!box || !window.FSDotMap) return;
-  const at = lv => d.regions.filter(r => r.level === lv && isFinite(r.lat) && isFinite(r.lon)), al = at('alert'), wa = at('warning');
+  const at = lv => d.regions.filter(r => r.level === lv && isFinite(r.lat) && isFinite(r.lon)), al = at('alert'), wa = at('warning'), mo = at('monitor');
   box.querySelector('.instr-map-land').innerHTML = FSDotMap.land(.3);
-  box.querySelector('.instr-map-hits').innerHTML = FSDotMap.hits(al.concat(wa), .75, FSCrop.colour);
+  box.querySelector('.instr-map-hits').innerHTML = FSDotMap.hits(al.concat(wa, mo), .75, FSCrop.colour);
   /* Alert countries by name; neighbours share one label so names never overlap. */
   const groups = [];
-  al.forEach(r => { const [x, y] = FSDotMap.xy(r.lat, r.lon), c = byISO(r.iso), n = (c && c.name) || r.country || r.iso;
+  (al.length ? al : wa).forEach(r => { const [x, y] = FSDotMap.xy(r.lat, r.lon), c = byISO(r.iso), n = (c && c.name) || r.country || r.iso;
     let g = groups.find(q => Math.abs(q.x - x) < 12 && Math.abs(q.y - y) < 7);
     if (!g) groups.push(g = { x, y, x0: x, x1: x, ys: [], names: new Set() });
     g.x0 = Math.min(g.x0, x); g.x1 = Math.max(g.x1, x); g.ys.push(y); g.names.add(n); });
@@ -36227,7 +36228,7 @@ function _landingMap(d) {
   groups.forEach(g => { const y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length; dots.forEach(([x, dy]) => { if (Math.abs(dy - y) < 2 && x > g.x1 && x - g.x1 < 5) g.x1 = x; }); });
   document.getElementById('instr-map-labs').innerHTML = groups.slice(0, 5).map(g => { const left = g.x1 > 84, y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length;
     return `<span class="instr-map-lab${left ? ' is-left' : ''}" style="left:${((left ? g.x0 : g.x1) / 120 * 100).toFixed(1)}%;top:${((y - 6) / 36 * 100).toFixed(1)}%">${[...g.names].join(', ')}</span>`; }).join('');
-  document.getElementById('instr-map-cap').innerHTML = [['alert', al], ['warning', wa]].filter(x => x[1].length)
+  document.getElementById('instr-map-cap').innerHTML = [['alert', al], ['warning', wa], ['monitor', mo]].filter(x => x[1].length)
     .map(([k, a]) => `<span><i style="background:${FSCrop.colour[k]}"></i>${FSCrop.word[k]}, ${a.length} growing region${a.length === 1 ? '' : 's'}</span>`).join('') + 'Poor harvest: more than 10% below the region\'s trend.';
 }
 function _fillLanding(tries) {
@@ -36367,7 +36368,7 @@ function _tourLoadFacts() {
   try {
     if (window.FSCrop && typeof FSCrop.load === 'function') FSCrop.load().then(d => {
       const R = d.chance_record || {};
-      Object.assign(_tourFacts, { tracked: (d.regions || []).length, high: (d.regions || []).filter(r => r.level === 'alert' || r.level === 'warning').length,
+      Object.assign(_tourFacts, { tracked: (d.regions || []).length, high: (d.regions || []).filter(r => /^(alert|warning|monitor)$/.test(r.level)).length,
         right: R.right_pct, usual: R.flags_usual_pct, missed: R.caught_pct != null ? Math.round((100 - R.caught_pct) / 10) : null });
       _tourRefreshBody();
     }).catch(() => {});
@@ -36377,7 +36378,7 @@ const TOUR_STEPS = [
   {
     selector: '#fs-now',
     title: 'Start with today',
-    body: F => (F.tracked ? `<b>${F.high} of ${F.tracked.toLocaleString('en-GB')}</b> growing regions are at Warning or Alert now. ` : '') + 'Click anything in this strip to open the list or report behind it.',
+    body: F => (F.tracked ? `<b>${F.high} of ${F.tracked.toLocaleString('en-GB')}</b> growing regions are under stress now (Monitor or higher). ` : '') + 'Click anything in this strip to open the list or report behind it.',
     before: () => {
       try { showTab('global'); } catch(e){}
       closePanelIfOpen();
@@ -36388,7 +36389,7 @@ const TOUR_STEPS = [
     selector: '#ew-crop-list',
     title: 'The harvests at risk',
     body: F => F.right != null && F.usual != null && F.missed != null
-      ? `Of past Warnings and Alerts, <b>${F.right} in 100</b> ended in a poor harvest, where ${F.usual} is usual. About ${F.missed} in 10 poor harvests got no flag, so no flag does not mean safe.`
+      ? `Of past Warnings and Alerts, <b>${F.right} in 100</b> ended in a poor harvest, where ${F.usual} is usual. About ${F.missed} in 10 poor harvests came without one, so no flag does not mean safe.`
       : 'Each row gives the reading behind the level and, where it is tested, the chance of a poor harvest.',
     before: () => {
       closePanelIfOpen();
@@ -38901,7 +38902,7 @@ async function renderAlertsPanel() {
 // table from data/early_warning.json (scripts/build_early_warning.py). One row per growing area and crop; every
 // indicator keeps its source, as-of date and basis; the level comes from written rules shipped in data.rules.
 const _ew = { crop: 'all', region: 'all', watch: false, open: null };
-const _EW_LEVEL = { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag', no_data: 'No data' };
+const _EW_LEVEL = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch', none: 'No flag', no_data: 'No data' };
 const _EW_BASIS = { observed: 'observed', satellite: 'satellite, observed', forecast: 'forecast, modelled', modelled: 'fitted model', published: 'published', policy: 'policy', market: 'market' };
 function _ewDay(s) { s = String(s || ''); const m = /^\d{4}-\d{2}$/.test(s), t = new Date((m ? s + '-01' : s.slice(0, 10)) + 'T00:00:00Z');
   return isNaN(t) ? s : t.toLocaleDateString('en-GB', m ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
@@ -39977,15 +39978,15 @@ const _distCrises = () => _distPlaces(disturbanceEvents.filter(e => !e.claim && 
 /* pre keeps the row ids and the open state apart when a country is in both tables. */
 function _distRow(p, pre = '') {
   const e = p.top, on = !!_distOpen[pre + p.key], c = p.iso && byISO(p.iso), many = p.items.length > 1, id = 'dd-' + pre + p.key.replace(/[^\w-]/g, '');
-  const cropsIn = !!(window.FSCrop && FSCrop.data && FSCrop.data()), crops = p.iso && cropsIn ? (FSCrop.data().regions || []).filter(r => r.iso === p.iso && (r.level === 'alert' || r.level === 'warning')) : [];
-  const lv = {}; crops.forEach(r => { const k = String(r.crop_label || r.crop).replace(/_/g, ' '); if (lv[k] !== 'alert') lv[k] = r.level; });
-  const flagged = Object.keys(lv).sort((a, b) => (lv[a] === 'warning') - (lv[b] === 'warning')), last = FSEvents.latest(p.items);
+  const cropsIn = !!(window.FSCrop && FSCrop.data && FSCrop.data()), crops = p.iso && cropsIn ? (FSCrop.data().regions || []).filter(r => r.iso === p.iso && /^(alert|warning|monitor)$/.test(r.level)) : [];
+  const ord = { alert: 0, warning: 1, monitor: 2 }, lv = {}; crops.forEach(r => { const k = String(r.crop_label || r.crop).replace(/_/g, ' '); if (!lv[k] || ord[r.level] < ord[lv[k]]) lv[k] = r.level; });
+  const flagged = Object.keys(lv).sort((a, b) => ord[lv[a]] - ord[lv[b]]), last = FSEvents.latest(p.items);
   const what = String(e.detail || '').split(/\s*Source: |\s*Country-level summary = /)[0].replace(/\((\w+) \(\d\)\)/, '($1)'), name = p.kind === 'land' ? (e.iso || e.country ? fsCountryLink(e.iso || e.country, e.country) : 'No country named') : _escFeed(_distShort(e).replace(/\s*\(.*\)$/, ''));
   const plainName = p.kind === 'land' ? e.country : _distShort(e);
   return `<tr class="ew-r${on ? ' is-open' : ''}" data-dp="${_escFeed(p.key)}" data-dpre="${pre}"><th scope="row" class="c-who"><span><b>${name}</b><small>${p.kind === 'land' ? (c && c.fdrs != null ? 'Risk score ' + c.fdrs + ' of 100' : '') : p.kind === 'sea' ? 'Shipping lane' : 'Claim by ' + _escFeed(e.source)}</small></span></th>
     <td class="c-why"><b>${p.kind === 'land' ? _escFeed(_distShort(e)) : ''}</b>${p.kind === 'claim' ? '' : `<span>${_escFeed(_distClip(what, 150))}</span>`}</td>
-    <td class="c-st" ${p.kind === 'claim' ? '' : `data-l="${p.kind === 'sea' ? 'Dry-bulk ships on a year ago' : 'What it sells'}"`}>${p.lane ? `<b>${p.lane.pct > 0 ? '+' : p.lane.pct < 0 ? '-' : ''}${Math.abs(Math.round(p.lane.pct))}%</b><small>ships, on a year ago</small>` : p.stake ? `<b>${_distPct(p.stake.pct)}</b><small>of ${_escFeed(p.stake.crop)} exports</small>` : p.kind === 'land' ? `<span class="ew-no">${cropsIn ? 'Under 1%' : 'Not loaded'}</span>` : ''}</td>
-    <td class="c-feel" ${p.kind === 'land' ? 'data-l="Crops at Alert or Warning"' : ''}>${flagged.slice(0, 3).map(k => `<span class="ds-c">${window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv[k], 12) : ''}${_escFeed(k.charAt(0).toUpperCase() + k.slice(1))}</span>`).join('')}${flagged.length > 3 ? `<small>and ${flagged.length - 3} more</small>` : ''}${p.kind === 'land' && !flagged.length ? `<span class="ew-no">${cropsIn ? 'None' : 'Not loaded'}</span>` : ''}</td>
+    <td class="c-st" ${p.kind === 'claim' ? '' : `data-l="${p.kind === 'sea' ? 'Dry-bulk ships against usual' : 'What it sells'}"`}>${p.lane ? `<b>${p.lane.pct > 0 ? '+' : p.lane.pct < 0 ? '-' : ''}${Math.abs(Math.round(p.lane.pct))}%</b><small>ships, on usual</small>` : p.stake ? `<b>${_distPct(p.stake.pct)}</b><small>of ${_escFeed(p.stake.crop)} exports</small>` : p.kind === 'land' ? `<span class="ew-no">${cropsIn ? 'Under 1%' : 'Not loaded'}</span>` : ''}</td>
+    <td class="c-feel" ${p.kind === 'land' ? 'data-l="Crops under stress"' : ''}>${flagged.slice(0, 3).map(k => `<span class="ds-c">${window.FSWarnMap && FSWarnMap.icon ? FSWarnMap.icon(lv[k], 12) : ''}${_escFeed(k.charAt(0).toUpperCase() + k.slice(1))}</span>`).join('')}${flagged.length > 3 ? `<small>and ${flagged.length - 3} more</small>` : ''}${p.kind === 'land' && !flagged.length ? `<span class="ew-no">${cropsIn ? 'None' : 'Not loaded'}</span>` : ''}</td>
     <td class="c-hv" data-l="Data to"><b>${last ? FSEvents.day(last) : 'Undated'}</b><small>${many ? p.items.length + ' reports' : _escFeed(_distSrc(e))}</small></td>
     <td class="c-tg"><button type="button" aria-expanded="${on}" aria-controls="${id}" aria-label="Reports for ${_escFeed(plainName)}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.500 6 8l3.500-3.500" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
     <tr class="ew-d" id="${id}"${on ? '' : ' hidden'}><td colspan="6">${on ? _distItems(p) : ''}</td></tr>`;
@@ -40008,11 +40009,11 @@ function renderDisturbanceList() {
      reports, with its filter, is one fold: most of it is weather at a capital city and situation reports. */
   const D = window.FSCrop && FSCrop.data ? FSCrop.data() : null, laneOf = x => window.FSDistMap && FSDistMap.lane ? FSDistMap.lane(x) : null;
   const isoOf = n => ((typeof COUNTRIES !== 'undefined' ? COUNTRIES : []).find(c => c.name === n) || {}).iso, sellsOf = n => { const i = isoOf(n), t = i && window.FSDistMap && FSDistMap.stakeOf ? FSDistMap.stakeOf(i) : null; return t ? t.pct : 0; };
-  const flaggedIn = names => names.map(n => { const i = isoOf(n), c = i && D ? [...new Set(D.regions.filter(r => r.iso === i && (r.level === 'alert' || r.level === 'warning')).map(r => String(r.crop_label || r.crop)))] : []; return c.length ? list(c) + ' in ' + n : ''; }).filter(Boolean);
+  const flaggedIn = names => names.map(n => { const i = isoOf(n), c = i && D ? [...new Set(D.regions.filter(r => r.iso === i && /^(alert|warning|monitor)$/.test(r.level)).map(r => String(r.crop_label || r.crop)))] : []; return c.length ? list(c) + ' in ' + n : ''; }).filter(Boolean);
   const exportsOf = (iso, crop) => { const x = D && (D.country_crops[iso] || []).find(r => r.crop === String(crop).toLowerCase().replace(/\s+/g, '_')); return x && x.effect && x.effect.exports; };
   const o = { laneOf, rules: Array.isArray(LIVE.restrictions) ? LIVE.restrictions : [], reviewed: LIVE.restrictions_reviewed, now: Date.now(), exportsOf, sells: sellsOf, flaggedIn };
   const bad = _distCrises(), worst = bad.filter(p => p.sev === 0), openAll = disturbanceFilter !== 'all' || _distFold;
-  const head = `<caption class="ew-sr">CAP</caption><thead><tr><th scope="col">Country</th><th scope="col">What is reported</th><th scope="col" class="c-st">What it sells</th><th scope="col">Crops at Alert or Warning</th><th scope="col">Data to</th><th scope="col"><span class="ew-sr">Details</span></th></tr></thead>`;
+  const head = `<caption class="ew-sr">CAP</caption><thead><tr><th scope="col">Country</th><th scope="col">What is reported</th><th scope="col" class="c-st">What it sells</th><th scope="col">Crops under stress</th><th scope="col">Data to</th><th scope="col"><span class="ew-sr">Details</span></th></tr></thead>`;
   el.innerHTML = `<div class="ds-top">${FSEvents.answer(disturbanceEvents, o)}</div>
     <div class="fsv-two">${FSEvents.ships(disturbanceEvents, laneOf, i => { const c = byISO(i); return c ? c.name : ''; })}${FSEvents.fresh(disturbanceEvents, lab)}</div>
     ${FSEvents.since(disturbanceEvents, o)}
@@ -42200,7 +42201,7 @@ function _mbCrop(D, b) {
       <section class="mb-sec"><h3>Exports from origins with an active flag: ${_mbKt(r.volume_kt)} (${_mbPct(r.share_pct)} of world exports)</h3>
         <div class="mb-kv" style="flex-direction:column;gap:2px">${byType}</div>
         <div class="mb-cap" style="margin:0 0 8px">Whole-country exports, each origin counted once. A weather flag rates one point in one growing area, not the national crop (one point per area, not area-weighted), so this is not the volume at risk. Watch does not count.</div>
-        ${riskRows ? `<table class="mb-tbl"><thead><tr><th>Origin</th><th>Share</th><th class="hide-s">Exports</th><th>Why</th></tr></thead><tbody>${riskRows}</tbody></table>` : r.unavailable ? '<p class="mb-none">Flags unavailable for: ' + _mbTx(Object.keys(r.unavailable).join(', ').replace(/_/g, ' ')) + '. No flag found in the feeds that did load.</p>' : '<p class="mb-none">No exporter of this crop has an Alert or Warning, an export measure in force, or a modelled El Niño loss.</p>'}
+        ${riskRows ? `<table class="mb-tbl"><thead><tr><th>Origin</th><th>Share</th><th class="hide-s">Exports</th><th>Why</th></tr></thead><tbody>${riskRows}</tbody></table>` : r.unavailable ? '<p class="mb-none">Flags unavailable for: ' + _mbTx(Object.keys(r.unavailable).join(', ').replace(/_/g, ' ')) + '. No flag found in the feeds that did load.</p>' : '<p class="mb-none">No exporter of this crop is at Monitor or higher, an export measure in force, or a modelled El Niño loss.</p>'}
       </section>
       <section class="mb-sec"><h3>Export restrictions</h3>
         ${un.restrictions ? unTxt('restrictions') : inForce.length ? `<ul class="mb-fold" style="margin:0 0 0 16px">${inForce.map(rLine).join('')}</ul>` : '<p class="mb-none">None in force on record.</p>'}
@@ -42236,9 +42237,9 @@ function _mbRegion(r) {
   const cty = Object.entries(inf.by_country || {}).map(([i, v]) => `${fsCountryLink(i, (r.country_names || {})[i] || i)} ${_mbPct(v.staple_yoy_pct, true)}${v.staple_real_yoy_pct != null ? ` (real ${_mbPct(v.staple_real_yoy_pct, true)})` : ''}`).join(' · ');
   return `<article class="mb-reg"><span class="kind">${imp ? 'Importing region' : 'Exporting region'}</span><h3>${_mbTx(r.name)}</h3>
     <p>${_mbTx(r.headline)}</p><div class="mb-stats">${s1}${s2}${s3}</div>
-    <div class="mb-kv">${w.unavailable ? `<span>Early warning <b>unavailable</b></span>` : `<span>Alert <b>${w.alert}</b></span><span>Warning <b>${w.warning}</b></span><span>Watch <b>${w.watch}</b></span>`}${inf.food_yoy_median_pct != null ? `<span>Food prices, median on the year <b>${_mbPct(inf.food_yoy_median_pct, true)}</b></span>` : ''}${inf.staple_real_yoy_median_pct != null ? `<span>Staples after inflation <b>${_mbPct(inf.staple_real_yoy_median_pct, true)}</b></span>` : ''}</div>
+    <div class="mb-kv">${w.unavailable ? `<span>Early warning <b>unavailable</b></span>` : `<span>Alert <b>${w.alert}</b></span><span>Warning <b>${w.warning}</b></span><span>Monitor <b>${w.monitor || 0}</b></span><span>Watch <b>${w.watch}</b></span>`}${inf.food_yoy_median_pct != null ? `<span>Food prices, median on the year <b>${_mbPct(inf.food_yoy_median_pct, true)}</b></span>` : ''}${inf.staple_real_yoy_median_pct != null ? `<span>Staples after inflation <b>${_mbPct(inf.staple_real_yoy_median_pct, true)}</b></span>` : ''}</div>
     ${trade ? `<table class="mb-tbl"><thead><tr><th>Crop</th><th>${imp ? 'Imports' : 'World share'}</th>${imp ? '<th>Bill change</th><th>From flagged origins</th>' : ''}</tr></thead><tbody>${trade}</tbody></table>` : ''}
-    ${ews ? `<details class="mb-fold"><summary>${w.alert + w.warning} growing areas at Alert or Warning</summary><ul style="list-style:none;margin-left:0">${ews}</ul></details>` : ''}
+    ${ews ? `<details class="mb-fold"><summary>${w.alert + w.warning + (w.monitor || 0)} growing areas at Monitor or higher</summary><ul style="list-style:none;margin-left:0">${ews}</ul></details>` : ''}
     ${(r.restrictions || []).length ? `<div class="mb-cap">Export measures in force: ${r.restrictions.map(x => `${fsCountryLink(x.iso || x.country, x.country)} ${fsCropLink(x.commodity)} (${_mbTx(x.measure)})`).join('; ')}</div>` : ''}
     ${Object.keys(un).length ? `<div class="mb-cap">Unavailable this run: ${_mbTx(Object.values(un).join('; '))}</div>` : ''}
     ${(r.el_nino || []).length ? `<div class="mb-cap">El Niño harvest model (modelled): ${r.el_nino.map(x => `${fsCountryLink(x.iso)} ${fsCropLink(x.crop)} ${x.change_kt > 0 ? '+' : '-'}${_mbKt(Math.abs(x.change_kt))}`).join('; ')}</div>` : ''}
@@ -55196,7 +55197,7 @@ function fsReportMailHref() {
       plateHead('The season so far, and the next ' + cw.days + ' days','ERA5 observed since planting · ECMWF EC46 ensemble via Open-Meteo · both against 1991-2020 on the same days · one point per growing area', stamp(metaDate('fields')), 'modelled') +
       '<div class="plate-body"><p class="enso-ol-lede">Rain since planting, then the share of ' + (mem || 'the') + ' forecast runs that bring a dry spell, too much rain or extra heat from ' + esc(d(cw.from)) + ' to ' + esc(d(cw.to)) + ' (' + cw.days + ' days).</p>' +
       '<div class="enso-fd-grid" role="table">' + head + rows + '</div>' +
-      '<p class="enso-ol-lede"><a href="#" onclick="event.preventDefault();showTab(\'warning\')">Early warning: all tracked growing areas with crop stage, soil, frost and a Watch / Warning / Alert level</a></p></div>' +
+      '<p class="enso-ol-lede"><a href="#" onclick="event.preventDefault();showTab(\'warning\')">Early warning: all tracked growing areas with crop stage, soil, frost and a Watch / Monitor / Warning / Alert level</a></p></div>' +
       '<details class="enso-evidence-note"><summary>How these chances are worked out</summary>' + bulletList([
         '<b>Rain so far</b> is observed (ERA5 reanalysis, about five days behind) from the first planting month to now, ranked against the same days in each season of 1991-2020.',
         '<b>Dry spell:</b> rain over the counted days below the driest fifth of the ' + hyTxt + ' for the same days. One run in five does that in a normal year. <b>Too much rain</b> is the same test against the wettest fifth.',
@@ -55393,7 +55394,7 @@ function fsReportMailHref() {
     var nFit = open.filter(function (p) { return p.strong; }).length, nPub = open.filter(function (p) { return p.pub.length; }).length, nBoth = open.filter(function (p) { return p.strong && p.pub.length; }).length;
     var isos = {}; open.forEach(function (p) { isos[p.iso] = 1; });
     S.hitCount = { pairs: open.length, countries: Object.keys(isos).length, crops: order.length };
-    var LV = { alert: 'Alert', warning: 'Warning', watch: 'Watch' };
+    var LV = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch' };
     var hy = function (s) { return String(s || '').replace(/[\u2012-\u2015\u2212]/g, '-'); };
     /* 2026-12-16 (owner: "looks very AI"; design brief: tables, not chip boxes): one row per crop - crop, where El Niño
        cuts it, where it lifts it, the largest change in FoodShield's 2027 scenario, that harvest's months, and the crop's
@@ -55419,7 +55420,7 @@ function fsReportMailHref() {
       var dp = DP.filter(function (p) { return p.crop === c; }).sort(function (a, b) { return Math.abs(b.change_pct.p50) - Math.abs(a.change_pct.p50); })[0];
       var top = ps.filter(function (p) { return p.strong; })[0], cm = HIT_COMMODITY[c], fc = window.FSCrop && FSCrop.crop ? FSCrop.crop(c === 'corn' ? 'maize' : c) : null, now = '';
       if (fc && fc.level_counts) {
-        var flag = ['alert', 'warning', 'watch'].filter(function (k) { return fc.level_counts[k]; }), n = fc.region_count || (fc.regions || []).length;
+        var flag = ['alert', 'warning', 'monitor', 'watch'].filter(function (k) { return fc.level_counts[k]; }), n = fc.region_count || (fc.regions || []).length;
         now = flag.length ? '<span class="enso-lvchip is-' + flag[0] + '" data-word="' + esc(flag.map(function (k) { return fc.level_counts[k] + ' ' + LV[k]; }).join(', ')) + '" role="img" aria-label="' + esc(flag.map(function (k) { return fc.level_counts[k] + ' ' + LV[k]; }).join(', ')) + '"></span><span class="hit-of"> of ' + n + ' areas</span>'
           : '<span class="hit-none">none of ' + n + ' areas flagged</span>';
       }

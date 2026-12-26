@@ -14,7 +14,7 @@
   var fmtShort = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? String(s || 'n/a') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
   var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
-  var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
+  var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], monitor: ['Monitor', LC.monitor], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
   var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'palm oil', sugarcane: 'sugarcane', groundnuts: 'groundnuts' };
   /* A crop name as a link to its Commodities page: the one shared mapping (FSCrop.cropLink), plain text when the crop has no page. */
   var cropA = function (c, label) { return window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(c, label) : (typeof fsCropLink === 'function' ? fsCropLink(c, label) : esc(label)); };
@@ -151,7 +151,7 @@
     html += '<div class="fsr-src">Stage: USDA IPAD crop calendar months, reviewed ' + esc(fmt(D.calMeta.reviewed_at)) + ', read for ' + MON[m - 1] + ' ' + now.getUTCFullYear() + '. Area share: MIRCA2000 harvested area (about 2000) inside the 2° box, area not production.</div>';
     return { html: html, crops: on.map(function (x) { return x.c; }) };
   }
-  var LVORD = { alert: 0, warning: 1, watch: 2, none: 3, no_data: 4 }, lvo = function (l) { return LVORD[l] == null ? 3 : LVORD[l]; };
+  var LVORD = { alert: 0, warning: 1, monitor: 2, watch: 3, none: 4, no_data: 5 }, lvo = function (l) { return LVORD[l] == null ? 4 : LVORD[l]; };
   function oddsHtml(id) {
     var w = D.eww[id], f = w && w.forecast;
     if (D.fail.ew_weather) return '<div class="fsr-s">46-day odds: forecast feed unavailable.</div>';

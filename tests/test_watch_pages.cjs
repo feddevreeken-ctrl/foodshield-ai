@@ -1,11 +1,11 @@
 // Watch > Early warning and Disturbances: the page must say exactly what the data files say. Run: node tests/test_watch_pages.cjs
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
-const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).data, d = read('data/crop_signals.json');
+const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).data, L = require('./levels.cjs'), d = L.ready(read('data/crop_signals.json'));
 const list = { innerHTML: '' }, on = {};
 const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, set textContent(v) {}, insertBefore() {} });
 const ctx = vm.createContext({ console, setTimeout, URLSearchParams, document: { readyState: 'loading', getElementById: i => i === 'ew-crop-list' ? list : null, querySelector: () => null, createElement: el, head: el(), addEventListener(t, f) { (on[t] = on[t] || []).push(f); }, documentElement: { style: { setProperty() {} } } } });
 ctx.window = ctx;
-ctx.FSCrop = { data: () => d, load: () => Promise.resolve(d), word: { alert: 'Alert', warning: 'Warning', watch: 'Watch', none: 'No flag' }, colour: {}, region: id => d.regions.find(r => r.id === id), crop: () => null, commodityKey: () => null };
+ctx.FSCrop = { data: () => d, load: () => Promise.resolve(d), word: L.WORD, stateText: L.stateText, colour: {}, region: id => d.regions.find(r => r.id === id), crop: () => null, commodityKey: () => null };
 for (const f of ['fs-rules', 'fs-warning', 'fs-effect', 'fs-evidence', 'fs-events']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx);
 let passed = 0; const ok = n => { passed++; console.log('ok - ' + n); };
 const click = attrs => on.click.forEach(f => { const b = { hasAttribute: a => a in attrs, getAttribute: a => attrs[a] ?? null, closest: s => s.split(',').some(x => Object.keys(attrs).some(a => x.includes('[' + a + ']'))) && s.includes('data-ewf') ? b : null }; f({ target: b, preventDefault() {} }); });
@@ -14,15 +14,15 @@ const tick = () => new Promise(r => setTimeout(r, 20));
 (async () => {
   ctx.renderWarningTab(); await tick();
   const by = l => d.regions.filter(r => r.level === l), n = l => by(l).length, H = () => list.innerHTML;
-  for (const [l, w] of [['alert', 'Alert'], ['warning', 'Warning'], ['watch', 'Watch']]) assert.match(H(), new RegExp(`data-ewf-lv="${l}"[^]*?<span>${w}</span><b>${n(l)}</b>`));
+  for (const [l, w] of [['alert', 'Alert'], ['warning', 'Warning'], ['monitor', 'Monitor'], ['watch', 'Watch']]) assert.match(H(), new RegExp(`data-ewf-lv="${l}"[^]*?<span>${w}</span><b>${n(l)}</b>`));
   ok('tab counts are the counts of data/crop_signals.json');
   for (const r of by('alert')) assert(rows().some(x => x.id === r.id), r.id + ' is an Alert hidden behind a button');
   ok('no Alert is hidden behind a button');
-  if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level\./);
+  if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level, and Monitor for crops where flags have not proved themselves\./);
   for (const r of by('alert')) assert(!d.chance_record || r.chance.tested, r.id);
   ok('every Alert has a tested record, and the page says so');
   for (const g of ['x', 't', 'u']) if (H().includes(`data-ewf-all="${g}"`)) { click({ 'data-ewf-all': g }); await tick(); }
-  const shown = rows(), flagged = d.regions.filter(r => r.level === 'alert' || r.level === 'warning');
+  const shown = rows(), flagged = d.regions.filter(r => /^(alert|warning|monitor)$/.test(r.level));
   assert.deepEqual(shown.map(x => x.id).sort(), flagged.map(r => r.id).sort());
   for (const x of shown) {
     const r = ctx.FSCrop.region(x.id);
@@ -33,12 +33,13 @@ const tick = () => new Promise(r => setTimeout(r, 20));
     if (m && !/%/.test(m[1]) && !/Soil/.test(m[1])) assert(r.reason.includes(m[2]) && r.reason.includes(/: (?:under )?([\d.]+)/.exec(m[1])[1]), x.id + ' ' + m[0]);
   }
   ok('all flagged regions are listed once, with their own level, chance and reading');
-  const E = ctx.FSEffect, big = r => E.regionStake(r) >= 1, rank = { alert: 0, warning: 1 }, order = (a, b) => E.byRisk(a, b) || rank[a.level] - rank[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0), group = f => flagged.filter(f).sort(order).map(r => r.id);
+  const E = ctx.FSEffect, big = r => E.regionStake(r) >= 1, rank = { alert: 0, warning: 1, monitor: 2 }, order = (a, b) => E.byRisk(a, b) || rank[a.level] - rank[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0), group = f => flagged.filter(f).sort(order).map(r => r.id);
   assert.deepEqual(shown.map(x => x.id), [...group(big), ...group(r => !big(r) && r.chance.tested), ...group(r => !big(r) && !r.chance.tested)]);
   ok('the order is the shared risk order');
-  const R = d.chance_record, T = d.track_record.levels.warning;
-  assert(H().includes(`${100 - R.right_pct} of 100 flags were false alarms`)); assert(H().includes(`${T.poor_pct} of 100 rule Warnings ended more than 5% below trend; ${T.usual_pct} is usual`));
-  assert(H().includes(`About ${Math.round((100 - R.caught_pct) / 10)} in 10 poor harvests got no flag.`));
+  const R = d.chance_record, T = d.ladder_record.b.eras['2013-2024'].all.steps;
+  assert(H().includes(`${100 - R.right_pct} of 100 Warnings and Alerts were false alarms`)); assert(H().includes(`such a Warning was right ${T.warning.poor_pct} times in 100 (${T.warning.usual_pct} is usual), but a Monitor only ${T.monitor.poor_pct} (${T.monitor.usual_pct} is usual)`));
+  for (const lv of ['alert', 'warning']) { const k = d.regions.filter(x => x.state === 'season_result' && x.result === lv).length; if (k) assert(H().includes(`<b>${k} ended at ${L.WORD[lv]}:</b>`), lv); }
+  const huge = R.by_loss.find(x => x.from_pct === 20 && x.to_pct === 100); assert(H().includes(`${huge.flag_pct} in 100 had a Warning or Alert a month before, ${huge.monitor_pct} a Monitor, ${huge.watch_pct} a Watch`));
   ok('false alarms, misses and the untested regions are on the page');
 
   // Disturbances

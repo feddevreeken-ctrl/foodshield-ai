@@ -191,7 +191,7 @@ def effect(crop, ref, now, flagged_share, sells, buys, driver, price, rts, names
     if sells:
         e["exports"] = {**sells, "top": named(sells["top"])}
         e["stake"] = round((export_share or 0) * min(flagged_share or 0, 100) / 100, 2)   # % of world exports from flagged areas: sort key only
-        if warned_share:   # exports times the crop area at warning or alert: what is exposed, not a loss
+        if warned_share:   # exports times the crop area at Monitor or higher: what is exposed, not a loss
             w = min(warned_share, 100) / 100
             e["at_stake"] = {"t": round(sells["t"] * w), "world_pct": round((export_share or 0) * w, 2), "area_pct": round(100 * w)}
     if buys:

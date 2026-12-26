@@ -59,8 +59,8 @@
   }
   /* Every state with its drought share, the driest first: the way into the state pages. */
   function flags(name) {
-    var L = window.FSCrop && FSCrop.country ? [].concat.apply([], (FSCrop.country('USA') || []).map(function (x) { return (x.regions || []).map(function (id) { return FSCrop.region(id); }); })).filter(function (r) { return r && r.admin1 === name && /^(alert|warning|watch)$/.test(r.level); }) : [];
-    var R = { alert: 3, warning: 2, watch: 1 }; return L.sort(function (a, b) { return R[b.level] - R[a.level]; })[0] || null;
+    var L = window.FSCrop && FSCrop.country ? [].concat.apply([], (FSCrop.country('USA') || []).map(function (x) { return (x.regions || []).map(function (id) { return FSCrop.region(id); }); })).filter(function (r) { return r && r.admin1 === name && /^(alert|warning|monitor|watch)$/.test(r.level); }) : [];
+    var R = { alert: 4, warning: 3, monitor: 2, watch: 1 }; return L.sort(function (a, b) { return R[b.level] - R[a.level]; })[0] || null;
   }
   var stateHref = function (iso) { return typeof fsCountryHref === 'function' ? fsCountryHref(iso) : '?tab=country&country=' + iso; };
   function stateList(byName, n) {

@@ -9,7 +9,7 @@
   var cap = function (s) { return String(s || '').replace(/^./, function (c) { return c.toUpperCase(); }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var day = function (s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? (m[3] ? +m[3] + ' ' : '') + MON[+m[2] - 1] + (m[3] ? '' : ' ' + m[1]) : 'n/a'; };
-  var FLAG = { alert: 1, warning: 1, watch: 1 }, S = function () { return window.FSSatCrops; }, E = function () { return window.FSEffect; };
+  var FLAG = { alert: 1, warning: 1, monitor: 1, watch: 1 }, S = function () { return window.FSSatCrops; }, E = function () { return window.FSEffect; };
   var word = function (lv) { return FSCrop.word[lv] || lv; }, where = function (r) { return r.place || r.area; }, name = function (x) { return x.crop_label || x.crop; };
   /* Halves go to the even number, as in the Python that writes the reasons, so 116.5 mm reads 116 in the headline bar and in the fold. */
   var r0 = function (v) { var r = Math.round(v); return Math.abs(v % 1) === 0.5 && r % 2 ? r - 1 : r; };

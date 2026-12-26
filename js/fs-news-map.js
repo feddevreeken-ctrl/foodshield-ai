@@ -156,7 +156,7 @@
   function cropsOf(iso) {
     var rs = ((S.crops && S.crops.regions) || []).filter(function (r) { return r.iso === iso; }), names = [];
     rs.forEach(function (r) { var n = String(r.crop_label || r.crop).toLowerCase(); if (names.indexOf(n) < 0) names.push(n); });
-    return { n: rs.length, names: names, flagged: rs.filter(function (r) { return /^(alert|warning|watch)$/.test(r.level); }).length };
+    return { n: rs.length, names: names, flagged: rs.filter(function (r) { return /^(alert|warning|monitor|watch)$/.test(r.level); }).length };
   }
   function conflicts() {
     var d = (typeof LIVE !== 'undefined' && LIVE && LIVE.hapi_conflict) || {};
