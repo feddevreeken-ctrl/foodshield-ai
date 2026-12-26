@@ -6,8 +6,9 @@ js/fdrs.js folds it into the Climate component of the displayed score.
 (crop_signals.json regions), not from the 56-row early-warning table: Brazil's score read 6 crops while the reports
 showed 10. Formula, per country:
 
-  points    region level none 0, watch 1, warning 2, alert 3 (no_data and unknown levels: region left out)
-  ew_row    100 * points / 3
+  points    region level none 0, watch 1, monitor 2, warning 3, alert 4 (no_data and unknown levels: region left out); in the
+            harvest months the points of the season result, after them and before planting 0
+  ew_row    100 * points / 4
   sat_row   clip(2 * (50 - VHI percentile), 0, 100) from the region's own signals.vhi (same-week percentile against
             1991-2020), only at growing and grain fill (the stages where crop_signals scores vegetation), only for a
             province reading (a national cropland average is not the region's own) and only when the reading is at
@@ -20,7 +21,7 @@ showed 10. Formula, per country:
             most of these crops), SAT = mean of SAT_k over crops that have one
   crop_condition = 0.75 * EW + 0.25 * SAT, or EW alone when no satellite term is fresh
 
-Off-season regions carry level "none" in crop_signals.json (not scored) and count as 0 here, by area share: the term
+Off-season regions carry no step in crop_signals.json and count as 0 here, by area share: the term
 reads the whole national crop area, so a stressed region in season weighs only its own share of it.
 
 Non-food crops (NON_FOOD_CROPS) are left out: the score measures food supply. A country with no
@@ -32,7 +33,7 @@ from datetime import date, datetime, timezone
 
 from _common import load_input
 
-LEVEL_POINTS = {"none": 0, "watch": 1, "warning": 2, "alert": 3}
+LEVEL_POINTS = {"none": 0, "watch": 1, "monitor": 2, "warning": 3, "alert": 4, "not_in_season": 0, "season_result": 0}
 NON_FOOD_CROPS = {"cotton", "coffee", "cocoa", "cacao", "tobacco", "rubber"}
 SAT_STAGES = {"growing", "grain fill"}
 EW_SHARE = 0.75
@@ -43,8 +44,8 @@ SAT_RECORD_MAX_DAYS = 21
 
 SOURCE = ("FoodShield crop signals (data/crop_signals.json: region levels and NOAA STAR Vegetation Health), "
           "the regions the satellite report and Country & Flows show")
-METHOD_TEMPLATE = ("Crop-signal regions for this country: level points none 0, watch 1, warning 2, "
-          "alert 3, scaled 0-100; weighted by each region's share of national {basis} of its crop "
+METHOD_TEMPLATE = ("Crop-signal regions for this country: level points none 0, watch 1, monitor 2, warning 3, "
+          "alert 4, scaled 0-100; weighted by each region's share of national {basis} of its crop "
           "(equal weights within a crop where a share is missing); crops averaged with equal weight. "
           "Satellite term: 2 x (50 - VHI percentile for the same week in 1991-2020), clipped 0-100, at growing and "
           f"grain fill only, for province VHI readings at most {SAT_RECORD_MAX_DAYS} days old. crop_condition = "
@@ -95,7 +96,7 @@ def compute(now=None):
         iso, crop, level = r.get("iso"), str(r.get("crop") or "").lower(), r.get("level")
         if not iso or level not in LEVEL_POINTS or not crop or crop in NON_FOOD_CROPS:
             continue
-        pts = LEVEL_POINTS[level]
+        pts = LEVEL_POINTS[r.get("result") if level == "season_result" and r.get("stage") == "harvest" else level]
         vhi = ((r.get("signals") or {}).get("vhi") or {})
         vhi_pct = _num(vhi.get("pct"))
         age = _age_days(vhi.get("as_of"), today) if vhi else None
@@ -105,7 +106,7 @@ def compute(now=None):
             sat_row = max(0.0, min(100.0, 2 * (50 - vhi_pct)))
         by_iso.setdefault(iso, {}).setdefault(crop, []).append({
             "id": r.get("id"), "crop": r.get("crop_label") or crop, "area": r.get("place") or r.get("area"),
-            "country": r.get("country"), "level": level, "points": pts, "ew": 100.0 * pts / 3,
+            "country": r.get("country"), "level": level, "points": pts, "ew": 100.0 * pts / 4,
             "share": _share(r), "share_basis": r.get("share_basis"),
             "share_source": r.get("share_source"), "sat": sat_row,
             "vhi_pct": vhi_pct if sat_row is not None else None,

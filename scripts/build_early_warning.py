@@ -525,12 +525,12 @@ def other_indicators(row, eo, tr, pink, wfp, today):
     for r in (eo or {}).get("rows_all") or []:
         if r.get("iso") == row["iso"] and r.get("crop") == row["crop"]:
             ch = r.get("change_pct_observed")
-            shown = r.get("status") == "shown"
+            shown = bool(r.get("headline"))      # its size beat "no effect" on unseen winters
             fired = shown and isinstance(ch, (int, float)) and ch <= -5
             band = r.get("change_pct_observed_90") or []
             txt = (f"{ch:+.1f}% yield vs ENSO-neutral for the {r.get('harvest')} harvest" + (f" (90% range {band[0]:+.0f} to {band[1]:+.0f}%)" if len(band) == 2 else "")) if isinstance(ch, (int, float)) else "no change computed"
             if not shown:
-                txt += "; the El Niño slope does not pass the site's test, so it is not used"
+                txt += "; the size of this effect does not pass the site's test, so it is not used"
             inds.append(_ind("enso", "El Niño fitted yield change", "modelled", "dry" if (ch or 0) < 0 else "wet", txt, fired=fired,
                              percentile=f"model tier: {(r.get('model_quality') or {}).get('tier', 'n/a')}", lead=f"harvest {r.get('harvest')}",
                              source="FoodShield El Niño model (FAOSTAT 1961-2024 yields on DJF ONI), modelled",
@@ -578,6 +578,9 @@ def other_indicators(row, eo, tr, pink, wfp, today):
     return inds
 
 
+# These rules read one moment, so they cannot confirm: their two highest results are a Monitor (2026-12-26). They reach the page only
+# when crop_signals.json is unavailable.
+FALLBACK = {"none": "none", "watch": "watch", "warning": "monitor", "alert": "monitor"}
 STEP_UP = {"none": "none", "watch": "warning", "warning": "alert", "alert": "alert"}
 
 
@@ -631,6 +634,7 @@ def decide(row, inds, today):
             why.append("the El Niño model points to a loss, one step up")
         if lift:
             level = STEP_UP[level]
+    level = FALLBACK[level]
     notes = []
     if level == "none":
         notes += [f"forecast note: {i['label'].lower()} ({i['value_text']}); a forecast alone sets no level" for i in fc]
@@ -641,7 +645,7 @@ def decide(row, inds, today):
     return level, why, drivers, notes
 
 
-NEXT = {"none": ("Watch", None), "watch": ("Warning", "No flag"), "warning": ("Alert", "Watch"), "alert": (None, "Warning")}
+NEXT = {"none": ("Watch", None), "watch": ("Monitor", "No flag"), "monitor": (None, "Watch")}
 
 
 def what_changes(level, inds, drivers):
@@ -831,17 +835,19 @@ def build(today: date | None = None) -> dict:
             "inputs_stale": inputs_stale, "inputs_kept_last_good_but_fresh": inputs_kept_fresh}
 
 
-RANK = {"alert": 0, "warning": 1, "watch": 2, "none": 3, "no_data": 4}
+RANK = {k: n for n, k in enumerate(("alert", "warning", "monitor", "watch", "none", "season_result", "not_in_season", "no_data"))}
 CS_MAX_AGE_DAYS = 3
 # what would change the public (crop-signal) level, from the crop-signal rules (scripts/build_crop_signals.RULES)
 CS_NEXT = {
     "no_data": ["No level can be set until a vegetation or rain reading returns"],
-    "none": ["Watch if an observed reading (NOAA vegetation, CHIRPS rain, ERA5 soil or heat) crosses its threshold at a sensitive stage"],
-    "watch": ["Warning if the observed score reaches 2, or a forecast or El Niño loss agrees with the observed signal",
-              "No flag if the observed reading falls back under its threshold"],
-    "warning": ["Alert if a second observed family fires (score 4+ from 2+ families, or 3+ with a forecast or El Niño loss agreeing)",
-                "Watch if the observed score falls to 1 with no forecast or El Niño agreement"],
-    "alert": ["Warning if one of the observed families falls back under its threshold"],
+    "not_in_season": ["The next level comes with the next planting"],
+    "season_result": ["Closed until the next planting"],
+    "none": ["Watch if one reading turns unusual for the place and the crop"],
+    "watch": ["Monitor if weak plants and a second kind of stress show together, or the tested chance of a poor harvest reaches 36% and 1.5 times the usual",
+              "No flag after two readings back to normal"],
+    "monitor": ["Warning if the next reading, about four weeks on, says the same", "Watch after two better readings"],
+    "warning": ["Alert if the tested chance of a poor harvest reaches 55% before the harvest starts", "Monitor after two better readings"],
+    "alert": ["Warning after two better readings"],
 }
 
 
@@ -971,7 +977,7 @@ def main() -> int:
                source="FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
                notes="Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.")
     c = payload["counts"]
-    print(f"[OK] early_warning: {len(payload['rows'])} rows: {c['alert']} alert, {c['warning']} warning, {c['watch']} watch, {c['none']} no flag, {c['no_data']} no data"
+    print(f"[OK] early_warning: {len(payload['rows'])} rows: {c['alert']} alert, {c['warning']} warning, {c['monitor']} monitor, {c['watch']} watch, {c['none']} no flag, {c['no_data']} no data"
           + (f"; inputs dropped: {', '.join(x['input'] + ' (' + x['problem'] + ')' for x in payload['inputs_stale'])}" if payload["inputs_stale"] else ""))
     return 0
 

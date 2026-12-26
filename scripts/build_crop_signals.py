@@ -30,12 +30,14 @@ import _crop_effect as CE
 import _harvest_chance as HC
 import _level_history as CH
 import _crop_regions as CR
+import _crop_ladder as CL
+import _crop_ladder_live as LL
 import _crop_stress as CS
 import refresh_ew_weather as EW
 import refresh_sat_vegetation as SV
 
 OUT = "crop_signals.json"
-LEVELS = ["no_data", "none", "watch", "warning", "alert"]
+LEVELS = CL.LEVELS
 RANK = {k: i for i, k in enumerate(LEVELS)}
 CROP_KEY = {"corn": "maize"}                      # internal crop id -> public key
 LABEL = {"corn": "maize", "palm_oil": "palm oil", "sugar_beet": "sugar beet", "sweet_potatoes": "sweet potatoes"}
@@ -70,18 +72,31 @@ MAX_DROPPED_SHARE = 0.1   # validate_data fails when more regions than this lack
 MAX_AGE = {"early_warning.json": 3, "sat_vegetation.json": 14, "sat_rain.json": 14, "enso_outlook.json": 14, "enso.json": 45, "enso_strengths.json": 45, "edo_drought.json": 14, "us_drought.json": 14, "flood_hotspots.json": 7, "market_briefs.json": 14, "portwatch.json": 14, "ipc.json": 45, "hapi_conflict.json": 45,
            "fpma_prices.json": 60, "worldbank_pink_sheet.json": 45, "imf_food_cpi.json": 60}
 
-RULES_VERSION = "2026-12-26"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
-RULES = """The level (2026-12-25): where the chance of a poor harvest is tested, the chance sets it. Poor = a yield more than 10% below the
-  region's own trend. Watch = 28% or more, Warning = 36%, Alert = 50%, and a Warning or Alert
-  also stands 10 points or more above the usual chance there (these lines were set before the test). The chance reads
-  weekly satellite plant health since sowing, compares it with the seasons of 1983-2024 in 400+ regions with official yields,
-  and stops at the start of harvest. More than 2 months ahead, or in a country without harvest records
-  in the test, the level stops at Warning; more than 4 months ahead no chance is given.
-  Record, crops and countries without skill: data.chance_record; test: scripts/build_harvest_chance.py.
-  The rules below still read every region and give the reason. Where the chance is tested and shows no flag but the rules reach
-  Warning, the level is Watch. Where it is not tested (tree crops, crops or countries without a proven record) the rules
-  set the level and stop at Warning, and at Watch more than 4 months before harvest or for a crop where neither the
-  chance test nor the replay of these rules beat the usual rate (rice, cotton and beans on 2026-12-25).
+RULES_VERSION = "2026-12-26-ladder"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
+RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Watch: one reading is unusual. Monitor: the crop is under
+  stress, not yet confirmed. Warning: a loss is likely and a second reading confirms it. Alert: a clearly poor harvest is likely,
+  and only before the harvest starts. Poor = a yield more than 10% below the region's own trend.
+Where the chance of a poor harvest is tested for the crop, the chance sets the step. Watch = 28% or more and 1.2 times the usual
+  chance there. Monitor = 36% or more and 1.5 times the usual chance at this reading. Warning = the same at the reading of about
+  four weeks earlier too. Alert = a Warning with a chance of 55% or more. At or below the usual chance there is no step. A country
+  without harvest records in the test stops at Warning. The chance reads weekly satellite plant health since sowing and compares it with
+  the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
+  below reach a Warning and the chance is above usual without a step, the level is Watch.
+Where the chance is not tested, plain readings set the step and stop at Warning. Weak plants = plant health in the lowest fifth for the
+  week (1 point), lowest tenth (2). Dry = 30-day rain at SPI -1 (1) or -1.5 (2) and also less than the crop uses in that month.
+  Heat and frost beyond the crop's limit = 1 or 2. Watch = any one of them. Monitor = weak plants with a dry month, heat or too much
+  water beside them, or plants in the lowest tenth where a normal year has under 1,000 mm of rain and the land is not irrigated. Warning = weak plants now and four
+  weeks ago, with heat or a dry spell in the months that decide this crop's yield, 3 points together; or a night of frost beyond the limit
+  of a crop that cannot stand it. Rain alone stops at Watch: with normal plants it said nothing about past harvests. Planting stops
+  at Monitor. Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Monitor, and so do the countries where
+  the test showed no skill (data.chance_record): there such readings have not proved themselves.
+Year-round crops (trees, sugarcane, cassava, bananas): the readings below set the step, which stops at Monitor.
+Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
+  the line. A missing reading keeps the last level for 21 days and never raises it. From the first harvest month to the next planting the
+  level is closed as "season result", an estimate, not a new flag. No season on file: "not in season". Steps of regions on one
+  satellite series with the same hazard and season are one event (data.events).
+Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
+  2013-2024 is a check. A watch where the chance is not tested came before a poor harvest hardly more often than usual.
 Stage: from the cited crop calendar. Planting = calendar planting months; growing = months between planting
   and harvest; grain fill = the last month before harvest (FoodShield rule: yield is set in the weeks before harvest);
   harvest = calendar harvest months; off season = the rest. Tree, ratoon and cassava crops are year-round (growing).
@@ -89,12 +104,9 @@ Stage: from the cited crop calendar. Planting = calendar planting months; growin
   temperature is below 5 °C (NASA POWER; the ETCCDI growing-season threshold) is winter dormancy, shown as off season
   and scored only by the winter rule below; in milder winters the crop is growing and scored. Points without a
   temperature use Dec-Feb.
-Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give a watch, never
+Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give a Watch, never
   more: very wet ground (the "too wet" 30-day rule), or a dry season start (90-day CHIRPS rain 70% of normal or less while
   the Copernicus drought indicator is at Warning or Alert on half the area, or half the US state is in drought). The 70% line is FoodShield's.
-What a level means: watch = one early reading is off, on its own no sign of a poor harvest; warning = stress that costs this crop yield at this
-  stage, a loss is possible; alert = damage is likely, strong stress and separate readings agree. A level describes the
-  crop's condition only. What it could mean for harvest, trade and shipping stands beside it and never moves it.
 Each crop has its own weights (2026-12-24, scripts/_crop_stress.py; the table is data.stress). For dry, wet, heat, cold and
   flood at each stage the weight is 0, 1 or 2 points at most, from two sources: what official yields did after such a
   season (rain since 1961, heat since 1982; data/ref/crop_stress_history.json) and published crop science
@@ -112,7 +124,7 @@ Season memory: a very dry or very wet earlier stage still counts while the plant
   flood       NASA VIIRS flood water near the crop area: 1, for crops with a flood weight.
 Not scored: delayed effects on tree crops (palm bunches fall 5-12 and 22-30 months after a drought), hail, pests, disease.
   The yield record is national, so a loss in one province can be hidden in it. The day and SPI limits are FoodShield's.
-Where published sources disagree on the season, the level stops at watch.
+Where published sources disagree on the season, the level stops at Watch.
 Observed signals score at planting, growing and grain fill, under those weights. At harvest wet soil, rain, flood, cold,
   the season's greenness and earlier events that still count score too:
   vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
@@ -131,8 +143,8 @@ Observed signals score at planting, growing and grain fill, under those weights.
   heat        ERA5 heat-limit days above 90% of 1991-2020 seasons, at growing or grain fill: 1.
 Dry and wet readings are never added together: the side with more points counts (a tie counts as dry); low vegetation
   and cold count with either side. Cold alone is never lifted by a dry forecast.
-Irrigated land (2026-12-26): where 75% or more of the crop's land is irrigated (MIRCA2000), a lack of rain, dry soil, a dry
-  forecast and a drought index are not scored, and vegetation counts only when severe (below 26). In such regions a poor harvest
+Irrigated land (2026-12-26): where 70% or more of the crop's land is irrigated (MIRCA2000), a lack of rain, dry soil, a dry
+  forecast and a drought index are not scored, and vegetation counts only in the lowest tenth. At 75% or more a poor harvest
   followed a moderate plant reading in 16 of 100 seasons and a dry month in 16, against 16 and 14 usually (1983-2012, 105 and 89
   cases; no better in 2013-2024). Too much rain, flood, heat and cold still count.
 Frost (2026-12-26): a cited frost limit counts at the stage it is for, also without a published yield rule beside it (coffee, maize,
@@ -140,27 +152,10 @@ Frost (2026-12-26): a cited frost limit counts at the stage it is for, also with
   neighbouring days is an error in the file and is left out.
 A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
   series is a copy (NOAA does not serve that unit) and counts as no reading.
-Modelled (EC46 forecast dry or heat, the site's El Niño fit at -5% or worse for the coming harvest, and in Europe the
-  Copernicus EDO Combined Drought Indicator at Warning or Alert, which mixes rain, modelled soil moisture and satellite
-  greenness, or in the United States the US Drought Monitor with half of the state or more in drought (D1+), an expert
-  map of rain, soil, streamflow and crop data) and published El Niño effects never set a level alone. They agree with dry readings only; with wet
-  readings only the EC46 wet forecast agrees. Where an observed signal already fired, modelled agreement lifts observed
-  score 1 to warning and score 3+ from 2+ families to alert; any other level is not lifted.
-Levels: alert = observed score 4+ from 2+ signal families, or 3+ from 2+ families with modelled agreement;
-  warning = observed score 2+, or 1 with modelled agreement; watch = observed score 1.
-  Rain alone is a watch, unless the last 30 days are extremely dry (SPI -2.5 or lower) or a forecast or drought index
-  agrees. Replayed over the harvests of 1983-2024 (2026-12-24), a rain reading of 2 points alone came before a poor harvest
-  in 33 of 100 seasons against 27 usually; at SPI -2.5 or lower in 39 against 29, in the early and the late years alike.
-  Plants as green as usual or greener (VHI at or above its median for the week, read in the same province) hold a dry or
-  hot spell at watch while the crop grows; strong heat still gives a warning, because heat at flowering can cost grain
-  before the leaves show it. Replayed the same way: short rain with green plants came before a poor harvest in 26 of 100
-  seasons against 27 usually, with weak plants (lowest fifth) in 47 of 100.
-  Rain, soil and flood water count as one family, with the points of the strongest of the three: they see the same drought
-  or the same wet spell.
-  A drought index (EDO, US Drought Monitor) mixes those readings, so it can lift a watch to a warning, never to an alert.
-  no_data = nothing to judge: nothing fired, and no vegetation and no rain reading, or planting or harvest without a rain or soil reading.
-  none = readings present, nothing fired.
-  A flagged level that comes from one observed family says it rests on one signal.
+Forecasts, the El Niño models, published El Niño effects and drought indices (Copernicus EDO, US Drought Monitor) are listed beside the level.
+  They never set, raise or lower a step.
+  Rain, soil and flood water count as one family: they see the same drought or the same wet spell.
+  no_data = nothing to judge: no vegetation and no rain reading, or planting without a rain or soil reading.
 Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
   the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
 Country x crop: a level stands for the country when the regions at that level or worse hold 25% or more of the
@@ -444,7 +439,7 @@ def _same_harvest(row_harvest, next_h):
 
 def sig_enso(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
     for r in (eo or {}).get("rows_all") or []:
-        if (r.get("iso") == iso and r.get("crop") == crop and r.get("status") == "shown"
+        if (r.get("iso") == iso and r.get("crop") == crop and r.get("headline")   # its size beat "no effect" on unseen winters
                 and _same_harvest(r.get("harvest"), next_h)):   # 2026-12-21: same harvest year only
             return {"tier": (r.get("model_quality") or {}).get("tier"), "change_pct": r.get("change_pct_observed"),
                     "range_90": r.get("change_pct_observed_90"), "harvest": r.get("harvest"), "basis": "modelled",
@@ -505,7 +500,7 @@ def sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, next_h=None):
     forecast: the page labels it modelled or published."""
     cases = (eo or {}).get("cases") or {}
     for r in (eo or {}).get("drill") or []:
-        if (r.get("iso") == iso and r.get("crop") == crop and _num(r.get("change_pct_observed")) is not None
+        if (r.get("iso") == iso and r.get("crop") == crop and r.get("tier") != "exploratory" and _num(r.get("change_pct_observed")) is not None
                 and _same_harvest(r.get("harvest"), next_h)):   # same harvest year only
             ob = cases.get("observed") or {}
             return {"basis": "modelled", "change_pct": r["change_pct_observed"], "range_90": r.get("change_pct_observed_90"),
@@ -585,7 +580,7 @@ def sig_price(iso, crop, fpma):
 
 WINTER_DRY_PCT = 70
 EXTREME_SPI = 2.5   # beyond one month in 160
-IRRIGATED = 0.75    # this share of the crop's land irrigated: rain shortage is not scored, and only a severe plant reading is (RULES)
+IRRIGATED = CL.IRRIGATED    # this share of the crop's land irrigated: rain shortage is not scored, and only a severe plant reading is (RULES)
 
 
 def _cap(sens, side, p):
@@ -894,7 +889,8 @@ def earlier_text(e, scored=True):
     return f"{'very wet' if e['side'] == 'wet' else 'very dry'} {e['stage_label']}: {e['mm']} mm of rain in the 30 days to {day_text(e['to'])} against a normal {e['normal_mm']} mm{tail}"
 
 
-def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
+def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False, plain=False):
+    """What the readings say. plain: another rule sets the step (_crop_ladder.py), so nothing is said about these readings' own lines."""
     cw, bits = LABEL.get(crop, crop), []
     v, r = sig["vhi"], sig["rain"]
     if st == "dormant" and not fam:
@@ -946,15 +942,15 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
         scope = " (all cereals)" if en.get("match") == "cereals" else ""
         # 2026-12-21: say whether it moved the level, so "adds weight" never sits beside a level it did not change
         note = (("raises the level one step" if lvl != level_of(st, sig, fam, False) else "agrees, level unchanged")
-                if agrees else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone")
+                if agrees else "never sets the level" if plain else "not scored at this stage" if st not in SENSITIVE else "does not set the level alone")
         bits.append(f"El Niño {en['basis']} effect{scope} {en['change_pct']}% ({note})")
     edo = drought_index(sig)
     if edo.get("fired"):
         what = (f"US Drought Monitor: drought on {round(edo['share_drought_pct'])}% of {edo['state']}" if "state" in edo
                 else f"Copernicus drought indicator at Warning or Alert on {edo['share_warning_pct']}% of the area")
         bits.append(f"{what} ({edo['as_of']}"
-                    + (", agrees)" if agrees or st == "dormant" and direction(st, sig, fam, crop) == "dry" else ", does not set the level alone)" if st in SENSITIVE else ", not scored at this stage)"))
-    nb = notable(sig, fam, "off season" if st == "dormant" else st, crop)
+                    + (", agrees)" if agrees or st == "dormant" and direction(st, sig, fam, crop) == "dry" else ", never sets the level)" if plain else ", does not set the level alone)" if st in SENSITIVE else ", not scored at this stage)"))
+    nb = notable(sig, fam, "off season" if st == "dormant" or plain else st, crop)
     if st == "off season":
         off = "Winter dormancy" if dormant else "Off season"
         bits = ([f"{off}, not scored: " + nb[0]] + nb[1:] if nb else [off]) + bits
@@ -963,7 +959,7 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
     # 2026-12-21: "rests on one signal" counts the observed families that fired, at any flagged level; a missing
     # reading is said on its own
     miss = []
-    if lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1:
+    if not plain and lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1:
         miss.append(f"rests on one signal ({' and '.join(FAM_WORD[f] for f in sorted(fam))})")
     if lvl != "no_data" and st != "off season":
         if _no_reading(v):
@@ -980,7 +976,7 @@ def reason(crop, st, sig, fam, lvl, harvest, modelled=False, dormant=False):
     elif not bits:
         bits.append(f"No stress signal in this region's own readings during {st}" if v.get("basis_scope") == "national"
                     else f"No stress signal in the vegetation during {st}" if r.get("not_read") else f"No stress signal during {st}")
-    if fam and _green(st, sig, fam) and lvl != level_of(st, {**sig, "vhi": {**v, "pct": 0}}, fam, modelled):   # said only when it held something
+    if not plain and fam and _green(st, sig, fam) and lvl != level_of(st, {**sig, "vhi": {**v, "pct": 0}}, fam, modelled):   # said only when it held something
         miss.append(f"the plants are greener than in {round(v['pct'])}% of years, which holds the level down")
     bits += miss
     s = "; ".join(bits)
@@ -1011,26 +1007,18 @@ def load_chance():
         return None, f"unreadable ({type(e).__name__})"
 
 
-def chance_record(ref):
-    """What the page may claim about the chance: figures of the 1-month test, and of every other lead."""
-    if not ref:
+def chance_record(ref, ladder):
+    """What the page may claim about the levels where the chance is tested: the four steps replayed on past harvests
+    (build_ladder_record.py), one month before harvest and at every other lead."""
+    if not ref or not ladder:
         return None
-    one, past, m = ref["record"]["1"], ref["past_only"], ref["_meta"]
+    one, past, m = ladder["record"]["1"], ladder["past_only"], ref["_meta"]
     fig = lambda x: {k: x[k] for k in ("seasons", "right_pct", "flags_usual_pct", "caught_pct")}   # noqa: E731
     return {"years": ref["years"], "regions": ref["regions"], "seasons": one["seasons"], "usual_pct": one["usual_pct"], "right_pct": one["right_pct"],
             "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "by_loss": one.get("by_loss"), "missed_green_pct": one.get("missed_green_pct"), "levels": one["levels"],
-            "past_only": {"years": past["years"], "crops": len(past["crops"]), **fig(past["1"])}, "every_crop": fig(ref["every_crop"]), "by_months": [{"months": int(k), **fig(v)} for k, v in ref["record"].items()],
-            "by_crop": {CROP_KEY.get(k, k): {a: b for a, b in v.items() if a != "usual"} for k, v in ref["by_crop"].items()},
+            "past_only": {"years": ref["past_only"]["years"], "crops": len(ladder["by_crop"]), **fig(past)}, "every_crop": fig(ladder["every_crop"]), "by_months": [{"months": int(k), **fig(v)} for k, v in ladder["record"].items() if v["right_pct"] is not None],
+            "by_crop": {CROP_KEY.get(k, k): {**{a: b for a, b in v.items() if a != "usual"}, **ladder["by_crop"].get(k, {})} for k, v in ref["by_crop"].items()},
             "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}
-
-
-def public_level(rule, ch, unproven=False):
-    """The level on the page from the rules' level and the chance block (RULES, first paragraph). unproven = the replay of
-    the rules shows no skill for this crop either (track_record by_crop.works is False)."""
-    if ch and ch["tested"]:
-        return "watch" if ch["level"] == "none" and RANK[rule] >= RANK["warning"] else ch["level"]
-    cap = "watch" if ch and (ch["why"] == "too_early" or ch["why"] == "no_skill_crop" and unproven) else "warning"
-    return cap if RANK[rule] > RANK[cap] else rule
 
 
 def crop_stress(sig, crop, cal, lat, lon, today, season, refs, rain_rec, series, flood):
@@ -1134,21 +1122,15 @@ def as_of_text(sig):
     return max(ds) if ds else None
 
 
-def track_record():
-    """What the level rules were worth in 1983-2024 (build_level_replay.py, hand-run); None when it was made with other rules."""
-    p = DATA_DIR / "ref" / "level_track_record.json"
-    rec = json.loads(p.read_text()) if p.exists() else None
-    if not rec or rec["_meta"]["rules_version"] != RULES_VERSION:
-        print("[WARN] level_track_record.json is missing or belongs to other rules: run scripts/build_level_replay.py; the page shows no record")
-        return None
-    return rec
+def ladder_record():
+    """What followed each step in past harvests (build_ladder_record.py, hand-run after a change of the rule)."""
+    return json.loads((DATA_DIR / "ref" / "ladder_record.json").read_text())
 
 
 def main() -> int:
     today = datetime.now(timezone.utc).date()
     KEPT_FRESH.clear()
-    record = track_record()
-    unproven = {c for c, v in ((record or {}).get("by_crop") or {}).items() if v["works"] is False}
+    ladder = ladder_record()
     ew, ewm, ewp = _load("early_warning.json")
     veg, vegm, vegp = _load("sat_vegetation.json")
     rain, rainm, rainp = _load("sat_rain.json")
@@ -1234,6 +1216,8 @@ def main() -> int:
     chances, chp = load_chance()
     if chp:
         keep_last_good(OUT, f"ref/harvest_chance.json.gz {chp}: the levels rest on it")
+    last = CH.last_levels(DATA_DIR / "ref" / "crop_level_history.json", today, RULES_VERSION)
+    humid = set(json.loads((DATA_DIR / "ref" / "irrigated_share.json").read_text())["humid"])
     anomalies = {}
     irrigated = json.loads((DATA_DIR / "ref" / "irrigated_share.json").read_text())["share"]
     regions, dropped = [], []
@@ -1267,26 +1251,29 @@ def main() -> int:
                     vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": flooded.get(rid), "as_of": floods.get("date")})
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
         fam, modelled = score(sst, sig, crop)
-        ch = None
         if chances:
             key = chance_series(veg, rid, iso, copies, vcache)
             if key and key not in anomalies:
                 anomalies[key] = HC.anomalies(vcache[key]["rows"])
+            sensitive = {m for m in range(1, 13) if CS.stage_of(cal, m, EW._months_between) in ("middle", "filling")}
             ch = ({"tested": False, "why": "season_disputed"} if cal.get("disputed") else
                   {"tested": False, "why": "no_reading"} if sig["vhi"].get("basis") != "observed" and not cal["perennial"] else
-                  HC.chance(chances, anomalies.get(key) or {}, cal, {m for m in range(1, 13) if CS.stage_of(cal, m, EW._months_between) in ("middle", "filling")}, today, iso, crop, rid))
+                  HC.chance(chances, anomalies.get(key) or {}, cal, sensitive, today, iso, crop, rid))
         tested = bool(ch and ch["tested"])
-        modelled = modelled and not tested   # a forecast or El Niño moves the rules only, never a tested chance
-        rule = level_of(sst, sig, fam, modelled)
-        lvl = public_level(rule, ch, CROP_KEY.get(crop, crop) in unproven)
+        rule = level_of(sst, sig, fam, False)      # what the older readings rule says: kept for the reason text and for year-round crops
+        rec = ((rain or {}).get("regions") or {}).get(rid) or {}
+        rows = (vcache.get(key) or {}).get("rows") if sig["vhi"].get("basis") == "observed" else None
+        lad = LL.assess({"rid": rid, "iso": iso, "crop": crop, "cal": cal, "today": today, "stage": st, "raw": raw, "ch": ch, "ref": chances, "sensitive": sensitive,
+                         "z": anomalies.get(key) or {}, "sig": sig, "fam": fam, "rule": rule, "rows": rows, "rain_rec": rec if sig["rain"].get("basis") == "observed" else {},
+                         "temps": temps, "lat": lat, "lon": lon, "cell": (int((lat + 90) * 2), int(((lon + 360) % 360) * 2)), "mb": EW._months_between,
+                         "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid),
+                         "veg_day": date.fromisoformat(sig["vhi"]["as_of"][:10]) if rows else None})
+        lvl = lad["level"]
         if tested:
             y, m = map(int, ch["read_to"].split("-"))   # the reading stops at harvest start: its own month, not today's week
             ch["as_of"] = min(sig["vhi"]["as_of"][:10], (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat())
-        months = harvest_start(cal, today, season)[1]
-        if not tested and RANK[lvl] > RANK["watch"] and months is not None and months > 4:   # whatever the reason it is untested
-            lvl = "watch"
-        if cal.get("disputed") and RANK[lvl] > RANK["watch"]:   # sources disagree on the season: the stage may be wrong
-            lvl, sig["season_disputed"] = "watch", True
+        if cal.get("disputed") and rule not in ("none", "watch", "no_data"):
+            sig["season_disputed"] = True
         shr = shares.get(rid) or {}   # share of the admin-1 unit that holds the point (locate_crop_regions.py)
         sh = shr.get("share")
         sh_basis, sh_src = shr.get("share_basis") or share_doc["basis"], shr.get("share_source") or share_doc["source"]
@@ -1302,17 +1289,18 @@ def main() -> int:
             "approximate_place": rid in approx,
             "stage": st, "stage_raw": raw, "dormant": raw == "dormant", "dormant_basis": cal.get("dormant_basis"), "perennial": cal["perennial"], "harvest_months": cal.get("harvest") or [],
             "next_harvest": harvest, "harvest_from": harvest_start(cal, today, season)[0], "harvest_in_months": harvest_start(cal, today, season)[1],
-            "calendar_source": cal.get("source"), "level": lvl, "rule_level": rule, "chance": ch,
+            "calendar_source": cal.get("source"), "level": lvl, "step": lad["step"], "result": lad["result"], "route": lad["route"], "tested": lad["tested"], "confirmed": lad["confirmed"],
+            "basis": "chance tested here" if lad["tested"] else "chance not tested here", "step_reason": lad["step_reason"], "months_of_effect": lad["months_of_effect"], "held_from": lad["held_from"],
+            "level_year": lad["year"], "hazard": lad["hazard"], "rule_level": rule, "chance": ch,
             # 2026-12-16: the public stage at mid-month for Jan..Dec of this year, by the same rule as "stage" (one
             # letter each: p planting, g growing, f grain fill, h harvest, o off season), for the season strip.
             "outlook": {"enso": sig_outlook(iso, crop, eo, pub, eo_asof, pub_asof, harvest), "enso_state": ens_state},
             "season_strip": "".join(STRIP.get(stage(cal, date(today.year, m, 15))[0], "o") for m in range(1, 13)),
-            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": bool(modelled and rule != level_of(st, sig, fam, False)), "direction": direction(sst, sig, fam, crop),
-                      "one_signal": lvl in ("watch", "warning", "alert") and len(kinds(fam)) == 1},
+            "score": {"observed": strength(fam), "families": sorted(fam), "modelled_agrees": modelled, "lifted": False, "direction": direction(sst, sig, fam, crop),
+                      "one_signal": lad["one_signal"] if lad["one_signal"] is not None else bool(lad["step"]) and len(kinds(fam)) == 1},
             "driver": driver_of(sig, fam, direction(sst, sig, fam, crop), full) if fam else None,
             "vhi_series": chance_series(veg, rid, iso, copies, vcache) if sig["vhi"].get("basis") == "observed" else None,
-            "signals": sig, "reason": (f"About {ch['pct']}% chance of a poor harvest, usual {'here' if ch['usual_basis'] == 'region' else 'for this crop'} is {ch['usual_pct']}%. " if tested else "")
-            + reason(crop, sst, sig, fam, rule, harvest, modelled, raw == "dormant"), "as_of": as_of_text(sig),
+            "signals": sig, "reason": ladder_reason(lad, reason(crop, sst, sig, fam, rule, harvest, False, raw == "dormant", lad["route"] != "C" and raw != "dormant")), "as_of": as_of_text(sig),
             # 2026-12-21 review: with early_warning.json stale or missing, membership is unknown (null), not False,
             # and the reason is stated; an early-warning point that is not a row this run says so too
             "early_warning_row": None if ewprob else rid in ew_rows,
@@ -1327,6 +1315,7 @@ def main() -> int:
     for r in regions:
         series_rows.setdefault((r["vhi_series"], r["crop"]), []).append(r["id"])
     for r in regions:   # rows of one crop on one plant-health series are one signal, not several that agree
+        r["event"] = f"{r['vhi_series'] or r['id']}|{r['hazard']}|{r['level_year'] or today.year}" if r["step"] else None   # one drought seen in five rows is one event
         r["vhi_shared_with"] = [i for i in series_rows[(r["vhi_series"], r["crop"])] if i != r["id"]] if r["vhi_series"] else []
 
     history = DATA_DIR / "ref" / "crop_level_history.json"
@@ -1341,7 +1330,7 @@ def main() -> int:
              "enso": eo_asof if eo else None}
     counts = {k: sum(r["level"] == k for r in regions) for k in LEVELS}
     write_json(OUT, _plain({"as_of_date": today.isoformat(), "regions": regions, "country_crops": country_crops, "crops": crops,
-                            "counts": counts, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": record, "chance_record": chance_record(chances), "changes": changes,
+                            "counts": counts, "events": events(regions), "ladder_record": {k: v for k, v in ladder.items() if k != "page"}, "rules": RULES, "meaning": MEANING, "exposed": exposed, "disruption": disruption, "track_record": None, "chance_record": chance_record(chances, ladder["page"]), "changes": changes,
                             "stress": {CROP_KEY.get(c, c): CS.table(c, panel, shist, c in CR.YEAR_ROUND) for c in sorted(panel)}, "dropped": dropped, "market": market_tag(fpma, cpi if not cpip else None, today),
                             "market_status": market_status,
                             "unmonitored": unmonitored(cals, regions)}),
@@ -1411,15 +1400,36 @@ def unmonitored(cals, regions):
     return out
 
 
+def ladder_reason(lad, text):
+    """The reason of the step first, then what the readings say."""
+    if lad["level"] == "season_result":
+        return f"Season result, estimated: {CL.WORD[lad['result']]} when the harvest began. " + text
+    if lad["held_from"]:
+        return f"No new reading; the level of {day_text(lad['held_from'])} stands for up to 21 days. " + text
+    if lad["step"]:
+        text = re.sub(r"^No stress signal[^;.]*[;.] ?", "", text)
+        text = text[:1].upper() + text[1:]
+    return (lad["step_reason"] + " " if lad["step_reason"] else "") + text
+
+
+def events(regions):
+    """[{id, level, step, hazard, regions}]: rows on one satellite series with the same hazard and season are one event."""
+    out = {}
+    for r in regions:
+        if r["event"]:
+            e = out.setdefault(r["event"], {"id": r["event"], "step": 0, "hazard": r["hazard"], "regions": []})
+            e["regions"].append(r["id"])
+            if r["step"] > e["step"]:
+                e["step"], e["level"] = r["step"], r["level"]
+    return sorted(out.values(), key=lambda e: (-e["step"], e["id"]))
+
+
 def _down(lvl, steps, fired):
     i = max(RANK[lvl] - steps, RANK["watch"] if fired else RANK["none"])
     return LEVELS[min(i, RANK[lvl])]
 
 
-MEANING = {"watch": "One reading is off, or the chance is a little above usual. On its own this has not meant a poor harvest.",
-           "warning": "A clearly higher chance of a poor harvest, or stress that costs this crop yield at this stage.",
-           "alert": "At least an even chance of a poor harvest.",
-           "none": "Readings are in, and none of them points to stress.", "no_data": "No usable reading."}
+MEANING = CL.MEANING
 
 
 def harvest_start(cal, today, season):
@@ -1526,7 +1536,7 @@ def rollup(regions, flows):
         raw = "corn" if crop == "maize" else crop
         hk = f"{iso}-{raw}"
         out.setdefault(iso, []).append({
-            "crop": crop, "crop_label": best_r["crop_label"], "level": best, "regions": [r["id"] for r in rs],
+            "crop": crop, "crop_label": best_r["crop_label"], "level": best, "step": CL.STEP.get(best), "result": best_r["result"] if best == "season_result" else None, "regions": [r["id"] for r in rs],
             "share_covered": round(min(sum(known), 100), 1) if known else None,
             "share_unknown_regions": len(rs) - len(known), "reason": rsn,
             "harvest_months": best_r["harvest_months"], "next_harvest": best_r["next_harvest"],
