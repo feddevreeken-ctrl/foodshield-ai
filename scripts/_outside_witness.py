@@ -1,9 +1,9 @@
 """An outside witness beside our own reading: the European Commission's crop monitor naming a province (asap.json) and a reported loss of a
 crop in a country (crop_reports.json). It moves a level by one step. It is not tested on past harvests; the reason text says who said it.
 
-  monitor names the province     nothing of our own -> Watch, our Watch -> Monitor. Never higher, and never for a crop that is only being sown, or tree crops: they are in leaf
+  monitor names the province     nothing of our own -> Early sign, our Early sign -> Raised risk. Never higher, and never for a crop that is only being sown, or tree crops: they are in leaf
                                  all year, and weak plants alone did not go with a poor harvest of them (perennial_test.json).
-  a loss of 20% or more reported nothing of our own -> Watch, our Watch or Monitor -> Warning. A report on a harvest that is still to be sown says nothing.
+  a loss of 20% or more reported nothing of our own -> Early sign, our Early sign or Raised risk -> Warning. A report on a harvest that is still to be sown says nothing.
 """
 import re
 import unicodedata
@@ -68,10 +68,10 @@ def lift(lad, r, asap, reports, today):
         say = f"{got['source']} reported on {date.fromisoformat(got['date']):%-d %b %Y}: \"{got['text']}\""
     if step == own:
         return lad
-    ours = re.sub(r"\s*(One reading only, so it stops at Watch\.|Not a warning: [^.]*\.)", "", str(lad["step_reason"] or "")).strip()
-    text = f"{say} {'Our own reading agrees: ' + ours if own else 'Our own readings show no trouble here, so it is a Watch.'}".strip()
+    ours = re.sub(r"\s*(One reading only, so it stops at Early sign\.|Not a warning: [^.]*\.)", "", str(lad["step_reason"] or "")).strip()
+    text = f"{say} {'Our own reading agrees: ' + ours if own else 'Our own readings show no trouble here, so it is an Early sign.'}".strip()
     new = {**lad, "own": {"level": lad["level"], "step_reason": lad["step_reason"], "hazard": lad["hazard"]}, "witness": {"source": who, **({"url": got["url"], "date": got["date"]} if got and who == got["source"] else {"url": JRC_URL, "date": str(a.get("assessment_date"))[:10]})},
            "step_reason": text, "hazard": lad["hazard"] or "report", "one_signal": own == 0}
-    if closed and step < 2:      # a Watch closes when the harvest starts, as every Watch does
+    if closed and step < 2:      # an Early sign closes when the harvest starts, as every Early sign does
         return {**new, "result": CL.STEPS[step]}
     return {**new, "level": CL.STEPS[step], "step": step, "result": None, "confirmed": step >= 3, "step_reason": ("The harvest is being brought in. " if closed else "") + text}

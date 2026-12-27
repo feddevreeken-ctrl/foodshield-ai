@@ -14,7 +14,7 @@
   var fmtShort = function (s) { var d = new Date(String(s || '').slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? String(s || 'n/a') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
   var map = function () { return window.Globe && Globe.state && Globe.state.map; };
   var LC = window.FSCrop.colour;   /* single level palette: js/fs-crop-signal.js */
-  var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], monitor: ['Monitor', LC.monitor], watch: ['Watch', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
+  var LV = { alert: ['Alert', LC.alert], warning: ['Warning', LC.warning], monitor: ['Raised risk', LC.monitor], watch: ['Early sign', LC.watch], none: ['No flag', LC.none], no_data: ['No data', LC.no_data] };
   var CROP = { corn: 'maize', soybeans: 'soybeans', palm_oil: 'palm oil', sugarcane: 'sugarcane', groundnuts: 'groundnuts', lemons_limes: 'lemons and limes' };
   /* A crop name as a link to its Commodities page: the one shared mapping (FSCrop.cropLink), plain text when the crop has no page. */
   var cropA = function (c, label) { return window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(c, label) : (typeof fsCropLink === 'function' ? fsCropLink(c, label) : esc(label)); };
@@ -242,9 +242,8 @@
     if (!b) return { cr: cr, html: '<p class="fsr-e">The crop-signal file did not load (data/crop_signals.json), so there is no crop read.</p>' + sec('Crops in season', cr.html) + sec('Early warning', ewHtml(ews)) + foot(iso, cr.crops.concat(regCrops)) };
     return { cr: cr, html: b.top + '<div class="fcr-folds">' + (b.numbers ? foldSec(b.n > 1 ? 'All ' + b.n + ' crops in numbers' : 'The crop in numbers', b.numbers) : '') +
       (ews.length ? foldSec('Rain odds for the next 46 days', ewHtml(ews)) : '') +
-      foldSec('Imports, exports, prices and news', ctxHtml(iso, cr.crops.concat(regCrops)) + '<div style="margin-top:8px">' + newsHtml(iso, null, null) + '</div>') +
       (b.method ? foldSec('Method and coverage', b.method) : '') + '</div>' +
-      '<div class="frv-links">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Trade and prices') : '') + '<button type="button" class="fsr-go" data-fsr-risk="' + esc(iso) + '">Risk score</button><button type="button" class="fsr-go" data-ew-open="">Early warning</button></div>' };
+      '<div class="frv-links">' + (typeof fsCountryLink === 'function' ? fsCountryLink(iso, 'Open the country page') : '') + '</div>' };
   }
   /* 2026-12-16: a region can arrive as its id or, from older links, as "<area>, <country>" (crop_signals report_href
      before today). Either resolves to the region id, so a region-titled link always opens that region, never the
@@ -267,7 +266,9 @@
   }
   function countryReport(key) {
     var iso = String(key).replace(/^iso:/, '');
-    show(cname(iso), 'Country report', 'iso:' + iso, report(iso).html, null, null, 'is-country');
+    /* the map goes to the country, so its marks stand beside the report */
+    var at = typeof fsCoord === 'function' ? fsCoord(iso) : null;
+    show(cname(iso), 'Country report', 'iso:' + iso, report(iso).html, at, /^(RUS|CAN|USA|CHN|BRA|AUS)$/.test(iso) ? 3 : 4, 'is-country');
   }
   function cropReport(key) {
     var c = key.replace(/^crop:/, ''), regs = D.rows.filter(function (x) { return x.crop === c; });

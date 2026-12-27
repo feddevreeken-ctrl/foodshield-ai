@@ -11,7 +11,7 @@ const ctx = vm.createContext({ console: { warn: (...a) => warns.push(a) }, d3, D
   LIVE: { psd: {}, chokepoint_flows: { chokepoints: {} }, chokepoints: [], fpma_prices: {} },
   countryTrade: () => trade, _nameFromISO: iso => ({ RUS: 'Russia', BRA: 'Brazil' }[iso] || iso),
   fsCountryLink: (iso, name) => `<a href="?country=${iso}">${esc(name)}</a>`, fsCropLink: (k, name) => `<a>${esc(name)}</a>`,
-  _escFeed: esc, _cnKey: k => k, _cnDate: s => s || 'date unavailable', _cnLevel: s => s,
+  _escFeed: esc, _cnKey: k => k, _cnDate: s => s || 'date unavailable', _cnLevel: s => ({ watch: 'Early sign', monitor: 'Raised risk' })[s] || s,
   _cnSec: s => `<h3>${s}</h3>`, _cnWait: s => `<p>Loading ${s}...</p>`,
   _cnProv: (kind, s) => `<div class="prov-line"><span class="prov-body">${s}</span></div>`,
   _cnSrc: (s, u) => `<a href="${u}">${s}</a>`, _ctrKt: n => n < 1 ? '&lt;1 kt' : Math.round(n) + ' kt',
@@ -63,7 +63,7 @@ test('headline order: own crop at Warning, then the FAO GIEWS listing, then supp
   assert.equal(ctx.CtrReport.headline(c, model), 'Rice in Zambezia is at Alert and maize in Manica and Sofala is at Warning.');
   cropRegions.splice(1, 2);
   assert.equal(ctx.CtrReport.headline(c, model), 'Maize is at Warning in Manica and Sofala.');
-  cropRegions[0].level = 'watch';   // a Watch is not enough
+  cropRegions[0].level = 'watch';   // an Early sign is not enough
   assert.equal(ctx.CtrReport.headlineInfo(c, model).kind, 'choke');
   cropRegions = [{ id: 'r1', crop: 'maize', crop_label: 'maize', area: 'Sofala', level: 'alert', as_of: '2026-12-16' }];
   ctx.CtrReport.fill(c);
@@ -150,7 +150,7 @@ test('watch lede priority: measure, El Nino supplier, own flagged harvest, shock
   assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /restricts wheat exports \(export ban\); it supplies 80% of Test country's wheat imports\.$/);
   model.flagged = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'harvest');
   model.ewMine = []; cropRegions = []; model.eoSup = ensoSup();
-  assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /^El Niño scenario \(modelled, not a forecast\): <a[^>]*>Russia<\/a>'s wheat harvest -10% at ONI \+2\.5; it supplies 80% of Test country's wheat imports\.$/);
+  assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /^El Niño scenario \(modelled, not a forecast\): <a[^>]*>Russia<\/a>'s wheat harvest could be 10% smaller in an El Niño this strong; it supplies 80% of Test country's wheat imports\.$/);
   model.ewMine = ewRow(); cropRegions = ewRow();
   model.eoSup = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'harvest');
   model.ewMine = []; cropRegions = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'shock');
@@ -160,11 +160,11 @@ test('watch: each fact once, at most 6 rows in the list, real provenance, no sha
   model.flagged = measureFlag(); model.eoSup = ensoSup(); model.dist = dist(8);
   ctx.CtrReport.fill(c);
   const out = nodes['ctr-now-stress'].innerHTML, list = out;
-  assert.equal(out.split('-10%').length - 1, 1); assert.equal(out.split('export ban').length - 1, 1);
+  assert.equal(out.split('10% smaller').length - 1, 1); assert.equal(out.split('export ban').length - 1, 1);
   // r9: rows by group, capped per group (measure 1, scenario 1, news 2 of 8); no supplier flag gives one muted Supplier row
-  assert.equal(list.split('<li class="cw-row">').length - 1, 4);
+  assert.equal(list.split('<li class="cw-row">').length - 1, 3);   // 27 Dec 2026: one headline stays open, the rest is in the fold
   assert(out.includes('None of its main suppliers has a crop flagged'));
-  assert(out.includes('6 further items are not shown'));
+  assert(out.includes('7 further items are not shown'));
   assert.match(nodes['ctr-now-sources'].innerHTML, /Observed: /); assert(!/prov-body/.test(out));
   assert(!/Background|Publisher claim/.test(out)); assert(!/0% of its staple use|no crop in the El Niño model/.test(out));
   setup(0.01); model.flagged = measureFlag(); model.eoSup = ensoSup();
@@ -241,7 +241,7 @@ test('snapshot draws one fixed-size mark per region and names the flagged ones',
   assert(!/>Rice[^<]*<\/text>/.test(svgOnly)); assert(!/NaN|Infinity/.test(out));
   // r9: the crop rows beside the map: one per flagged crop, the quiet crops in a "N tracked, no flag" fold, an answer first
   ctx.CtrReport.fill(c); const home = nodes['ctr-now-snapshot'].innerHTML;
-  assert(home.includes('2 of 3 tracked crops flagged: wheat at Warning, maize at Watch (2026-12-20).'));
+  assert(home.includes('2 of 3 tracked crops flagged: wheat at Warning, maize at Early sign (2026-12-20).'));
   assert.equal((home.match(/<li class="ch-row">/g) || []).length, 2); assert(/1 tracked, no flag<\/summary>.*Rice, South/.test(home));
   assert.equal((svgOnly.match(/class="cf-lead"/g) || []).length, 2); assert.equal((svgOnly.match(/class="is-p"/g) || []).length, 2);   // 25 Dec 2026: each name carries its own mark and a second line, what it means for the harvest
   ctx.fsLand = () => [];
@@ -386,7 +386,7 @@ test('suppliers and routes: groups in order (supplier, measure, route, scenario,
   assert.match(r[0][1], /Russia<\/a>: <a[^>]*>wheat<\/a> at Warning \(rain 32% below normal\); supplies 80%/);
   assert.match(r[1][1], /restricts wheat exports \(export ban\); it supplies 80%/);
   assert.match(q[2][1], /^81% of its wheat imports pass the Turkish Straits, with no practical alternative route\. <span class="cn-tag is-model">modelled route<\/span>/);
-  assert.match(r[2][1], /^<a[^>]*>Russia<\/a>'s wheat harvest -10% at ONI \+2\.5; it supplies 80%.*scenario, not a forecast/);
+  assert.match(r[2][1], /^<a[^>]*>Russia<\/a>'s wheat harvest could be 10% smaller in an El Niño this strong; it supplies 80%.*scenario, not a forecast/);
   // the country's own crop is not repeated here: it is a row of Crops at home
   const out = nodes['ctr-now-stress'].innerHTML;
   assert(!out.includes('Manica') && !out.includes('Full reason') && !out.includes('<p class="ctr-lead">'));
@@ -438,7 +438,7 @@ test('header: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { TST: { category: 'Severe localized food insecurity', list_period: 'November 2026', brief_url: 'https://example.org/brief' }, XXX: { list_period: 'November 2026' } };
   ctx.calibrationAnchors = () => ({ undernourishment_pct: 22.3 });
   let row = ctx.CtrReport.factRow(c);
-  assert(/Risk score.*Largest parts: import dependence 18\.4.*60\/100 High.*Food aid.*Needs external food assistance<\/a>, Nov 2026.*Food prices/.test(row));
+  assert(/Food aid.*Needs external food assistance<\/a>, Nov 2026.*Food prices.*Risk score.*Largest parts: import dependence 18\.4.*60\/100 High/.test(row));
   assert.equal((row.match(/class="cv-score"/g) || []).length, 1); assert.equal((row.match(/class="cv-f is-2"/g) || []).length, 2);   // 25 Dec 2026: crops at home and suppliers are the two blocks under the header
   assert(row.includes('class="cv-mod"') && !/text-transform|kicker/.test(row));
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };

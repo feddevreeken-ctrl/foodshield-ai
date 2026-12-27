@@ -118,7 +118,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
     return { crop: c, rows: rows.sort(function (a, b) { return Math.abs(b.yoy) - Math.abs(a.yoy); }), median: v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2,
       from: ms[0], to: ms[ms.length - 1], partial: S.fpmaMeta && S.fpmaMeta.status && S.fpmaMeta.status !== 'ok' };
   }
-  /* A country row stands at its worst region's level, so a warning in one province is not lost in a national Watch.
+  /* A country row stands at its worst region's level, so a warning in one province is not lost in a national Early sign.
      The level for the country as a whole stays in `national`. */
   function raised(iso, x, regs) {
     var lvl = regs.filter(function (g) { return (x.regions || []).indexOf(g.id) >= 0 && LV_ORD[g.level] != null; }).reduce(function (a, g) { return LV_ORD[g.level] < LV_ORD[a] ? g.level : a; }, x.level);
@@ -221,7 +221,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
     return { rows: rows, R: R };
   }
   var under = function (v) { return v < 1 ? 'under 1%' : Math.round(v) + '%'; };
-  /* How much: the share at Warning or Alert and the share on Watch, each beside its mark, over one neutral bar. */
+  /* How much: the share at Warning or Alert and the share at Early sign, each beside its mark, over one neutral bar. */
   function riskCell(r, max) {
     if (r.supWait) return '<span class="cp-mute">' + (r.supWait === 'failed' ? 'Did not load' : 'Loading') + '</span>';
     if (!r.sup) return '<span class="cp-mute">Fields not tracked</span>';
@@ -260,7 +260,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
     var hot = S.sort === 'risk' ? L.main.filter(function (r) { return r.risk; }) : L.main, cold = L.main.filter(function (r) { return hot.indexOf(r) < 0; });
     var body = hot.map(tr).join('') + (cold.length ? (hot.length ? '<tr class="cb-sep"><th colspan="8" scope="rowgroup">No field flagged, or fields not tracked</th></tr>' : '') + cold.map(tr).join('') : '')
       + (L.rest.length ? '<tr class="cp-also"><td colspan="8">Trade data only: ' + L.rest.map(function (r) { return link(r.m); }).join(', ') + '</td></tr>' : '');
-    return '<div class="cp-tblw"><table class="cp-tbl cb"><thead><tr>' + th('name', 'Commodity') + th('risk', 'World exports from flagged fields', (S.sort === 'risk' ? 'worst level and share first; ' : '') + 'bar runs from 0 to ' + max + '%') + '<th scope="col">Where and why</th><th scope="col" class="cp-sp">Price, 5 years</th>'
+    return '<div class="cp-tblw"><table class="cp-tbl cb"><thead><tr>' + th('name', 'Commodity') + th('risk', 'World exports from flagged fields', 'bar runs from 0 to ' + max + '%') + '<th scope="col">Where and why</th><th scope="col" class="cp-sp">Price, 5 years</th>'
       + th('chg12', '$ per MT', '1-year change', 'n') + th('stu', 'Stocks, % of use', 'against average', 'n') + '<th scope="col">Next harvest</th><td class="cp-goc"></td></tr></thead><tbody>'
       + (body || '<tr><td colspan="8" class="cp-mute">No commodity matches "' + esc(S.q) + '".</td></tr>') + '</tbody></table></div>';
   }
@@ -302,7 +302,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
       + '<div class="cb-hero"><header><h2>Commodities</h2><p class="cp-answer">' + answer + '</p><dl class="cb-facts">' + bl.map(function (x) { return '<div><dt>' + (x[0] === 'Alert' ? FSEffect.icon('alert', 13) : '') + x[0] + '</dt><dd>' + x[1] + '.</dd></div>'; }).join('') + '</dl></header><figure class="cp-map" data-cpworld="1"><div class="cp-mapsvg"></div><figcaption></figcaption></figure></div>'
       + '<div class="cp-tools"><label class="cp-search"><span class="sr-only">Search commodities</span><input type="search" id="cp-q" placeholder="Find a commodity" value="' + esc(S.q) + '" autocomplete="off"></label>' + cats + '<span class="cp-count" role="status">' + count(rows) + '</span></div>'
       + '<div class="cp-list" data-cplist>' + table(rows) + '</div>'
-      + '<p class="cp-src">Exports from flagged fields: a country\'s share of world exports (FAOSTAT trade matrix 2024; where it has none, USDA forecast or FoodShield\'s trade file) times the part of its crop area that is flagged. It shows what is exposed, not what will be lost. % of use = stocks at the end of the season as a part of one year\'s use. Solid bar: Monitor or higher. Outlined bar: Watch. Next harvest: in the country named first. Crop readings to ' + esc(day(csAsOf())) + ', observed. Prices: World Bank monthly averages to ' + esc(mon(asOf)) + ', observed. Stocks: USDA projection for the current season.</p>'
+      + '<p class="cp-src">Exports from flagged fields: a country\'s share of world exports (FAOSTAT trade matrix 2024; where it has none, USDA forecast or FoodShield\'s trade file) times the part of its crop area that is flagged. It shows what is exposed, not what will be lost. % of use = stocks at the end of the season as a part of one year\'s use. Solid bar: Raised risk or higher. Outlined bar: Early sign. Next harvest: in the country named first. Crop readings to ' + esc(day(csAsOf())) + ', observed. Prices: World Bank monthly averages to ' + esc(mon(asOf)) + ', observed. Stocks: USDA projection for the current season.</p>'
       + (key ? '<section class="cb-lv" id="cb-lv" aria-labelledby="cb-lv-h"><h3 id="cb-lv-h">What the levels mean</h3>' + key + '</section>' : '')
       + '<details class="cp-fold"><summary>Price map: change on the year against the 5-year range</summary>' + priceMap(rows, wb, asOf) + '</details>'
       + (down2.length ? '<p class="cp-src">Did not load in this session: ' + esc(down2.join(', ')) + '.</p>' : '') + '<details class="cp-fold"><summary>Sources and definitions</summary><ul class="cp-meth"><li>Prices: World Bank Pink Sheet monthly averages, nominal US dollars, observed; no futures feed. They moved before these flags and are not their effect. Price map: place in range = (latest - lowest) / (highest - lowest) month of the last 5 years.</li><li>Exports from flagged fields: counted as if exports came evenly from all of a country\'s fields. Pulses have no share: trade lists them as one product.</li><li>Level of a country: its worst growing region (satellite vegetation and rain, observed).</li><li>World stocks: stocks at the end of the season as a part of one year\'s use, USDA PSD; "below" and "above" are percentage points against the five-year average.</li><li>Largest seller: FAOSTAT detailed trade matrix, 2024.</li></ul></details></section>';
@@ -445,7 +445,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
     var t = document.getElementById('tab-commodities'); if (t && !t.classList.contains('active')) return;   // the reader has moved on
     S.key = addressed(); render();
   }
-  /* Watches the block, not the window: a hidden tab has width 0, and a rotation on another tab must redraw on return. */
+  /* Early signs the block, not the window: a hidden tab has width 0, and a rotation on another tab must redraw on return. */
   var rz;
   function resized() {
     var g = host(); if (!g || !g.clientWidth || g.clientWidth === S.w || document.activeElement === document.getElementById('cp-q')) return;
@@ -461,7 +461,6 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
       var md = t.closest('[data-cpmode]'); if (md && window.CmdChart) return CmdChart.mode(md);
       var pv = t.closest('[data-cppart]'); if (pv && window.CmdChart) return CmdChart.part(pv);
       var mo = t.closest('[data-cpmore]'); if (mo) { var tb = mo.parentNode.querySelector('tbody[data-more]'), op = tb.hidden; tb.hidden = !op; mo.setAttribute('aria-expanded', String(op)); mo.textContent = op ? 'Show fewer' : mo.getAttribute('data-cpmore'); return; }
-      var jump = t.closest('[data-cpjump]'); if (jump) { var sec = document.getElementById(jump.getAttribute('data-cpjump')); if (sec) { ev.preventDefault(); sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } return; }
       var ew = t.closest('[data-mbew]'); if (ew && typeof _mbEW === 'function') return _mbEW(ew.getAttribute('data-mbew'));
       var mp = t.closest('[data-mbmap]'); if (mp && typeof _mbMap === 'function') return _mbMap(mp.getAttribute('data-mbmap'));
       var go = t.closest('[data-cpgo]');

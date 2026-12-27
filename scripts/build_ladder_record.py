@@ -116,9 +116,10 @@ def page(rows, lead, late=False):
     got = [(step_of(r, lead, late, "a"), r[7], E.move(r[10][lead][k] / 1000, SHIFT.get((r[0], r[1], r[2]), {}).get(lead, 0)), r[10][lead][k + 1] / 1000, r[10][lead][8])
            for r in rows if r[10][lead] and r[10][lead][k] is not None and (r[2] >= 2013 or not late)]
     s, off, p, u, green = (np.array(x, float) for x in zip(*got))
-    y, w = off < -10, s >= CL.STEP["warning"]
+    y, w, m = off < -10, s >= CL.STEP["warning"], s >= CL.STEP["monitor"]
     pct = lambda x: round(100 * float(np.mean(x))) if len(x) else None   # noqa: E731
     return {"seasons": len(s), "usual_pct": pct(y), "right_pct": pct(y[w]), "flags_usual_pct": pct(u[w]), "caught_pct": pct(w[y]),
+            "from_monitor": {"right_pct": pct(y[m]), "usual_pct": pct(u[m]), "caught_pct": pct(m[y])},      # the same for Raised risk and higher together
             "by_loss": [{"from_pct": a, "to_pct": b, "poor": int(q.sum()), "flag_pct": pct(w[q]), "monitor_pct": pct(s[q] == 2), "watch_pct": pct(s[q] == 1)}
                         for a, b in LOSS for q in [(off < -a) & (off >= -b)]],
             "missed_green_pct": pct(green[y & (s == 0) & ~np.isnan(green)]),
@@ -169,7 +170,7 @@ def main():
     read_nino(doc["rows"])
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
-                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Monitor cap at planting; El Nino 5 or 6 months before harvest, where it can give a Warning by itself: that rests on the counts in enso_shift.json"},
+                     "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Raised risk cap at planting; El Nino 5 or 6 months before harvest, where it can give a Warning by itself: that rests on the counts in enso_shift.json"},
            **record(doc["rows"]), "signs": signs(doc["rows"]), "page": for_page(doc["rows"])}
     (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
     for route in "ab":

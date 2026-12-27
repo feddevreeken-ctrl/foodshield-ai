@@ -16,19 +16,19 @@ Levels
   monitor   worst tenth and at least 10% above usual. FAO puts the yield loss of sugarcane at 1.2 times the water shortage, so
             10% is about where a poor harvest (10% below trend) becomes possible. The 5% is half of that. Used for all eight crops:
             our choice.
-  warning   a direct hit (frost; flood water that stayed), or a monitor for a crop in SUPPORTED: the crops where the test
+  warning   a direct hit (frost), or a monitor for a crop in SUPPORTED: the crops where the test
             on national yields showed it (build_perennial_test.py -> data/ref/perennial_test.json)
   alert     never given: no test supports it
-A Watch and never more also follows from one of three readings of today, where the water balance gives no step (signs(), our choice, as one
-odd reading gives annual crops a Watch): the last 30 days extremely wet or extremely dry, or plants among the weakest 5% of years for two
+An Early sign and never more also follows from one of three readings of today, where the water balance gives no step (signs(), our choice, as one
+odd reading gives annual crops an Early sign): the last 30 days extremely wet or extremely dry, or plants among the weakest 5% of years for two
 months. The balance ends at the last full month and knows only shortage, so it is blind to all three. Tested 2026-12-26 on official national
 yields of 1983-2024: none of the three came before a poor harvest more often than usual (12-14 of 100 against 12-13), so none may lead further.
 Fruit (added 2026-12-26)
   water     the months that count run from the first month of bloom to the month before harvest. No fruit has a test that supports a Warning.
   frost     apples and pears: how far the buds are follows from the heat since 1 January (1 July in the south), and each stage has its own
-            kill temperature. 10% of the buds killed gives a Watch, half of them a Monitor. Citrus: a freeze of the fruit gives a Watch.
+            kill temperature. 10% of the buds killed gives an Early sign, half of them a Raised risk. Citrus: a freeze of the fruit gives an Early sign.
             Both count only where the 50 km grid shows such cold in at most 3 of 30 years. Tests: "cold" in perennial_calendar.json.
-  dates     more than 50 mm of rain in 30 days while the fruit ripens gives a Watch.
+  dates     more than 50 mm of rain in 30 days while the fruit ripens gives an Early sign.
 A missing reading never raises a level.
 Not read: cyclone wind (bananas), water in canals and reservoirs, hot years (the need is a 30-year mean).
 """
@@ -52,8 +52,8 @@ FIRST = 1981 * 12                    # month number = year * 12 + month - 1
 BASE = range(1991, 2021)
 WATCH, MONITOR = (0.20, 0.05), (0.10, 0.10)   # (rank among 1991-2020, extra shortage as a share of the need)
 DRIER_MM = 25                        # this much more shortage than usual, and half as much again, is named as drier than usual; it sets no level (our choice)
-FAR = 0.20                           # a shortage this far beyond usual, in no year of 1991-2020 seen before, is a Monitor without weak plants (our choice)
-FLOOD_MEMORY = 90                    # days a long flood keeps its Warning: killed plants do not come back when the water leaves (our choice)
+FAR = 0.20                           # a shortage this far beyond usual, in no year of 1991-2020 seen before, is a Raised risk without weak plants (our choice)
+FLOOD_MEMORY = 90                    # days a long flood keeps its Early sign: killed plants do not come back when the water leaves (our choice)
 MIN_SEEN = 0.5                       # share of the deciding months that must be over before they are judged (our choice)
 MIN_HARVESTS = 3                     # crops cut every month: at least a quarter's harvest must be hit, else one odd window of many counts (our choice)
 WET_SPI, WET_MM, DRY_SPI, DRY_MM, WEAK_PCT, WEAK_WEEKS = 2.0, 100, -2.0, 50, 5, 8      # signs(): one odd reading of today (our choice)
@@ -309,7 +309,7 @@ def frost(doc, crop, cal, cold, now, usual=0):
 
 
 def untested(row, iso):
-    """Why a shortage stops at Monitor for this crop, from the test on past harvests."""
+    """Why a shortage stops at Raised risk for this crop, from the test on past harvests."""
     if not row or iso not in row["countries"]:
         return "this country has no long record of official yields to test it on."
     n = row["monitor_to_2012"]["cases"] + row["monitor_from_2013"]["cases"]
@@ -390,7 +390,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
             lvl, hit = cap, (f["first"], f["last"])
         out["frost"] = {"month": f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}", "min_c": f["c"], "limit_c": f["limit_c"]}
         say.insert(0, f"Frost: {f['c']:g} C in {mon(f['month'])} in the 50 km grid cell. {word.capitalize()} {'are' if word.endswith('s') else 'is'} harmed at {f['limit_c']:g} C."
-                   + (" The grid is coarse and growers can heat or water their groves, so it stops at Watch." if cap == 1 else ""))
+                   + (" The grid is coarse and growers can heat or water their groves, so it stops at Early sign." if cap == 1 else ""))
         out["as_of"] = max(out["as_of"] or "", min(today.isoformat(), f"{f['month'] // 12}-{f['month'] % 12 + 1:02d}-28"))
     b = (store.get("bloom") or {}).get(rid)
     if b and b.get("share") and ((row or {}).get("frost_years") or 0) <= doc["frost_rare_years"]:
@@ -407,8 +407,8 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
         first = next(d for d in days if (date.fromisoformat(days[-1]) - date.fromisoformat(d)).days <= 21)
         long = (date.fromisoformat(days[-1]) - date.fromisoformat(first)).days >= FLOOD_DAYS
         if long:                     # one sighting is a hazard beside the level (_hazard_ladder.py); water that stays kills the roots
-            if lvl < 3:
-                lvl, hit = 3, (now, now + (11 if crop == "cassava" else 9))
+            if lvl < 1:              # an Early sign at most (27 Dec 2026): after past floods harvests were no poorer than usual (_hazard_ladder.TESTED)
+                lvl, hit = 1, (now, now + (11 if crop == "cassava" else 9))
                 out["as_of"] = days[-1]
             say.insert(0, f"Flood water near the crop from {first} to {days[-1]}, more than in the same two weeks of any of the last five years. Standing water kills or rots this crop.")
     if out["as_of"] is None:
@@ -424,7 +424,7 @@ def assess(region, today, refs, flood=None, plants=None, spi=None, upto=None):
     if lvl and plants is not None:
         say.append("The plants also look weaker than usual from space." if plants <= 20 else "From space the plants do not look weaker than usual.")
     if lvl and lvl < 3 and not (plants is not None and plants <= 20) and deep and lvl == 1:
-        say.append("One reading only, so it stops at Watch.")
+        say.append("One reading only, so it stops at Early sign.")
     if lvl == 2:
         say.append("Not a warning: " + untested((test.get("rows") or {}).get(crop), iso))
     out["level"] = "winter_rest" if out.pop("resting", False) and not lvl else ("none", "watch", "monitor", "warning")[lvl]
@@ -522,7 +522,7 @@ WET_HARM = {None: "knock off flowers, spread rot and stop the picking", "sugarca
 
 
 def signs(rain, vhi, word, crop=""):
-    """Why today's readings earn a Watch by themselves: [(side, sentence)]."""
+    """Why today's readings earn an Early sign by themselves: [(side, sentence)]."""
     out, spi, mm, usual = [], rain.get("spi_30d"), rain.get("mm_30d"), rain.get("normal_mm_30d")
     if rain.get("basis") == "observed" and None not in (spi, mm, usual):
         if spi >= WET_SPI and mm - usual >= WET_MM:
@@ -545,10 +545,10 @@ def dry_counts(doc, region, today, got):
 
 
 def with_signs(got, found):
-    """got with a Watch where only today's readings call for one. The reason of the water balance follows the new sentence."""
+    """got with an Early sign where only today's readings call for one. The reason of the water balance follows the new sentence."""
     if got["level"] not in ("none", "no_data") or not found:             # a resting tree (winter_rest) is not judged on today's weather
         return got
-    text = " ".join(t for _s, t in found) + " One reading only, and past harvests do not show that a poor crop follows, so it stops at Watch."
+    text = " ".join(t for _s, t in found) + " One reading only, and past harvests do not show that a poor crop follows, so it stops at Early sign."
     return {**got, "level": "watch", "sign": found[0][0], "reason": f"{text} {got['reason']}"}
 
 
@@ -576,12 +576,13 @@ def year_round(c):
     got = assess({"id": c["rid"], "iso": c["iso"], "crop": c["crop"], "lat": c["lat"]}, c["today"], refs, refs["water"].get("unusual_flood", {}).get(c["rid"]),
                  vhi.get("pct") if vhi.get("basis") == "observed" else None, rain.get("spi_30d") if rain.get("basis") == "observed" else None)
     wet = refs["water"].setdefault("long_flood", {})
-    if got["reason"].startswith("Flood water") and got["level"] == "warning":
-        if wet.get(c["rid"]) != got["as_of"]:
-            wet[c["rid"]] = got["as_of"]
+    if got["reason"].startswith("Flood water") and got["level"] in ("watch", "monitor", "warning"):
+        last = max(refs["water"]["unusual_flood"][c["rid"]])
+        if wet.get(c["rid"]) != last:
+            wet[c["rid"]] = last
             save_store(refs["water"])
     elif wet.get(c["rid"]) and got["level"] in ("none", "watch", "monitor") and (c["today"] - date.fromisoformat(wet[c["rid"]])).days <= FLOOD_MEMORY:
-        got = {**got, "level": "warning", "reason": f"Flood water stood near the crop for a week or more, until {wet[c['rid']]}. Killed plants do not come back this season. " + got["reason"]}
+        got = {**got, "level": "watch" if got["level"] == "none" else got["level"], "reason": f"Flood water stood near the crop for a week or more, until {wet[c['rid']]}. Killed plants do not come back this season. " + got["reason"]}
     found, ripe = signs(rain, vhi, LABEL.get(c["crop"], c["crop"]), c["crop"]), refs["calendar"]["ripening_rain"].get(c["crop"])
     if ripe and c["today"].month in ripe["months"] and rain.get("basis") == "observed" and (rain.get("mm_30d") or 0) > ripe["mm_30d"]:
         found.insert(0, ("wet", f"{round(rain['mm_30d'])} mm of rain in the last 30 days while the {c['crop']} ripen. More than {ripe['mm_30d']} mm in a ripening month spoils fruit."))

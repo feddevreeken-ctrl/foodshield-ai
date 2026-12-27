@@ -213,7 +213,7 @@ def main() -> None:
     try:
         y, p = F._newest()
     except Exception as e:  # noqa: BLE001
-        keep_last_good(OUT, f"CHC Early Estimates listing failed: {type(e).__name__}: {e}")
+        keep_last_good(OUT, f"CHC Early Estimates listing failed: {type(e).__name__}: {e}", e)
     end = F.pentad_dates(y, p)[1]
     if (today - end).days > F.MAX_AGE:
         keep_last_good(OUT, f"newest CHIRPS pentad ends {end}, {(today - end).days} days ago -- frozen feed")
@@ -228,7 +228,7 @@ def main() -> None:
 
     # d30 and d90: CHC's moving totals ending at the newest pentad
     pc, cache_note = load_cache()
-    moving, moving_err = {}, {}
+    moving, moving_err, causes = {}, {}, []
     for n in (6, 18):   # cached per newest pentad: a run with no new pentad reads nothing
         key = f"m{n}_{y}_{p}"
         hit = pc.setdefault("moving", {}).get(key) or {}
@@ -244,9 +244,10 @@ def main() -> None:
             save_cache(pc)
         except Exception as e:  # noqa: BLE001
             moving_err[n] = f"CHIRPS {n}-pentad total not read: {type(e).__name__}: {str(e)[:150]}"
+            causes.append(e)
             print(f"[WARN] {moving_err[n]}")
     if 6 not in moving:
-        keep_last_good(OUT, "CHIRPS newest 6-pentad total could not be read")
+        keep_last_good(OUT, "CHIRPS newest 6-pentad total could not be read", *causes)
     fin = F._final_through(y, p, F._back(y, p, 6))
 
     # season pentads: single-pentad totals, cached

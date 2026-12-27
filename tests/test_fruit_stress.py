@@ -35,7 +35,7 @@ assert "winter rest" in at(refs(), "apples", "POL")["phase"]
 assert "in bloom" in PS.phase("apples", DOC["calendar"]["apples"]["POL"], 5, DOC)
 
 # a dry summer after bloom is read for the harvest of that autumn, and not for a tree in winter rest
-for mm, want in ((55, "watch"), (5, "monitor")):       # far beyond any year on file, rain alone gives a Monitor, as for the older crops
+for mm, want in ((55, "watch"), (5, "monitor")):       # far beyond any year on file, rain alone gives a Raised risk, as for the older crops
     r = refs(551 + 12)
     for m in (5, 6, 7, 8):
         r["water"]["rain"]["1"][2026 * 12 + m - 1 - PS.FIRST] = mm
@@ -87,7 +87,7 @@ for share, want in ((0.2, "watch"), (0.7, "monitor")):
 assert PS.season_start(date(2026, 12, 26), True) == date(2026, 7, 1) and PS.season_start(date(2027, 3, 1), True) == date(2026, 7, 1)
 assert PS.bloom_harvest(date(2026, 7, 1), DOC["calendar"]["apples"]["ARG"]) == (2027 * 12 + 1, 2027 * 12 + 3)
 
-# citrus: a freeze counts while fruit hangs, only where it is rare, and never beyond Watch
+# citrus: a freeze counts while fruit hangs, only where it is rare, and never beyond Early sign
 r = refs(frost_years=1)
 r["water"]["cold"] = {"x": {"2026-12": -3.0}}
 assert at(r, "oranges", "ESP")["level"] == "watch"

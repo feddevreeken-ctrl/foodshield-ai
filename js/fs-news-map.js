@@ -34,6 +34,7 @@
   var DROP_MIN = -25, BULK_MIN = 3;   /* the written rule for a strait pin */
   var S = { on: null, win: '7d', off: {}, layer: null, crops: null, panelOpen: false };
   try { var saved = localStorage.getItem('fs_news_overlay'); if (saved) S.on = saved === '1'; } catch (e) {}
+  try { S.off = JSON.parse(localStorage.getItem('fs_news_off') || '{}') || {}; } catch (e) {}
   /* null = not chosen: on with All signals and Risk score, off on a single data layer, where the pins would cover that layer's own marks. */
   function isOn() { return S.on == null ? !(window.FSSat && FSSat.mode === 'satellite' && FSSat.overlay) : S.on; }
 
@@ -55,7 +56,7 @@
   function nameOf(iso) { try { if (typeof _nameFromISO === 'function') return _nameFromISO(iso) || iso; } catch (e) {} return iso; }
   function commodityLabel(k) { try { if (typeof _newsCommodityLabel === 'function') return _newsCommodityLabel(k); } catch (e) {} return String(k || '').replace(/_/g, ' '); }
   function fmtKt(kt) { try { if (typeof _newsFmtKt === 'function') return _newsFmtKt(kt); } catch (e) {} return kt >= 1000 ? (kt / 1000).toFixed(1) + ' million MT' : (Math.round(kt) * 1000).toLocaleString('en-GB') + ' MT'; }
-  function dayMon(iso) { var t = Date.parse(iso || ''); return isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : 'date unknown'; }
+  function dayMon(iso) { var t = Date.parse(iso || ''); return isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('Sept', 'Sep') : 'date unknown'; }
   function shape(k) { return typeof distIconSVG === 'function' ? distIconSVG(k, 15) : ''; }
   function icon(type) { return shape((TYPES[type] || TYPES.other).icon); }
 
@@ -87,12 +88,12 @@
   /* What an event can reach: the country's crops, their stage now, their part of world exports and the buyers that lean on them. */
   function stakes(iso, crops, n) {
     var h = window.FSEffect && FSEffect.stakeHtml ? FSEffect.stakeHtml(iso, crops, n) : '';
-    return h ? '<div class="fsn-sk"><h5>What is at stake in ' + esc(nameOf(iso)) + '</h5><ul>' + h + '</ul></div>' : '';
+    return h ? '<div class="fsn-sk"><h5>Food the world buys from ' + esc(nameOf(iso)) + '</h5><ul>' + h + '</ul></div>' : '';
   }
   function passers(id) {
     var c = ((typeof LIVE !== 'undefined' && LIVE.chokepoint_flows) || {}).chokepoints || {}, L = ((c[id] || {}).exposed || []).filter(function (e) { return e.share_of_imports_pct >= 10; }).sort(function (a, b) { return b.share_of_imports_pct - a.share_of_imports_pct; });
     if (!c[id]) return '';
-    if (!L.length) return '<div class="fsn-sk"><h5>Who depends on it</h5><p class="fsn-cor">' + ((c[id].exposed || []).length ? (function (a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') + ' bring in food this way. The share is not on file.' + (c[id].no_alternative ? ' There is no other sea route, so their grain can arrive late or cost more.' : ''); })((c[id].exposed || []).map(function (e) { return esc(nameOf(e.iso)); }).filter(function (x, i, a) { return a.indexOf(x) === i; })) : 'No country list on file.') + '</p></div>';
+    if (!L.length) return '<div class="fsn-sk"><h5>Who depends on it</h5><p class="fsn-cor">' + ((c[id].exposed || []).length ? (function (a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') + ' bring in food this way; how much is not on file.' + (c[id].no_alternative ? ' There is no other sea route.' : ''); })((c[id].exposed || []).map(function (e) { return esc(nameOf(e.iso)); }).filter(function (x, i, a) { return a.indexOf(x) === i; })) : 'No country list on file.') + '</p></div>';
     return '<div class="fsn-sk"><h5>Who depends on it</h5><ul class="fsn-dep">' + L.slice(0, 5).map(function (e) { return '<li><span>' + esc(nameOf(e.iso)) + '</span><i><u style="width:' + Math.min(100, e.share_of_imports_pct) + '%"></u></i><b>' + Math.round(e.share_of_imports_pct) + '%</b><small>of ' + esc(commodityLabel(e.commodity)) + ' imports</small></li>'; }).join('') + '</ul>' +
       '<p class="fsn-m">' + (L.length > 5 ? (L.length - 5) + ' more country and crop pairs over 10%. ' : '') + (c[id].no_alternative ? 'There is no other sea route.' : 'Ships can take a longer route.') + '</p></div>';
   }
@@ -124,16 +125,14 @@
       '<a href="/?tab=warning' + (ewRow ? '&amp;ew=' + encodeURIComponent(ewRow.row_id) : '') + '" data-ew-open="' + esc(ewRow ? ewRow.row_id : '') + '">Early warning</a>' +
       (cm ? '<a href="?tab=commodities&amp;commodity=' + encodeURIComponent(cm) + '">' + esc(commodityLabel(cm)) + ' brief</a>' : '') +
       (ctry ? '<a href="#" data-fsn-country="' + esc(ctry) + '">' + esc(nameOf(ctry)) + '</a>' : '') + '</div>';
-    var body = (recs ? '<div class="fsn-sec"><b>Agency record' + ((conf.records || []).length > 1 ? 's' : '') + '</b><ul>' + recs + '</ul></div>'
-            : '<p class="fsn-m">No agency record matches: this is what the publisher reports, not a confirmed event.</p>') + corridor + sk +
-      (s.n_sources > 1 ? '<details class="fsn-more"><summary>' + esc(s.n_sources) + ' outlets</summary><ul class="fsn-srcs">' + srcs + '</ul></details>' : '') +
-      '<details class="fsn-more"><summary>Why it ranks here</summary>' + reasonsHtml(s) + '</details>' + links;
+    /* 27 Dec 2026: headline, who says it and whether an agency record agrees; then the trade it touches. How it is ranked is one fold. */
+    var sure = conf.status === 'agency-confirmed', type = (TYPES[s.event_type] || TYPES.other).label;
+    var body = (recs ? '<div class="fsn-sec"><b>Agency record' + ((conf.records || []).length > 1 ? 's' : '') + '</b><ul>' + recs + '</ul></div>' : '') + (sk || corridor) +
+      '<details class="fsn-more"><summary>' + (s.n_sources > 1 ? esc(s.n_sources) + ' outlets, and why it is ranked ' : 'Why it is ranked ') + esc(s.tier) + '</summary>' + (s.n_sources > 1 ? '<ul class="fsn-srcs">' + srcs + '</ul>' : '') + reasonsHtml(s) + '</details>' + links;
     return '<article class="fsn-card">' +
-      '<div class="fsn-badges">' + tierBadge(s) + '</div>' +
       (href ? '<a class="fsn-hl" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(s.title) + '</a>' : '<span class="fsn-hl">' + esc(s.title) + '</span>') +
-      '<div class="fsn-m">' + esc(s.source) + ' · first seen ' + esc(dayMon(s.first_seen)) + (s.last_seen && s.last_seen !== s.first_seen ? ', last ' + esc(dayMon(s.last_seen)) : '') +
-      (cm ? ' · ' + esc((s.commodities || []).map(commodityLabel).join(', ')) : '') + '</div>' +
-      (open ? body : '<details class="fsn-more"><summary>What it touches, and how sure it is</summary>' + body + '</details>') + '</article>';
+      '<div class="fsn-m">' + esc(s.source) + ', ' + esc(dayMon(s.last_seen || s.first_seen)) + '. ' + (sure ? '<span class="fsn-conf is-confirmed">An agency record agrees</span>' : open ? 'Not confirmed by an agency' : esc(type)) + '</div>' +
+      (open ? body : '<details class="fsn-more"><summary>What it touches</summary>' + body + '</details>') + '</article>';
   }
 
   /* ---------- filtering ---------- */
@@ -179,28 +178,29 @@
   /* Where: the provinces over the line when ACLED splits the country, else that the total may be far from the fields. */
   function whereHtml(v) {
     var a = v.admin1_fatalities_90d, top = a ? Object.keys(a).filter(function (k) { return a[k] >= 25; }).sort(function (x, y) { return a[y] - a[x]; }) : [];
-    return a ? '<li>Most deaths: ' + top.slice(0, 3).map(function (k) { return esc(k) + ' (' + num(a[k]) + ')'; }).join(', ') + '. A province counts from 25 deaths in three months.</li>'
+    return a ? '<li>Most of them in ' + top.slice(0, 3).map(function (k) { return esc(k) + ' (' + num(a[k]) + ')'; }).join(', ') + '.</li>'
       : '<li>' + (v.usual_fatalities_90d != null ? 'Usual here: ' + num(Math.round(v.usual_fatalities_90d)) + ' in three months. ' : '') + 'The total covers the whole country, also far from farmland.</li>';
   }
   function recHtml(r) {
     var v = r.v, c = r.crops, head, body, src;
     if (r.kind === 'conflict') {
-      head = big(num(v.fatalities_90d), 'deaths in conflict, ' + dayMon(v.window_start) + ' to ' + dayMon(v.window_end));
-      body = '<li>Fighting can stop planting and harvest, and hold up storage and shipping.</li><li>' + (c.flagged ? '<b>' + c.flagged + ' of the ' + c.n + '</b> growing regions we follow here ' + (c.flagged === 1 ? 'is' : 'are') + ' also flagged for crop stress.' : 'None of the ' + c.n + ' growing regions we follow here is flagged for crop stress.') + '</li>' + whereHtml(v);
-      src = num(v.events_90d) + ' events of political violence. ACLED via HDX HAPI.';
+      head = big(num(v.fatalities_90d), 'people killed in the fighting, ' + dayMon(v.window_start) + ' to ' + dayMon(v.window_end));
+      body = '<p class="fsn-why">It can stop sowing and harvest, and hold up storage and shipping.</p>';
+      src = (c.flagged ? c.flagged + ' of the ' + c.n + ' growing regions we follow here ' + (c.flagged === 1 ? 'is' : 'are') + ' also flagged for crop stress. ' : '');
+      src = '<ul class="fsn-pts">' + (src ? '<li>' + src + '</li>' : '') + whereHtml(v) + '</ul><div class="fsn-m">ACLED via HDX HAPI, ' + num(v.events_90d) + ' violent events.</div>';
     } else {
-      var a = v.transits_per_day.dry_bulk, b = v.usual_transits_per_day.dry_bulk;
-      head = big(Math.round(v.vs_usual.dry_bulk_pct) + '%', 'dry-bulk ships against the usual of 2019-2023') + '<div class="fsn-ba"><span>Now</span>' + bar(a, Math.max(a, b)) + '<b>' + a.toFixed(1) + ' a day</b><span>Usual</span>' + bar(b, Math.max(a, b), 'q') + '<b>' + b.toFixed(1) + ' a day</b></div>';
-      body = (v.ladder ? '<li><b>' + esc(v.ladder.level.charAt(0).toUpperCase() + v.ladder.level.slice(1)) + '</b>, fewer ships than usual since ' + esc(dayMon(v.ladder.since) + ' ' + v.ladder.since.slice(0, 4)) + '. ' + esc(v.ladder.action) + '</li>' : '') + '<li>These ships carry grain and fertilizer, and also ore and coal.</li>' + (v.yoy && v.yoy.dry_bulk_pct != null ? '<li>On a year ago: ' + (v.yoy.dry_bulk_pct > 0 ? '+' : '') + Math.round(v.yoy.dry_bulk_pct) + '%.</li>' : '');
-      src = v.window_days + ' days to ' + dayMon(v.latest_date) + '. IMF PortWatch, estimated from ship signals.';
+      var a = v.transits_per_day.dry_bulk, b = v.usual_transits_per_day.dry_bulk, d = Math.abs(Math.round(v.vs_usual.dry_bulk_pct));
+      head = big(d + '% fewer', 'grain-type ships a day than usual') + '<div class="fsn-ba"><span>Now</span>' + bar(a, Math.max(a, b)) + '<b>' + a.toFixed(1) + ' a day</b><span>Usual</span>' + bar(b, Math.max(a, b), 'q') + '<b>' + b.toFixed(1) + ' a day</b></div>';
+      body = '<p class="fsn-why">Cargo can arrive later or cost more.' + (v.ladder ? ' Low since ' + esc(dayMon(v.ladder.since) + ' ' + v.ladder.since.slice(0, 4)) + '.' : '') + '</p>';
+      src = '<div class="fsn-m">Dry-bulk ships also carry fertilizer, ore and coal. Usual is 2019-2023. IMF PortWatch estimate, ' + v.window_days + ' days to ' + esc(dayMon(v.latest_date)) + '.</div>';
     }
-    return '<article class="fsn-card fsn-rec is-' + r.kind + '"><div class="fsn-rec-h">' + recIcon(r.kind) + '<b>' + (r.kind === 'conflict' ? 'Conflict' : 'Shipping') + ', measured</b></div>' + head + '<ul class="fsn-pts">' + body + '</ul>' + (r.kind === 'conflict' ? stakes(r.key, null, 3) : passers(r.key.replace(/^cp:/, ''))) + '<div class="fsn-m">' + esc(src) + '</div>' +
+    return '<article class="fsn-card fsn-rec is-' + r.kind + '">' + head + body + (r.kind === 'conflict' ? stakes(r.key, null, 3) : passers(r.key.replace(/^cp:/, ''))) + src +
       (r.kind === 'conflict' ? '<div class="fsn-links"><a href="#" data-fsn-country="' + esc(r.key) + '">Open ' + esc(r.name) + '</a></div>' : '<div class="fsn-links"><a href="/?tab=chokepoints">All shipping lanes</a></div>') + '</article>';
   }
   /* One line per record in the list; a click moves the map there and opens the full card. */
   function recRow(r) {
     var c = r.crops;
-    return '<button type="button" class="fsn-row is-' + r.kind + '" data-fsn-rec="' + esc(r.key) + '">' + recIcon(r.kind) + '<span>' + esc(r.name) + '<small>' + esc(c ? c.names.slice(0, 3).join(', ') : r.v.transits_per_day.dry_bulk.toFixed(1) + ' bulk ships a day, usual ' + r.v.usual_transits_per_day.dry_bulk.toFixed(1)) + '</small></span><b>' + (c ? num(r.v.fatalities_90d) + ' deaths' : Math.round(r.v.vs_usual.dry_bulk_pct) + '%') + '</b></button>';
+    return '<button type="button" class="fsn-row is-' + r.kind + '" data-fsn-rec="' + esc(r.key) + '">' + recIcon(r.kind) + '<span>' + esc(r.name) + '<small>' + esc(c ? c.names.slice(0, 3).join(', ') : r.v.transits_per_day.dry_bulk.toFixed(1) + ' ships a day, usual ' + r.v.usual_transits_per_day.dry_bulk.toFixed(1)) + '</small></span><b>' + (c ? num(r.v.fatalities_90d) : Math.round(r.v.vs_usual.dry_bulk_pct) + '%') + '</b></button>';
   }
   /* Where a story sits: the first country it names, else the chokepoint it names. */
   function placeOf(s) {
@@ -218,10 +218,11 @@
   var SHAPE = { conflict: 'M3.200 3.200 10.800 10.800M10.800 3.200 3.200 10.800', logistics: 'M7 1.800 12.200 7 7 12.200 1.800 7Z', news: 'M2.800 2.800H11.200V11.200H2.800Z' }, KIND = { conflict: 'Conflict', logistics: 'Shipping', news: 'Other news' };
   var kindOf = function (rec, top) { var g = rec ? rec.kind : groupOf(top); return SHAPE[g] ? g : 'news'; };
   function mark(k) { return '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="' + SHAPE[k] + '" stroke="#0b0d10" stroke-width="4.400" stroke-linejoin="round" stroke-linecap="round"/><path d="' + SHAPE[k] + '" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
-  /* The kinds of event on the map now, mark and word, for the legend. */
+  /* The kinds of event on the map now, each a switch in the map key. "Other news" stands for every group without a mark of its own. */
+  var groupsOf = function (g) { return g === 'news' ? Object.keys(GROUPS).filter(function (x) { return !SHAPE[x]; }) : [g]; }, kindOff = function (g) { return groupsOf(g).every(function (x) { return S.off[x]; }); };
   function key() {
     var k = S.kinds || {}; if (!isOn()) return '';
-    return Object.keys(KIND).filter(function (g) { return k[g]; }).map(function (g) { return '<span>' + mark(g) + KIND[g] + '</span>'; }).join('');
+    return Object.keys(KIND).filter(function (g) { return k[g] || kindOff(g); }).map(function (g) { return '<button type="button" class="fsk-b" data-fsn-kind="' + g + '" aria-pressed="' + !kindOff(g) + '" title="Show or hide on the map">' + mark(g) + '<span>' + KIND[g] + '</span></button>'; }).join('');
   }
   function draw() {
     var m = mapObj(); if (!m || typeof L === 'undefined') return;
@@ -295,10 +296,10 @@
   /* The hover box of a mark, built like the one of a growing region: what and where, the figure, what it can reach, the source. */
   function hover(key, pl, rec, top, kd, list) {
     var v = rec && rec.v, E = window.FSEffect, h = '', src;
-    if (rec && rec.kind === 'conflict') { h = '<div class="fsbx-c"><b>' + num(v.fatalities_90d) + '</b> deaths in conflict, ' + esc(dayMon(v.window_start)) + ' to ' + esc(dayMon(v.window_end)) + '</div>'; src = 'ACLED, whole country'; }
+    if (rec && rec.kind === 'conflict') { h = '<div class="fsbx-c"><b>' + num(v.fatalities_90d) + '</b> people killed in the fighting, ' + esc(dayMon(v.window_start)) + ' to ' + esc(dayMon(v.window_end)) + '</div>'; src = 'ACLED, whole country'; }
     else if (rec) {
       var a = v.transits_per_day.dry_bulk, b = v.usual_transits_per_day.dry_bulk;
-      h = '<div class="fsbx-c"><b>' + Math.round(v.vs_usual.dry_bulk_pct) + '%</b> dry-bulk ships against the usual of 2019-2023</div><div class="fsbx-n"><div class="fsbx-r"><span>Ships a day</span>' + (E ? E.meter(a, b, 1.1 * Math.max(a, b)) : '<span></span>') + '<span class="fsbx-v"><b>' + a.toFixed(1) + '</b>, usual ' + b.toFixed(1) + '</span></div></div>'; src = 'IMF PortWatch, ' + v.window_days + ' days to ' + dayMon(v.latest_date);
+      h = '<div class="fsbx-c"><b>' + Math.round(v.vs_usual.dry_bulk_pct) + '%</b> grain-type ships against the usual of 2019-2023</div><div class="fsbx-n"><div class="fsbx-r"><span>Ships a day</span>' + (E ? E.meter(a, b, 1.1 * Math.max(a, b)) : '<span></span>') + '<span class="fsbx-v"><b>' + a.toFixed(1) + '</b>, usual ' + b.toFixed(1) + '</span></div></div>'; src = 'IMF PortWatch, ' + v.window_days + ' days to ' + dayMon(v.latest_date);
     } else {
       var ok = top.confirmation && top.confirmation.status === 'agency-confirmed';
       h = '<div class="fsbx-c"><b>' + esc(top.title) + '</b></div><div class="fsbx-p">' + (ok ? 'Confirmed by an agency record.' : 'Reported by the publisher, not confirmed.') + '</div>'; src = top.source + ', ' + dayMon(top.last_seen || top.first_seen);
@@ -335,21 +336,27 @@
     var counts = {}, add = function (g) { counts[g] = (counts[g] || 0) + 1; };
     stories().forEach(function (s) { if (ageH(s) <= (WINDOWS[S.win] || 168)) add(groupOf(s)); });
     conflicts().concat(straits()).forEach(function (r) { add(r.kind); });
-    var old = document.querySelector('#fsn-panel .fsn-rest'), rest = !!old && old.open;   /* a redraw keeps the opened rest of the list */
-    var recs = records(), sec = function (k, t) { var a = recs.filter(function (r) { return r.kind === k; }); return a.length ? '<details class="fsn-more fsn-recs" open><summary>' + t + ' <span>' + a.length + '</span></summary>' + (k === 'conflict' ? '<p class="fsn-m">Countries with 1,000 or more conflict deaths, ' + esc(dayMon(a[0].v.window_start)) + ' to ' + esc(dayMon(a[0].v.window_end)) + ' (ACLED), and the crops we track there.</p>' : '<p class="fsn-m">Down 25% or more on a year ago, 28 days to ' + esc(dayMon(a[0].v.latest_date)) + ' (IMF PortWatch).</p>') + a.slice(0, 5).map(recRow).join('') + (a.length > 5 ? '<details class="fsn-more fsn-rest"' + (rest ? ' open' : '') + '><summary>' + (a.length - 5) + ' more</summary>' + a.slice(5).map(recRow).join('') + '</details>' : '') + '</details>' : ''; };
+    var old = document.querySelector('#fsn-panel .fsn-rest:not(.fsn-bg)'), rest = !!old && old.open;   /* a redraw keeps the opened rest of the list */
+    /* 27 Dec 2026: three blocks with the switches of the map key, the measured ones first; stories that are not Major or Notable are one fold. */
+    var recs = records(), sec = function (k, t, note) {
+      var a = recs.filter(function (r) { return r.kind === k; }); if (!a.length) return '';
+      return '<h5 class="fsn-lh">' + t + ' <span>' + a.length + '</span></h5><p class="fsn-m">' + note(a[0].v) + '</p>' + a.slice(0, 5).map(recRow).join('') + (a.length > 5 ? '<details class="fsn-more fsn-rest"' + (rest ? ' open' : '') + '><summary>' + (a.length - 5) + ' more</summary>' + a.slice(5).map(recRow).join('') + '</details>' : '');
+    };
+    var lead = list.filter(function (s) { return tierRank(s.tier) < 2; }), other = list.filter(function (s) { return tierRank(s.tier) >= 2; }), rows = function (l) { return l.map(function (s) { return cardHtml(s, false); }).join(''); };
+    var oldBg = document.querySelector('#fsn-panel .fsn-bg');
     return '<div class="fsn-panel-h"><b>News and conflict</b><button type="button" class="fsn-x" data-fsn-close aria-label="Close">×</button></div>' +
       '<div class="fsn-types" role="group" aria-label="Show on the map and in this list">' + Object.keys(GROUPS).filter(function (k) { return counts[k]; }).map(function (k) {
-        return '<button type="button" data-fsn-type="' + k + '" aria-pressed="' + !S.off[k] + '">' + esc(GROUPS[k]) + ' <span>' + counts[k] + '</span></button>';
-      }).join('') + '</div>' + sec('conflict', 'Conflict where crops grow') + sec('logistics', 'Straits with far fewer bulk ships') +
-      '<h5 class="fsn-lh">News stories <span>' + list.length + '</span></h5><div class="fsn-ctrl" role="group" aria-label="Time window for news">' + Object.keys(WINDOWS).map(function (k) {
+        return '<button type="button" data-fsn-type="' + k + '" aria-pressed="' + !S.off[k] + '">' + esc(GROUPS[k]) + '</button>';
+      }).join('') + '</div>' +
+      sec('conflict', 'Conflict where crops grow', function (v) { return 'People killed, ' + esc(dayMon(v.window_start)) + ' to ' + esc(dayMon(v.window_end)) + '. ACLED.'; }) +
+      sec('logistics', 'Straits with far fewer grain-type ships', function (v) { return 'Against 2019-2023, ' + v.window_days + ' days to ' + esc(dayMon(v.latest_date)) + '. IMF PortWatch.'; }) +
+      '<h5 class="fsn-lh">Headlines <span>' + list.length + '</span></h5><div class="fsn-ctrl" role="group" aria-label="Time window for news">' + Object.keys(WINDOWS).map(function (k) {
         return '<button type="button" data-fsn-win="' + k + '" aria-pressed="' + (S.win === k) + '">' + (k === '24h' ? '24 h' : k === '7d' ? '7 days' : '30 days') + '</button>';
       }).join('') + '</div>' +
-      '<p class="fsn-m">Most important first. Background stories are listed here only.' +
-      (gen ? ' Collected ' + esc(dayMon(gen)) + ' from publisher feeds.' : '') + '</p>' +
-      '<div class="fsn-list">' + (list.length ? list.slice(0, S.all ? list.length : 40).map(function (s) { return cardHtml(s, false); }).join('') :
-        '<p class="fsn-m">No story in this window matches the filters.</p>') + '</div>' +
-      (list.length > 40 && !S.all ? '<button type="button" class="fsn-row" data-fsn-all>Show all ' + list.length + ' stories</button>' : '') +
-      '<details class="fsn-more"><summary>How importance is scored</summary><ul class="fsn-reasons">' +
+      '<p class="fsn-m">What publishers report, not checked by us.' + (gen ? ' Collected ' + esc(dayMon(gen)) + '.' : '') + '</p>' +
+      '<div class="fsn-list">' + (list.length ? rows(lead) || '<p class="fsn-m">No major story in this window.</p>' : '<p class="fsn-m">No story in this window matches the filters.</p>') + '</div>' +
+      (other.length ? '<details class="fsn-more fsn-rest fsn-bg"' + (oldBg && oldBg.open || S.all ? ' open' : '') + '><summary>' + other.length + ' smaller stories, not on the map</summary>' + rows(other.slice(0, S.all ? other.length : 25)) + (other.length > 25 && !S.all ? '<button type="button" class="fsn-row" data-fsn-all>Show all ' + other.length + '</button>' : '') + '</details>' : '') +
+      '<details class="fsn-more"><summary>How stories are ranked</summary><ul class="fsn-reasons">' +
       ((d && d.importance_rules) || []).map(function (r) { return '<li>' + esc(r.text) + '</li>'; }).join('') + '</ul></details>';
   }
   function markPin() { Object.keys(S.pins).forEach(function (k) { var el = S.pins[k].getElement(); if (el) el.classList.toggle('is-open', k === S.place); }); }
@@ -386,10 +393,10 @@
     if (shut) [].forEach.call(p.querySelectorAll('.fsn-recs'), function (d) { if (shut.indexOf(d.querySelector('summary').firstChild.data) >= 0) d.open = false; });
     if (sel && (a = p.querySelector(sel))) a.focus({ preventScroll: true });
   }
-  function refresh() { draw(); renderPanel(); }
+  function refresh() { try { localStorage.setItem('fs_news_off', JSON.stringify(S.off)); } catch (e) {} draw(); renderPanel(); }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('#fsn-chip,#fsn-filter,[data-fsn-win],[data-fsn-type],[data-fsn-rec],[data-fsn-all],[data-fsn-close],[data-fsn-list],[data-fsn-country]');
+    var t = ev.target.closest && ev.target.closest('#fsn-chip,#fsn-filter,[data-fsn-win],[data-fsn-type],[data-fsn-rec],[data-fsn-all],[data-fsn-close],[data-fsn-list],[data-fsn-country],[data-fsn-kind]');
     if (!t) return;
     if (t.id === 'fsn-chip' && isMobile()) { S.on = true; S.place = null; S.panelOpen = !S.panelOpen; if (S.panelOpen) document.dispatchEvent(new CustomEvent('fs:card', { detail: 'news' })); refresh(); return; }
     if (t.id === 'fsn-chip') { S.on = !isOn(); try { localStorage.setItem('fs_news_overlay', S.on ? '1' : '0'); } catch (e) {} if (!S.on) { S.panelOpen = false; S.place = null; } refresh(); return; }
@@ -407,6 +414,7 @@
     }
     if (t.hasAttribute('data-fsn-all')) { S.all = true; renderPanel(); return; }
     if (t.hasAttribute('data-fsn-win')) { S.win = t.getAttribute('data-fsn-win'); refresh(); return; }
+    if (t.hasAttribute('data-fsn-kind')) { var kg = t.getAttribute('data-fsn-kind'), hide = !kindOff(kg); groupsOf(kg).forEach(function (x) { S.off[x] = hide; }); refresh(); var kb = document.querySelector('[data-fsn-kind="' + kg + '"]'); if (kb) kb.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-fsn-type')) {
       var k = t.getAttribute('data-fsn-type');
       S.off[k] = !S.off[k];

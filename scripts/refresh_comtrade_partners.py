@@ -174,9 +174,9 @@ def main(flow="X", max_calls=MAX_CALLS, step_s=STEP_S):
                source="UN Comtrade public preview (comtradeapi.un.org/public/v1/preview/C/A/HS), " + word + " by HS heading",
                notes=(f"Each country at the newest year it filed ({', '.join(f'{y}: {n}' for y, n in sorted(years.items(), reverse=True))} "
                       f"countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, "
-                      f"customs procedure C00); shares are of the source's own total. {waiting} countries wait for the next run. "
+                      f"customs procedure C00); shares are of the source's own total. {len(data)} of {len(newest)} countries read so far; {waiting} wait for the next runs. "
                       f"Countries that filed none of the last {YEARS_BACK} years have no row."),
-               status="partial" if waiting else "ok", meta={"waiting": waiting, "refused": {k: str(v)[:160] for k, v in failed.items()}})
+               status="partial" if failed else "ok", meta={"waiting": waiting, "refused": {k: str(v)[:160] for k, v in failed.items()}})
     print(f"[OK] {out_file}: {len(done)} countries fetched in {calls} calls, {len(data)} held, {waiting} waiting")
 
 

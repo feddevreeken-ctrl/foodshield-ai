@@ -38,17 +38,17 @@ test('links to the gap tool open the right harvest in a new tab too', () => asse
 test('the export share split by region level adds up to the country share', () => {
   for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x); assert(Math.abs(b.alert + b.warning + b.monitor + b.watch - ctx.FSEffect.stakeAll(x)) < 1e-6, x.iso + ' ' + x.crop); }
 });
-test('exports at stake count Monitor and higher only, and page and file agree', () => {
+test('exports at stake count Raised risk and higher only, and page and file agree', () => {
   for (const x of ctx.FSEffect.all()) { const b = ctx.FSEffect.stakeBy(x), s = ctx.FSEffect.stake(x); assert(Math.abs(b.alert + b.warning + b.monitor - s) <= 0.6, `${x.iso} ${x.crop} ${b.alert + b.warning + b.monitor} ${s}`); }
 });
 test('every column of the effect table has text', () => {
   for (const x of ctx.FSEffect.all().slice(0, 200)) assert.doesNotMatch(html(x), /\b(null|undefined|NaN)\b/, x.iso + ' ' + x.crop);
 });
-test('no old record is shown, and a Monitor says it is not confirmed', () => {
+test('no old record is shown, and a Raised risk says it is not confirmed', () => {
   const x = ctx.FSEffect.all()[0], say = (crop, families, level = 'warning') => ctx.FSEffect.means(x, { flagged: true, region: { crop, level, score: { families } } });
   assert(!d.track_record);   // replaced by data.ladder_record on 2026-12-26, told once on Early warning
   assert.doesNotMatch(say('wheat', ['rain', 'veg']), /How often right/);
-  assert.match(say('wheat', ['rain'], 'monitor'), /under stress. Without a tested chance/);
+  assert.match(say('wheat', ['rain'], 'monitor'), /under stress. Read it as an early sign, not a prediction/);
 });
 test('a country dry in one region and wet in another names both', () => {
   const keep = ctx.FSCrop.region, R = { a: { level: 'warning', place: 'North', share_of_national: 0.4, driver: { side: 'dry' } }, b: { level: 'watch', place: 'South', share_of_national: 0.3, driver: { side: 'flood' } }, c: { level: 'none', place: 'East', share_of_national: 0.3, driver: { side: 'wet' } } };

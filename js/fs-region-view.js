@@ -20,7 +20,7 @@
   var H = { p: null, data: null, err: null }, M = { map: null, seq: 0 };
 
   var CSS = '.frv-lv{margin:8px 0 2px;font-size:14px;line-height:1.5;color:var(--t1);}.frv-lv .fsc-lv{margin-right:4px;}.frv-lv .is-none i{background:#8a887e;}' +
-    '.fsc-noted{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsc-noted b{font-weight:600;color:var(--t1);}#sat-report .fsc-noted p,.fsc-noted p{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsbx .fsc-noted{margin-top:10px;padding-top:9px;border-top:1px solid var(--b2);}' +
+    '#sat-report .frv-w a{color:var(--t2);}.fsc-noted{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsc-noted b{font-weight:600;color:var(--t1);}#sat-report .fsc-noted p,.fsc-noted p{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--t2);}.fsbx .fsc-noted{margin-top:10px;padding-top:9px;border-top:1px solid var(--b2);}' +
     '.frv-meta{font-size:11px;color:var(--t-meta);margin:2px 0 0;line-height:1.45;}' +
     '.frv-map{height:150px;margin:8px 0 2px;border:1px solid var(--b1);border-radius:3px;background:#15151b;}' +
     '.frv-map .leaflet-container{background:#15151b !important;}' +
@@ -145,12 +145,12 @@
     return r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10);
   }
   /* 2026-12-25: the chance as two figures side by side, and one sentence when it seems to disagree with the level (data.rules: a tested
-     chance sets the level; where it shows no flag but the readings reach Warning, the level is Watch). Not tested: FSEffect says why. */
+     chance sets the level; where it shows no flag but the readings reach Warning, the level is Early sign). Not tested: FSEffect says why. */
   function chance(cr) {
     var c = cr.chance || {}, F = window.FSEffect || {}; if (!c.tested || c.pct == null) return F.chanceLead ? F.chanceLead(cr) : '';
     var w = function (p) { return p <= 0 ? 'Under 5%' : p >= 100 ? 'Over 95%' : Math.round(p) + '%'; }, u = c.usual_pct, why = window.FSEvidence ? esc(FSEvidence.held(cr)) : '', src = String(((FSCrop.data() || {}).chance_record || {}).source || '').split(' (')[0];
     return '<div class="frv-ch"><div class="frv-chn"><p><b>' + w(c.pct) + '</b>chance of a poor harvest</p>' + (u != null ? '<p class="is-usual"><b>' + w(u) + '</b>' + (c.usual_basis === 'crop' ? 'usual for this crop' : 'usual here') + '</p>' : '') + '</div>' + (why ? '<p class="frv-chw">' + why + '</p>' : '') +
-      '<p class="frv-meta">Poor means a yield more than 10% below this region\'s trend.' + (c.here === false ? ' Tested on this crop in other countries, not in this one.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
+      '<p class="frv-meta">Poor: more than 10% below the usual yield.' + (c.here === false ? ' Tested in other countries, not here.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
   }
   /* The same three facts as a row of the side panel: what the country ships, this place's part of the crop, the harvest. */
   function facts(cr) {
@@ -167,11 +167,11 @@
   function flagTop(cr, said, lvh, ch, o) {
     var T = window.FSEvidence && FSEvidence.top(said); if (!T) return '';
     o = o || {}; var held = (cr.chance || {}).tested ? '' : FSEvidence.held(cr);
-    var nh = cr.next_harvest, when = nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
+    var nh = cr.months_of_effect || cr.next_harvest, when = cr.months_of_effect ? 'Harvest at risk: <b>' + esc(nh) + '</b>.' : nh === 'all year' ? 'Harvested all year.' : cr.stage === 'harvest' && nh ? 'Harvest is on now, <b>' + esc(nh) + '</b>.' : cr.stage ? esc(cap(cr.stage)) + ' now' + (nh ? ', harvest <b>' + esc(nh) + '</b>' : '') + '.' : '';
     return '<div class="frv-top">' + lvh + '<span>as of ' + esc(day(cr.as_of)) + '</span></div><p class="frv-ans">' + (o.name ? o.name + ': ' + esc(T.head.replace(/^(?!El )[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); })) : esc(T.head)) + '.</p>' + (when || o.after ? '<p class="frv-when">' + when + (o.after ? ' ' + o.after : '') + '</p>' : '') +
       (held ? '<p class="frv-w">' + esc(held) + '</p>' : '') +
-      (cr.witness && /^https?:/.test(cr.witness.url || '') ? '<p class="frv-w">Reported by <a href="' + esc(cr.witness.url) + '" target="_blank" rel="noopener">' + esc(cr.witness.source) + '</a>' + (cr.witness.date ? ', ' + esc(day(cr.witness.date)) : '') + '. Not tested on past harvests.</p>' : '') +
-      ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level) + (o.name ? '' : seen(cr));
+      (cr.witness && /^https?:/.test(cr.witness.url || '') ? '<p class="frv-w">Reported by <a href="' + esc(cr.witness.url) + '" target="_blank" rel="noopener">' + esc(cr.witness.source) + '</a>' + (cr.witness.date ? ', ' + esc(day(cr.witness.date)) : '') + '.</p>' : '') +
+      ((cr.chance || {}).tested ? ch : '') + FSEvidence.rowsHtml(T.rows, cr.level) + (o.name ? '' : also(cr, T));
   }
   function answer(cr, im, lvh, flag, ch) {
     var parts = String(im.text || '').replace(/\.$/, '').split(/;\s*/);
@@ -184,16 +184,21 @@
       more = /^No stress signal/.test(clause) || !clause ? '' : head + (rest = parts.join('; '), rest ? '; ' + esc(rest) : '') + '.';
       head = cr.dormant ? 'No sign of stress; the crop rests for winter' : cr.stage === 'off season' ? 'No crop in the field now' : 'No sign of stress' + (cr.stage ? ' during ' + esc(cr.stage) : '');
       if (cr.dormant || cr.stage === 'off season') more = '';
-      if (cr.state === 'season_result' && cr.result && cr.result !== 'none') { head = 'The last season ended at ' + esc(FSCrop.word[cr.result]) + ', by our estimate'; more = 'That is where the level stood when the harvest began. Official yields come later and can differ.'; }
+      if (cr.state === 'season_result' && cr.result && cr.result !== 'none') { head = 'Harvested. The crop stood at ' + esc(FSCrop.word[cr.result]) + ' when the harvest began'; more = 'Our estimate. Official yields come later and can differ.'; }
     }
     var why = flag ? causes(parts) : '';
     return '<div class="frv-top">' + lvh + '<span>' + esc(day(cr.as_of)) + ((cr.driver || {}).when === 'earlier' && flag ? ', weather earlier this season' : '') + '</span></div><p class="frv-ans">' + head + '.</p>' + (more ? '<p class="frv-w">' + more + '</p>' : '') +
       ch + why + seen(cr) + facts(cr);
   }
+  /* What holds the level back, and what was read but set no level: one closed line, not a run of paragraphs. */
+  function also(cr, T) {
+    var li = (window.FSEvidence ? FSEvidence.limits(T) : []).concat((T.does ? [T.does + '.'] : []), (cr.noted || []).map(function (x) { return x.text; }));
+    return li.length ? '<details class="frv-fold frv-also"><summary>Also read (' + li.length + ')</summary><ul class="frv-why">' + li.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' : '';
+  }
   /* Readings that set no level, and what is never read for this crop. */
   function seen(cr) {
     var hd = (cr.signals || {}).hot_days;
-    return (FSCrop.notedHtml ? FSCrop.notedHtml(cr) : '') + (hd || cr.state ? '' : '<p class="frv-meta">' + ((cr.signals || {}).heat_limit_c == null ? 'Heat is not read for ' + esc(crLabel(cr)) + ': we have no published limit for it.' : 'Heat is not read now. For ' + esc(crLabel(cr)) + ' days above ' + cr.signals.heat_limit_c + ' °C count in the stages where they do harm.') + '</p>');
+    return (FSCrop.notedHtml ? FSCrop.notedHtml(cr) : '') + (hd || cr.state ? '' : '<p class="frv-meta">' + ((cr.signals || {}).heat_limit_c == null ? 'We have no published heat limit for ' + esc(crLabel(cr)) + ', so heat is not read.' : 'Heat does no harm at this stage, so it is not counted.') + '</p>');
   }
   /* The rest of the reason, one line each: every cause behind the level, not only the first. */
   function causes(parts) {
@@ -233,9 +238,9 @@
       var t = days1(x.value_text), q = k === 'soil' && /^([\d.]+) (m3\/m3)\b.*\(normal ([\d.]+)\)\s*$/.exec(t);
       row(fam.indexOf(k) >= 0, k === 'soil' ? 'Soil moisture, 0-100 cm' : 'Hot days', q ? esc(q[1]) + ' m³/m³' : '', q ? 'Normal ' + esc(q[3]) : esc(t), q ? 50 * q[1] / q[3] : null, 50, x.fired ? (x.direction === 'wet' ? WET : DRY) : OK, 'ERA5, ' + esc(day(x.as_of)));
     });
-    if (d.share_warning_pct != null) row(false, 'Drought indicator', esc(d.share_warning_pct) + '% of area', 'at Warning or Alert; modelled, supports a level only', d.share_warning_pct, null, d.fired ? DRY : OK, 'Copernicus, ' + esc(day(d.as_of)));
-    if (um.share_drought_pct != null) row(false, 'Drought in ' + esc(um.state), Math.round(um.share_drought_pct) + '% of the state', 'Moderate or worse; supports a level only', um.share_drought_pct, null, um.fired ? DRY : OK, 'US Drought Monitor, ' + esc(day(um.as_of)));
-    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|monitor|watch)$/.test(cr.level) ? ' Today\'s readings are not what raised the level: it comes from the months before, listed above.' : '') + '</p>' : '';
+    if (d.share_warning_pct != null) row(false, 'Drought indicator', esc(d.share_warning_pct) + '% of area', 'modelled; adds weight, never decides', d.share_warning_pct, null, d.fired ? DRY : OK, 'Copernicus, ' + esc(day(d.as_of)));
+    if (um.share_drought_pct != null) row(false, 'Drought in ' + esc(um.state), Math.round(um.share_drought_pct) + '% of the state', 'moderate or worse; adds weight, never decides', um.share_drought_pct, null, um.fired ? DRY : OK, 'US Drought Monitor, ' + esc(day(um.as_of)));
+    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|monitor|watch)$/.test(cr.level) ? ' The trouble is from earlier months.' : '') + '</p>' : '';
   }
   /* The 46-day forecast bullet, the El Nino line (printed once: modelled fit, else the published sentence as written)
      and the ENSO state for the fold. Never a certainty: each says modelled or published, not a forecast. */
@@ -282,7 +287,7 @@
     return top +
       (function () {
         var x = (FSCrop.country(cr.iso) || []).filter(function (y) { return y.crop === cr.crop; })[0], t = (cr.driver || {}).tested, own = t && t.mean_pct != null ? Object.assign({ stage_label: (cr.driver || {}).stage_label }, t) : null;
-        var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own, region: cr }) : '';
+        var m = x && window.FSEffect && FSEffect.means ? FSEffect.means(Object.assign({ iso: cr.iso }, x), { flagged: flag, record: own, region: cr, price: false }) : '';
         return m ? sec('What it could mean', m) : '';
       })() +
       (wy ? sec(flag ? 'Readings today' : 'Readings', wy) : '') +

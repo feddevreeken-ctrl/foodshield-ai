@@ -269,7 +269,7 @@
   function shortCrop(iso, row) {
     var e = row.effect || {}, w = e.exports, im = e.imports, out = e.output, E = window.FSEffect || {}, p = one(E.pname ? E.pname(row) : row.crop_label || row.crop), many = row.product || e.product ? p : row.crop_label || row.crop, C = cap(the(iso)), all = E.noShare && E.noShare(row.crop) ? ' (all kinds)' : '';
     if (w && w.world_pct >= 1) return C + ' ships ' + Math.round(w.world_pct) + '% of world ' + p + ' exports' + all + ', so a smaller harvest can be felt abroad.';
-    if (im && im.t && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) return C + ' already bought ' + E.mt(im.t) + ' of ' + (all ? 'pulses' + all : many) + ' abroad in ' + im.year + ', so a smaller harvest can mean buying more.';
+    if (im && im.t && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) return C + ' also buys ' + (all ? 'pulses' + all : many) + ' abroad, so a smaller harvest can mean buying more.';
     if (w && w.t >= 10000) return C + ' ships under 1% of world ' + p + ' exports' + all + ', so a smaller harvest is felt mostly at home.';
     return w || im ? C + ' trades little ' + p + all + ', so a smaller harvest is felt mostly at home.' : 'We have no ' + p + ' trade figures for ' + the(iso) + '.';
   }
@@ -329,5 +329,5 @@
       ((opts.strips || L1.off) && rows.length ? strips(rows, opts.strips || 6) : '') + (opts.noSrc ? '' : '<p class="fsc-foot">' + esc(cap(src)) + '.</p>');
     return { html: html, crops: L1.html, supply: L2.html, score: L3.html, off: L1.off, rows: rows, src: src };
   }
-  window.FSSatCrops = { ok: ok, rows: sorted, regs: regs, offSeason: offSeason, offLine: offLine, restWords: restWords, span: span, stageWord: stageWord, gaps: gaps, staples: staples, shortCrop: shortCrop, the: the, one: one, score: scoreLine, strips: strips, strip: strip, stage: STAGE, now: now, implication: implication, weight: weight, plain: function (r) { return implication(r).plain; }, rules: RULES, lv: function (lv) { return ok() ? lvHtml(lv) : ''; } };
+  window.FSSatCrops = { ok: ok, rows: sorted, regs: regs, worse: worse, offSeason: offSeason, offLine: offLine, restWords: restWords, span: span, stageWord: stageWord, gaps: gaps, staples: staples, shortCrop: shortCrop, the: the, one: one, score: scoreLine, strips: strips, strip: strip, stage: STAGE, now: now, implication: implication, weight: weight, plain: function (r) { return implication(r).plain; }, rules: RULES, lv: function (lv) { return ok() ? lvHtml(lv) : ''; } };
 })();

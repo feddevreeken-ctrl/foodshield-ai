@@ -84,34 +84,34 @@ MAX_AGE = {"usda_psd.json": 45, "usda_psd_more.json": 45, "comtrade_imports.json
 WRONG_SHARE = {"idn-rice-m": "the crop map puts 1.4 million ha of rice in Papua; Statistics Indonesia (BPS) counted about 47,000 ha around Merauke, its main rice area, in 2024"}
 
 RULES_VERSION = "2026-12-26-ladder-9"   # raise it with every change to the rules, crops or calendars: a level is only compared under one version
-RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Watch: one reading is unusual. Monitor: the risk is up, by
+RULES = """The level has four rising steps (2026-12-26, scripts/_crop_ladder.py). Early sign: one reading is unusual. Raised risk: the risk is up, by
   stressed plants or by an El Niño that has hurt this crop before. Warning: a poor harvest is clearly more likely than usual, or a killing frost passed.
   Alert: a clearly poor harvest is likely and two separate signs say so. Poor = a yield more than 10% below the region's own trend.
-Where the chance of a poor harvest is tested for the crop, the chance sets the step. Watch = 20% or more and 1.1 times the usual chance
-  there. Monitor = 23% or more and 1.2 times. Warning = 27% or more and 1.3 times, and besides that
-  45% or more, or 35% with a second cause: rain short in the months that decide the yield, more hot days than usual, or an El Niño that counts there. Without it the level is Monitor. A Warning once given stays for the season while the chance is still 1.3 times
+Where the chance of a poor harvest is tested for the crop, the chance sets the step. Early sign = 20% or more and 1.1 times the usual chance
+  there. Raised risk = 23% or more and 1.2 times. Warning = 27% or more and 1.3 times, and besides that
+  45% or more, or 35% with a second cause: rain short in the months that decide the yield, more hot days than usual, or an El Niño that counts there. Without it the level is Raised risk. A Warning once given stays for the season while the chance is still 1.3 times
   the usual one: of those that would have dropped, 46 of 100 ended in a poor harvest to 2012 and 48 in 2013-2024, usual about 21. Alert = 50% or more and 1.8 times, with two signs that each reach
   33% and 1.4 times: the plants themselves, and beside them the reading of about four weeks earlier or an El Niño. At or below the usual chance there is no step. A country
   without harvest records in the test stops at Warning. The chance reads weekly satellite plant health since sowing and compares it with
   the seasons of 1983-2024 in 400+ regions with official yields; more than 4 months before harvest none is given. Where the readings
-  below reach a Monitor, or a very dry month (SPI -1.5) meets plants in the lowest third, and the chance gives no step but is above 0.8 times usual, the level is Watch: about 1 in 3 such harvests was poor, usual 1 in 5.
+  below reach a Raised risk, or a very dry month (SPI -1.5) meets plants in the lowest third, and the chance gives no step but is above 0.8 times usual, the level is Early sign: about 1 in 3 such harvests was poor, usual 1 in 5.
 Where the chance is not tested, plain readings set the step and stop at Warning. Weak plants = plant health in the lowest fifth for the
   week (1 point), lowest tenth (2). Dry = 30-day rain at SPI -1 (1) or -1.5 (2) and also less than the crop uses in that month; where 30 days
   normally bring less than 15 mm, rain is not read at all. Beside weak plants a season with 60% of its normal rain or less, 25 mm or more short, also counts as dry (1).
-  Heat and frost beyond the crop's limit = 1 or 2. Watch = any one of them, but a dry month alone
-  over healthy plants is only named, not flagged: such harvests were no poorer than usual. It is a Watch at planting, or where the plants cannot be read. Monitor = weak plants with a dry month, heat or too much
+  Heat and frost beyond the crop's limit = 1 or 2. Early sign = any one of them, but a dry month alone
+  over healthy plants is only named, not flagged: such harvests were no poorer than usual. It is an Early sign at planting, or where the plants cannot be read. Raised risk = weak plants with a dry month, heat or too much
   water beside them, or plants in the lowest tenth where a normal year has under 1,000 mm of rain and the land is not irrigated. Warning = weak plants now and four
   weeks ago, with heat or a dry spell in the months that decide this crop's yield, 3 points together; or a night of frost beyond the limit
   of a crop that cannot stand it. Planting stops
-  at Monitor, unless an El Niño counts there (below). Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Monitor, and so do the countries where
+  at Raised risk, unless an El Niño counts there (below). Rice, cotton, beans, cowpeas, lentils, chickpeas, sweet potatoes and yams stop at Raised risk, and so do the countries where
   the test showed no skill (data.chance_record): there such readings have not proved themselves. For maize, wheat, sorghum, groundnuts,
-  soybeans, sugar beet, rapeseed and sweet potatoes a Monitor by plain readings came before a poor harvest hardly more often than usual, all years together, so there it is a Watch until the
+  soybeans, sugar beet, rapeseed and sweet potatoes a Raised risk by plain readings came before a poor harvest hardly more often than usual, all years together, so there it is an Early sign until the
   readings reach a Warning or a second kind of sign (El Niño, an outside report) agrees. For wheat and groundnuts the years to 2012 already said so and 2013-2024 agreed (11 of 100, usual 20). For the others it is a precaution.
 Outside sources (scripts/_outside_witness.py) move a level by a stated step, and the reason names them. The European Commission's crop monitor naming the province
-  for weak crops: no level becomes Watch, Watch becomes Monitor, never higher, and not for tree crops or a crop that is only being sown. A dated news report that this crop's harvest or deliveries in the
-  country fell 20% or more: with our own Watch or Monitor it is a Warning, without one a Watch. Both lapse after 75 days. Neither is tested on past harvests, and a country's deliveries are not a region's yield. Forecasts, denials and falls with another cause (a strike, smuggling) are left out.
-Tree crops and sugarcane under an El Niño (build_enso_tree_test.py): it counts for oil palm in South-East Asia and sugarcane in southern Africa. Alone it is a Watch, with a
-  water shortage a Monitor. It stands for the harvest year after an El Niño winter, as in the test. 14 groups were looked at with few cases each, so it is an early sign. For cocoa, coffee, bananas, cassava and tea past harvests do not prove it.
+  for weak crops: no level becomes Early sign, Early sign becomes Raised risk, never higher, and not for tree crops or a crop that is only being sown. A dated news report that this crop's harvest or deliveries in the
+  country fell 20% or more: with our own Early sign or Raised risk it is a Warning, without one an Early sign. Both lapse after 75 days. Neither is tested on past harvests, and a country's deliveries are not a region's yield. Forecasts, denials and falls with another cause (a strike, smuggling) are left out.
+Tree crops and sugarcane under an El Niño (build_enso_tree_test.py): it counts for oil palm in South-East Asia and sugarcane in southern Africa. Alone it is an Early sign, with a
+  water shortage a Raised risk. It stands for the harvest year after an El Niño winter, as in the test. 14 groups were looked at with few cases each, so it is an early sign. For cocoa, coffee, bananas, cassava and tea past harvests do not prove it.
 The next crop: rain in the months before sowing was tested on 12,678 past seasons and did not hold up, so it is shown and sets no level.
 El Niño (scripts/_enso_shift.py, build_enso_shift.py) counts where it has proved itself: poor harvests were at least 1.5 times as common with one as
   without, in 1983-2012 and again in 2013-2024. That is so for summer crops in Africa south of 15°S (ONI 0.5 or more), in Zambia, Malawi, Mozambique and Madagascar north of
@@ -119,23 +119,22 @@ El Niño (scripts/_enso_shift.py, build_enso_shift.py) counts where it has prove
   without official yields on file, such as Australia, Indonesia and Central America, could not be tested, so there it is listed beside the level. Where it counts it raises the tested chance.
   All summer crops of such a region are taken together: there are too few El Niño harvests to test each crop. Where no chance is tested, El Niño counts only for a crop that was itself
   hurt more often in such years there (7 or more such harvests, poor 1.5 times as often): 38-39 of 100 were poor, usual 27-29. For the other crops it was 17-27 of 100, no more than usual, so it moves nothing. Where it counts it
-  alone gives a Monitor, and with stressed plants or a dry month beside it a Warning, also at planting and for crops that otherwise stop at Monitor.
+  alone gives a Raised risk, and with stressed plants or a dry month beside it a Warning, also at planting and for crops that otherwise stop at Raised risk.
   5 or 6 months before the harvest plants cannot tell yet: there the past record decides, and El Niño alone gives a Warning where poor harvests
-  were over the Warning line and this crop itself has 7 or more such harvests there, poor 1.5 times as often as without; else it stays a Monitor. Fields irrigated for 70% or more are left out there. In the replay each period is judged by regions and effects chosen without it.
+  were over the Warning line and this crop itself has 7 or more such harvests there, poor 1.5 times as often as without; else it stays a Raised risk. Fields irrigated for 70% or more are left out there. In the replay each period is judged by regions and effects chosen without it.
 Year-round crops (trees, sugarcane, cassava, bananas; scripts/_perennial_stress.py): a shortage of rain against what the crop uses is
-  set against the harvest it reaches months later. The shortage alone is one reading: Watch. With weak plants beside it, or beyond any year of
-  1991-2020 by a fifth of the crop's need, it is a Monitor, and there it stops: the chance is not tested. A
-  last month that was extremely wet or dry, or plants among the weakest 5% for two months, is a Watch and never more. Only frost on coffee, sugarcane and tea, or
-  more flood water than in the same two weeks of the last five years seen again a week or more later under very heavy rain on bananas, plantains and cassava, can give
-  a Warning; after such a flood it stands for 90 days. A region without a water record uses the readings below and also stops at Monitor.
+  set against the harvest it reaches months later. The shortage alone is one reading: Early sign. With weak plants beside it, or beyond any year of
+  1991-2020 by a fifth of the crop's need, it is a Raised risk, and there it stops: the chance is not tested. A
+  last month that was extremely wet or dry, or plants among the weakest 5% for two months, is an Early sign and never more. Only frost on coffee, sugarcane and tea can give a Warning. More flood
+  water than in the same two weeks of the last five years, seen again a week or more later under very heavy rain on cassava, gives an Early sign for 90 days. A region without a water record uses the readings below and also stops at Raised risk.
 Time: a level goes up at once and comes down one step at a time, after two better readings; for a tested chance also 4 points under
-  the line, and it ends at once when the chance is back at usual. A level from plain readings also stands for 14 days after the last day that met it, so one week does not switch it on and off; a year-round crop has only that rule and then goes straight to its new level. A missing reading keeps the last level for 21 days and never raises it. A Monitor, Warning or Alert stands while the harvest is brought in
-  (six months at most). A Watch or no flag closes when the harvest starts, as "season result", an estimate, not a new flag; with more than one season a year it is the result of the harvest
-  that started last. A second season has no tested chance and uses plain readings. A calendar that sources dispute stops at Watch. No
-  season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give a Watch. Steps of regions on one
+  the line, and it ends at once when the chance is back at usual. A level from plain readings also stands for 14 days after the last day that met it, so one week does not switch it on and off; a year-round crop has only that rule and then goes straight to its new level. A missing reading keeps the last level for 21 days and never raises it. A Raised risk, Warning or Alert stands while the harvest is brought in
+  (six months at most). An Early sign or no flag closes when the harvest starts, as "season result", an estimate, not a new flag; with more than one season a year it is the result of the harvest
+  that started last. A second season has no tested chance and uses plain readings. A calendar that sources dispute stops at Early sign. No
+  season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give an Early sign. Steps of regions on one
   satellite series with the same hazard and season are one event (data.events).
 Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
-  2013-2024 is a check. Where the chance is not tested, a Watch came before a poor harvest no more often than usual, and a Monitor
+  2013-2024 is a check. Where the chance is not tested, an Early sign came before a poor harvest no more often than usual, and a Raised risk
   somewhat more often (33 of 100 in 2013-2024, usual 25; the crops where it says nothing were left out with these same years in view): an early sign, not a prediction.
 Seen, not counted (scripts/_crop_notes.py): readings that are unusual but set no level are named beside the region. Heat on cocoa, coffee, oil palm, bananas
   and sugarcane was tested on 1981-2024 and did not go with poorer harvests; weak plants did not either for tree crops.
@@ -147,7 +146,7 @@ Stage: from the cited crop calendar. Planting = calendar planting months; growin
   temperature is below 5 °C (NASA POWER; the ETCCDI growing-season threshold) is winter dormancy, shown as off season
   and scored only by the winter rule below; in milder winters the crop is growing and scored. Points without a
   temperature use Dec-Feb.
-Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give a Watch, never
+Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the field, so two things give an Early sign, never
   more: very wet ground (the "too wet" 30-day rule), or a dry season start (90-day CHIRPS rain 70% of normal or less while
   the Copernicus drought indicator is at Warning or Alert on half the area, or half the US state is in drought). The 70% line is FoodShield's.
 The points below decide what is listed as a reason and what counts as dry, wet, hot or cold in the steps above. They do not add up to a level.
@@ -169,13 +168,13 @@ Season memory: a very dry or very wet earlier stage still counts while the plant
               only a long flood on bananas, plantains or cassava counts, by the year-round rule.
 Not read: a winter crop killed by frost without snow, cold on bananas, heat on sunflower, oats, coffee and cocoa, the effect of a drought on palm bunches after two years, hail, pests, disease, a smaller sown area.
   The yield record is national, so a loss in one province can be hidden in it. The day and SPI limits are FoodShield's.
-Where published sources disagree on the season, the level stops at Watch.
+Where published sources disagree on the season, the level stops at Early sign.
 Observed signals score at planting, growing and grain fill, under those weights. At harvest wet soil, rain, cold,
   the season's greenness and earlier events that still count score too:
   vegetation  NOAA STAR VHI moderate drought or worse (< 36) and at or below its 20th percentile for the week: 1;
               severe or worse (< 26), also at or below its 20th percentile (or no percentile on file): 2; VHI under 40 for 3+ weeks in a row while at or below its 30th percentile
               for the week: at least 1 (chronically low VHI that is normal for the place does not count). Not scored
-              at planting; the ladder does read the plant cover around the fields then, and stops at Monitor.
+              at planting; the ladder does read the plant cover around the fields then, and stops at Raised risk.
   rain        CHIRPS 30-day SPI <= -1: 1, <= -1.5: 2; season rain 60% of normal or less after 6+ pentads: 1, 40% or
               less: 2 (1 while the last 30 days are above SPI -0.5; not scored when under 25 mm is missing). Dry planting counts (seed needs a moist bed). At harvest only excess rain counts (SPI >= +1.5: 1).
   too wet     at planting, growing and grain fill, for crops with a wet weight at that stage:
@@ -198,7 +197,7 @@ Frost (2026-12-26): a cited frost limit counts at the stage it is for, also with
 A vegetation or rain reading older than 21 days counts as no reading. A NOAA series identical to another country's
   series is a copy (NOAA does not serve that unit) and counts as no reading.
 Forecasts, the El Niño harvest models, published El Niño effects and drought indices (Copernicus EDO, US Drought Monitor) are listed beside the level.
-  They never set, raise or lower a step, with one exception: the winter rule needs the drought index to agree before a dry start is a Watch.
+  They never set, raise or lower a step, with one exception: the winter rule needs the drought index to agree before a dry start is an Early sign.
   Rain and soil count as one family: they see the same drought or the same wet spell.
   no_data = nothing to judge: no vegetation and no rain reading, or planting without a rain or soil reading.
 Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
@@ -1075,7 +1074,7 @@ def chance_record(ref, ladder):
     fig = lambda x: {k: x[k] for k in ("seasons", "right_pct", "flags_usual_pct", "caught_pct")}   # noqa: E731
     few = lambda x: {**x, "right_pct": None} if x.get("flags", 99) < 10 else x   # noqa: E731  no percentage of a handful
     return {"years": ref["years"], "regions": ref["regions"], "seasons": one["seasons"], "usual_pct": one["usual_pct"], "right_pct": one["right_pct"],
-            "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "by_loss": one.get("by_loss"), "missed_green_pct": one.get("missed_green_pct"), "levels": one["levels"],
+            "flags_usual_pct": one["flags_usual_pct"], "caught_pct": one["caught_pct"], "from_monitor": one.get("from_monitor"), "by_loss": one.get("by_loss"), "missed_green_pct": one.get("missed_green_pct"), "levels": one["levels"],
             "past_only": {"years": ref["past_only"]["years"], "crops": len(ladder["by_crop"]), **fig(past)}, "by_months": [{"months": int(k), **fig(v)} for k, v in ladder["record"].items() if v["right_pct"] is not None],
             "by_crop": {CROP_KEY.get(k, k): few({**{a: b for a, b in v.items() if a != "usual"}, **ladder["by_crop"].get(k, {})}) for k, v in ref["by_crop"].items()},
             "no_skill_countries": ref["no_skill_countries"], "source": m["source"], "poor": m["poor"], "built": m["built"]}

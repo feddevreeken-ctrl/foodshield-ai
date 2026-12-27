@@ -17,6 +17,7 @@ Rhythms, checked 2026-12-24:
               (data.season_paused, set by the collector).
   Coffee      PSD file changes with the June and December circulars (18 Dec 2025, 16 Dec 2026; next 23 Jun 2027).
   Sugar       with the May and November circulars (28 May 2026, 17 Nov 2026).
+  CHIRPS      five-day rain ending 10, 15 and 20 Dec 2026 was in our file by 15, 18 and 22 Dec.
   ASAP        the assessment dated the 11th was first in our file early the next month (4 Sep, 6 Oct, 5 Dec 2026).
 """
 from __future__ import annotations
@@ -93,6 +94,13 @@ def _sst(env):
     return d, d + timedelta(days=1), d + timedelta(days=2), d + timedelta(days=4)
 
 
+def _pentad(env):
+    """CHIRPS five-day rain: seen in our file 2 to 5 days after the five days end."""
+    d = _day(env["data"]["newest_pentad"]["end"])
+    n = date(d.year, d.month, calendar.monthrange(d.year, d.month)[1]) if d.day == 25 else d + timedelta(days=5)
+    return d, n + timedelta(days=2), n + timedelta(days=5), n + timedelta(days=5)
+
+
 # file -> (kind, rule, what on the site rests on it). kind "release": inside good_until the copy is not behind, so what
 # reads it goes on using it after a missed check; from next_from on a new release may be out. "live": the source moves on
 # all the time.
@@ -105,6 +113,7 @@ FEEDS = {
                            "balances for oilseeds, vegetable oils, cotton, sugar, coffee, oats and rye"),
     "asap.json": ("release", _asap, "crop-stress verdicts in the risk score of 81 countries"),
     "sst_anomaly.json": ("live", _sst, "the sea temperature map on the El Niño page"),
+    "sat_rain.json": ("release", _pentad, "rain at the growing regions, on the map and in the crop levels"),
     "gdacs.json": ("live", None, "drought, flood and cyclone alerts on the map and the Disturbances page"),
 }
 

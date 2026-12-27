@@ -26,9 +26,10 @@ ok('its headline and bars are those of the region report', flagged.filter(i => {
   const r = lead(i), t = V.top(said(r)); if (!t) return true;
   return !out[i].top.includes(V.rowsHtml(t.rows, r.level)) || !ctx.FSRegionView.html(r, {}).includes(V.rowsHtml(t.rows, r.level)) || !bare(out[i].top).toLowerCase().includes(t.head.toLowerCase().replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')) ; }));
 ok('a step that waits for a second reading, or cannot go higher, says so', flagged.filter(i => { const r = lead(i), t = /Not yet confirmed by a second reading|Better at this reading|no proven record for this crop or country/.exec(r.reason); return t && !out[i].top.includes(t[0]); }));
-const buyers = i => { const h = out[i].top, k = h.indexOf('largest buyers'); return k < 0 ? '' : h.slice(k, h.indexOf('</p>', h.indexOf('frv-meta', k))); };
-const part = isos.filter(i => /full list of buyers is not on record/.test(buyers(i)));
-ok('an incomplete list of buyers (' + part.length + ' countries) gives volumes and no shares of the exports', part.length ? part.filter(i => /<b>\d+%<\/b>|Bar = share/.test(buyers(i)) || !/<b>[^<]*MT<\/b>/.test(buyers(i))) : ['no case found']);
+/* Buyers are named on the crop and country pages (js/fs-effect.js), no longer in this panel (27 Dec 2026). */
+ok('the panel names no buyers', isos.filter(i => /largest buyers/i.test(out[i].top)));
+const part = isos.flatMap(i => d.country_crops[i].filter(x => { const e = (x.effect || {}).exports; return e && e.buyers_partial && e.world_pct >= 1 && (e.top || []).some(y => y.share_pct >= 3); }).map(x => Object.assign({ iso: i }, x)));
+ok('an incomplete list of buyers (' + part.length + ' crops) gives volumes and no shares of the exports', part.length ? part.filter(x => { const h = JSON.stringify(ctx.FSEffect.means(x, {})); return !/bought [\d.,]+ (million )?MT/.test(bare(h)) || /takes \d+%/.test(bare(h)); }).map(x => x.iso + ' ' + x.crop) : ['no case found']);
 ok('a country without a flag says so', isos.filter(i => !flagged.includes(i) && !/is flagged\.|is not flagged\./.test(out[i].top)));
 ok('a country without crop data says so', /No growing area/.test(ctx.FSCountryReport.html('ISL', { cname: 'Iceland', ew: null }).top) ? [] : ['ISL']);
 ok('every crop is in the numbers fold', isos.filter(i => (out[i].numbers.match(/<li>/g) || []).length !== d.country_crops[i].length));

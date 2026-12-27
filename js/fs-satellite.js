@@ -49,7 +49,7 @@
                 written out here for the two classes that stay. */
              alpha: { '175,175,175': 0, '50,210,245': 0 },
              keyNote: 'Reading river points and flood alerts…',
-             swatches: [['rgb(47,140,255)', 'Flood water, last 3 days'], ['rgba(150,180,205,.6)', 'Recurring flood (floods most years)']] },
+             swatches: [['rgb(47,140,255)', 'Flood water, last 3 days, in or outside cropland'], ['rgba(150,180,205,.6)', 'Recurring flood (floods most years)']] },
     /* 2026-12-15 (owner: "show the water temp live on the satellite"): GHRSST MUR L4 daily anomaly vs the 2003-2014 mean.
        L4 is gap-filled from several satellites and buoys, so the ocean has no cloud holes. The Nino 3.4 box is outlined. */
     sst: (function () {
@@ -141,7 +141,7 @@
       /* 2026-12-20 (owner: "the image on map for flood should be a better visual"): water-blue, no more red marks. A spot from the
          daily scan is a fixed blue puddle (up to zoom 7); a GDACS alert is a dark badge with the alert ring and its date. */
       '.fssat-fhot{cursor:pointer;}.fssat-fhot svg{display:block;overflow:visible;filter:drop-shadow(0 0 1.5px #05080c) drop-shadow(0 1px 1px #05080c);}' +
-      '.fssat-fhot path{fill:#2f8cff;stroke:#bfe2ff;stroke-width:1.3;}.fssat-fhot.is-seasonal path{fill:#7f9cb6;stroke:#c9d6e2;}' +
+      '.fssat-fhot path{fill:#2f8cff;fill-opacity:.75;stroke:#bfe2ff;stroke-width:1;}.fssat-fhot.is-seasonal path{fill:#7f9cb6;stroke:#c9d6e2;}' +
       '.fssat-flood{cursor:pointer;}.fssat-flood .fssat-fl-b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(10,16,24,.92);border:2px solid var(--c);color:#bfe2ff;}' +
       '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 11px/16px Geist, sans-serif;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
       '.fssat-wkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--t2);}.fssat-wkey span{display:flex;align-items:center;gap:5px;}' +
@@ -611,7 +611,7 @@
         var g = gz[iso] || {}, la = +g.lat, lo = +g.lon;
         if (!isFinite(la) || !isFinite(lo)) return;
         if (!gaugeOk(g)) { nLow++; return; }
-        nGauge++; if (g.flood_flag) nHigh++;
+        nGauge++; if (!g.flood_flag) return; nHigh++;   /* only a river in flood is drawn (27 Dec 2026) */
         var gm = L.marker([la, lo], { keyboard: true, zIndexOffset: g.flood_flag ? 400 : 100, title: (g.river || iso) + ', GloFAS model',
           icon: L.divIcon({ className: 'fssat-gauge', iconSize: [16, 16], iconAnchor: [8, 8], html: '<span class="' + (g.flood_flag ? 'is-flag' : '') + '" style="--c:' + gaugeCol(gaugePct(g)) + '" aria-hidden="true"></span>' }) });
         gm.bindTooltip(gaugeTip(g, iso), { direction: 'top', offset: [0, -8], className: 'fssat-tip fssat-gtipw' });
@@ -623,9 +623,9 @@
       var fh = (both[2] && both[2].data) || {}, nSpot = 0; S.floodSpots = [];
       (fh.spots || []).forEach(function (sp) {
         var la = +sp.lat, lo = +sp.lon; if (!isFinite(la) || !isFinite(lo)) return; nSpot++;
-        var seasonal = sp.recurring_px > sp.flood_px;
+        var seasonal = sp.recurring_px > sp.flood_px; if (seasonal) { nSpot--; return; }   /* it floods there most years: no mark */
         var hm = L.marker([la, lo], { keyboard: true, zIndexOffset: 300, title: 'Flood water seen by satellite',
-          icon: L.divIcon({ className: 'fssat-fhot' + (seasonal ? ' is-seasonal' : ''), iconSize: [18, 13], iconAnchor: [9, 6], html: PUDDLE }) });
+          icon: L.divIcon({ className: 'fssat-fhot' + (seasonal ? ' is-seasonal' : ''), iconSize: [11, 8], iconAnchor: [5, 4], html: PUDDLE.replace(/width="\d+" height="\d+"/, 'width="11" height="8"') }) });
         hm.bindTooltip('<b>Flood water seen</b> (VIIRS, 3 days to ' + esc(fh.date || '') + ')<br>' + sp.flood_px + ' flood pixels in this ' + (360 / 64).toFixed(1) + '° tile (zoom-6 index, not km²)' +
           (seasonal ? '<br>Mostly where it floods most years (wetland, lake edge)' : '') + '<br>Can include reservoirs and wetlands above their usual extent. Click to see the water and the crops near it.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
         hm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); floodPop({ lat: la, lon: lo, flood_px: sp.flood_px, recurring_px: sp.recurring_px }, fh.date); });
@@ -636,11 +636,10 @@
       /* 2026-12-16 (owner: "recut this"): four short lines instead of one run-on note. */
       var dmy = function (iso) { var d = new Date(String(iso || '') + 'T00:00:00Z'); return isNaN(d) ? 'n/a' : d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
       S.floodNote = [
-        S.fhotErr ? 'Flood water scan unavailable' : nSpot + ' places with flood water (blue puddles, up to zoom 7), VIIRS 3 days to ' + dmy(fh.date),
-        S.gdacsErr ? 'GDACS alert feed unavailable' : nAlert ? nAlert + ' GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' now (ringed badge, start date)' : 'No GDACS flood alert now' + (gd ? ' (' + dmy(gd.slice(0, 10)) + ')' : ''),
-        S.glofasErr ? 'River gauge feed unavailable' : 'Rivers: ' + nGauge + ' points, ' + (nHigh ? nHigh + ' running high' : 'none running high') + ' (GloFAS, modelled)' + (nLow ? '; ' + nLow + ' side-channel point' + (nLow > 1 ? 's' : '') + ' hidden' : ''),
-        'Blue is drawn at the zoom you see: one coloured dot = any flood water in it'
-      ];
+        S.fhotErr ? 'Flood picture scan unavailable' : nSpot + ' places with flood water in the picture (blue puddles), 3 days to ' + dmy(fh.date) + '. Most lie outside cropland.',
+        S.gdacsErr ? 'GDACS alert feed unavailable' : nAlert ? nAlert + ' GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (ringed badge)' : '',
+        S.glofasErr ? 'River feed unavailable' : nHigh ? nHigh + ' river' + (nHigh > 1 ? 's' : '') + ' in flood (GloFAS, modelled)' : ''
+      ].filter(Boolean);
       renderKey();
     }).catch(function (e) { S.floodErr = String(e.message || e); renderKey(); });
   }
@@ -817,13 +816,7 @@
   function legendHtml(key) {
     var kn = key === 'flood' && S.floodNote ? S.floodNote : OVERLAYS[key].keyNote;
     var notes = noReadingHtml(key) + (kn ? (Array.isArray(kn) ? '<ul class="fssat-note fssat-north fssat-kn fssat-knl">' + kn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="fssat-note fssat-north fssat-kn">' + esc(kn) + '</p>') : '') + northNote(key);
-    return '<div class="fssat-col">' + legendCore(key) + (key === 'flood' ? gaugeKey() : '') + '</div>' + (notes ? '<details class="fssat-kn fsk-f" name="fsk"><summary>Notes</summary><div class="fsk-pop">' + notes + '</div></details>' : '');
-  }
-  /* River points: one row of the five fixed-size dots, low to high flow (2026-12-15). */
-  function gaugeKey() {
-    return '<div class="fssat-gkey"><div class="fssat-gkey-h">River flow against the usual for the month <span class="fssat-basis is-modelled">Modelled</span></div><div class="fssat-gkey-r">' +
-      GAUGE_BINS.map(function (b) { return '<i style="background:color-mix(in srgb,' + b[1] + ' 55%,transparent);border-color:' + b[1] + '" title="' + esc(b[2]) + '"></i>'; }).join('') +
-      '<i class="is-flag" title="Flood flow: the highest day of the last week reached a flow seen once in five years"></i></div><div class="fssat-gkey-l"><span style="grid-column:1">lower</span><span style="grid-column:3">normal</span><span style="grid-column:5">higher</span><span style="grid-column:6">flood</span></div></div>';
+    return '<div class="fssat-col">' + legendCore(key) + '</div>' + (notes ? '<details class="fssat-kn fsk-f" name="fsk"><summary>Notes</summary><div class="fsk-pop">' + notes + '</div></details>' : '');
   }
   /* 2026-12-15 (owner: the top of the map looked broken): in northern winter nothing reads north of about 60°N. Said once, in the key. */
   var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

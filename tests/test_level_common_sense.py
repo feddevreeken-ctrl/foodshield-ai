@@ -1,5 +1,5 @@
 """Common-sense cases through the readings rule (crop_stress, score, level_of), for every crop on the site. Run: python3 tests/test_level_common_sense.py [-v]
-This rule gives the reasons, the winter Watch and the level of year-round crops without a water record. The four steps: test_crop_ladder.py."""
+This rule gives the reasons, the winter Early sign and the level of year-round crops without a water record. The four steps: test_crop_ladder.py."""
 import json
 import sys
 from datetime import date

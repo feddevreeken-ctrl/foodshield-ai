@@ -6,7 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); };
   var STAPLES = ['wheat', 'maize', 'rice', 'sorghum', 'millet', 'barley', 'soybeans'];
   var colours = { alert: '#d0402f', warning: '#e8703a', monitor: '#eb9540', watch: '#e8c25a', none: '#8a887e' };
-  var WORDS = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch', none: 'No flag' };
+  var WORDS = { alert: 'Alert', warning: 'Warning', monitor: 'Raised risk', watch: 'Early sign', none: 'No flag' };
   /* Source jargon in place names ("Zambezia (main rice province)") is dropped everywhere in the report. */
   function clean(s) {
     return String(s == null ? '' : s).replace(/\s*\([^)]*(?:MIRCA\d*|crop signals|(?:main|second|further)\b[^)]*province)[^)]*\)/gi, '').replace(/\s{2,}/g, ' ').trim();
@@ -91,7 +91,7 @@
     return d || (cropData && cropData.as_of_date) || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at) || '';
   }
   /* The country map: a fixed frame the country is fitted into. 2026-12-24: every growing region is one fixed-size mark, the same as on the world
-     map (FSWarnMap.icon: triangle Alert, orange disc Warning, yellow dot Watch, small grey dot no flag); no boxes. Flagged regions are named in one
+     map (FSWarnMap.icon: triangle Alert, orange disc Warning, yellow dot Early sign, small grey dot no flag); no boxes. Flagged regions are named in one
      column to the right, joined by lines that never cross. */
   /* A frame around the regions as four corner points, or null when they already span most of the country. */
   function zoomTo(rows, fit, shape) {
@@ -152,7 +152,8 @@
     var p = d3.geoMercator().rotate([-d3.geoCentroid(land)[0], 0]).fitExtent([[14, H - 104], [124, H - 14]], land), k = view.coordinates.map(function (x) { var q = p(x); return [Math.max(8, Math.min(130, q[0])), Math.max(H - 110, Math.min(H - 8, q[1]))]; });
     return '<g class="cf-loc" aria-hidden="true"><rect x="6" y="' + (H - 112) + '" width="126" height="106" fill="#0b0b0d" stroke="#3a3f44"/><path d="' + (d3.geoPath(p)(land) || '') + '" fill="#30363a"/><rect x="' + k[0][0].toFixed(1) + '" y="' + k[1][1].toFixed(1) + '" width="' + (k[2][0] - k[0][0]).toFixed(1) + '" height="' + (k[0][1] - k[1][1]).toFixed(1) + '" fill="none" stroke="#eceae3" stroke-width="1.5"/></g>';
   }
-  function snapshot(c, M) {
+  function snapshot(c, M, o) {
+    var bare = !!(o && o.bare);   /* beside the table of flagged crops the map needs no names: the table has them */
     loadSnapshot(c);
     var rows = regionRows(c), date = cropAsOf(rows);
     if (!rows.length && (!M.loaded || !window.FSCrop || (FSCrop.meta && !FSCrop.meta()))) return '<p class="ctr-note">Crop region feed unavailable.</p>';
@@ -176,11 +177,11 @@
     /* Drawn at the width it is shown at, so a label keeps its size on a small laptop. From 1100 px the map stands beside the trade block
        and takes half the page (25 Dec 2026): the frame then has the shape of a country, not of a banner full of empty land. */
     var full = Math.max(300, Math.min(1280, ((document.getElementById && document.getElementById('country-body') || {}).clientWidth || 1232))), half = !narrow && full >= 1000;
-    var W = narrow ? Math.min(460, full) : half ? Math.round((full - 40) / 2) : full, H = narrow ? 250 : 344, step = narrow ? 40 : 35, gapW = narrow ? 14 : 30, chars = narrow ? 22 : 43;
+    var W = narrow ? Math.min(460, full) : bare ? Math.round(full * 0.34) : half ? Math.round((full - 40) / 2) : full, H = narrow ? 250 : bare ? 280 : 344, step = narrow ? 40 : 35, gapW = narrow ? 14 : 30, chars = narrow ? 22 : 43;
     var located = rows.filter(function (r) { return Number.isFinite(r.lon) && Number.isFinite(r.lat); }), nFlag = located.filter(flagged).length;
     /* Flagged regions more than 16 degrees apart (Texas and Florida): the frame then takes every tracked region, or it would cut the country in two. */
     var aim = located.filter(function (r) { return !nFlag || flagged(r); }), lons = aim.map(function (r) { return r.lon; }), wide = nFlag && Math.max.apply(null, lons) - Math.min.apply(null, lons) > 16; if (wide) aim = located;
-    var focus = zoomTo(aim, fit, (W - (nFlag ? (narrow ? 160 : 270) : 28)) / (H - 28));
+    var focus = zoomTo(aim, fit, (W - (nFlag && !bare ? (narrow ? 160 : 270) : 28)) / (H - 28));
     if (focus) { fit = focus; centre = d3.geoCentroid(focus); }
     var worst = function (a, b) { return (LV[b.r.level] || 0) - (LV[a.r.level] || 0) || (b.r.share_of_national || 0) - (a.r.share_of_national || 0); };
     /* One label per place and level: "Sugar beet and barley, Beheira". Places too close to tell apart share one. */
@@ -190,6 +191,7 @@
       if (o.nm.toLowerCase().split(/, | and /).indexOf(l.nm.toLowerCase()) < 0) { o.nm += ', ' + CtrFlowMap.lower(l.nm); o.also++; } return false;
     });
     /* Too many for the frame: the highest levels keep their name, the rest are in the list under the map. */
+    if (bare) labels = [];
     var maxLab = Math.floor((H - 8) / step), hidden = Math.max(0, labels.length - maxLab); labels = labels.slice(0, maxLab);
     labels.forEach(function (l) { l.nm = l.nm.replace(/, ([^,]*)$/, ' and $1'); l.t = [trunc((narrow && l.also ? cap(l.nm.split(/, | and /)[0]) + ' +' + l.also : l.nm) + ', ' + l.area, chars), trunc(outlook(l.rs, narrow), chars)]; });
     var labelW = labels.length ? (narrow ? 6 : 6.3) * Math.max.apply(null, labels.map(function (l) { return Math.max(l.t[0].length, (l.t[1] || '').length); })) + 24 : 0, side = labels.length ? gapW + labelW : 0;

@@ -29,7 +29,7 @@ def _river(peak):
 
 
 def test_paddy_licences_and_moved_boxes():
-    assert HL.flood(True, 500, 50, "planting", "rice") == "monitor" and HL.flood(True, 500, 50, "harvest", "rice") == "alert"
+    assert HL.flood(40, 1, 3, "planting", "rice") == "watch" and HL.flood(40, 1, 3, "harvest", "rice") == "warning"
     assert HL.trade("in_force", "export licence needed", 4.7) == "monitor" and HL.trade("in_force", "export permits", 58.8) == "warning"
     import refresh_sat_fires as F
     keep, F.FIRE_USUAL = F.FIRE_USUAL, Path("/nonexistent")
@@ -61,7 +61,7 @@ def test_route_dry_bulk_alone_is_never_an_alert_and_an_old_level_settles():
     assert HL.route(-18.6, -58.6, 30, 12, True) == "warning" and HL.route(10.0, -30.0, 30, 12, False) != "warning"
     old = {"level": "alert", "since": "2024-01-28", "met": "2026-12-20", "action": ""}
     fresh = HL.carry("alert", "2026-12-20", {"level": "watch", "since": "2024-01-28", "met": "2026-12-13"})
-    assert HL.settled(fresh, "2026-12-20", 5.2)["level"] == "alert", "a year of Watch is not a year of Alert"
+    assert HL.settled(fresh, "2026-12-20", 5.2)["level"] == "alert", "a year of Early sign is not a year of Alert"
     again = HL.settled(HL.carry("warning", "2026-12-27", HL.settled({**old, "high_since": old["since"]}, "2026-12-20", 5.2)), "2026-12-27", 5.2)
     assert again["level"] == "monitor" and again["since"] == "2024-01-28", "it stays settled in the next run"
     assert HL.settled(old, "2026-12-20", 5.2)["level"] == "monitor" and HL.settled(old, "2026-12-20", -17.2)["level"] == "alert"
@@ -97,17 +97,34 @@ def test_conflict_war_in_a_crop_province_fires_by_field_work():
 
 
 # --- flood water
+SEEN = {"crop_mapped_km2": 19751, "seen_pct": 100.0, "crop_wet_pct": 45.4, "pictures": 5, "pictures_wet": 5}      # Sindh, 1-15 Sep 2022
+
+
+def _judge(years, crop="maize", stage="growing", **m):
+    return F.judge({"crop": crop, "stage": stage}, {**SEEN, **m}, years)[:2]
+
+
 def test_flood_wet_season_water_does_not_fire():
-    years = dict(zip("abcde", (320, 250, 181, 90, 60)))
-    assert F.judge("millet", 17, 17, years) == (False, 320)               # Mopti inland delta, 16 Oct 2023
-    assert F.judge("rice", 302, 302, {**years, "a": 164, "b": 100}) == (False, 181)   # paddy: needs twice the wettest year
-    assert F.judge("maize", 90, 90, {"a": 1}) == (None, None)             # too few years: no answer, not "flood"
-    assert HL.flood(False, 302, 181, "growing") is None
+    usual = dict(zip("abc", (12.0, 9.0, 3.0)))
+    assert _judge(usual, crop_wet_pct=20.0) == ("normal", None)            # an earlier year had 12%: not twice as much
+    assert _judge(None, crop_wet_pct=1.9) == ("normal", None)
+    assert _judge(usual, pictures_wet=1) == ("normal", None)               # one picture can be a cloud shadow
+    assert _judge(usual, stage="off season") == ("normal", None)
 
 
-def test_flood_pakistan_2022_fires():
-    hit, top = F.judge("wheat", 376, 376, {"a": 34, "b": 20, "c": 11})
-    assert hit and HL.flood(hit, 376, top, "off season") is None and HL.flood(hit, 376, top, "growing") == "alert"
+def test_flood_without_an_answer_says_so():
+    assert _judge({"a": 1.0, "b": 0.0}) == ("not_compared", None)          # two earlier years: no answer, not "flood"
+    assert _judge(None, seen_pct=9.0, crop_wet_pct=96.0) == ("not_seen", None)      # Sylhet 2022: water is what shows through the clouds
+    assert _judge(None, crop="cocoa") == ("not_judged", None) and _judge(None, crop_mapped_km2=460) == ("not_judged", None)
+    assert F.judge({"crop": "maize", "stage": "growing"}, None, None)[0] == "not_seen"
+
+
+def test_flood_pakistan_2022_fires_and_never_as_an_alert():
+    dry = dict(zip("abc", (0.4, 0.2, 0.0)))
+    assert _judge(dry) == ("level", "warning")
+    assert [HL.flood(p, 0, 2, "growing") for p in (1.9, 2, 5, 15, 100)] == [None, "watch", "monitor", "warning", "warning"]
+    old = {"level": "alert", "since": "2026-12-20", "met": "2026-12-25"}
+    assert HL.carry(None, "2026-12-27", old, "flood")["level"] == "warning" and HL.carry(None, "2026-12-27", old)["level"] == "alert"
 
 
 # --- fire
@@ -126,7 +143,7 @@ def test_fire_yearly_dry_season_burning_does_not_fire():
 def test_fire_indonesia_2019_fires():
     cls = I.fire_class(17160, 237)["class"]                               # Central Kalimantan, Sep 2019
     risk = I.fire_risk("palm_oil", "growing", cls)["at_risk"]
-    assert risk and HL.fire(risk, 17160, 2313, True) == "alert" and HL.fire(True, 90, 60, True) == "monitor" and HL.fire(True, 111, 109, True) == "watch"
+    assert risk and HL.fire(risk, 17160, 2313, True) == "watch" and HL.fire(True, 111, 109, True) == "watch"      # an Early sign at most: HL.TESTED
 
 
 # --- storms
@@ -169,7 +186,7 @@ def test_step_holds_a_week_then_falls_and_keeps_its_start():
 def test_every_step_has_one_meaning_and_one_action():
     for kind in ("conflict", "trade", "route", "flood", "fire"):
         lg = HL.legend(kind)
-        assert [s["level"] for s in lg["steps"]] == list(HL.STEPS) and lg["ends"] and all(s["meaning"] and s["action"] for s in lg["steps"])
+        assert [s["level"] for s in lg["steps"]] == list(HL.STEPS[:HL.rank(HL.TOP.get(kind, "alert"))]) and lg["ends"] and all(s["meaning"] and s["action"] for s in lg["steps"])
 
 
 if __name__ == "__main__":

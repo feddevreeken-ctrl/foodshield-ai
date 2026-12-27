@@ -14,11 +14,11 @@ const tick = () => new Promise(r => setTimeout(r, 20));
 (async () => {
   ctx.renderWarningTab(); await tick();
   const by = l => d.regions.filter(r => r.level === l), n = l => by(l).length, H = () => list.innerHTML;
-  for (const [l, w] of [['alert', 'Alert'], ['warning', 'Warning'], ['monitor', 'Monitor'], ['watch', 'Watch']]) assert.match(H(), new RegExp(`data-ewf-lv="${l}"[^]*?<span>${w}</span><b>${n(l)}</b>`));
+  for (const [l, w] of [['alert', 'Alert'], ['warning', 'Warning'], ['monitor', 'Raised risk'], ['watch', 'Early sign']]) assert.match(H(), new RegExp(`data-ewf-lv="${l}"[^]*?<span>${w}</span><b>${n(l)}</b>`));
   ok('tab counts are the counts of data/crop_signals.json');
   for (const r of by('alert')) assert(rows().some(x => x.id === r.id), r.id + ' is an Alert hidden behind a button');
   ok('no Alert is hidden behind a button');
-  if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level, and Monitor for crops where flags have not proved themselves\./);
+  if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level, and Raised risk for crops where flags have not proved themselves\./);
   for (const r of by('alert')) assert(!d.chance_record || r.chance.tested, r.id);
   ok('every Alert has a tested record, and the page says so');
   for (const g of ['alert', 'warning', 'monitor']) if (H().includes(`data-ewf-all="${g}"`)) { click({ 'data-ewf-all': g }); await tick(); }
@@ -37,9 +37,9 @@ const tick = () => new Promise(r => setTimeout(r, 20));
   assert.deepEqual(shown.map(x => x.id), Object.keys(rank).flatMap(lv => group(r => r.level === lv)));
   ok('the worst level comes first, and inside a level the shared risk order');
   const R = d.chance_record, T = d.ladder_record.b.eras['2013-2024'].all.steps;
-  assert(H().includes(`${100 - R.right_pct} of 100 Warnings and Alerts were false alarms`)); assert(H().includes(`such a Warning was right ${T.warning.poor_pct} times in 100 (${T.warning.usual_pct} is usual), but a Monitor only ${T.monitor.poor_pct} (${T.monitor.usual_pct} is usual)`));
-  for (const lv of ['alert', 'warning']) { const k = d.regions.filter(x => x.state === 'season_result' && x.result === lv).length; if (k) assert(H().includes(`<b>${k} ended at ${L.WORD[lv]}:</b>`), lv); }
-  const huge = R.by_loss.find(x => x.from_pct === 20 && x.to_pct === 100); assert(H().includes(`${huge.flag_pct} in 100 had a Warning or Alert a month before, ${huge.monitor_pct} a Monitor, ${huge.watch_pct} a Watch`));
+  assert(H().includes(`${100 - R.right_pct} of 100 Warnings and Alerts were false alarms`)); assert(H().includes(`${T.warning.poor_pct} of 100 Warnings were right and ${T.monitor.poor_pct} of 100 Raised risks`));
+  for (const lv of ['alert', 'warning']) { const k = d.regions.filter(x => x.state === 'season_result' && x.result === lv).length; if (k) assert(H().includes(`<b>${L.WORD[lv]}:</b>`), lv); }
+  const huge = R.by_loss.find(x => x.from_pct === 20 && x.to_pct === 100); assert(H().includes(`${huge.flag_pct} in 100 had a Warning or Alert a month before and ${huge.monitor_pct} a Raised risk. The other ${100 - huge.flag_pct - huge.monitor_pct} came`));
   ok('false alarms, misses and the untested regions are on the page');
 
   // Disturbances

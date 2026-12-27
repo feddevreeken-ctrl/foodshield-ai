@@ -13,7 +13,7 @@
      chanceLead(region)    the region report's answer: the chance, or why there is none
      likeHtml(region)      "Seasons like this one"
      chanceText(regions)   "Poor harvest chance 35-45%" over the flagged, tested ones; '' when none
-     regionStake(region)   the part of world exports that grows in a region at Monitor or higher, in %
+     regionStake(region)   the part of world exports that grows in a region at Raised risk or higher, in %
      parts                 record, trade and also: the blocks of one row, for the Early warning details
      byRisk(a, b)          flagged regions: share of world exports at stake x chance, then the soonest harvest */
 (function () {
@@ -37,7 +37,7 @@
   }
   /* Trade is on file per product: all pulses together, oil for the oilseeds that ship as oil. */
   var PULSE = { beans: 1, peas: 1, chickpeas: 1, lentils: 1, cowpeas: 1 }, SOLD_AS = { sunflower: 'sunflower oil', rapeseed: 'rapeseed oil' };
-  /* At stake = the part of world exports that grows at Monitor or higher. A Watch is an early reading and puts nothing at stake. */
+  /* At stake = the part of world exports that grows at Raised risk or higher. An Early sign is an early reading and puts nothing at stake. */
   var stake = function (x) { return PULSE[x.crop] || !x.effect || !x.effect.at_stake ? 0 : x.effect.at_stake.world_pct || 0; };
   var stakeAll = function (x) { return PULSE[x.crop] ? 0 : (x.effect && x.effect.stake) || 0; };
   var bySupply = function (a, b) { return stake(b) - stake(a) || stakeAll(b) - stakeAll(a) || RANK[b.level] - RANK[a.level] || ((b.effect.output || {}).world_pct || 0) - ((a.effect.output || {}).world_pct || 0); };
@@ -49,14 +49,14 @@
   var usual = function () { var R = (data() || {}).chance_record; return (R && R.usual_pct) || 0; };
   var pctWord = function (p) { return p <= 0 ? 'under 5%' : p >= 100 ? 'over 95%' : p + '%'; };
   var WHY = {
-    no_record: 'No past yield record to test this crop against, so no chance is given.',
-    no_skill_crop: 'Past flags on this crop did no better than the usual chance, so no chance is given.',
-    no_skill_country: 'Past flags in this country did no better than the usual chance, so no chance is given.',
-    year_round: 'No tested record for tree crops and other year-round crops, so no chance is given.',
-    too_early: 'It is too early in the season to give a chance.',
-    no_reading: 'There is no crop reading to work from, so no chance is given.',
-    off_season: 'No crop is growing now, so no chance is given.',
-    season_disputed: 'Sources disagree on when this crop is harvested, so no chance is given.'
+    no_record: 'Not known: this crop has no yield record here to test against.',
+    no_skill_crop: 'Not known: our past flags on this crop did no better than a guess.',
+    no_skill_country: 'Not known: our past flags in this country did no better than a guess.',
+    year_round: 'Not known: crops that grow all year are hard to test. On past cocoa harvests our dry-spell rule did no better than a guess.',
+    too_early: 'Not known yet: it is too early in the season.',
+    no_reading: 'Not known: there is no crop reading to work from.',
+    off_season: 'No crop is growing now.',
+    season_disputed: 'Not known: sources disagree on when this crop is harvested.'
   };
   /* A region's reason opens with the chance when it is tested: taken off wherever the block already says it, or shows only the cause. */
   var noChance = function (s) { return String(s == null ? '' : s).replace(/(About |Under |Over )?\d+% chance of a poor harvest, usual (?:here|for this crop) is (under |over )?\d+%\.\s*/g, ''); };
@@ -87,13 +87,13 @@
   /* Full months until harvest; 0 = under way. A year-round crop is always under way. */
   var harvestIn = function (r) { var c = tested(r); return c && c.months != null ? c.months : r.stage === 'harvest' || r.perennial ? 0 : r.harvest_in_months != null ? r.harvest_in_months : 99; };
   var chanceOf = function (r) { return tested(r) ? r.chance.pct : usual(); };
-  /* The part of world exports that grows in this region, when it is at Monitor or higher. */
+  /* The part of world exports that grows in this region, when it is at Raised risk or higher. */
   function regionStake(r) {
     if (PULSE[r.crop] || !(RANK[r.level] >= 2)) return 0;
     var x = (((data() || {}).country_crops || {})[r.iso] || []).filter(function (y) { return y.crop === r.crop; })[0], w = x && x.effect && x.effect.exports;
     return ((w && w.world_pct) || 0) * (r.share_of_national || 0) / 100;
   }
-  /* A Watch is context: it comes after every other level. */
+  /* An Early sign is context: it comes after every other level. */
   /* Under 0.1% of world exports the page shows no figure, so there the level and the chance decide. */
   function byRisk(a, b) {
     var s = function (r) { var v = regionStake(r); return v >= 0.1 ? v * chanceOf(r) : 0; };
@@ -168,7 +168,7 @@
   /* The clauses of a reason that set the level: a spell the plants recovered from, greener plants, the harvest date and "one signal" notes are left out. */
   /* The step's own sentence and the readings, one clause each. The water balance of a year-round crop stays one clause up to the harvest it reaches.
      "Less rain than usual" and its like fall away when a clause with the numbers says the same. */
-  var STEPNOTE = /^(Not yet confirmed by a second reading|One reading only, so it stops at Watch|One reading so far|Two separate signs agree.*|El Niño is counted in.*|The harvest is being brought in|That is the last reading (?:at|before) harvest|The reading before said so too|Better at this reading.*|Such readings have no proven record.*)$/i, VAGUE = { 'less rain than usual, and less than the crop uses': /\bmm of rain in the last|^rain \d+% below/i, 'too much water': /^too wet|^(very|unusually) wet/i, "more days than usual above this crop's heat limit": /^\d+ days of \d+ °C/i };
+  var STEPNOTE = /^(Not yet confirmed by a second reading|One reading only, so it stops at Early sign|One reading so far|Two separate signs agree.*|El Niño is counted in.*|The harvest is being brought in|That is the last reading (?:at|before) harvest|The reading before said so too|Better at this reading.*|Such readings have no proven record.*)$/i, VAGUE = { 'less rain than usual, and less than the crop uses': /\bmm of rain in the last|^rain \d+% below/i, 'too much water': /^too wet|^(very|unusually) wet/i, "more days than usual above this crop's heat limit": /^\d+ days of \d+ °C/i };
   function split(reason) {
     var whole = [], t = noChance(reason).replace(/^[^:;]*\(\d+(\.\d+)?% of crop area\):\s*/, '').replace(/Our own reading agrees: /, '').replace(/[^.;]+ reported on \d+ [A-Z][a-z]{2} \d{4}: "[^"]*"/, function (m) { whole.push(m); return '\u0001.'; }).replace(/[A-Z][a-z]{2}(?: \d{4})?(?:-[A-Z][a-z]{2})? \d{4}: rain and soil water fell .*?(?:is the one that can suffer|$)/, function (m) { whole.push(m); return '\u0001'; })
       .replace(/ (?=(?:better at this reading|Better at this reading); )/, ' ').replace(/(Better at this reading); /i, '$1, ');
@@ -187,7 +187,7 @@
     return cap(t) + '.';
   }
   /* Conflict, strikes, export curbs and port trouble (data.disruption). Shown beside the level: they do not set it. */
-  var ALSO = { conflict: 'Conflict', curb: 'Export rule', strike: 'Strike news', logistics: 'Transport news', curb_news: 'Export news', policy: 'Policy news', storm: 'Storm' }, STEP = { watch: 'Watch', monitor: 'Monitor', warning: 'Warning', alert: 'Alert' };
+  var ALSO = { conflict: 'Conflict', curb: 'Export rule', strike: 'Strike news', logistics: 'Transport news', curb_news: 'Export news', policy: 'Policy news', storm: 'Storm' }, STEP = { watch: 'Early sign', monitor: 'Raised risk', warning: 'Warning', alert: 'Alert' };
   function disruptions(iso, crop) { var d = data(); return (((d && d.disruption) || {})[iso] || []).filter(function (i) { return !i.crops || i.crops.indexOf(crop) >= 0; }); }
   function also(iso, crop) {
     var L = disruptions(iso, crop).slice(0, 3); if (!L.length) return '';
@@ -222,11 +222,11 @@
     o = o || {}; var e = x && x.effect; if (!e) return '';
     var L = [], add = function (k, h, s) { L.push('<li><em>' + k + '</em><span>' + h + (s ? '<small>' + s + '</small>' : '') + '</span></li>'); };
     var h = e.harvest, p = o.record || e.record, w = e.exports, im = e.imports, out = e.output, pr = e.price, cr = o.region, crops = String(x.crop_label || x.crop).toLowerCase(), crop = crops.replace(/(bean|nut|pea|lentil|banana|oat|date|olive|grape|potatoe|tomatoe|orange|apple|onion)s$/, '$1').replace(/(potato|tomato)e$/, '$1'), grown = e.grown || crops;
-    var level = (cr || x).level, when = (cr || {}).next_harvest || (e.timing || {}).harvest, lift = cr && cr.driver && cr.driver.when === 'now' && ((cr.signals || {}).no_lift || []).indexOf(cr.driver.side) < 0 && /^(planting|growing)$/.test(cr.stage);
+    var level = (cr || x).level, when = (cr || {}).months_of_effect || (cr || {}).next_harvest || (e.timing || {}).harvest, lift = cr && cr.driver && cr.driver.when === 'now' && ((cr.signals || {}).no_lift || []).indexOf(cr.driver.side) < 0 && /^(planting|growing)$/.test(cr.stage);
     var lead = '';
     if (o.flagged) {
       var at = when && when !== 'all year' ? ((cr || {}).stage === 'harvest' ? ' now under way' : ' of ' + esc(when)) : '', of = esc(crop) + ' harvest' + at;
-      lead = level === 'alert' ? 'The ' + esc(crop) + ' crop here is under strong stress. The chance of a poor harvest is not tested.' : level === 'warning' ? 'The ' + of + ' here could be smaller.' : level === 'monitor' ? (cr && cr.perennial ? 'The crop is under stress. How often a poor harvest follows is not tested for year-round crops.' : 'The crop is under stress. Without a tested chance for this crop and country, read it as an early sign.') : 'One early reading is off. On its own that has not meant a poor ' + of + '.';
+      lead = level === 'alert' ? 'The ' + esc(crop) + ' crop here is under strong stress.' : level === 'warning' ? 'The ' + of + ' here could be smaller.' : level === 'monitor' ? (cr && cr.perennial ? 'The crop is under stress.' : 'The crop is under stress. Read it as an early sign, not a prediction.') : 'One reading is off. On its own that has not meant a poor ' + of + '.';
       if (lift && level !== 'watch') lead += cr.driver.side === 'dry' ? ' Good rain soon can still limit it.' : '';
       if (tested(cr)) lead = '';   /* with a chance, the number speaks */
       if (h && h.linked && h.fits !== 'no') add('How much', 'In ' + esc(poss(x.iso)) + ' weakest seasons the national harvest ended <b>' + Math.abs(Math.round(h.mean_pct)) + '% ' + (h.mean_pct > 0 ? 'above' : 'below') + '</b> normal on average' + (h.fits === 'if_weak' ? '. This counts only if the plants stay weak.' : '.'),
@@ -235,26 +235,26 @@
         p.cases + ' past seasons in ' + p.countries + ' countries, not a forecast for ' + esc(the(x.iso)) + '.' + (h && !h.linked && h.low_n && h.below / h.low_n >= 0.75 && h.mean_pct < 0 ? ' Its own record points the same way (' + h.below + ' of its ' + h.low_n + ' weakest seasons ended below normal), but that could still be chance.' : ''));
       else {
         /* The reason must be the true one: tested without a clear loss is not the same as untested. */
-        var local = level === 'watch' ? '' : ' A loss in this region is still possible.';
-        if (h && h.linked && h.fits === 'no') add('How much', 'We give no figure: rain this late mostly costs quality, and the harvest record measures quantity.');
-        else if (p && p.harmful === false) add('How much', 'We give no figure: after a ' + esc(p.side) + ' ' + esc(String(p.stage_label || p.stage || 'spell').replace(/^the /, '')) + ', past national harvests showed no clear loss.' + local, p.cases ? p.cases + ' past seasons in ' + p.countries + ' countries.' : '');
-        else if (h && !h.linked) add('How much', 'We give no figure: weak seasons here have not reliably meant a smaller national harvest.' + local);
-        else add('How much', 'We give no figure: there are too few official harvest numbers.');
+        var local = '';
+        if (h && h.linked && h.fits === 'no') add('How much', 'No figure: rain this late mostly costs quality, and the record measures quantity.');
+        else if (p && p.harmful === false) add('How much', 'No figure: after a ' + esc(p.side) + ' ' + esc(String(p.stage_label || p.stage || 'spell').replace(/^the /, '')) + ', past national harvests showed no clear loss.' + local, p.cases ? p.cases + ' past seasons in ' + p.countries + ' countries.' : '');
+        else if (h && !h.linked) add('How much', 'No figure: weak seasons here have not reliably meant a smaller national harvest.' + local);
+        else add('How much', 'No figure: there are too few official harvest numbers.');
       }
     }
     if (o.flagged && cr && cr.share_of_national != null) {
       var sh = Math.round(cr.share_of_national), all = e.flagged_share_pct, more = Math.max(0, regionsOf(x).length - 1);
       add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other flagged area' : 'the ' + more + ' other flagged areas') + ' it is ' + all + '%.' : '') +
         '<span class="fe-m fe-2 is-' + esc(level) + '" aria-hidden="true">' + (more && all > sh ? '<u style="width:' + Math.min(100, all) + '%"></u>' : '') + '<i style="width:' + Math.max(1, sh) + '%"></i></span>',
-        out && out.t && e.flagged_t ? 'That land grows about ' + mt(e.flagged_t) + ' of an average national harvest of ' + mt(out.t) + (out.years ? ' (FAOSTAT, ' + out.years[0] + '-' + out.years[1] + ')' : '') + '.' + (out.world_pct >= 1 ? ' The national harvest is ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
+        out && out.t && e.flagged_t ? 'About ' + mt(e.flagged_t) + ' of a national harvest of ' + mt(out.t) + (out.years ? ' (FAOSTAT, ' + out.years[0] + '-' + out.years[1] + ')' : '') + '.' + (out.world_pct >= 1 ? ' The country grows ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
     } else if (out && out.t) add('How big', cname(x.iso) + ' grows ' + mt(out.t) + (x.crop === 'rice' ? ' of rough rice' : '') + ' a year, ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b>' : 'under 1%') + ' of the world\'s ' + esc(grown) + '.');
     var prod = esc(pname(x));
     if (w && w.world_pct >= 1) { var b = (w.top || []).filter(function (y) { return y.share_pct >= 3; }).slice(0, 2);
       add('Who feels it', 'Buyers abroad: ' + esc(cname(x.iso)) + ' ships <b>' + Math.round(w.world_pct) + '%</b> of world ' + prod + ' exports.', b.map(function (y) { return clink(y.iso, y.name) + ' ' + (w.buyers_partial ? 'bought ' + mt(y.t) : 'takes ' + Math.round(y.share_pct) + '%') + (y.need_pct >= 1 ? ', which is ' + Math.round(Math.min(y.need_pct, 100)) + '% of its imports' : ''); }).join('; ') + (b.length ? ' (' + esc(w.buyers_source) + ' ' + esc(w.year) + '). ' : '') + 'Exports: ' + mt(w.t) + ' ' + period(w) + (w.season ? '' : ', ' + esc(w.source)) + '.'); }
     else if (im && (!w || im.t > w.t) && (!out || e.product || im.t >= 0.02 * out.t)) add('Who feels it', esc(cname(x.iso)) + ' itself: ' + buys(x, PULSE[x.crop] ? 'pulses (all kinds)' : prod), (w && w.t && w.world_pct != null ? 'It exports under 1% of the world total, so few buyers abroad depend on it. ' : '') + sellers(im) + (im.season ? '' : ' Total: ' + esc(im.source) + '.'));
     else if (w) add('Who feels it', 'Mostly ' + esc(cname(x.iso)) + ' itself: it sells under 1% of world ' + prod + ' exports.');
-    if (pr && pr.change_12m_pct != null && o.price !== false) add('World price', '<b>' + cap(yearOn(pr.change_12m_pct)) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.', esc(pr.series) + ', ' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : (/^\$\/m?t$/i.test(pr.unit || '') ? '$' + pr.value + ' per MT' : pr.value + ' ' + (pr.unit || ''))) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank' + (o.flagged ? '. Not an effect of this flag' : '') + '.');
-    if (o.flagged && cr && cr.chance && !tested(cr)) add('Chance', WHY[cr.chance.why] || 'No chance of a poor harvest is given for this crop here.');
+    if (pr && pr.change_12m_pct != null && o.price !== false) add('World price', '<b>' + cap(yearOn(pr.change_12m_pct)) + '</b>' + (pr.percentile_10y != null ? ', higher than in ' + Math.round(pr.percentile_10y) + '% of months in the last ten years' : '') + '.', esc(pr.series) + ', ' + esc(pr.unit === '$/kg' ? '$' + pr.value + ' a kg' : (/^\$\/m?t$/i.test(pr.unit || '') ? '$' + pr.value + ' per MT' : pr.value + ' ' + (pr.unit || ''))) + ', ' + esc(MON[+String(pr.month).slice(5, 7) - 1] + ' ' + String(pr.month).slice(0, 4)) + ', World Bank' + '.');
+    if (o.flagged && cr && cr.chance && !tested(cr)) add('How likely', WHY[cr.chance.why] || 'Not known for this crop here.');
     return L.length ? (lead ? '<p class="fe-lead">' + lead + '</p>' : '') + '<ul class="fe-st4">' + L.join('') + '</ul>' : '';
   }
   /* What is at stake in one country: flagged crops first, then what it sells most of to the world. For news and conflict cards. */
@@ -290,7 +290,7 @@
     return by;
   }
   /* Flagged fields of a country that ships 1% or more of the world total, whose part of the national crop nobody published: unknown is not zero.
-     'hi' = at Monitor or higher, 'watch' = only on Watch, '' = every flagged field has a share. */
+     'hi' = at Raised risk or higher, 'watch' = only at Early sign, '' = every flagged field has a share. */
   function unsized(x) {
     var w = x && x.effect && x.effect.exports, R = !PULSE[x.crop] && w && w.world_pct >= 1 ? regionsOf(x).filter(function (r) { return r.share_of_national == null; }) : [];
     return !R.length ? '' : R.some(function (r) { return RANK[r.level] >= 2; }) ? 'hi' : 'watch';
@@ -393,7 +393,7 @@
     '.fe-br{grid-template-columns:minmax(210px,1fr) minmax(260px,1.35fr) minmax(210px,1fr);padding:13px 0 6px}.fe-br h4{display:flex;align-items:center;gap:7px;margin:0 0 3px}.fe-br h4 span{font-size:13px;font-weight:400;color:var(--t2)}.fe-br h4 svg{flex:none}.fe-br h4 b{font-weight:600}.fe-out{font-size:16px;line-height:1.35;font-weight:600;color:var(--t1)}.fe-fold{grid-column:1/-1}.fe-fold summary{cursor:pointer;padding:7px 0;font-size:12px;color:var(--t2)}.fe-fold summary:hover{color:var(--t1)}.fe-fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 26px;padding:8px 0 14px}.fe-fb .fe-c::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}' +
     /* 25 Dec 2026: the short row leads with pictures: area flagged, chance or past seasons, and the crop calendar. */
     '.fe-br{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,.9fr);gap:0 40px;padding:20px 0 8px}.fe-br h4{margin:0 0 8px;font-size:18px}.fe-br .fe-who>.fe-s{margin-top:6px}.fe-fb.is-3{grid-template-columns:repeat(3,minmax(0,1fr))}.fe-br .fe-cal{max-width:none;margin:2px 3px 8px 0}#tab-country .ctr-main .fe-br h4 b,#tab-country .ctr-main .fe-br h4 b a{font-size:16px!important}.fe-ar+.fe-ar{margin-top:9px!important}' +
-    '.fe-m{position:relative;display:block;height:8px;background:var(--b1)}.fe-m i{position:absolute;left:0;top:0;bottom:0;background:var(--t2)}.fe-m b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--t1);box-shadow:0 0 0 1px var(--bg0,#0e1218)}.fe-m.is-alert i{background:#d0402f}.fe-m.is-warning i{background:#e8703a}.fe-m.is-watch i{background:#e8c25a}.fe-m.is-q i{background:var(--t3)}' +
+    '.fe-m{position:relative;display:block;height:8px;background:var(--b1)}.fe-m i{position:absolute;left:0;top:0;bottom:0;background:var(--t2)}.fe-m b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--t1);box-shadow:0 0 0 1px var(--bg0,#0e1218)}.fe-m.is-alert i{background:#d0402f}.fe-m.is-monitor i{background:#eb9540}.fe-m.is-warning i{background:#e8703a}.fe-m.is-watch i{background:#e8c25a}.fe-m.is-q i{background:var(--t3)}' +
     '.fe-2{margin:7px 0 3px}.fe-2 u{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,#8a5a3c 0 2px,transparent 2px 5px)}' +
     '.fe-ar{margin:0!important;font-size:12px;color:var(--t2)}.fe-ar .fe-m{height:6px;margin:0 0 5px}.fe-ar b,.fe-need b{color:var(--t1);font-weight:600}.fe-ms{list-style:none;margin:10px 0 0;padding:0}.fe-ms li{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 62px;gap:0 12px;align-items:center;padding:4px 0;font-size:13px;line-height:1.3;color:var(--t2)}.fe-ml{overflow-wrap:anywhere}.fe-mv{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.fe-mk{margin:5px 0 0!important;font-size:12px;line-height:1.45;color:var(--t3)}.fe-br .fe-rng::before{content:"";position:absolute;left:0;right:0;top:4px;height:8px;background:var(--b1)}.fe-m.is-mod{background:linear-gradient(var(--b1),var(--b1)) 0 100%/100% 1px no-repeat}.fe-m.is-mod i{top:-1px;background:none;box-sizing:border-box;border:1px dashed var(--t1)}.fe-br .fe-rng{max-width:none;margin:12px 0 4px}' +
     '@media(max-width:1120px){.fe-fb{grid-template-columns:repeat(2,minmax(0,1fr))}.fe-hd{display:none}.fe-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.fe-who{grid-column:1/-1}.fe-c[data-l]::before{content:attr(data-l);display:block;margin-bottom:4px;font-size:12px;color:var(--t3)}}' +

@@ -12,8 +12,8 @@ STEP_DAYS = 28                                         # "about four weeks earli
 DRY_SEASON_MM = 15                                     # a normal of less rain than this in 30 days is a dry season
 STOOD = "It had a Warning earlier this season, and the chance is still at least 1.3 times the usual one, so the Warning stays."
 BETTER = "Better at this reading; the level comes down after a second better one."
-UNPROVEN = "In past seasons such readings alone did not go with poorer harvests of this crop, so the level stops at Watch."
-CAPPED = " Such readings have no proven record for this crop or country, so the level stops at Monitor."
+UNPROVEN = "In past seasons such readings alone did not go with poorer harvests of this crop, so the level stops at Early sign."
+CAPPED = " Such readings have no proven record for this crop or country, so the level stops at Raised risk."
 CHANCE_CLASS = {"off_season", "no_reading"}            # crop and country are tested; only this season or this week is not read
 
 
@@ -135,19 +135,19 @@ def assess(c):
         if got and tree and got["level"] in ("none", "watch") and (got.get("sign") or "dry") == "dry" and not got.get("frost") and (c["sig"].get("irrigated_pct") or 0) / 100 < CL.IRRIGATED:
             alone, was = got["level"] == "none", tree["eras"]
             say = "An El Niño is on: poor harvests of this crop in " + tree["name"] + " came more often in the year after one, " + " and ".join(f"{e['poor_pct']}% against {e['without_pct']}% in {k}" for k, e in was.items()) + ". The cases are few."
-            return finish({**base, "route": "C", "level": "watch" if alone else "monitor", "step_reason": f"{say} {'Our own water reading shows no shortage yet, so it is a Watch.' if alone else 'A water shortage is read here as well: ' + got['reason'].replace('One reading only, so it stops at Watch.', '').strip()}",
+            return finish({**base, "route": "C", "level": "watch" if alone else "monitor", "step_reason": f"{say} {'Our own water reading shows no shortage yet, so it is an Early sign.' if alone else 'A water shortage is read here as well: ' + got['reason'].replace('One reading only, so it stops at Early sign.', '').strip()}",
                            "one_signal": alone, "nino": "alone" if alone else "with stress", "hazard": "dry", "year": today.year, **{k: got[k] for k in ("months_of_effect", "phase", "as_of")}})
         if got:
             hit = got["level"] in CL.STEP and got["level"] != "none"
             side = got.get("sign") or ("cold" if got.get("frost") else "wet" if got["reason"].startswith("Flood water") else "dry")
             return finish({**base, "route": "C", "level": got["level"], "tested": bool(got["tested"]), "step_reason": got["reason"], "one_signal": hit,
                            "hazard": side if hit else None, "year": today.year, **{k: got[k] for k in ("months_of_effect", "phase", "as_of")}})
-        # a region route C has no water record for: the older readings rule, which has no test behind it for these crops, stops at Monitor
+        # a region route C has no water record for: the older readings rule, which has no test behind it for these crops, stops at Raised risk
         return finish({**base, "route": "C", "level": {"warning": "monitor", "alert": "monitor"}.get(c["rule"], c["rule"])})
     st = c["stage"]
     closed = st == "harvest" or st == "off season" and c["raw"] != "dormant"
     why = ch and ch.get("why")
-    if not closed and st == "off season":      # winter rest: the winter rule gives a Watch and never more
+    if not closed and st == "off season":      # winter rest: the winter rule gives an Early sign and never more
         return finish({**base, "level": "watch" if c["fam"] else "winter_rest", "hazard": c["sig"].get("side") if c["fam"] else None})
     if closed and c["closed"]:                 # with more than one season a year, the result is that of the harvest that started last
         c = {**c, **c["closed"]}
@@ -174,7 +174,7 @@ def assess(c):
                 [r for r in reads_b(c, c["veg_day"], c["season_start"]) if r]
             seen_b = now[-1] if now else {}
             dry = seen_b.get("irrigated", 0) < CL.IRRIGATED and seen_b.get("dry_key", 0) >= 1
-            cause = "Rain was short in the months that decide the yield too." if dry else "There were more hot days than usual too." if seen_b.get("hot") else "An El Niño that has hurt this crop here before is on." if len(next(r for r in reversed(reads) if r)) > 2 else ""
+            cause = "Rain was short in the months that decide the yield." if dry else "There were more hot days than usual." if seen_b.get("hot") else "An El Niño that has hurt this crop here before is on." if len(next(r for r in reversed(reads) if r)) > 2 else ""
             newest = max(i for i, r in enumerate(reads) if r)
             firm = CL.firm(step, p, bool(cause), u, reads[:newest])
             stood = firm == 3 and CL.firm(step, p, bool(cause)) < 3      # only the Warning given earlier this season holds it
@@ -280,7 +280,7 @@ def settle(now, before, today):
 
 
 def held_text(cause):
-    """Why a chance over the Warning line is shown as a Monitor (CL.firm)."""
+    """Why a chance over the Warning line is shown as a Raised risk (CL.firm)."""
     need = CL.FIRM if cause else CL.CLEAR
     return f"A Warning starts at {100 * need:.0f}% here{'' if cause else ', because no short rain, heat or El Niño is read beside the plants'}."
 
@@ -294,8 +294,8 @@ def close(p, u, step):
 
 
 def at_harvest(d, stage, cal, today):
-    """A poor harvest that is being brought in is news until it is in: a Monitor, Warning or Alert stands during the harvest months of the
-    calendar, six at most. A Watch or no flag closes when the harvest starts."""
+    """A poor harvest that is being brought in is news until it is in: a Raised risk, Warning or Alert stands during the harvest months of the
+    calendar, six at most. An Early sign or no flag closes when the harvest starts."""
     running = stage == "harvest" and (today.month - cal["harvest"][0]) % 12 < HARVEST_MONTHS
     if running and CL.STEP[d["result"]] >= 2:
         return finish({**d, "level": d["result"], "result": None, "step_reason": f"The harvest is being brought in. {d['step_reason']}"})

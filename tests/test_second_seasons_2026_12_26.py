@@ -1,7 +1,7 @@
 """2026-12-26: a crop grown two or three times a year is read on the season that is in the field.
 
 Somalia's Deyr maize showed "off season" in December because the calendar held only the Gu (harvest July). Also: 29 calendars
-carry a "disputed" note that must hold the level at Watch, but calendar_for dropped the note, so the rule never ran.
+carry a "disputed" note that must hold the level at Early sign, but calendar_for dropped the note, so the rule never ran.
 """
 import json
 import sys

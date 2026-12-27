@@ -17,7 +17,7 @@ const odd = V.read('Locusts <b>seen</b> on 4 farms');
 ok('an unknown sentence is shown whole and escaped', V.rowsHtml([odd], 'watch').includes('Locusts &lt;b&gt;seen&lt;/b&gt; on 4 farms'));
 
 const wb = V.top({ level: 'monitor', chance: {}, reason: 'Apr-Nov 2026: rain and soil water fell 333 mm short of the 1228 mm the sugarcane needs; 117 mm short is usual. Only 1 of 30 years in 1991-2020 was as dry or drier in these months. The harvest of Dec 2026-May 2027 is the one that can suffer. From space the plants do not look weaker than usual. Not a warning: past harvests hold only 8 such dry spells, too few to show how often a poor crop follows.' });
-ok('a year-round water balance is one row with its normal', wb.rows.length === 1 && wb.rows[0].a === 333 && wb.rows[0].b === 117 && /Dec 2026-May 2027/.test(wb.rows[0].n), JSON.stringify(wb));
+ok('a year-round water balance is one row with its normal', wb.rows.length === 1 && wb.rows[0].a === 333 && wb.rows[0].b === 117 && /Only 1 of 30 years/.test(wb.rows[0].n), JSON.stringify(wb));
 const nc = { level: 'monitor', chance: {}, reason: "The plants are weaker than in 95% of years for this week; less rain than usual, and less than the crop uses. Not yet confirmed by a second reading. Only 80 mm of rain in the last 30 days against a normal 192 mm; maize harvest Feb-Mar 2027." };
 ok('"less rain than usual" gives way to the clause with the numbers, and the step note stands apart', V.top(nc).rows.length === 2 && V.held(nc) === 'Not yet confirmed by a second reading.', JSON.stringify(V.top(nc)));
 const flagged = d.regions.filter(r => /^(alert|warning|monitor|watch)$/.test(r.level)), bad = [];
@@ -29,5 +29,5 @@ flagged.forEach(r => {
 });
 ok('all ' + flagged.length + ' flagged regions read cleanly and add no number', !bad.length, bad.slice(0, 5).join('; '));
 const high = flagged.filter(r => r.level !== 'watch' && !V.top(r)).map(r => r.id);
-ok('every region at Monitor or higher names a cause', !high.length, high.join(', '));
+ok('every region at Raised risk or higher names a cause', !high.length, high.join(', '));
 console.log(n + ' evidence checks passed');

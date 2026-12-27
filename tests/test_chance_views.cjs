@@ -26,7 +26,7 @@ test('each untested reason has its own sentence and no number', () => {
   const seen = new Set();
   for (const why of ['no_record', 'no_skill_crop', 'no_skill_country', 'year_round', 'too_early', 'no_reading', 'off_season', 'season_disputed', 'something_new']) {
     const h = E.chanceLead(reg({ chance: { tested: false, why } }));
-    assert.doesNotMatch(h, /\d|likely/i, why); assert.match(h, /chance|record/i, why); seen.add(h);
+    assert.doesNotMatch(h, /\d|likely/i, why); assert.match(h, /not known|no crop is growing|no chance/i, why); seen.add(h);
   }
   assert.equal(seen.size, 9);
   assert.match(E.chanceLead(reg({ chance: { ...reg().chance, here: false } })), /Tested on this crop in other countries, not in this one\./);
@@ -49,13 +49,13 @@ test('an Alert is never called likely', () => {
     assert.doesNotMatch(P.means(x, { flagged: true, region: { crop: x.crop, level: 'alert', score: {} } }), /likely to suffer/);
     assert.doesNotMatch(P.list([Object.assign({}, x, { level: 'alert' })], { brief: true }), /is likely|damage is likely/i);
   }
-  assert.match(B.means(B.all()[0], { flagged: true, region: { crop: 'maize', level: 'alert', score: {} } }), /under strong stress\. The chance of a poor harvest is not tested\./);
+  assert.match(B.means(B.all()[0], { flagged: true, region: { crop: 'maize', level: 'alert', score: {} } }), /under strong stress\./);
 });
 test('the chance is not printed twice: it comes off a reason that opens with it', () => {
   assert.equal(E.noChance('Iowa (3% of crop area): About 45% chance of a poor harvest, usual here is 30%. Too dry.'), 'Iowa (3% of crop area): Too dry.');
   for (const x of E.all().slice(0, 80)) assert.doesNotMatch(E.measured(x), /chance of a poor/);
 });
-test('flagged regions: stake times chance, soonest harvest on a tie, Watch last', () => {
+test('flagged regions: stake times chance, soonest harvest on a tie, Early sign last', () => {
   const k = { regions: [], country_crops: { AAA: [{ crop: 'maize', effect: { exports: { world_pct: 10 } } }] }, chance_record: { usual_pct: 22 } };
   const P = page(k), r = (id, share, pct, months, level = 'warning') => ({ id, iso: 'AAA', crop: 'maize', level, share_of_national: share, stage: 'growing', harvest_in_months: months, chance: pct == null ? { tested: false, why: 'no_record' } : { tested: true, pct, months } });
   const rows = [r('watch', 90, 90, 1, 'watch'), r('small', 10, 60, 1), r('untested', 50, null, 3), r('big', 50, 40, 3), r('later', 0, 40, 5), r('soon', 0, 40, 1)];
@@ -75,9 +75,9 @@ test('the Early warning record is computed from chance_record', () => {
   assert.match(h, /About 7 in 10 poor harvests came without a Warning or Alert\./);
   // with the record split by size of loss, the page says what the levels catch of the large losses
   const m = new Function('R', miss + 'return missText(R);')({ caught_pct: 28, by_loss: [{ from_pct: 20, to_pct: 30, flag_pct: 25, watch_pct: 19 }, { from_pct: 20, to_pct: 100, flag_pct: 37, watch_pct: 18 }] });
-  assert.equal(m, 'Of harvests more than 20% below normal, 37 in 100 had a Warning or Alert a month before, 18 a Watch and 45 nothing.');
+  assert.equal(m, 'Of harvests more than 20% below normal, 37 in 100 had a Warning or Alert a month before. The other 63 came with an Early sign or nothing.');
   const mo = new Function('R', miss + 'return missText(R);')({ caught_pct: 28, by_loss: [{ from_pct: 20, to_pct: 100, flag_pct: 32, monitor_pct: 10, watch_pct: 14 }] });
-  assert.equal(mo, 'Of harvests more than 20% below normal, 32 in 100 had a Warning or Alert a month before, 10 a Monitor, 14 a Watch and 44 nothing.');
+  assert.equal(mo, 'Of harvests more than 20% below normal, 32 in 100 had a Warning or Alert a month before and 10 a Raised risk. The other 58 came with an Early sign or nothing.');
   assert.match(h, /judged from earlier years only: right 44 times in 100, where 28 is usual, and about 8 in 10/);
   assert.match(h, /Months before harvest/); assert.match(h, /<th scope="col">Works<\/th>/);
 });

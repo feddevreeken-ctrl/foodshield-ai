@@ -76,7 +76,7 @@ Levels come from observed indicators only (ERA5 season rain, heat and soil; NOAA
   Alert    two independent satellite signals (NOAA vegetation health and CHIRPS rain) fire in the same direction at
            sensitive stages; or two strong observed indicators fire at sensitive stages
   Warning  one strong observed indicator at a sensitive stage; or two observed indicators at sensitive stages
-  Watch    one observed indicator at a sensitive stage; or an observed indicator outside a sensitive stage while the
+  Early sign    one observed indicator at a sensitive stage; or an observed indicator outside a sensitive stage while the
            crop is in season (out of season and dormant rows list their readings but do not rise on them)
   No flag  nothing observed fired
   No data  no weather or satellite reading for the row (an input is missing, kept from an earlier run or stale)
@@ -578,7 +578,7 @@ def other_indicators(row, eo, tr, pink, wfp, today):
     return inds
 
 
-# These rules read one moment, so they cannot confirm: their two highest results are a Monitor (2026-12-26). They reach the page only
+# These rules read one moment, so they cannot confirm: their two highest results are a Raised risk (2026-12-26). They reach the page only
 # when crop_signals.json is unavailable.
 FALLBACK = {"none": "none", "watch": "watch", "warning": "monitor", "alert": "monitor"}
 STEP_UP = {"none": "none", "watch": "warning", "warning": "alert", "alert": "alert"}
@@ -645,7 +645,7 @@ def decide(row, inds, today):
     return level, why, drivers, notes
 
 
-NEXT = {"none": ("Watch", None), "watch": ("Monitor", "No flag"), "monitor": (None, "Watch")}
+NEXT = {"none": ("Early sign", None), "watch": ("Raised risk", "No flag"), "monitor": (None, "Early sign")}
 
 
 def what_changes(level, inds, drivers):
@@ -666,7 +666,7 @@ def what_changes(level, inds, drivers):
             else:
                 lines.append(f"{up} if {i['label'].lower()} reaches {round(thr * 100)}% (now {round(now * 100)}%)")
         if not near and level == "none":
-            lines.append("Watch if any indicator crosses its threshold; nothing is within reach now")
+            lines.append("Early sign if any indicator crosses its threshold; nothing is within reach now")
     if down and drivers:
         lines.append(f"{down} if {drivers[0]['label'].lower()} falls back below its threshold: {drivers[0]['threshold'] or 'see the rules'}")
     return lines
@@ -842,12 +842,12 @@ CS_NEXT = {
     "no_data": ["No level can be set until a vegetation or rain reading returns"],
     "not_in_season": ["The next level comes with the next planting"],
     "season_result": ["Closed until the next planting"],
-    "winter_rest": ["Watch if the season starts very dry or the ground is very wet", "Read as a growing crop again in spring"],
-    "none": ["Watch if one reading turns unusual for the place and the crop"],
-    "watch": ["Monitor if weak plants and a second kind of stress show together, or the tested chance of a poor harvest reaches 36% and 1.5 times the usual",
+    "winter_rest": ["Early sign if the season starts very dry or the ground is very wet", "Read as a growing crop again in spring"],
+    "none": ["Early sign if one reading turns unusual for the place and the crop"],
+    "watch": ["Raised risk if weak plants and a second kind of stress show together, or the tested chance of a poor harvest reaches 36% and 1.5 times the usual",
               "No flag after two readings back to normal"],
-    "monitor": ["Warning if the next reading, about four weeks on, says the same", "Watch after two better readings"],
-    "warning": ["Alert if the tested chance of a poor harvest reaches 55% before the harvest starts", "Monitor after two better readings"],
+    "monitor": ["Warning if the next reading, about four weeks on, says the same", "Early sign after two better readings"],
+    "warning": ["Alert if the tested chance of a poor harvest reaches 55% before the harvest starts", "Raised risk after two better readings"],
     "alert": ["Warning after two better readings"],
 }
 

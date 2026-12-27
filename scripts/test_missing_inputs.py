@@ -22,7 +22,7 @@ for iso, crop in (("IND", "rice"), ("BRA", "cotton"), ((ref["no_skill_countries"
     got = LL.assess({**base, "iso": iso, "crop": crop, "cal": cal, "stage": "off season", "ch": no, "rule": "none"})
     assert got["tested"] is False and got["result"] is None, (iso, crop, got)
 
-# the rain file is gone: a Monitor of last week stands, and says since when
+# the rain file is gone: a Raised risk of last week stands, and says since when
 sig = {"sens": {"dry": 2}, "vhi": {"basis": "observed"}}
 rows = [[y, w, 0, 0, 50.0 if y == 2026 else 30.0 + (y * 7) % 40] for y in range(1995, 2027) for w in range(1, 52)]
 grow = {**base, "iso": "IND", "crop": "rice", "cal": {"perennial": False, "plant": [10, 11], "harvest": [2, 3]}, "stage": "growing", "raw": "growing", "ch": {"tested": False, "why": "no_skill_crop"},

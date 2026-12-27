@@ -6,21 +6,22 @@ counts "flood" (rgb 250,30,36) and "recurring flood" (255,255,0) pixels, and pub
 seen. Tiles without land are not fetched (about half), which keeps the scan well inside its 200 s cap. The page draws them as fixed-size marks on the densest patch of flood pixels in the tile (not the tile centre, which
 can be 300 km from the water), so a click lands on real pixels.
 
-Growing regions (crop_regions): water in the 2-degree box is not news by itself. Lake shores, wetlands and paddies are wet
-every year, and the minimum of 4 pixels alone listed Lake Victoria's shore on every clear day (2026-12-26). So a region
-counts as flooded only when its box holds more water than in the same two weeks of each earlier year we can read:
-  - at least MIN_CROP_PX pixels of NASA's "flood" class (its "recurring flood" class is water that comes back most years);
-  - all flood water (both classes; the split exists only since late 2025) at least MIN_CROP_PX pixels above the wettest of
-    the last five years, and for rice, which grows in water, at least twice that wettest year;
-  - MIN_YEARS or more earlier years read. Otherwise the region is listed in uncompared_regions, never as flooded.
-Earlier years: the VIIRS product from June 2025, before that the MODIS twin of the same NASA product, whose counts are
-multiplied by MODIS_TO_VIIRS (measured on boxes both read). Read once per box and half month, kept in ref/flood_usual.json.
+Growing regions: this scan only finds candidates, regions with at least MIN_CROP_PX pixels of NASA's "flood" class in their 2-degree box now
+or in the last 15 days. For each of them _flood_cropland.py reads how much of the mapped CROPLAND stood in water. Until 2026-12-27 all water
+in the box counted: of 29 marked regions none had more than 0.5% of its cropland under water, and in 20 cloud hid over half of the box.
+  state  level         passes a line of _hazard_ladder.flood(): 2, 5 or 15% of the seen cropland, twice every earlier year, in two pictures
+         normal        cropland was seen, no line passed
+         not_seen      under half of the cropland was seen in 15 days
+         not_judged    a tree crop, or under 500 km2 of mapped cropland: the land map cannot show where this crop stands
+         not_compared  passes a line, but fewer than three earlier years could be seen
+flood_px, water_px and usual_max_px still count all water in the box at zoom 6. They set no level.
 
 Observed (satellite), not modelled. Pixels at zoom 6 are already thinned by GIBS, so counts are an index, not km2.
 Output: data/flood_hotspots.json
 """
+import _flood_cropland as FC
 import _hazard_ladder as HL
-from _common import DATA_DIR, http_get, keep_last_good, write_json
+from _common import DATA_DIR, http_get, keep_last_good, step_budget_s, write_json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout, as_completed
 from datetime import date, datetime, timedelta, timezone
@@ -29,6 +30,7 @@ import json
 import math
 import time
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 LAYER = "VIIRS_Combined_Flood_3-Day"
@@ -38,12 +40,12 @@ FLOOD = (250, 30, 36)
 RECUR = (255, 255, 0)
 MIN_FLOOD_PX = 8   # below this a tile is noise at zoom 6
 MIN_CROP_PX = 4    # flood pixels inside a growing region's 2-degree box before the region is listed
-MIN_YEARS = 3      # earlier years needed before a region can be called flooded
-RICE_TIMES = 2     # rice grows in standing water: FoodShield rule, twice the wettest earlier year
+TREES = {"palm_oil", "cocoa", "coffee", "tea", "apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts",
+         "dates", "bananas", "plantains"}      # the land map calls these forest or savanna, not cropland
+BUDGET_S = 265     # the step is stopped after 300 s
 MODIS_LAYER, VIIRS_FROM, MODIS_FROM = "MODIS_Combined_Flood_3-Day", date(2025, 6, 24), date(2021, 3, 22)
 MODIS_TO_VIIRS = 2.3   # 2026-12-26: 80 box-days read by both in Aug 2025-Apr 2026 hold 4,195 VIIRS against 1,825 MODIS pixels
 USUAL = DATA_DIR / "ref" / "flood_usual.json"
-USUAL_BUDGET_S = 90   # a new half month needs about 15 tiles per wet box; what does not fit is read in the next run
 WIN = 48           # px: side of the window that locates the densest patch (about 1 degree)
 
 
@@ -113,9 +115,9 @@ def snow_season(lat, month):
 
 
 def _count(day, x, y, layer=LAYER):
-    """((flood, recurring, nonblank, flood pixel positions, recurring pixel positions), None) for one tile, or (None, error class) when it could not be fetched or decoded."""
+    """((flood, recurring, nonblank, flood pixel positions, recurring pixel positions, cloud pixels packed), None) for one tile, or (None, error class) when it could not be fetched or decoded."""
     try:
-        r = http_get(TPL.format(layer=layer, d=day, z=Z, y=y, x=x), timeout=20, retries=1)
+        r = http_get(TPL.format(layer=layer, d=day, z=Z, y=y, x=x), headers=FC.AGENT, timeout=20, retries=1)
         im = Image.open(io.BytesIO(r.content)).convert("RGBA")
     except Exception as e:  # counted and reported by main(), never treated as "no flood"
         return None, type(e).__name__
@@ -124,7 +126,8 @@ def _count(day, x, y, layer=LAYER):
     rc = sum(n for n, c in cols if c[3] and c[:3] == RECUR)
     nb = sum(n for n, c in cols if c[3])
     raw, w = im.tobytes() if f or rc else b"", im.width
-    return (f, rc, nb, _find(raw, w, FLOOD), _find(raw, w, RECUR)), None
+    cloud = np.packbits(FC.is_rgb(np.asarray(im), (FC.CLOUD_RGB,)))
+    return (f, rc, nb, _find(raw, w, FLOOD), _find(raw, w, RECUR), cloud), None
 
 
 def _find(raw: bytes, w: int, colour) -> list:
@@ -215,14 +218,40 @@ def usual_water(boxes, day: date, deadline) -> dict:
     return {k: dict(hs.get(half) or {}) for k, hs in store.items()}
 
 
-def judge(crop, flood_px, water_px, years: dict):
-    """(flooded, wettest earlier year's pixels) or (None, None) when too few earlier years were read. See the module text."""
-    past = [v for v in years.values()]
-    if len(past) < MIN_YEARS:
-        return None, None
-    top = max(past)
-    need = max(top + MIN_CROP_PX, RICE_TIMES * top if crop == "rice" else 0)
-    return flood_px >= MIN_CROP_PX and water_px >= need, top
+def cloud_share(la, lo, res):
+    """Share of the 2-degree box that cloud hid in the newest picture (zoom 6), or None when a tile was not read."""
+    n, hid, tot = 2 ** Z, 0, 0
+    x0, x1 = ((lo + b + 180) / 360 * n * 256 for b in (-1, 1))
+    y0, y1 = ((1 - math.log(math.tan(t) + 1 / math.cos(t)) / math.pi) / 2 * n * 256 for t in (math.radians(la + 1), math.radians(la - 1)))
+    for tx in range(int(x0) // 256, int(x1) // 256 + 1):
+        for ty in range(int(y0) // 256, int(y1) // 256 + 1):
+            c = res.get((tx % n, ty))
+            if not c:
+                return None
+            m = np.unpackbits(c[5]).reshape(256, 256)[max(0, int(y0) - ty * 256):int(y1) - ty * 256 + 1, max(0, int(x0) - tx * 256):int(x1) - tx * 256 + 1]
+            hid, tot = hid + int(m.sum()), tot + m.size
+    return hid / tot
+
+
+def judge(r, m, years):
+    """(state, step, plain reason) of one region. m: _flood_cropland.measure(); years: {year: usual %}, or None when they were not asked."""
+    if r.get("crop") in TREES:
+        return "not_judged", None, "The land map does not show where this tree crop stands."
+    if m is None or not m["pictures"]:
+        return "not_seen", None, "The pictures could not be read in this run."
+    if m["crop_mapped_km2"] < FC.MIN_CROP_KM2:
+        return "not_judged", None, f"The land map shows only {m['crop_mapped_km2']} km2 of cropland here."
+    if m["seen_pct"] < FC.MIN_SEEN:
+        return "not_seen", None, f"Cloud hid most of the cropland: {round(m['seen_pct'])}% was seen in 15 days."
+    pct = f"{m['crop_wet_pct']:.1f}% of the cropland we could see stood in water"
+    if HL.flood(m["crop_wet_pct"], 0, m["pictures_wet"], "growing") is None:
+        return "normal", None, f"{pct}{', in one picture only' if m['crop_wet_pct'] >= HL.FLOOD_PCT['watch'] else ''}."
+    if r.get("stage") in HL.IDLE:
+        return "normal", None, f"{pct}, but this crop is not in the field now."
+    if years is None or len(years) < FC.MIN_YEARS:
+        return "not_compared", None, f"{pct}. Too few earlier years could be seen to say if that is usual."
+    step = HL.flood(m["crop_wet_pct"], max(years.values()), m["pictures_wet"], r.get("stage"), r.get("crop"))
+    return ("level", step, f"{pct}. The most in earlier years was {max(years.values()):.1f}%.") if step else ("normal", None, f"{pct}. In an earlier year it was {max(years.values()):.1f}%.")
 
 
 def _newest_day():
@@ -244,14 +273,19 @@ def _newest_day():
     return None, last
 
 
+LISTS = ("crop_regions", "normal_water_regions", "uncompared_regions")
+
+
 def main():
+    t0, w0 = time.monotonic(), time.time()
     day, info = _newest_day()
     if not day:
         keep_last_good("flood_hotspots.json", f"no decodable VIIRS flood tiles in the last 4 days ({info})")
     m, land = int(day[5:7]), land_tiles()
     jobs = [(x, y) for y in range(_row(72), _row(-60) + 1) for x in range(2 ** Z)
             if (x, y) in land and not snow_season(_centre(x, y)[0], m)]
-    deadline = time.monotonic() + 200
+    end = t0 + step_budget_s(BUDGET_S, w0)
+    deadline = min(time.monotonic() + 200, end)
     ex = ThreadPoolExecutor(max_workers=16)
     futs = {ex.submit(_count, day, x, y): (x, y) for x, y in jobs}
     res, errs = {}, Counter()
@@ -292,30 +326,45 @@ def main():
     total.update({h["id"]: h["flood_px"] for h in crop_regions_hit(regions, wet_all, 1)})
     by_id = {r["id"]: r for r in regions}
     d0 = date.fromisoformat(day)
-    usual = usual_water(sorted({(by_id[i]["lat"], by_id[i]["lon"]) for i in near}), d0, time.monotonic() + USUAL_BUDGET_S)
+    t_scan = time.monotonic() - t0
     try:
         old = json.loads((DATA_DIR / "flood_hotspots.json").read_text())["data"]
     except (OSError, ValueError, KeyError):
         old = {}
-    before = {x["id"]: x.get("ladder") for k in ("crop_regions", "normal_water_regions") for x in old.get(k) or []}
-    hit, uncompared, normal = [], [], []
-    for i, px in near.items():
-        r = by_id[i]
-        years = usual.get(f"{r['lat']},{r['lon']}") or {}
-        flooded, top = judge(r.get("crop"), px, total[i], years)
-        row = {"id": i, "flood_px": px, "water_px": total[i], "usual_max_px": top, "years_compared": sorted(years)}
-        if flooded is not None:
-            row["ladder"] = HL.carry(HL.flood(flooded, total[i], top, r.get("stage"), r.get("crop")), day, before.get(i), "flood")
-        (uncompared if flooded is None else hit if flooded else normal).append(row)
-    was = {x["id"]: x for k in ("crop_regions", "normal_water_regions") for x in old.get(k) or [] if x.get("ladder")}
-    judged = {x["id"] for x in (*hit, *normal)}
-    for i, x in was.items():      # no water today, or cloud, or a failed tile: a step ends after a week under its line, not after one look
-        if i in by_id and i not in judged and (step := HL.carry(None, day, x["ladder"])):
-            uncompared = [u for u in uncompared if u["id"] != i]
-            hit.append({**x, "ladder": step, "carried": True})
+    # rows of the rule before 2026-12-27 have no "state": their steps are dropped, not carried on
+    was = {x["id"]: x for k in LISTS for x in old.get(k) or [] if x.get("state") and x["id"] in by_id}
+    found = {i: day for i in near}     # a cloud today does not end the watch on a region: it stays a candidate for 15 days
+    found.update({i: x["water_on"] for i, x in was.items() if i not in near and (d0 - date.fromisoformat(x["water_on"])).days < FC.WINDOW})
+    at = lambda i: (by_id[i]["lat"], by_id[i]["lon"])   # noqa: E731
+    boxes = sorted({at(i) for i in found if by_id[i].get("crop") not in TREES})
+    parts = {b: {p[0] for p in FC.box_parts(*b)} for b in boxes}
+    crop, map_year = FC.cropland(set().union(*parts.values()), d0, end) if boxes else ({}, None)
+    if boxes and len(crop) < 0.9 * len(set().union(*parts.values())):
+        keep_last_good("flood_hotspots.json", f"only {len(crop)} of {len(set().union(*parts.values()))} land-cover tiles read")
+    shots, got = FC.recent(crop, d0, end) if boxes else ({}, {"newest_failed": 0, "newest_asked": 0, "asked": 0, "read": 0})
+    if got["newest_failed"] > 0.05 * max(1, got["newest_asked"]):
+        keep_last_good("flood_hotspots.json", f"{got['newest_failed']} of {got['newest_asked']} zoom-8 flood tiles failed for {day}")
+    size = {b: FC.measure(*b, crop, shots) for b in boxes}
+    first = {i: judge(by_id[i], size.get(at(i)), None) for i in found}
+    ask = sorted({at(i) for i, j in first.items() if j[0] == "not_compared"})
+    past = FC.usual(ask, d0, crop, end) if ask else {}
+    usual = usual_water(ask, d0, end) if time.monotonic() < end else {}
+    out = {k: [] for k in LISTS}
+    for i, seen_on in found.items():
+        m, years, box = size.get(at(i)), past.get(at(i)), usual.get(f"{at(i)[0]},{at(i)[1]}") or {}
+        state, step, why = judge(by_id[i], m, years) if years is not None else first[i]
+        kept = HL.carry(step, day, was.get(i, {}).get("ladder"), "flood")
+        carried = bool(kept and HL.rank(kept["level"]) > HL.rank(step))      # a step ends after a week under its line, not after one look
+        row = {"id": i, "flood_px": near.get(i, 0), "water_px": total[i], "usual_max_px": max(box.values()) if box else None, "years_compared": sorted(years or {}),
+               "state": "level" if kept else state, "why": why, **(m or {}), "usual_max_pct": max(years.values()) if years else None, "water_on": seen_on, "ladder": kept}
+        if carried:
+            row["carried"] = True
+        out[LISTS[["level", "normal"].index(row["state"])] if row["state"] in ("level", "normal") else LISTS[2]].append(row)
+    hit, normal, uncompared = (sorted(out[k], key=lambda x: (-HL.rank((x["ladder"] or {}).get("level")), -(x.get("crop_wet_pct") or 0), x["id"])) for k in LISTS)
     seen = {xy for xy, c in res.items() if c}
     tile = lambda la, lo: (int((lo + 180) / 360 * 2 ** Z) % 2 ** Z, _row(la))   # noqa: E731
-    wet = set(near)
+    wet = set(found)
+    cloudy = [r["id"] for r in regions if r["id"] not in wet and (cloud_share(r["lat"], r["lon"], res) or 0) > 0.5]
     # A box can cross into a skipped tile: without water in the part that was read, nothing can be said about the rest.
     # Only tiles that hold land count (open sea is never scanned).
     unread = [r["id"] for r in regions if r["id"] not in wet and any(
@@ -324,15 +373,20 @@ def main():
         "flood_hotspots.json",
         {"date": day, "age_days": info, "zoom": Z, "tiles_scanned": len(jobs), "tiles_nonblank": nonblank,
          "tiles_failed": [list(xy) for xy in failed], "min_flood_px": MIN_FLOOD_PX,
-         "min_crop_px": MIN_CROP_PX, "ladder": HL.legend("flood"), "crop_regions": hit, "normal_water_regions": normal, "uncompared_regions": uncompared, "unscanned_regions": unread, "spots": spots},
-        source=f"NASA GIBS {LAYER} (VIIRS NOAA-20 + NOAA-21), zoom-{Z} tiles",
+         "min_crop_px": MIN_CROP_PX, "ladder": HL.legend("flood"), "crop_regions": hit, "normal_water_regions": normal, "uncompared_regions": uncompared, "unscanned_regions": unread,
+         "cloud_regions": cloudy, "states": dict(Counter(x["state"] for x in (*hit, *normal, *uncompared))), "land_map_year": map_year, "window_days": FC.WINDOW,
+         "window_from": (FC.pictures(d0)[0] - timedelta(days=2)).isoformat(), "tested": {"flood": HL.TESTED["flood"]}, "spots": spots},
+        source=f"NASA GIBS {LAYER} (VIIRS NOAA-20 + NOAA-21), zoom-{Z} and zoom-{FC.Z} tiles; cropland: {FC.LAND}",
         notes=("Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index "
                "of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred "
                "poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, "
-               "and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: growing regions "
-               "whose 2-degree box holds more flood water than in the same two weeks of each of the last five years (usual_max_px = the wettest of them; rice: at least twice that); the water is near the crop area, not proven on fields. "
-               "normal_water_regions: water is there, but no more than in an earlier year. uncompared_regions: water is there, earlier years not read yet. unscanned_regions: growing regions whose tile was skipped for winter snow or failed; nothing is known about flood water there. Includes reservoirs and wetlands above their usual extent."),
+               "and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: enough of the cropland near the crop stood in "
+               "water in the last 15 days (state level). normal_water_regions: no line passed. uncompared_regions: no answer; state and why say what is missing. "
+               "crop_wet_pct is a share of the cropland that was seen, all crops together, not of this crop. days_wet runs from the first to the last wet picture. "
+               "cloud_regions: no water seen, but cloud hid over half of the box in the newest picture. unscanned_regions: skipped for winter snow or failed. "
+               "flood_px and water_px count all water in the box, with rivers and wetlands."),
     )
+    print(f"  [floods] {time.monotonic() - t0:.0f} s, scan {t_scan:.0f} s; {len(boxes)} boxes, {len(crop)} land tiles, {got['read']} of {got['asked']} new flood tiles, {len(ask)} boxes compared")
 
 
 if __name__ == "__main__":

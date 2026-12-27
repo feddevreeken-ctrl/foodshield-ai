@@ -5,7 +5,7 @@ from datetime import date
 import _crop_ladder as CL
 import _outside_witness as OW
 
-ASAP_NEEDS = {1: 2, 2: 3}      # hotspot: our Monitor or higher agrees; major hotspot: Warning or higher
+ASAP_NEEDS = {1: 2, 2: 3}      # hotspot: our Raised risk or higher agrees; major hotspot: Warning or higher
 
 
 MONTH = "January February March April May June July August September October November December".split()

@@ -60,7 +60,7 @@
   function cname(iso) { var c = typeof byISO === 'function' && byISO(iso); return (c && c.name) || iso; }
 
   /* the level now for a fitted pair, from the shared palette; the word sits in data-word and is drawn by CSS.
-     Only an observed Watch, Warning or Alert gets a chip (design brief 2026-12-16: no "No flag" or "mod" badge soup;
+     Only an observed Early sign, Warning or Alert gets a chip (design brief 2026-12-16: no "No flag" or "mod" badge soup;
      a level the El Niño model itself raised would only repeat the modelled figure beside it). */
   function chip(iso, crop) {
     if (!window.FSCrop || !FSCrop.country || !FSCrop.colour) return null;

@@ -140,8 +140,8 @@
   var share = function (s) { return s >= 1 ? Math.round(s) + '%' : s >= 0.1 ? s.toFixed(1) + '%' : 'under 0.1%'; };
   /* One line under the map: today's marks with their number of growing regions, then the shading. */
   function growsKey(P, regs) {
-    var n = function (l) { return regs.filter(function (r) { return r.level === l; }).length; };
-    return '<span class="cp-gkey">' + ['alert', 'warning', 'monitor', 'watch', 'none'].map(function (l) { return n(l) ? '<span>' + FSEffect.icon(l, 12) + ' ' + (l === 'none' ? 'No flag' : esc(FSCrop.word[l])) + ' ' + n(l) + '</span>' : ''; }).join('')
+    var n = function (l) { return regs.filter(function (r) { return r.level === l; }).length; }, rest = regs.filter(function (r) { return r.level === 'none' && r.state; }).length;
+    return '<span class="cp-gkey">' + ['alert', 'warning', 'monitor', 'watch', 'none'].map(function (l) { return n(l) ? '<span>' + FSEffect.icon(l, 12) + ' ' + (l === 'none' ? 'No flag' : esc(FSCrop.word[l])) + ' ' + (l === 'none' ? n(l) - rest : n(l)) + '</span>' : ''; }).join('') + (rest ? '<span>Resting or harvested ' + rest + '</span>' : '')
       + (P ? '<span class="cp-ramp">Share of production, under 1% ' + RAMP.map(function (r) { return '<i style="background:' + r[1] + '"></i>'; }).join('') + ' 25% and over</span>' + (P.psd ? '<span><i class="k-eu"></i>EU27, one total</span>' : '') + (P.mod ? '<span><i class="k-mod"></i>modelled row</span>' : '') : '') + '</span>';
   }
   /* Three parts of the world. A crop whose tracked or flagged regions sit for 85% or more in one part opens on that part; on a phone every crop

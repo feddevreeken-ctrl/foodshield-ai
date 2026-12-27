@@ -46,7 +46,7 @@
     '.fsrl-go:hover{text-decoration:underline;text-underline-offset:3px;}' +
     '.fsrl-row{padding-left:22px;}' +
     /* The same facts in the same place on every row, so the eye runs down one column. */
-    '.fsrl-dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 8px;margin:8px 0 0;font-size:12px;line-height:1.35;}.fsrl-dl dt{color:var(--t3);}.fsrl-dl dd{margin:0;color:var(--t2);}.fsrl-dl b{font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums;}' +
+    '.fsrl-dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 8px;margin:8px 0 0;font-size:12px;line-height:1.35;}.fsrl-dl dt{color:var(--t3);}.fsrl-dl dd{margin:0;color:var(--t2);}.fsrl-dl b{font-weight:600;color:var(--t1);font-variant-numeric:tabular-nums;}' +
     /* Gauges: one bar per observed reading, with the line it is judged against (VHI 40 = stress; 100% = normal rain). */
     '.fsrl-g{display:grid;grid-template-columns:68px minmax(0,1fr) 44px;align-items:center;gap:0 8px;margin-top:6px;font-size:11px;color:var(--t2);}.fsrl-g b{font:500 11px/1 Geist, sans-serif;color:var(--t1);text-align:right;white-space:nowrap;}' +
     '.fsrl-b{position:relative;height:6px;border-radius:3px;background:var(--bg4,#2a2d33);}.fsrl-b i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c);}.fsrl-b u{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:#f4f1ea;}' +
@@ -54,7 +54,7 @@
     '.fsrl-all{width:100%;margin-top:8px;min-height:34px;background:none;border:1px solid var(--b2);border-radius:3px;color:var(--t1);font:500 12px Geist,sans-serif;cursor:pointer;}.fsrl-all:hover{border-color:var(--b3);}' +
     '.fsrl-sea{display:grid;gap:8px;margin-top:10px;}.fsrl-sea b{display:block;white-space:nowrap;font:600 24px/1.2 Geist,sans-serif;color:var(--t1);}.fsrl-sea span{font-size:11px;color:var(--t2);}.fsrl-sea svg{flex:none;}' +
     '.fsrl-nb{display:grid;grid-template-columns:76px minmax(0,1fr) 54px;align-items:center;gap:0 8px;margin-top:7px;font-size:12px;color:var(--t2);}.fsrl-nb b{font:500 12px/1 Geist, sans-serif;color:var(--t1);text-align:right;}' +
-    '.fsrl-c{margin-top:5px;}.fsrl-m{font-size:12px;color:var(--t2);margin-top:2px;}.fsrl-m a{color:var(--accent);}' +
+    '.fsrl-say{margin-top:8px;font-size:14px;line-height:1.4;color:var(--t1);}.fsrl-say a{font-size:12px;color:var(--t2);white-space:nowrap;}.fsrl-c{margin-top:5px;}.fsrl-m{font-size:12px;color:var(--t2);margin-top:2px;}.fsrl-m a{color:var(--accent);}' +
     '.fsrl-l{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:8px;font-size:12px;line-height:1.4;color:var(--t1);}' +
     '.fsrl-k{color:var(--t1);}' +
     '.fsrl-why{margin-top:8px;font-size:12px;color:var(--t2);}.fsrl-why summary{cursor:pointer;color:var(--t2);line-height:1.35;}.fsrl-why summary:hover{color:var(--t1);}' +
@@ -182,17 +182,12 @@
     return [m != null ? 'Weak seasons here cost the national harvest <b>' + m + '%</b> on average' : '', p ? (m != null ? 'it ships ' : 'The country ships ') + '<b>' + p + '%</b> of world exports' + (e.exports.season ? ' (USDA forecast, ' + e.exports.season + ')' : e.exports.year ? ' (' + e.exports.year + ')' : '') : ''].filter(Boolean).join('; ') + (m != null || p ? '.' : '');
   }
   /* The facts a reader needs per place, always in this order: what the country ships, this place's part of the crop, the harvest. */
-  function facts(r, c, timing) {
+  function facts(r, c, timing, Y) {
     var x = c && FSCrop.country(c.iso).filter(function (y) { return y.crop === c.crop; })[0], w = x && x.effect && x.effect.exports, sh = r.production_share, who = cname(r);
     var row = function (k, v) { return '<dt>' + k + '</dt><dd>' + v + '</dd>'; };
-    return '<dl class="fsrl-dl">' + (w && w.world_pct >= 1 ? row('Exports', esc(who) + ' <b>' + Math.round(w.world_pct) + '%</b> of world') : '') +
-      (sh != null ? row('Area', '<b>' + pct(sh) + '</b> of national area') : '') + (timing ? row('Harvest', esc(up1(timing.replace(/^harvest(ing)? /, '')))) : '') + '</dl>';
-  }
-  /* The first clause of the crop-signal reason, without its long bracketed method text. */
-  function clause(t) {
-    var all = String(t || '').split(/;\s+/), c = (all.filter(function (x) { return !/no longer counts/.test(x); })[0] || all[0]).trim();   /* a cause the plants have recovered from is not the headline */
-    if (c.length > 70) c = c.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, '').trim();
-    return human(c);
+    var ch = Y && window.FSEffect && FSEffect.tested ? FSEffect.tested(c) : null;
+    return '<dl class="fsrl-dl">' + (Y && Y.harvest ? row('Harvest at risk', '<b>' + esc(Y.harvest) + '</b>') : '') + (ch ? row('Poor harvest', '<b>' + FSEffect.pctWord(ch.pct) + '</b> chance, usual ' + FSEffect.pctWord(ch.usual_pct)) : '') + (w && w.world_pct >= 1 ? row('Exports', esc(who) + ' <b>' + Math.round(w.world_pct) + '%</b> of world') : '') +
+      (sh != null ? row('Area', '<b>' + pct(sh) + '</b> of national area') : '') + (timing && !(Y && Y.harvest) ? row('Harvest', esc(up1(timing.replace(/^harvest(ing)? /, '')))) : '') + '</dl>';
   }
   function gauge(name, val, pos, mark, col, title) {
     return '<div class="fsrl-g" title="' + esc(title) + '"><span>' + name + '</span><span class="fsrl-b"><i style="width:' + Math.max(2, Math.min(100, pos)).toFixed(0) + '%;--c:' + col + '"></i><u style="left:' + mark + '%"></u></span><b>' + esc(val) + '</b></div>';
@@ -217,16 +212,17 @@
     var names = rs.map(function (x) { return cropName(x.crop); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var timing = harvest(r);
     var place = String((c && c.place) || r.area).replace(/\s*\([^()]*\)\s*$/, ''), one = flagged && c.score && c.score.one_signal;
-    var key = vals.length ? plain(vals[0]) : '', say = chip ? '' : flagged ? clause(c.reason) : '', why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? plain(effectLine(c)) : '';
-    var more = (why ? '<li>' + esc(why) + '</li>' : '') + (fx ? '<li>' + esc(fx) + '</li>' : '') + vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (flagged && c.reason ? '<li>' + esc(human(c.reason)) + '</li>' : '') +
+    /* One flagged place: the crop, what is wrong, the harvest it can hurt, the chance when it is tested, who sells it (js/fs-evidence.js say()). */
+    var key = vals.length ? plain(vals[0]) : '', Y = !chip && flagged && window.FSEvidence ? FSEvidence.say(c) : null, why = !chip && flagged && c.driver && c.driver.say || '', fx = !chip && flagged ? plain(effectLine(c)) : '';
+    var more = (why ? '<li>' + esc(why) + '</li>' : '') + (fx ? '<li>' + esc(fx) + '</li>' : '') + vals.map(function (v) { return '<li>' + human(v) + '</li>'; }).join('') + (Y ? Y.why : flagged && c.reason ? [human(c.reason)] : []).concat(Y ? Y.limits : []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
       (one ? '<li>The level rests on one kind of signal, so treat it with care.</li>' : '') + (c && c.approximate_place ? '<li>Approximate place: the crop map has no area per region for this country.</li>' : '') + [].concat(impl || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     var mark = !chip && flagged && window.FSWarnMap ? FSWarnMap.icon(c.level, 14) : '<i class="fsrl-sq" style="--c:' + esc(chip ? chip[0] : '#888') + '"></i>';
     var early = !chip && flagged && c.driver && c.driver.when === 'earlier' ? '<div class="fsrl-m">Readings today. The level comes from ' + esc(c.driver.stage_label || 'earlier in the season') + '.</div>' : '';
-    return '<li class="fsrl-it" data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(up1(place)) + '</button>' +
+    return '<li class="fsrl-it" data-ids="' + esc(rs.map(function (x) { return x.id; }).join(' ')) + '"><div class="fsrl-t">' + mark + '<button type="button" class="fsrl-go" data-satq="' + esc(r.id) + '" title="Open the region report">' + esc(up1(names.join(', ')) + ', ' + (/^(north|south|east|west|central|upper|lower)/i.test(place) ? place.replace(/^./, function (x) { return x.toLowerCase(); }) : up1(place))) + '</button>' +
       '<span class="fsrl-lw">' + (flagged ? (chip && window.FSWarnMap ? FSWarnMap.icon(c.level, 12) + ' ' : '') + esc(W[c.level] || c.level) : '') + '</span></div><div class="fsrl-row">' +
-      '<div class="fsrl-m">' + esc(up1(names.join(', '))) + ', ' + ctry + '</div>' +
-      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : say ? '<div class="fsrl-l">' + esc(say.replace(/\.$/, '')) + '.</div>' : '') +
-      facts(r, c, timing) +
+      '<div class="fsrl-m">' + ctry + '</div>' +
+      (chip ? '<div class="fsrl-l"><span><b style="font-weight:600">' + esc(up1(chip[1])) + '</b>' + (key ? ': ' + esc(human(key)) : '') + '</span></div>' : Y ? '<div class="fsrl-say">' + esc(Y.head) + '.' + (Y.more ? ' ' + esc(Y.more) : '') + (Y.witness ? ' <a href="' + esc(Y.witness.url) + '" target="_blank" rel="noopener">' + esc(Y.witness.source) + (Y.witness.date ? ', ' + day(Y.witness.date) : '') + '</a>' : '') + '</div>' : '') +
+      facts(r, c, timing, Y) +
       '<details class="fsrl-why"><summary>Readings and trade</summary>' + early + gauges(c) + (more ? '<ul>' + more + '</ul>' : '') + oneEach(rs).map(function (x) { return (names.length > 1 ? '<div class="fsrl-m">' + esc(up1(cropName(x.crop))) + '</div>' : '') + links(x, withEnso); }).join('') + '</details></div></li>';
   }
   /* The first (worst) region of each crop in a card. */
@@ -348,14 +344,15 @@
   /* What a mark needs, and how often a poor harvest followed one (ladder_record.signs and sat_soil.record: harvests of 1995-2024, one month before). */
   var NEEDS = { ndvi: 'plants are weaker than in 4 of 5 years for this week, and under VHI 40.', lst: 'there were more days past the crop\'s own heat or frost limit than usual, in a stage that this can harm.',
     rain: 'the last 30 days were about as dry as 1 year in 6, or drier.', soil: 'the soil holds less water than in 9 of 10 years at this time, and at least 5% less than usual.',
-    fires: 'there are more fires in 7 days than last year, and than in the busiest week of five earlier years.', flood: 'there is more flood water within about 100 km than in five earlier years.' };
+    fires: 'there are more fires in 7 days than last year, and than in the busiest week of five earlier years.', flood: 'at least 2% of the cropland the satellite could see is under water, and twice the most of the same weeks in earlier years where those are on file.' };
   var SIGN = { ndvi: 'plants in the weakest fifth', lst: 'three far hotter months than usual', rain: 'a dry month', soil: 'soil this dry' };
   function trigger(key) {
     if (!NEEDS[key]) return '';
     var rec = key === 'soil' ? ((ranked('soil') || {}).stat || {}).record : (((X.crop || {}).ladder_record || {}).signs || {})[key], q = (rec || []).map(function (e) { return { on: e.on || e.dry, usual: e.usual_pct, y: e.years }; }).filter(function (e) { return e.on; });
     var span = function (f) { var v = q.map(f).sort(function (a, b) { return a - b; }); return v[0] === v[v.length - 1] ? v[0] : v[0] + '-' + v[v.length - 1]; };
     var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : key === 'lst' ? ' The day count itself is not tested.' : '')
-      : key === 'fires' || key === 'flood' ? 'Not tested on past harvests.' : '';
+      : key === 'flood' ? 'After a large flood <b>13 of 100</b> harvests were poor. Usual is 15 (5,131 floods, 1985-2021). A flood can ruin fields here without showing in the harvest of a country.'
+      : key === 'fires' ? 'In years with record fire counts <b>17 of 100</b> harvests were poor. Usual is 14: too close to call. The marks show where it burns, not how the harvest will be.' : '';
     return '<dl class="fsrl-tr"><dt>Marked when</dt><dd>' + NEEDS[key] + '</dd>' + (past ? '<dt>What followed</dt><dd>' + past + '</dd>' : '') + '</dl>';
   }
   /* River flow against the usual for the month, as on the map (FSSat.gaugePct). */
@@ -367,28 +364,17 @@
       '<small>' + esc(Math.round(g.discharge_7d_m3s).toLocaleString('en-GB')) + ' m³/s</small></span>' + sp + '<span class="fsrl-rp" style="color:' + col + '">' + (a > 0 ? '+' : '') + Math.round(a) + '%</span></button>';
   }
   function floodLayer() {
-    var g = (X.flood && X.flood.data) || {}, all = Object.keys(g), ok = window.FSSat && FSSat.gaugeOk ? FSSat.gaugeOk : function () { return true; };
-    var ks = all.filter(function (k) { return flowPct(g[k]) != null && ok(g[k]); }), low = all.filter(function (k) { return !ok(g[k]); }).map(function (k) { return g[k].river || k; }), nLow = low.length;
-    var up = ks.filter(function (k) { return flowPct(g[k]) > 0; }).sort(function (a, b) { return flowPct(g[b]) - flowPct(g[a]); }).slice(0, 4);
-    var dn = ks.filter(function (k) { return flowPct(g[k]) < 0; }).sort(function (a, b) { return flowPct(g[a]) - flowPct(g[b]); }).slice(0, 3);
-    var flags = ks.filter(function (k) { return g[k].flood_flag; }).length, dd = (g[ks[0]] || {}).data_date;
-    var al = (X.D.gdacs || []).filter(function (e) { return e.event_type === 'FL'; });
-    var wet = rows().filter(function (r) { return inSeason(r) && fired(r, 'fc_wet'); }).sort(rank);
-    var rk = ranked('flood'), wetC = '';
-    if (rk && !failed(rk)) {
-      var its = mapItems(rk, function (r, f) { return f.val ? [tag('NASA VIIRS, 3 days') + esc(f.val)] : []; }, function () { return 'flooding'; }, false);
-      wetC = '<div class="fsrl-hd">Growing regions with more flood water than usual</div>' + (rk.stat.ready ? (its.length ? list(its) : '<p class="fsrl-more">No tracked growing region has more flood water in its box than in the last five years.</p>') : '<p class="fsrl-more">The crop check runs with the next data refresh.</p>');
-    }
-    var body = wetC + '<div class="fsrl-hd">Rivers furthest above usual (modelled)</div>' + (up.length ? up.map(function (k) { return riverRow(k, g[k]); }).join('') : '<p class="fsrl-more">No river point is above its usual flow.</p>') +
-      '<div class="fsrl-hd">Furthest below usual (modelled)</div>' + dn.map(function (k) { return riverRow(k, g[k]); }).join('') +
-      '<div class="fsrl-hd">GDACS flood alerts</div>' + (al.length ? '<ul class="fsr-ul">' + al.map(function (e) { return '<li><a href="' + esc(/^https:/.test(e.url || '') ? e.url : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(e.title) + '</a> <span class="fsr-s">' + esc(e.alert_level) + ', ' + esc(day(e.from_date)) + ' to ' + esc(day(e.to_date)) + '</span></li>'; }).join('') + '</ul>'
-        : '<p class="fsrl-more">No orange or red flood alert is current' + (X.D.fail && X.D.fail.gdacs ? ' (alert feed unavailable)' : '') + '.</p>') +
-      (wet.length ? '<div class="fsrl-hd">Crops facing a wet 46 days (forecast)</div>' + list(wet.map(function (r) { return item(r, ['#4f8fc6', 'heavy rain forecast'], [tag('ECMWF EC46, modelled') + esc(fired(r, 'fc_wet').value_text)], implication(r, 'wet spell'), false); })) : '');
-    return { basis: '', sub: 'VIIRS flood water and GloFAS rivers, ' + day(dd),
-      lede: (rk && rk.stat && rk.stat.ready ? '<b>' + rk.list.length + '</b> of ' + rk.stat.total + ' growing regions read have unusual flood water nearby (satellite, 3 days to ' + day(rk.stat.date) + ')' + '. ' : '') + (ks.length ? (flags ? '<b>' + flags + '</b> of ' + ks.length + ' river points ' + (flags === 1 ? 'has' : 'have') + ' reached a flow seen once in five years.' : 'None of the ' + ks.length + ' river points has reached a flow seen once in five years.') + (up.length ? ' The ' + esc(g[up[0]].river) + ' is <b>' + Math.round(flowPct(g[up[0]])) + '%</b> above its usual flow for the month.' : '')
-        : (X.fail.flood ? 'River gauge feed unavailable.' : 'No river gauge reading.')),
-      body: body,
-      src: (rk && rk.stat && rk.stat.unread ? rk.stat.unread + ' growing regions could not be read, mostly for winter snow. ' : '') + (nLow ? 'Rivers under 20 m³/s are not drawn: ' + esc(low.join(', ')) + '. ' : '') + 'River flow: GloFAS model via Open-Meteo, 7-day mean vs the 30-day mean, which shows rising and falling. A flood is the highest day of the last week at the level reached once in five years in 1997-2020. Alerts: GDACS (JRC/UN). Flood water on the map: VIIRS 3-day flood product, observed.' };
+    var g = (X.flood && X.flood.data) || {}, okG = window.FSSat && FSSat.gaugeOk ? FSSat.gaugeOk : function () { return true; }, ks = Object.keys(g).filter(function (k) { return flowPct(g[k]) != null && okG(g[k]); });
+    var high = ks.filter(function (k) { return g[k].flood_flag; }).sort(function (a, b) { return flowPct(g[b]) - flowPct(g[a]); });
+    var al = (X.D.gdacs || []).filter(function (e) { return e.event_type === 'FL'; }), rk = ranked('flood'), st = (rk && rk.stat) || {}, on = rk && !failed(rk) && st.ready, its = on ? mapItems(rk, function (r, f) { return f.val ? [tag('NASA VIIRS') + esc(f.val)] : []; }, function () { return 'flooding'; }, false) : [];
+    var body = (its.length ? list(its) : '') +
+      (al.length ? '<div class="fsrl-hd">Flood alerts by the UN and EU (GDACS)</div><ul class="fsr-ul">' + al.map(function (e) { return '<li><a href="' + esc(/^https:/.test(e.url || '') ? e.url : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(e.title) + '</a> <span class="fsr-s">' + esc(e.alert_level) + ', since ' + esc(day(e.from_date)) + '</span></li>'; }).join('') + '</ul>' : '') +
+      (high.length ? '<div class="fsrl-hd">Rivers at a flow seen once in five years (modelled)</div>' + high.map(function (k) { return riverRow(k, g[k]); }).join('') : '');
+    var quiet = [al.length ? '' : X.D.fail && X.D.fail.gdacs ? 'The GDACS alert feed is unavailable.' : 'GDACS has no orange or red flood alert.', high.length ? '' : ks.length ? 'None of ' + ks.length + ' modelled river points is in flood.' : 'The river feed is unavailable.'].filter(Boolean).join(' ');
+    return { basis: '', sub: on ? 'Satellite pictures, ' + st.span : '',
+      lede: !on ? 'The flood check of cropland runs with the next data refresh.' : (st.flagged ? '<b>' + st.flagged + '</b> growing region' + (st.flagged === 1 ? ' has' : 's have') + ' flooded cropland.' : '<b>No growing region has flooded cropland</b> among the ' + st.seen.toLocaleString('en-GB') + ' the satellite could see.') + (st.hid ? ' Cloud hid the land in ' + st.hid.toLocaleString('en-GB') + ' others, so a flood there would be missed.' : ''),
+      body: body + (quiet ? '<p class="fsrl-more">' + quiet + '</p>' : ''),
+      src: 'Flood water: NASA VIIRS, observed. Cropland: NASA MODIS land map, 2024. Rivers: GloFAS model via Open-Meteo. Alerts: GDACS (UN and EU).' };
   }
   /* All signals: the flagged growing regions (crop_signals levels), worst level first, then the larger share of the
      national crop. The layer picker is the left panel, so this rail no longer lists the layers. */
@@ -473,19 +459,19 @@
             'Ground above about 40 °C while a crop flowers can cut the yield.'],
       soil: ['Brown marks are crops in the field with far less soil water than usual for the time of year, blue rings far more. The picture shows how wet the soil is, not whether that is unusual: a desert is always brown.',
              'Dry soil at flowering cuts the yield. Wet soil at harvest keeps machines off the field.'],
-      rain: ['Brown marks are crops in the field with clearly less rain than normal over the last 30 days, blue-teal marks clearly more. The picture under them shows one day of rain.',
-             'Dry weather at planting delays sowing. Heavy rain at harvest spoils grain in the field.'],
+      rain: ['Brown: much less rain than usual in the last 30 days. Blue: much more. The picture under the marks shows one day only.',
+             'Dry weather delays sowing. Rain at harvest spoils grain.'],
       sst: ['Red sea is warmer than normal, blue is cooler. A warm band along the equator in the Pacific is El Niño.',
             'El Niño often dries out southern Africa, Australia and Southeast Asia, and brings rain to southeast South America.'],
       fires: ['A flame marks a growing region with more fires than last year and than in the busiest week at this time of the last five years. Red specks are hot spots seen from space.',
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
-      flood: ['Bright blue is flood water seen in the last three days. A blue box is a growing region with more flood water near it than in these weeks of the last five years, and river dots run from brown (low) to blue (high).',
-              'Flooded fields cannot be harvested, and roads to market close.'] };
+      flood: ['A blue mark is a growing region where cropland itself stands in water. Blue in the picture is any flood water of the last three days, also in marsh and beside rivers.',
+              'Water on a standing crop for more than a few days kills it. Rice is the exception. Cut roads can keep a harvest from market.'] };
     var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'the list beside the map, which puts the most world exports at risk first.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
-    L.next = 'Watch: ' + t[1];
-    if (key === 'flood') L.next += ' The river points are GloFAS model cells, not measured gauges.';
+    L.next = t[1];
+
     return L;
   }
   window.FSSatRail = { gauges: gauges, zoneOf: zoneOf, means: means, render: render, ready: function () { return !!X.D; } };

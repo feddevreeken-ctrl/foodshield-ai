@@ -20,7 +20,7 @@
   /* Width of a bar in px on this screen, to know which names fit. */
   function barWidth(wide) {
     var e = typeof document !== 'undefined' && document.getElementById ? document.getElementById('country-body') : null, w = Math.min(1280, e && e.clientWidth || 1280);
-    return w < 720 ? w : w < 1000 || wide || document.querySelector && document.querySelector('#ctr-now-snapshot .ch-none') ? w - 168 : (w - 40) / 2 - 168;
+    return w < 720 ? w : w - 168;
   }
   /* Whole percentages of one bar that add up to 100. Rounding differences go to the parts `pin` does not protect, where one point moves the
      figure least, so a supplier named elsewhere on the page keeps its own rounded share. null where shares cannot be stated. */
@@ -73,7 +73,7 @@
       if (f.measure) says.push(esc(p.name) + ' limits exports');
     });
     if (h && h.world >= 1) says.push(Math.round(h.world) + '% of world exports in ' + esc(r.year));
-    if (h && h.lv) says.push((window.FSWarnMap ? FSWarnMap.icon(h.lv, 13) : '') + capW(h.lv) + ' at home');
+    if (h && h.lv) says.push((window.FSWarnMap ? FSWarnMap.icon(h.lv, 13) : '') + capW((window.FSCrop && FSCrop.word || {})[h.lv] || h.lv) + ' at home');
     G.forEach(function (g) { says.push(Math.round(g.share) + '% ' + (g.noalt ? 'by one sea route' : 'via ' + esc(g.name))); });
     if ((r.gap || []).length) says.unshift('Counted from what exporters reported; ' + esc(CtrScore.words(r.gap.slice(0, 2).map(function (g) { return g.name; }).concat(r.gap.length > 2 ? r.gap.length - 2 + ' more' : []))) + ' did not report.');
     var more = A.filter(function (p) { return p.iso && !shown(p); }).length, tail = more ? 'and ' + more + ' more' : A.length > 1 || says.length || r.now && r.partners.length ? 'details' : '';
@@ -81,7 +81,7 @@
       var f = p.iso && CtrFlows.flagFor(M, r, p);
       return '<li><span>' + esc(p.name) + (p.kind === 'mirror' ? ' <small>reported by the partner</small>' : p.kind === 'modelled' ? ' <small>modelled</small>' : '') + '</span><b>' + (av[i] == null ? '' : word(r, p, av[i])) + '</b><span>' + kt(p.t) + '</span>' + (f ? '<a href="#ctr-s-stress">' + f.mark + '<span>' + esc(f.text) + '</span></a>' : '') + '</li>';
     }).join('');
-    var note = (h && h.lv ? '<p><a href="#ctr-s-effect">' + capW(h.lv) + ' at home in ' + esc(h.where.join(h.more ? ', ' : ' and ')) + (h.more ? ' and ' + h.more + ' more' : '') + '</a></p>' : '')
+    var note = (h && h.lv ? '<p><a href="#ctr-s-snapshot">' + capW((window.FSCrop && FSCrop.word || {})[h.lv] || h.lv) + ' at home in ' + esc(h.where.join(h.more ? ', ' : ' and ')) + (h.more ? ' and ' + h.more + ' more' : '') + '</a></p>' : '')
       + G.map(function (g) {
         var from = A.filter(function (p) { return g.loaders.indexOf(p.iso) >= 0; }).map(function (p) { return p.name; });
         return '<p class="sp-rt"><b>' + Math.round(g.share) + '%</b> via ' + esc(g.name) + (g.noalt ? ', no alternative' : '') + '.' + (from.length ? ' That is the wheat from '.replace('wheat', esc(r.label.toLowerCase())) + esc(CtrScore.words(from)) + '.' : '') + ' Route modelled from geography' + (g.year ? ', shares from ' + esc(g.year) + ' trade' : '') + '.</p>';
@@ -125,7 +125,7 @@
   function spread(c, M) {
     var T = window.FSTrade;
     if (!T || !T.ready(c.iso)) return sec('What it buys and sells') + (typeof _cnWait === 'function' ? _cnWait('trade partners') : '');
-    var pk = CtrFlows.pick(c), out = sells(c), say = out ? say1(c, { imports: [], exports: pk.allEx.slice(0, 1) }) : exposure(c, M) || say1(c, { imports: pk.imports, exports: [] });
+    var pk = CtrFlows.pick(c), out = sells(c), say = out ? say1(c, { imports: [], exports: pk.allEx.slice(0, 1) }) : exposure(c, M);
     return sec(title(c, out ? 'export' : 'import')) + (say ? '<p class="ctr-lead ch-ans">' + say + '</p>' : '') + (!out && M && M.loaded && window.FSEffect && window.CtrReport && CtrReport.supFact ? supNote(c, M) : '') + lines(c, M, out ? 'export' : 'import', 4);
   }
   /* The other side of its trade, lower on the page; '' where it is too small to matter. */

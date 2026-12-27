@@ -20,7 +20,7 @@
      ramp checked with the dataviz validator (--ordinal, dark surface #0f0f12: monotone L, step gaps, 35 deg hue spread);
      none and no data are neutral greys and always carry their word. */
   var COLOUR = { alert: '#d0402f', warning: '#e8703a', monitor: '#eb9540', watch: '#e8c25a', none: '#8a887e', no_data: '#6b6b6b' };
-  var WORD = { alert: 'Alert', warning: 'Warning', monitor: 'Monitor', watch: 'Watch', none: 'No flag', no_data: 'No data' };
+  var WORD = { alert: 'Alert', warning: 'Warning', monitor: 'Raised risk', watch: 'Early sign', none: 'No flag', no_data: 'No data' };
   /* 2026-12-26: three states of the file are no level at all: nothing in the field, harvested, or resting for winter. load() keeps the state
      beside the row and reads its level as "no flag", so every view compares real levels only. */
   var STATE = { not_in_season: 'Not in season', season_result: 'Season over', winter_rest: 'Winter rest' };
@@ -73,7 +73,7 @@
   /* What was read but set no level (region.noted, scripts/_crop_notes.py): the first n, plain sentences. */
   function notedHtml(r, n) {
     var L = (r && r.noted || []).slice(0, n || 9); if (!L.length) return '';
-    return '<div class="fsc-noted"><b>Seen, not counted</b>' + L.map(function (x) { return '<p>' + esc(x.text) + '</p>'; }).join('') + '</div>';
+    return '<div class="fsc-noted"><b>Also noted</b>' + L.map(function (x) { return '<p>' + esc(x.text) + '</p>'; }).join('') + '</div>';
   }
   /* The European Commission's own verdict on a country's crops (data.outside, JRC ASAP), beside ours. */
   function outsideHtml(iso) {

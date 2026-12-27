@@ -121,7 +121,7 @@ BASE_REGIONS: list[tuple] = [
     ('usa-rye-nd', 'USA', 'rye', 'central North Dakota rye', 46.9, -99.4, 'North Dakota'),
     ('usa-canola-nd', 'USA', 'rapeseed', 'northern North Dakota canola', 48.3, -101.0, 'North Dakota'),
     ('bra-soy-go', 'BRA', 'soybeans', 'Goias (south-west)', -17.5, -50.5, 'Goiás'),
-    ('bra-soy-ba', 'BRA', 'soybeans', 'western Bahia (MATOPIBA)', -12.2, -45.5, 'Bahia'),
+    ('bra-soy-ba', 'BRA', 'soybeans', 'western Bahia', -12.2, -45.5, 'Bahia'),
     ('bra-soy-ms', 'BRA', 'soybeans', 'Mato Grosso do Sul', -21.5, -54.8, 'Mato Grosso do Sul'),
     ('bra-corn-go', 'BRA', 'corn', 'Goias safrinha maize', -17.8, -50.9, 'Goiás'),
     ('bra-corn-ms', 'BRA', 'corn', 'Mato Grosso do Sul safrinha maize', -22.2, -54.0, 'Mato Grosso do Sul'),

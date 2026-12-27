@@ -256,7 +256,7 @@ def test_the_published_record_is_the_replay_of_this_rule():
         assert got == sorted(got) and got[3] > got[2] > got[0], got                    # no step is a better sign than the one below it
         assert s["warning"]["poor_pct"] >= 2 * s["warning"]["usual_pct"], "at least twice as often as usual there"
     both = [sum(e["all"]["steps"][k]["harvests"] * e["all"]["steps"][k]["poor_pct"] for e in a.values()) / sum(e["all"]["steps"][k]["harvests"] for e in a.values()) for k in ("none", "watch", "monitor", "warning", "alert")]
-    assert both == sorted(set(both)), both                                             # both periods together: every step a worse sign (a Watch and a Monitor were equal in 2013-2024)
+    assert both == sorted(set(both)), both                                             # both periods together: every step a worse sign (an Early sign and a Raised risk were equal in 2013-2024)
     w = [era["all"]["steps"]["warning"] for era in a.values()]
     assert sum(x["harvests"] * x["poor_pct"] for x in w) > 50 * sum(x["harvests"] for x in w), "MEANING says more than half, taken together"
 

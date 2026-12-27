@@ -145,7 +145,7 @@
       lede: big.length ? '<b>' + big.length + '</b> exported harvests are at Warning or Alert.' + (n ? ' <b>' + n + '</b> ' + (n === 1 ? 'country gets' : 'countries get') + ' at least half of all they use of that crop there.' : '') : 'No exported harvest is at Warning or Alert today.',
       body: '<ol class="fsrl-list">' + big.map(card).join('') + '</ol>' + (small.length ? '<div class="fsrl-hd">Flagged in a small part only, not drawn</div><ul class="fsr-ul">' + small.map(function (s) { return '<li>' + esc(up1(low(s.key))) + ', ' + esc(nm(s.iso)) + ': ' + (s.area_pct < 1 ? 'under 1' : s.area_pct) + '% of the area</li>'; }).join('') + '</ul>' : '') +
         ((X.risk.at_home || []).length ? '<p class="fsrl-more">' + X.risk.at_home.length + ' more harvests at Warning or Alert are hardly exported: a loss there hits the country itself.</p>' : ''),
-      src: 'At risk, not lost: Warning and Alert are a raised chance of a poor harvest. Trade: FAOSTAT Detailed Trade Matrix. Share of use is calculated: the seller\'s share of imports times imports over use this season (USDA PSD). Left out: buyers under 10% of imports or 5% of use, and buyers whose trade record misses a large seller.' };
+      src: 'At risk, not lost: Warning and Alert are a raised chance of a poor harvest. Trade: UN Comtrade and the FAOSTAT Detailed Trade Matrix, each seller\'s newest year. Share of use is calculated: the seller\'s share of imports times imports over use this season (USDA PSD). Left out: buyers under 10% of imports or 5% of use, and buyers whose trade record misses a large seller.' };
   }
   function cropView() {
     var k = X.key, mx = X.tm && X.tm[k], name = low(k);
@@ -236,6 +236,6 @@
     if (on()) sync();
   }
   window.FSRisk = { show: show, paint: paint, has: function (k) { return !!(X.tm && X.tm[k]); }, get key() { return X.key; }, refresh: function () { if (on()) rail(); },
-    stateText: function () { return !on() || !trade() ? '' : X.key === 'risk' ? 'Trade at risk: crop levels of today with trade of the last full year. Sources: FAOSTAT, USDA PSD, FoodShield.' : label(X.key) + ' trade by country, ' + ((X.tm && X.tm[X.key] || {}).year || 'last full year') + '. Source: FAOSTAT Detailed Trade Matrix.'; } };
+    stateText: function () { return !on() || !trade() ? '' : X.key === 'risk' ? 'Trade at risk: crop levels of today with trade of the last full year. Sources: UN Comtrade, FAOSTAT, USDA PSD, FoodShield.' : label(X.key) + ' trade by country, ' + ((X.tm && X.tm[X.key] || {}).year || 'last full year') + '. Source: FAOSTAT Detailed Trade Matrix.'; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
