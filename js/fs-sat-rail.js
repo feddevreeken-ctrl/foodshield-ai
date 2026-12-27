@@ -23,7 +23,7 @@
   var cropName = function (c) { return CROP[c] || String(c || '').replace(/_/g, ' '); };
   /* Crop key -> the names countries.json uses in its imports (USDA PSD) and exports (Comtrade) lists. */
   var TRADE = { corn: 'Maize', soybeans: 'Soybeans', wheat: 'Wheat', rice: 'Rice', palm_oil: 'Palm oil', sugarcane: 'Sugar', cocoa: 'Cocoa', coffee: 'Coffee', sorghum: 'Sorghum', barley: 'Barley' };
-  var X = { p: null, D: null, enso: null, flood: null, fail: {} };
+  var X = { p: null, D: null, enso: null, flood: null, fhot: null, fail: {} };
   var CAP = 8, F = { lv: '', crop: '', zone: '' };   /* cards shown before "Show all"; the All signals filters */
   var ORD = { alert: 0, warning: 1, monitor: 2, watch: 3 };
   var zoneOf = function (iso) { var c = typeof byISO === 'function' ? byISO(iso) : null; return (c && (typeof regionOf === 'function' ? regionOf(c) : c.region)) || 'Other'; };
@@ -71,6 +71,7 @@
     '.fsrl-enso{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;align-items:baseline;}' +
     '.fsrl-enso b{font:500 18px/1.1 Geist, sans-serif;color:#f08a6a;}.fsrl-enso span{font-size:11px;color:var(--t2);}' +
     '.fsrl-rv{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px;align-items:center;gap:0 8px;width:100%;background:none;border:0;border-top:1px solid var(--b1);padding:6px 0;color:var(--t1);font:inherit;text-align:left;cursor:pointer;}' +
+    '.fsrl-wl{list-style:none;margin:0;padding:0;}.fsrl-wl button{width:100%;min-height:32px;background:none;border:0;border-top:1px solid var(--b1);padding:0;color:var(--t2);font:inherit;text-align:left;cursor:pointer;}.fsrl-wl small{float:right;font-size:12px;color:var(--t2);}.fsrl-wl b{font-weight:600;color:var(--t1);}.fsrl-wl button:hover b{text-decoration:underline;}.fsrl-wl button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}' +
     '.fsrl-rv:hover .fsrl-rn{color:var(--accent);}.fsrl-rv:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
     '.fsrl-rn{font-size:12px;line-height:1.3;}.fsrl-rn small{display:block;font:11px/1.35 Geist, sans-serif;color:var(--t-meta);}' +
     '.fsrl-rp{font:500 11px/1 Geist, sans-serif;text-align:right;}' +
@@ -87,9 +88,9 @@
     if (X.p) return X.p;
     if (!window.FSSatReport || !FSSatReport.data) return Promise.reject(new Error('report module missing'));
     /* 2026-12-15: the crop-signal levels (window.FSCrop) load with the rest, so each item can say what struggles there. */
-    X.p = Promise.all([FSSatReport.data(), getJ('data/enso.json', 'enso'), getJ('data/openmeteo_flood.json', 'flood'),
+    X.p = Promise.all([FSSatReport.data(), getJ('data/enso.json', 'enso'), getJ('data/openmeteo_flood.json', 'flood'), getJ('data/flood_hotspots.json', 'fhot'),
                        window.FSCrop ? FSCrop.load().catch(function (e) { X.fail.crop = String((e && e.message) || e); }) : null]).then(function (r) {
-      X.D = r[0]; X.enso = r[1]; X.flood = r[2]; X.crop = r[3] || null;
+      X.D = r[0]; X.enso = r[1]; X.flood = r[2]; X.fhot = r[3]; X.crop = r[4] || null;
     });
     return X.p;
   }
@@ -351,7 +352,7 @@
     var rec = key === 'soil' ? ((ranked('soil') || {}).stat || {}).record : (((X.crop || {}).ladder_record || {}).signs || {})[key], q = (rec || []).map(function (e) { return { on: e.on || e.dry, usual: e.usual_pct, y: e.years }; }).filter(function (e) { return e.on; });
     var span = function (f) { var v = q.map(f).sort(function (a, b) { return a - b; }); return v[0] === v[v.length - 1] ? v[0] : v[0] + '-' + v[v.length - 1]; };
     var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : key === 'lst' ? ' The day count itself is not tested.' : '')
-      : key === 'flood' ? 'After a large flood <b>13 of 100</b> harvests were poor. Usual is 15 (5,131 floods, 1985-2021). A flood can ruin fields here without showing in the harvest of a country.<br>Our own lines were crossed before <b>12 of 804</b> regional harvests, 2021-2024, and 4 of those were poor. That is too few to prove the lines.'
+      : key === 'flood' ? 'After a large flood <b>13 of 100</b> national harvests were poor, and 15 is usual. So a flood mark means local damage, not a poor harvest.'
       : key === 'fires' ? 'In years with record fire counts <b>17 of 100</b> harvests were poor. Usual is 14: too close to call. The marks show where it burns, not how the harvest will be.' : '';
     return '<dl class="fsrl-tr"><dt>Marked when</dt><dd>' + NEEDS[key] + '</dd>' + (past ? '<dt>What followed</dt><dd>' + past + '</dd>' : '') + '</dl>';
   }
@@ -370,9 +371,11 @@
     var body = (its.length ? list(its) : '') +
       (al.length ? '<div class="fsrl-hd">Flood alerts by the UN and EU (GDACS)</div><ul class="fsr-ul">' + al.map(function (e) { return '<li><a href="' + esc(/^https:/.test(e.url || '') ? e.url : '#') + '" target="_blank" rel="noopener" style="color:var(--accent)">' + esc(e.title) + '</a> <span class="fsr-s">' + esc(e.alert_level) + ', since ' + esc(day(e.from_date)) + '</span></li>'; }).join('') + '</ul>' : '') +
       (high.length ? '<div class="fsrl-hd">Rivers at a flow seen once in five years (modelled)</div>' + high.map(function (k) { return riverRow(k, g[k]); }).join('') : '');
+    var W = (X.fhot && X.fhot.data) || {}, wl = W.largest_waters || [];
+    if (wl.length) body += '<div class="fsrl-hd">Largest waters above the normal shoreline, marsh included</div><ul class="fsrl-wl">' + wl.slice(0, 6).map(function (w, i) { return '<li><button type="button" data-fswater="' + i + '">' + (w.near ? '<b>' + esc(w.near) + '</b> ' + esc(w.country) + (w.km > 50 ? '<small>' + Math.round(w.km / 10) * 10 + ' km ' + (w.dir ? esc(w.dir) + ' of it' : 'away') + '</small>' : '') : '<b>' + Math.abs(w.lat).toFixed(1) + (w.lat < 0 ? '°S ' : '°N ') + Math.abs(w.lon).toFixed(1) + (w.lon < 0 ? '°W' : '°E') + '</b>') + '</button></li>'; }).join('') + '</ul>';
     var quiet = [al.length ? '' : X.D.fail && X.D.fail.gdacs ? 'The GDACS alert feed is unavailable.' : 'GDACS has no orange or red flood alert.', high.length ? '' : ks.length ? 'None of ' + ks.length + ' modelled river points is in flood.' : 'The river feed is unavailable.'].filter(Boolean).join(' ');
     return { basis: '', sub: on ? 'Satellite pictures, ' + st.span : '',
-      lede: !on ? 'The flood check of cropland runs with the next data refresh.' : (st.flagged ? '<b>' + st.flagged + '</b> growing region' + (st.flagged === 1 ? ' has' : 's have') + ' flooded cropland.' : '<b>No growing region has flooded cropland</b> among the ' + st.seen.toLocaleString('en-GB') + ' the satellite could see.') + (st.nc ? ' ' + st.nc + ' more ' + (st.nc === 1 ? 'has' : 'have') + ' water on the fields, but no earlier years to compare with.' : '') + (st.hid ? ' Cloud hid the land in ' + st.hid.toLocaleString('en-GB') + ' others, so a flood there would be missed.' : ''),
+      lede: !on ? 'The flood check of cropland runs with the next data refresh.' : (st.flagged ? '<b>' + st.flagged + '</b> growing region' + (st.flagged === 1 ? ' has' : 's have') + ' flooded cropland.' : '<b>No growing region has flooded cropland</b> among the ' + st.seen.toLocaleString('en-GB') + ' the satellite could see.') + (st.nc ? ' ' + st.nc + ' of these ' + (st.nc === 1 ? 'has' : 'have') + ' water on the fields, but no earlier years to compare with.' : '') + (st.hid ? ' Cloud hid the land in ' + st.hid.toLocaleString('en-GB') + ' others, so a flood there would be missed.' : '') + (st.unread ? ' ' + st.unread.toLocaleString('en-GB') + ' were not judged, most of them in the snow season.' : ''),
       body: body + (quiet ? '<p class="fsrl-more">' + quiet + '</p>' : ''),
       src: 'Flood water: NASA VIIRS, observed. Cropland: NASA MODIS land map, 2024. Rivers: GloFAS model via Open-Meteo. Alerts: GDACS (UN and EU).' };
   }
@@ -443,6 +446,8 @@
   function ring(ev) { var it = ev.target.closest && ev.target.closest('#sat-rail .fsrl-it'), id = it ? (it.getAttribute('data-ids') || '').split(' ')[0] : ''; if (id !== X.ring) { X.ring = id; if (window.FSSatDots && FSSatDots.point) FSSatDots.point(id); } }
   document.addEventListener('mouseover', ring); document.addEventListener('focusin', ring);
   document.addEventListener('click', function (ev) {
+    var wb = ev.target.closest && ev.target.closest('[data-fswater]');
+    if (wb) { var w = (((X.fhot || {}).data || {}).largest_waters || [])[wb.getAttribute('data-fswater')], wm = window.Globe && Globe.state && Globe.state.map; if (w && wm) { var wc = document.getElementById('map-canvas'); if (wc && wc.getBoundingClientRect().top < 0) wc.scrollIntoView({ block: 'start' }); wm.flyTo([w.lat, w.lon], 8, { duration: .8 }); } return; }
     var t = ev.target.closest && ev.target.closest('[data-fsriver]'); if (!t) return;
     var g = ((X.flood && X.flood.data) || {})[t.getAttribute('data-fsriver')], m = window.Globe && Globe.state && Globe.state.map;
     if (g && m && isFinite(g.lat)) { var cv = document.getElementById('map-canvas'); if (cv && cv.getBoundingClientRect().top < 0) cv.scrollIntoView({ block: 'start' }); m.flyTo([g.lat, g.lon], 7, { duration: 0.8 }); }

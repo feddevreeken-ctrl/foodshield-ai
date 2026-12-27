@@ -73,6 +73,8 @@ DRY_NORMAL_MM = 15        # 30-day normal under 0.5 mm a day (refresh_sat_rain.A
 # cited wet threshold here.
 WET_CROPS = {"wheat", "barley", "corn", "soybeans", "sorghum", "millet", "potatoes", "beans", "groundnuts", "cotton",
              "sunflower", "rapeseed", "sugar_beet", "rye", "oats", "peas", "chickpeas", "lentils", "cowpeas", "sweet_potatoes"}
+DELUGE_SAID = "mm of rain in 30 days, where"
+DELUGE_MM = 100           # where 30 days normally bring under 15 mm: this much rain is a flood risk for any crop (Peru's coast in an El Nino)
 WET_MM_30D = 100          # and at least this much rain in 30 days, so a wet spell in a dry month is not "too wet"
 WET_SEASON_PCT, WET_SEASON_MM = 160, 100
 DRY_SEASON_MM = 25        # a season shortfall under this many mm is a large percentage of very little rain: not scored
@@ -413,7 +415,7 @@ def sig_rain(rid, rain, today):
         # fit; the rain total itself is still a reading. Shown as mm against the normal mm, never scored.
         if _num(d30.get("mm")) is not None and _num(d30.get("normal_mm")) is not None and d30["normal_mm"] < DRY_NORMAL_MM:
             return {"pct_of_normal": None, "window": "last 30 days", "spi_30d": None, "class": "dry_season",
-                    "label": "dry season", "dry_season": True, "mm_30d": d30["mm"], "normal_mm_30d": d30["normal_mm"],
+                    "label": "dry season", "dry_season": True, **({"deluge": True} if d30["mm"] >= DELUGE_MM else {}), "mm_30d": d30["mm"], "normal_mm_30d": d30["normal_mm"],
                     "note": "normal under 15 mm in 30 days (dry season): no percent of normal or SPI, not scored",
                     "as_of": rec.get("as_of"), "basis": "observed",
                     "source": "CHIRPS v3 (satellite and gauge)", "url": rec.get("source_url")}
@@ -1362,6 +1364,8 @@ def main() -> int:
                          "temps": temps, "lat": lat, "lon": lon, "cell": (int((lat + 90) * 2), int(((lon + 360) % 360) * 2)), "mb": EW._months_between,
                          "humid": rid in humid, "proven_country": iso not in chances["no_skill_countries"], "season_start": season and season["start"], "last": last.get(rid), "closed": closed,
                          "veg_day": date.fromisoformat(sig["vhi"]["as_of"][:10]) if rows else None})
+        if sig["rain"].get("deluge") and lad["level"] == "none" and st in ("planting", "growing", "harvest"):      # 2026-12-27: one odd reading, so an Early sign and never more
+            lad.update(level="watch", step=1, hazard="wet", one_signal=True, step_reason=f"{sig['rain']['mm_30d']:.0f} {DELUGE_SAID} {sig['rain']['normal_mm_30d']:.0f} mm is normal. Fields that are dry at this time of year can flood. The plants do not look weak yet.")
         old = before.get(rid)
         lad = LL.settle(lad, {**old, **(old.get("own_level") or {})} if old else None, today)      # what an outside source added is not held: it is asked again each run
         lad = OW.lift(lad, {"iso": iso, "crop": CROP_KEY.get(crop, crop), "area": plain_area(area), "stage": st, "perennial": cal["perennial"], "disputed": bool(cal.get("disputed")),
@@ -1400,7 +1404,7 @@ def main() -> int:
             "season_strip": "".join(STRIP.get(stage(in_field(base, date(today.year, m, 15)), date(today.year, m, 15))[0], "o") for m in range(1, 13)),
             "score": {"observed": strength(fam), "families": used, "modelled_agrees": modelled, "lifted": False, "direction": used_dir,
                       "one_signal": lad["one_signal"] if lad["one_signal"] is not None else bool(lad["step"]) and len(kinds(fam)) == 1},
-            "driver": ({"side": lad["hazard"], "stage_label": "earlier months", "tested": None, "when": "earlier", "say": PERENNIAL_SAY[lad["hazard"]]} if lad["step"] else None) if lad["phase"] and lad["nino"] != "alone"
+            "driver": {"side": "wet", "stage_label": st, "tested": None, "when": "now", "say": "Far more rain fell than this dry season brings."} if lad["step"] == 1 and DELUGE_SAID in (lad["step_reason"] or "") else ({"side": lad["hazard"], "stage_label": "earlier months", "tested": None, "when": "earlier", "say": PERENNIAL_SAY[lad["hazard"]]} if lad["step"] else None) if lad["phase"] and lad["nino"] != "alone"
             else used_driver(lad, driver_of(sig, fam, dirn, full) if fam else None, CS.STAGE_WORD.get(sig.get("stress_stage")) or st),
             "vhi_series": chance_series(veg, rid, iso, copies, vcache) if sig["vhi"].get("basis") == "observed" else None,
             "signals": sig, "reason": ladder_reason(lad, "" if lad["phase"] else reason(crop, sst, sig, fam, rule, harvest, False, raw == "dormant", lad["route"] != "C" and raw != "dormant"), st == "off season"), "as_of": as_of_text(sig),

@@ -197,7 +197,7 @@
       (rs.length ? '<div class="fsn-sk"><h5>' + (rs.length > 1 ? rs.length + ' reports' : 'The report') + '</h5><ul class="fsd-rep">' + rs.slice(0, 5).map(function (e) { return report(p, e); }).join('') + '</ul>' + (rs.length > 5 ? '<p class="fsn-m">' + (rs.length - 5) + ' more on the Disturbances tab.</p>' : '') + '</div>' : '') +
       (c && p.type !== 'conflict' && c.deaths < 1000 ? '<p class="fsn-m">Also ' + num(c.deaths) + ' conflict deaths in three months to ' + esc(fmtDate(c.to)) + '. ACLED via HDX HAPI.</p>' : '') + news +
       (p.cp && p.lane ? '<div class="fsn-m">' + p.lane.days + ' days to ' + esc(fmtDate(p.lane.to)) + '. IMF PortWatch, estimated from ship signals.</div>' : '') +
-      '<div class="fsn-links">' + (p.cp ? '<a href="/?tab=chokepoints">All shipping lanes</a>' : p.iso ? '<a href="#" data-fsn-country="' + esc(p.iso) + '">Open ' + esc(p.name) + '</a>' : '') + '</div></article>';
+      '<div class="fsn-links">' + (p.cp ? '<a href="/?tab=disturbances" data-tabgo="disturbances">All shipping lanes</a>' : p.iso ? '<a href="#" data-fsn-country="' + esc(p.iso) + '">Open ' + esc(p.name) + '</a>' : '') + '</div></article>';
   }
   function render() {
     var n = el(); if (!n) return;

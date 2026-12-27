@@ -150,7 +150,7 @@ test('watch lede priority: measure, El Nino supplier, own flagged harvest, shock
   assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /restricts wheat exports \(export ban\); it supplies 80% of Test country's wheat imports\.$/);
   model.flagged = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'harvest');
   model.ewMine = []; cropRegions = []; model.eoSup = ensoSup();
-  assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /^El Niño scenario \(modelled, not a forecast\): <a[^>]*>Russia<\/a>'s wheat harvest could be 10% smaller in an El Niño this strong; it supplies 80% of Test country's wheat imports\.$/);
+  assert.match(ctx.CtrReport.watchItems(c, model)[0].lede, /^El Niño scenario \(modelled, not a forecast\): <a[^>]*>Russia<\/a>'s wheat harvest could be smaller\. The model did not pass its test on past winters, so no size is given; it supplies 80% of Test country's wheat imports\.$/);
   model.ewMine = ewRow(); cropRegions = ewRow();
   model.eoSup = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'harvest');
   model.ewMine = []; cropRegions = []; assert.equal(ctx.CtrReport.watchItems(c, model)[0].kind, 'shock');
@@ -160,7 +160,7 @@ test('watch: each fact once, at most 6 rows in the list, real provenance, no sha
   model.flagged = measureFlag(); model.eoSup = ensoSup(); model.dist = dist(8);
   ctx.CtrReport.fill(c);
   const out = nodes['ctr-now-stress'].innerHTML, list = out;
-  assert.equal(out.split('10% smaller').length - 1, 1); assert.equal(out.split('export ban').length - 1, 1);
+  assert.equal(out.split('no size is given').length - 1, 1); assert.equal(out.split('export ban').length - 1, 1);
   // r9: rows by group, capped per group (measure 1, scenario 1, news 2 of 8); no supplier flag gives one muted Supplier row
   assert.equal(list.split('<li class="cw-row">').length - 1, 3);   // 27 Dec 2026: one headline stays open, the rest is in the fold
   assert(out.includes('None of its main suppliers has a crop flagged'));
@@ -386,7 +386,7 @@ test('suppliers and routes: groups in order (supplier, measure, route, scenario,
   assert.match(r[0][1], /Russia<\/a>: <a[^>]*>wheat<\/a> at Warning \(rain 32% below normal\); supplies 80%/);
   assert.match(r[1][1], /restricts wheat exports \(export ban\); it supplies 80%/);
   assert.match(q[2][1], /^81% of its wheat imports pass the Turkish Straits, with no practical alternative route\. <span class="cn-tag is-model">modelled route<\/span>/);
-  assert.match(r[2][1], /^<a[^>]*>Russia<\/a>'s wheat harvest could be 10% smaller in an El Niño this strong; it supplies 80%.*scenario, not a forecast/);
+  assert.match(r[2][1], /^<a[^>]*>Russia<\/a>'s wheat harvest could be smaller\. The model did not pass its test on past winters, so no size is given; it supplies 80%.*scenario, not a forecast/);
   // the country's own crop is not repeated here: it is a row of Crops at home
   const out = nodes['ctr-now-stress'].innerHTML;
   assert(!out.includes('Manica') && !out.includes('Full reason') && !out.includes('<p class="ctr-lead">'));

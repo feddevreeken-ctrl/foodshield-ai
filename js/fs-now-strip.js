@@ -215,7 +215,7 @@
       if (!rows || typeof rows !== 'object') { warn('chokepoint', 'portwatch has no rows'); return; }
       Object.keys(rows).forEach(function (k) {
         if (FOOD_CHOKEPOINTS.indexOf(k) < 0) return;
-        var r = rows[k], y = r && r.vs_usual && r.vs_usual.total_pct;
+        var r = rows[k], y = r && r.vs_usual && (r.usual_transits_per_day || {}).dry_bulk >= 3 ? r.vs_usual.dry_bulk_pct : null;
         if (!r || r.low_volume || typeof y !== 'number' || !isFinite(y) || !r.name) return;
         if (!worst || y < worst.y) worst = { r: r, y: y };
       });
@@ -223,12 +223,12 @@
       if (!worst || worst.y > -10) return;
       var r = worst.r, asOf = fmtDate(r.latest_date);
       if (!asOf) { warn('chokepoint', 'no latest_date'); return; }
-      var now = r.transits_per_day && r.transits_per_day.total, base = r.usual_transits_per_day && r.usual_transits_per_day.total;
+      var now = r.transits_per_day && r.transits_per_day.dry_bulk, base = r.usual_transits_per_day && r.usual_transits_per_day.dry_bulk;
       var title = 'Largest fall among the food-trade chokepoints: ' + r.name + ', mean ' + (typeof now === 'number' ? now.toFixed(1) : 'n/a') +
-        ' transits a day (all ship types) over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
+        ' transits a day (dry-bulk ships, which carry grain and also ore, coal and fertilizer) over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
         ' in the same weeks of 2019-2023. As of ' + asOf + '. Source: IMF PortWatch (data/portwatch.json).';
       var nm = r.name.replace(/^Strait of /, ''), pct = String(Math.round(worst.y)) + '%';
-      slot.appendChild(evChip(tabLink('chokepoints', '', title), 'ship', [nm + ', all ships ', { n: pct }, ' on usual'], shortDate(r.latest_date)));
+      slot.appendChild(evChip(tabLink('disturbances', '', title), 'ship', [nm + ', dry-bulk ships ', { n: pct }, ' on usual'], shortDate(r.latest_date)));
       showGroup(slot);
     }).catch(function (e) { warn('chokepoint', e); });
   }

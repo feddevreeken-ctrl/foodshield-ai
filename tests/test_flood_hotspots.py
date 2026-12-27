@@ -106,6 +106,27 @@ def test_window_is_fifteen_days_on_a_fixed_grid():
         assert p[-1] == d and (d - p[0]).days < 15 and sum(map(FC.on_grid, p)) == 5
 
 
+def test_a_clear_day_in_fifteen_lifts_the_cloud():
+    k = 256 // F.CELL
+    x, y = 32, 31                                # zoom 6: the tile with 0 to 5.6 east, 0 to 5.6 north
+    box = (2.8, 2.8)
+    tile = lambda bits: {(x + i, y + j): np.packbits(np.full(k * k, bits, bool)) for i in range(-1, 2) for j in range(-1, 2)}
+    assert F.cloud_share(*box, tile(False)) == 1 and F.cloud_share(*box, tile(True)) == 0
+    assert F.cloud_share(*box, {}) is None, "a tile that was not read is not called clear or cloudy"
+    im = np.zeros((256, 256, 4), np.uint8)
+    im[:, :, 2] = 1
+    im[:128] = (*FC.CLOUD_RGB, 255)
+    c = np.unpackbits(F.clear_cells(im))[:k * k].reshape(k, k)
+    assert not c[: k // 2].any() and c[k // 2:].all()
+
+
+def test_the_largest_waters_are_one_per_area_with_a_town():
+    s = lambda la, lo, n: {"lat": la, "lon": lo, "flood_px": n}
+    got = F.largest_waters([s(9.5, 31.7, 90), s(9.6, 31.8, 80), s(15.5, 32.5, 70), s(-50, -140, 60)])
+    assert [w["flood_px"] for w in got] == [90, 70, 60], "the second one is in the same area as the first"
+    assert got[1]["near"] and got[1]["km"] < 50 and got[2]["near"] is None, "no town is named in mid-ocean"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

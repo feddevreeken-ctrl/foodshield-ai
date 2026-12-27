@@ -107,6 +107,17 @@ def record(rows):
     return out
 
 
+def by_place(rows, least=8):
+    """{"MOZ maize": ...}: how a country's own past Warnings on a crop ended, one month before harvest, where at least `least` were given. For the reader
+    only: capping the level on this record did not make the rule better (2026-12-27 test), because so few flags are mostly luck."""
+    got = {}
+    for r in rows:
+        late, x = r[2] >= 2013, r[10][LEAD]
+        if r[8] and x and x[3 if late else 1] is not None and (s := step_of(r, LEAD, late, "a")) is not None:
+            got.setdefault(f"{r[3]} {'maize' if r[1] == 'corn' else r[1]}", []).append((s >= 3, r[7] < -10))
+    return {k: {"flags": f, "right": sum(a and b for a, b in v), "harvests": len(v), "poor": sum(b for _a, b in v)} for k, v in sorted(got.items()) if (f := sum(a for a, _b in v)) >= least}
+
+
 LOSS = ((10, 20), (20, 30), (30, 50), (50, 100), (20, 100))
 
 
@@ -171,7 +182,7 @@ def main():
     out = {"_meta": {"hand_run": True, "built": date.today().isoformat(), "next_review_due": (date.today() + timedelta(days=365)).isoformat(), "cases": len(doc["rows"]), "source": doc["_meta"]["source"], "months_before_harvest": LEAD,
                      "poor": "yield more than 10% below the region's own trend",
                      "not_replayed": "frost, floods, too much rain and soil water in route B; year-round crops; rain in the replay is monthly on a 2.5-degree grid, live rain is CHIRPS over 30 days; heat in the replay is the mean of three months, live it is days above the crop's limit; the Raised risk cap at planting; El Nino 5 or 6 months before harvest, where it can give a Warning by itself: that rests on the counts in enso_shift.json"},
-           **record(doc["rows"]), "signs": signs(doc["rows"]), "page": for_page(doc["rows"])}
+           **record(doc["rows"]), "signs": signs(doc["rows"]), "page": for_page(doc["rows"]), "by_place": by_place(doc["rows"])}
     (REF / "ladder_record.json").write_text(json.dumps(out, indent=1) + "\n")
     for route in "ab":
         for era, x in out[route]["eras"].items():

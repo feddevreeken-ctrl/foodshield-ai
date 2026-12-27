@@ -86,7 +86,7 @@
       '.fsk{display:grid;gap:5px;margin-top:2px;font:12px/1.35 Geist,sans-serif;color:var(--t2);}' +
       '.fsk-r{display:flex;align-items:center;gap:8px;}.fsk-r b{margin-left:auto;font:500 11px Geist, sans-serif;color:var(--t1);}' +
       '.fsk-b{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 0;border:0;background:none;color:var(--t1);font:inherit;cursor:pointer;text-align:left;}.fsk-b>span:last-of-type{border-bottom:1px solid transparent;}.fsk-b:hover>span:last-of-type{border-bottom-color:var(--t3);}.fsk-b:focus-visible,.fsk-all:focus-visible{outline:2px solid var(--accent,#7ab8ff);outline-offset:2px;}' +
-      '.fsk-b[aria-pressed="false"]{color:var(--t3);}.fsk-b[aria-pressed="false"]>span:last-of-type{text-decoration:line-through;}.fsk-b[aria-pressed="false"]>:is(svg,i,.fsk-m){opacity:.35;}.fsk-all{margin:0;padding:3px 0;border:0;background:none;color:var(--accent,#7ab8ff);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}' +
+      '.fsk-b[aria-pressed="false"]{color:var(--t3);}.fsk-b[aria-pressed="false"]::after{content:"off";margin-left:auto;padding-left:8px;color:var(--t3);}.fsk-b[aria-pressed="false"]>:is(svg,i,.fsk-m){opacity:.35;}.fsk-all{margin:0;padding:3px 0;border:0;background:none;color:var(--accent,#7ab8ff);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}' +
       '.fsk-s{flex:none;width:14px;height:11px;box-sizing:border-box;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 0 1px #0b0d10;}' +
       '.fsk-s.is-o{background:none;}.fsk-s.is-d{border-style:dashed;background:none;border-color:#c8ccd2;}' +
       /* Hatched = a published value standing in (national average, dry season), not a regional reading. */
@@ -192,7 +192,8 @@
   /* 2026-12-27 (owner: "be able to turn off/on the overlays"): a row of the key with marks on the map is a switch for those marks. The choice
      is kept in the browser per layer. k: the level or kind on All signals, the mark colour on a single layer (markKey reads the same). */
   var OFF = {}; try { OFF = JSON.parse(localStorage.getItem('fs_map_off') || '{}') || {}; } catch (e) {}
-  var markKey = function (p) { return p.lv || p.quiet || (p.tick ? 'tick' : p.col); }, isOff = function (k) { return !!OFF[X.layer + ':' + k]; };
+  var markKey = function (p) { return p.lv || p.quiet || (p.tick ? 'tick' : p.col); }, DEF = { past: 1 },   /* off until the reader switches it on (owner, 27 Dec 2026); stored as 0 once on */
+    isOff = function (k) { var v = OFF[X.layer + ':' + k]; return v == null ? !!DEF[k] : !!v; };
   var swtch = function (k, mark, txt, n, cls) { return '<button type="button" class="fsk-r fsk-b' + (cls ? ' ' + cls : '') + '" data-fsk="' + k + '" aria-pressed="true" title="Show or hide on the map">' + mark + '<span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</button>'; };
   var sw = function (col, txt, n, cls) { var i = '<i class="fsk-s' + (cls ? ' ' + cls : '') + '" style="--c:' + col + '"></i>'; return n ? swtch(col, i, txt, n) : '<div class="fsk-r">' + i + '<span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
   var tickRow = function (txt, n) { return '<div class="fsk-r"><i class="fsk-t"></i><span>' + txt + '</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</div>'; };
@@ -269,6 +270,12 @@
       var when = (ok(mm) ? num(mm) + ' mm in 30 days' : '30 days') + ' to ' + dm(g.as_of);
       if (!live(c)) { off++; pts.push(tick(c, c.id, when, rest(c))); return; }
       if (RSTEP[cls] > 0 && watered(c)) { wat++; n[0]++; pts.push(tick(c, c.id, when, (g.label || cls) + ', but the crop is irrigated')); return; }
+      if (g.deluge) {   /* a dry coast under a flood of rain: Piura, 382 mm where 9 mm is normal */
+        n[-2]++; tooWet++; rk.push(flagRow(c, 1, WET[2], 'far too wet for the season', num(mm) + ' mm', 'wet'));
+        pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: WET[2], flag: true, pri: 2500, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: num(mm) + ' mm', plain: ttl(c) + ': ' + num(mm) + ' mm, normal ' + num(nmm) + ' mm',
+          tip: tip(ttl(c), num(mm) + ' mm in 30 days', WET[2], ['Normal is ' + num(nmm) + ' mm: this is the dry season here.', when], 'CHIRPS v3 (CHC, UC Santa Barbara), satellite and gauge' + kept('rain')) });
+        return;
+      }
       if (cls === 'dry_season') {
         ds++;
         pts.push({ id: c.id, row: c, lat: c.lat, lon: c.lon, box: cropBox(c), col: GREY, hatch: true, pri: -1, plain: ttl(c) + ': dry season, low rain is normal',
@@ -463,6 +470,7 @@
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
         'Each mark is one growing region. A bigger mark is a higher level, not a larger crop. Click a name in this key to hide or show its marks.',
+        'Hatched area: a province where fighting killed people, by ACLED. Cross: the country it belongs to. Diamond: a sea strait with fewer ships. They come with "News and conflict", which is off while a satellite layer is open.',
         past ? 'Harvested under stress: the harvest ended in the last two months, and the region stood at Warning or Alert when it began. The official yield is not out yet.' : '',
         jrc.length ? 'EU monitor more worried: the European Commission lists that country as a crop hotspot, and our own levels there are lower.' : '',
         'Marks move a little so that none covers another. Zoom in for the exact place, and for the ' + ticks.toLocaleString('en-GB') + ' regions without a flag.',
@@ -742,13 +750,13 @@
   var later = function () { clearTimeout(X.timer); X.timer = setTimeout(draw, 90); };
   /* The stored choice on the switches, and one way back when something is hidden. */
   function keyState(h) {
-    var any = 0; h = h.replace(/data-fsk="([^"]+)" aria-pressed="true"/g, function (t, k) { if (!isOff(k)) return t; any++; return 'data-fsk="' + k + '" aria-pressed="false"'; });
+    var any = 0; h = h.replace(/data-fsk="([^"]+)" aria-pressed="true"/g, function (t, k) { if (!isOff(k)) return t; if (!DEF[k]) any++; return 'data-fsk="' + k + '" aria-pressed="false"'; });
     return any ? h.replace('</div><details class="fsk-f"', '<button type="button" class="fsk-all" data-fsk-all>Show all</button></div><details class="fsk-f"') : h;
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-fsk],[data-fsk-all]'); if (!t || !X.layer) return;
     var k = t.getAttribute('data-fsk');
-    if (k) { if (isOff(k)) delete OFF[X.layer + ':' + k]; else OFF[X.layer + ':' + k] = 1; } else Object.keys(OFF).forEach(function (q) { if (q.indexOf(X.layer + ':') === 0) delete OFF[q]; });
+    if (k) OFF[X.layer + ':' + k] = isOff(k) ? 0 : 1; else Object.keys(OFF).forEach(function (q) { if (q.indexOf(X.layer + ':') === 0) delete OFF[q]; });
     try { localStorage.setItem('fs_map_off', JSON.stringify(OFF)); } catch (x) {}
     draw(); fire(); var b = document.querySelector(k ? '#sat-key [data-fsk="' + k + '"]' : '#sat-key [data-fsk]'); if (b) b.focus({ preventScroll: true });
   });

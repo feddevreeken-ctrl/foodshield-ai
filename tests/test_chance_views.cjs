@@ -78,7 +78,7 @@ test('the Early warning record is computed from chance_record', () => {
   assert.equal(m, 'Of harvests more than 20% below normal, 37 in 100 had a Warning or Alert a month before. The other 63 came with an Early sign or nothing.');
   const mo = new Function('R', miss + 'return missText(R);')({ caught_pct: 28, by_loss: [{ from_pct: 20, to_pct: 100, flag_pct: 32, monitor_pct: 10, watch_pct: 14 }] });
   assert.equal(mo, 'Of harvests more than 20% below normal, 32 in 100 had a Warning or Alert a month before and 10 a Raised risk. The other 58 came with an Early sign or nothing.');
-  assert.match(h, /judged from earlier years only: right 44 times in 100, where 28 is usual, and about 8 in 10/);
+  assert.match(h, /with the rule and its crops chosen on earlier years only: right 44 times in 100, where 28 is usual, and about 8 in 10/);
   assert.match(h, /Months before harvest/); assert.match(h, /<th scope="col">Works<\/th>/);
 });
 test('a reason never leads with a spell the plants recovered from, and leaves out notes that did not set the level', () => {

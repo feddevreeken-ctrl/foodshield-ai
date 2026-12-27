@@ -246,7 +246,7 @@ def test_the_chance_reads_no_later_week():
 def test_the_published_record_is_the_replay_of_this_rule():
     doc = json.load(gzip.open(ROOT / "data/ref/ladder_cases.json.gz", "rt"))
     BL.read_nino(doc["rows"])
-    got = json.loads(json.dumps({**BL.record(doc["rows"]), "signs": BL.signs(doc["rows"]), "page": BL.for_page(doc["rows"])}))
+    got = json.loads(json.dumps({**BL.record(doc["rows"]), "signs": BL.signs(doc["rows"]), "page": BL.for_page(doc["rows"]), "by_place": BL.by_place(doc["rows"])}))
     old = json.loads((ROOT / "data/ref/ladder_record.json").read_text())
     assert {k: v for k, v in old.items() if k != "_meta"} == got
     a = old["a"]["eras"]

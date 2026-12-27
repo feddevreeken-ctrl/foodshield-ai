@@ -73,6 +73,29 @@ def test_a_refused_run_keeps_the_stored_file():
             C.DATA_DIR, RC.http_get, RC.PAUSE_S = keep
 
 
+def test_a_used_up_day_leaves_a_fresh_copy_unmarked():
+    from datetime import datetime, timezone
+    keep = C.DATA_DIR, RC.http_get, RC.PAUSE_S
+    with tempfile.TemporaryDirectory() as t:
+        f = Path(t) / "comtrade_exports.json"
+        was = json.dumps({"_meta": {"generated_at": datetime.now(timezone.utc).isoformat(), "status": "ok"}, "data": {"FRA": {}}})
+        f.write_text(was)
+        C.DATA_DIR = Path(t)
+        said = "403 Client Error: Quota Exceeded"
+
+        def refuse(*_a, **_k):
+            raise C.NoAnswer(said)
+        RC.http_get, RC.PAUSE_S = refuse, 0
+        try:
+            RC.main()
+            assert f.read_text() == was, "a daily limit is not a fault"
+            said = "500 Server Error"
+            raises(RuntimeError, RC.main)
+            assert "kept_last_good" in json.loads(f.read_text())["_meta"], "a real failure is still marked"
+        finally:
+            C.DATA_DIR, RC.http_get, RC.PAUSE_S = keep
+
+
 # ---------- which exporters are missing from a mirror row
 def test_silent_suppliers():
     past = {("RUS", "IRN"): {"exp": 50}, ("BRA", "IRN"): {"exp": 50}}

@@ -140,6 +140,7 @@
       '.fssat-knl{list-style:none;margin:6px 0 0;padding:0;}.fssat-knl li{margin:2px 0;padding-left:10px;position:relative;}.fssat-knl li:before{content:"-";position:absolute;left:0;opacity:.6;}' +
       /* 2026-12-20 (owner: "the image on map for flood should be a better visual"): water-blue, no more red marks. A spot from the
          daily scan is a fixed blue puddle (up to zoom 7); a GDACS alert is a dark badge with the alert ring and its date. */
+      '.fssat-water{cursor:pointer;display:flex;align-items:center;justify-content:center;}.fssat-water:hover svg path+path{stroke:#fff;}.leaflet-container.is-near .fssat-water{display:none;}' +
       '.fssat-flood{cursor:pointer;}.fssat-flood .fssat-fl-b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(10,16,24,.92);border:2px solid var(--c);color:#bfe2ff;}' +
       '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 11px/16px Geist, sans-serif;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
       '.fssat-wkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--t2);}.fssat-wkey span{display:flex;align-items:center;gap:5px;}' +
@@ -576,8 +577,12 @@
     });
     return marks;
   }
+  function dropSvg(w) { return '<svg viewBox="0 0 14 14" width="' + w + '" height="' + w + '" fill="none" aria-hidden="true"><path d="M7 1.500C9.200 4.300 11 6.300 11 8.600A4 4 0 0 1 3 8.600C3 6.300 4.800 4.300 7 1.500Z" stroke="#0b0d10" stroke-width="4" stroke-linejoin="round"/><path d="M7 1.500C9.200 4.300 11 6.300 11 8.600A4 4 0 0 1 3 8.600C3 6.300 4.800 4.300 7 1.500Z" fill="#0b0d10" fill-opacity=".5" stroke="#a9cdf5" stroke-width="1.600" stroke-linejoin="round"/></svg>'; }
+  /* From zoom 7 the water is plain to see: the droplets would only cover it. */
+  function seeWater() { var m = map(); if (m) m.getContainer().classList.toggle('is-near', m.getZoom() >= 7); }
   function floodEvents() {
     var m = map(); if (!m) return;
+    if (!S.waterBound) { S.waterBound = true; m.on('zoomend', seeWater); }
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
@@ -601,7 +606,16 @@
       });
       /* 2026-12-27: the blue puddle marks are gone. They stood on the wettest spot of a map tile, often a reservoir, and read as a crop flood. */
       var fh = (both[2] && both[2].data) || {};
-      S.floodLayer = L.layerGroup(marks).addTo(m);
+      /* 27 Dec 2026 (owner: "flood overlay isnt working properly"): at world zoom the water itself is a few specks. The largest waters of the
+         newest picture get a small open droplet of one size, that opens on the water. Grey-blue and open, so it never reads as a crop flood. */
+      (fh.largest_waters || []).forEach(function (w, i) {
+        var nm = w.near ? (w.km > 50 ? Math.round(w.km / 10) * 10 + ' km from ' : 'near ') + w.near + ', ' + w.country : 'at ' + Math.abs(w.lat).toFixed(1) + (w.lat < 0 ? 'S ' : 'N ') + Math.abs(w.lon).toFixed(1) + (w.lon < 0 ? 'W' : 'E');
+        var wm = L.marker([w.lat, w.lon], { keyboard: true, zIndexOffset: 50, title: 'Flood water ' + nm, icon: L.divIcon({ className: 'fssat-water', iconSize: [20, 20], iconAnchor: [10, 10], html: dropSvg(14) }) });
+        wm.bindTooltip('<b>Flood water ' + esc(nm) + '</b><br>Number ' + (i + 1) + ' by size in the 3 days to ' + esc(fmtDate(fh.date)) + '.<br>The crop check does not count water outside cropland.<br>Click to see the water.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
+        wm.on('click', function () { m.flyTo([w.lat, w.lon], Math.max(m.getZoom(), 8), { duration: 0.8 }); });
+        marks.push(wm);
+      });
+      S.floodLayer = L.layerGroup(marks).addTo(m); seeWater();
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
       /* 2026-12-16 (owner: "recut this"): four short lines instead of one run-on note. */
       var dmy = function (iso) { var d = new Date(String(iso || '') + 'T00:00:00Z'); return isNaN(d) ? 'n/a' : d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
@@ -799,7 +813,7 @@
   }
   function legendCore(key) {
     var o = OVERLAYS[key], lg = S.legends[key] || {};
-    if (o.swatches || lg.swatches) return '<div class="fssat-sw">' + (o.swatches || lg.swatches).map(function (s) { return '<span><i style="background:' + s[0] + '"></i>' + esc(s[1]) + '</span>'; }).join('') + '</div>';
+    if (o.swatches || lg.swatches) return '<div class="fssat-sw">' + (o.swatches || lg.swatches).map(function (s) { return '<span><i style="background:' + s[0] + '"></i>' + esc(s[1]) + '</span>'; }).join('') + (o.cm === 'MODIS_Flood' ? '<span>' + dropSvg(12) + '&nbsp;Largest waters now, click to see one</span>' : '') + '</div>';
     if (lg.failed) return '<p class="fssat-note">Legend not available: the GIBS colour map did not load.</p>';
     if (!lg.ramp) return '<p class="fssat-note">Loading legend…</p>';
     var u = lg.units || '', gloss = UNIT_GLOSS[u] || (key === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');

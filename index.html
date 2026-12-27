@@ -7992,6 +7992,8 @@ body::before {
 .enso-sat-mark.is-off i { opacity:.42; }
 /* Crop readings are dots, so they never read as the square headline counts; near-normal rain stays quiet. */
 #tab-elnino .enso-sat-mark i { border-radius:50% !important; }
+.enso-sat-mark.is-fine { z-index:1 !important; }
+.enso-sat-mark.is-fine i { width:5px; height:5px; margin:3px; border-width:0; opacity:.55; }   /* 27 Dec 2026: healthy crops step back, so the country colour and the stressed crops show */
 .enso-sat-mark.is-quiet i { width:7px; height:7px; margin:2px; border-width:1px; opacity:.45; }
 .enso-sat-mark:hover i { border-color:#fff; box-shadow:0 0 0 2px rgba(11,16,23,.9); }
 .enso-callout { display:block; width:210px; padding:2px 0 2px 9px; border-left:1px solid #3a4250; text-decoration:none; }
@@ -11070,6 +11072,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .hp { list-style:none; margin:6px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:48px; }
 #tab-elnino .hp li { display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:16px; align-items:center; padding:12px 0; border-top:1px solid var(--b1); }
 #tab-elnino .hp-n { font-size:14px; font-weight:600; color:var(--t1); }
+#tab-elnino #enso-map-ranking > .enso-ptable :is(th,td):nth-child(n+4) { display:none; }   /* 27 Dec 2026: range and next date stand in the fold; they were empty for nearly every row */
+#tab-elnino .hp > li { min-height:74px; }
 #tab-elnino .hp-n small { display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--t3); }
 #tab-elnino .hp-b { display:grid; grid-template-columns:72px minmax(0,1fr) 60px; gap:5px 10px; align-items:center; font-size:12px; color:var(--t2); }
 #tab-elnino .hp-t { height:6px; background:rgba(255,255,255,.06); }
@@ -11078,7 +11082,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .hp-v { font-variant-numeric:tabular-nums; text-align:right; }
 #tab-elnino .hp-v b { color:var(--t1); font-weight:600; }
 @media(max-width:900px){ #tab-elnino .hp { grid-template-columns:minmax(0,1fr); } }
-@media(max-width:520px){ #tab-elnino .hp li { grid-template-columns:minmax(0,1fr); gap:8px; } }
+@media(max-width:520px){ #tab-elnino .hp-b { grid-template-columns:84px minmax(0,1fr) 60px; } #tab-elnino .hp > li { min-height:0; } #tab-elnino .hp li { grid-template-columns:minmax(0,1fr); gap:8px; } }
 #tab-elnino .enso-hv-row { display:grid; grid-template-columns:minmax(150px,.9fr) 112px 112px minmax(250px,2fr) 92px; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--b1); }
 #tab-elnino .enso-hv-head { padding:0 0 8px; border-top:0; }
 #tab-elnino .enso-hv-who { font:14px/1.35 'Geist',sans-serif; color:var(--t1); }
@@ -13379,6 +13383,13 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino#tab-elnino .subview, #tab-elnino#tab-elnino .subview :not(i) { font-family:'Geist',sans-serif !important; font-variant-numeric:tabular-nums; }
 /* The step row says in words what its line means. */
 #tab-elnino #enso-view-nav.enso-chain6 { margin-bottom:20px; }
+/* 27 Dec 2026: once the reader scrolls, the bar shows only the names. It took 90 of the 760 px under the header. The margin keeps the page still. */
+@media all {
+  #tab-elnino #enso-view-nav.enso-chain6.is-slim { margin-bottom:calc(20px + var(--cut, 0px)); }
+  #tab-elnino #enso-view-nav.enso-chain6.is-slim :is(.ch-s,.ch-n) { display:none; }
+  #tab-elnino #enso-view-nav.enso-chain6.is-slim > .viewswitch-btn { padding:10px 12px !important; }
+  #tab-elnino #enso-view-nav.enso-chain6.is-slim > .viewswitch-btn::before, #tab-elnino #enso-view-nav.enso-chain6.is-slim > .viewswitch-btn::after, #tab-elnino #enso-view-nav.enso-chain6.is-slim > .viewswitch-btn:not(:last-child)::after { display:none !important; }
+}
 #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn { padding:8px 12px 24px 12px !important; gap:2px; }
 #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn::before { left:12px; right:auto; width:20px; bottom:13px; }
 #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn::after, #tab-elnino #enso-view-nav.enso-chain6 > .viewswitch-btn:not(:last-child)::after { content:attr(data-kw); display:block !important; position:absolute; left:38px; right:auto; top:auto; bottom:6px; width:auto; height:auto; background:none !important; font:400 11px/16px 'Geist',sans-serif; color:var(--t2); opacity:1; transform:none; }
@@ -22216,7 +22227,7 @@ function foodInflation(c) {
   return a.food_inflation_pct != null ? { v: Math.round(a.food_inflation_pct * 10) / 10, src: a.food_inflation_source, label: a.food_inflation_label, food: !/all-items/.test(a.food_inflation_label || '') } : null;
 }
 /* An IPC analysis under 60% of the population is a floor, never the country's total (count_scope, scripts/refresh_ipc.py). */
-function ipcPartText(r) { return r && r.count_scope === 'partial' ? 'in the areas analysed (' + Math.round(r.analysis_coverage_ratio * 100) + '% of the population)' : ''; }
+function ipcPartText(r) { return r && r.count_scope === 'partial' ? 'in the areas analysed (home to ' + Math.round(r.analysis_coverage_ratio * 100) + '% of the country)' : ''; }
 function calibrationAnchors(c) {
   if (!c) return {};
   const wb = LIVE.worldbank?.[c.iso] || {};
@@ -24347,7 +24358,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
     const map = L.map(container, {
       center: [22, 10],
       zoom: 2.4,
-      minZoom: 2,
+      minZoom: Math.max(1.5, Math.ceil(4 * Math.log2(Math.max(320, container.clientWidth || 1024) / 256)) / 4),   // one world across, never two
       maxZoom: 6,
       zoomControl: false,
       attributionControl: false,
@@ -36179,7 +36190,7 @@ function _aboutMethodFill(tries) {
     }</tbody></table>
       <ul class="ab-limits" style="margin-top:14px">${li([
         R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
-        flagged.length ? `<b>${tested} of today's ${flagged.length} regions at Raised risk or higher have a tested chance.</b> The others follow written rules on plants, water, heat and frost, with limits per crop. Those stop at Warning, and at Early sign where such readings have not proved themselves.` : '',
+        flagged.length ? `<b>${tested} of today's ${flagged.length} regions at Raised risk or higher have a tested chance.</b> ${flagged.filter(r => !(r.chance && r.chance.tested) && !r.perennial).length} grow seasonal crops without one, and ${flagged.filter(r => !(r.chance && r.chance.tested) && r.perennial).length} grow all year. Those follow written rules on plants, water, heat and frost, with limits per crop, and stop at Warning, and at Early sign where such readings have not proved themselves.` : '',
         'An El Niño raises the level where past harvests of that same crop prove its harm: summer crops in Africa south of 15°S and in northern Brazil.',
         'Forecasts, conflict, floods and prices are shown beside a level. They do not set it. A dated report of a harvest loss of 20% or more, or the EU crop monitor, can move a level one step where our own reading is bad too.'
       ])}</ul>
@@ -42198,13 +42209,13 @@ const COMMODITY_OBSERVED = new Set(['Wheat','Rice','Corn','Soybeans']);
 // importers so the card reads as analysis, not just a price card.
 const COMMODITY_INTERPRETATION = {
   Wheat:      'Egypt, Yemen, Lebanon and Bangladesh still screen as high import-dependency wheat markets.',
-  Rice:       'West African economies (Senegal, Côte d’Ivoire, Nigeria) carry the largest rice import bills relative to GDP.',
+  Rice:       'West African economies (Senegal, Ivory Coast, Nigeria) carry the largest rice import bills relative to GDP.',
   Corn:       'Mexico, Japan, Egypt and South Korea are the most import-dependent on US Gulf-origin maize flows.',
   Soybeans:   'China takes roughly 60% of seaborne soy; downstream feed and edible-oil systems pivot on Brazil and US shipments.',
   'Palm Oil': 'India, China and the EU are the price-takers; Indonesia + Malaysia produce ~85% of global supply.',
   Sugar:      'North Africa and the Middle East run structural sugar deficits sourced from Brazil and India.',
   Coffee:     'Vietnam and Brazil dominate supply; price moves hit smallholder livelihoods across two dozen producers more than consumers.',
-  Cocoa:      'Côte d’Ivoire + Ghana = ~60% of global cocoa; West African harvest weather sets the global chocolate cost base.',
+  Cocoa:      'Ivory Coast + Ghana = ~60% of global cocoa; West African harvest weather sets the global chocolate cost base.',
   Fertilizer: 'India, Brazil and Pakistan run the largest import bills; supply shocks hit yields 1-2 seasons later.',
   Beef:       'Demand growth in Asia and the Middle East drives premium beef imports from Brazil, Australia and the US.',
 };
@@ -45017,7 +45028,7 @@ function fsReportMailHref() {
     return '<b>' + esc(e.title) + '</b><br>' + esc(e.place || nameFor((e.iso3 || [])[0])) + ' · ' + esc(when) + (e.impact ? '<br>' + esc(e.impact) : '') +
       '<br><span style="color:#8b8980">' + (e.checked === false ? 'From the ' + ({ gdacs: 'GDACS', reliefweb: 'ReliefWeb', enso_news: 'El Niño news' }[e.feed] || 'news') + ' wire, picked by rule, not checked by a person. ' +
         (e.enso_link === 'named' ? 'The headline names El Niño; that alone does not show El Niño caused it.' : 'Fits El Niño’s usual pattern here; the feed does not name El Niño.') :
-        e.enso_link === 'attributed' ? 'The source links it to El Niño' : 'Pattern-consistent, not attributed: it fits El Niño’s usual pattern here; no checked source ties it to El Niño') + '</span>' +
+        e.enso_link === 'attributed' ? 'The source links it to El Niño' : 'Fits the usual pattern, cause not shown: it fits El Niño’s usual pattern here; no checked source ties it to El Niño') + '</span>' +
       (check ? '<br><span style="color:#8b8980">' + esc(check) + (win ? ', ' + esc(win) : '') + '.</span>' : '') +
       '<br><span style="color:#8b8980">' + esc([src.publisher, /^\d{4}-\d{2}-\d{2}$/.test(src.date || '') ? isoText(src.date) : src.date].filter(Boolean).join(', ')) + (src.url ? ' · click to open' : '') + '</span>';
   }
@@ -45395,14 +45406,14 @@ function fsReportMailHref() {
       fcSvg = '<path d="M' + F.map(function (q) { return pt(q, 'hi'); }).join(' L') + ' L' + F.slice().reverse().map(function (q) { return pt(q, 'lo'); }).join(' L') + ' Z" fill="rgba(143,177,207,.16)" stroke="none"/>' +
         '<path class="enso-analog-fc" d="M' + F.map(function (q) { return pt(q, 'm'); }).join(' L') + '" fill="none" stroke="#8fb1cf" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>';
       var pkF = fc.reduce(function (a, b) { return b.m > a.m ? b : a; });
-      fcTxt = 'NOAA forecast · ' + esc(seasonMonths(pkF.s)) + ' about ' + (typeof pkF.mlo === 'number' ? num(pkF.mlo, 1) + ' to ' + num(pkF.mhi, 1) : num(pkF.m, 1)) + ' °C';
+      fcTxt = 'NOAA forecast · ' + esc(seasonMonths(pkF.s)) + ' about ' + num(pkF.m, 1) + ' °C (90% range ' + num(pkF.lo, 1) + ' to ' + num(pkF.hi, 1) + ')';
       fcLab = '<span class="enso-analog-fc-lab" style="left:' + Math.min(62, xs(pkF.i) / W * 100).toFixed(2) + '%;top:' + pct(Math.max(top + 8, ys(pkF.hi) - 12)) + '">' + fcTxt + '</span>';
     }
     /* Right-edge HTML labels stay legible where endpoints cluster. */
     var ends = A.events.map(function (ev) {
       var pth = ev.path || [], li = -1; pth.forEach(function (v, i) { if (typeof v === 'number') li = i; });
       var yEnd = li >= 0 ? ys(pth[li]) : bot;
-      return { y: yEnd, yEnd: yEnd, text: ev.label + ' · Dec-Feb ' + num(ev.peak, 2) };
+      return { y: yEnd, yEnd: yEnd, text: ev.label };
     }).sort(function (a, b) { return a.y - b.y; });
     /* The drawing renders at about 0.8 px per unit; 19 units keeps 11px labels apart. */
     for (var k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 19) ends[k].y = ends[k - 1].y + 19;
@@ -46689,9 +46700,9 @@ function fsReportMailHref() {
     var top = RO.slice().sort(function (x, y) { return y.median - x.median; })[0], last = RO[RO.length - 1];
     /* Seasons in month names, as the calendar header reads ("Oct–Dec", "Apr–Jun 2027"). */
     var sName = function (code, label) { var x = T.seasons.filter(function (q) { return q.season === code; })[0], m = x ? String(x.months).split(' ') : [], y = String(label || '').match(/(\d{4})(?:-(\d{2}))?$/);
-      return m.length === 3 ? m[0] + '-' + m[2] + (y ? ' ' + (y[2] ? '20' + y[2] : y[1]) : '') : code; };
+      return m.length === 3 ? m[0] + '-' + m[2] + (y ? ' ' + (y[2] ? '20' + y[2] : y[1]) : '') : code; }, sYear = function (t) { return t.replace(/^(Nov|Dec)-(\w{3}) (\d{4})$/, function (m, a, b, c) { return a + ' ' + (c - 1) + '-' + b + ' ' + c; }); };
     /* 2026-12-16 rebuild: plain words on the open plate; the index (RONI) is named in the notes fold below. */
-    var lead = '<p class="enso-plate-lede">' + (top ? 'On RONI, NOAA’s own index, the middle forecast peaks at ' + num(top.median, 1) + ' °C in ' + esc(sName(top.season, top.label)) + '. RONI takes out the warming of all the tropics, so it reads lower than the chart above.'
+    var lead = '<p class="enso-plate-lede">' + (top ? 'On RONI, NOAA’s own index, the middle forecast peaks at ' + num(top.median, 1) + ' °C in ' + esc(sYear(sName(top.season, top.label))) + '. RONI takes out the warming of all the tropics, so it reads lower than the chart above.'
       : firstNeutral ? 'CPC gives neutral conditions the highest probability in ' + esc(firstNeutral.season) + ' (' + firstNeutral.classes.neutral + '%).' : '') + '</p>';
     /* Forecast blue: the colour the next-twelve-months key uses for forecasts. */
     /* 2026-12-14 redesign: the fill tops out at alpha .5, so light ink keeps 4.5:1 on every cell (dark ink failed mid-range). */
@@ -47548,7 +47559,7 @@ function fsReportMailHref() {
       ['headlines', 'Headlines', '#8b8980', S.showHeadlines], ['elsewhere', 'Rest of the world', '#5d636b', S.showElsewhere], ['responses', 'Responses', '#c9683c', S.showResponses],
       ['asapout', 'Crop warnings now', '#f2efe6', S.showAsapOut], ['satveg', 'Satellite now', '#b5d99c', S.showSatVeg], ['satrain', 'Rain now', '#9ecae1', S.showSatRain], ['ports', 'African ports', '#e6e3da', S.showPorts], ['lanina', 'La Niña lanes', '#5b9bd0', S.showLaNina]];
     /* 2026-12-16 (coordinator, People map: "default view: hazards plus confirmed only"): confirmed impacts are a People-only overlay. */
-    if (S.sub === 'ensolive') overlays.splice(3, 0, ['confirmed', 'Corroborated event reports', '#e0864a', S.showConfirmed !== false]);
+    if (S.sub === 'ensolive') overlays.splice(3, 0, ['confirmed', 'Reported events', '#e0864a', S.showConfirmed !== false]);
     var lens = {
       ensowater: {modes:[], overlays:['lanes', 'ports']},  /* 2026-12-25: a lone 'No land layer' button chose nothing; it stays in All layers */
       ensomoney: {modes:['staple'], overlays:['imports']},
@@ -47788,11 +47799,11 @@ function fsReportMailHref() {
       row(rptsemSvg('hazard', 16, '#9a978d', 'not_assessed', ''), '<b>Pin</b>: hazard') + row(rptsemSvg('hazard', 16, '#d9772f', 'not_assessed', '', true), '<b>Filled pin</b>: its source rates it high or critical') +
       (ensoImpactMarksOn() ? row(rptsemSvg('impact', 16, '#9a978d', 'attributed', ''), '<b>Diamond</b>: observed crop, fishery or food-crisis impact') : '') +
       (S.showResponses ? row(rptsemResponseSvg(16, 'attributed'), '<b>Square</b>: export measure, appeal or anticipatory action') : '') +
-      (S.sub === 'ensolive' && S.showConfirmed !== false ? row('<span class="enso-cf-tab" aria-hidden="true">1 event</span>', '<b>Corroborated</b>: an open event two or more independent publishers report, at its first-named country; its cause is not implied') : '') +
+      (S.sub === 'ensolive' && S.showConfirmed !== false ? row('<span class="enso-cf-tab" aria-hidden="true">1 report</span>', '<b>Reported event</b>: two or more independent publishers report it. The mark stands in the first country named') : '') +
       '<div class="ctr-note rptsem-assignment">Assignment follows the loaded feeds: enso_event_threads and disturbance types supply hazards and crop, fishery or food-crisis impacts' + (S.showResponses ? '; trade_restrictions supplies export measures; enso_situation supplies appeals and anticipatory action' : '') + '. No title wording is used to invent a type.</div></div>';
     var attributionKey = '<div class="enso-legend-block rptsem-attribution-block"><div class="enso-legend-t">El Niño attribution</div>' +
       row(rptsemSvg('hazard', 16, '#9a978d', 'attributed', ''), '<b>Solid border</b>: a checked source names El Niño') +
-      row(rptsemSvg('hazard', 16, '#9a978d', 'pattern_consistent', ''), '<b>Dashed border</b>: Pattern-consistent, not attributed') +
+      row(rptsemSvg('hazard', 16, '#9a978d', 'pattern_consistent', ''), '<b>Dashed border</b>: Fits the usual pattern, cause not shown') +
       '<div class="ctr-note">Hazard and impact borders read enso_recent_events or the thread attribution field. A hazard or impact mark without either outline has not been assessed and makes no attribution claim.' + (S.showResponses ? ' Response squares use a light fill only for the FAO and WFP appeal attributed by its source; export restrictions and WFP anticipatory action remain open and not assessed.' : '') + '</div></div>';
     var types = ['drought', 'flood', 'cyclone', 'weather', 'earthquake'];
     /* r2 2026-12-15 (leftover: Reported legend of 3 rows or fewer): the colour key and the pattern filter move into the
@@ -48307,7 +48318,7 @@ function fsReportMailHref() {
   function namesNino(t) { var a = (t && t.el_nino_attribution) || {}; return a.mentions_in_headlines > 0 && a.status !== 'attributed' && !a.checked_by_person; }
   function reportedQueue() {
     var T = S.evthreads, CAP = 3, now = Date.now();
-    var ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
+    var ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Fits the usual pattern, cause not shown', not_assessed: 'Cause not checked' };
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var day = function (s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(s || '')); return !m ? String(s || '') : m[3] ? (+m[3]) + ' ' + MON[+m[2] - 1] : MON[+m[2] - 1] + ' ' + m[1]; };
     var when = function (s) { var t = Date.parse(s || ''); return isFinite(t) ? t : 0; };
@@ -48351,7 +48362,7 @@ function fsReportMailHref() {
     var nOf = function (st) { return threads.filter(function (t) { return t.state === st; }).length; };
     var quiet = open.filter(function (t) { return t.event_confidence.n_independent < 2 && !t.material; }).length;
     return '<div class="enso-legend-t">Where each report stands</div>' +
-      (T ? sect('confirmed', 'Corroborated, still open', 'From two or more independent publishers.', conf) +
+      (T ? sect('confirmed', 'Reported by several outlets', 'Two or more independent publishers. A report does not prove that El Niño is the cause.', conf) +
         sect('early', 'Early signal', 'One source, but material.', early) : '<p class="enso-rank-note">The event threads did not load.</p>') +
       sect('response', 'Response', 'Export measures, appeals, anticipatory action.', resp) +
       (T ? '<details class="enso-rank-more enso-rq-rule"><summary><span>How rows are sorted, and what is left out</span></summary>' + bulletList([
@@ -48498,7 +48509,7 @@ function fsReportMailHref() {
       gdacs: 'Drought and flood alerts', ipc: 'Food insecurity, IPC 3+', rtfp: 'Food inflation, year on year', sst: 'Sea-surface anomaly',
       none: S.showLanes ? 'Shipping routes El Niño can restrict, and how they run now' : 'No land layer' }[S.mode];
     if (S.sub === 'ensorain' && S.mode === 'rain') title = 'Where El Niño usually shifts rain, and the crop-belt rain now';
-    if (S.sub === 'ensolive' && S.mode === 'none') { title = 'Hazards and corroborated event reports in El Niño countries'; source = 'GDACS · ReliefWeb · FEWS NET · news, checked'; }
+    if (S.sub === 'ensolive' && S.mode === 'none') { title = 'Droughts, floods and reported events in El Niño countries'; source = 'GDACS · ReliefWeb · FEWS NET · news, checked'; }
     if (S.mode === 'crop' && S.cropPick && S.cropPick !== 'best') title = ({ corn: 'Maize', rice: 'Rice', wheat: 'Wheat', soybeans: 'Soybeans' }[S.cropPick] || S.cropPick) + ': fitted yield change';
     var key = {impact:'exp',crop:'model',coverage:'model',harvest27:'outlook'}[S.mode] || S.mode;
     /* RTFP fills and extends market prices with a model, so it is an estimate, not a reading. */
@@ -48513,7 +48524,7 @@ function fsReportMailHref() {
     if (S.mode === 'staple' && stapleView() === 'pays') { title = 'Who has to buy grain elsewhere'; source = 'FoodShield model × USDA trade balances × UN Comtrade buyers'; kind = 'modelled'; }
     if (S.mode === 'rain' || (S.sub === 'ensolive' && S.mode === 'none')) date = (S.alertCounts && S.alertCounts.newest) ? 'newest report ' + stamp(new Date(S.alertCounts.newest)) : 'no reports loaded yet';
     if (S.sub === 'ensolive' && S.mode === 'none') kind = 'reported';
-    if (S.sub === 'ensorain' && S.mode === 'rain') { source = 'Published El Niño rain regions · CHIRPS SPI by crop area'; kind = 'observed'; date = S.satrain && S.satrain.generated_at ? 'rain read ' + isoText(String(S.satrain.generated_at).slice(0, 10)) : stamp(metaDate('rainnow')); }
+    if (S.sub === 'ensorain' && S.mode === 'rain') { source = 'Published El Niño rain regions · CHIRPS SPI by crop area'; kind = 'observed'; date = S.satrain && (S.satrain.data_date || S.satrain.as_of || S.satrain.generated_at) ? 'rain to ' + isoText(String(S.satrain.data_date || S.satrain.as_of || S.satrain.generated_at).slice(0, 10)) : stamp(metaDate('rainnow')); }
     var sc = S.mode === 'sst' && sstScene();
     if (sc && sc.view !== 'now') { title = sc.title; source = sc.source; date = sc.date; if (sc.view === 'outlook') kind = 'modelled'; }
     /* 2026-09-29 round 2 (owner: "smtn better than Sea and rain, last 7 days"): the title names both fields and the
@@ -49599,7 +49610,7 @@ function fsReportMailHref() {
     areas.forEach(function (r) {
       var off = isOff(r), same = rain && r.cell ? also[r.cell.index] || [] : [], when = isoText(r.as_of || r.data_date || '');
       var fig = veg ? 'VHI ' + Math.round(r.vhi) + ', week to ' + when + ' · NOAA STAR vegetation health, 4 km cropland' : '30-day SPI ' + (r.d30 && typeof r.d30.spi === 'number' ? num(r.d30.spi, 1) : 'n/a') + ', to ' + when + ' · CHIRPS v3, satellite and gauge';
-      var m = L.marker([r.lat, r.lon], { keyboard: false, ensoSource: 'sat', zIndexOffset: -1000 * ((rank[r.class] || 0) + 4 + (off ? 10 : 0)), icon: L.divIcon({ className: 'enso-sat-mark' + (veg ? '' : ' is-rain') + (off ? ' is-off' : '') + (r.class === 'near_normal' ? ' is-quiet' : ''), iconSize: [11, 11], iconAnchor: [5.5, 5.5],
+      var m = L.marker([r.lat, r.lon], { keyboard: false, ensoSource: 'sat', zIndexOffset: -1000 * ((rank[r.class] || 0) + 4 + (off ? 10 : 0)), icon: L.divIcon({ className: 'enso-sat-mark' + (veg ? '' : ' is-rain') + (off ? ' is-off' : '') + (r.class === 'near_normal' ? ' is-quiet' : '') + (veg && r.vhi >= 40 ? ' is-fine' : ''), iconSize: [11, 11], iconAnchor: [5.5, 5.5],
         html: '<i style="background:' + esc((rain && RAIN_INK[r.class]) || r.colour) + '"></i>' }) });
       m.bindTooltip('<b>' + esc(nameFor(r.iso)) + ' ' + esc(cropName(r.crop)) + '</b> · ' + esc(r.class_label || r.class) + '<br>' + esc(r.meaning || r.area || '') + (same.length ? '<br><small>Same rain cell: ' + esc(same.slice(0, 5).join(', ') + (same.length > 5 ? ' +' + (same.length - 5) : '')) + '</small>' : '') + '<br><small>Observed · ' + esc(fig) + '</small><br><small>Click: satellite report on the main map</small>', { direction: 'top', opacity: .96, offset: [0, -4] });
       /* 2026-12-15 (owner: "links to the satellite data"): a mark opens that area's satellite report, as the row chips do. */
@@ -50412,8 +50423,8 @@ function fsReportMailHref() {
       /* Harvests: the modelled 2027 change is a strong hatch (wash + heavy line), a published effect with no fitted
          signal a light one (thin line, no wash), so the two never read as the same claim. */
       [['ensoModFall', [['#c9773a', 0]], 45, .3, 2.6, 1], ['ensoModRise', [['#4f9fa8', 0]], -45, .3, 2.6, 1],
-       ['ensoPubFall', [['#c9773a', 0]], 45, 0, 1.1, .6], ['ensoPubRise', [['#4f9fa8', 0]], -45, 0, 1.1, .6], ['ensoPubMixed', [['#c9773a', 0], ['#4f9fa8', 90]], 45, 0, 1.1, .6]].forEach(function (p) {
-        var pat = document.createElementNS(ns, 'pattern'), sz = p[5] === 1 ? 5 : 7;
+       ['ensoPubFall', [['#c9773a', 0]], 45, .26, 1.6, .9], ['ensoPubRise', [['#4f9fa8', 0]], -45, .26, 1.6, .9], ['ensoPubMixed', [['#c9773a', 0], ['#4f9fa8', 90]], 45, .16, 1.4, .8]].forEach(function (p) {
+        var pat = document.createElementNS(ns, 'pattern'), sz = p[5] === 1 ? 5 : 6;
         pat.setAttribute('id', p[0]); pat.setAttribute('width', sz); pat.setAttribute('height', sz);
         pat.setAttribute('patternUnits', 'userSpaceOnUse'); pat.setAttribute('patternTransform', 'rotate(' + p[2] + ')');
         if (p[3]) { var bg = document.createElementNS(ns, 'rect'); bg.setAttribute('width', sz); bg.setAttribute('height', sz); bg.setAttribute('fill', p[1][0][0]); bg.setAttribute('fill-opacity', p[3]); pat.appendChild(bg); }
@@ -50611,6 +50622,13 @@ function fsReportMailHref() {
     var bar = document.getElementById('enso-view-nav');
     if (!bar || bar._ensoKeys) return;
     bar._ensoKeys = true;
+    /* The step bar drops to its names while the page is scrolled (CSS .is-slim); --cut gives back the height it loses. */
+    document.addEventListener('scroll', function (e) {
+      var sc = e.target === document ? document.scrollingElement : e.target; if (!sc || !sc.contains(bar) || !bar.offsetHeight) return;
+      var on = sc.scrollTop > (bar.classList.contains('is-slim') ? 60 : 120); if (on === bar.classList.contains('is-slim')) return;
+      var h = bar.offsetHeight; bar.style.removeProperty('--cut'); bar.classList.toggle('is-slim', on);
+      if (on) bar.style.setProperty('--cut', (h - bar.offsetHeight) + 'px');
+    }, { capture: true, passive: true });
     bar.addEventListener('keydown', function (e) {
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
       var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
@@ -51141,7 +51159,7 @@ function fsReportMailHref() {
     Object.keys(by).forEach(function (iso) {
       var ll = centroidOf(iso) || (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]); if (!ll) return;
       var ts = by[iso];
-      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + ts.length + (ts.length === 1 ? ' event' : ' events') + '</span>', iconSize: null, iconAnchor: [-9, 19] });   /* a count on the upper right corner of the country's mark */
+      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + ts.length + (ts.length === 1 ? ' report' : ' reports') + '</span>', iconSize: null, iconAnchor: [-9, 19] });   /* a count on the upper right corner of the country's mark */
       var m = L.marker(ll, { icon: icon, keyboard: true, zIndexOffset: 1000, ensoSource: 'threads', ensoIso: iso, alt: nameFor(iso) + ': ' + ts.length + ' corroborated event report' + (ts.length === 1 ? '' : 's') });
       m.bindTooltip('<b>' + esc(nameFor(iso)) + '</b>' + ts.slice(0, 4).map(function (t) { return '<div style="margin:3px 0;max-width:320px;white-space:normal;">' + esc(t.title) + ((t.iso3 || []).length > 1 ? ' (' + esc(t.iso3.map(nameFor).join(', ')) + ')' : '') + ' <span style="color:#8b8980">' + t.event_confidence.n_independent + ' publishers, last ' + esc(isoText(String(t.last_dated_report || '').slice(0, 10))) + '</span></div>'; }).join('') + '<div style="margin-top:5px;color:#8b8980">Confirmed: two or more independent publishers. Reported, not measured.</div>', { direction: 'top', opacity: .97 });
       m.on('click', function () { selectCountry(iso, { fly: false }); });
@@ -52190,7 +52208,7 @@ function fsReportMailHref() {
     var state = function (ln, now) {
       if (now) return ['is-cut', 'Open, with limits'];
       var pw = laneStatus(ln), t = pw && pw.transits_per_day, b = pw && pw.baseline_transits_per_day, k = t && typeof t.dry_bulk === 'number' ? 'dry_bulk' : 'total', p = t && b && b[k] ? t[k] / b[k] - 1 : null;
-      return p == null || isNaN(p) ? ['is-no', 'No reading now'] : p < -.15 ? ['is-cut', 'Fewer ships'] : ['is-ok', 'Traffic near normal'];
+      return p == null || isNaN(p) ? ['is-no', 'No normal range to compare'] : p < -.15 ? ['is-cut', 'Fewer ships'] : ['is-ok', 'Traffic near normal'];
     };
     var lrow = function (x, now) {
       var ln = x.ln, parts = laneNowParts(ln), outs = bulletsOf(x.v.text), when = stamp(metaDate(ln.portwatch_key ? 'portwatch' : 'gauges'));
@@ -52617,7 +52635,7 @@ function fsReportMailHref() {
       if (pdG.next != null && fT) labs2 += '<circle cx="' + f1(X2(fT)) + '" cy="' + f1(Y2(pdG.next)) + '" r="3.5" fill="#e0864a"/>' + tx(X2(fT) + 8, Y2(pdG.next) + 16, pdG.next.toFixed(1) + ' ft from ' + esc(isoText(pdG.from).replace(/ \d{4}$/, '')) + (pdG.adv ? ' · ' + esc(pdG.adv) : ''), '', '#f0a570', ' is-halo');
       if (!small) labs2 += tx(SW - r + 10, Y2(pdG.next != null ? pdG.next : pdG.now) + 4, 'Canal limit, official', '', '#ebe9e2');
       if (PD.length && !small) labs2 += tx(SW - r + 10, Y2(PD[PD.length - 1].neopanamax_draft_ft) + 18, 'Canal projection, modelled', '', '#b6b8be');
-      return '<div class="enso-draft-strip"><p class="enso-draft-t">Neopanamax draft limit, ft' + (small ? '<br>Solid: Canal limit, official' + (PD.length ? '. Dashed: Canal projection, modelled' : '') : '') + '</p><svg class="enso-hw enso-draft-svg" viewBox="0 0 ' + SW + ' ' + SH + '" role="img" aria-label="' + esc('Neopanamax draft limit: ' + (pdG.now != null ? pdG.now.toFixed(1) + ' ft now' : '') + (pdG.next != null ? ', ' + pdG.next.toFixed(1) + ' ft from ' + isoText(pdG.from) : '') + (PD.length ? '; the Canal projection implies ' + PD[PD.length - 1].neopanamax_draft_ft.toFixed(1) + ' ft by ' + isoText(PD[PD.length - 1].date) : '')) + '">' + g +
+      return '<div class="enso-draft-strip"><p class="enso-draft-t">How deep the largest ships may lie, ft. The official limit applies' + (small ? '<br>Solid: Canal limit, official' + (PD.length ? '. Dashed: Canal projection, modelled' : '') : '') + '</p><svg class="enso-hw enso-draft-svg" viewBox="0 0 ' + SW + ' ' + SH + '" role="img" aria-label="' + esc('Neopanamax draft limit: ' + (pdG.now != null ? pdG.now.toFixed(1) + ' ft now' : '') + (pdG.next != null ? ', ' + pdG.next.toFixed(1) + ' ft from ' + isoText(pdG.from) : '') + (PD.length ? '; the Canal projection implies ' + PD[PD.length - 1].neopanamax_draft_ft.toFixed(1) + ' ft by ' + isoText(PD[PD.length - 1].date) : '')) + '">' + g +
         (proj ? '<path d="' + proj + '" fill="none" stroke="#b6b8be" stroke-width="1.4" stroke-dasharray="5 4"/>' : '') +
         '<path d="' + off + '" fill="none" stroke="#ebe9e2" stroke-width="2.2"/>' +
         '<line x1="' + f1(X2(tN)) + '" x2="' + f1(X2(tN)) + '" y1="' + (t - 4) + '" y2="' + (SH - b) + '" stroke="#e0864a" stroke-opacity=".7"/>' + tx(X2(tN), t - 6, 'today', 'middle', '#e0864a') + labs2 + '</svg></div>';
@@ -53230,6 +53248,11 @@ function fsReportMailHref() {
   function needRows() {
     return ((foodRailNodes() || {}).ipcR || []).map(function (x) { var f = ipcRow(x.iso) || {}; return { iso: x.iso, name: nameFor(x.iso), n: x.c, pct: f.phase3plus_pct, period: ipcPeriodText(f.period), ended: ipcEnded(x.iso) }; }).filter(function (r) { return r.n > 0 && typeof r.pct === 'number' && !ipcPartText(ipcRow(r.iso)); });
   }
+  /* Countries analysed only in part (Mozambique: 23% of its people): named under the table, never ranked in it. */
+  function needPart() {
+    return ((foodRailNodes() || {}).ipcR || []).map(function (x) { var f = ipcRow(x.iso) || {}; return { name: nameFor(x.iso), n: x.c, all: f.assessed_population, cov: f.analysis_coverage_ratio, skip: !ipcPartText(ipcRow(x.iso)) || ipcEnded(x.iso) }; })
+      .filter(function (r) { return !r.skip && r.n > 0 && r.all > 0 && r.cov > 0; }).map(function (r) { return r.name + ' ' + ipcM(r.n) + ' of ' + ipcM(r.all) + ' people analysed (' + Math.round(r.cov * 100) + '% of the country)'; });
+  }
   function ipcM(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' m' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(Math.round(n)); }
   function ipcRow(iso) { var f = (S.ipc || {})[iso]; return f && typeof f.phase3plus_pct === 'number' ? f : null; }
   function ipcLine(iso) {
@@ -53757,13 +53780,14 @@ function fsReportMailHref() {
     /* 2026-12-14: an open-ended measure whose last confirmation is older than 90 days is not claimed as in force today. */
     var unconfirmed = function (r) { var c = r.confirmed_date ? Date.parse(r.confirmed_date + 'T00:00:00Z') : NaN; return !r.ends_date && !r.lifted_date && !isNaN(c) && todayUtc - c > 90 * day; };
     var nextOf = function (r) { return live.filter(function (q) { return q !== r && laterR(q) && q.iso === r.iso && q.commodity === r.commodity; })[0]; };   /* a decided extension belongs to the row it extends */
+    var rcheck = function () { var v = ((S.meta || {}).restrictions || {}).reviewed_at; return v ? new Date(v + 'T00:00:00Z') : metaDate('restrictions'); };   /* the day the table was last checked by hand */
     var policyRow = function (r) {
       var ends = daysLeft(r);
-      var when = r.lifted_date ? 'lifted ' + esc(fmtDate(r.lifted_date)) : ends != null ? (ends >= 0 ? 'ends ' + esc(fmtDate(r.ends_date)) + ' <b>' + ends + ' day' + (ends === 1 ? '' : 's') + '</b>' : 'ended ' + esc(fmtDate(r.ends_date)) + (lapsedR(r) ? ' · <b>check for an extension</b>' : '')) : (r.status === 'historical' ? 'window closed' : 'no end date' + (r.confirmed_date ? '<span class="enso-live-sub">last confirmed ' + esc(fmtDate(r.confirmed_date)) + (staleR(r) ? '; <b>not reconfirmed in 90 days</b>' : '') + '</span>' : ''));
+      var when = r.lifted_date ? 'lifted ' + esc(fmtDate(r.lifted_date)) : ends != null ? (ends >= 0 && nextOf(r) ? 'until ' + esc(fmtDate(nextOf(r).ends_date)) : ends >= 0 ? 'ends ' + esc(fmtDate(r.ends_date)) + ' <b>' + ends + ' day' + (ends === 1 ? '' : 's') + '</b>' : 'ended ' + esc(fmtDate(r.ends_date)) + (lapsedR(r) ? ' · <b>check for an extension</b>' : '')) : (r.status === 'historical' ? 'window closed' : 'no end date' + (r.confirmed_date ? '<span class="enso-live-sub">last confirmed ' + esc(fmtDate(r.confirmed_date)) + (staleR(r) ? '; <b>not reconfirmed in 90 days</b>' : '') + '</span>' : ''));
       if (laterR(r)) when = '<b>starts ' + esc(fmtDate(r.effective_date)) + '</b>' + (r.ends_date ? ', to ' + esc(fmtDate(r.ends_date)) : '');
       if (!r.lifted_date && nextStepText(r)) when += '<span class="enso-live-sub">' + esc(nextStepText(r)) + '</span>';
       return '<tr><th scope="row"><button type="button" data-map-country="' + esc(r.iso) + '">' + esc(r.country) + '</button></th><td>' + (typeof fsCropLink === 'function' ? fsCropLink(r.commodity) : esc(r.commodity)) + '</td><td>' + esc(r.measure) + '</td>' +
-        '<td class="enso-ol-v">' + when + (nextOf(r) ? '<span class="enso-live-sub">extended to ' + esc(fmtDate(nextOf(r).ends_date)) + ', <a href="' + esc(safeUrl(nextOf(r).source_url)) + '" target="_blank" rel="noopener">decision of ' + esc(fmtDate(nextOf(r).announced_date)) + '</a></span>' : ends != null && ends >= 0 && ends < 14 ? '<span class="enso-live-sub">No extension on record, checked ' + esc(stamp(metaDate('restrictions'))) + '.</span>' : '') + '</td>' +
+        '<td class="enso-ol-v">' + when + (nextOf(r) ? '<span class="enso-live-sub">extended past ' + esc(fmtDate(r.ends_date)) + ', <a href="' + esc(safeUrl(nextOf(r).source_url)) + '" target="_blank" rel="noopener">decision of ' + esc(fmtDate(nextOf(r).announced_date)) + '</a></span>' : ends != null && ends >= 0 && ends < 14 ? '<span class="enso-live-sub">No extension on record, checked ' + esc(stamp(rcheck())) + '.</span>' : '') + '</td>' +
         '<td>' + (r.source_url ? '<a href="' + esc(safeUrl(r.source_url)) + '" target="_blank" rel="noopener">' + esc(String(r.source_name || 'source').split(',')[0]) + '</a>' : esc(String(r.source_name || '').split(',')[0])) + (r.status && r.status !== 'official' ? '<span class="enso-live-sub">' + esc(r.status) + '</span>' : '') + '</td></tr>';
     };
     /* New measures reach the wire before they reach this hand-checked table: headlines about export
@@ -53779,7 +53803,7 @@ function fsReportMailHref() {
     })();
     /* "In force" counts only measures still inside their window; one past its end date is listed as lapsed (extension not verified). */
     var later = live.filter(function (r) { return laterR(r) && !live.some(function (q) { return nextOf(q) === r; }); }), oldConf = live.filter(staleR), liveNow = live.filter(inForceRule), lapsed = live.filter(lapsedR);
-    var soon = liveNow.filter(function (r) { return r.ends_date && daysLeft(r) >= 0; })[0];
+    var soon = liveNow.filter(function (r) { return r.ends_date && daysLeft(r) >= 0 && !nextOf(r); })[0];   /* a measure already extended does not end on its first date */
     var noEnd = liveNow.filter(function (r) { return !r.ends_date; });
     /* 2026-10-01 (R4): this is the Responses plate of the queue, so its lede also counts the appeal and triggered action. */
     var aaN = ((wfp.aa_triggered || {}).iso3 || []).length, apN = (appeal.priority_iso3 || []).length;
@@ -53809,7 +53833,7 @@ function fsReportMailHref() {
     var policyLede = '<p class="enso-plate-lede"><b>' + esc(liveNow.length) + ' export measure' + (liveNow.length === 1 ? ' is' : 's are') + ' confirmed in force today</b>' +
       (nextPolicy ? '; ' + peopleCountry(nextPolicy.r.iso) + ' ' + peopleCrop(nextPolicy.r.commodity) + ' ' + esc(nextPolicy.label) + ' on ' + esc(fmtDate(nextPolicy.date)) : '; no next change date is recorded') + '.' + (later.length ? ' Not counted yet: ' + later.map(function (r) { return peopleCountry(r.iso) + ' ' + peopleCrop(r.commodity); }).join(', ') + ', which ' + (later.length === 1 ? 'starts' : 'start') + ' later.' : '') + (oldConf.length ? ' ' + oldConf.map(function (r) { return peopleCountry(r.iso) + ' ' + peopleCrop(r.commodity); }).join(', ') + ' is listed too, but nobody has reconfirmed it in 90 days, so it is not counted.' : '') + '</p>';
     var policyPlate = '<figure class="enso-plate is-published enso-policy-plate" data-kind="published">' +
-      plateHead('Export limits', 'Government notices and wire reports, each checked by hand', stamp(metaDate('restrictions')), 'published') +
+      plateHead('Export limits', 'Government notices and wire reports, each checked by hand', stamp(rcheck()), 'published') +
       '<div class="plate-body">' + policyLede + (live.length ? '<div class="hit-scroll"><table class="enso-live-table enso-policy-t"><thead><tr><th scope="col">Country</th><th scope="col">Crop</th><th scope="col">Measure</th><th scope="col">Until</th><th scope="col">Source</th></tr></thead><tbody>' + live.filter(function (r) { return !live.some(function (q) { return nextOf(q) === r; }); }).map(policyRow).join('') + '</tbody></table></div>' : '') + reviewDue('restrictions', 14) +
       (watchHits.length ? '<details class="enso-ol-more enso-news-watch"><summary><span>' + watchHits.length + (watchHits.length === 1 ? ' headline' : ' headlines') + ' not yet checked</span></summary>' + bulletList(watchHits.map(function (rec) { var x = rec.x; return '<a href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a> <span class="enso-live-src">' + esc(x.source || '') + (x.published_at ? ', ' + esc(ago(x.published_at) || '') : '') + '</span>'; })) + '</details>' : '') +
       (past.length ? '<details class="enso-ol-more"><summary><span>' + past.length + ' earlier measures on record</span></summary><table class="enso-live-table"><tbody>' + past.map(policyRow).join('') + '</tbody></table></details>' : '') +
@@ -54113,7 +54137,7 @@ function fsReportMailHref() {
              silent 196 days, was counted); stale and resolved ones sort last, into the fold, and stay listed. */
           isOpen = function (t) { return t.state !== 'stale' && t.state !== 'resolved'; },
           matT = shownT.filter(function (t) { return t.event_confidence.n_independent < 2; }).sort(function (a, b) { return ((isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0)) || b.material_because.length - a.material_because.length || (a.last_dated_report < b.last_dated_report ? 1 : -1); });
-      var ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
+      var ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Fits the usual pattern, cause not shown', not_assessed: 'Cause not checked' };
       var ATT_T = { attributed: 'A person has checked that the cited source ties this event to El Niño.', pattern_consistent: 'Fits the known El Niño pattern for this place and season; no checked source ties it to El Niño.', not_assessed: 'Nobody has assessed a link to El Niño.' };
       var CONF = { low: 'One source', medium: 'Corroborated', high: 'Cross-checked' };
       var STATE = { new: 'New', active: 'Active', confirmed: 'Confirmed', worsening: 'Worsening', easing: 'Easing', stale: 'Stale', resolved: 'Resolved' };
@@ -54221,7 +54245,7 @@ function fsReportMailHref() {
     /* One sentence under the map: the agencies' forward caseload, from the checked situation file. */
     /* 2026-09-28: the WFP caseload leads the lens heading's bullets now, so the lead slot stays empty. */
     /* 2026-12-24: the slot answers where need is highest: IPC analyses still running, ranked, with WFP's regional additions. */
-    if (leadEl) leadEl.innerHTML = window.EnsoAnswers ? EnsoAnswers.needFigure(needRows(), Object.assign({ date_text: stamp(new Date(wfp.date)) }, wfp), function (t, u) { return plateHead(t, u, stamp(metaDate('ipc')), 'reported'); }) : '';
+    if (leadEl) leadEl.innerHTML = window.EnsoAnswers ? EnsoAnswers.needFigure(needRows(), Object.assign({ date_text: stamp(new Date(wfp.date)), partial: needPart() }, wfp), function (t, u) { return plateHead(t, u, stamp(metaDate('ipc')), 'reported'); }) : '';
     /* 2026-10-01 (R4): the lens follows the status queue: confirmed impacts, responses, early signals, then the reporting
        feed. The long country ledger is one fold at the end; the past humanitarian record follows it (renderPeople). */
     var ledgerFold = '<details class="enso-rq-tailfold enso-rq-ledger-fold"><summary><span>Country ledger: crops, hazards and people in IPC Phase 3+, ' + ledger.length + ' countries</span></summary>' + ledgerPlate + '</details>';
@@ -54552,7 +54576,7 @@ function fsReportMailHref() {
   /* What that rain means for the harvest. Early sign, Warning and Alert come from the crop feed; this only reads the rain. */
   function beltMeans(x) {
     var n = beltNow(x), h = beltHarvest(x), hv = h ? h.crop + ' harvest ' + h.txt + (h.start <= Date.now() ? ', under way' : '') : '', L = lvReady() ? beltLevels(x) : {}, flag = L.alert || L.warning, t;
-    if (beltCrops(x)[0] === 'oil_palm') t = 'A dry spell now would cut palm fruit about a year later';
+    if (beltCrops(x)[0] === 'oil_palm') t = n && n.dir < 0 ? 'Dry weather now cuts palm fruit about a year later' : 'No dry spell now';
     else if (!n) t = '';
     else if (x.e < 0) t = n.dir < 0 ? 'A smaller crop is possible if it stays dry' : n.dir > 0 ? 'The usual dry weather has not come' : flag ? 'Rain is near normal over the belt, but part of the crop is short of water' : 'No rain shortage yet';
     else t = n.dir > 0 ? 'Extra rain usually helps yield; low fields can flood' : flag ? 'The usual extra rain has not come, and part of the crop is short of water' : 'The usual extra rain has not come';
@@ -54587,10 +54611,10 @@ function fsReportMailHref() {
       var vs = SS.slice(at + 1).map(function (q) { var m = String(q.months).split(' '); return { w: m[0] + '-' + m[2], p: (q.classes || {})['very strong El Niño'] }; }).filter(function (q) { return q.p >= 5; }).slice(0, 2), ln = laNinaNext();
       if (co && vs.length) facts.push({ k: 'fc', w: vs[0].w, b: vs[0].p + '% odds it stays very strong', t: vs[1] ? vs[1].p + '% for ' + vs[1].w + '.' : '', d: pubd });
       var ir = ((S.bulletins && (S.bulletins.bulletins || S.bulletins)) || []).filter(function (q) { return q && q.probs && q.probs.el_nino; })[0], irp = ir && FF.fade && ir.probs.el_nino[String(FF.fade.when).split(' ')[0]];
-      if (FF.fade) facts.push(typeof irp === 'number' && irp >= 50 ? { k: 'fc', w: stNoYear(FF.fade.when), b: 'Over, or still going?', t: 'NOAA: ' + FF.fade.pct + '% odds it is over. IRI: ' + irp + '% odds it is still on. NOAA first takes out the warming of all the tropics.', d: pubd + '; IRI, ' + stNoYear(stDay(ir.published)) } : { k: 'fc', w: stNoYear(FF.fade.when), b: FF.fade.pct + '% odds it is over', t: '', d: pubd });
+      if (FF.fade) facts.push(typeof irp === 'number' && irp >= 50 ? { k: 'fc', w: stNoYear(FF.fade.when), b: 'Forecasters disagree on when it ends', t: 'NOAA: ' + FF.fade.pct + '% odds it is over by then. IRI: ' + irp + '% odds it is still on. NOAA counts only warming beyond that of all the tropics, so its El Niño ends sooner.', d: pubd + '; IRI, ' + (ir.date_precision === 'month' ? stDay(ir.published).replace(/^\d+ /, '') : stNoYear(stDay(ir.published))) } : { k: 'fc', w: stNoYear(FF.fade.when), b: FF.fade.pct + '% odds it is over', t: '', d: pubd });
       if (co && ln) facts.push({ k: 'fc', w: ln.w, b: ln.a + '% odds of La Niña', t: 'Dry and wet places then tend to swap.', d: pubd });
       if (head) F.lead.elnino = { h: head, time: facts, next: /NOAA updates/ };
-      if (cls) F.chain.elnino = FF.fade && strong && phase ? { s: phase.charAt(0).toUpperCase() + phase.slice(1), n: 'NOAA: neutral by ' + stNoYear(FF.fade.when), k: 'fc' } : { s: cls, n: co ? co.very + ' odds very strong' : '', k: 'obs' };
+      if (cls) F.chain.elnino = FF.fade && strong && phase ? { s: phase.charAt(0).toUpperCase() + phase.slice(1), n: FF.fade.pct + '% odds it ends by ' + stNoYear(FF.fade.when), k: 'fc' } : { s: cls, n: co ? co.very + ' odds very strong' : '', k: 'obs' };
     } catch (e) {}
     try {
       /* The strip, this lead and the Rain table read the same belts (rainBelts); nothing until the crop areas load. */
@@ -54638,8 +54662,8 @@ function fsReportMailHref() {
         if (top) {
           var same = PC.filter(function (x) { return x.fall && x.crop === top.crop; }).slice(0, 2), africa = same.every(function (x) { return /^(ZAF|ZWE|ZMB|MOZ|MWI|BWA|NAM|LSO|SWZ|AGO)$/.test(x.f.iso); });
           F.lead.ensoharvest = { h: (africa ? 'Southern African ' + top.crop : stPoss(nameFor(top.f.iso)) + ' ' + top.crop) + ' is most exposed: ' + stPoss(nameFor(top.f.iso)) + ' harvest fell below trend after ' + top.b.el_nino_below + ' of ' + top.b.el_nino_harvests + ' El Niños, against ' + top.b.other_below + ' of ' + top.b.other_harvests + ' other years',
-            pts: same.slice(1).map(function (x) { return { k: 'obs', d: 'FAOSTAT yields since 1961; NOAA winters', t: '<b>' + esc(nameFor(x.f.iso)) + ':</b> ' + x.b.el_nino_below + ' of ' + x.b.el_nino_harvests + ' after El Niño, against ' + x.b.other_below + ' of ' + x.b.other_harvests + ' other years.' }; }).concat([
-              { k: 'obs', d: '', t: 'It does not happen every time: ' + esc(stPoss(nameFor(top.f.iso))) + ' harvest held up in ' + stAnd(top.b.years_not_below.map(String)) + '. We picked harvests that move with El Niño, so these counts flatter the link.' },
+            pts: same.slice(1).map(function (x) { return { k: 'obs', d: 'FAOSTAT yields since 1961; NOAA winters', t: '<b>' + esc(nameFor(x.f.iso) + ' ' + x.crop) + ':</b> below trend after ' + x.b.el_nino_below + ' of ' + x.b.el_nino_harvests + ' El Niños, against ' + x.b.other_below + ' of ' + x.b.other_harvests + ' other years.' }; }).concat([
+              { k: 'obs', d: '', t: 'It does not happen every time: ' + esc(stPoss(nameFor(top.f.iso))) + ' harvest held up in ' + stAnd(top.b.years_not_below.map(String)) + '. We chose these crops because they react to El Niño, so the real link is probably weaker.' },
               { k: 'mod', d: '', t: '<b>No loss figure for 2027:</b> on past winters our model did not reliably beat "no effect".' }], next45() || []),
             next: /southern Africa/ };
           F.chain.ensoharvest = { s: nameFor(top.f.iso) + ' ' + top.crop, n: 'below trend in ' + top.b.el_nino_below + ' of ' + top.b.el_nino_harvests + ' El Niños', k: 'past' };
@@ -54662,21 +54686,21 @@ function fsReportMailHref() {
         sn.unshift({ k: 'obs', d: 'IMF PortWatch, ' + pm.record.window_days + ' days to ' + stNoYear(stDay(pm.record.latest_date)), t: '<b>' + pm.dry.toFixed(1) + ' dry-bulk ships a day</b> (grain, ore, coal): ' + us + Math.abs(Math.round(pm.pct)) + '% ' + (pm.pct < 0 ? 'under' : 'over') + ' a year ago.' + (pm.pct < 0 && ch != null && ch <= -10 ? ' The fall began before the limits.' : '') });
       }
       var wh = lensHeadline('ensowater'), upx = function (v) { return (v < 0 ? 'down ' : 'up ') + Math.abs(Math.round(v)) + '%'; };
-      if (fr) sn.push({ k: 'obs', d: 'USDA, ' + fr.month, t: '<b>US Gulf-Japan grain freight is ' + upx(fr.gulfPct) + ' in a year.</b> That is $' + Math.abs(fr.up).toFixed(2) + ' per MT; the Pacific Northwest route, which avoids the canal, is ' + upx(fr.pnwPct) + ' ($' + Math.abs(fr.upPnw).toFixed(2) + '). These averages cannot show what part is the canal.' });
+      if (fr) sn.push({ k: 'obs', d: 'USDA, ' + fr.month, t: '<b>Grain freight from the US Gulf to Japan is $' + fr.gulf.toFixed(2) + ' per MT</b>, ' + upx(fr.gulfPct) + ' in a year. The Pacific Northwest route, which avoids the canal, is $' + fr.pnw.toFixed(2) + ', ' + upx(fr.pnwPct) + '. These prices cannot show what part is the canal.' });
       if (wh) F.lead.ensowater = { h: wh, pts: sn, next: /Panama Canal/ };
       if (pd && (pd.next != null || pd.now != null)) F.chain.ensowater = pd.next != null ? { s: 'Canal limit cut', n: pd.next.toFixed(1).replace(/\.0$/, '') + ' ft from ' + stNoYear(stDay(pd.from)), k: 'obs' } : { s: 'Canal limit', n: pd.now.toFixed(1).replace(/\.0$/, '') + ' ft now', k: 'obs' };
     } catch (e) {}
     try {
       var pst = priceStatus(), PT = pst && S.priceTally, up = PT && PT.n ? PT.up : null, nn = PT && PT.n ? PT.n : null;
       var pn = [], PC = S.priceCounts;
-      if (up != null) pn.push({ k: 'obs', d: 'FAO GIEWS, after inflation', t: '<b>' + up + ' of ' + nn + '</b> southern African staples cost at least 3% more than in March.' + (PC && PC.n ? (PC.above ? ' ' + PC.above + ' of ' + PC.n + ' markets are above their range in years without El Niño.' : ' All ' + PC.n + ' markets with enough history are inside ' + (PC.below ? 'or under ' : '') + 'their range in years without El Niño.') : '') });
+      if (up != null) pn.push({ k: 'obs', d: 'FAO GIEWS, after inflation', t: '<b>' + up + ' of ' + nn + '</b> southern African staples cost at least 3% more than in March.' + (PC && PC.n ? (PC.above ? ' ' + PC.above + ' of ' + PC.n + ' markets are above what normal years show.' : ' None of the ' + PC.n + ' that can be tested has risen more than in normal years.') : '') });
       /* What 2015-16 did: the median at this same stage, then its later peak, from the same markets. */
       (function () {
         var A = S.panalog || {}, Q = (A.summary || {})['2015-16'], v = []; if (!Q || typeof Q.median_peak_pct !== 'number') return;
         (A.countries || []).forEach(function (c) { var cur = ((c.events || {})['2026-27'] || []).slice(-1)[0], p = cur && ((c.events || {})['2015-16'] || []).filter(function (q) { return q[0] === cur[0]; })[0]; if (p) v.push(p[1] - 100); });
         if (!v.length) return; v.sort(function (a, b) { return a - b; });
         var md = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2, pm0 = String(Q.peak_month || '').split('-'), d = new Date(Date.UTC(+pm0[0], +pm0[1] - 1 + (Q.median_peak_k || 0), 1));
-        pn.push({ k: 'obs', d: 'FAO GIEWS, ' + Q.n + ' markets', t: 'In 2015-16 the median rise was ' + num(md, 1).replace(/^[+-]0\.0$/, '0.0') + '% at this stage and <b>' + poutPct(Q.median_peak_pct) + '</b> at the peak, around ' + monTxt(d.getUTCFullYear() * 12 + d.getUTCMonth()) + '.' });
+        pn.push({ k: 'obs', d: 'FAO GIEWS, ' + Q.n + ' markets', t: 'In 2015-16 the middle market ' + (Math.abs(md) < 1 ? 'had not moved' : 'was ' + (md < 0 ? 'down ' : 'up ') + Math.abs(md).toFixed(0) + '%') + ' at this stage. It later peaked <b>' + Math.round(Q.median_peak_pct) + '% higher</b>, around ' + monTxt(d.getUTCFullYear() * 12 + d.getUTCMonth()) + '.' });
       })();
       var mh = lensHeadline('ensomoney');
       var pnow = poutRows().filter(function (r) { return typeof poutVal(r, 'now') === 'number'; }), ptop = pnow.slice().sort(function (a, b) { return poutVal(b, 'now') - poutVal(a, 'now'); })[0];
@@ -54688,15 +54712,14 @@ function fsReportMailHref() {
         pn.push({ k: 'obs', d: 'World Bank, ' + monTxt(+m0.slice(0, 4) * 12 + +m0.slice(5) - 1), t: '<b>World prices against a year ago:</b> ' + stAnd(W0.map(function (q) { return q.k.replace('_', ' ') + ' ' + stPct(q.p.change_12m_pct); })) + '.' });
       })();
       if (mh) F.lead.ensomoney = { h: mh, pts: pn, next: null };
-      if (pst) F.chain.ensomoney = { s: /no El Niño price surge yet/.test(pst) ? 'No surge yet' : 'Prices moving', n: up != null ? up + ' of ' + nn + ' dearer than March' : 'staples since March', k: 'obs' };
+      if (pst) F.chain.ensomoney = { s: /no El Niño price surge yet/.test(pst) ? 'No surge yet' : 'Prices moving', n: up != null ? up + ' of ' + nn + ' up 3% or more' : 'staples since March', k: 'obs' };
     } catch (e) {}
     try {
       var W = (S.situation && S.situation.wfp_projection) || {}, R = foodRailNodes(), ln = [];
       var live = (S.restrictions || []).filter(function (r) { /* r8: the shared in-force rule (js/fs-rules.js) */ return window.FSRules && FSRules.restrictionInForce ? FSRules.restrictionInForce(r, Date.now()) : restrictionState(r, Date.now()) === 'live'; });
       if (W.baseline_m && W.projected_m) ln.push({ k: 'proj', d: 'WFP, ' + stDay(W.date), t: 'WFP counted ' + W.baseline_m + ' million people in acute hunger before El Niño and projects <b>' + W.projected_m + ' million</b> with it' + (W.countries ? ', across ' + W.countries + ' countries' : '') + '.' });
       var NR = needRows().filter(function (r) { return !r.ended; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
-      if (NR.length) ln.push({ k: 'pub', d: 'IPC and Cadre Harmonisé', t: '<b>Most people in crisis now:</b> ' + stAnd(NR.map(function (r) { return esc(r.name) + ' ' + ipcM(r.n).replace(/ m$/, ' million'); })) + '. These counts have many causes; none is attributed to El Niño.' });
-      if (live.length) ln.push({ k: 'pub', d: '', t: 'Export limits in force on ' + stAnd(live.map(function (r) { return esc(nameFor(r.iso) + ' ' + String(r.commodity || '').toLowerCase()); })) + '. ' + lensLink('ensomoney', 'See Prices') });
+      if (NR.length) ln.push({ k: 'pub', d: 'IPC and Cadre Harmonisé', t: '<b>Most people in crisis among El Niño countries with a current nationwide count:</b> ' + stAnd(NR.map(function (r) { return esc(r.name) + ' ' + ipcM(r.n).replace(/ m$/, ' million'); })) + '. These counts have many causes; none is attributed to El Niño.' });
       var lh = lensHeadline('ensolive');
       if (lh) F.lead.ensolive = { h: lh, pts: ln, next: null };
       if (W.added_m) F.chain.ensolive = { s: 'Hunger could rise', n: W.added_m + ' million more by ' + String(W.horizon || '').replace(/^(the )?end of /, 'end '), k: 'proj' };
@@ -54707,11 +54730,11 @@ function fsReportMailHref() {
      with its source, and this view's own next date. The old "figures behind it" and "watch next" blocks said the same things again on all six views. */
   function next45() {
     var P = ((S.fields && S.fields.points) || []).filter(function (p) { return p.status === 'ok' && p.crop === 'corn' && ['ZAF', 'ZWE', 'ZMB', 'MOZ'].indexOf(p.iso) >= 0; }); if (P.length < 3) return null;
-    var pc = function (v) { return Math.round(v * 100); }, wet = P.filter(function (p) { return p.wet.share_members_above_history_p80 >= .4; }), dry = P.filter(function (p) { return p.dry.share_members_below_history_p20 >= .4; }), rest = P.filter(function (p) { return wet.indexOf(p) < 0 && dry.indexOf(p) < 0; });
+    var pc = function (v) { return Math.round(v * 100); }, wet = P.filter(function (p) { return p.wet.share_members_above_history_p80 >= .35; }), dry = P.filter(function (p) { return p.dry.share_members_below_history_p20 >= .35; }), rest = P.filter(function (p) { return wet.indexOf(p) < 0 && dry.indexOf(p) < 0; });
     var w = P[0].window, say = function (L, f, word) { return L.map(function (p) { return esc(nameFor(p.iso)) + ' leans ' + word + ' (' + pc(f(p)) + '% of runs)'; }); };
     var parts = say(wet, function (p) { return p.wet.share_members_above_history_p80; }, 'wet').concat(say(dry, function (p) { return p.dry.share_members_below_history_p20; }, 'dry'));
     if (!parts.length) return null;
-    return { k: 'fc', d: 'ECMWF, one point per maize area, normal 20%', t: '<b>Rain to ' + esc(stNoYear(stDay(w.to))) + ', maize areas:</b> ' + stAnd(parts) + (rest.length ? '; ' + stAnd(rest.map(function (p) { return esc(nameFor(p.iso)); })) + (rest.length > 1 ? ' show' : ' shows') + ' no clear lean' : '') + '.' };
+    return { k: 'fc', d: 'ECMWF, one point per maize area, normal 20%', t: '<b>Rain to ' + esc(stNoYear(stDay(w.to))) + ', maize belts:</b> ' + stAnd(parts) + (rest.length ? '; ' + stAnd(rest.map(function (p) { return esc(nameFor(p.iso)); })) + (rest.length > 1 ? ' show' : ' shows') + ' no clear lean' : '') + '.' };
   }
   function storyHeadHTML(L, sub) {
     var nx = L.next ? watchNext(true).filter(function (w) { return L.next.test(w.txt); })[0] : sub === 'ensomoney' ? watchNext(true).filter(function (w) { return !/NOAA updates|Panama Canal|southern Africa/.test(w.txt); })[0] : null;
@@ -57023,6 +57046,8 @@ a.fsn-hl:hover{text-decoration:underline;}
 .fsn-panel-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--t1);margin-bottom:8px;}
 .fsn-panel-h b{font-weight:500;}
 .fsn-x{background:none;border:0;color:var(--t2);font-size:18px;cursor:pointer;width:28px;height:28px;}
+.fsn-tabs{display:flex;gap:16px;border-bottom:1px solid var(--b1);margin-bottom:8px;}.fsn-tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:0;min-height:36px;color:var(--t2);font:500 13px/1 'Geist',sans-serif;cursor:pointer;}.fsn-tabs button:hover{color:var(--t1);}.fsn-tabs button[aria-pressed="true"]{color:var(--t1);border-bottom-color:var(--accent);}.fsn-tabs span{font-weight:400;font-size:12px;color:var(--t2);}
+path.fsn-war{fill:url(#fsn-hatch);cursor:pointer;}path.fsn-war:hover,path.fsn-war.is-open{stroke-width:2;stroke-opacity:1;}.fsn-fig{position:absolute;z-index:2;left:19px;top:1px;font:600 12px/14px 'Geist',sans-serif;font-style:normal;color:#f4f1ea;font-variant-numeric:tabular-nums;text-shadow:0 0 2px #0b0d10,0 0 2px #0b0d10,0 0 3px #0b0d10;}.fsn-fig+.fsn-count{display:none;}
 .fsn-ctrl,.fsn-types{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
 .fsn-ctrl button,.fsn-types button{display:inline-flex;align-items:center;gap:4px;background:var(--bg1);border:1px solid var(--b2);color:var(--t2);font:500 12px/1 'Geist',sans-serif;padding:6px 9px;border-radius:3px;cursor:pointer;min-height:30px;}
 .fsn-types button span{font:11px Geist, sans-serif;color:var(--t-meta);}

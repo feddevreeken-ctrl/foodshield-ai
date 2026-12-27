@@ -144,12 +144,19 @@
     var r = (cr.signals || {}).rain || {};
     return r.basis === 'observed' && !r.dry_season && r.pct_of_normal != null && r.pct_of_normal < 70 && (r.mm == null || r.normal_mm == null || Math.abs(r.mm - r.normal_mm) >= 10);
   }
+  /* 2026-12-27: how this country's own past Warnings on this crop ended, said only where they did no better than its harvests in general
+     (Mozambique maize: 4 of 13 right). The level stays: capping it on so few flags did not make the rule better in the test. */
+  function ownRecord(cr) {
+    var p = (((FSCrop.data() || {}).ladder_record || {}).by_place || {})[cr.iso + ' ' + cr.crop];
+    if (!p || !/^(alert|warning)$/.test(cr.level) || p.right * p.harvests > p.poor * p.flags) return '';
+    return '<p class="frv-chw">Past Warnings on this crop in ' + esc(cr.country || cr.iso) + ' were right only <b>' + p.right + ' of ' + p.flags + '</b> times, counted per province, one month before harvest. ' + p.poor + ' of ' + p.harvests + ' provincial harvests were poor anyway. Trust this one less.</p>';
+  }
   /* 2026-12-25: the chance as two figures side by side, and one sentence when it seems to disagree with the level (data.rules: a tested
      chance sets the level; where it shows no flag but the readings reach Warning, the level is Early sign). Not tested: FSEffect says why. */
   function chance(cr) {
     var c = cr.chance || {}, F = window.FSEffect || {}; if (!c.tested || c.pct == null) return F.chanceLead ? F.chanceLead(cr) : '';
     var w = function (p) { return p <= 0 ? 'Under 5%' : p >= 100 ? 'Over 95%' : Math.round(p) + '%'; }, u = c.usual_pct, why = window.FSEvidence ? esc(FSEvidence.held(cr)) : '', src = String(((FSCrop.data() || {}).chance_record || {}).source || '').split(' (')[0];
-    return '<div class="frv-ch"><div class="frv-chn"><p><b>' + w(c.pct) + '</b>chance of a poor harvest</p>' + (u != null ? '<p class="is-usual"><b>' + w(u) + '</b>' + (c.usual_basis === 'crop' ? 'usual for this crop' : 'usual here') + '</p>' : '') + '</div>' + (why ? '<p class="frv-chw">' + why + '</p>' : '') +
+    return '<div class="frv-ch"><div class="frv-chn"><p><b>' + w(c.pct) + '</b>chance of a poor harvest</p>' + (u != null ? '<p class="is-usual"><b>' + w(u) + '</b>' + (c.usual_basis === 'crop' ? 'usual for this crop' : 'usual here') + '</p>' : '') + '</div>' + (why ? '<p class="frv-chw">' + why + '</p>' : '') + ownRecord(cr) +
       '<p class="frv-meta">Poor: more than 10% below the usual yield.' + (c.here === false ? ' Tested in other countries, not here.' : '') + ' From past seasons' + (c.as_of ? ', as of ' + esc(day(c.as_of)) : '') + (src ? '. ' + esc(src) : '') + '.</p></div>';
   }
   /* The same three facts as a row of the side panel: what the country ships, this place's part of the crop, the harvest. */
@@ -215,7 +222,7 @@
     var wet = (cr.score || {}).direction === 'wet', DRY = '#d9813f', WET = '#4aa3c7', OK = '#8a9a86';
     var row = function (on, name, val, sub, pos, mark, col, src) {
       if (col === OK && (cr.driver || {}).when === 'earlier') on = false;   /* the level comes from earlier weather: a normal reading of today does not set it */
-      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? (cr.chance && cr.chance.tested ? ' <em>under stress</em>' : ' <em>sets the level</em>') : '') + '</span><b>' + val + '</b></div>' +
+      (on ? set : rest).push('<li class="' + (on ? 'is-set' : '') + '"><div class="frv-r1"><span>' + name + (on ? (cr.chance && cr.chance.tested ? (col === OK ? '' : ' <em>off normal</em>') : ' <em>sets the level</em>') : '') + '</span><b>' + val + '</b></div>' +
         (pos == null ? '' : '<div class="frv-bar"><i style="width:' + Math.max(2, Math.min(100, pos)).toFixed(0) + '%;background:' + col + '"></i>' + (mark == null ? '' : '<u style="left:' + mark.toFixed(0) + '%"></u>') + '</div>') +
         '<div class="frv-r2"><span>' + sub + '</span><span>' + src + '</span></div></li>');
     };
@@ -228,7 +235,7 @@
     if (r.basis === 'observed') {
       var spi = r.spi_30d, m = r.mm_30d, n = r.normal_mm_30d, on = fam.indexOf('rain') >= 0, src = 'CHIRPS, ' + esc(day(r.as_of)), season = r.window && r.window !== 'last 30 days';
       var by30 = spi != null && (wet ? spi >= 1.5 : spi <= -1), byWinter = on && cr.dormant && !wet;
-      if (m != null && n > 0) row(on && by30 && !byWinter, 'Rain, 30 days', Math.round(m) + ' mm', 'Normal ' + Math.round(n) + ' mm' + (r.dry_season ? ', dry season' : spi != null ? ', ' + esc(r.label || '') + ' (SPI ' + sgn(spi, 1) + ')' : ''),
+      if (m != null && n > 0) row(on && by30 && !byWinter, 'Rain, 30 days', Math.round(m) + ' mm', 'Normal ' + Math.round(n) + ' mm' + (r.deluge ? ', far more than this dry season brings' : r.dry_season ? ', dry season' : spi != null ? ', ' + esc(r.label || '') + ' (SPI ' + sgn(spi, 1) + ')' : ''),
         r.dry_season || n < 5 ? null : 50 * m / n, 50, spi <= -1 ? DRY : spi >= 1 ? WET : OK, src);
       if (season && r.mm != null && r.normal_mm > 0) row(on && !by30 && !byWinter, 'Rain ' + esc(r.window), Math.round(r.pct_of_normal) + '%', Math.round(r.mm) + ' mm, normal ' + Math.round(r.normal_mm) + ' mm',
         r.pct_of_normal / 2, 50, r.pct_of_normal <= 60 ? DRY : r.pct_of_normal >= 160 ? WET : OK, src);
@@ -241,7 +248,7 @@
     });
     if (d.share_warning_pct != null) row(false, 'Drought indicator', esc(d.share_warning_pct) + '% of area', 'modelled; adds weight, never decides', d.share_warning_pct, null, d.fired ? DRY : OK, 'Copernicus, ' + esc(day(d.as_of)));
     if (um.share_drought_pct != null) row(false, 'Drought in ' + esc(um.state), Math.round(um.share_drought_pct) + '% of the state', 'moderate or worse; adds weight, never decides', um.share_drought_pct, null, um.fired ? DRY : OK, 'US Drought Monitor, ' + esc(day(um.as_of)));
-    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && /^(alert|warning|monitor|watch)$/.test(cr.level) ? ' The trouble is from earlier months.' : '') + '</p>' : '';
+    return set.concat(rest).length ? '<ul class="frv-rd">' + set.concat(rest).join('') + '</ul><p class="frv-meta">White line = normal.' + (!set.length && (cr.driver || {}).when === 'earlier' && /^(alert|warning|monitor|watch)$/.test(cr.level) ? ' The trouble is from earlier months.' : '') + '</p>' : '';
   }
   /* The 46-day forecast bullet, the El Nino line (printed once: modelled fit, else the published sentence as written)
      and the ENSO state for the fold. Never a certainty: each says modelled or published, not a forecast. */
@@ -257,7 +264,7 @@
         ' <span class="frv-meta">(modelled, not a forecast: FoodShield fit of FAOSTAT yields on DJF ONI, ' + esc(e.years) + ', ' + esc(e.scenario || 'scenario') + '; ' + (e.tier === 'supported' ? 'supported' : 'exploratory, weak evidence') +
         (e.clamped && e.oni_raw != null ? '; ONI capped from ' + Number(e.oni_raw).toFixed(1) + ', the top of the model\'s range' : '') + '.)</span>';
     } else if (e && e.basis === 'published') {
-      out.enso = '<i class="frv-k is-h"></i>El Niño: ' + esc(e.text) + (e.harvest ? ' Harvest: ' + esc(e.harvest) + '.' : '') +
+      out.enso = '<i class="frv-k is-h"></i>El Niño, ' + esc(cr.country || cr.iso) + ' as a whole: ' + esc(e.text) + (e.harvest ? ' Harvest: ' + esc(e.harvest) + '.' : '') +
         ' <span class="frv-meta">(published, not a forecast: ' + (e.url && /^https?:/.test(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(e.source) + '</a>' : esc(e.source)) + (e.match === 'cereals' ? '; about cereals, not this crop alone' : '') + '.)</span>';
     } else out.enso = '';   /* no published effect: said in the fold, not as news */
     if (!out.enso) miss.push('a published El Niño effect on ' + crop + ' here');

@@ -221,7 +221,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
           + (gap.length ? ' How much of the crop is flagged in ' + list(gap.map(function (y) { return clink(y.iso); })) + ' is not known.' : ''));
       }
       var ch = FSEffect.chanceText(regs), n = regs.filter(FSEffect.tested).length, e = x.effect || {}, past = e.harvest;
-      add('How sure', (ch ? esc(ch) + ' in ' + esc(K.cname(x.iso)) + ' (' + n + ' of ' + many(regs.length, 'flagged region', 'flagged regions') + ' tested).' : (rep ? 'One news report and our own readings point the same way. ' : 'Satellite and weather readings. ') + 'We have no past record that shows how often this ends in a poor ' + adj + ' harvest.')
+      add('How sure', (ch ? esc(ch) + ' in ' + esc(K.cname(x.iso)) + ' (' + n + ' of ' + many(regs.length, 'flagged region', 'flagged regions') + ' tested).' : (rep ? 'One news report and our own readings point the same way. ' : 'Satellite and weather readings. ') + (x.crop === 'cocoa' ? 'Our dry-spell rule flagged only 11 of 150 past cocoa harvests, and 3 of those were poor: too few to say how often this ends badly.' : 'We have no past record that shows how often this ends in a poor ' + adj + ' harvest.'))
         + (past && past.linked && past.fits !== 'no' && top.share >= 1 ? ' The ' + past.low_n + ' weakest seasons there ended ' + Math.abs(Math.round(past.mean_pct)) + '% ' + (past.mean_pct < 0 ? 'below' : 'above') + ' trend.' : ''));
     } else if (!sp && X.length) {
       var one = singles(r).filter(function (f) { var it = r.mx.top_importers.find(function (q) { return q.iso === f.to; }), cv = coverage(f.to, r.m.dataKey, it ? it.t : null); return cv == null || cv >= 0.5; })[0];
@@ -280,7 +280,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
     var buy, cap1;
     if (B.length) {
       cap1 = 'Who depends on the stressed fields';
-      buy = '<table class="cp-mini cx-buy"><thead><tr><th scope="col">Buyer</th><th scope="col" class="n">Of its imports, on stressed fields</th><th scope="col">Bought from flagged countries</th><th scope="col" class="n cp-hm">MT, ' + mx.year + '</th></tr></thead>'
+      buy = '<table class="cp-mini cx-buy"><thead><tr><th scope="col">Buyer</th><th scope="col" class="n">Of its imports, on stressed fields</th><th scope="col">Bought from flagged countries, ' + mx.year + '</th><th scope="col" class="n cp-hm">MT, ' + mx.year + '</th></tr></thead>'
         + rows5(B.map(function (b) { var it = mx.top_importers.find(function (e) { return e.iso === b.iso; }); return '<tr><td>' + clink(b.iso) + '<small class="cp-ph">' + K.tonnes(b.t) + '</small></td><td class="n"><b>' + (b.hit >= 1 ? 'about ' + Math.round(Math.min(100, b.hit)) + '%' : 'not known') + '</b></td><td>' + b.from.slice(0, 2).map(function (f) { return clink(f.iso) + ' <span class="cp-num">' + share(f.share) + '</span>'; }).join(', ') + (b.from.length > 2 ? ' <span class="cp-mute">and ' + (b.from.length - 2) + ' more</span>' : '') + (it ? thin(b.iso, it.t) : '') + '</td><td class="n cp-hm">' + K.tonnes(b.t) + '</td></tr>'; }), 'buyers');
     } else {
       cap1 = 'Who buys it';
@@ -292,7 +292,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
     o.buy = { id: 'cp-s-buy', label: cap1, html: buy, prov: 'FAOSTAT trade matrix ' + mx.year + '.' + (B.length ? ' On stressed fields: what a buyer takes from a flagged country, times the part of that country\'s crop area at ' + word('monitor') + ' or higher. It assumes exports come evenly from all fields.' : '') + (rep ? ' "Partial": the matrix sees under half of that country\'s imports.' : '') };
     o.label = X.length ? 'Where it comes from: ' + esc(K.cname(X[0].iso)) + ' ' + ((mx.exporters_not_reporting || []).indexOf(X[0].iso) >= 0 ? 'at least ' : '') + share(X[0].share) + (X.length > 2 ? ', top three ' + Math.round(s3) + '%' : '') : 'Who ships it';
     o.html = bar(r, X, A) + noRule; o.all = '<details class="cp-fold"><summary>All ' + X.length + ' sellers</summary><table class="cp-mini cx-sell"><thead><tr><th scope="col">Country</th><th scope="col" class="n cp-hm">Exports</th><th scope="col">Share of world exports</th>' + (r.sup ? '<th scope="col">Crop now</th>' : '') + (hv ? '<th scope="col" class="cp-hm">Next harvest</th>' : '') + '</tr></thead><tbody>' + ex.join('') + '</tbody></table></details>';
-    o.prov = 'FAOSTAT trade matrix ' + mx.year + '.' + (known && A.total + A.show.watch >= 1 ? ' Colour: the part of that country\'s crop area that is flagged. Early warning uses each buyer\'s newest filing, so a share can differ there.' : '');
+    o.prov = 'FAOSTAT trade matrix ' + mx.year + '.' + (known && A.total + A.show.watch >= 1 ? ' Colour: the part of that country\'s crop area that is flagged. Early warning uses each buyer\'s newest filing, often a year later, so a share can differ there.' : '');
     return o;
   }
 
@@ -335,7 +335,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
     var f = (x.effect || {}).flagged_share_pct, multi = r.sup.crops.length > 1, known = r.m.dataKey !== 'pulses';
     var cell = function (k, t) { return '<span class="cx-c-' + k + '">' + t + '</span>'; };
     var head = cell('lv', K.lv(x.level)) + '<b class="cx-c-n">' + esc(K.cname(x.iso)) + (multi ? ', ' + esc(String(x.crop_label || x.crop).toLowerCase()) : '') + '</b>'
-      + cell('ex', known && c.share ? share(c.share) + ' of exports' : '') + cell('fl', f ? f + '% of its crop flagged' : '') + cell('why', esc(causeShort(L))) + cell('hv', esc(harvestHit(r, x)));
+      + cell('ex', known && c.share ? share(c.share) + ' of exports' : '') + cell('fl', f ? f + '% of its crop at Early sign or higher' : '') + cell('why', esc(causeShort(L))) + cell('hv', esc(harvestHit(r, x)));
     /* A sentence every region repeats is said once, above the table. */
     var parts = L.map(function (g) { return reading(g).split(/(?<=\.)\s+(?=[A-Z])/); }), common = parts.length > 1 ? parts[0].filter(function (s) { return parts.every(function (p) { return p.indexOf(s) >= 0; }); }) : [];
     var rows = L.slice(0, 8).map(function (g, i) {

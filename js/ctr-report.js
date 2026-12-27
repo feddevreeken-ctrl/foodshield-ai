@@ -286,12 +286,21 @@
     var r = Math.round(Math.abs(v) * 10) / 10;
     return v === 0 ? 'unchanged on a year ago' + (basis ? ', ' + basis : '') : r + '% ' + (v > 0 ? 'higher' : 'lower') + ' than a year ago' + (basis ? ', ' + basis : '');
   }
-  function priceFact(c, M) {
+  /* World prices beside the local figure: the one is not the other, and how much reaches a shop is not on file. */
+  function worldPrice() {
+    var F = (typeof LIVE !== 'undefined' && LIVE.ffpi) || {}, L = F.latest, s = F.series || [], y = L && String(L.month || L.date || '').slice(0, 7), o = y && s.filter(function (q) { return String(q.month || q.date || '').slice(0, 7) === (+y.slice(0, 4) - 1) + y.slice(4); })[0];
+    if (!o || !num(o.fpi) || !num(L.fpi)) return '';
+    var ch = 100 * (L.fpi / o.fpi - 1);
+    return '<span>World market food prices: ' + esc(priceWords(ch, '')) + ' (FAO' + when0(y) + '). How much of that reaches shops here is not known.</span>';
+  }
+  var when0 = function (d) { return ', ' + esc(_cnDate(d)); };
+  function priceFact(c, M) { var t = localPrice(c, M); return /cv-none/.test(t) ? t : t + worldPrice(); }
+  function localPrice(c, M) {
     var fp = (LIVE.fpma_prices || {})[c.iso] || null, wp = M.F && M.F.wp && M.F.wp.data ? (M.F.wp.data[c.iso] || null) : null;
     var mk = window.CtrFlowMap && CtrFlowMap.market ? CtrFlowMap.market(c.iso) : null, when = function (d) { return d ? ' <span class="cv-when">' + esc(_cnDate(d)) + '</span>' : ''; };
     /* One measure leads everywhere: the yearly food price change that the score and the comparison use. The other one is named once, here. */
     var fi = (c._provenance || {}).fi || {}, real = fp && num(fp.staple_price_real_yoy_pct) ? [fp.staple_price_real_yoy_pct, fp.latest_month] : mk && num(mk.real_change_pct) ? [mk.real_change_pct, mk.as_of] : null;
-    if (fi.quality_flag === 'sourced' && num(c.fi)) return esc(cap(priceWords(c.fi, 'not adjusted for inflation'))) + when(fi.as_of) + (real ? '<span>Staples in local markets: ' + esc(priceWords(real[0], 'after inflation').replace(' than a year ago,', '')) + when(real[1]) + '</span>' : '');
+    if (fi.quality_flag === 'sourced' && num(c.fi)) return esc(cap(priceWords(c.fi, 'not adjusted for inflation'))) + when(fi.as_of) + (real ? '<span>Grain and other staples in local markets: ' + (fp && num(fp.staple_price_yoy_pct) ? esc(priceWords(fp.staple_price_yoy_pct, '').replace(/ than a year ago,?\s*$/, '')) + ', or ' : '') + esc(priceWords(real[0], 'after inflation').replace(' than a year ago,', '')) + when(real[1]) + '</span>' : '');
     if (fp && num(fp.staple_price_real_yoy_pct)) return esc(cap(priceWords(fp.staple_price_real_yoy_pct, 'after inflation'))) + when(fp.latest_month);
     if (mk && num(mk.real_change_pct)) return esc(cap(priceWords(mk.real_change_pct, 'after inflation'))) + when(mk.as_of);
     if (fp && num(fp.staple_price_yoy_pct)) return esc(cap(priceWords(fp.staple_price_yoy_pct, 'in local currency'))) + when(fp.latest_month);
@@ -383,11 +392,11 @@
       var com = esc(shortCom(x.dep.label)), sh = supShare(c, x.dep.key, x.origin.iso), st = sh != null, ch = Math.round(x.row.change_pct_observed), big = st && sh >= 0.2, who = cty(x.origin.iso, x.origin.name);
       if (ch >= 0) return;   // a larger harvest interrupts nothing
       items.push({ kind: 'enso', pct: ch, rank: big ? 4 : 6, impact: (sh || 0) * Math.abs(ch), type: 'El Niño, modelled',
-        what: who + ' ' + com + ' ' + sgn(ch) + '% in an El Niño this strong',
+        what: who + ' ' + com + ': the El Niño model points to a smaller harvest',
         why: st ? Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports' : 'a reported supplier, share not stated',
         date: 'harvest ' + esc(x.row.harvest || 'date unknown'),
         links: ensoLink(x.origin.iso, x.row.crop),
-        lede: 'El Niño scenario (modelled, not a forecast): ' + who + poss(x.origin.name) + ' ' + com + ' harvest could be ' + Math.abs(ch) + '% smaller in an El Niño this strong; ' + (st ? 'it supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports.' : who + ' is a reported supplier of ' + nmP + ' ' + com + ' imports.') });
+        lede: 'El Niño scenario (modelled, not a forecast): ' + who + poss(x.origin.name) + ' ' + com + ' harvest could be smaller. The model did not pass its test on past winters, so no size is given; ' + (st ? 'it supplies ' + Math.round(sh * 100) + '% of ' + nmP + ' ' + com + ' imports.' : who + ' is a reported supplier of ' + nmP + ' ' + com + ' imports.') });
     });
     (M.eoShown || []).forEach(function (r, k) {
       var cov = M.ex && M.ex.coverage > 0 && k === 0 ? '; modelled crops are ' + (M.ex.coverage * 100).toFixed(1) + '% of its staple use' : '', ch = Math.round(r.change_pct_observed), cr = esc(String(r.crop).replace(/_/g, ' '));
@@ -459,6 +468,7 @@
   }
   function newsBlock(c, M) {
     var st = M.news;
+    if (st && c.name === 'Sudan') st = st.filter(function (s) { var t = String(s.title || ''); return !/South Sudan/i.test(t) || /Sudan/i.test(t.replace(/South Sudan/ig, '')); });   /* the neighbour's name holds this one's */
     if (st == null) return '<p class="ctr-note">The news feed did not load. That is a delivery failure on our side, not an absence of news.</p>';
     if (!st.length) return '';
     var major = st.filter(function (s) { return s.tier === 'Major' || s.tier === 'Notable'; });
@@ -532,7 +542,7 @@
       g[1].slice(0, g[2]).forEach(function (x) { html += rowHtml(g[0], x); });
       if (g[0] === 'Supplier' && !g[1].length && !sup.length) html += '<li class="cw-row is-empty"><span class="cw-t">Supplier</span><span class="cw-b">None of its main suppliers has a crop flagged.</span><span class="cw-d">' + (M.ewAsOf ? esc(_cnDate(M.ewAsOf)) : '') + '</span></li>';
     });
-    var known = groups[0][1].length, lead = sup.length ? season(c, ms) : known ? '<p class="ctr-lead ch-ans">' + known + ' reported supplier' + (known === 1 ? ' has' : 's have') + ' that crop flagged. How much of the import each one covers is not known.</p>' : '';
+    var known = groups[0][1].length, lead = sup.length ? season(c, ms) : known ? '<p class="ctr-lead ch-ans">' + known + ' reported supplier' + (known === 1 ? ' has' : 's have') + ' that crop flagged.</p>' : '';
     return lead + (html ? '<ul class="cw-list">' + html + '</ul>' : '')
       + (more ? '<p class="ctr-note">' + more + ' further item' + (more === 1 ? ' is' : 's are') + ' not shown: ' + DISTURBANCES + ' <a href="' + esc(abs('?tab=warning')) + '">Early warning</a></p>' : '')
       + newsBlock(c, M);

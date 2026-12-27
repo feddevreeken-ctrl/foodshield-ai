@@ -28,4 +28,7 @@ assert(live({ stage: 'growing', level: 'none' })); assert(live({ stage: 'harvest
 [{ stage: 'off season', level: 'none' }, { stage: 'growing', dormant: true, level: 'none' }, { stage: 'harvest', level: 'none', state: 'season_result' }, { stage: 'growing', level: 'winter_rest' }, null].forEach(c => assert(!live(c)));
 /* The fire mark counts the seven whole days its test used, never the part-filled newest file. */
 assert(!/count_7d/.test(src.slice(src.indexOf('  function bFires('), src.indexOf('  function bFlood('))));
+/* "Harvested under stress" starts switched off (owner, 27 Dec 2026) and comes back when the reader switches it on. */
+const kf = src.indexOf('DEF = {'), off0 = new Function('OFF', 'X', 'var ' + src.slice(kf, src.indexOf('};', src.indexOf('isOff = function', kf)) + 2) + 'return isOff;');
+assert.strictEqual(off0({}, { layer: 'crop' })('past'), true); assert.strictEqual(off0({ 'crop:past': 0 }, { layer: 'crop' })('past'), false); assert.strictEqual(off0({}, { layer: 'crop' })('alert'), false);
 console.log('ok map marks');

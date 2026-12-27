@@ -912,7 +912,7 @@ def main() -> int:
             const map = q('#enso-map').getBoundingClientRect(), ctl = q('#enso-controls').getBoundingClientRect(), vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
             const btns = all('#enso-controls .enso-instrument-row button, #enso-controls summary').filter(vis).map(e => e.getBoundingClientRect().height);
             const rows = all('.enso-ptable tbody tr'), pw = all('.enso-pw-table tbody tr');
-            const cardOk = (t, trs) => !!t && getComputedStyle(t.querySelector('thead')).display === 'none' && trs.length > 0 && trs.every(r => r.getBoundingClientRect().width <= t.getBoundingClientRect().width + 1 && [...r.children].every(c => getComputedStyle(c).display === 'block'));
+            const cardOk = (t, trs) => !!t && getComputedStyle(t.querySelector('thead')).display === 'none' && trs.length > 0 && trs.every(r => r.getBoundingClientRect().width <= t.getBoundingClientRect().width + 1 && [...r.children].every(c => /^(block|none)$/.test(getComputedStyle(c).display)) && getComputedStyle(r.children[0]).display === 'block');   /* 27 Dec 2026: two near-empty columns stand in the fold */
             const rail = q('#enso-map-ranking'), chips = all('#enso-map .leaflet-marker-icon.enso-pchip').map(e => e.getBoundingClientRect());
             const inside = chips.every(c => c.left >= map.left - 1 && c.right <= map.right + 1 && c.top >= map.top - 1 && c.bottom <= map.bottom + 1);
             let clash = 0; chips.forEach((a, i) => chips.forEach((b, j) => { if (j > i && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) clash++; }));
@@ -1076,7 +1076,7 @@ def main() -> int:
                   const n = sel => document.querySelectorAll(sel).length, wait = () => new Promise(r => setTimeout(r, 800));
                   const shape = () => (document.querySelector('#enso-legend .rptsem-shape-block') || {}).textContent || '';
                   const dflt = n('#enso-map .enso-hz-marker') > 0 && n('#enso-map .enso-cf-tab') > 0 && n('#enso-map .enso-hl-wrap') === 0
-                      && !shape().includes('Diamond') && shape().includes('Pin') && shape().includes('Corroborated') && !shape().includes('Confirmed')
+                      && !shape().includes('Diamond') && shape().includes('Pin') && shape().includes('Reported event') && !shape().includes('Confirmed')
                       && /headlines? in the last 7 days/.test(document.getElementById('enso-maptag').textContent);
                   const hz0 = n('#enso-map .enso-hz-marker');
                   const hl = document.getElementById('enso-tog-headlines'); if (!hl) return false;
@@ -2044,7 +2044,7 @@ def main() -> int:
             // the thread totals moved into the plate's method fold. Early signals keep the old rows.
             const confRows = [...plate.querySelectorAll('.p4-row[data-thread]')];
             const rows = [...early.querySelectorAll('.plate-body .enso-th-row')], top = T.threads.filter(t => t.event_confidence.n_independent >= 2 || t.material);   // confirmed by independent publishers, plus material early signals
-            const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
+            const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Fits the usual pattern, cause not shown', not_assessed: 'Cause not checked' };
             const st = T.stats;
             return rows.length >= 1 && rows.every(r => {
                 const t = top.find(x => x.id === r.dataset.thread); if (!t) return false; const c = t.event_confidence;
@@ -2293,7 +2293,7 @@ def main() -> int:
                     // Response holds every country the Responses chip marks for the appeal and anticipatory action.
                     const T = (await (await fetch('data/enso_event_threads.json')).json()).data;
                     const sit = (await (await fetch('data/enso_situation.json')).json()).data;
-                    const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Pattern-consistent, not attributed', not_assessed: 'Cause not checked' };
+                    const ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Fits the usual pattern, cause not shown', not_assessed: 'Cause not checked' };
                     const open = T.threads.filter(t => t.state !== 'resolved' && t.state !== 'stale' && t.iso3.length);
                     const want = { confirmed: open.filter(t => t.event_confidence.n_independent >= 2), early: open.filter(t => t.event_confidence.n_independent < 2 && t.material) };
                     const sec = k => document.querySelector('#enso-map-ranking [data-rq="' + k + '"]');
@@ -2605,7 +2605,7 @@ def main() -> int:
                 ('ensomoney', ['Staple prices', 'Grain imports', 'Since MarchWho paysYear on year', '2023-242015-16']),
                 ('elnino', []),  # 2026-09-29 round 2 (owner: "remove Sea-surface"): one layer, no chip
                 ('ensoharvest', ['2027 harvests', 'Crop warnings now', 'Satellite now'] if tested else ['Usual effect', 'Crop warnings now', 'Satellite now']),  # 2026-12-15 (owner: "overlay important satellite data"): NOAA VHI chip; source in its legend row
-                ('ensolive', ['Hazards', 'Corroborated event reports'])):  # 2026-12-16 (coordinator: "8 layer chips ... default view: hazards plus confirmed only"; the rest in All layers)
+                ('ensolive', ['Hazards', 'Reported events'])):  # 2026-12-16 (coordinator: "8 layer chips ... default view: hazards plus confirmed only"; the rest in All layers)
                 # was 2026-12-15:  # 2026-12-15: CHIRPS SPI chip, short label so the row fits one line at 1280
                 page.evaluate('tab => showTab(tab)', tab)
                 page.wait_for_timeout(150)

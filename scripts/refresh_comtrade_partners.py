@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import sys
 import time
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from _common import DATA_DIR, NoAnswer, http_get, keep_last_good, step_budget_s, stored, write_json
@@ -48,6 +48,7 @@ MAX_CALLS = 30
 PAUSE_S = 3.0
 STEP_S = 240
 MAX_SILENT = 3                # calls in a row without an answer
+QUOTA_DAYS = 7                 # a copy younger than this waits quietly when the day's free reads are used up
 TOP = 12
 MIN_REPORTERS = 80            # over the three years together; fewer means the availability answer is broken
 OVER = 1.02                   # partners may exceed the source's own total by rounding only
@@ -115,6 +116,22 @@ def fetch(code, year, cmds, ask, flow="X"):
     return fetch(code, year, cmds[:half], ask, flow) + fetch(code, year, cmds[half:], ask, flow)
 
 
+def quota_wait(out_file, e):
+    """True when the source only said that today's free reads are used up and our copy is under a week old. That is the plan of
+    this feed (it reads as much as a day allows), not a fault: the file stays as it is and the next run goes on."""
+    if "Quota Exceeded" not in str(e):
+        return False
+    made = str(((stored(out_file) or {}).get("_meta") or {}).get("generated_at") or "")
+    try:
+        old = datetime.now(timezone.utc) - datetime.fromisoformat(made)
+    except (ValueError, TypeError):
+        return False
+    if old > timedelta(days=QUOTA_DAYS):
+        return False
+    print(f"  [WAIT] {out_file}: the day's free reads are used up; the copy of {made[:10]} stays")
+    return True
+
+
 def main(flow="X", max_calls=MAX_CALLS, step_s=STEP_S):
     started, calls = time.time(), 0
     out_file, _side, word = FLOWS[flow]
@@ -133,6 +150,8 @@ def main(flow="X", max_calls=MAX_CALLS, step_s=STEP_S):
     try:
         newest = newest_filings({y: ask(AVAILABLE, {"period": y}) for y in range(last, last - YEARS_BACK, -1)})
     except Exception as e:
+        if quota_wait(out_file, e):
+            return
         keep_last_good(out_file, f"Comtrade availability: {e}", e)
     if len(newest) < MIN_REPORTERS:
         keep_last_good(out_file, f"Comtrade lists only {len(newest)} countries over {YEARS_BACK} years")
@@ -147,13 +166,16 @@ def main(flow="X", max_calls=MAX_CALLS, step_s=STEP_S):
              if r.get("imp") and not any(v.get("declared", True) for v in r["imp"].values())} if flow == "M" else set()
     queue = sorted((iso for iso in newest if (data.get(iso) or {}).get("_filing") != stamp(iso)),
                    key=lambda iso: (iso in data, iso not in blind, rank.get(iso, 999)))
-    done, failed, silent = [], {}, 0
+    done, failed, silent, spent = [], {}, 0, False
     for iso in queue:
         if calls >= max_calls or time.time() - started > step_budget_s(step_s, started):
             break
         try:
             row = shape(fetch(newest[iso][2], newest[iso][0], list(HS), ask, flow), newest[iso][0], flow)
         except Exception as e:
+            if "Quota Exceeded" in str(e) and (done or quota_wait(out_file, e)):
+                spent = True                            # not this country's fault: it waits for the next run
+                break
             failed[iso] = e
             print(f"  [WARN] {iso}: {type(e).__name__}: {e}")
             silent = silent + 1 if isinstance(e, NoAnswer) else 0
@@ -164,6 +186,8 @@ def main(flow="X", max_calls=MAX_CALLS, step_s=STEP_S):
         data[iso] = {"_filing": stamp(iso), **row}
         done.append(iso)
         print(f"  {iso} {newest[iso][0]}: {len(row)} commodities, {calls} calls so far", flush=True)
+    if spent and not done and not failed:
+        return
     if failed and not done:
         keep_last_good(out_file, f"Comtrade gave no usable {word}: {next(iter(failed.values()))}", *failed.values())
     years = {}
