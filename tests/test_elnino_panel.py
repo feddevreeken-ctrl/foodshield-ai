@@ -3209,7 +3209,7 @@ def main() -> int:
               "ew.geo.bbox" in _dots and "[f.w, f.s, f.e, f.n]" in _dots
               and "report[l._fsId] = l" in _dots and "fillOpacity: 0.28" in _dots
               and "!(ORD[r.level] > 1)) return;" in _dots
-              and "bFires().pts.filter(function (p) { return p.flag; })" in _dots)
+              and "var fire = X.err.fires ? 0 : bFires().regions" in _dots and "regions: n[1] + n[2]" in _dots)
         check("All signals requires only crop data and counts current GDACS alerts through the shared loader",
               "none: ['crop']" in _dots and "FSSat.loadGdacs()" in _dots
               and "pl(X.floods.length, 'flood alert', 'flood alerts') + ' on ' + dm(X.m.gdacs.generated_at) + ' (GDACS).'" in _dots  # shorter note, 2026-12-25
