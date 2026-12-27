@@ -1,14 +1,14 @@
 {
   "_meta": {
-    "generated_at": "2026-12-27T03:29:06.366179+00:00",
-    "source": "World Bank Real-Time Food Prices (RTFP) via HDX; WFP market prices via HDX (median YoY) for 11 countries where its month is newer; World Bank Real-Time Food Prices, country series (Microdata Library) for 26 countries where HDX is stalled",
-    "notes": "Year-on-year food price inflation from the World Bank Real-Time Food Prices index, distributed via HDX (CC BY 4.0). One row per country: the MEDIAN of inflation_food_price_index across that country's markets at that country's own latest reporting month — median, not mean, because market-level price series carry outliers a single blown-out market must not be allowed to set. Every row's as_of is a real date read from the source's DATES column. Coverage is 37 crisis-exposed countries (as_of 2026-08-01). This does NOT replace FAOSTAT globally — FAOSTAT still carries the other ~125 countries, and RTFP is simply the better source where it exists. RTFP is a market-basket price index, not a national CPI food component: it is measured where humanitarian monitoring runs, so it reflects the markets poor households actually buy in, and it is not directly comparable with a FAOSTAT consumer price index. STALE UPSTREAM: HDX RTFP global_food_2026.csv has no observation newer than 2026-08-01 (148 days old). WFP SUBSTITUTION: for 11 countries (AFG, CAF, ETH, IDN, IRQ, KEN, MRT, MWI, NGA, SDN, SSD) the row is the WFP market prices via HDX (median YoY) value from data/wfp_prices.json because its month is newer than the RTFP month (row.source says which; row.rtfp_superseded keeps the RTFP reading it replaced). Method of those rows: median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model. confidence is null for them: WFP publishes no confidence score. The two methods differ and their values are not directly comparable. WORLD BANK COUNTRY SERIES: for 26 countries (ARM, BDI, BFA, BGD, CMR, COD, COG, GIN, GMB, GNB, GTM, HTI, LAO, LBN, LBR, LBY, LKA, MDG, MLI, MMR, MOZ, NER, SEN, SOM, TCD, UGA) the row is the World Bank Real-Time Food Prices, country series (Microdata Library) value (World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year) for the newest completed month, because the HDX mirror ends at 2026-08-01 and the World Bank itself publishes newer. Same RTFP model, aggregated by the World Bank to the country, not the median of markets used for the other rows, so the values are not directly comparable. row.rtfp_superseded keeps the HDX reading it replaced; confidence is null.",
+    "generated_at": "2026-12-27T12:41:49.972013+00:00",
+    "source": "World Bank Real-Time Food Prices (RTFP) via HDX; WFP market prices via HDX (median YoY) for 16 countries where its month is newer; World Bank Real-Time Food Prices, country series (Microdata Library) for 21 countries where HDX is stalled",
+    "notes": "Year-on-year food price inflation from the World Bank Real-Time Food Prices index, distributed via HDX (CC BY 4.0). One row per country: the MEDIAN of inflation_food_price_index across that country's markets at that country's own latest reporting month — median, not mean, because market-level price series carry outliers a single blown-out market must not be allowed to set. Every row's as_of is a real date read from the source's DATES column. Coverage is 37 crisis-exposed countries (as_of 2026-08-01). This does NOT replace FAOSTAT globally — FAOSTAT still carries the other ~125 countries, and RTFP is simply the better source where it exists. RTFP is a market-basket price index, not a national CPI food component: it is measured where humanitarian monitoring runs, so it reflects the markets poor households actually buy in, and it is not directly comparable with a FAOSTAT consumer price index. STALE UPSTREAM: HDX RTFP global_food_2026.csv has no observation newer than 2026-08-01 (148 days old). WFP SUBSTITUTION: for 16 countries (AFG, ARM, BFA, CAF, ETH, IDN, IRQ, KEN, LBY, MMR, MRT, MWI, NER, NGA, SDN, SSD) the row is the WFP market prices via HDX (median YoY) value from data/wfp_prices.json because its month is newer than the RTFP month (row.source says which; row.rtfp_superseded keeps the RTFP reading it replaced). Method of those rows: median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model. confidence is null for them: WFP publishes no confidence score. The two methods differ and their values are not directly comparable. WORLD BANK COUNTRY SERIES: for 21 countries (BDI, BGD, CMR, COD, COG, GIN, GMB, GNB, GTM, HTI, LAO, LBN, LBR, LKA, MDG, MLI, MOZ, SEN, SOM, TCD, UGA) the row is the World Bank Real-Time Food Prices, country series (Microdata Library) value (World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year) for the newest completed month, because the HDX mirror ends at 2026-08-01 and the World Bank itself publishes newer. Same RTFP model, aggregated by the World Bank to the country, not the median of markets used for the other rows, so the values are not directly comparable. row.rtfp_superseded keeps the HDX reading it replaced; confidence is null.",
     "version": "v23",
     "status": "ok",
     "wb_fallback": {
       "used": true,
       "reason": null,
-      "countries": 26
+      "countries": 21
     }
   },
   "data": {
@@ -30,14 +30,16 @@
       }
     },
     "ARM": {
-      "food_inflation_pct": 1.6,
-      "markets": null,
-      "as_of": "2026-11-01",
+      "food_inflation_pct": 0.7,
+      "markets": 11,
+      "as_of": "2026-11-15",
       "confidence": null,
-      "method": "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year",
-      "source": "World Bank Real-Time Food Prices, country series (Microdata Library)",
-      "source_url": "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP-CTRY_v02_M",
-      "quality_flag": "published",
+      "n_series": 330,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
       "rtfp_superseded": {
         "food_inflation_pct": 3.6,
         "as_of": "2026-08-01",
@@ -60,14 +62,16 @@
       }
     },
     "BFA": {
-      "food_inflation_pct": -2.2,
-      "markets": null,
-      "as_of": "2026-11-01",
+      "food_inflation_pct": 2.5,
+      "markets": 62,
+      "as_of": "2026-11-15",
       "confidence": null,
-      "method": "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year",
-      "source": "World Bank Real-Time Food Prices, country series (Microdata Library)",
-      "source_url": "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP-CTRY_v02_M",
-      "quality_flag": "published",
+      "n_series": 375,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
       "rtfp_superseded": {
         "food_inflation_pct": -22.9,
         "as_of": "2026-08-01",
@@ -340,14 +344,16 @@
       }
     },
     "LBY": {
-      "food_inflation_pct": 16.4,
-      "markets": null,
-      "as_of": "2026-11-01",
+      "food_inflation_pct": 10.0,
+      "markets": 21,
+      "as_of": "2026-11-15",
       "confidence": null,
-      "method": "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year",
-      "source": "World Bank Real-Time Food Prices, country series (Microdata Library)",
-      "source_url": "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP-CTRY_v02_M",
-      "quality_flag": "published",
+      "n_series": 483,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
       "rtfp_superseded": {
         "food_inflation_pct": 9.2,
         "as_of": "2026-08-01",
@@ -400,14 +406,16 @@
       }
     },
     "MMR": {
-      "food_inflation_pct": 28.5,
-      "markets": null,
-      "as_of": "2026-11-01",
+      "food_inflation_pct": 33.5,
+      "markets": 61,
+      "as_of": "2026-11-15",
       "confidence": null,
-      "method": "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year",
-      "source": "World Bank Real-Time Food Prices, country series (Microdata Library)",
-      "source_url": "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP-CTRY_v02_M",
-      "quality_flag": "published",
+      "n_series": 381,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
       "rtfp_superseded": {
         "food_inflation_pct": 3.2,
         "as_of": "2026-08-01",
@@ -430,11 +438,11 @@
       }
     },
     "MRT": {
-      "food_inflation_pct": 11.1,
+      "food_inflation_pct": 900.0,
       "markets": 8,
       "as_of": "2026-11-15",
       "confidence": null,
-      "n_series": 70,
+      "n_series": 38,
       "compared_with": "2025-11",
       "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
       "source": "WFP market prices via HDX (median YoY)",
@@ -464,14 +472,16 @@
       }
     },
     "NER": {
-      "food_inflation_pct": -1.6,
-      "markets": null,
-      "as_of": "2026-11-01",
+      "food_inflation_pct": 10.7,
+      "markets": 53,
+      "as_of": "2026-11-15",
       "confidence": null,
-      "method": "World Bank country-level monthly food price inflation estimate (RTFP-CTRY), year on year",
-      "source": "World Bank Real-Time Food Prices, country series (Microdata Library)",
-      "source_url": "https://microdata.worldbank.org/index.php/catalog/study/WLD_2021_RTFP-CTRY_v02_M",
-      "quality_flag": "published",
+      "n_series": 375,
+      "compared_with": "2025-11",
+      "method": "median year-on-year change of WFP-monitored retail prices across markets and staples; not the World Bank RTFP model",
+      "source": "WFP market prices via HDX (median YoY)",
+      "source_url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+      "quality_flag": "derived",
       "rtfp_superseded": {
         "food_inflation_pct": -11.7,
         "as_of": "2026-08-01",
