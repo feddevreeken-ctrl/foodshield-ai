@@ -310,6 +310,7 @@
       '<button type="button" class="fsr-x" data-satclose aria-label="Close report">×</button></div><div class="fsr-body">' + body +
       '<button type="button" class="fsr-l" data-satshare>Copy link to this report</button></div>';
     document.dispatchEvent(new CustomEvent('fs:card', { detail: 'report' }));   /* one docked card at a time */
+    var side = document.getElementById('sidepanel'); if (side && !side.classList.contains('hidden') && typeof closePanel === 'function') closePanel();
     el.hidden = false; el.scrollTop = 0; if (window.FSSat && FSSat.layout) FSSat.layout();
     setUrl(R.open);
     var m = map();

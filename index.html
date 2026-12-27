@@ -11,7 +11,7 @@
      country page renders with that country's name + score in the link preview. -->
 <!-- Pipeline count is also derived at runtime by updatePageTitle(); keep this
      static copy in step with data/source_manifest.json summary.total_sources. -->
-<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 88 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 89 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta name="theme-color" content="#0b0b0d">
 <!-- middleware.js rewrites the title, description, og:* and twitter:* tags below and adds
      the canonical for each page path, from seo.json; updatePageTitle() keeps them in step
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoodShield">
 <meta property="og:title" content="FoodShield: food intelligence platform for global food risk">
-<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 88 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 89 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
 <meta property="og:url" content="https://www.foodshield.nl/">
 <meta property="og:image" content="https://www.foodshield.nl/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FoodShield: food intelligence platform for global food risk">
-<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 88 public pipelines.">
+<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 89 public pipelines.">
 <meta name="twitter:image" content="https://www.foodshield.nl/og-image.png">
 <meta name="twitter:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
 
@@ -47,7 +47,7 @@
       "@id": "https://www.foodshield.nl/#website",
       "url": "https://www.foodshield.nl/",
       "name": "FoodShield",
-      "description": "Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 88 public pipelines.",
+      "description": "Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 89 public pipelines.",
       "inLanguage": "en",
       "publisher": { "@id": "https://www.foodshield.nl/#org" }
     },
@@ -21094,6 +21094,7 @@ const DATASTATUS_FEEDS = {
   usda_gain: 'a link in the crop panel',
   sat_rain: 'observed rain in every crop level in Early warning',
   sat_soil: 'the soil marks on the satellite map',
+  flood_hotspots: 'the flood marks on the satellite map',
   sat_vegetation: 'plant health in every crop level in Early warning',
   sat_fires: 'fire marks on the satellite map; context only',
   edo_drought: 'the drought index beside European crop regions; never sets a level',
@@ -26973,7 +26974,7 @@ const TAB_SEO = {
   country: ["Country food-security reports · FoodShield", "Trade dependency, climate, governance and conflict indicators for 214 countries and territories and 50 US states, each with its source and date."],
   commodities: ["Staple crops: who depends on whom · FoodShield", "Producers, importers and supplier concentration for staple crops, from FAOSTAT bilateral trade and USDA supply data."],
   disturbances: ["Live food-supply disturbances · FoodShield", "Hazards, conflict and export restrictions that touch food supply, from GDACS, ReliefWeb and HDX, scheduled every six hours."],
-  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions under stress in four steps: Early sign, Raised risk, Warning, Alert. Each has a written rule, a source, a date and its record on past harvests."],
+  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions under stress in four steps: Early sign, Raised risk, Warning, Alert. Each has a rule, a source, a date and its record on past harvests."],
   gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
   scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
@@ -30189,7 +30190,7 @@ async function downloadCountryBrief(iso, btn){
 // instead, templating the same figures without a language model.
 const FS_ASK_LABELS = ['Staple Import Dep.','Supplier Concentration','Production Trend','Food Inflation','Climate Volatility','Conflict / Logistics','Supply-Chain Exposure','Economic Access','Grain Reserve Buffer'];
 var FS_ASK_WEIGHTS = FoodShieldScore.weights;
-const FS_ASK_COMMODITIES = {wheat:'Wheat', rice:'Rice', maize:'Maize', corn:'Maize', soy:'Soybeans', soybean:'Soybeans', soybeans:'Soybeans', 'palm oil':'Palm oil', palm:'Palm oil', sugar:'Sugar', beef:'beef', coffee:'Coffee', barley:'Barley', sorghum:'Sorghum', poultry:'poultry', pork:'pork', dairy:'dairy', cocoa:'Cocoa', chocolate:'Cocoa', bread:'Wheat', flour:'Wheat', pasta:'Wheat', chicken:'poultry', milk:'dairy', cheese:'dairy', potato:'Potatoes', chips:'Potatoes', fries:'Potatoes'};
+const FS_ASK_COMMODITIES = {wheat:'Wheat', rice:'Rice', maize:'Maize', corn:'Maize', soy:'Soybeans', soybean:'Soybeans', soybeans:'Soybeans', 'palm oil':'Palm oil', palm:'Palm oil', sugar:'Sugar', beef:'beef', coffee:'Coffee', barley:'Barley', sorghum:'Sorghum', poultry:'poultry', pork:'pork', dairy:'dairy', cocoa:'Cocoa', chocolate:'Cocoa', 'cooking oil':'Palm oil', 'vegetable oil':'Palm oil', margarine:'Palm oil', bread:'Wheat', flour:'Wheat', pasta:'Wheat', chicken:'poultry', milk:'dairy', cheese:'dairy', potato:'Potatoes', chips:'Potatoes', fries:'Potatoes'};
 
 let _fsAskPrevFocus = null;
 function _fsAskInertBg(on){
@@ -36140,18 +36141,18 @@ function _aboutMethodFill(tries) {
     const rulesTxt = d && typeof d.rules === 'string' ? d.rules : '';
     const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '45% or more, or 35% with a second cause such as short rain, heat or El Niño; it stays while the chance is 1.3 times usual', monitor: '23% or more, and 1.2 times usual', watch: '20% or more, and 1.1 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
-    const flagged = regs.filter(r => ['alert', 'warning', 'monitor', 'watch'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
+    const flagged = regs.filter(r => ['alert', 'warning', 'monitor'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
     if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
       <table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Chance needed</th>${R ? `<th scope="col">Past seasons that ended poor (line: ${R.usual_pct}% is usual)</th><th scope="col" class="n"></th>` : ''}<th scope="col" class="n">Regions now</th></tr></thead><tbody>${
-      ['alert', 'warning', 'monitor', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + k[0].toUpperCase() + k.slice(1)}</td><td>${need[k]}</td>${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
+      ['alert', 'warning', 'monitor', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + ((window.FSCrop && FSCrop.word) || {})[k]}</td><td>${need[k]}</td>${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
     }</tbody></table>
       <ul class="ab-limits" style="margin-top:14px">${li([
         R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
-        flagged.length ? `<b>${tested} of today's ${flagged.length} flags have a tested chance.</b> The others follow written rules on plants, water, heat and frost, with limits per crop. Those stop at Warning, and at Early sign where such readings have not proved themselves.` : '',
+        flagged.length ? `<b>${tested} of today's ${flagged.length} regions at Raised risk or higher have a tested chance.</b> The others follow written rules on plants, water, heat and frost, with limits per crop. Those stop at Warning, and at Early sign where such readings have not proved themselves.` : '',
         'An El Niño raises the level where past harvests of that same crop prove its harm: summer crops in Africa south of 15°S and in northern Brazil.',
         'Forecasts, conflict, floods and prices are shown beside a level. They do not set it. A dated report of a harvest loss of 20% or more, or the EU crop monitor, can move a level one step where our own reading is bad too.'
       ])}</ul>
-      <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt)}</pre></details>`;
+      <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt.replace(/,? ?\(scripts\/[^)]*\)/g, '').replace(/,? ?scripts\/\w+\.py/g, '').replace(/ \(data\.\w+\)/g, ''))}</pre></details>`;
 
     /* Country score: weights from js/fdrs.js, the check from data/fdrs_validation.json. */
     const W = FoodShieldScore.weights, pc = i => Math.round(W[i] * 100) + '%', auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
@@ -43501,8 +43502,8 @@ function showCommodityDetail(key) {
 /* Copies the address of the view that is open; the address already holds the tab, country, crop and map layer. */
 function fsCopyLink(b) {
   const say = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 2000); };
-  if (!navigator.clipboard) return say('Copy it from the address bar');
-  navigator.clipboard.writeText(location.href).then(() => say('Link copied'), () => say('Copy it from the address bar'));
+  if (!navigator.clipboard) return say('Copy failed');
+  navigator.clipboard.writeText(location.href).then(() => say('Link copied'), () => say('Copy failed'));
 }
 /* 2026-12-16 footer "Email me": a mailto to the Contact address, subject "Report request: <what is open>".
    What is open = the country panel, else the country and commodity in the URL. Nothing is stored. */
@@ -52761,11 +52762,11 @@ function fsReportMailHref() {
   function laneImporters(ln) {
     var flows = (S.chokeflows && S.chokeflows.chokepoints) || null;
     var cf = flows && flows[ln.portwatch_key === 'bosporus' ? 'turkish_straits' : ln.portwatch_key];
-    var cited = cf ? (cf.exposed || []).filter(function (e) { return e.basis === 'food_role_cited' && typeof e.share_of_imports_pct === 'number'; }) : [];
+    var cited = cf ? (cf.exposed || []).filter(function (e) { return e.basis === 'food_role_cited' && !e.share_is_ceiling && typeof e.share_of_imports_pct === 'number'; }) : [];
     if (!cited.length) return '';
     /* The source gives one combined figure for Japan's maize and wheat; it is shown once, as combined. */
     var byIso = {}; cited.forEach(function (e) { var k = e.iso + '|' + e.share_of_imports_pct; (byIso[k] = byIso[k] || { iso: e.iso, pct: e.share_of_imports_pct, c: [] }).c.push(e.commodity); });
-    return 'Importers that depend on it (share of their imports, Chatham House 2017): ' + Object.keys(byIso).map(function (k) { var x = byIso[k]; return nameFor(x.iso) + ' ' + x.c.join(' and ') + (x.c.length > 1 ? ' combined' : '') + ' about ' + Math.round(x.pct) + '%'; }).join(' · ') + '.';
+    return 'Importers that depend on it (share of their imports, Chatham House 2017): ' + Object.keys(byIso).map(function (k) { var x = byIso[k]; return nameFor(x.iso) + ' ' + x.c.join(' and ') + (x.c.length > 1 ? ' combined' : '') + ' about ' + Math.round(x.pct) + '%'; }).join(' · ') + '.' + (cf.exposed || []).filter(function (e) { return e.share_is_ceiling; }).map(function (e) { return ' ' + nameFor(e.iso) + ': at most ' + Math.round(e.share_of_imports_pct) + '% of its ' + e.commodity + ', all it buys from the United States (FAOSTAT ' + e.share_year + ').'; }).join('');
   }
   function gaugeCharts() {
     var G = (S.gauges && S.gauges.gauges) || {};
@@ -54536,7 +54537,7 @@ function fsReportMailHref() {
       var pkS = pk && ((S.strengths && S.strengths.seasons) || []).filter(function (q) { return q.season === pk.season; })[0], pkM = pkS ? String(pkS.months).split(' ') : [];
       /* Where it stands: the forecast's highest season against today, and against the last measured season once it is falling. */
       var phase = !pk || !pkM.length ? '' : by.roni && by.roni.value > pk.median ? 'past its peak' : pkM.indexOf(MON3[new Date().getUTCMonth()]) >= 0 ? 'at its peak' : 'still building';
-      var head = strong && phase ? 'A ' + cls.charAt(0).toLowerCase() + cls.slice(1) + ' is ' + phase + (FF.fade ? '. NOAA expects it to be over by ' + FF.fade.when : '') : cls;
+      var head = strong && phase ? 'A ' + cls.charAt(0).toLowerCase() + cls.slice(1) + ' is ' + phase + (FF.fade ? '. NOAA gives ' + FF.fade.pct + '% odds that it is over by ' + FF.fade.when : '') : cls;
       var facts = [], SS = (S.strengths && S.strengths.seasons) || [], hr = (S.enso || {}).historical_rank || {}, on = by.oni && typeof by.oni.value === 'number' ? by.oni.value : null;
       /* 2026-12-27 (owner: "better design this top"): the facts stand on a line in time, now to next summer. Solid rule: measured; dashed: forecast. */
       var deg = function (v) { return Math.abs(v).toFixed(1) + ' °C ' + (v < 0 ? 'colder' : 'warmer'); }, pubd = co ? 'NOAA, ' + co.published : 'NOAA';
@@ -54651,7 +54652,7 @@ function fsReportMailHref() {
     try {
       var W = (S.situation && S.situation.wfp_projection) || {}, R = foodRailNodes(), ln = [];
       var live = (S.restrictions || []).filter(function (r) { /* r8: the shared in-force rule (js/fs-rules.js) */ return window.FSRules && FSRules.restrictionInForce ? FSRules.restrictionInForce(r, Date.now()) : restrictionState(r, Date.now()) === 'live'; });
-      if (W.baseline_m && W.projected_m) ln.push({ k: 'proj', d: 'WFP, ' + stDay(W.date), t: 'WFP counts ' + W.baseline_m + ' million people in acute hunger before El Niño and <b>' + W.projected_m + ' million</b> after it' + (W.countries ? ', across ' + W.countries + ' countries' : '') + '.' });
+      if (W.baseline_m && W.projected_m) ln.push({ k: 'proj', d: 'WFP, ' + stDay(W.date), t: 'WFP counted ' + W.baseline_m + ' million people in acute hunger before El Niño and projects <b>' + W.projected_m + ' million</b> with it' + (W.countries ? ', across ' + W.countries + ' countries' : '') + '.' });
       var NR = needRows().filter(function (r) { return !r.ended; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
       if (NR.length) ln.push({ k: 'pub', d: 'IPC and Cadre Harmonisé', t: '<b>Most people in crisis now:</b> ' + stAnd(NR.map(function (r) { return esc(r.name) + ' ' + ipcM(r.n).replace(/ m$/, ' million'); })) + '. These counts have many causes; none is attributed to El Niño.' });
       if (live.length) ln.push({ k: 'pub', d: '', t: 'Export limits in force on ' + stAnd(live.map(function (r) { return esc(nameFor(r.iso) + ' ' + String(r.commodity || '').toLowerCase()); })) + '. ' + lensLink('ensomoney', 'See Prices') });

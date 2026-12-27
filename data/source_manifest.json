@@ -1,22 +1,22 @@
 {
   "_meta": {
-    "generated_at": "2026-12-27T09:55:08.539351+00:00",
+    "generated_at": "2026-12-27T10:41:31.052460+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
   },
   "data": {
     "summary": {
-      "total_sources": 88,
-      "ok_sources": 70,
+      "total_sources": 89,
+      "ok_sources": 71,
       "manual_sources": 15,
       "degraded_sources": 3,
       "setup_required_sources": 0,
       "failed_sources": 0,
-      "healthy_sources": 85,
+      "healthy_sources": 86,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-27T09:55:07.761045+00:00",
+      "loaded_at": "2026-12-27T10:41:30.326531+00:00",
       "headline_status": "attention"
     },
     "sources": {
@@ -984,14 +984,14 @@
         "reason": "healthy",
         "cadence": "6h derived",
         "mode": "live",
-        "generated_at": "2026-12-27T09:54:37.216549+00:00",
+        "generated_at": "2026-12-27T10:41:00.119943+00:00",
         "count": 5,
         "source": "FoodShield daily summary (composite of nowcast + IPC + FFPI + Open-Meteo + INFORM)",
         "notes": "Deterministic text built from actual signal deltas. No LLM. Regenerates every workflow tick (6h). Surfaced at the top of the Disturbances tab.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T09:54:37.216549+00:00"
+        "last_ok_at": "2026-12-27T10:41:00.119943+00:00"
       },
       "lpi": {
         "label": "WB Logistics Performance Index",
@@ -1458,6 +1458,26 @@
         "stale": false,
         "last_ok_at": "2026-12-27T03:20:17.568380+00:00"
       },
+      "flood_hotspots": {
+        "label": "Flood water on cropland (NASA VIIRS, 15 days)",
+        "file": "flood_hotspots.json",
+        "status": "ok",
+        "reason": "healthy",
+        "cadence": "6h fetch / daily upstream",
+        "mode": "live",
+        "generated_at": "2026-12-27T10:40:36.102962+00:00",
+        "count": 668,
+        "source": "NASA GIBS VIIRS_Combined_Flood_3-Day (VIIRS NOAA-20 + NOAA-21), zoom-6 and zoom-8 tiles; cropland: MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual",
+        "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: enough of the cropland near the crop stood in water in the last 15 days (state level). normal_water_regions: no line passed. uncompared_regions: no answer; state and why say what is missing. crop_wet_pct is a share of the cropland that was seen, all crops together, not of this crop. days_wet runs from the first to the last wet picture. cloud_regions: no water seen, but cloud hid over half of the box in the newest picture. unscanned_regions: skipped for winter snow or failed. flood_px and water_px count all water in the box, with rivers and wetlands.",
+        "latest_period": null,
+        "age_days": 0,
+        "latest_data_date": "2026-12-26",
+        "data_age_days": 1,
+        "data_granularity": "daily",
+        "data_stale_after_days": 7,
+        "stale": false,
+        "last_ok_at": "2026-12-27T10:40:36.102962+00:00"
+      },
       "edo_drought": {
         "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
         "file": "edo_drought.json",
@@ -1513,14 +1533,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "live",
-        "generated_at": "2026-12-27T09:54:14.058506+00:00",
+        "generated_at": "2026-12-27T10:40:36.645078+00:00",
         "count": 56,
         "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
         "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T09:54:14.058506+00:00"
+        "last_ok_at": "2026-12-27T10:40:36.645078+00:00"
       },
       "market_briefs": {
         "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",
@@ -1529,14 +1549,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "market",
-        "generated_at": "2026-12-27T09:55:07.761045+00:00",
+        "generated_at": "2026-12-27T10:41:30.326531+00:00",
         "count": 16,
         "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
         "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T09:55:07.761045+00:00"
+        "last_ok_at": "2026-12-27T10:41:30.326531+00:00"
       }
     }
   }

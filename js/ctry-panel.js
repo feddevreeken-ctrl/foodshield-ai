@@ -22,7 +22,9 @@
     var v = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, S = window.CtrScore, stand = '', dv = [];
     try { stand = S && S.standing ? S.standing(c) : ''; dv = S && S.parts ? S.parts(c).rows.slice(0, 2) : []; } catch (e) { stand = ''; }
     var asOf = fn('exploreScoreDate') ? exploreScoreDate() : '', comp = c._completeness;
+    var ppl = !/^US-/.test(c.iso) && window.CtrReport && CtrReport.people ? CtrReport.people(c) : [];   /* people first: a score cannot say famine */
     return '<section class="spb-sec"><h2 class="spb-name">' + esc(c.name) + (c.region ? ' <small>' + esc(c.region) + '</small>' : '') + '</h2>'
+      + ppl.map(function (r) { return '<p class="spb-lead"><b>' + esc(r[0]) + '.</b> ' + r[1] + '</p>'; }).join('')
       + '<p class="spb-sc"><b>' + esc(v) + '</b>/100 risk score. ' + esc(fn('riskLabel') ? riskLabel(v) : '') + (stand ? ', ' + esc(stand) : '') + '.</p>'
       + (dv.length ? '<p class="spb-sc">Mostly from ' + dv.map(function (d) { return esc(String(d.name).toLowerCase()); }).join(' and ') + '.</p>' : '')
       + '<p class="spb-src">Modelled by FoodShield' + (asOf ? ', ' + esc(dt(asOf)) : '') + '. 0 = no exposure, 100 = highest.' + (comp && comp.real < comp.total ? ' Based on ' + comp.real + ' of ' + comp.total + ' inputs.' : '') + '</p></section>';
@@ -105,7 +107,7 @@
     grp.slice(0, 3).forEach(function (x) {
       var R = known(c, x.e.commodity);
       if (!R) { var r0 = window.FSTrade ? FSTrade.row(c, x.e.commodity, 'import') : null; held[x.e.commodity] = r0; return; }
-      li.push('<b>Chokepoint' + (x.ks.length > 1 ? 's' : '') + '</b> ' + x.ks.map(cpA).join(' and ') + ': about ' + Math.round(x.e.share_of_imports_pct) + '% of ' + esc(x.e.commodity) + ' imports pass ' + (x.ks.length > 1 ? 'them' : 'it') + (x.noalt ? ', no practical alternative route' : '') + (R.cov < 0.9 ? ' (partners known for ' + FSTrade.pct(R.cov) + ')' : '') + '.');
+      li.push('<b>Chokepoint' + (x.ks.length > 1 ? 's' : '') + '</b> ' + x.ks.map(cpA).join(' and ') + ': ' + (x.e && x.e.share_is_ceiling ? 'at most ' : 'about ') + Math.round(x.e.share_of_imports_pct) + '% of ' + esc(x.e.commodity) + ' imports pass ' + (x.ks.length > 1 ? 'them' : 'it') + (x.noalt ? ', no practical alternative route' : '') + (R.cov < 0.9 ? ' (partners known for ' + FSTrade.pct(R.cov) + ')' : '') + '.');
     });
     var heldTxt = Object.keys(held).map(function (k) { var r = held[k]; return esc(k) + (r && r.cov != null ? ' (partners known for ' + FSTrade.pct(r.cov) + ')' : ''); });
     return { li: li, held: heldTxt };
@@ -171,7 +173,7 @@
     '.spb a.fs-ent:hover,.spb-o a:hover{border-bottom-color:currentColor}',
     '.spb-atlas #trade-atlas-cta,.spb-atlas #tfa-side-panel{margin:6px 0 0}',
     '.spb-atlas .spb-atlas-n{margin:0 0 8px;font-size:13px;color:var(--t2)}',
-    '.spb-lead{margin:0 0 6px;font-size:14px;line-height:1.45;color:var(--t1)}.spb-src{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--t3)}',
+    '.spb-lead .cv-when{display:block;font-size:12px;color:var(--t3)}.spb-lead{margin:0 0 6px;font-size:14px;line-height:1.45;color:var(--t1)}.spb-src{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--t3)}',
     '.spb-sc{margin:0;font-size:14px;line-height:1.45;color:var(--t1)}.spb-sc b{font-size:24px;font-weight:600;line-height:1.2;margin-right:2px;font-variant-numeric:tabular-nums}.spb-sc a{color:inherit}',
     '.spb-l1{list-style:none;margin:0;padding:0}.spb-l1>li{padding:10px 0;border-top:1px solid var(--b1);font-size:13px;line-height:1.45;color:var(--t2)}.spb-l1>li:first-child{border-top:0;padding-top:4px}',
     '.spb-l1 b{font-size:14px;font-weight:600;color:var(--t1)}.spb-l1 svg{vertical-align:-2px;margin-right:6px}.spb-l1 .spb-r{display:flex;justify-content:space-between;gap:12px;color:var(--t1);font-variant-numeric:tabular-nums}.spb-l1 .spb-r>span:last-child{flex:none;color:var(--t2)}',

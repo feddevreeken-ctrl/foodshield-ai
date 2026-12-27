@@ -228,7 +228,7 @@
         ' transits a day (all ship types) over the ' + (r.window_days || 28) + ' days to ' + asOf + ', against ' + (typeof base === 'number' ? base.toFixed(1) : 'n/a') +
         ' in the same weeks of 2019-2023. As of ' + asOf + '. Source: IMF PortWatch (data/portwatch.json).';
       var nm = r.name.replace(/^Strait of /, ''), pct = String(Math.round(worst.y)) + '%';
-      slot.appendChild(evChip(tabLink('ensowater', '', title), 'ship', [nm + ', all ships ', { n: pct }, ' on usual'], shortDate(r.latest_date)));
+      slot.appendChild(evChip(tabLink('chokepoints', '', title), 'ship', [nm + ', all ships ', { n: pct }, ' on usual'], shortDate(r.latest_date)));
       showGroup(slot);
     }).catch(function (e) { warn('chokepoint', e); });
   }

@@ -192,7 +192,8 @@
   }
   /* What holds the level back, and what was read but set no level: one closed line, not a run of paragraphs. */
   function also(cr, T) {
-    var li = (window.FSEvidence ? FSEvidence.limits(T) : []).concat((T.does ? [T.does + '.'] : []), (cr.noted || []).map(function (x) { return x.text; }));
+    var li = (window.FSEvidence ? FSEvidence.limits(T) : []).concat((T.does ? [T.does + '.'] : []), (cr.noted || []).map(function (x) { return x.text; }),
+      cr.stage === 'planting' && (+((cr.signals || {}).irrigated_pct) >= 70 || /land here is irrigated/.test(cr.reason || '')) && cr.level !== 'none' ? ['It is early: this irrigated crop is just being sown, so part of what the satellite sees is still bare land.'] : []);
     return li.length ? '<details class="frv-fold frv-also"><summary>Also read (' + li.length + ')</summary><ul class="frv-why">' + li.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' : '';
   }
   /* Readings that set no level, and what is never read for this crop. */
@@ -291,7 +292,7 @@
         return m ? sec('What it could mean', m) : '';
       })() +
       (wy ? sec(flag ? 'Readings today' : 'Readings', wy) : '') +
-      sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.season_strip, { labels: true }) : '') + '<p class="frv-meta frv-ck">' +
+      sec('Season', '<div class="frv-season">' + (window.FSSatCrops ? FSSatCrops.strip(cr.perennial && (cr.harvest_months || []).length ? String(cr.season_strip || '').split('').map(function (x, i) { return cr.harvest_months.indexOf(i + 1) >= 0 ? 'h' : x; }).join('') : cr.season_strip, { labels: true }) : '') + '<p class="frv-meta frv-ck">' +
         (window.FSEffect && FSEffect.calKey ? FSEffect.calKey() : '') + '</p></div>') +
       (like ? sec('Seasons like this one', like) : '') +
       (nx.fc || nx.enso || price ? sec('What comes next', '<ul class="frv-nx">' + (nx.fc ? '<li>' + nx.fc[0] + ' <span class="frv-meta">' + nx.fc[1] + '.</span></li>' : '') + (nx.enso ? '<li>' + nx.enso + '</li>' : '') + (price ? '<li>' + price + '</li>' : '') + '</ul>') : '') +

@@ -151,6 +151,11 @@ def measure(la, lo, crop, shots):
 
 
 # ---------- files ----------
+def _no_picture(a):
+    """All "no data" is a day GIBS has not drawn yet; "no water" is clear too, but in a colour of its own."""
+    return bool((is_rgb(a, (NODATA_RGB,)) & (a[..., 3] == 0)).all())
+
+
 def _pack(m):
     return np.packbits(m.ravel())
 
@@ -204,15 +209,19 @@ def cropland(tiles, today: date, deadline):
     """({xy: cropland pixels}, year of the newest map) for the tiles on file or read now."""
     have = load_mask()
     year = max((y for y, _b in have.values()), default=None)
-    probe = sorted(tiles)[0]
+    probe = max(sorted(tiles), key=lambda t: int(_unpack(have[t][1]).sum()) if t in have else -1)      # the tile with most cropland: a blank map fails on it
     for y in range(today.year, (year or today.year - 5), -1):        # is a newer yearly map out?
-        if y < today.year and fetch(LAND, f"{y}-01-01", probe) is not None:
-            year = y
-            break
+        if y < today.year:
+            a = fetch(LAND, f"{y}-01-01", probe)
+            if a is not None and (crop_pixels(a).any() or probe not in have):
+                year = y
+                break
     if year is None:
         return {}, None
     ask = [t for t in sorted(tiles) if t not in have] + [t for t in sorted(tiles) if t in have and have[t][0] < year][:MASK_RENEW]
     got = fetch_many([(LAND, f"{year}-01-01", t) for t in ask], deadline)
+    if len(got) >= 5 and not any(crop_pixels(a).any() for a in got.values()):
+        got = {}                 # no cropland on any new tile: the colours of the map changed, not the land
     if got:
         have.update({j[2]: (year, _pack(crop_pixels(a))) for j, a in got.items()})
         ks = sorted(have)
@@ -229,7 +238,7 @@ def recent(crop, newest: date, deadline):
     have = {(d, t): v for d in want if on_grid(d) for t, v in load_day(d).items()}
     dry = {t for t, m in crop.items() if not m.any()}
     ask = [(VIIRS, d.isoformat(), t) for d in reversed(want) for t in crop if t not in dry and (d, t) not in have]      # newest first
-    got = fetch_many(ask, deadline)
+    got = {j: a for j, a in fetch_many(ask, deadline).items() if not _no_picture(a)}
     for (_l, d, t), a in got.items():
         have[(date.fromisoformat(d), t)] = tuple(_pack(m) for m in read_picture(a, crop[t]))
     for d in {date.fromisoformat(j[1]) for j in got}:
@@ -260,7 +269,7 @@ def usual(boxes, newest: date, crop, deadline):
             if len(ds) >= 3 and str(y) not in store.get(key(b), {}).get(half, {}):
                 need[(b, y)] = ds
     jobs = {(l, d.isoformat(), p[0]) for (b, _y), ds in need.items() for l, d in ds for p in box_parts(*b) if p[0] in crop and crop[p[0]].any()}
-    got = fetch_many(sorted(jobs), deadline)
+    got = {j: a for j, a in fetch_many(sorted(jobs), deadline).items() if not _no_picture(a)}
     for (b, y), ds in need.items():
         shots = {d: {p[0]: read_picture(got[(l, d.isoformat(), p[0])], crop[p[0]]) if crop[p[0]].any() else (EMPTY, EMPTY)
                      for p in box_parts(*b) if p[0] in crop and (not crop[p[0]].any() or (l, d.isoformat(), p[0]) in got)} for l, d in ds}

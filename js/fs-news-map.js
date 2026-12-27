@@ -94,7 +94,7 @@
     var c = ((typeof LIVE !== 'undefined' && LIVE.chokepoint_flows) || {}).chokepoints || {}, L = ((c[id] || {}).exposed || []).filter(function (e) { return e.share_of_imports_pct >= 10; }).sort(function (a, b) { return b.share_of_imports_pct - a.share_of_imports_pct; });
     if (!c[id]) return '';
     if (!L.length) return '<div class="fsn-sk"><h5>Who depends on it</h5><p class="fsn-cor">' + ((c[id].exposed || []).length ? (function (a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') + ' bring in food this way; how much is not on file.' + (c[id].no_alternative ? ' There is no other sea route.' : ''); })((c[id].exposed || []).map(function (e) { return esc(nameOf(e.iso)); }).filter(function (x, i, a) { return a.indexOf(x) === i; })) : 'No country list on file.') + '</p></div>';
-    return '<div class="fsn-sk"><h5>Who depends on it</h5><ul class="fsn-dep">' + L.slice(0, 5).map(function (e) { return '<li><span>' + esc(nameOf(e.iso)) + '</span><i><u style="width:' + Math.min(100, e.share_of_imports_pct) + '%"></u></i><b>' + Math.round(e.share_of_imports_pct) + '%</b><small>of ' + esc(commodityLabel(e.commodity)) + ' imports</small></li>'; }).join('') + '</ul>' +
+    return '<div class="fsn-sk"><h5>Who depends on it</h5><ul class="fsn-dep">' + L.slice(0, 5).map(function (e) { return '<li><span>' + esc(nameOf(e.iso)) + '</span><i><u style="width:' + Math.min(100, e.share_of_imports_pct) + '%"></u></i><b>' + (e.share_is_ceiling ? 'max ' : '') + Math.round(e.share_of_imports_pct) + '%</b><small>of ' + esc(commodityLabel(e.commodity)) + ' imports</small></li>'; }).join('') + '</ul>' +
       '<p class="fsn-m">' + (L.length > 5 ? (L.length - 5) + ' more country and crop pairs over 10%. ' : '') + (c[id].no_alternative ? 'There is no other sea route.' : 'Ships can take a longer route.') + '</p></div>';
   }
   function cardHtml(s, open) {
@@ -178,7 +178,7 @@
   /* Where: the provinces over the line when ACLED splits the country, else that the total may be far from the fields. */
   function whereHtml(v) {
     var a = v.admin1_fatalities_90d, top = a ? Object.keys(a).filter(function (k) { return a[k] >= 25; }).sort(function (x, y) { return a[y] - a[x]; }) : [];
-    return a ? '<li>Most of them in ' + top.slice(0, 3).map(function (k) { return esc(k) + ' (' + num(a[k]) + ')'; }).join(', ') + '.</li>'
+    return a ? '<li>Most deaths in ' + top.slice(0, 3).map(function (k) { return esc(k) + ' (' + num(a[k]) + ')'; }).join(', ') + '.</li>'
       : '<li>' + (v.usual_fatalities_90d != null ? 'Usual here: ' + num(Math.round(v.usual_fatalities_90d)) + ' in three months. ' : '') + 'The total covers the whole country, also far from farmland.</li>';
   }
   function recHtml(r) {
@@ -363,7 +363,7 @@
   function showPlace(key, focus) {
     S.place = key; S.panelOpen = false;
     if (key && window.FSSatReport && FSSatReport.close) { var rp = document.getElementById('sat-report'); if (rp && !rp.hidden) FSSatReport.close(); }
-    if (key) document.dispatchEvent(new CustomEvent('fs:card', { detail: 'news' }));
+    if (key) { document.dispatchEvent(new CustomEvent('fs:card', { detail: 'news' })); var sp = document.getElementById('sidepanel'); if (sp && !sp.classList.contains('hidden') && typeof closePanel === 'function') closePanel(); }   /* one card at a time: it opened behind the country panel */
     renderPanel(); renderChip(); markPin(); if (key && focus) reveal(key);
     var p = document.getElementById('fsn-panel'); if (p && focus) { p.scrollTop = 0; var x = p.querySelector('[data-fsn-close]'); if (x) x.focus({ preventScroll: true }); }
   }

@@ -650,6 +650,13 @@ SOURCES = [
         "mode": "live",
     },
     {
+        "key": "flood_hotspots",
+        "file": "flood_hotspots.json",
+        "label": "Flood water on cropland (NASA VIIRS, 15 days)",
+        "cadence": "6h fetch / daily upstream",
+        "mode": "live",
+    },
+    {
         "key": "edo_drought",
         "file": "edo_drought.json",
         "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
@@ -717,6 +724,7 @@ DATA_DATE = {
     "eurostat_food": ("month", "monthly"),
     "us_drought": ("as_of", "weekly"),
     "sat_soil": ("date", "daily"),
+    "flood_hotspots": ("date", "daily"),
     "reliefweb_alerts": ("date", "daily"),
     "gdacs": ("to_date", "daily"),
     "asap": ("assessment_date", "monthly"),
@@ -783,6 +791,8 @@ def payload_count(key, payload):
         return len(payload.get("points") or [])
     if key in ("sat_rain", "sat_soil", "sat_fires", "sat_vegetation", "edo_drought"):
         return len(payload.get("regions") or {})
+    if key == "flood_hotspots":
+        return int(payload.get("tiles_scanned") or 0)
     if key == "us_drought":
         return len(payload.get("states") or {})
     if key in ("us_crop_condition", "us_crop_production"):

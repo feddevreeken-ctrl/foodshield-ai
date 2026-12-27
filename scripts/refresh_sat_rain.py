@@ -41,7 +41,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import DATA_DIR, http_get, keep_last_good, write_json  # noqa: E402
+from _common import DATA_DIR, http_get, keep_last_good, newer_seen, stored, write_json  # noqa: E402
 import _sat_regions as R  # noqa: E402
 import chirps_rain_fill as F  # noqa: E402
 import spi as SPI  # noqa: E402
@@ -215,6 +215,8 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         keep_last_good(OUT, f"CHC Early Estimates listing failed: {type(e).__name__}: {e}", e)
     end = F.pentad_dates(y, p)[1]
+    if str((((stored(OUT) or {}).get("data") or {}).get("newest_pentad") or {}).get("end") or "9") < end.isoformat():
+        newer_seen(OUT)          # the listing shows five newer days: a failed read below is a real gap
     if (today - end).days > F.MAX_AGE:
         keep_last_good(OUT, f"newest CHIRPS pentad ends {end}, {(today - end).days} days ago -- frozen feed")
     norm = F._cache()

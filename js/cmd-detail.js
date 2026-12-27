@@ -76,12 +76,14 @@
   }
   function harvestOf(r, iso) {
     var c = r.sup ? FSCrop.country(iso).filter(function (x) { return r.sup.crops.indexOf(x.crop) >= 0 && x.next_harvest; }) : [];
-    return c.length ? K.harvest(c[0].next_harvest) : '';
+    /* Brazil's maize regions are the second crop (safrinha), about three quarters of its maize. */
+    var second = c.length && iso === 'BRA' && c[0].crop === 'maize' && FSCrop.data && ((FSCrop.data() || {}).regions || []).every(function (g) { return g.iso !== 'BRA' || g.crop !== 'maize' || /safrinha/i.test(g.area || ''); });
+    return c.length ? K.harvest(c[0].next_harvest) + (second ? ' (second crop)' : '') : '';
   }
-  /* Every tracked region of the crop there is at winter rest, just harvested or between seasons: there is no field to read, which is not "no flag". */
+  /* Every tracked region of the crop there is at winter rest, harvested or between seasons: there is no field to read, which is not "no flag". */
   function resting(r, iso) {
     var g = r.sup ? r.sup.regs.filter(function (x) { return x.iso === iso; }) : [], n = function (s) { return g.filter(function (x) { return x.state === s; }).length; };
-    return !g.length || !g.every(function (x) { return x.state; }) ? '' : n('winter_rest') * 2 >= g.length ? 'winter rest' : n('season_result') * 2 >= g.length ? 'just harvested' : 'not in season';
+    return !g.length || !g.every(function (x) { return x.state; }) ? '' : n('winter_rest') * 2 >= g.length ? 'winter rest' : n('season_result') * 2 >= g.length ? 'harvested' : 'not in season';
   }
   /* Warm-climate crops do not grow in these countries: what they sell they bought first. */
   var WARM = { cocoa: 1, coffee: 1, palmoil: 1, palm_oil: 1, coconutoil: 1, bananas: 1, cashews: 1 }, COOL = { BEL: 1, NLD: 1, DEU: 1, GBR: 1, POL: 1, AUT: 1, CHE: 1, CZE: 1, DNK: 1, SWE: 1, IRL: 1, CAN: 1, RUS: 1, LTU: 1, EST: 1 };
@@ -214,6 +216,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
       if (sized) {
         var gap = sp.rows.filter(function (y) { return FSEffect.unsized(y) === 'hi'; }), rest = X.reduce(function (t, o) { return t + (o.rest ? o.share : 0); }, 0);
         add('What it means', (A.sum >= 1 ? '<b>' + A.total + '%</b> of world ' + adj + ' exports stands on stressed fields. That much is exposed; it is not the expected loss.' : 'Under 1% of world ' + adj + ' exports stands on stressed fields.')
+          + (A.show.watch >= 1 && A.show.watch > A.sum ? ' Another ' + A.show.watch + '% shows only an Early sign: one odd reading, and often nothing follows.' : '')
           + (rest >= 10 ? ' ' + Math.round(rest) + '% comes from countries where the crop is in winter rest or already harvested, so there is no growth to read there now.' : '')
           + (gap.length ? ' How much of the crop is flagged in ' + list(gap.map(function (y) { return clink(y.iso); })) + ' is not known.' : ''));
       }
@@ -232,7 +235,8 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
   /* World exports as one bar: a segment per exporter, the flagged part filled from the left in its level colours. */
   /* The bar is the last year with every country's trade in it. Where USDA's forecast for this season is clearly different for the largest seller, that is said below it. */
   function newer(r, big) {
-    var o = big[0], x = o && r.sup && r.sup.rows.filter(function (y) { return y.iso === o.iso && ((y.effect || {}).exports || {}).season; })[0], e = x && x.effect.exports;
+    var dumb = (r.mx.exporters_not_reporting || []), q = big.filter(function (y) { return dumb.indexOf(y.iso) >= 0; })[0], o = q || big[0], x = o && r.sup && FSCrop.country(o.iso).filter(function (y) { return r.sup.crops.indexOf(y.crop) >= 0 && ((y.effect || {}).exports || {}).season; })[0], e = x && x.effect.exports;
+    if (q) return '<p class="cp-quiet"><b>' + esc(K.cname(q.iso)) + ' filed no export figures for ' + r.mx.year + '.</b> Its ' + Math.round(q.share) + '% is only what its buyers reported, so the real share is likely higher.' + (e && e.world_pct != null && e.world_pct > q.share ? ' For ' + esc(e.season) + ' USDA expects ' + Math.round(e.world_pct) + '% of world exports from it.' : '') + '</p>';
     return e && e.world_pct != null && Math.abs(e.world_pct - o.share) >= 2 ? '<p class="cp-quiet">' + r.mx.year + ' is the last year with every country in it. For ' + esc(e.season) + ' USDA expects ' + Math.round(e.world_pct) + '% from ' + esc(K.cname(o.iso)) + '.</p>' : '';
   }
   function bar(r, X, A) {
@@ -286,7 +290,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
     }
     var s3 = X.slice(0, 3).reduce(function (a, o) { return a + o.share; }, 0);
     o.buy = { id: 'cp-s-buy', label: cap1, html: buy, prov: 'FAOSTAT trade matrix ' + mx.year + '.' + (B.length ? ' On stressed fields: what a buyer takes from a flagged country, times the part of that country\'s crop area at ' + word('monitor') + ' or higher. It assumes exports come evenly from all fields.' : '') + (rep ? ' "Partial": the matrix sees under half of that country\'s imports.' : '') };
-    o.label = X.length ? 'Where it comes from: ' + esc(K.cname(X[0].iso)) + ' ' + share(X[0].share) + (X.length > 2 ? ', top three ' + Math.round(s3) + '%' : '') : 'Who ships it';
+    o.label = X.length ? 'Where it comes from: ' + esc(K.cname(X[0].iso)) + ' ' + ((mx.exporters_not_reporting || []).indexOf(X[0].iso) >= 0 ? 'at least ' : '') + share(X[0].share) + (X.length > 2 ? ', top three ' + Math.round(s3) + '%' : '') : 'Who ships it';
     o.html = bar(r, X, A) + noRule; o.all = '<details class="cp-fold"><summary>All ' + X.length + ' sellers</summary><table class="cp-mini cx-sell"><thead><tr><th scope="col">Country</th><th scope="col" class="n cp-hm">Exports</th><th scope="col">Share of world exports</th>' + (r.sup ? '<th scope="col">Crop now</th>' : '') + (hv ? '<th scope="col" class="cp-hm">Next harvest</th>' : '') + '</tr></thead><tbody>' + ex.join('') + '</tbody></table></details>';
     o.prov = 'FAOSTAT trade matrix ' + mx.year + '.' + (known && A.total + A.show.watch >= 1 ? ' Colour: the part of that country\'s crop area that is flagged. Early warning uses each buyer\'s newest filing, so a share can differ there.' : '');
     return o;
@@ -407,7 +411,7 @@ var Y = lead && window.FSEvidence ? FSEvidence.say(lead) : null, at = lead ? esc
     o.html = '<p class="cx-line">' + pos + 'High ' + K.money(p, hi.value).replace('/MT', '') + ' (' + esc(mon(hi.month)) + '), low ' + K.money(p, lo.value).replace('/MT', '') + ' (' + esc(mon(lo.month)) + ').'
       + (r.live.length > 1 ? ' ' + r.live.slice(1).map(function (s) { return esc(s.label) + ' ' + K.money(s, s.value) + ', ' + pct(s.chg12) + ' in a year'; }).join('; ') + '.' : '') + '</p>' + chart + tail
       + (li.length ? '<details class="cp-fold"><summary>What could move it</summary><ul class="cx-drv">' + li.join('') + '</ul></details>' : '') + loc;
-    o.prov = 'World Bank Pink Sheet, ' + esc(mon(p.month)) + ', monthly averages, observed.';
+    o.prov = (p.label ? esc(p.label) + '. ' : '') + 'World Bank Pink Sheet, ' + esc(mon(p.month)) + ', monthly averages, observed.';
     o._chart = c;
     return o;
   }

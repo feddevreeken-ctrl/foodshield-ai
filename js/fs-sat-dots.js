@@ -330,7 +330,7 @@
      (flood_hotspots.json, build_flood_hotspots.py). Before, a mark meant water anywhere within 100 km, mostly rivers and marsh. Three answers:
      under water, no water of note, or cloud hid the land. */
   function bFlood() {
-    var F = X.d.fhot || {}, CR = inCrop() || {}, pts = [], rk = [], n = { on: 0, dry: 0, hid: 0, un: 0 }, by = {}, veil = {}, col = '#4d9dff', pc = function (v) { return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + '%'; };
+    var F = X.d.fhot || {}, CR = inCrop() || {}, pts = [], rk = [], n = { on: 0, dry: 0, hid: 0, un: 0, nc: 0 }, by = {}, veil = {}, col = '#4d9dff', pc = function (v) { return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + '%'; };
     (F.normal_water_regions || []).concat(F.uncompared_regions || [], F.crop_regions || []).forEach(function (h) { by[h.id] = h; });
     (F.cloud_regions || []).forEach(function (id) { veil[id] = 1; }); (F.unscanned_regions || []).forEach(function (id) { veil[id] = 2; });
     var span = F.window_from ? dmy(F.window_from) + ' to ' + dmy(F.date) : '15 days to ' + dmy(F.date), src = 'NASA VIIRS flood pictures over the cropland of the NASA MODIS land map, observed' + kept('fhot');
@@ -338,19 +338,20 @@
       var c = CR[id], h = by[id], lv = h && (h.ladder || {}).level; if (!ok(c.lat) || !ok(c.lon)) return;
       if (lv && lv !== 'none') {
         n.on++;
-        var big = pc(h.crop_wet_pct) + ' of cropland under water', days = h.days_wet ? 'seen over ' + h.days_wet + ' days' : '';
+        var gone = h.carried || h.crop_wet_pct == null, big = gone ? 'flooded in the last week, less or not seen now' : pc(h.crop_wet_pct) + ' of cropland under water', days = h.days_wet ? 'seen over ' + h.days_wet + ' days' : '';
         rk.push(flagRow(c, live(c) ? 0 : 1, col, 'flooded cropland', big + (days ? ', ' + days : '') + (live(c) ? '' : '; crop not in the field'), 'wet'));
-        pts.push({ id: id, row: c, lat: c.lat, lon: c.lon, col: col, flag: true, pri: h.crop_wet_pct * 1000, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: big, plain: ttl(c) + ': ' + big,
-          tip: tip(ttl(c), big, col, [Math.round(h.crop_wet_km2).toLocaleString('en-GB') + ' km² of the ' + Math.round(h.crop_seen_km2).toLocaleString('en-GB') + ' km² the satellite could see' + (days ? ', ' + days : ''), h.usual_max_pct != null ? 'Most in the same weeks of earlier years: ' + pc(h.usual_max_pct) : 'No earlier year to compare with', live(c) ? 'Crop stage: ' + c.stage : 'The crop is not in the field now', span], src) });
+        pts.push({ id: id, row: c, lat: c.lat, lon: c.lon, col: col, flag: true, pri: (h.crop_wet_pct || 0) * 1000, lab: true, label: plc(c) + ', ' + cropName(c.crop), val: big, plain: ttl(c) + ': ' + big,
+          tip: tip(ttl(c), big, col, [h.crop_wet_km2 == null || h.crop_wet_pct == null ? 'No cropland seen in this check' : Math.round(h.crop_wet_km2).toLocaleString('en-GB') + ' km² of the ' + Math.round(h.crop_seen_km2).toLocaleString('en-GB') + ' km² the satellite could see' + (days ? ', ' + days : ''), h.usual_max_pct != null ? 'Most in the same weeks of earlier years: ' + pc(h.usual_max_pct) : 'No earlier year to compare with', live(c) ? 'Crop stage: ' + c.stage : 'The crop is not in the field now', span], src) });
         return;
       }
       if (veil[id] === 2) { n.un++; return; }
       if (veil[id] || h && h.state === 'not_seen') { n.hid++; pts.push(tick(c, id, span, 'cloud hid most of the cropland')); pts[pts.length - 1].dim = true; return; }
       if (h && h.state === 'not_judged') { n.un++; return; }
+      if (h && h.state === 'not_compared') { n.nc++; pts.push(tick(c, id, span, pc(h.crop_wet_pct || 0) + ' of cropland under water; too few earlier years to say if that is usual')); return; }
       n.dry++; pts.push(tick(c, id, span, h && h.crop_wet_pct >= 1 ? pc(h.crop_wet_pct) + ' of cropland under water' + (h.usual_max_pct != null ? ', up to ' + pc(h.usual_max_pct) + ' is usual' : ', too little to mark') : 'no flood on the cropland'));
     });
-    return { pts: pts, count: rk.length, rank: rk, stat: { flagged: rk.length, seen: n.on + n.dry, total: Object.keys(CR).length, unread: n.un, hid: n.hid, date: F.date, span: span, ready: Array.isArray(F.crop_regions) && !!F.window_days },
-      line: legend([sw(col, 'Cropland under water', n.on), tickRow('No flood on the cropland', n.dry), noRow('Cloud hid the cropland', n.hid)], '', ['How to read', ['A mark needs at least 2% of the cropland the satellite could see under water, and twice the most of the same weeks in earlier years where those are on file.', 'The share covers all cropland within about 100 km, so a small local flood can be missed.', 'Blue in the picture is any flood water, also in marsh and beside rivers.', n.un ? n.un + ' regions are not judged: winter snow looks like water, there is no picture, or the map shows too little cropland.' : '', 'NASA VIIRS, observed, ' + span + '.'].filter(Boolean)]) };
+    return { pts: pts, count: rk.length, rank: rk, stat: { flagged: rk.length, seen: n.on + n.dry + n.nc, nc: n.nc, total: Object.keys(CR).length, unread: n.un, hid: n.hid, date: F.date, span: span, ready: Array.isArray(F.crop_regions) && !!F.window_days },
+      line: legend([sw(col, 'Cropland under water', n.on), tickRow('No flood on the cropland', n.dry), n.nc ? tickRow('Water, not compared yet', n.nc) : '', noRow('Cloud hid the cropland', n.hid)], '', ['How to read', ['A mark needs at least 2% of the cropland the satellite could see under water, and twice the most of the same weeks in earlier years where those are on file. Rice fields are flooded on purpose, so the usual water of the season does not count.', 'The share covers all cropland within about 100 km, so a small local flood can be missed.', 'Blue in the picture is any flood water, also in marsh and beside rivers.', n.un ? n.un + ' regions are not judged: winter snow looks like water, there is no picture, or the map shows too little cropland.' : '', 'NASA VIIRS, observed, ' + span + '.'].filter(Boolean)]) };
   }
   /* Heat (26 Dec 2026; it was a model reading at 12 points): days past the crop's own limit in the last 30, measured by weather stations
      (NOAA CPC) and set against the usual number, only in a stage that heat or frost can harm. The same reading feeds the crop level. */
@@ -396,7 +397,7 @@
     var read = n[0] + n[1] + n[2] + n['-1'];
     return { pts: pts, count: n[1] + n[2], rank: rk, stat: { read: read, off: off, flagged: n[1] + n[2], driest: n[2], wet: n['-1'], total: CR.length, date: D.date, since: since, record: D.record },
       line: legend([sw(B3[3], 'Driest since ' + since, n[2]), sw(B3[1], 'Very dry soil', n[1]), sw(WET[1], 'Very wet soil', n['-1'], 'is-o'), tickRow('Usual', n[0]), tickRow('Not in season', off)], '',
-        ['How to read', ['Marks compare the water in the top 1.6 m of soil with the same time of year since ' + since + '.', 'Very dry: drier than in 9 of 10 years. Very wet: wetter than in 9 of 10.', wat ? wat + ' dry regions carry no mark because at least 70% of the crop is irrigated.' : '', none ? none + ' regions have no reading.' : '', 'NOAA CPC, modelled from measured rain and temperature, on ' + dmy(D.date) + '. The picture is another model, NASA SMAP.'].filter(Boolean)]) };
+        ['How to read', ['Marks compare the water in the top 1.6 m of soil with the same time of year since ' + since + '.', 'Very dry: drier than in 9 of 10 years. Very wet: wetter than in 9 of 10.', wat ? wat + ' dry regions carry no mark because at least 70% of the crop is irrigated.' : '', none ? none + ' regions have no reading.' : '', 'NOAA CPC, modelled from measured rain and temperature, on ' + dmy(D.date) + '. The picture is another model, NASA SMAP, for the top 1 m, so the two can differ.'].filter(Boolean)]) };
   }
   /* All signals (court, 21 Dec 2026): flagged growing regions only, coloured by level; no normal ticks and no fire pills
      (fires live on the Fires layer). Below zoom 4 every flagged region is one mark sized by its level;
@@ -568,7 +569,7 @@
     try { row.focus({ preventScroll: true }); } catch (e) {}
   }
   /* Phone: the first tap on a box shows its label, a second tap opens the region. */
-  function boxClick(id) { if (phone() && X.tap !== id && (X.drawn || []).some(function (d) { return d.p.id === id; })) { X.tap = id; labels(); return; } X.tap = null; go(id); }
+  function boxClick(id) { X.tap = phone() ? id : null; if (X.tap) labels(); go(id); }   /* one tap names the mark and opens its report */
   /* Boxes overlap (a 2-degree box sits on its neighbours). The top box is the higher level, then the larger share of the national crop;
      a click that lands in several boxes opens the one whose centre is nearest. */
   var boxRank = function (a, b) { return (a.pri || 0) - (b.pri || 0) || (a.share || 0) - (b.share || 0); };

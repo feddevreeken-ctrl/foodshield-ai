@@ -132,6 +132,19 @@ def refresh_flows(now: str) -> dict:
                                  + ") over all wheat imports, top eight suppliers" + (", partly exporter-reported" if any(p[2] for p in row["p"]) else ""))
             e["share_year"] = row.get("y")
             changed += 1
+    # Chatham House (2017) put a third of China's soybeans through Panama. Only its US purchases can take that canal, so they are the ceiling.
+    row = (imp.get("CHN") or {}).get("soybeans")
+    for e in (doc["chokepoints"].get("panama") or {}).get("exposed") or []:
+        if row and row.get("t") and e.get("iso") == "CHN" and e.get("commodity") == "soybeans":
+            e.setdefault("curated_share_pct", e.get("share_of_imports_pct"))
+            us, was = 100 * sum(p[1] for p in row["p"] if p[0] == "USA") / row["t"], e["curated_share_pct"]
+            if was is not None and us >= was:      # the older figure fits again: no ceiling
+                e["share_of_imports_pct"] = was
+                for k in ("share_year", "share_is_ceiling", "share_source"):
+                    e.pop(k, None)
+            else:
+                e.update(share_of_imports_pct=round(us, 1), share_year=row.get("y"), share_is_ceiling=True,
+                         share_source="FAOSTAT Detailed Trade Matrix: all soybeans bought from the United States, the most that can pass Panama")
     m = doc["_meta"]
     m.pop("kept_last_good", None)
     m["live_refreshed_at"] = now

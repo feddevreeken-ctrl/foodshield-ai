@@ -42,7 +42,8 @@ MIN_FLOOD_PX = 8   # below this a tile is noise at zoom 6
 MIN_CROP_PX = 4    # flood pixels inside a growing region's 2-degree box before the region is listed
 TREES = {"palm_oil", "cocoa", "coffee", "tea", "apples", "pears", "oranges", "lemons_limes", "grapefruit", "mangoes", "cashews", "coconuts",
          "dates", "bananas", "plantains"}      # the land map calls these forest or savanna, not cropland
-BUDGET_S = 265     # the step is stopped after 300 s
+BUDGET_S = 235     # the step is stopped after 300 s
+MIN_PICTURES = 4   # of the 5 or 6 in 15 days; with fewer the region counts as not seen
 MODIS_LAYER, VIIRS_FROM, MODIS_FROM = "MODIS_Combined_Flood_3-Day", date(2025, 6, 24), date(2021, 3, 22)
 MODIS_TO_VIIRS = 2.3   # 2026-12-26: 80 box-days read by both in Aug 2025-Apr 2026 hold 4,195 VIIRS against 1,825 MODIS pixels
 USUAL = DATA_DIR / "ref" / "flood_usual.json"
@@ -237,7 +238,7 @@ def judge(r, m, years):
     """(state, step, plain reason) of one region. m: _flood_cropland.measure(); years: {year: usual %}, or None when they were not asked."""
     if r.get("crop") in TREES:
         return "not_judged", None, "The land map does not show where this tree crop stands."
-    if m is None or not m["pictures"]:
+    if m is None or m["pictures"] < MIN_PICTURES:
         return "not_seen", None, "The pictures could not be read in this run."
     if m["crop_mapped_km2"] < FC.MIN_CROP_KM2:
         return "not_judged", None, f"The land map shows only {m['crop_mapped_km2']} km2 of cropland here."
@@ -249,7 +250,7 @@ def judge(r, m, years):
     if r.get("stage") in HL.IDLE:
         return "normal", None, f"{pct}, but this crop is not in the field now."
     if years is None or len(years) < FC.MIN_YEARS:
-        return "not_compared", None, f"{pct}. Too few earlier years could be seen to say if that is usual."
+        return "not_compared", None, f"{pct}. Too few earlier years were read or seen to say if that is usual."
     step = HL.flood(m["crop_wet_pct"], max(years.values()), m["pictures_wet"], r.get("stage"), r.get("crop"))
     return ("level", step, f"{pct}. The most in earlier years was {max(years.values()):.1f}%.") if step else ("normal", None, f"{pct}. In an earlier year it was {max(years.values()):.1f}%.")
 
@@ -342,6 +343,8 @@ def main():
     if boxes and len(crop) < 0.9 * len(set().union(*parts.values())):
         keep_last_good("flood_hotspots.json", f"only {len(crop)} of {len(set().union(*parts.values()))} land-cover tiles read")
     shots, got = FC.recent(crop, d0, end) if boxes else ({}, {"newest_failed": 0, "newest_asked": 0, "asked": 0, "read": 0})
+    if got["asked"] - got["read"] > 0.1 * max(20, got["asked"]):      # the older days count too: a run cut short must not read as dry
+        keep_last_good("flood_hotspots.json", f"{got['asked'] - got['read']} of {got['asked']} zoom-8 flood tiles not read")
     if got["newest_failed"] > 0.05 * max(1, got["newest_asked"]):
         keep_last_good("flood_hotspots.json", f"{got['newest_failed']} of {got['newest_asked']} zoom-8 flood tiles failed for {day}")
     size = {b: FC.measure(*b, crop, shots) for b in boxes}

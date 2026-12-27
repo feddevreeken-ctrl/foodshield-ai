@@ -176,7 +176,7 @@
   }
   function clauses(reason) {
     var L = split(reason).map(function (t) {
-      return t.replace(/root-zone soil (dry|wet) \(([\d.]+) m3\/m3.*?normal ([\d.]+)\)+/i, function (m, w, v, n) { return 'soil ' + Math.round(Math.abs(100 - 100 * v / n)) + '% ' + (w === 'dry' ? 'drier' : 'wetter') + ' than usual, modelled'; });
+      return t.replace(/root-zone soil (?:(?:dry|wet) \()?([\d.]+) m3\/m3.*?normal ([\d.]+)\)+/i, function (m, v, n) { return 'soil ' + Math.round(Math.abs(100 - 100 * v / n)) + '% ' + (+v < +n ? 'drier' : 'wetter') + ' than usual, modelled'; });
     }).filter(function (t) { return !STEPNOTE.test(t) && !/no longer counts|still within the usual|^rests on|not scored|(does not set|never sets) the level|^Not a warning|^From space the plants do not|harvest ([A-Z][a-z]{2}\b|all year)(?!.*rain and soil water)|^No stress signal|^[Vv]egetation(: no| up) |^[Nn]o vegetation reading|under the \d+-week rule/.test(t) || /rain and soil water fell/.test(t); });
     return L.filter(function (t) { var v = VAGUE[t.toLowerCase()]; return !v || !L.some(function (x) { return v.test(x); }); });
   }

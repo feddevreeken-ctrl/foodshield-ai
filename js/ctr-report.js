@@ -263,7 +263,7 @@
       var ch = FSEffect.chanceText ? FSEffect.chanceText((x.regions || []).map(function (id) { return FSCrop.region(id); }).filter(Boolean)) : '';
       var past = ch || (h && h.linked && h.fits !== 'no' && h.mean_pct <= -2 ? 'After past weak seasons the national harvest was ' + Math.round(-h.mean_pct) + '% smaller.' : '');
       var when = (r && r.months_of_effect) || (e.timing || {}).harvest || x.next_harvest || '';
-      return '<li class="hr-r"><div class="hr-n">' + lvIcon(x.level) + '<span><b>' + esc(cap(clean(x.crop_label || x.crop))) + '</b>, ' + (r ? regionLink(r.id, esc(placeOf(r))) : '') + (k > 1 ? ' and ' + (k - 1) + ' more' : '') + '<small>' + esc(cap(lvlWord(x.level))) + '</small></span></div>'
+      return '<li class="hr-r"><div class="hr-n">' + lvIcon(x.level) + '<span><b>' + esc(cap(clean(x.crop_label || x.crop))) + '</b>, ' + (r ? regionLink(r.id, esc(placeOf(r))) : '') + (k > 1 ? ' and ' + (k - 1) + ' more' : '') + '<small>' + esc(cap(lvlWord(x.level))) + (k > 1 ? ' at worst' : '') + '</small></span></div>'
         + '<div class="hr-w">' + esc(s && s.head ? s.head.replace(/\.?$/, '.') : '') + (s && s.more ? ' ' + esc(s.more) : '') + (past ? '<small>' + esc(past.replace(/\.?$/, '.')) + '</small>' : '') + '</div>'
         + '<div class="hr-h" data-l="Harvest at risk">' + esc(when || (r && r.next_harvest) || 'No date known') + '</div><div class="hr-a" data-l="Crop land flagged">' + (e.flagged_share_pct ? '<b>' + e.flagged_share_pct + '%</b>' + FSEffect.meter(e.flagged_share_pct, null, 100, x.level) : 'Not known') + '</div></li>';
     };
@@ -628,7 +628,7 @@
   /* The old quick-facts list (#ctr-facts) is no longer on the page (r9: its facts moved to the fact row, the flow diagram and the Route rows);
      facts() stays for the side panel and the tests, and fill() writes it only where the element exists. */
   var MONF = { January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun', July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec' };
-  var shortPeriod = function (p) { return String(p || '').replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, function (m) { return MONF[m]; }); };
+  var shortPeriod = function (p) { return String(p || '').replace(/ \((?:Current|(?:\d\w\w )?Projection)\)$/i, '').replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, function (m) { return MONF[m]; }); };
   /* ── Header (r9): the verdict sentence under the country name, then a row of four facts. ── */
   function verdict(c, d1, d2) {
     return '<p class="cv-verdict" id="ctr-headline">' + esc(fallbackHeadline([d1, d2].filter(Boolean))) + '</p>';
@@ -656,6 +656,17 @@
     if (f) return '<a href="#ctr-s-stress">' + lvIcon(f.i.reduce(function (a, i) { return a.concat(i.flags); }, []).map(function (g) { return g.level; }).sort(function (a, b) { return (RANK[b] || 0) - (RANK[a] || 0); })[0]) + esc(f.n) + ', a reported supplier of ' + esc(listWords(f.i.slice(0, 2).map(function (i) { return shortCom(i.dep.label).toLowerCase(); }))) + ', has a flagged region</a>';
     return 'No main supplier has the crop it sells here flagged.';
   }
+  /* Hunger and conflict, as [name, html] rows: the country page and the map's side panel say the same. */
+  function people(c) {
+    var a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {};
+    /* A count whose months are over stays, called the last full count; the analysis that runs now stands before it, with the part of the people it covers. */
+    var L0 = typeof LIVE !== 'undefined' && LIVE ? LIVE : {}, IP = (L0.ipc || {})[c.iso] || {}, pn = IP.partial_analysis, mil = function (n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : Math.round(n).toLocaleString('en-GB'); }, whn = function (t) { return ' <span class="cv-when">' + esc(t) + '</span>'; };
+    var full = a && typeof a.ipc_phase3plus_pct === 'number' ? Math.round(a.ipc_phase3plus_pct * 10) / 10 + '% of people ' + esc(a.ipc_part_text || (IP.analysis_coverage_ratio >= 0.9 ? '' : 'analysed')) + ' are in crisis or worse' : '';
+    if (IP.period_ended) full = full.replace(' are in', ' were in');
+    var ipc = !full ? '' : ['Hunger', (pn && pn.phase3plus_count ? mil(pn.phase3plus_count) + ' people are expected in crisis or worse' + (pn.phase5_count ? ', <b>' + mil(pn.phase5_count) + ' of them in famine conditions</b>' : '') + '. That covers only ' + Math.round(100 * pn.analysis_coverage_ratio) + '% of the population.' + whn('IPC, ' + shortPeriod(pn.period)) + '<br>Last count of the whole country: ' : '') + full.replace(/  +/g, ' ') + whn('IPC Phase 3+' + (a.ipc_period ? ', ' + shortPeriod(a.ipc_period) : ''))];
+    var war = (L0.hapi_conflict || {})[c.iso], cf = war && war.fatalities_90d >= 25 ? ['Conflict', Math.round(war.fatalities_90d).toLocaleString('en-GB') + ' people killed in fighting' + (war.usual_fatalities_90d != null ? ', usually ' + Math.round(war.usual_fatalities_90d).toLocaleString('en-GB') : '') + whn('ACLED, ' + (typeof _cnDate === 'function' ? _cnDate(war.window_start) + ' to ' + _cnDate(war.window_end) : war.window_start + ' to ' + war.window_end))] : '';
+    return [ipc, cf].filter(Boolean);
+  }
   function factRow(c) {
     /* the band word follows the score shown beside it (fdrs_displayed), never the live recomputation (2026-12-21 review) */
     var band = typeof riskLabel === 'function' ? riskLabel(typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs) : '';
@@ -667,11 +678,11 @@
       : 'Not on the FAO list of countries that need it' + (anyP ? ', ' + esc(shortPeriod(anyP)) : '');
     var state = /^US-/.test(c.iso || '');   /* a US state has no FAO list or price series */
     var cell = function (k, v, id) { return state ? '' : '<div class="cv-f is-2"><dt>' + k + '</dt><dd' + (id ? ' id="' + id + '"' : '') + '>' + v + '</dd></div>'; };
-    var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '', a = typeof calibrationAnchors === 'function' ? calibrationAnchors(c) : {};
-    var ipc = a && typeof a.ipc_phase3plus_pct === 'number' ? cell('Hunger', esc(Math.round(a.ipc_phase3plus_pct * 10) / 10) + '% of people ' + (a.ipc_part_text || 'analysed') + ' are in crisis or worse' + ' <span class="cv-when">IPC Phase 3+' + (a.ipc_period ? ', ' + esc(shortPeriod(a.ipc_period)) : '') + '</span>') : '';
+    var S = window.CtrScore, shown = typeof c.fdrs_displayed === 'number' ? c.fdrs_displayed : c.fdrs, drv = S ? S.drivers(c) : '';
+    var ppl = people(c).map(function (r) { return cell(r[0], r[1]); }).join('');
     /* 25 Dec 2026: "how bad" is a place among all countries, not a number alone. Crops at home and suppliers moved to the two blocks below. */
     var score = '<div class="cv-score"><span class="cv-k">Risk score</span><span><a class="cv-mod" href="#ctr-s-score" title="' + esc('Risk score, modelled by FoodShield: how it is built' + (drv ? '. Largest parts: ' + drv + ' points' : '')) + '">' + esc(shown) + '/100 ' + esc(band) + '</a>' + (S && S.standing && S.standing(c) ? ', ' + esc(S.standing(c)) : '') + '</span></div>';
-    return '<dl class="cv-row">' + ipc + cell('Food aid', giews) + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>' + score;
+    return '<dl class="cv-row">' + ppl + cell('Food aid', giews) + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>' + score;
   }
   /* How many countries stand at each score, 0-100; the tall line is this country, the thin one the middle country. */
   function rug(c, shown) {
@@ -742,5 +753,5 @@
     var a = e.target && e.target.closest ? e.target.closest('#tab-country a[href^="#ctr-s-"]') : null, d = a && document.getElementById(a.getAttribute('href').slice(1)); if (!d) return;
     var f = d.matches('details') ? d : d.querySelector(':scope > details'); if (f) f.open = true;
   });
-  window.CtrReport = { supFact: supFact, fillTrade: fillTrade, abs: abs, clean: clean, fill: fill, verdict: verdict, factRow: factRow, priceFact: priceFact, sources: sources, homeCrops: homeCrops, headline: headline, headlineInfo: headlineInfo, watchItems: watchItems, regionHref: regionHref, facts: facts, stresses: stresses, cropRows: cropRows, nextHarvest: nextHarvest, leadOf: leadOf };
+  window.CtrReport = { supFact: supFact, fillTrade: fillTrade, abs: abs, clean: clean, fill: fill, verdict: verdict, factRow: factRow, people: people, priceFact: priceFact, sources: sources, homeCrops: homeCrops, headline: headline, headlineInfo: headlineInfo, watchItems: watchItems, regionHref: regionHref, facts: facts, stresses: stresses, cropRows: cropRows, nextHarvest: nextHarvest, leadOf: leadOf };
 })();

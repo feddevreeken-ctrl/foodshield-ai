@@ -230,7 +230,7 @@ var PRICE = { wheat: ['wheat', 'wheat_hrw'], maize: ['maize'], rice: ['rice'], s
     if (r.m.dataKey === 'pulses') return '<span class="cb-n">' + FSEffect.icon(w, 13) + '<span class="cp-mute">Share not on file</span></span>';
     var un = r.sup.rows.map(FSEffect.unsized);
     if ((x.sum < 1 && un.indexOf('hi') >= 0) || (w === 'watch' && x.watch < 1 && un.indexOf('watch') >= 0)) return '<span class="cb-n">' + FSEffect.icon(w, 13) + '<span class="sr-only">' + esc(FSCrop.word[w]) + ' </span><span class="cp-mute">Share not known</span></span>';
-    var n = function (l, v, big) { return '<span class="cb-n' + (big ? ' is-big' : '') + '">' + FSEffect.icon(l, 13) + '<span class="sr-only">' + esc(FSCrop.word[l]) + ' </span>' + under(v) + '</span>'; }, bar = function (v, c) { return v >= 0.05 ? '<i' + c + ' style="width:' + (100 * v / max).toFixed(1) + '%"></i>' : ''; };
+    var n = function (l, v, big) { return '<span class="cb-n' + (big ? ' is-big' : '') + '">' + FSEffect.icon(l, 13) + '<span class="sr-only">' + esc(FSCrop.word[l]) + ' </span>' + under(v) + (l === 'watch' ? ' <small>Early sign only</small>' : '') + '</span>'; }, bar = function (v, c) { return v >= 0.05 ? '<i' + c + ' style="width:' + (100 * v / max).toFixed(1) + '%"></i>' : ''; };
     return (w !== 'watch' ? n(x.sum >= 0.05 && x.main !== 'watch' ? x.main : w, x.sum, true) : '') + (x.watch >= 0.5 || w === 'watch' ? n('watch', x.watch, w === 'watch') : '')
       + '<span class="cb-bar" aria-hidden="true">' + bar(x.sum, '') + bar(x.watch, ' class="is-w"') + '</span>';
   }

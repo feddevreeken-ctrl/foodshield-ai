@@ -121,8 +121,9 @@ def detect_countries(title):
         if re.search(rf"\b{re.escape(region)}\b", low):
             hits.extend(members)
 
+    rest = low   # a name once matched is taken out, so "South Sudan" is not also Sudan and "Papua New Guinea" not also Guinea
     for form, iso in _SURFACE_FORMS:
-        if not re.search(rf"\b{re.escape(form)}\b", low):
+        if not re.search(rf"\b{re.escape(form)}\b", rest):
             continue
         guards = AMBIGUOUS.get(form)
         # Word-boundary, not substring. Codex caught this: `"ban" in low` is
@@ -135,6 +136,7 @@ def detect_countries(title):
         if guards and not any(
                 re.search(rf"\b{re.escape(g)}(?:s|es)?\b", low) for g in guards):
             continue          # looks like the bird / the state / the given name
+        rest = re.sub(rf"\b{re.escape(form)}\b", " ", rest)
         hits.append(iso)
 
     seen, out = set(), []

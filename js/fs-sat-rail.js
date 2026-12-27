@@ -372,7 +372,7 @@
       (high.length ? '<div class="fsrl-hd">Rivers at a flow seen once in five years (modelled)</div>' + high.map(function (k) { return riverRow(k, g[k]); }).join('') : '');
     var quiet = [al.length ? '' : X.D.fail && X.D.fail.gdacs ? 'The GDACS alert feed is unavailable.' : 'GDACS has no orange or red flood alert.', high.length ? '' : ks.length ? 'None of ' + ks.length + ' modelled river points is in flood.' : 'The river feed is unavailable.'].filter(Boolean).join(' ');
     return { basis: '', sub: on ? 'Satellite pictures, ' + st.span : '',
-      lede: !on ? 'The flood check of cropland runs with the next data refresh.' : (st.flagged ? '<b>' + st.flagged + '</b> growing region' + (st.flagged === 1 ? ' has' : 's have') + ' flooded cropland.' : '<b>No growing region has flooded cropland</b> among the ' + st.seen.toLocaleString('en-GB') + ' the satellite could see.') + (st.hid ? ' Cloud hid the land in ' + st.hid.toLocaleString('en-GB') + ' others, so a flood there would be missed.' : ''),
+      lede: !on ? 'The flood check of cropland runs with the next data refresh.' : (st.flagged ? '<b>' + st.flagged + '</b> growing region' + (st.flagged === 1 ? ' has' : 's have') + ' flooded cropland.' : '<b>No growing region has flooded cropland</b> among the ' + st.seen.toLocaleString('en-GB') + ' the satellite could see.') + (st.nc ? ' ' + st.nc + ' more ' + (st.nc === 1 ? 'has' : 'have') + ' water on the fields, but no earlier years to compare with.' : '') + (st.hid ? ' Cloud hid the land in ' + st.hid.toLocaleString('en-GB') + ' others, so a flood there would be missed.' : ''),
       body: body + (quiet ? '<p class="fsrl-more">' + quiet + '</p>' : ''),
       src: 'Flood water: NASA VIIRS, observed. Cropland: NASA MODIS land map, 2024. Rivers: GloFAS model via Open-Meteo. Alerts: GDACS (UN and EU).' };
   }
@@ -454,7 +454,7 @@
     var D = X.D, L = { lede: '', now: '', next: '' };
     var tx = {
       ndvi: ['Brown marks are crops in the field that are weaker than in 4 of 5 years for this week. In the picture, green is live plants and tan is bare or cut fields.',
-             'Weak plants at flowering and grain fill cost the most yield.'],
+             'Plant health is a NOAA score from 0 to 100 (VHI) that mixes how green the plants are with how hot the ground is. Under 40 is stress. It cannot tell crops from weeds or bare soil early in the season.'],
       lst: ['A red or orange mark is a crop with more days past its own heat limit than usual. Blue is frost. In the picture, lighter red is hotter ground, not hotter air.',
             'Ground above about 40 °C while a crop flowers can cut the yield.'],
       soil: ['Brown marks are crops in the field with far less soil water than usual for the time of year, blue rings far more. The picture shows how wet the soil is, not whether that is unusual: a desert is always brown.',
@@ -465,9 +465,9 @@
             'El Niño often dries out southern Africa, Australia and Southeast Asia, and brings rain to southeast South America.'],
       fires: ['A flame marks a growing region with more fires than last year and than in the busiest week at this time of the last five years. Red specks are hot spots seen from space.',
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
-      flood: ['A blue mark is a growing region where cropland itself stands in water. Blue in the picture is any flood water of the last three days, also in marsh and beside rivers.',
+      flood: ['A blue mark is a growing region where cropland itself stands in water. Blue in the picture is any flood water of the last three days, also in marshes, rivers and reservoirs.',
               'Water on a standing crop for more than a few days kills it. Rice is the exception. Cut roads can keep a harvest from market.'] };
-    var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'the list beside the map, which puts the most world exports at risk first.'];
+    var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'The list beside the map starts with the harvests the world buys most from.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = t[1];

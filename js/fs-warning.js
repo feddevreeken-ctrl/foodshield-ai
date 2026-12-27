@@ -81,7 +81,7 @@
   }
   function whenCell(g) {
     var h = g.next_harvest && g.next_harvest !== 'all year' ? g.next_harvest : '', n = g.harvest_in_months;
-    if (g.perennial) return '<b>All year</b>' + (h ? '<small>main harvest ' + esc(h) + '</small>' : '');
+    if (g.perennial) return '<b>All year</b>' + (g.months_of_effect && /alert|warning|monitor/.test(g.level) ? '<small>at risk: ' + esc(g.months_of_effect) + (h ? '; main harvest ' + esc(h) : '') + '</small>' : h ? '<small>main harvest ' + esc(h) + '</small>' : '');
     if (window.FSEffect && FSEffect.underWay(g)) return '<b>Under way</b><small>' + esc(h) + '</small>';
     return '<b>' + (n > 0 ? 'In ' + n + ' month' + (n === 1 ? '' : 's') : esc(h)) + '</b><small>' + (n > 0 ? esc(h) : '') + (g.dormant ? ', winter rest' : g.stage ? ', ' + esc(g.stage) + ' now' : '') + '</small>';
   }
@@ -122,7 +122,7 @@
   /* The answer: where the chance is even or worse, then the largest exports at stake and whether their chance is known. */
   function answerHtml(d, flagged, n, chance) {
     var al = flagged.filter(function (r) { return r.level === 'alert'; }), wa = flagged.filter(function (r) { return r.level === 'warning'; }), seen = {}, one = al.length === 1;
-    var big = chance && FSEffect.regionStake ? flagged.filter(function (r) { var k = r.iso + r.crop; if (seen[k] || !(FSEffect.regionStake(r) >= 1)) return false; seen[k] = 1; return true; }).slice(0, 3) : [];
+    var big = chance && FSEffect.regionStake ? flagged.filter(function (r) { var k = r.iso + r.crop, first = seen[k] == null; seen[k] = (seen[k] || 0) + FSEffect.regionStake(r); return first; }).filter(function (r) { return seen[r.iso + r.crop] >= 1; }).sort(function (a, b) { return seen[b.iso + b.crop] - seen[a.iso + a.crop]; }).slice(0, 3) : [];
     var likely = flagged.filter(function (r) { return r.level === 'monitor' && isTested(r); }).sort(function (a, b) { return b.chance.pct - a.chance.pct; });
     var lead = al.length ? 'A poor harvest is likely for ' + byCountry(al) + '.' : wa.length ? 'No growing region is at Alert. ' + wa.length + (wa.length === 1 ? ' is' : ' are') + ' at Warning: ' + byCountry(wa.slice(0, 6)) + (wa.length > 6 ? ' and more' : '') + '.'
       : 'No growing region is at Warning or Alert now. ' + (n.monitor ? n.monitor + (n.monitor === 1 ? ' is' : ' are') + ' at Raised risk: under stress, not yet confirmed.' : '');
@@ -131,7 +131,7 @@
     var li = function (h) { return h ? '<li>' + h + '</li>' : ''; };
     return '<p class="ew-ans">' + lead + '</p><ul class="ew-ans2 ew-ansl">' +
       li(!al.length && !wa.length && inF < d.regions.length ? 'Of ' + d.regions.length.toLocaleString('en-GB') + ' regions, ' + inF.toLocaleString('en-GB') + ' have a crop growing now. The rest are harvested, between seasons or resting for winter.' : '') +
-      (big.length ? li('<b>Largest world exports on stressed fields:</b> ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + cname(r.iso, r)) + ' ' + FSEffect.regionStake(r).toFixed(1) + '%'; }).join(', ') + '.') : li(warnHtml(flagged, n, chance && al.length))) +
+      (big.length ? li('<b>Largest world exports on stressed fields:</b> ' + big.map(function (r) { return esc(cropOf(r) + ' in ' + cname(r.iso, r)) + ' ' + Math.round(seen[r.iso + r.crop]) + '%'; }).join(', ') + '. That much is exposed, not lost.') : li(warnHtml(flagged, n, chance && al.length))) +
       li(near.length ? '<b>Next in line:</b> ' + byCountry(near.slice(0, 3)) + '. The highest chance of a poor harvest there is ' + near[0].chance.pct + '%; ' + near[0].chance.usual_pct + '% is usual.' : '') + li(trustLine()) + '</ul>';
   }
   /* No region with 1% of world exports is flagged: say how many stand at Warning and which of them the world buys most from. */
@@ -142,8 +142,8 @@
   }
   /* The miss first, because that is what can hurt a reader; then how often a flag was right. */
   function trustLine() {
-    var R = (CS.d || {}).chance_record, M = R && R.from_monitor; if (!R) return '';
-    return '<span class="ew-tl1"><b>No flag is no guarantee.</b> On past harvests, ' + R.right_pct + ' of 100 Warnings and Alerts ended poor, but they came before only ' + R.caught_pct + ' of 100 poor harvests' + (M ? ' (' + M.caught_pct + ' with Raised risk included)' : '') + '. <a href="#ew-trust" data-ew-trust>How far to trust this</a></span>';
+    var R = (CS.d || {}).chance_record, M = R && R.from_monitor, four = R && (R.by_months || []).filter(function (m) { return m.months === 4; })[0]; if (!R) return '';
+    return '<span class="ew-tl1"><b>No flag is no guarantee.</b> On past harvests, ' + R.right_pct + ' of 100 Warnings and Alerts given a month before harvest ended poor' + (four ? ' (' + four.right_pct + ' of 100 when given four months before)' : '') + ', but they came before only ' + R.caught_pct + ' of 100 poor harvests' + (M ? ' (' + M.caught_pct + ' with Raised risk included)' : '') + '. <a href="#ew-trust" data-ew-trust>How far to trust this</a></span>';
   }
   /* What the flags miss, from the tested record (chance_record.by_loss: one month before harvest, by how far the yield fell). */
   function missText(R) {
@@ -218,7 +218,7 @@
   function outsideHtml(d) {
     var O = d.outside || {}, K = Object.keys(O), G = K.filter(function (k) { return O[k].gap; }).sort(function (a, b) { return O[b].code - O[a].code || cname(a).localeCompare(cname(b)); }); if (!K.length) return '';
     var li = function (k) { var o = O[k]; return '<li><b>' + esc(cname(k)) + '</b>, ' + esc(o.label) + '; ours: ' + esc(!o.our_level ? 'not judged' : o.our_level !== 'none' ? FSCrop.word[o.our_level] : 'no flag') + '.' + (o.text ? ' ' + esc(o.text) : '') + '</li>'; };
-    return '<section class="ew-res"><h2 class="ew-cl-h3">Where the EU is more worried than we are</h2><p class="ew-ft">' + G.length + ' of the ' + K.length + ' countries the European Commission lists with a crop problem. Its view does not change our levels.</p><ul class="ew-bul">' + G.map(li).join('') + '</ul><p class="ew-ft"><a style="color:inherit" href="' + esc(O[K[0]].url) + '" target="_blank" rel="noopener">JRC ASAP</a>, ' + esc(fmtDate(O[K[0]].date)) + '.</p></section>';
+    return '<section class="ew-res"><h2 class="ew-cl-h3">Where the EU is more worried than we are</h2><p class="ew-ft">' + G.length + ' of the ' + K.length + ' countries the European Commission lists with a crop problem. Its view moves our level only where our own readings are bad too.</p><ul class="ew-bul">' + G.map(li).join('') + '</ul><p class="ew-ft"><a style="color:inherit" href="' + esc(O[K[0]].url) + '" target="_blank" rel="noopener">JRC ASAP</a>, ' + esc(fmtDate(O[K[0]].date)) + '.</p></section>';
   }
   function renderCropList() {
     var el = document.getElementById('ew-crop-list'); if (!el) return;

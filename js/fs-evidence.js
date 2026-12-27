@@ -13,7 +13,7 @@
   var RULES = [
     [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (none|\d+ mm short) is usual(?:\. (.+))?$/i, function (m) {
       m[5] = m[5] === 'none' ? '0' : m[5].replace(' mm short', '');   /* a usual season misses nothing: said in words, "normal 0 mm" read as a fault */
-      return { head: 'The ' + m[4] + (/s$/.test(m[4]) ? ' were' : ' was') + ' short of water', k: 'Water the crop missed, ' + m[1], v: m[2] + ' mm of the ' + m[3] + ' mm it needs', u: +m[5] ? m[5] + ' mm' : 'none', a: +m[2], b: +m[5], max: +m[3], n: (m[6] || '').replace(/\.? ?The harvest of [^.]+ is the one that can suffer/, '') }; }],
+      return { head: 'The ' + m[4] + (/s$/.test(m[4]) ? ' were' : ' was') + ' short of water', k: 'Water shortfall, ' + m[1], v: m[2] + ' mm', u: +m[5] ? m[5] + ' mm' : 'none', a: +m[2], b: +m[5], max: +m[3], n: ('It needs ' + m[3] + ' mm in those months.' + (m[6] || '')).replace(/\.? ?The harvest of [^.]+ is the one that can suffer/, '') }; }],
     [/^the (plants|plant cover around the fields)(?: is| are)? (?:is |are )?weaker than in (\d+)% of years for this week(, and weak four weeks ago too)?$/i, function (m) {
       return { head: 'The plants are weaker than usual' + (m[3] ? ', as they were four weeks ago' : ''), k: m[1] === 'plants' ? 'Plant health this week' : 'Plant cover around the fields this week', v: 'lower than ' + m[2] + '% of years', rank: 100 - m[2], n: ['greenest', 'weakest'] }; }],
     /* The same reading a few weeks before the harvest, or four weeks ago. */
@@ -24,7 +24,7 @@
     [/^A (weak|strong) El Niño is on: in the (\d+) harvest years with one, (\d+)% of the regional harvests in (.+?) were poor, against (\d+)% without one$/, function (m) {
       return { head: 'El Niño often cuts this harvest', k: 'Poor harvests in El Niño years', v: m[3] + ' in 100', u: m[5] + ' in 100', a: +m[3], b: +m[5], max: 100, n: 'All harvests in ' + m[4] + ', ' + m[2] + ' years with ' + (m[1] === 'weak' ? 'a weak' : 'a strong') + ' El Niño' }; }],
     [/^An El Niño is on: poor harvests of this crop in (.+?) came more often in the year after one, (\d+)% against (\d+)% in (\S+) and (\d+)% against (\d+)% in (\S+)$/, function (m) {
-      return { head: 'This crop often suffers the year after an El Niño', k: 'Poor harvests the year after, ' + m[4], v: m[2] + ' in 100', u: m[3] + ' in 100', a: +m[2], b: +m[3], max: 100, n: 'In ' + m[1] + '; in ' + m[7] + ' it was ' + m[5] + ' against ' + m[6] }; }],
+      return { head: 'This crop often suffers the year after an El Niño', k: 'Poor harvests the year after, ' + m[4], v: m[2] + ' in 100', u: m[3] + ' in 100', a: +m[2], b: +m[3], max: 100, n: 'In ' + m[1] + '. In ' + m[7] + ': ' + m[5] + ' in 100 after an El Niño, ' + (+m[6] ? m[6] + ' in 100' : 'none') + ' in other years' }; }],
     [/^more heat-limit days than (\d+)% of past seasons$/i, function (m) { return { head: 'More hot days than usual', k: 'Days above the crop\'s heat limit', v: 'more than ' + m[1] + '% of seasons' }; }],
     [/^(very|unusually) (dry|wet) (.+?): (\d+) mm of rain in the 30 days to (.+?) against a normal (\d+) mm(?:, (.+))?$/i, function (m) {
       return { head: cap(m[1]) + ' ' + m[2] + ' ' + m[3] + (m[7] ? ', ' + m[7] : ''), k: 'Rain, 30 days to ' + m[5], v: m[4] + ' mm', u: m[6] + ' mm', a: +m[4], b: +m[6], max: room(+m[4], +m[6]), n: cap(m[1]) + ' ' + m[2] + ' ' + m[3] + (m[7] ? ', ' + m[7] : '') }; }],
@@ -101,7 +101,7 @@
     var E = window.FSEffect, T = top(Object.assign({}, r, { reason: E && E.noChance ? E.noChance(r.reason) : r.reason })); if (!T) return null;
     var hv = r.months_of_effect || (r.next_harvest && r.next_harvest !== 'all year' ? r.next_harvest : '');
     var two = /Two separate signs agree: ([^.]+)\./.exec(r.reason || ''), nino = two ? '' : /El Niño is counted in/.test(r.reason || '') ? 'An El Niño adds to the risk.' : '';
-    return { head: T.head.replace(/ too$/, ''), more: two ? 'Two signs agree: ' + two[1].replace(' on the fields', '') + '.' : nino, harvest: hv, why: T.rows.filter(function (x) { return !x.whole; }).slice(0, n || 2).map(function (x) { return x.k + ': ' + x.v + (x.u && x.u !== 'none' ? ', normal ' + x.u : x.u ? ', normally none' : ''); }), limits: limits(T), witness: r.witness && /^https?:/.test(r.witness.url || '') ? r.witness : null };
+    return { head: T.head.replace(/ too$/, ''), more: two ? 'Two signs agree: ' + two[1].replace(' on the fields', '') + '.' : nino, harvest: hv, why: T.rows.filter(function (x) { return !x.whole && !(/^Water shortfall/.test(x.k) && x.a <= x.b); }).slice(0, n || 2).map(function (x) { return x.k + ': ' + x.v + (x.u && x.u !== 'none' ? ', normal ' + x.u : x.u ? ', normally none' : ''); }), limits: limits(T), witness: r.witness && /^https?:/.test(r.witness.url || '') ? r.witness : null };
   }
   function rowsHtml(rows, lv) {
     var E = window.FSEffect;

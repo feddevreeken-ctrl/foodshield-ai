@@ -16,6 +16,7 @@ a modelled or a published figure; an El Niño counts where past harvests prove i
 """
 from __future__ import annotations
 
+import functools
 import gzip
 import json
 import math
@@ -133,7 +134,7 @@ Time: a level goes up at once and comes down one step at a time, after two bette
   that started last. A second season has no tested chance and uses plain readings. A calendar that sources dispute stops at Early sign. No
   season on file: "not in season". A winter crop too cold to grow: "winter rest", where only the winter rule below can give an Early sign. Steps of regions on one
   satellite series with the same hazard and season are one event (data.events).
-Record per step, crop and month before harvest: data.ladder_record (scripts/build_ladder_record.py). The steps were chosen on 1983-2012;
+The record per step, crop and month before harvest is kept in this file. The steps were chosen on 1983-2012;
   2013-2024 is a check. Where the chance is not tested, an Early sign came before a poor harvest no more often than usual, and a Raised risk
   somewhat more often (33 of 100 in 2013-2024, usual 25; the crops where it says nothing were left out with these same years in view): an early sign, not a prediction.
 Seen, not counted (scripts/_crop_notes.py): readings that are unusual but set no level are named beside the region. Heat on cocoa, coffee, oil palm, bananas
@@ -150,7 +151,7 @@ Winter rule (2026-12-22): an autumn-sown crop in winter dormancy stands in the f
   more: very wet ground (the "too wet" 30-day rule), or a dry season start (90-day CHIRPS rain 70% of normal or less while
   the Copernicus drought indicator is at Warning or Alert on half the area, or half the US state is in drought). The 70% line is FoodShield's.
 The points below decide what is listed as a reason and what counts as dry, wet, hot or cold in the steps above. They do not add up to a level.
-Each crop has its own weights (2026-12-24, scripts/_crop_stress.py; the table is data.stress). For dry, wet, heat, cold and
+Each crop has its own weights (2026-12-24, scripts/_crop_stress.py). For dry, wet, heat, cold and
   flood at each stage the weight is 0, 1 or 2 points at most, from two sources: what official yields did after such a
   season (rain since 1961, heat since 1982; data/ref/crop_stress_history.json) and published crop science
   (crop_stress_panel.json, each rule with its source). 2 = a loss of 1% or more at a 5% false discovery rate, or a frost
@@ -165,7 +166,7 @@ Season memory: a very dry or very wet earlier stage still counts while the plant
   heat, cold  days beyond the crop's published limit in the last 30 days (NOAA CPC daily temperature) against the usual
               number: heat 4 days more and beyond the usual spread (about 1 year in 10) 1, 8 days more and about 1 year in 40 2; cold 3 nights more and beyond the usual spread 1, any night where it is rare 2.
   flood       NASA VIIRS flood water near the crop area: shown, 0 points. It is a hazard with its own steps (scripts/_hazard_ladder.py);
-              only a long flood on bananas, plantains or cassava counts, by the year-round rule.
+              only a long flood on cassava counts, by the year-round rule.
 Not read: a winter crop killed by frost without snow, cold on bananas, heat on sunflower, oats, coffee and cocoa, the effect of a drought on palm bunches after two years, hail, pests, disease, a smaller sown area.
   The yield record is national, so a loss in one province can be hidden in it. The day and SPI limits are FoodShield's.
 Where published sources disagree on the season, the level stops at Early sign.
@@ -200,7 +201,7 @@ Forecasts, the El Niño harvest models, published El Niño effects and drought i
   They never set, raise or lower a step, with one exception: the winter rule needs the drought index to agree before a dry start is an Early sign.
   Rain and soil count as one family: they see the same drought or the same wet spell.
   no_data = nothing to judge: no vegetation and no rain reading, or planting without a rain or soil reading.
-Prices: the FAO FPMA staple price move is a separate market tag per country (data.market, flagged at +30% or more on
+Prices: the FAO FPMA staple price move is a separate market tag per country (flagged at +30% or more on
   the year after inflation). It never sets or lifts a crop level. Export measures are policy items, also outside the level.
 Country x crop: the level of its worst region, named with its place and its share of the national crop area. A small region can
   so set the level of a whole crop; the flagged share says how much of the crop it is. Shares are harvested-area shares of the province that holds the region (the statistics office's latest year where it publishes one, else CROPGRIDS, about 2020; US states: USDA NASS), not production;
@@ -235,6 +236,12 @@ def _mlist(ms):
     return MONTHS[ms[0] - 1] + ("" if len(ms) == 1 else "-" + MONTHS[ms[-1] - 1])
 
 
+@functools.lru_cache(maxsize=1)
+def tree_calendar():
+    """Harvest months of tree and ratoon crops by country, each with its source (data/ref/perennial_calendar.json)."""
+    return json.loads((DATA_DIR / "ref" / "perennial_calendar.json").read_text()).get("calendar") or {}
+
+
 def calendar(cals, iso, crop, lat, lon=None, rid=None):
     """(calendar dict with source, perennial flag) or None when no cited calendar exists."""
     base = (cals.get(iso) or {}).get(crop) or {}
@@ -244,7 +251,8 @@ def calendar(cals, iso, crop, lat, lon=None, rid=None):
     base = CR.REGION_CALS.get(rid) or base   # cane: a state's own cutting months
     if base.get("perennial") or (cal or {}).get("perennial") or crop in CR.YEAR_ROUND:
         note, url = CR.YEAR_ROUND.get(crop, ((cal or {}).get("note"), None))
-        return {"perennial": True, "harvest": base.get("harvest") or [], "source": base.get("source") or url,
+        tree = {} if base.get("harvest") else tree_calendar().get(crop, {}).get(iso) or {}   # the calendar the year-round rule itself reads
+        return {"perennial": True, "harvest": base.get("harvest") or tree.get("main") or [], "source": base.get("source") or tree.get("url") or url,
                 "note": base.get("note") or note}
     return None
 
@@ -1324,7 +1332,8 @@ def main() -> int:
             sig["irrigated_pct"] = round(100 * irrigated[rid])
         sig["rain"]["drought_agrees"] = "irrigated_pct" not in sig and bool(drought_index(sig).get("fired"))
         full = crop_stress(sig, crop, cal, lat, lon, today, season, (panel, shist, usual, temps), ((rain or {}).get("regions") or {}).get(rid) or {},
-                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": (flooded.get(rid) or {}).get("flood_px"), "unusual": (flooded.get(rid) or {}).get("usual_max_px") is not None, "step": ((flooded.get(rid) or {}).get("ladder") or {}).get("level"), "as_of": floods.get("date")})
+                    vcache.get(own_series(veg, rid, copies)) or {}, None if flp else {"fired": rid in flooded, "px": (flooded.get(rid) or {}).get("flood_px"), "unusual": (flooded.get(rid) or {}).get("usual_max_pct") is not None, "step": ((flooded.get(rid) or {}).get("ladder") or {}).get("level"),
+                                                                                "as_of": (flooded.get(rid) or {}).get("last_wet")})   # the last wet picture, not the run: water of one day stays in the 15-day share
         sst = "dormant" if raw == "dormant" else st   # scored by the winter rule; the public stage stays "off season"
         fam, modelled = score(sst, sig, crop)
         if chances:

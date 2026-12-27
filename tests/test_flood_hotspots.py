@@ -85,6 +85,20 @@ def test_a_stored_picture_reads_back_and_a_broken_one_is_read_again():
             FC.DAYS = keep
 
 
+def test_a_blank_tile_is_no_picture_but_dry_land_is():
+    a = np.zeros((FC.SIDE, FC.SIDE, 4), np.uint8)
+    a[..., :3] = FC.NODATA_RGB
+    assert FC._no_picture(a)
+    a[..., :3] = [c ^ 1 for c in FC.NODATA_RGB]      # clear, but another colour: "no water"
+    assert not FC._no_picture(a)
+
+
+def test_a_run_cut_short_is_not_dry_land():
+    m = {"pictures": F.MIN_PICTURES - 1, "crop_mapped_km2": 5000, "seen_pct": 90, "crop_wet_pct": 0, "pictures_wet": 0}
+    assert F.judge({"crop": "corn"}, m, None)[0] == "not_seen"
+    assert F.judge({"crop": "corn"}, {**m, "pictures": 6}, None)[0] == "normal"
+
+
 def test_window_is_fifteen_days_on_a_fixed_grid():
     for k in range(3):
         d = date(2026, 12, 24) + timedelta(days=k)

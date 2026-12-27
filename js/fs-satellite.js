@@ -140,8 +140,6 @@
       '.fssat-knl{list-style:none;margin:6px 0 0;padding:0;}.fssat-knl li{margin:2px 0;padding-left:10px;position:relative;}.fssat-knl li:before{content:"-";position:absolute;left:0;opacity:.6;}' +
       /* 2026-12-20 (owner: "the image on map for flood should be a better visual"): water-blue, no more red marks. A spot from the
          daily scan is a fixed blue puddle (up to zoom 7); a GDACS alert is a dark badge with the alert ring and its date. */
-      '.fssat-fhot{cursor:pointer;}.fssat-fhot svg{display:block;overflow:visible;filter:drop-shadow(0 0 1.5px #05080c) drop-shadow(0 1px 1px #05080c);}' +
-      '.fssat-fhot path{fill:#2f8cff;fill-opacity:.75;stroke:#bfe2ff;stroke-width:1;}.fssat-fhot.is-seasonal path{fill:#7f9cb6;stroke:#c9d6e2;}' +
       '.fssat-flood{cursor:pointer;}.fssat-flood .fssat-fl-b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(10,16,24,.92);border:2px solid var(--c);color:#bfe2ff;}' +
       '.fssat-flood .fssat-fl-d{position:absolute;left:24px;top:3px;white-space:nowrap;font:600 11px/16px Geist, sans-serif;color:#e8eef5;background:rgba(10,16,24,.85);padding:0 4px;border-radius:2px;}' +
       '.fssat-wkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--t2);}.fssat-wkey span{display:flex;align-items:center;gap:5px;}' +
@@ -552,23 +550,8 @@
       '<div>' + num(g.discharge_7d_m3s) + ' m³/s, 7-day mean' + (typeof g.usual_month_m3s === 'number' ? '; usual ' + num(g.usual_month_m3s) : '') + (g.flood_flag ? ' · <b>flood flow, seen once in ' + (g.return_period_years || 5) + ' years</b>' : '') + '</div>' +
       '<div class="fssat-gtip-s">GloFAS model via Open-Meteo, not a gauge reading · click to fly there</div></div>';
   }
-  /* A spot of flood water: a fixed-size puddle in the same water-blue and pale shoreline as the pixels themselves. */
-  var PUDDLE = '<svg viewBox="0 0 18 13" width="18" height="13" aria-hidden="true"><path d="M3.2 3.4C5 .9 9.4 1.5 11.6 2.3c2.6.9 5.3 2.2 4.9 5-.4 2.9-4.3 4.3-7.6 3.9C5.5 10.8 1.6 9.9 1.5 7.1c-.1-1.4.8-2.6 1.7-3.7z"/></svg>';
   /* The flood wave glyph (same drawing as the Flood type on the Risk score map), w px. */
   function waveSvg(W) { return '<svg viewBox="0 0 24 24" width="' + W + '" height="' + W + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 15.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg>'; }
-  /* 2026-12-22 (owner: "flood tab it doesnt show anything when you click"): a click flies to the water, keeps the mark on it and
-     opens what was seen there, with the growing regions that have flood water in their box. */
-  function floodPop(sp, date) {
-    var m = map(), near = (((S.fhot || {}).data || {}).crop_regions || []).map(function (c) { var r = window.FSCrop && FSCrop.region(c.id); return r && Math.abs(r.lat - sp.lat) <= 3 && Math.abs(r.lon - sp.lon) <= 3 ? r : null; }).filter(Boolean);
-    S.floodPopup = L.popup({ className: 'fssat-popup', maxWidth: 270, offset: [0, -6], autoPan: false }).setLatLng([sp.lat, sp.lon]).setContent('<div class="fssat-pop"><b>Flood water seen from space</b><p>' +
-      (sp.recurring_px > sp.flood_px ? 'Mostly land that floods in most years, such as a wetland or lake edge.' : 'Water where this product does not expect it.') + ' Bright blue is the water itself.</p>' +
-      (near.length ? '<p><b>Growing regions with flood water nearby</b></p>' + near.slice(0, 6).map(function (r) { return '<button type="button" class="fssat-link" data-satq="' + esc(r.id) + '">' + esc((r.crop_label || r.crop) + ', ' + r.place) + '</button>'; }).join(' ')
-        : '<p>No growing region we track has flood water within 3 degrees of this spot.</p>') +
-      '<div class="fssat-pop-m">VIIRS, 3 days to ' + esc(date ? fmtDate(date) : 'n/a') + ', observed. Reservoirs and cloud shadow can read as water.</div></div>').openOn(m);
-  }
-  /* Scan spots locate flood water at world and regional scale; from zoom 8 the water itself resolves, so they step aside. */
-  function floodSpotZoom() { var m = map(); if (!m || !S.floodLayer || !S.floodSpots) return; var on = m.getZoom() < 8;
-    S.floodSpots.forEach(function (mk) { if (on && !S.floodLayer.hasLayer(mk)) S.floodLayer.addLayer(mk); if (!on && S.floodLayer.hasLayer(mk)) S.floodLayer.removeLayer(mk); }); }
   function loadGdacs() {
     if (S.gdacs) return Promise.resolve(S.gdacs);
     if (!S.gdacsPromise) S.gdacsPromise = fetch('data/gdacs.json').then(function (r) { if (!r.ok) throw new Error('GDACS HTTP ' + r.status); return r.json(); })
@@ -595,9 +578,7 @@
   }
   function floodEvents() {
     var m = map(); if (!m) return;
-    if (!m._fsFloodZ) { m._fsFloodZ = true; m.on('zoomend', floodSpotZoom); }
     if (S.floodLayer) { m.removeLayer(S.floodLayer); S.floodLayer = null; }
-    if (S.floodPopup) { S.floodPopup.remove(); S.floodPopup = null; }
     if (S.mode !== 'satellite' || S.overlay !== 'flood') return;
     var get = function (f) { return fetch('data/' + f).then(function (r) { if (!r.ok) throw new Error(f + ' HTTP ' + r.status); return r.json(); }); };
     Promise.all([loadGdacs().catch(function (e) { S.gdacsErr = String(e.message || e); return { data: {} }; }),
@@ -618,25 +599,14 @@
         gm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); });
         marks.push(gm);
       });
-      /* 2026-12-15 (owner: "floods barely show on map"): flood water hotspots from a daily scan of the zoom-6 VIIRS tiles
-         (scripts/build_flood_hotspots.py). Fixed-size blue puddles since 2026-12-20, observed, shown below zoom 6; a click zooms in to where the pixels show. */
-      var fh = (both[2] && both[2].data) || {}, nSpot = 0; S.floodSpots = [];
-      (fh.spots || []).forEach(function (sp) {
-        var la = +sp.lat, lo = +sp.lon; if (!isFinite(la) || !isFinite(lo)) return; nSpot++;
-        var seasonal = sp.recurring_px > sp.flood_px; if (seasonal) { nSpot--; return; }   /* it floods there most years: no mark */
-        var hm = L.marker([la, lo], { keyboard: true, zIndexOffset: 300, title: 'Flood water seen by satellite',
-          icon: L.divIcon({ className: 'fssat-fhot' + (seasonal ? ' is-seasonal' : ''), iconSize: [11, 8], iconAnchor: [5, 4], html: PUDDLE.replace(/width="\d+" height="\d+"/, 'width="11" height="8"') }) });
-        hm.bindTooltip('<b>Flood water seen</b> (VIIRS, 3 days to ' + esc(fh.date || '') + ')<br>' + sp.flood_px + ' flood pixels in this ' + (360 / 64).toFixed(1) + '° tile (zoom-6 index, not km²)' +
-          (seasonal ? '<br>Mostly where it floods most years (wetland, lake edge)' : '') + '<br>Can include reservoirs and wetlands above their usual extent. Click to see the water and the crops near it.', { direction: 'top', offset: [0, -8], className: 'fssat-tip' });
-        hm.on('click', function () { m.flyTo([la, lo], Math.max(m.getZoom(), 7), { duration: 0.8 }); floodPop({ lat: la, lon: lo, flood_px: sp.flood_px, recurring_px: sp.recurring_px }, fh.date); });
-        S.floodSpots.push(hm); if (m.getZoom() < 8) marks.push(hm);
-      });
+      /* 2026-12-27: the blue puddle marks are gone. They stood on the wettest spot of a map tile, often a reservoir, and read as a crop flood. */
+      var fh = (both[2] && both[2].data) || {};
       S.floodLayer = L.layerGroup(marks).addTo(m);
       var gd = (j && j._meta && (j._meta.generated_at || j._meta.fetched_at)) || '';
       /* 2026-12-16 (owner: "recut this"): four short lines instead of one run-on note. */
       var dmy = function (iso) { var d = new Date(String(iso || '') + 'T00:00:00Z'); return isNaN(d) ? 'n/a' : d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
       S.floodNote = [
-        S.fhotErr ? 'Flood picture scan unavailable' : nSpot + ' places with flood water in the picture (blue puddles), 3 days to ' + dmy(fh.date) + '. Most lie outside cropland.',
+        S.fhotErr ? 'Flood picture scan unavailable' : 'Blue in the picture is flood water of the 3 days to ' + dmy(fh.date) + '. It includes lakes and reservoirs that stand higher than usual.',
         S.gdacsErr ? 'GDACS alert feed unavailable' : nAlert ? nAlert + ' GDACS flood alert' + (nAlert > 1 ? 's' : '') + ' (ringed badge)' : '',
         S.glofasErr ? 'River feed unavailable' : nHigh ? nHigh + ' river' + (nHigh > 1 ? 's' : '') + ' in flood (GloFAS, modelled)' : ''
       ].filter(Boolean);
@@ -986,7 +956,7 @@
       var mm = window.FSSatRail && FSSatRail.ready() ? FSSatRail.means(S.overlay) : null;
       body = body.split('@@MEANS@@').join((phone ? '<button type="button" class="fssat-mbtn" data-fsmeans aria-expanded="' + !!S.means + '" aria-controls="fssat-means">What this means</button>' : '') +
         '<div id="fssat-means" class="fssat-means"' + (S.means || !phone ? '' : ' hidden') + '>' +
-        (mm ? '<p class="fssat-mn-l">' + esc(mm.lede) + '</p><ul>' + [mm.now, mm.next].filter(Boolean).map(function (t) { var i = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, i)) + '</b> ' + esc(t.slice(i + 2)) + '</li>'; }).join('') + '</ul>'
+        (mm ? '<p class="fssat-mn-l">' + esc(mm.lede) + '</p><ul>' + [mm.now, mm.next].filter(Boolean).map(function (t) { var i = t.indexOf(': '); return '<li>' + (i > 0 && i < 24 ? '<b>' + esc(t.slice(0, i)) + '</b> ' + esc(t.slice(i + 2)) : esc(t)) + '</li>'; }).join('') + '</ul>'
             : '<p class="fssat-mn-l">Reading the crop-region files…</p>') +
         '<details class="fssat-more"><summary>Source and method</summary>' + about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</details></div>');
     }

@@ -28,6 +28,10 @@ flagged.forEach(r => {
   t.rows.forEach(x => [x.a, x.b].forEach(v => { if (x.v && v != null && !x.mod && !/%/.test(x.v) && !E.clauses(r.reason).join(' ').includes(String(v))) bad.push(r.id + ' number not in the sentence: ' + v); }));
 });
 ok('all ' + flagged.length + ' flagged regions read cleanly and add no number', !bad.length, bad.slice(0, 5).join('; '));
+const words = flagged.map(r => [r, V.say(r)]).filter(x => x[1]), off = words.filter(([r, y]) => !y.head || y.why.length > 2 || /undefined|null|NaN|\bWatch\b|\bMonitor\b| too$/.test([y.head, y.more].concat(y.why).join(' ')));
+ok('the short text of a card: a cause, at most two readings, no old level name (' + words.length + ' regions)', words.length > 0 && !off.length, off.slice(0, 3).map(x => x[0].id + ' ' + JSON.stringify(x[1])).join('; '));
+const lims = flagged.map(r => V.limits(V.top(r))).filter(x => x.length);
+ok('limits are said once each and end as a sentence', lims.every(x => new Set(x).size === x.length && x.every(t => /[.!?]$/.test(t))), JSON.stringify(lims.find(x => !x.every(t => /[.!?]$/.test(t)))));
 const high = flagged.filter(r => r.level !== 'watch' && !V.top(r)).map(r => r.id);
 ok('every region at Raised risk or higher names a cause', !high.length, high.join(', '));
 console.log(n + ' evidence checks passed');

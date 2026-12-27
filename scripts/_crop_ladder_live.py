@@ -183,7 +183,10 @@ def assess(c):
                 ch["pct"] = math.floor(100 * p + 1e-9)      # 34% and not "about 35%" beside a line of 35%
             if closed:
                 got = [r for r in reads if r]
-                if CL.raw_a(got[-1], got[-2] if len(got) > 1 else None) < step:
+                last = CL.raw_a(got[-1], got[-2] if len(got) > 1 else None)
+                if last < step and p < 1.15 * u:      # the season's last reading says nothing unusual is left: an older one does not outlive it
+                    step, cause, held_back = last, "", False
+                elif last < step:
                     cause = f"{cause} The reading before was worse, and one better reading does not end a level.".strip()
                 elif step == 4:
                     cause = f"{cause} {'The reading before said so too.' if len(got) > 1 and CL.witness(*got[-2][:2]) else 'Weak plants and an El Niño say so together.'}".strip()

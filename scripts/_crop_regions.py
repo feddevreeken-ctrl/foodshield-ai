@@ -272,7 +272,7 @@ BASE_REGIONS: list[tuple] = [
     ('zmb-corn-e', 'ZMB', 'corn', 'Eastern Province', -13.6, 32.6, 'Eastern'),
     ('zwe-corn-mc', 'ZWE', 'corn', 'Mashonaland Central', -16.8, 31.0, 'Mashonaland Central'),
     ('mwi-corn-c', 'MWI', 'corn', 'Central Region (Lilongwe)', -13.9, 33.8, 'Lilongwe'),
-    ('moz-corn-z', 'MOZ', 'corn', 'Zambezia and Tete', -16.5, 35.5, 'Zambezia'),
+    ('moz-corn-z', 'MOZ', 'corn', 'Zambezia', -16.5, 35.5, 'Zambezia'),
     ('moz-cassava', 'MOZ', 'cassava', 'Nampula', -15.1, 39.3, 'Nampula'),
     ('ago-corn', 'AGO', 'corn', 'central plateau (Huambo)', -12.8, 15.7, 'Huambo'),
     ('ago-cassava', 'AGO', 'cassava', 'Uige', -7.6, 15.1, 'Uíge'),

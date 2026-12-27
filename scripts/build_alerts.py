@@ -239,9 +239,9 @@ def build(today: date | None = None) -> dict:
         for h in ds.get("highlights") or []:
             if h.get("kind") == "fdrs_mover" and isinstance(h.get("value"), (int, float)) and h["value"] >= 10:
                 add(id=f"nowcast-{h['iso']}-{ds.get('as_of')}", kind="composite", severity="watch", iso=h["iso"],
-                    country=h.get("country") or name_of(h["iso"]), title=f"Risk score rising: {h.get('country') or h['iso']}",
+                    country=h.get("country") or name_of(h["iso"]), title=f"FoodShield risk score up: {h.get('country') or h['iso']}",
                     detail=f"Nowcast adjustment +{h['value']:g} points against the structural baseline.",
-                    source="FoodShield nowcast composite", url=f"{SITE}/", as_of=_day(ds.get("as_of")))
+                    source="FoodShield risk score", url=f"{SITE}/", as_of=_day(ds.get("as_of")))
 
     ch, _ = _load("enso_changes.json")
     if isinstance(ch, dict):
