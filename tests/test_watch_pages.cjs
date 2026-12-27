@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm'), assert = require('node:assert/stri
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).data, L = require('./levels.cjs'), d = L.ready(read('data/crop_signals.json'));
 const list = { innerHTML: '' }, on = {};
 const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, set textContent(v) {}, insertBefore() {} });
-const ctx = vm.createContext({ console, setTimeout, URLSearchParams, document: { readyState: 'loading', getElementById: i => i === 'ew-crop-list' ? list : null, querySelector: () => null, createElement: el, head: el(), addEventListener(t, f) { (on[t] = on[t] || []).push(f); }, documentElement: { style: { setProperty() {} } } } });
+const ctx = vm.createContext({ console, setTimeout, URLSearchParams, location: { search: '' }, updateURL(p) { Object.assign(ctx.url, p); }, url: {}, document: { readyState: 'loading', getElementById: i => i === 'ew-crop-list' ? list : null, querySelector: () => null, createElement: el, head: el(), addEventListener(t, f) { (on[t] = on[t] || []).push(f); }, documentElement: { style: { setProperty() {} } } } });
 ctx.window = ctx;
 ctx.FSCrop = { data: () => d, load: () => Promise.resolve(d), word: L.WORD, stateText: L.stateText, colour: {}, region: id => d.regions.find(r => r.id === id), crop: () => null, commodityKey: () => null };
 for (const f of ['fs-rules', 'fs-warning', 'fs-effect', 'fs-evidence', 'fs-events']) vm.runInContext(fs.readFileSync(`js/${f}.js`, 'utf8'), ctx);
@@ -16,6 +16,13 @@ const tick = () => new Promise(r => setTimeout(r, 20));
   const by = l => d.regions.filter(r => r.level === l), n = l => by(l).length, H = () => list.innerHTML;
   for (const [l, w] of [['alert', 'Alert'], ['warning', 'Warning'], ['monitor', 'Raised risk'], ['watch', 'Early sign']]) assert.match(H(), new RegExp(`data-ewf-lv="${l}"[^]*?<span>${w}</span><b>${n(l)}</b>`));
   ok('tab counts are the counts of data/crop_signals.json');
+  /* A shared link opens the list filtered; a choice goes back into the address; an unknown word filters nothing. */
+  const one = by('warning')[0]; ctx.location.search = '?level=warning&crop=' + one.crop.toLowerCase().replace(/[^a-z]+/g, '-'); ctx.renderWarningTab(); await tick();
+  assert(rows().length > 0 && rows().every(x => { const r = d.regions.find(q => q.id === x.id); return r.level === 'warning' && r.crop === one.crop; }), 'shared filter link');
+  ctx.location.search = '?crop=nonsense'; ctx.renderWarningTab(); await tick(); assert(rows().some(x => by('alert').some(r => r.id === x.id)));
+  ctx.location.search = ''; click({ 'data-ewf-lv': 'monitor' }); await tick(); assert.equal(ctx.url.level, 'raised-risk');
+  click({ 'data-ewf-lv': '' }); await tick(); assert.equal(ctx.url.level, null);
+  ok('a filtered list has its own link');
   for (const r of by('alert')) assert(rows().some(x => x.id === r.id), r.id + ' is an Alert hidden behind a button');
   ok('no Alert is hidden behind a button');
   if (d.chance_record) assert.match(H(), /Alert needs a tested harvest record\. Everywhere else Warning is the highest level, and Raised risk for crops where flags have not proved themselves\./);

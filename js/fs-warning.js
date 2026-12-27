@@ -231,6 +231,7 @@
       var chance = !!(window.FSEffect && FSEffect.hasChance && FSEffect.hasChance()), CR = d.chance_record, LR = d.ladder_record, MEAN = d.meaning || {};
       var flagged = d.regions.filter(function (r) { return ORD[r.level] <= 3; }).sort(function (a, b) {
         return (chance ? FSEffect.byRisk(a, b) : 0) || ORD[a.level] - ORD[b.level] || (typeof window.fsRankFlagged === 'function' ? window.fsRankFlagged(a, b) : 0) || (b.share_of_national || 0) - (a.share_of_national || 0); });
+      readFilter(flagged);
       var asOf = esc(fmtDate(d.as_of_date || '')), n = { alert: 0, warning: 0, monitor: 0, watch: 0 }, nNo = {};
       flagged.forEach(function (r) { n[r.level]++; if (!isTested(r)) nNo[r.level] = (nNo[r.level] || 0) + 1; });
       /* A record is claimed only for crops that have one: none for a chosen crop without it. */
@@ -295,7 +296,18 @@
     if (on && !dt.firstChild.firstChild) dt.firstChild.innerHTML = detailHtml(g, effectOf(g));
     dt.hidden = !on; r.classList.toggle('is-open', on); r.querySelector('[data-ewo]').setAttribute('aria-expanded', on);
   }
-  function redo(focus) { renderCropList(); setTimeout(function () { var e = document.querySelector('#ew-crop-list ' + focus); if (e) e.focus({ preventScroll: true }); }, 0); }
+  /* The filter stands in the address (?level=warning&crop=maize&area=africa), so a chosen list can be shared. */
+  var slug = function (t) { return String(t || '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); };
+  var LVURL = { alert: 'alert', warning: 'warning', monitor: 'raised-risk', watch: 'early-sign' };
+  function readFilter(rows) {
+    var p = new URLSearchParams(location.search);
+    if (!p.get('level') && !p.get('crop') && !p.get('area')) { if (F.lv || F.crop || F.zone) writeFilter(); return; }   /* back on the tab: the chosen filter returns to the address */
+    var of = function (k, get) { var w = p.get(k), v = ''; if (w) rows.some(function (r) { var x = get(r); return slug(x) === w && (v = x); }); return v; };
+    F.lv = Object.keys(LVURL).filter(function (k) { return LVURL[k] === p.get('level'); })[0] || '';
+    F.crop = of('crop', cropOf); F.zone = of('area', function (r) { return zoneOf(r.iso); });
+  }
+  function writeFilter() { if (typeof updateURL === 'function') updateURL({ level: LVURL[F.lv] || null, crop: slug(F.crop) || null, area: slug(F.zone) || null }); }
+  function redo(focus) { writeFilter(); renderCropList(); setTimeout(function () { var e = document.querySelector('#ew-crop-list ' + focus); if (e) e.focus({ preventScroll: true }); }, 0); }
 
   /* ---------- satellite readings by growing region (crop_signals regions; classes from scripts/_sat_interpret.py) ---------- */
   var FLAG = { vhi: { moderate: 1, severe: 1, extreme: 1, exceptional: 1 }, rain: { moderately_dry: 1, severely_dry: 1, extremely_dry: 1, moderately_wet: 1, very_wet: 1, extremely_wet: 1 } };

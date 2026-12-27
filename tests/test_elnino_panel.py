@@ -246,7 +246,7 @@ def main() -> int:
         # A layer picked by hand belongs to the view it was picked on. Pressing
         # "Food inflation" on Ocean must not paint Reported with it. Off-lens
         # layers sit in the "All layers" fold, so open it first.
-        page.evaluate("() => document.querySelectorAll('#tab-elnino details.enso-all-layers').forEach(d => d.open = true)")
+        page.evaluate("() => document.querySelectorAll('#tab-elnino details:is(.enso-all-layers,.enso-more-layers)').forEach(d => d.open = true)")
         page.locator('[data-native="enso-mode"][data-value="rtfp"]:visible').first.click()
         page.wait_for_timeout(600)
         picked_here = page.input_value('#enso-mode')
@@ -1405,7 +1405,7 @@ def main() -> int:
               and page.locator('[data-native="enso-level"][data-value="observed"]').count() == 1
               and page.locator('.is-observed-rung').count() == 1
               and page.locator('.enso-instrument-row').count() == 1
-              and page.locator('.enso-all-layers summary').text_content() == 'All layers')
+              and page.locator('.enso-all-layers > summary').text_content() == 'All layers')
         page.locator('.enso-all-layers').evaluate('e => e.open = true')
         page.locator('[data-native="enso-level"][data-value="-1.5"]').click()
         page.locator('[data-native="enso-mode"][data-value="crop"]').click()

@@ -351,7 +351,7 @@
     var rec = key === 'soil' ? ((ranked('soil') || {}).stat || {}).record : (((X.crop || {}).ladder_record || {}).signs || {})[key], q = (rec || []).map(function (e) { return { on: e.on || e.dry, usual: e.usual_pct, y: e.years }; }).filter(function (e) { return e.on; });
     var span = function (f) { var v = q.map(f).sort(function (a, b) { return a - b; }); return v[0] === v[v.length - 1] ? v[0] : v[0] + '-' + v[v.length - 1]; };
     var past = q.length ? 'After ' + SIGN[key] + ' a month before harvest, <b>' + span(function (e) { return e.on.poor_pct; }) + ' of 100</b> harvests were poor. Usual is ' + span(function (e) { return e.usual; }) + ' (annual crops, ' + q[0].y[0] + '-' + q[q.length - 1].y[1] + ').' + (key === 'rain' ? ' On its own it is a weak sign.' : key === 'lst' ? ' The day count itself is not tested.' : '')
-      : key === 'flood' ? 'After a large flood <b>13 of 100</b> harvests were poor. Usual is 15 (5,131 floods, 1985-2021). A flood can ruin fields here without showing in the harvest of a country.'
+      : key === 'flood' ? 'After a large flood <b>13 of 100</b> harvests were poor. Usual is 15 (5,131 floods, 1985-2021). A flood can ruin fields here without showing in the harvest of a country.<br>Our own lines were crossed before <b>12 of 804</b> regional harvests, 2021-2024, and 4 of those were poor. That is too few to prove the lines.'
       : key === 'fires' ? 'In years with record fire counts <b>17 of 100</b> harvests were poor. Usual is 14: too close to call. The marks show where it burns, not how the harvest will be.' : '';
     return '<dl class="fsrl-tr"><dt>Marked when</dt><dd>' + NEEDS[key] + '</dd>' + (past ? '<dt>What followed</dt><dd>' + past + '</dd>' : '') + '</dl>';
   }

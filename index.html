@@ -10655,7 +10655,15 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-all-layers > summary::after { content:' +'; margin-left:8px; }
 #tab-elnino .enso-all-layers[open] { flex-basis:100%; }
 #tab-elnino .enso-all-layers[open] > summary::after { content:' −'; }
-#tab-elnino .enso-extra-layers { display:flex; flex-wrap:wrap; gap:8px; padding:8px 0; }
+#tab-elnino .enso-extra-layers { display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+#tab-elnino .enso-lgrp { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#tab-elnino .enso-lgrp > span { flex:0 0 104px; font:var(--enso-t-fine); color:var(--t3); }
+#tab-elnino .enso-more-layers > summary { width:max-content; padding:4px 0; font:var(--enso-t-fine); color:var(--t2); cursor:pointer; list-style:none; }
+#tab-elnino .enso-more-layers > summary::-webkit-details-marker { display:none; }
+#tab-elnino .enso-more-layers > summary::after { content:' +'; }
+#tab-elnino .enso-more-layers[open] > summary::after { content:' -'; }
+#tab-elnino .enso-more-layers .enso-lgrp { margin-top:8px; }
+@media (max-width:700px) { #tab-elnino .enso-lgrp > span { flex-basis:100%; } #tab-elnino .enso-more-layers > summary { padding:12px 0; } }
 #tab-elnino .enso-all-layers .enso-scenario { margin:8px 0; }
 /* 2026-09-29 round 2 (owner: "so its one straight line"): Ocean has no layer chip, so "All layers" sits at the right
    end of the title line; opened, it drops back into the flow under the head. */
@@ -14601,6 +14609,28 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #bottom-bar .bb-text-btn, #bottom-bar .bb-report-btn { min-height: 32px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 420px) { #bottom-bar .bb-report-q { display: none; } #bottom-bar .bb-tag { display: none; } }
+/* Phone header (27 Dec 2026, owner: "still crowded"): the four main tabs move to a bar at the bottom, within reach of the thumb. The top keeps the
+   name, Ask and Search on one line and the tabs of this part on the next. The footer links stand above the bar in About. */
+@media (max-width: 700px) {
+  #topbar { height: 48px; min-height: 48px; flex-wrap: nowrap; }
+  #fs-now .fsn-tags .flv-p { gap: 4px 12px; flex-wrap: wrap; }
+  #topbar .brand { gap: 8px; }
+  #topbar .brand-mark { width: 28px; height: 28px; }
+  #topbar #topbar-right { flex: 1 1 0; min-width: 0; padding: 0 12px 0 0; gap: 8px; justify-content: flex-end; }
+  #topbar #topbar-right #fs-ask-btn { width: auto; min-width: 0; height: 36px; padding: 0 12px; font-size: 0; flex: none; }
+  #topbar #topbar-right #fs-ask-btn::after { content: 'Ask'; font-size: 13px; }
+  #topbar #topbar-right .search-wrap { flex: 0 1 132px; min-width: 0; }
+  #topbar #topbar-right .fs-search, #topbar #topbar-right .fs-search:focus { width: 100%; height: 36px; font-size: 13px; }
+  #topbar #primary-nav { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: calc(50px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); overflow: hidden; background: var(--bg1); border-top: 1px solid var(--b1); }
+  #topbar #primary-nav .nav-btn { flex: 1 1 0; height: 50px; min-height: 44px; flex-direction: column; justify-content: center; gap: 3px; padding: 0; border-radius: 0; font-size: 11px; }
+  #topbar #primary-nav .nav-btn .nav-icon { width: 18px; height: 18px; }
+  #topbar #primary-nav .nav-btn.active { background: none; box-shadow: inset 0 2px 0 var(--accent); }
+  body:not(:has(#tab-elnino.active)) #bottom-bar { display: none; }
+  body:has(#subnav[data-group="about"]):not(:has(#tab-elnino.active)) #bottom-bar { display: flex; bottom: calc(50px + env(safe-area-inset-bottom)); }
+  body:not(:has(#tab-elnino.active)) #main { padding-bottom: calc(50px + env(safe-area-inset-bottom)); }
+  body:has(#subnav[data-group="about"]):not(:has(#tab-elnino.active)) #main { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
+  body:has(#tab-elnino.active) { padding-bottom: calc(50px + env(safe-area-inset-bottom)); }
+}
 
 /* Tour: shorter card copy column, clickable-looking keys hint. */
 .tour-card-step .tour-keys { color: var(--t3); margin-left: 8px; font-weight: 400; }
@@ -26839,6 +26869,7 @@ function updateURL(patch) {
     if (patch.tab !== 'ensoharvest' && !('h' in patch)) u.searchParams.delete('h');
     if (patch.tab !== 'companies' && !('company' in patch)) u.searchParams.delete('company');
     if (!('ew' in patch)) u.searchParams.delete('ew');
+    ['level', 'crop', 'area'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });   /* the Early warning filter */
     if (host !== 'scenario' && !('scenario' in patch)) u.searchParams.delete('scenario');
     /* The map's view (Satellite / Early warning, layer, date) belongs to the map only. */
     if ((host || 'global') !== 'global') ['mode', 'layer', 'date', 'base', 'region', 'sat_q', 'flow'].forEach(k => { if (!(k in patch)) u.searchParams.delete(k); });
@@ -47511,10 +47542,10 @@ function fsReportMailHref() {
       var label = S.sub === 'ensoharvest' && m[0] === 'asap' ? 'Crop stress now' : S.sub === 'ensoharvest' && m[0] === 'impact' ? 'Production shock at ONI ' + num(modelOni(), 1) : m[1];
       return '<button type="button" data-native="enso-mode" data-value="' + m[0] + '" aria-pressed="' + (S.mode === m[0]) + '">' + esc(label) + '</button>';
     }).join(''); };
-    var overlays = [['regions', 'Teleconnections', 'var(--warm)', S.showRegions],
+    var overlays = [['regions', 'Dry and wet zones', 'var(--warm)', S.showRegions],
       ['lanes', 'Shipping', '#d2693a', S.showLanes], ['alerts', 'Hazards', '#c44b3c', S.showAlerts],
-      ['sst', 'Sea-surface', '#8aa6c4', S.showSST !== false], ['imports', 'Grain imports', '#8fb1cf', S.showImports],
-      ['headlines', 'Headlines', '#8b8980', S.showHeadlines], ['elsewhere', 'Elsewhere', '#5d636b', S.showElsewhere], ['responses', 'Responses', '#c9683c', S.showResponses],
+      ['sst', 'Sea temperature', '#8aa6c4', S.showSST !== false], ['imports', 'Grain imports', '#8fb1cf', S.showImports],
+      ['headlines', 'Headlines', '#8b8980', S.showHeadlines], ['elsewhere', 'Rest of the world', '#5d636b', S.showElsewhere], ['responses', 'Responses', '#c9683c', S.showResponses],
       ['asapout', 'Crop warnings now', '#f2efe6', S.showAsapOut], ['satveg', 'Satellite now', '#b5d99c', S.showSatVeg], ['satrain', 'Rain now', '#9ecae1', S.showSatRain], ['ports', 'African ports', '#e6e3da', S.showPorts], ['lanina', 'La Niña lanes', '#5b9bd0', S.showLaNina]];
     /* 2026-12-16 (coordinator, People map: "default view: hazards plus confirmed only"): confirmed impacts are a People-only overlay. */
     if (S.sub === 'ensolive') overlays.splice(3, 0, ['confirmed', 'Corroborated event reports', '#e0864a', S.showConfirmed !== false]);
@@ -47528,11 +47559,20 @@ function fsReportMailHref() {
       /* 2026-12-16 (coordinator: "8 layer chips ... fold the rest into All layers"; drop the rain pattern here): two chips open. */
       ensolive: {modes:[], overlays:['alerts','confirmed']}
     }[S.sub] || {modes:['sst'], overlays:[]};
-    var layers = [['harvest27',hvTested() ? '2027 harvests' : 'Usual effect'],['rain','Rain pattern'],['impact','Production shock'],['crop','Strongest crop'],['coverage','Coverage'],
-      ['asap','Hotspots'],['gdacs','Hazards'],['ipc','IPC'],['staple','Staple prices'],['rtfp','Food inflation'],['sst','Sea-surface'],['none','No land layer']];
-    function layerChoices(primary) {
-      return buttons(layers.filter(function (m) { return (lens.modes.indexOf(m[0]) >= 0) === primary && !(S.sub === 'ensolive' && m[0] === 'rain'); })) +
-        overlays.filter(function (o) { return (lens.overlays.indexOf(o[0]) >= 0) === primary; }).map(function (o) {
+    var layers = [['harvest27',hvTested() ? '2027 harvests' : 'Usual effect'],['rain','Usual El Niño rain'],['impact','Production shock'],['crop','Strongest crop'],['coverage','Coverage'],
+      ['asap','Crop hotspots'],['gdacs','Drought and flood alerts'],['ipc','Hunger (IPC)'],['staple','Staple prices'],['rtfp','Food inflation'],['none','Land uncoloured']];   /* 'sst' is the same land with the sea on: the select keeps it for old links */
+    /* 27 Dec 2026 (owner: "the layer list is still long"): the fold opens with the layers that belong to this view; the rest stand under "More layers". */
+    var FIT = { elnino: ['rain', 'none', 'regions', 'sst', 'satrain'], ensorain: ['rain', 'none', 'regions', 'sst'], ensoharvest: ['impact', 'crop', 'coverage', 'asap', 'satrain'],
+      ensowater: ['none', 'lanina', 'alerts'], ensomoney: ['rtfp', 'ipc', 'headlines'], ensolive: ['ipc', 'gdacs', 'asap', 'headlines', 'responses'] }[S.sub] || [];
+    function layerFold() {
+      var part = function (fits) { var a = layerChoices(false, fits, 'm'), b = layerChoices(false, fits, 'o');
+        return (a ? '<div class="enso-lgrp" role="group" aria-label="Colour the land, one at a time"><span>Colour the land</span>' + a + '</div>' : '') + (b ? '<div class="enso-lgrp" role="group" aria-label="Lay on top"><span>Lay on top</span>' + b + '</div>' : ''); };
+      return part(true) + '<details class="enso-more-layers"' + (S.moreLayers ? ' open' : '') + '><summary>More layers</summary>' + part(false) + '</details>';
+    }
+    function layerChoices(primary, fits, kind) {
+      var on = function (k, own) { return (own.indexOf(k) >= 0) === primary && (primary || (FIT.indexOf(k) >= 0) === fits); };
+      return (kind === 'o' ? '' : buttons(layers.filter(function (m) { return on(m[0], lens.modes) && !(S.sub === 'ensolive' && m[0] === 'rain'); }))) +
+        (kind === 'm' ? [] : overlays).filter(function (o) { return on(o[0], lens.overlays); }).map(function (o) {
           return '<label class="enso-overlay"><input class="enso-native" type="checkbox" id="enso-tog-' + o[0] + '"' + (o[3] ? ' checked' : '') + '><span class="enso-overlay-face"><i style="--swatch:' + o[2] + '"></i>' + o[1] + '</span></label>';
         }).join('');
     }
@@ -47552,7 +47592,7 @@ function fsReportMailHref() {
         return '<button type="button" class="enso-basis-b" data-basis="' + b[0] + '" title="' + b[2] + '" aria-pressed="' + ((S.priceBasis || 'real') === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</span>' +
         '<span class="enso-basis" role="group" aria-label="Colour by">' + [['change', 'Price change'], ['fit', 'Against pattern']].map(function (b) {
         return '<button type="button" class="enso-basis-b" data-pview="' + b[0] + '" aria-pressed="' + (stapleView() === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</span>' : '') : '') +
-      '<details class="enso-all-layers"><summary>All layers</summary><div class="enso-extra-layers">' + layerChoices(false) + '</div>' +
+      '<details class="enso-all-layers"><summary>All layers</summary><div class="enso-extra-layers">' + layerFold() + '</div>' +
       '<div class="enso-scenario"' + (S.sub === 'ensoharvest' && S.mode !== 'harvest27' ? '' : ' hidden') + '>' +
       '<button type="button" id="enso-scenario-toggle" class="enso-scenario-note" aria-controls="enso-scenario-rungs" aria-expanded="' + scenarioOpen + '"' + (modelledPaint ? ' hidden' : '') + '>Scenario</button>' +
       '<div id="enso-scenario-rungs"' + (scenarioOpen ? '' : ' hidden') + '><span class="enso-instrument-label">Scenario · ONI</span>' +
@@ -47566,6 +47606,7 @@ function fsReportMailHref() {
       '<label class="enso-native-label"><span class="enso-sr">Winter strength scenario</span><select class="enso-native" id="enso-level">' + opts + '</select></label>' +
       '<label class="enso-native-label"><span class="enso-sr">Map layer</span><select class="enso-native" id="enso-mode">' + modeOpts + '</select></label></div>';
 
+    var mo = document.querySelector('#enso-controls .enso-more-layers'); if (mo) mo.ontoggle = function () { S.moreLayers = this.open; };
     document.getElementById('enso-scenario-toggle').onclick = function () { S.scenarioExpanded = !S.scenarioExpanded; syncInstruments(); };
     var lv = document.getElementById('enso-level');
     var md = document.getElementById('enso-mode');

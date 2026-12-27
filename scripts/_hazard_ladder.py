@@ -29,8 +29,9 @@ FIELD = {"flood": {"monitor": "Ask the supplier how much of the crop stood in wa
 TOP = {"flood": "warning", "fire": "watch"}       # the highest step the test on past harvests leaves room for
 # What past harvests say (27 Dec 2026). Poor = a national yield 10% or more under its nine-year mean, FAOSTAT official figures.
 # flood: Dartmouth Flood Observatory outlines over half or more of the crop between planting and harvest, 1,933 of 18,179 harvests, 132 countries.
+# The 2, 5 and 15% lines: scripts/backtest_flood_lines.py, 804 regional harvests in 41 countries. Over 5%: 1 of 7 poor. Over 15%: one case, not poor. Not moved on so few.
 # fire: NASA FIRMS yearly MODIS counts above each of five earlier years, 1,270 harvests in 281 country-years, 2008-2024.
-TESTED = {"flood": "Tested on past floods, 1985-2021: 13 of 100 harvests were poor after a large flood, 15 of 100 is usual. A flood can ruin fields here without showing in a country's harvest.",
+TESTED = {"flood": "Tested on past floods, 1985-2021: 13 of 100 harvests were poor after a large flood, 15 of 100 is usual. A flood can ruin fields here without showing in a country's harvest. Our own lines (2, 5 and 15% of the cropland under water) were crossed in only 12 of 804 regional harvests of 2021-2024. 4 of the 12 were poor, against 23 in 100 usually: too few to prove the lines right or wrong.",
           "fire": "Shows where it burns, not how the harvest will be. In years with record fire counts 17 of 100 harvests were poor, 14 of 100 is usual: too close to call."}
 
 
@@ -73,7 +74,7 @@ SMALL_EXPORTER_PCT = 1.0   # under it no buyer abroad has to look for a second o
 FOOD_STRAITS = {"suez", "panama", "bosporus", "bab_el_mandeb", "malacca", "hormuz", "gibraltar", "dover", "cape_of_good_hope", "kerch"}
 OLD_ROUTE_DAYS = 364       # a year at a level without getting worse is the new normal: carriers and prices have adapted
 BULK_MIN_PER_DAY = 3.0     # 84 ships in four weeks; chance alone moves that by about 11%, one a day (28 ships) by 19%
-FLOOD_PCT = {"watch": 2.0, "monitor": 5.0, "warning": 15.0}      # % of the seen cropland under water (our choice, not tested)
+FLOOD_PCT = {"watch": 2.0, "monitor": 5.0, "warning": 15.0}      # % of the seen cropland under water (our choice; past harvests are too few to test it, see TESTED)
 FLOOD_TIMES, FLOOD_PICTURES = 2, 2         # twice the wettest earlier year; seen in two pictures that share no day (our choice)
 CONFLICT_WATCH, CONFLICT_ALERT = 10, 100
 BUSY = ("planting", "harvest")
