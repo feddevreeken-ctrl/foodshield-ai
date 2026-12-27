@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-27T13:01:56.815766+00:00",
+    "generated_at": "2026-12-27T13:55:10.931117+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
@@ -16,7 +16,7 @@
       "healthy_sources": 89,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-27T13:01:56.036932+00:00",
+      "loaded_at": "2026-12-27T13:55:00.254407+00:00",
       "headline_status": "healthy"
     },
     "sources": {
@@ -271,10 +271,10 @@
         "reason": "healthy",
         "cadence": "checked every run; a country is read again when it files",
         "mode": "trade",
-        "generated_at": "2026-12-27T12:19:40.527517+00:00",
-        "count": 84,
+        "generated_at": "2026-12-27T12:13:07.442079+00:00",
+        "count": 164,
         "source": "UN Comtrade public preview (comtradeapi.un.org/public/v1/preview/C/A/HS), exports by HS heading",
-        "notes": "Each country at the newest year it filed (2025: 64, 2024: 13, 2023: 7 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 84 of 164 countries read so far; 80 wait for the next runs. Countries that filed none of the last 3 years have no row.",
+        "notes": "Each country at the newest year it filed (2025: 127, 2024: 21, 2023: 16 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 164 of 164 countries read so far; 0 wait for the next runs. Countries that filed none of the last 3 years have no row.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
@@ -287,10 +287,10 @@
         "reason": "healthy",
         "cadence": "checked every run; a country is read again when it files",
         "mode": "trade",
-        "generated_at": "2026-12-27T12:22:29.745852+00:00",
-        "count": 85,
+        "generated_at": "2026-12-27T12:19:54.858135+00:00",
+        "count": 123,
         "source": "UN Comtrade public preview (comtradeapi.un.org/public/v1/preview/C/A/HS), imports by HS heading",
-        "notes": "Each country at the newest year it filed (2025: 64, 2024: 13, 2023: 8 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 85 of 164 countries read so far; 79 wait for the next runs. Countries that filed none of the last 3 years have no row.",
+        "notes": "Each country at the newest year it filed (2025: 95, 2024: 18, 2023: 10 countries). USD as published (primaryValue), aggregate rows only (all transport modes, no second partner, customs procedure C00); shares are of the source's own total. 123 of 164 countries read so far; 41 wait for the next runs. Countries that filed none of the last 3 years have no row.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
@@ -799,7 +799,7 @@
         "reason": "curated snapshot; manual rebuild (build_enso_exposure.py) after each USDA PSD release",
         "cadence": "manual rebuild (build_enso_exposure.py) after each USDA PSD release",
         "mode": "manual",
-        "generated_at": "2026-12-27T13:01:05.434641+00:00",
+        "generated_at": "2026-12-27T13:55:00.254407+00:00",
         "count": 104,
         "source": null,
         "notes": null,
@@ -984,14 +984,14 @@
         "reason": "healthy",
         "cadence": "6h derived",
         "mode": "live",
-        "generated_at": "2026-12-27T13:01:54.209911+00:00",
+        "generated_at": "2026-12-27T13:54:26.638622+00:00",
         "count": 5,
         "source": "FoodShield daily summary (composite of nowcast + IPC + FFPI + Open-Meteo + INFORM)",
         "notes": "Deterministic text built from actual signal deltas. No LLM. Regenerates every workflow tick (6h). Surfaced at the top of the Disturbances tab.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T13:01:54.209911+00:00"
+        "last_ok_at": "2026-12-27T13:54:26.638622+00:00"
       },
       "lpi": {
         "label": "WB Logistics Performance Index",
@@ -1452,10 +1452,10 @@
         "reason": "healthy",
         "cadence": "6h fetch / daily upstream",
         "mode": "live",
-        "generated_at": "2026-12-27T12:22:57.581253+00:00",
+        "generated_at": "2026-12-27T13:53:31.012868+00:00",
         "count": 668,
         "source": "NASA GIBS VIIRS_Combined_Flood_3-Day (VIIRS NOAA-20 + NOAA-21), zoom-6 and zoom-8 tiles; cropland: MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual",
-        "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: enough of the cropland near the crop stood in water in the last 15 days (state level). normal_water_regions: no line passed. uncompared_regions: no answer; state and why say what is missing. crop_wet_pct is a share of the cropland that was seen, all crops together, not of this crop. days_wet runs from the first to the last wet picture. cloud_regions: no water seen, but cloud hid over half of the box in the newest picture. unscanned_regions: skipped for winter snow or failed. flood_px and water_px count all water in the box, with rivers and wetlands.",
+        "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: enough of the cropland near the crop stood in water in the last 15 days (state level). normal_water_regions: no line passed. uncompared_regions: no answer; state and why say what is missing. crop_wet_pct is a share of the cropland that was seen, all crops together, not of this crop. days_wet runs from the first to the last wet picture. cloud_regions: no water seen, but in none of the pictures_looked (15 days) was over half of the box free of cloud. unscanned_regions: skipped for winter snow or failed. largest_waters: the areas with most flood_px in the newest picture, with the nearest town; in or outside cropland. flood_px and water_px count all water in the box, with rivers and wetlands.",
         "latest_period": null,
         "age_days": 0,
         "latest_data_date": "2026-12-26",
@@ -1463,7 +1463,7 @@
         "data_granularity": "daily",
         "data_stale_after_days": 7,
         "stale": false,
-        "last_ok_at": "2026-12-27T12:22:57.581253+00:00"
+        "last_ok_at": "2026-12-27T13:53:31.012868+00:00"
       },
       "edo_drought": {
         "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
@@ -1520,14 +1520,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "live",
-        "generated_at": "2026-12-27T13:01:18.458489+00:00",
+        "generated_at": "2026-12-27T13:53:34.680275+00:00",
         "count": 56,
         "source": "FoodShield rules over ew_weather.json, crop_stress.json, satellite feeds, enso_outlook.json, trade_restrictions.json, Pink Sheet, WFP prices",
         "notes": "Deterministic written rules (data.rules); every indicator carries source, as-of date and basis. No score, no LLM.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T13:01:18.458489+00:00"
+        "last_ok_at": "2026-12-27T13:53:34.680275+00:00"
       },
       "market_briefs": {
         "label": "Market briefs per crop and region, by rule (Pink Sheet, USDA PSD, early warning)",
@@ -1536,14 +1536,14 @@
         "reason": "healthy",
         "cadence": "6-hourly, from the feeds above",
         "mode": "market",
-        "generated_at": "2026-12-27T13:01:56.036932+00:00",
+        "generated_at": "2026-12-27T13:54:57.904307+00:00",
         "count": 16,
         "source": "World Bank Pink Sheet; USDA PSD bulk; FAOSTAT trade matrix; FoodShield early warning; trade_restrictions.json; enso_outlook.json (modelled); FRED CPIAUCSL; fx_rates.json; FAO GIEWS FPMA; World Bank RTFP / WFP",
         "notes": "Rule-based market briefs per crop and region. Prices are observed monthly benchmarks; balances are USDA estimates and projections; El Niño effects are modelled and labelled. Drivers come from the written rules in data.rules; the balance of drivers counts rules that fired and is not a forecast.",
         "latest_period": null,
         "age_days": 0,
         "stale": false,
-        "last_ok_at": "2026-12-27T13:01:56.036932+00:00"
+        "last_ok_at": "2026-12-27T13:54:57.904307+00:00"
       }
     }
   }
