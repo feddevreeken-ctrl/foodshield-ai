@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-26T17:56:58.542976+00:00",
+    "generated_at": "2026-12-27T03:33:52.536578+00:00",
     "source": "FAO GIEWS FPMA (CPI-deflated), World Bank Pink Sheet, NOAA CPC ONI; FoodShield price-risk model",
     "notes": "Grey price-risk band: seasonality and the pull back toward the 3-year level, not an El Niño forecast. See data.spec and _meta.method.",
     "version": "v23",
@@ -14,14 +14,10 @@
       "data_fixes": "The last 3 months of MDG and ETH are dropped in this file and in enso_price_outlook.json: FPMA's CPI deflator for them steps near-constantly at the tail, which looks extrapolated. Gaps of 12+ months are flagged (BRA maize has a 48-month gap; rows spanning it are lost). Headline CPI is kept: food CPI would deflate the shock away.",
       "cadence": "Refit every 3 months in the test, so bands for a month between refits use a fit at most two months old.",
       "forecast_log": "data/enso_price_forecast_log.json is append-only: one entry per run date with the spec hash. Later runs compare every logged band with the price that has arrived (data.checks)."
-    },
-    "kept_last_good": {
-      "since": "2026-12-26T21:40:23.310842+00:00",
-      "reason": "refresh failed: TypeError: 'NoneType' object is not subscriptable"
     }
   },
   "data": {
-    "run_date": "2026-12-26",
+    "run_date": "2026-12-27",
     "spec": {
       "model": "pooled linear quantile regression, series intercepts, expanding window",
       "target": "ln real price change over h months",
@@ -4361,6 +4357,6 @@
       }
     ],
     "first_published": "2026-09-30",
-    "log_entries": 83
+    "log_entries": 84
   }
 }
