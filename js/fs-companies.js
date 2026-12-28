@@ -32,7 +32,11 @@
 
   /* ---------- what a claim says ---------- */
   /* Commodity text in the company files -> crops of the monitor [m] and pages of the trade matrix [t]. A group is matched to each crop it
-     names itself. A label that names no crop (retail, fertilizer, livestock) has none. */
+     names itself. A label that names no crop (retail, fertilizer, livestock) has none.
+     A group label ("Grains (wheat, corn, barley, sorghum)") is the researcher's heading, the same for every country. So a crop of a group counts
+     only where the cited text for that country names the crop (2026-12-28: Louis Dreyfus names sorghum in Argentina, not in Russia or the United States). */
+  var NAMED = { wheat: /wheat/i, maize: /maize|corn\b/i, barley: /barley/i, sorghum: /sorghum/i, soybeans: /soy/i, rapeseed: /canola|rapeseed/i, sunflower: /sunflower/i,
+    peas: /\bpeas\b/i, lentils: /lentil/i, chickpeas: /chickpea/i, oranges: /orange/i, lemons_limes: /lemon|lime\b/i, apples: /\bapples?\b/i };
   var PRODUCTS = [
     [/^soybeans?( \/|$)/i, ['soybeans'], ['soybeans']], [/^wheat/i, ['wheat'], ['wheat']], [/^maize/i, ['maize'], ['maize']], [/^rice/i, ['rice'], ['rice']],
     [/^barley/i, ['barley'], ['barley']], [/^coffee/i, ['coffee'], ['coffee']], [/^cocoa/i, ['cocoa'], ['cocoa']], [/^cotton/i, ['cotton'], []], [/^palm oil/i, ['palm_oil'], ['palmoil']],
@@ -41,6 +45,10 @@
     [/^feed grains/i, ['maize', 'soybeans'], ['maize', 'soybeans']], [/^(oilseeds|vegetable oils) \(/i, ['soybeans', 'rapeseed', 'sunflower'], []],
     [/^juice/i, ['oranges', 'lemons_limes', 'apples'], []], [/^nuts/i, [], ['nuts']], [/^beef/i, [], ['beef']], [/^pork/i, [], ['pork']], [/^(chicken|poultry)/i, [], ['poultry']], [/^lamb/i, [], ['sheepgoat']]];
   function product(c) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i][0].test(c)) return { m: PRODUCTS[i][1], t: PRODUCTS[i][2] }; return { m: [], t: [] }; }
+  function named(cl) {
+    var p = product(cl.commodity), ok = function (c) { return !NAMED[c] || NAMED[c].test(cl.evidence || ''); };
+    return p.m.length > 1 ? { m: p.m.filter(ok), t: p.t.length > 1 ? p.t.filter(ok) : p.t } : p;
+  }
   /* The researcher's role words, read as one of four plain verbs. Only "source" counts as an origin. */
   function kind(role) {
     var r = String(role || '');
@@ -74,7 +82,7 @@
       var r = by[iso], seen = {};
       r.claims.forEach(function (cl) {
         if (kind(cl.role) !== 'source' || historical(rec)) return;   /* today's levels say nothing about a record from before a merger */
-        product(cl.commodity).m.forEach(function (crop) {
+        named(cl).m.forEach(function (crop) {
           if (seen[crop] || S.crops !== 'ok') return; seen[crop] = 1;
           var row = FSCrop.country(iso).filter(function (x) { return x.crop === crop; })[0];
           if (!row) return;
@@ -107,7 +115,7 @@
     var w = 0, s = 0, seen = {}, pairs = [];
     (rec.country_claims || []).forEach(function (cl) {
       if ((cl.status && cl.status !== 'active') || kind(cl.role) !== 'source') return;
-      product(cl.commodity).t.forEach(function (key) {
+      named(cl).t.forEach(function (key) {
         var mx = tm[key], id = cl.iso3 + key; if (!mx || seen[id]) return; seen[id] = 1;
         var tt = 0, acc = 0;
         mx.flows.forEach(function (f) {
@@ -137,8 +145,17 @@
   function lv(level) { return '<span class="co-lv">' + icon(level) + '<b>' + esc(word(level)) + '</b></span>'; }
   function dateText(d) { var t = Date.parse(d || ''); return isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : ''; }
   function cropDate() { var d = S.crops === 'ok' && FSCrop.meta(); return d ? dateText(d.generated_at) : ''; }
-  /* "1 of 6 growing regions" at the level the row carries */
-  function regionsAt(row) { var R = (row.regions || []).map(FSCrop.region).filter(Boolean), n = R.filter(function (r) { return r.level === row.level; }).length; return n && R.length > 1 ? n + ' of ' + R.length + ' growing regions' : ''; }
+  var regs = function (row) { return (row.regions || []).map(FSCrop.region).filter(Boolean); };
+  /* A level belongs to growing regions, so say how much of the country's crop they hold: every region at Raised risk or higher, or the
+     Early sign regions where that is the highest level. null: a flagged region has no share on file. */
+  function share(row) {
+    var from = Math.min(2, RANK[row.level] || 9), R = regs(row).filter(function (r) { return RANK[r.level] >= from; });
+    if (!R.length || R.some(function (r) { return r.share_of_national == null; })) return null;
+    return Math.min(100, R.reduce(function (t, r) { return t + +r.share_of_national; }, 0));
+  }
+  var pc = function (v) { return v < 1 ? 'under 1%' : Math.round(v) + '%'; };
+  /* "western Bahia" or "4 of 6 growing regions", at the level the row carries */
+  function regionsAt(row) { var R = regs(row), at = R.filter(function (r) { return r.level === row.level; }); return at.length === 1 && at[0].place ? at[0].place : at.length ? at.length + ' of ' + R.length + ' growing regions' : ''; }
   var key = function (levels) {
     return '<ul class="co-key"><li><i class="is-on"></i>Sources or makes here</li><li><i class="is-off"></i>Only a plant, shop or office here</li>' + levels.map(function (l) { return '<li>' + icon(l, 13) + esc(word(l)) + '</li>'; }).join('') + '</ul>';
   };
@@ -172,7 +189,7 @@
     }).join('');
     var seen = {}, marks = flags.map(function (x) {
       var g = FSCrop.region(x.row.driver) || FSCrop.region((x.row.regions || [])[0]), id = x.iso + x.row.crop; if (!g || g.lat == null || seen[id]) return null; seen[id] = 1;
-      var p = proj(+g.lon, +g.lat); return { x: (p[0] - a) * k, y: (p[1] - t) * k, lv: x.row.level, text: cap(x.row.crop_label || x.row.crop), say: word(x.row.level) + ': ' + (x.row.crop_label || x.row.crop) + ', ' + x.name };
+      var p = proj(+g.lon, +g.lat); return { x: (p[0] - a) * k, y: (p[1] - t) * k, lv: x.row.level, text: cap(x.row.crop_label || x.row.crop), say: word(x.row.level) + ': ' + (x.row.crop_label || x.row.crop) + ', ' + (regionsAt(x.row) || 'part') + ' in ' + inn(x.iso, x.name) };
     }).filter(Boolean);
     /* labels: the most serious first; a label that finds no free place is left to the mark's own title and the list */
     var boxes = marks.map(function (m) { return [m.x - 7, m.y - 7, m.x + 7, m.y + 7]; }), hit = function (q) { return q[0] < 2 || q[2] > W - 2 || q[1] < 2 || q[3] > H - 2 || boxes.some(function (o) { return q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]; }); };
@@ -197,7 +214,7 @@
     }
     var shown = LEVELS.filter(function (l) { return fl.some(function (x) { return x.row.level === l; }); }), first = shown.slice(0, 2), rest = fl.filter(function (x) { return first.indexOf(x.row.level) < 0; }).length;
     return first.map(function (l) {
-      var by = {}, L = fl.filter(function (x) { return x.row.level === l; }); L.forEach(function (x) { (by[x.row.crop_label] = by[x.row.crop_label] || []).push(inn(x.iso, x.name)); });
+      var by = {}, L = fl.filter(function (x) { return x.row.level === l; }); L.forEach(function (x) { (by[x.row.crop_label] = by[x.row.crop_label] || []).push(inn(x.iso, x.name) + (share(x.row) == null ? '' : ' (' + pc(share(x.row)) + ')')); });
       return '<span class="co-l">' + lv(l) + '<span>' + Object.keys(by).map(function (c) { return esc(cap(c)) + ' in ' + esc(and(by[c])); }).join(', ') + '</span></span>';
     }).join('') + (rest ? '<span class="co-n co-more">' + rest + ' more at ' + esc(and(shown.slice(2).map(word))) + '</span>' : '');
   }
@@ -212,9 +229,19 @@
       .sort(function (a, b) { return (q && (b.toLowerCase().indexOf(q) === 0) - (a.toLowerCase().indexOf(q) === 0)) || a.localeCompare(b); })
       .map(function (n) { return { n: n, goods: uniq(idx[n].map(function (e) { return e.commodity; })) }; });
   }
+  function checked(rows) {
+    var ok = rows.filter(function (o) { return check(cos()[o.n]) === CHECK.sourced; }).map(function (o) { return o.n; });
+    return ok.length === rows.length ? 'Every file is marked complete.' : 'Every claim links to its source, but ' + (ok.length ? 'only ' + and(ok) + ' has a file marked complete' : 'no file here is marked complete') + ': treat the ' + (ok.length ? 'others' : 'claims') + ' as provisional.';
+  }
   function srcLine(rows) {
     var R = rows.map(function (o) { return cos()[o.n]; }), y = uniq(R.map(function (r) { return r.latest_disclosure; }).filter(Boolean)).sort(), u = R.map(function (r) { return r.last_updated || ''; }).sort().pop();
     return 'reports up to ' + y.join(' or ') + (u ? ', last updated ' + dateText(u) : '');
+  }
+  /* The largest flagged share among the crops at Warning or Alert, and who names it. */
+  function big(all) {
+    var by = {}; all.forEach(function (o) { o.fl.forEach(function (x) { var v = share(x.row); if (RANK[x.row.level] < 3 || v == null) return; var id = x.iso + x.row.crop; (by[id] = by[id] || { x: x, v: v, who: [] }).who.push(o.n); }); });
+    var t = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.v - a.v; })[0];
+    return t ? ' The largest flagged share is ' + t.x.row.crop_label + ' in ' + inn(t.x.iso, t.x.name) + ': ' + pc(t.v) + ' of the crop, a source for ' + and(t.who) + '.' : '';
   }
   function list() {
     var el = $('company-results'); if (!el) return;
@@ -223,17 +250,17 @@
     all.sort(function (a, b) { var s = function (o) { return o.fl.reduce(function (t, x) { return t + Math.pow(30, RANK[x.row.level] - 1); }, 0); }; return s(b) - s(a) || b.fp.length - a.fp.length || a.n.localeCompare(b.n); });
     var rows = all.filter(function (o) { return matches(o.n, S.q); }), oth = others(S.q);
     var hot = all.filter(function (o) { return o.fl.some(function (x) { return RANK[x.row.level] >= 3; }); }).length;
-    $('co-lede').textContent = S.crops === 'ok' ? hot + ' of ' + all.length + ' companies name a country where the crop they source is at Warning or Alert today.' : plural(all.length, 'company', 'companies') + ', and the countries each one names in its own reports.';
+    $('co-lede').textContent = S.crops === 'ok' ? hot + ' of ' + all.length + ' companies source a crop from a country where part of it is at Warning or Alert today.' + big(all) : plural(all.length, 'company', 'companies') + ', and the countries each one names in its own reports.';
     /* buyers: one row per corridor, with every company that names that origin for that product */
     var pair = {};
     if (S.matrix === 'ok' && !S.q) all.forEach(function (o) { var b = buyers(o.n); (b ? b.top : []).forEach(function (p) { var id = p.to + p.from + p.key; (pair[id] = pair[id] || Object.assign({ who: [] }, p)).who.push(o.n); }); });
     var seenTo = {}, corr = Object.keys(pair).map(function (k) { return pair[k]; }).sort(function (a, b) { return b.weight - a.weight; }).filter(function (p) { return !seenTo[p.to] && (seenTo[p.to] = 1); }).slice(0, 6);
-    el.innerHTML = (rows.length ? '<div class="co-top"><table class="co-t co-main"><thead><tr><th scope="col">Company</th><th scope="col">Crop levels where it sources</th><th scope="col">Evidence</th></tr></thead><tbody>'
+    el.innerHTML = (rows.length ? '<div class="co-top"><table class="co-t co-main"><thead><tr><th scope="col">Company</th><th scope="col">Crop levels where it sources, with the flagged share of the country\'s crop</th><th scope="col">Cited claims</th></tr></thead><tbody>'
       + rows.map(function (o) {
         var r = cos()[o.n], gaps = (r.evidence_gaps || []).length, act = o.fp.reduce(function (t, x) { return t + x.claims.length; }, 0);
-        return '<tr data-row="' + esc(o.n) + '"><th scope="row">' + link(o.n) + '<small>' + esc(countLine(o.fp, true)) + '</small></th><td>' + trouble(o.n, o.fp) + '</td><td title="' + esc(check(r)[1]) + '">' + esc(check(r)[0]) + '<small>' + plural(act, 'claim') + (gaps ? ', ' + plural(gaps, 'gap') : '') + '</small></td></tr>';
+        return '<tr data-row="' + esc(o.n) + '"><th scope="row">' + link(o.n) + '<small>' + esc(countLine(o.fp, true)) + '</small></th><td>' + trouble(o.n, o.fp) + '</td><td>' + act + (gaps ? '<small>' + plural(gaps, 'gap') + '</small>' : '') + '</td></tr>';
       }).join('') + '</tbody></table><aside class="co-side"><div class="co-map" id="co-map"></div><p class="co-cap" id="co-cap" aria-live="polite"></p>' + key(['alert', 'warning', 'monitor', 'watch']) + '</aside></div>' : '')
-      + (rows.length ? '<p class="co-n">Crop levels: Early warning' + (cropDate() ? ', ' + cropDate() : '') + '. Company files: ' + srcLine(rows) + '.</p>' : '')
+      + (rows.length ? '<p class="co-n">Crop levels: Early warning' + (cropDate() ? ', ' + cropDate() : '') + '. Flagged is Raised risk or higher, or Early sign where nothing is higher. Company files: ' + srcLine(rows) + '. ' + checked(rows) + '</p>' : '')
       + (!rows.length && !oth.length ? '<p class="co-none">No company, country or crop matches "' + esc(S.q) + '". Try a shorter word, such as "palm" or "Brazil".</p>' : '')
       + (corr.length ? '<section><h2>Buyers that depend on the same origins</h2><p class="co-p">These importers get most of one product from a country the companies on the right name for it. The share covers every seller in that country. It does not show that the company sells to them.</p>' + buyerTable(corr, true) + '<p class="co-n">Source: FAOSTAT trade matrix, ' + esc(corr[0].year) + '. Flows of 10,000 MT or more, ordered by share and by the buyer\'s food risk score.</p></section>' : '')
       + (oth.length ? '<section><h2>' + (S.q ? 'Other firms that match' : 'Other firms') + ', modelled</h2><p class="co-p">We have no cited country list for ' + (oth.length === 1 ? 'this firm' : 'these ' + oth.length) + '. We only list the products they trade.</p><ul class="co-o">' + oth.slice(0, S.more).map(function (o) { return '<li>' + link(o.n) + '<small>' + esc(o.goods.slice(0, 3).map(short).join(', ')) + (o.goods.length > 3 ? ' and ' + (o.goods.length - 3) + ' more' : '') + '</small></li>'; }).join('') + '</ul>'
@@ -266,9 +293,9 @@
   function cropCell(r, old) {
     if (S.crops !== 'ok') return '<span class="co-n">' + (S.crops === 'wait' ? 'Reading' : 'Did not load') + '</span>';
     if (old) return '<span class="co-n">Old record, not checked</span>';
-    if (r.flags.length) return r.flags.map(function (f) { var at = regionsAt(f); return '<span class="co-l">' + lv(f.level) + '<span>' + esc(cap(f.crop_label)) + (at ? '<small>' + at + '</small>' : '') + '</span></span>'; }).join('');
+    if (r.flags.length) return r.flags.map(function (f) { var at = regionsAt(f), v = share(f); at = [at, v == null ? '' : pc(v) + ' of the crop flagged'].filter(Boolean).join(', '); return '<span class="co-l">' + lv(f.level) + '<span>' + esc(cap(f.crop_label)) + (at ? '<small>' + esc(at) + '</small>' : '') + '</span></span>'; }).join('');
     if (r.quiet.length) return '<span class="co-n">' + esc(cap(and(r.quiet.map(function (q) { return q.crop_label; })))) + ': no flag</span>';
-    return '<span class="co-n">' + (r.sources ? 'No crop level for this product' : 'Not named as an origin') + '</span>';
+    return '<span class="co-n">' + (!r.sources ? 'Not named as an origin' : r.claims.some(function (c) { return kind(c.role) === 'source' && product(c.commodity).m.length && !named(c).m.length; }) ? 'The source names no crop' : 'No crop level for this product') + '</span>';
   }
   function grade(r) { var g = r.claims.map(function (c) { return c.evidence_strength || 'medium'; }), n = g.filter(function (x) { return x === 'strong'; }).length; return n === g.length ? 'Strong' : n ? n + ' of ' + g.length + ' strong' : cap(g[0]); }
   function detail(name) {
@@ -277,15 +304,16 @@
     var fp = footprint(name), fl = flagsOf(fp), top = fl.filter(function (x) { return RANK[x.row.level] >= 3; }), old = historical(rec), b = S.matrix === 'ok' ? buyers(name) : null, past = rec.country_claims.filter(function (c) { return c.status && c.status !== 'active'; });
     var gaps = rec.evidence_gaps || [], strong = 0, n = 0; fp.forEach(function (r) { r.claims.forEach(function (c) { n++; if (c.evidence_strength === 'strong') strong++; }); });
     /* "At Warning today: soybeans in Brazil and cocoa in Ivory Coast." */
-    var at = function (l) { var L = fl.filter(function (x) { return x.row.level === l; }); return L.length ? 'At ' + word(l) + ' today: ' + and(L.map(function (x) { return x.row.crop_label + ' in ' + inn(x.iso, x.name); })) + '.' : ''; };
+    var at = function (l) { var L = fl.filter(function (x) { return x.row.level === l; }); return L.length ? 'At ' + word(l) + ' today: ' + and(L.map(function (x) { return x.row.crop_label + ' in part of ' + inn(x.iso, x.name) + (share(x.row) == null ? '' : ' (' + pc(share(x.row)) + ' of the crop flagged)'); })) + '.' : ''; };
     var say = old ? 'Part of Bunge since July 2025. This is its record from before the merger.' : S.crops !== 'ok' ? countLine(fp) + '.' : top.length ? [at('alert'), at('warning')].filter(Boolean).join(' ') : fl.length ? 'No Alert or Warning where it sources. ' + plural(fl.length, 'crop') + ' at a lower level.' : countLine(fp) + '. ' + (fp.some(function (r) { return r.quiet.length; }) ? 'No flag on the crops it names.' : 'None of its products has a crop level.');
     var own = String(rec.ownership || ''), m = own.match(/^\s*(public|private)\s*(?:\(([^)]+)\))?/i), facts = [
       ['Evidence', check(rec)[0], check(rec)[1]], ['Claims', strong + ' of ' + n + ' graded strong', 'Strong: the source names the country directly. Medium: less direct.'],
       ['Newest report used', rec.latest_disclosure, ''], ['File last updated', dateText(rec.last_updated), ''], ['Owner', m ? cap(m[1].toLowerCase()) + (m[2] ? ', ' + m[2].split(/[;.]/)[0] : '') : own.split(/[.;]/)[0], ''], ['Head office', plain(rec.hq).split(';')[0], ''], ['Fiscal year ends', plain(rec.fy_end).split(' (')[0], '']];
     var ov = typeof LIVE !== 'undefined' && LIVE.company_overlay && LIVE.company_overlay[name], ranks = ((ov && ov.overlays) || []).map(function (o) { var L = (o.disclosed_origins || []).filter(function (d) { return d.psd_export_rank != null; }); return L.length ? '<li><b>' + esc(cap(o.psd_commodity)) + '</b>: ' + L.map(function (d) { return esc(cname(d.iso3, d.country)) + ' (no. ' + esc(d.psd_export_rank) + ')'; }).join(', ') + '</li>' : ''; }).join('');
-    el.innerHTML = back + '<h2 class="co-h">' + esc(name) + '</h2><p class="co-say">' + esc(say) + '</p>'
+    $('co-lede').textContent = say;
+    el.innerHTML = back
       + '<div class="co-top is-d"><div class="co-side"><div class="co-map" id="co-map"></div>' + key(LEVELS.filter(function (l) { return fl.some(function (x) { return x.row.level === l; }); })) + '</div><dl class="co-facts">' + facts.filter(function (f) { return f[1]; }).map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(plain(f[1])) + (f[2] ? '<small>' + esc(f[2]) + '</small>' : '') + '</dd></div>'; }).join('') + '</dl></div>'
-      + '<section><h2>' + plural(fp.length, 'country', 'countries') + ' it names</h2><p class="co-p">Open a row for what the source says and a link to it. No report gives a volume or share per country, so we cannot say how much comes from each.</p>'
+      + '<section><h2>' + plural(fp.length, 'country', 'countries') + ' it names</h2><p class="co-p">Open a row for what the source says and a link to it. No report gives a volume or share per country, so we cannot say how much comes from each.' + (fl.length ? ' Flagged is Raised risk or higher, or Early sign where nothing is higher.' : '') + '</p>'
       + '<div class="co-rows"><div class="co-rh" aria-hidden="true"><span>Country</span><span>Named for</span><span>Crop level' + (cropDate() ? ', ' + cropDate() : '') + '</span><span>Evidence</span><span>Food risk score</span></div>'
       + fp.map(function (r) {
         var by = {}; r.claims.forEach(function (c) { var k = kind(c.role); (by[k] = by[k] || []).push(short(c.commodity)); });
@@ -305,21 +333,21 @@
     var co = typeof _beefCompanyFor === 'function' ? _beefCompanyFor(name) : null; if (!co) return '';
     var reg = (window.__BEEF_DATA__ && window.__BEEF_DATA__._sources) || {}, src = co.src && reg[co.src], u = src && safe(src.url), nm = src && (src.short || src.label || co.src), at = (co.sourcing || []).map(function (i) { return inn(i); });
     var L = [['Where, in this profile', and(at)], ['Head office', co.hq], ['What it could disclose, our view', co.improve]].filter(function (x) { return x[1]; });
-    return '<section class="co-prof"><h2>' + esc(cap(String(co._commodity || 'beef'))) + ' profile, ' + (co.flag === 'sourced' ? 'sourced' : 'modelled') + '</h2>' + [co.metric, co.note].filter(Boolean).map(function (t) { return '<p>' + esc(plain(t)) + '</p>'; }).join('')
+    return '<section class="co-prof"><h2>' + esc(cap(String(co._commodity || 'beef'))) + ' profile, ' + (co.flag !== 'sourced' ? 'modelled' : src ? 'sourced' : 'source not on file') + '</h2>' + [co.metric, co.note].filter(Boolean).map(function (t) { return '<p>' + esc(plain(t)) + '</p>'; }).join('')
       + '<dl class="co-facts">' + L.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(plain(x[1])) + '</dd></div>'; }).join('') + '</dl><p class="co-n">Source: ' + (u ? '<a class="co-a" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(plain(nm)) + '</a>' : src ? esc(plain(nm)) : 'none on file for this profile') + (src && src.year ? ', ' + esc(src.year) : '') + '.</p></section>';
   }
   function modelled(name, el) {
     var E = buildCompanyIndex()[name] || [], by = {}; E.forEach(function (e) { (by[e.iso] = by[e.iso] || { iso: e.iso, name: e.country, goods: [] }).goods.push(e.commodity); });
     var L = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }), goods = uniq(E.map(function (e) { return e.commodity; })), hi = L.filter(function (r) { return fdrs(r.iso) >= 76; }).length, mid = L.filter(function (r) { return fdrs(r.iso) >= 51 && fdrs(r.iso) < 76; }).length, none = L.filter(function (r) { return fdrs(r.iso) == null; }).length;
-    el.innerHTML = back + '<h2 class="co-h">' + esc(name) + '</h2>' + (L.length ? '<p class="co-say">Modelled. We have no cited country list for this company, so there is no crop level here.</p>'
-      + profile(name) + '<section><h2>' + plural(L.length, 'country', 'countries') + ' linked to its products</h2><p class="co-p">They trade ' + esc(and(goods.slice(0, 6).map(short).map(low))) + (goods.length > 6 ? ' or ' + (goods.length - 6) + ' other products' : '') + '. That is not evidence that ' + esc(name) + ' buys or sells there. By food risk score: ' + hi + ' at 76 or more, ' + mid + ' at 51-75, ' + (L.length - hi - mid - none) + ' at 50 or less' + (none ? ', ' + none + ' without a score' : '') + '.</p>'
-      + '<ul class="co-o">' + L.map(function (r) { return '<li>' + country(r.iso) + '<small>' + esc(uniq(r.goods).slice(0, 3).map(short).join(', ')) + (fdrs(r.iso) == null ? '' : ', risk score ' + fdrs(r.iso)) + '</small></li>'; }).join('') + '</ul></section>' : '<p class="co-say">We have no record of this company. Try the search box above.</p>');
+    $('co-lede').textContent = L.length ? 'Modelled. We have no cited country list for this company, so there is no crop level here.' : 'We have no record of this company. Try the search box.';
+    el.innerHTML = back + (L.length ? profile(name) + '<section><h2>' + plural(L.length, 'country', 'countries') + ' linked to its products</h2><p class="co-p">They trade ' + esc(and(goods.slice(0, 6).map(short).map(low))) + (goods.length > 6 ? ' or ' + (goods.length - 6) + ' other products' : '') + '. That is not evidence that ' + esc(name) + ' buys or sells there. By food risk score: ' + hi + ' at 76 or more, ' + mid + ' at 51-75, ' + (L.length - hi - mid - none) + ' at 50 or less' + (none ? ', ' + none + ' without a score' : '') + '.</p>'
+      + '<ul class="co-o">' + L.map(function (r) { return '<li>' + country(r.iso) + '<small>' + esc(uniq(r.goods).slice(0, 3).map(short).join(', ')) + (fdrs(r.iso) == null ? '' : ', risk score ' + fdrs(r.iso)) + '</small></li>'; }).join('') + '</ul></section>' : '');
   }
 
   /* ---------- wiring ---------- */
   function paint() {
     if (!$('company-results')) return;
-    var head = $('co-lede'); if (head) head.hidden = !!S.open;
+    var h1 = document.querySelector('#tab-companies .page-title'); if (h1) h1.textContent = S.open || 'Where food companies source';
     $('company-results').classList.toggle('is-detail', !!S.open);
     if (S.open) detail(S.open); else list();
   }
@@ -330,7 +358,7 @@
     if (window.FSCrop) FSCrop.load().then(function () { S.crops = 'ok'; paint(); }, function () { S.crops = 'fail'; paint(); }); else { S.crops = 'fail'; paint(); }
     if (typeof loadTradeMatrix === 'function') loadTradeMatrix().then(function (m) { S.matrix = m ? 'ok' : 'fail'; paint(); });
   }
-  window.FSCompanies = { kind: kind, product: product, footprint: footprint, buyers: buyers, state: S };   // for tests/test_companies.cjs
+  window.FSCompanies = { kind: kind, product: product, named: named, share: share, footprint: footprint, buyers: buyers, state: S };   // for tests/test_companies.cjs
   var tries = 0;
   window.initCompaniesTab = function () {
     var el = $('company-results'); if (!el) return;
@@ -370,7 +398,7 @@
     + '#tab-companies :is(a,button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}'
     + '.co-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,456px);gap:32px;align-items:start;}.co-top.is-d{grid-template-columns:minmax(0,1fr) 320px;}.co-top:not(.is-d) .co-side{position:sticky;top:0;}'
     + '.co-t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;color:var(--t1);}.co-t thead th{padding:4px 16px 8px 0;border-bottom:1px solid var(--b2);font-size:12px;font-weight:400;color:var(--t2);text-align:left;}.co-t tbody :is(th,td){padding:8px 16px 8px 0;border-bottom:1px solid var(--b1);font-weight:400;text-align:left;vertical-align:top;}'
-    + '.co-t small,.co-o small,.co-facts small,.co-l small{display:block;font-size:12px;line-height:1.45;color:var(--t2);}.co-main thead th:nth-child(1){width:27%;}.co-main thead th:nth-child(3){width:25%;}.co-main [data-row]{cursor:pointer;}.co-main .is-map>*{background:var(--bg2);}.co-main tbody th .co-a{font-weight:600;}'
+    + '.co-t small,.co-o small,.co-facts small,.co-l small{display:block;font-size:12px;line-height:1.45;color:var(--t2);}.co-main thead th:nth-child(1){width:27%;}.co-main thead th:nth-child(3){width:96px;}.co-main [data-row]{cursor:pointer;}.co-main .is-map>*{background:var(--bg2);}.co-main tbody th .co-a{font-weight:600;}'
     + '.co-b{max-width:960px;}.co-b thead th:nth-child(1){width:20%;}.co-b thead th:nth-child(3){width:32%;}'
     + '.co-a{color:var(--t1);text-decoration:underline;text-decoration-color:var(--b3);text-underline-offset:3px;text-decoration-thickness:1px;}.co-a:hover{text-decoration-color:currentColor;}'
     + '.co-l{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 8px;}.co-l+.co-l,.co-more{margin-top:4px;}.co-more{display:block;}.co-lv{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;height:20px;}.co-lv svg{flex:none;}.co-lv b{font-weight:500;}.co-n{font-size:12px;line-height:1.5;color:var(--t2);}p.co-n{margin:8px 0 0;max-width:84ch;}'
@@ -378,12 +406,12 @@
     + '.co-cap{margin:8px 0 0;min-height:36px;font-size:12px;line-height:1.5;color:var(--t2);}.co-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;padding:0;font-size:12px;line-height:1.5;color:var(--t2);}.co-key li{display:inline-flex;align-items:center;gap:6px;}.co-key i{width:12px;height:12px;border-radius:2px;background:#5d7690;}.co-key .is-off{background:#34404e;}'
     + '#company-results section{margin-top:32px;}#company-results section>h2{margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.35;color:var(--t1);}.co-p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--t2);max-width:80ch;}.co-none{margin:24px 0;font-size:14px;color:var(--t2);}'
     + '.co-o{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:0 32px;}.co-o li{padding:8px 0;border-top:1px solid var(--b1);font-size:14px;line-height:1.4;min-width:0;overflow-wrap:anywhere;}.co-btn{margin-top:16px;min-height:36px;padding:6px 16px;border:1px solid var(--b3);border-radius:3px;background:none;color:var(--t1);font:500 14px/1.4 Geist,sans-serif;cursor:pointer;}.co-btn:hover{border-color:var(--t2);}'
-    + '.co-back{margin:0 0 8px;font-size:14px;}#company-results .co-h{margin:0;font-size:24px;font-weight:600;line-height:1.25;color:var(--t1);}.co-say{margin:4px 0 16px;font-size:16px;line-height:1.5;color:var(--t1);max-width:80ch;}'
+    + '.co-back{margin:0 0 16px;font-size:14px;}'
     + '.co-prof{max-width:88ch;}.co-prof p:not(.co-n){margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--t1);}.co-facts{margin:0;font-size:14px;line-height:1.45;}.co-facts>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--b1);}.co-facts>div:first-child{border-top:0;padding-top:0;}.co-facts dt{color:var(--t2);font-size:12px;line-height:20px;}.co-facts dd{margin:0;color:var(--t1);}'
     + '.co-rh,.co-r summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.7fr) 104px 104px 16px;gap:4px 16px;}.co-rh{padding:4px 0 8px;font-size:12px;color:var(--t2);}.co-r{border-top:1px solid var(--b1);}.co-r summary{padding:8px 0;font-size:14px;line-height:1.45;color:var(--t1);cursor:pointer;list-style:none;}.co-r summary::-webkit-details-marker{display:none;}.co-r summary::after{content:"";width:7px;height:7px;margin-top:4px;border:solid var(--t2);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);}.co-r[open] summary::after{transform:translateY(4px) rotate(225deg);}.co-r summary:hover{background:var(--bg2);}.co-r summary>b{font-weight:600;}.co-r summary i{font-style:normal;color:var(--t2);}'
     + '.co-rb{padding:4px 0 16px;max-width:88ch;font-size:14px;line-height:1.55;color:var(--t2);}.co-rb ul{margin:0;padding:0;list-style:none;}.co-rb li{padding:8px 0;}.co-rb li b{color:var(--t1);font-weight:600;}.co-rb p{margin:4px 0;}.co-why{color:var(--t1);}.co-why .co-lv{margin-right:8px;vertical-align:top;}.co-go{display:flex;flex-wrap:wrap;gap:4px 16px;}'
     + '.co-f{border-top:1px solid var(--b1);}.co-f summary{padding:12px 0;font-size:14px;font-weight:500;color:var(--t1);cursor:pointer;}.co-f>div{padding:0 0 16px;max-width:88ch;font-size:14px;line-height:1.55;color:var(--t2);}.co-f p{margin:0 0 8px;}.co-f ul{margin:0;padding-left:16px;}.co-f li+li{margin-top:4px;}'
     + '@media (max-width:1100px){.co-top,.co-top.is-d{grid-template-columns:minmax(0,1fr);}.co-top:not(.is-d) .co-side{position:static;}}'
-    + '@media (max-width:640px){#tab-companies .content-page{padding-left:16px;padding-right:16px;}.co-search{max-width:none;min-height:44px;font-size:16px;}.co-t thead{display:none;}.co-t tbody tr{display:block;padding:12px 0;border-bottom:1px solid var(--b1);}.co-t tbody :is(th,td){display:block;padding:0 0 4px;border:0;}.co-rh{display:none;}.co-r summary{grid-template-columns:minmax(0,1fr) 16px;padding:12px 0;}.co-r summary>*{grid-column:1;}.co-r summary::after{grid-column:2;grid-row:1;}.co-r summary>span:nth-of-type(3)::before{content:"Evidence: ";color:var(--t2);}.co-r summary>span:nth-of-type(4)::before{content:"Food risk score: ";color:var(--t2);}}';
+    + '@media (max-width:640px){#tab-companies .content-page{padding-left:16px;padding-right:16px;}.co-search{max-width:none;min-height:44px;font-size:16px;}.co-t thead{display:none;}.co-main tbody td:last-child::before{content:"Cited claims: ";color:var(--t2);}.co-main tbody td:last-child small{display:inline;margin-left:8px;}.co-t tbody tr{display:block;padding:12px 0;border-bottom:1px solid var(--b1);}.co-t tbody :is(th,td){display:block;padding:0 0 4px;border:0;}.co-rh{display:none;}.co-r summary{grid-template-columns:minmax(0,1fr) 16px;padding:12px 0;}.co-r summary>*{grid-column:1;}.co-r summary::after{grid-column:2;grid-row:1;}.co-r summary>span:nth-of-type(3)::before{content:"Evidence: ";color:var(--t2);}.co-r summary>span:nth-of-type(4)::before{content:"Food risk score: ";color:var(--t2);}}';
   document.head.appendChild(st);
 })();
