@@ -48453,7 +48453,7 @@ function fsReportMailHref() {
       if (pdG.next != null && fT) labs2 += '<circle cx="' + f1(X2(fT)) + '" cy="' + f1(Y2(pdG.next)) + '" r="3.5" fill="#e0864a"/>' + tx(X2(fT) + 8, Y2(pdG.next) + 16, pdG.next.toFixed(1) + ' ft from ' + esc(isoText(pdG.from).replace(/ \d{4}$/, '')) + (pdG.adv ? ' · ' + esc(pdG.adv) : ''), '', '#f0a570', ' is-halo');
       if (!small) labs2 += tx(SW - r + 10, Y2(pdG.next != null ? pdG.next : pdG.now) + 4, 'Canal limit, official', '', '#ebe9e2');
       if (PD.length && !small) labs2 += tx(SW - r + 10, Y2(PD[PD.length - 1].neopanamax_draft_ft) + 18, 'Canal projection, modelled', '', '#b6b8be');
-      var cur = pdG.next != null ? pdG.next : pdG.now, end = PD.length ? PD[PD.length - 1] : null, hit = end && PD.filter(function (p) { return p.neopanamax_draft_ft <= end.neopanamax_draft_ft; })[0];
+      var cur = pdG.next != null ? pdG.next : pdG.now, end = PD.length ? PD.reduce(function (m, p) { return p.neopanamax_draft_ft < m.neopanamax_draft_ft ? p : m; }) : null, /* the lowest point: the projection can dip and recover */ hit = end && PD.filter(function (p) { return p.neopanamax_draft_ft <= end.neopanamax_draft_ft; })[0];
       var draftSays = end && end.neopanamax_draft_ft < cur ? 'The Canal’s own projection reaches ' + ftTxt(end.neopanamax_draft_ft) + ' ft on ' + esc(isoText(hit.date).replace(/ \d{4}$/, '')) + ', below the ' + ftTxt(cur) + ' ft limit. Only a Canal notice changes the limit.' : 'The Canal’s own projection stays at or above the ' + ftTxt(cur) + ' ft limit.';
       if (!end) draftSays = 'The limit is ' + ftTxt(cur) + ' ft.';
       return '<div class="enso-draft-strip"><p class="enso-draft-t"><b>' + draftSays + '</b> Depth limit for the largest ships, ft' + (small ? '<br>Solid: Canal limit, official' + (PD.length ? '. Dashed: Canal projection, modelled' : '') : '') + '</p><svg class="enso-hw enso-draft-svg" viewBox="0 0 ' + SW + ' ' + SH + '" role="img" aria-label="' + esc('Neopanamax draft limit: ' + (pdG.now != null ? pdG.now.toFixed(1) + ' ft now' : '') + (pdG.next != null ? ', ' + pdG.next.toFixed(1) + ' ft from ' + isoText(pdG.from) : '') + (PD.length ? '; the Canal projection implies ' + PD[PD.length - 1].neopanamax_draft_ft.toFixed(1) + ' ft by ' + isoText(PD[PD.length - 1].date) : '')) + '">' + g +
@@ -50388,7 +50388,7 @@ function fsReportMailHref() {
       var k = Math.min.apply(null, [at(r)].concat(R.map(at)).filter(function (v) { return v >= 0; })); if (!(k < 4)) return;
       var hit = R.filter(function (q) { return at(q) === k; }), sh = hit.length && hit.every(function (q) { return typeof q.share_of_national === 'number'; }) ? hit.reduce(function (t, q) { return t + q.share_of_national; }, 0) : null;
       var n = isos.length > 1 ? nameFor(i) + (cs.length > 1 ? ' ' + cropName(r.crop) : '') : stCap(cropName(r.crop));
-      (out[FSCrop.levels[k]] = out[FSCrop.levels[k]] || []).push(n + (sh ? ' ' + Math.max(1, Math.round(sh)) + '%' : hit.length ? ' in ' + stAnd(hit.map(function (q) { return q.area; })) : '') + (sh && hit.length === 1 && isos.length === 1 ? ', ' + hit[0].area : ''));
+      (out[FSCrop.levels[k]] = out[FSCrop.levels[k]] || []).push(n + (sh ? (sh < 1 ? ' under 1%' : ' ' + Math.round(sh) + '%') : hit.length ? ' in ' + stAnd(hit.map(function (q) { return q.area; })) : '') + (sh && hit.length === 1 && isos.length === 1 ? ', ' + hit[0].area : ''));
     }); });
     return out;
   }
@@ -50437,7 +50437,7 @@ function fsReportMailHref() {
       var mid = function (q) { return String(q.months).split(' ')[1]; }, at = SS.map(mid).indexOf(MON3[new Date().getUTCMonth()]);
       var vs = SS.slice(at + 1).map(function (q) { var m = String(q.months).split(' '); return { w: m[0] + '-' + m[2], p: (q.classes || {})['very strong El Niño'] }; }).filter(function (q) { return q.p >= 5; }).slice(0, 2), ln = laNinaNext();
       if (co && vs.length) facts.push({ k: 'fc', w: vs[0].w, b: vs[0].p + '% odds it stays very strong', t: vs[1] ? vs[1].p + '% for ' + vs[1].w + '.' : '', d: pubd });
-      var ir = ((S.bulletins && (S.bulletins.bulletins || S.bulletins)) || []).filter(function (q) { return q && q.probs && q.probs.el_nino; })[0], irp = ir && FF.fade && ir.probs.el_nino[String(FF.fade.when).split(' ')[0]];
+      var ir = ((S.bulletins && (S.bulletins.bulletins || S.bulletins)) || []).filter(function (q) { return q && !q.stale && q.probs && q.probs.el_nino; })[0], irp = ir && FF.fade && ir.probs.el_nino[String(FF.fade.when).split(' ')[0]];
       if (FF.fade) facts.push(typeof irp === 'number' && irp >= 50 ? { k: 'fc', w: stNoYear(FF.fade.when), b: 'NOAA: ' + FF.fade.pct + '% odds it is over', t: 'IRI: ' + irp + '% odds it is still on. NOAA first subtracts the warming of all the tropics, so its El Niño ends sooner.', d: pubd + '; IRI, ' + (ir.date_precision === 'month' ? stDay(ir.published).replace(/^\d+ /, '') : stNoYear(stDay(ir.published))) } : { k: 'fc', w: stNoYear(FF.fade.when), b: FF.fade.pct + '% odds it is over', t: '', d: pubd });
       if (co && ln) facts.push({ k: 'fc', w: ln.w, b: ln.a + '% odds of La Niña', t: 'Dry and wet places then tend to swap.', d: pubd });
       /* 2026-12-28: NOAA's end date alone hid that IRI expects the opposite, so the headline names the split. */
