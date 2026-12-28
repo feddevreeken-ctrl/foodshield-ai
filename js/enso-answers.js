@@ -71,11 +71,11 @@
     var nm = nameOf || function (r) { return r.name; };
     var crop = String(z.commodity).replace(/^(\w+) \((\w+)\)$/, '$2 $1').toLowerCase();
     return '<figure class="enso-plate ea-plate ea-paths" data-kind="observed">' + head('Maize prices now against the last two El Niños', 'FAO GIEWS FPMA · after inflation · change since March of the El Niño year') +
-      '<div class="plate-body"><p class="enso-plate-lede">' + esc(nm(z)) + '’s ' + (z.type || '') + ' ' + esc(crop) + ' price is <b>' + pct(z.now) + ' since March</b>. At the same stage it was ' + pct(z.a.same) + ' in 2015 and ' + pct(z.b.same) + ' in 2023' + (z.a.k > z.k && z.b.k > z.k ? ', and both times the peak came later' : '') + '.</p>' +
+      '<div class="plate-body"><p class="enso-plate-lede">' + esc(nm(z)) + '’s ' + (z.type || '') + ' ' + esc(crop) + ' price: <b>' + pct(z.now) + ' since March</b>. By the same month it was ' + pct(z.a.same) + ' in 2015 and ' + pct(z.b.same) + ' in 2023' + (z.a.k > z.k && z.b.k > z.k ? '; both peaks came later' : '') + '.</p>' +
       '<div class="ea-split"><div><h4>' + esc(nm(z)) + ', ' + esc(crop) + ', ' + esc(z.market) + '</h4><svg class="ea-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(nm(z) + ' maize price since March: now ' + pct(z.now) + '; peaks ' + pct(z.a.peak) + ' in ' + z.a.when + ' and ' + pct(z.b.peak) + ' in ' + z.b.when) + '">' + s + '</svg></div>' +
       '<div class="ea-tblwrap" tabindex="0" role="region" aria-label="Maize price by country against the last two El Niños"><table class="ea-table"><thead><tr><th scope="col" rowspan="2">Country</th><th scope="col" rowspan="2">Now</th><th scope="colgroup" colspan="2">2015-16</th><th scope="colgroup" colspan="2">2023-24</th></tr><tr><th scope="col">Same stage</th><th scope="col">Peak</th><th scope="col">Same stage</th><th scope="col">Peak</th></tr></thead><tbody>' +
       D.rows.map(function (r) { return '<tr><th scope="row">' + esc(nm(r)) + '</th><td><b>' + pct(r.now) + '</b> <span>' + r.when.slice(0, 3) + '</span></td>' + cell(r.a) + cell(r.b) + '</tr>'; }).join('') + '</tbody></table></div></div></div>' +
-      '<figcaption class="enso-log">Past paths are history, not a forecast: harvests, currencies and trade policy moved these prices too. Peaks are the highest month up to March two years on.</figcaption></figure>';
+      '<figcaption class="enso-log">Harvests, currencies and trade policy moved these prices too, so a past path is no forecast. Peak: the highest month up to March two years on.</figcaption></figure>';
   }
 
   /* People in IPC Phase 3 or worse: analyses still running are ranked; ended ones are listed, never ranked with them. */
