@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-28T15:36:18.924655+00:00",
+    "generated_at": "2026-12-28T19:06:21.634275+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
@@ -8,16 +8,16 @@
   "data": {
     "summary": {
       "total_sources": 89,
-      "ok_sources": 73,
+      "ok_sources": 74,
       "manual_sources": 15,
-      "degraded_sources": 1,
+      "degraded_sources": 0,
       "setup_required_sources": 0,
       "failed_sources": 0,
-      "healthy_sources": 88,
+      "healthy_sources": 89,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-28T15:36:18.161126+00:00",
-      "headline_status": "attention"
+      "loaded_at": "2026-12-28T19:05:46.193869+00:00",
+      "headline_status": "healthy"
     },
     "sources": {
       "wfp_country": {
@@ -1448,11 +1448,11 @@
       "flood_hotspots": {
         "label": "Flood water on cropland (NASA VIIRS, 15 days)",
         "file": "flood_hotspots.json",
-        "status": "degraded",
-        "reason": "last refresh failed since 2026-12-28: 6 of 6 zoom-8 flood tiles not read",
+        "status": "ok",
+        "reason": "healthy",
         "cadence": "6h fetch / daily upstream",
         "mode": "live",
-        "generated_at": "2026-12-28T03:44:12.969764+00:00",
+        "generated_at": "2026-12-28T19:05:46.193869+00:00",
         "count": 668,
         "source": "NASA GIBS VIIRS_Combined_Flood_3-Day (VIIRS NOAA-20 + NOAA-21), zoom-6 and zoom-8 tiles; cropland: MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual",
         "notes": "Observed flood water over the 3 days ending on date. flood_px counts GIBS zoom-6 pixels (thinned), an index of extent, not km2. Tiles with fewer than min_flood_px flood pixels are left out, and so are tiles centred poleward of 50N (Oct-Apr) or 45S (Apr-Oct), where snow and lake ice read as flood water, and tiles without land. lat/lon is the flood pixel at the densest patch in the tile. crop_regions: enough of the cropland near the crop stood in water in the last 15 days (state level). normal_water_regions: no line passed. uncompared_regions: no answer; state and why say what is missing. crop_wet_pct is a share of the cropland that was seen, all crops together, not of this crop. days_wet runs from the first to the last wet picture. cloud_regions: no water seen, but in none of the pictures_looked (15 days) was over half of the box free of cloud. unscanned_regions: skipped for winter snow or failed. largest_waters: the areas with most flood_px in the newest picture, with the nearest town; in or outside cropland. flood_px and water_px count all water in the box, with rivers and wetlands.",
@@ -1463,7 +1463,7 @@
         "data_granularity": "daily",
         "data_stale_after_days": 7,
         "stale": false,
-        "last_ok_at": "2026-12-28T03:44:12.969764+00:00"
+        "last_ok_at": "2026-12-28T19:05:46.193869+00:00"
       },
       "edo_drought": {
         "label": "Copernicus European Drought Observatory, Combined Drought Indicator",
