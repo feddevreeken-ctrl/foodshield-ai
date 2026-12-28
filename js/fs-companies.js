@@ -218,6 +218,7 @@
   }
   function list() {
     var el = $('company-results'); if (!el) return;
+    if (!Object.keys(cos()).length) { $('co-lede').textContent = 'The company records did not load. Reload the page to try again.'; el.innerHTML = ''; return; }
     var all = researched().map(function (n) { var fp = footprint(n); return { n: n, fp: fp, fl: flagsOf(fp) }; });
     all.sort(function (a, b) { var s = function (o) { return o.fl.reduce(function (t, x) { return t + Math.pow(30, RANK[x.row.level] - 1); }, 0); }; return s(b) - s(a) || b.fp.length - a.fp.length || a.n.localeCompare(b.n); });
     var rows = all.filter(function (o) { return matches(o.n, S.q); }), oth = others(S.q);
@@ -309,9 +310,9 @@
   }
   function modelled(name, el) {
     var E = buildCompanyIndex()[name] || [], by = {}; E.forEach(function (e) { (by[e.iso] = by[e.iso] || { iso: e.iso, name: e.country, goods: [] }).goods.push(e.commodity); });
-    var L = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }), goods = uniq(E.map(function (e) { return e.commodity; })), hi = L.filter(function (r) { return fdrs(r.iso) >= 76; }).length, mid = L.filter(function (r) { return fdrs(r.iso) >= 51 && fdrs(r.iso) < 76; }).length;
+    var L = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }), goods = uniq(E.map(function (e) { return e.commodity; })), hi = L.filter(function (r) { return fdrs(r.iso) >= 76; }).length, mid = L.filter(function (r) { return fdrs(r.iso) >= 51 && fdrs(r.iso) < 76; }).length, none = L.filter(function (r) { return fdrs(r.iso) == null; }).length;
     el.innerHTML = back + '<h2 class="co-h">' + esc(name) + '</h2>' + (L.length ? '<p class="co-say">Modelled. We have no cited country list for this company, so there is no crop level here.</p>'
-      + profile(name) + '<section><h2>' + plural(L.length, 'country', 'countries') + ' linked to its products</h2><p class="co-p">They trade ' + esc(and(goods.slice(0, 6).map(short).map(low))) + (goods.length > 6 ? ' or ' + (goods.length - 6) + ' other products' : '') + '. That is not evidence that ' + esc(name) + ' buys or sells there. By food risk score: ' + hi + ' at 76 or more, ' + mid + ' at 51-75, ' + (L.length - hi - mid) + ' at 50 or less.</p>'
+      + profile(name) + '<section><h2>' + plural(L.length, 'country', 'countries') + ' linked to its products</h2><p class="co-p">They trade ' + esc(and(goods.slice(0, 6).map(short).map(low))) + (goods.length > 6 ? ' or ' + (goods.length - 6) + ' other products' : '') + '. That is not evidence that ' + esc(name) + ' buys or sells there. By food risk score: ' + hi + ' at 76 or more, ' + mid + ' at 51-75, ' + (L.length - hi - mid - none) + ' at 50 or less' + (none ? ', ' + none + ' without a score' : '') + '.</p>'
       + '<ul class="co-o">' + L.map(function (r) { return '<li>' + country(r.iso) + '<small>' + esc(uniq(r.goods).slice(0, 3).map(short).join(', ')) + (fdrs(r.iso) == null ? '' : ', risk score ' + fdrs(r.iso)) + '</small></li>'; }).join('') + '</ul></section>' : '<p class="co-say">We have no record of this company. Try the search box above.</p>');
   }
 
@@ -336,7 +337,6 @@
     /* The company file arrives with the rest of the live data; until then say so. */
     if (typeof LIVE === 'undefined' || !LIVE.companies || !LIVE.commodity_flows) { if (tries++ < 60) { if (!el.innerHTML) el.innerHTML = '<p class="co-none">Loading the company records</p>'; return setTimeout(window.initCompaniesTab, 250); } }
     tries = 0;
-    if (!Object.keys(cos()).length) $('co-lede').textContent = 'The company records did not load. Reload the page to try again.';
     var q = null; try { q = new URLSearchParams(location.search).get('company'); } catch (e) {}
     S.open = q ? resolve(q) : null; if (!S.open) { S.q = ($('company-search-input') || {}).value || ''; S.q = S.q.trim().length > 1 ? S.q.trim() : ''; }
     load(); paint();
@@ -356,12 +356,13 @@
     if (tr) { if (String(window.getSelection && getSelection() || '')) return; return window.showCompanyDetail(tr.getAttribute('data-row')); }
     if (!a) return; e.preventDefault();
     if (a.hasAttribute('data-co')) return window.showCompanyDetail(a.getAttribute('data-co'));
-    if (a.hasAttribute('data-co-more')) { S.more += 24; return paint(); }
+    if (a.hasAttribute('data-co-more')) { var n0 = S.more, nx; S.more += 24; paint(); nx = document.querySelectorAll('#company-results .co-o li a')[n0]; if (nx) nx.focus({ preventScroll: true }); return; }
     var i = $('company-search-input'); if (i) i.value = ''; window.onCompanySearch(''); toTop();
   });
   var over = function (e) { var tr = e.target.closest && e.target.closest('#company-results [data-row]'); if (tr && tr.getAttribute('data-row') !== S.map) focusRow(tr.getAttribute('data-row')); };
   document.addEventListener('mouseover', over); document.addEventListener('focusin', over);
-  var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { var t = $('tab-companies'); if (t && t.classList.contains('active')) { if (S.open) paint(); else focusRow(S.map); } }, 200); });
+  var rs, rw = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth === rw) return; rw = window.innerWidth; clearTimeout(rs);   /* a phone's address bar changes the height only: open rows stay open */
+    rs = setTimeout(function () { var t = $('tab-companies'); if (t && t.classList.contains('active')) { if (S.open) paint(); else focusRow(S.map); } }, 200); });
 
   var st = document.createElement('style'); st.id = 'fs-companies-css'; st.textContent =
     '#tab-companies .content-page{gap:16px;}#tab-companies .content-page>*{flex-shrink:0;}#tab-companies .page-header{margin:0;}#tab-companies .co-lede{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--t1);max-width:72ch;}'

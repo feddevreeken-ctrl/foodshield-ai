@@ -51,6 +51,7 @@
     var buys = m.importers.map(function (b) { return b.iso; }), big = small ? [] : m.suppliers.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 3).filter(function (q) { return buys.indexOf(q.iso) < 0 && home(q.iso); });   // the three largest other sellers are always in the frame
     var pts = [F.from].concat(to.map(function (t) { return t.ll; }), big.map(function (q) { return home(q.iso); })), key = [m.iso, m.crop, W].join('|'), K = box._k;
     if (!K || K.key !== key) {
+      if (pts.length < 2) pts.push([F.from[0] + 20, F.from[1] + 10], [F.from[0] - 20, F.from[1] - 10]);   // nothing missing yet: one point has no extent to fit
       var mid = middle(pts), pr = d3.geoNaturalEarth1().rotate([-mid, 0]), pad = small ? 34 : 64;
       pr.fitExtent([[pad, pad * 0.7], [W - pad, H - pad * 0.7]], { type: 'MultiPoint', coordinates: pts });
       var world = d3.geoNaturalEarth1().fitWidth(W, { type: 'Sphere' }).scale(), s = Math.max(world, Math.min(pr.scale(), world * 5));   // never smaller than the whole world, never closer than a fifth of it

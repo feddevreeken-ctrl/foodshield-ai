@@ -183,8 +183,11 @@
       all = !all; b.setAttribute('aria-pressed', all); b.textContent = all ? 'Show one topic' : 'Show all on one page';
       if (all) { L.forEach(function (y) { y.open = true; }); mark(''); } else only(L[0]);
     });
-    wide.addEventListener('change', function () { if (wide.matches && !all) only(L.filter(function (y) { return y.open; })[0] || L[0]); });
-    var tab = function () { L.forEach(function (x) { x.querySelector('summary').tabIndex = wide.matches ? -1 : 0; }); }; tab(); wide.addEventListener('change', tab);
+    if (topics.off) topics.off();   // the page is drawn again on every visit
+    var pick = function () { if (wide.matches && !all) only(L.filter(function (y) { return y.open; })[0] || L[0]); };
+    var tab = function () { L.forEach(function (x) { x.querySelector('summary').tabIndex = wide.matches ? -1 : 0; }); }; tab();
+    wide.addEventListener('change', pick); wide.addEventListener('change', tab);
+    topics.off = function () { wide.removeEventListener('change', pick); wide.removeEventListener('change', tab); };
     only(L.filter(function (y) { return y.open; })[0] || L[0]);
   }
 
