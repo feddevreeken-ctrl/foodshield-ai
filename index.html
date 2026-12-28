@@ -43489,7 +43489,7 @@ function fsReportMailHref() {
     var line = function (path, cls, w, op) {
       var d = '', on = false;
       path.forEach(function (v, i) { if (typeof v !== 'number') { on = false; return; } d += (on ? 'L' : 'M') + xs(i).toFixed(1) + ',' + ys(v).toFixed(1) + ' '; on = true; });
-      return d ? '<path class="' + cls + '" d="' + d.trim() + '" fill="none" stroke="' + (cls === 'enso-analog-now' ? 'var(--warm)' : 'var(--t3)') +
+      return d ? '<path class="' + cls + '" d="' + d.trim() + '" fill="none" stroke="' + (cls === 'enso-analog-now' ? 'var(--t1)' : 'var(--t3)') +
         '" stroke-width="' + w + '" opacity="' + op + '" stroke-linejoin="round"/>' : '';
     };
     var paths = A.events.map(function (ev) { return line(ev.path || [], 'enso-analog-past', 1.4, 0.7); }).join('');
@@ -43502,7 +43502,7 @@ function fsReportMailHref() {
     });
     var nowSvg = lastI >= 0 ? line(cur, 'enso-analog-now', 2.6, 1) +
       '<line x1="' + xs(lastI) + '" x2="' + xs(lastI) + '" y1="' + top + '" y2="' + bot + '" stroke="var(--ink)" opacity=".35"/>' +
-      '<circle class="enso-live-point" cx="' + xs(lastI) + '" cy="' + ys(cur[lastI]) + '" r="4.5" fill="var(--warm)"/>' : '';
+      '<circle class="enso-live-point" cx="' + xs(lastI) + '" cy="' + ys(cur[lastI]) + '" r="4.5" fill="var(--t1)"/>' : '';
     var fcSvg = '', fcLab = '', fcTxt = '';   /* fcTxt, nowTxt: the same words under the chart on a phone, where the on-chart labels collide */
     if (fc.length && lastI >= 0) {
       var F = [{ i: lastI, m: cur[lastI], lo: cur[lastI], hi: cur[lastI] }].concat(fc), pt = function (q, k) { return xs(q.i).toFixed(1) + ',' + ys(q[k]).toFixed(1); };
@@ -43546,7 +43546,7 @@ function fsReportMailHref() {
       var ticks = rws.map(function (r, i) { var strongR = r.observed_oni >= 1.5, x = i * step + step / 2, h = Math.max(1.5, Math.abs(r.error) * k), y = r.error > 0 ? mid - h : mid;
         return '<g class="enso-skill-tick' + (strongR ? ' is-strong' : '') + '"><title>' + esc(yr2(r.djf) + ': forecast ' + num(r.forecast_avg, 2) + ' °C, observed ' + num(r.observed_oni, 2) + ' °C, ' + (r.error > 0 ? 'too high' : 'too low') + ' by ' + Math.abs(r.error).toFixed(2) + ' °C') + '</title>' +
           '<rect x="' + (i * step).toFixed(1) + '" y="0" width="' + step.toFixed(1) + '" height="' + SH + '" fill="transparent"/>' +
-          '<rect x="' + (x - 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="4" height="' + h.toFixed(1) + '" fill="' + (strongR ? 'var(--warm)' : 'var(--t3)') + '"/></g>'; }).join('');
+          '<rect x="' + (x - 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="4" height="' + h.toFixed(1) + '" fill="' + (strongR ? 'var(--t1)' : 'var(--t3)') + '"/></g>'; }).join('');
       var strip = rws.length ? '<div class="enso-skill-strip"><span class="enso-skill-k"><i>too high</i><i>too low</i></span><div><span class="enso-skill-strong">' + rws.map(function (r, i) { return r.observed_oni >= 1.5 ? '<i style="left:' + ((i + 0.5) / rws.length * 100).toFixed(1) + '%">' + esc(yr2(r.djf)) + '</i>' : ''; }).join('') + '</span><svg viewBox="0 0 ' + SW + ' ' + SH + '" width="' + SW + '" height="' + SH + '" role="img" aria-label="' + esc('Miss of each September forecast, ' + yr2(rws[0].djf) + ' to ' + yr2(rws[rws.length - 1].djf)) + '">' +
         '<line x1="0" x2="' + SW + '" y1="' + mid + '" y2="' + mid + '" stroke="var(--grid)"/>' + ticks + '</svg><span class="enso-skill-yrs"><i>' + esc(yr2(rws[0].djf)) + '</i><i>' + esc(yr2(rws[rws.length - 1].djf)) + '</i></span></div></div>' : '';
       /* 2026-10-05 copy audit (35-word rule): one lede, two bullets, the baselines and scope in a fold. */
@@ -43566,7 +43566,7 @@ function fsReportMailHref() {
     var HR0 = e.historical_rank || {}, hrS = seasonMonths(HR0.season), anTitle = typeof HR0.rank === 'number' && hrS ? 'On sea temperature, this El Niño ' + (HR0.rank === 1 ? 'is the strongest' : 'ranks ' + HR0.rank + ' of ' + HR0.of) + ' for ' + hrS + ' since 1950' : 'This El Niño against the five strongest since 1950';
     return oceanHeading() + skillLine + '<figure class="enso-plate enso-analog-plate enso-oni-plate is-observed">' +
       plateHead(anTitle, 'Against the five strongest past events · °C above normal, three-month average of the central Pacific (ONI) · NOAA', stamp(metaDate('enso')), 'observed') +
-      plateKey([['is-line is-bold','var(--warm)',A.current.label + ', to ' + seasonMonths(L2.season) + ' ' + (L2.year || '')]].concat(fc.length ? [['is-dash','#8fb1cf','NOAA’s forecast converted to this index, 90% range shaded']] : []).concat([['is-line','var(--t3)','Past events']])) +
+      plateKey([['is-line is-bold','var(--t1)',A.current.label + ', to ' + seasonMonths(L2.season) + ' ' + (L2.year || '')]].concat(fc.length ? [['is-dash','#8fb1cf','NOAA’s forecast converted to this index, 90% range shaded']] : []).concat([['is-line','var(--t3)','Past events']])) +
       '<div class="enso-analog"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="ONI trajectories of the five strongest El Niño events since 1950 and the event now under way, aligned from MJJ of the onset year to AMJ after the peak. Dot and upright line: last published season. Dashed lines: the ±0.5 °C thresholds. ' +
       esc(A.current.label) + ' reads ' + num(cur[lastI], 2) + ' in ' + esc(L2.season || '') + ', above ' + ahead + ' of the ' + A.events.length + ' past events at the same season.">' +
       '<g class="enso-y-axis">' + grid + '</g><line x1="' + x0 + '" x2="' + x0 + '" y1="' + top + '" y2="' + bot + '" stroke="var(--ink)"/>' + paths + '<g class="enso-analog-leaders">' + leaders + '</g>' + fcSvg + nowSvg + '</svg>' + labels + fcLab + '<div class="enso-analog-endlabels">' + directLabels + '</div>' + nowLab + '</div>' +
@@ -52736,7 +52736,7 @@ function fsReportMailHref() {
       /* 2026-12-28: NOAA's end date alone hid that IRI expects the opposite, so the headline names the split. */
       var split = typeof irp === 'number' && irp >= 50;
       if (head) F.lead.elnino = { h: split && strong && phase ? 'A ' + cls.charAt(0).toLowerCase() + cls.slice(1) + ' is ' + phase + '. Forecasters disagree on whether it ends by ' + FF.fade.when : head, time: facts, next: /NOAA updates/ };
-      if (cls) F.chain.elnino = FF.fade && strong && phase ? { s: (/^Very/.test(cls) ? 'Very strong, ' : 'Strong, ') + phase, n: FF.fade.pct + '% odds it ends by ' + stNoYear(FF.fade.when), k: 'fc' } : { s: cls, n: co ? co.very + ' odds very strong' : '', k: 'obs' };
+      if (cls) F.chain.elnino = FF.fade && strong && phase ? { s: (/^Very/.test(cls) ? 'Very strong, ' : 'Strong, ') + phase, n: 'NOAA: ' + FF.fade.pct + '% it ends by ' + stNoYear(FF.fade.when), k: 'fc' } : { s: cls, n: co ? co.very + ' odds very strong' : '', k: 'obs' };
     } catch (e) {}
     try {
       /* The strip, this lead and the Rain table read the same belts (rainBelts); nothing until the crop areas load. */
