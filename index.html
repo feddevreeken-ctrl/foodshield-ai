@@ -1575,7 +1575,7 @@ body {
 #fs-now .fsn-sel { font-size: 12px; height: 24px; min-height: 24px; padding: 2px 22px 2px 8px; width: 116px; max-width: 100%; }
 #fs-now .fsn-num { font-variant-numeric: tabular-nums; }
 @media (min-width: 721px) and (max-width: 1399px) { #fs-now { column-gap: 16px; } #fs-now .fsn-gl { width: 108px; } #fs-now .fsn-pre { display: none; } #fs-now .fsn-sub { gap: 12px; } #fs-now .fsn-grp { column-gap: 14px; } }
-.rk-validation { margin-top: 4px; color: var(--t3); }
+.rk-validation { color: var(--t2); }
 .rk-validation .rk-val-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
 .rk-validation .fsn-num { font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; color: var(--t2); }
 /* 720px and below: the answer, the most stressed places, one sideways-scrolling line of events, then the two selects 50/50. */
@@ -4858,9 +4858,7 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
   .ds-table td { padding: 3px 14px !important; white-space: normal !important; }
 }
 @media (max-width: 768px) {
-  #score-body .grid-2 { grid-template-columns: minmax(0, 1fr); }
   #cmp-table { overflow-x: auto; }
-  #compare-body .cmp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 .cmp-drawer-hint {
   margin-left: auto;
@@ -4915,7 +4913,6 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
   border-bottom: 1px solid var(--b1);
 }
 .cmp-add-result:hover { background: var(--bg3); }
-.cmp-add-result-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .cmp-add-result-name { flex: 1; }
 .cmp-add-result-score { font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; font-size:12px; color: var(--t3); }
 
@@ -5057,70 +5054,119 @@ button.scn-bar-row:focus-visible { outline:2px solid var(--accent); outline-offs
 /* ════════════════════════════════════════════
    SCORE / RANKING — Formula + Categories
    ════════════════════════════════════════════ */
-#tab-score .rk-filter { flex: 1 1 100%; width: 100%; box-sizing: border-box; }
-@media (min-width: 700px) { #tab-score .rk-filter { flex: 0 0 auto; width: 200px; } }
-.rk-method { margin-top: 16px; }
-.rk-method > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
+/* 28 Dec 2026: one hue (slate) for every size on this tab; red, orange and yellow stay with the crop levels. */
+#tab-score { --rk: #6483a3; --rk-now: #c9d8e8; }
+#tab-score .page-header { margin: 0; }
+#tab-score .page-sub { font-size: 14px; max-width: 78ch; line-height: 1.6; }
+#tab-score .rk-lnk { background: none; border: 0; padding: 0; font: inherit; color: var(--t1); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--b3); text-underline-offset: 3px; }
+#tab-score .rk-lnk:hover { text-decoration-color: var(--accent); }
+#tab-score :is(.rk-lnk, .rk-seg button, .rk-t th button, .rk-more, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tab-score .rk-h { font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--t1); margin: 0 0 4px; }
+#tab-score .rk-p { font-size: 14px; color: var(--t2); line-height: 1.6; margin: 0 0 16px; max-width: 78ch; }
+#tab-score .rk-note { font-size: 12px; color: var(--t3); line-height: 1.6; margin: 12px 0 0; }
+.rk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 24px 0 8px; }
+.rk-seg { display: inline-flex; border: 1px solid var(--b2); border-radius: 3px; }
+.rk-seg button { background: none; border: 0; padding: 8px 12px; font: 500 12px Geist, sans-serif; color: var(--t2); cursor: pointer; }
+.rk-seg button + button { border-left: 1px solid var(--b2); }
+.rk-seg button:hover { color: var(--t1); }
+.rk-seg button[aria-pressed="true"] { background: var(--bg4); color: var(--t1); }
+.rk-tools .rk-cmp { margin: 0 0 0 auto; }
+#tab-score .rk-tools .rk-filter { width: 180px; padding: 8px 12px; }
+#tab-score .rk-tools .fs-select { padding-top: 8px; padding-bottom: 8px; }
+.rk-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--t2); margin: 0 0 8px; }
+.rk-key i { display: inline-block; width: 16px; height: 8px; margin-right: 6px; background: var(--rk); }
+.rk-key i.n { background: var(--rk-now); }
+.rk-t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rk-t thead th { position: sticky; top: -26px; z-index: 3; background: var(--bg0); text-align: left; vertical-align: bottom; padding: 8px 12px 8px 0; font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--t2); border-bottom: 1px solid var(--b3); }
+.rk-t .rk-s button { white-space: nowrap; }
+.rk-t th button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.rk-t th button:hover, .rk-t th[aria-sort] button { color: var(--t1); }
+.rk-t th[aria-sort] button::after { content: ""; display: inline-block; margin-left: 5px; vertical-align: 2px; border: 4px solid transparent; border-bottom-width: 0; border-top-color: var(--t1); }
+.rk-t th[aria-sort="ascending"] button::after { border-width: 0 4px 4px; border-top-color: transparent; border-bottom-color: var(--t1); }
+.rk-t td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--b1); color: var(--t2); line-height: 1.4; }
+.rk-t tbody tr[data-iso] { cursor: pointer; }
+.rk-t tbody tr[data-iso]:hover td { background: var(--bg2); }
+#tab-score .rk-t td.rk-c .rk-lnk { font-weight: 500; text-decoration: none; }
+#tab-score .rk-t tr:hover td.rk-c .rk-lnk { text-decoration: underline; }
+.rk-t .rk-n { width: 44px; color: var(--t3); font-size: 12px; }
+.rk-t .rk-g { font-size: 12px; color: var(--t3); white-space: nowrap; }
+.rk-t .rk-s b { display: inline-block; width: 32px; font-size: 16px; font-weight: 600; color: var(--t1); }
+.rk-v-why .rk-s { width: 210px; padding-right: 24px; }
+.rk-v-why .rk-e { width: 262px; }
+.rk-v-why .rk-c { width: 170px; }
+.rk-s > div { display: flex; align-items: center; }
+.rk-bar { position: relative; flex: 1; height: 8px; background: var(--b1); }
+.rk-bar i { position: absolute; top: 0; bottom: 0; background: var(--rk); }
+.rk-bar i.n { background: var(--rk-now); }
+.rk-t .rk-w b { font-weight: 500; color: var(--t1); }
+.rk-t .rk-w span { white-space: nowrap; }
+.rk-t .rk-e b { display: inline-block; min-width: 30px; font-weight: 500; color: var(--t1); }
+.rk-t .rk-d { white-space: nowrap; text-align: right; }
+.rk-t thead .rk-d, .rk-t .rk-num { text-align: right; }
+.rk-t td.rk-0 { color: var(--t3); }
+.rk-t .rk-band th { padding: 24px 0 8px; text-align: left; font-size: 14px; font-weight: 600; color: var(--t1); border-bottom: 1px solid var(--b2); }
+.rk-t .rk-band:first-child th { padding-top: 16px; }
+.rk-t .rk-band span { font-weight: 400; color: var(--t2); margin-left: 8px; }
+.rk-v-parts td.rk-h1 { text-align: center; padding: 8px 0; border-left: 2px solid var(--bg1); color: var(--t1); }
+.rk-v-parts thead th.rk-h1 { width: 8.2%; padding: 8px 4px; text-align: center; }
+.rk-more { display: block; width: 100%; margin-top: 12px; padding: 12px; background: var(--bg2); border: 1px solid var(--b2); border-radius: 3px; font: 500 14px Geist, sans-serif; color: var(--t1); cursor: pointer; }
+.rk-more[hidden] { display: none; }
+.rk-more:hover { background: var(--bg3); }
+.rk-sec { margin-top: 32px; border-top: 1px solid var(--b2); padding-top: 24px; }
+.rk-mx { height: 440px; position: relative; }
+.rk-method { border-top: 1px solid var(--b2); border-bottom: 1px solid var(--b2); margin-top: 32px; }
+.rk-method > summary { list-style: none; display: flex; align-items: center; cursor: pointer; padding: 16px 0; font-size: 18px; font-weight: 600; color: var(--t1); }
 .rk-method > summary::-webkit-details-marker { display: none; }
-.rk-method > summary::after { content: '+'; margin-left: auto; color: var(--t3); }
+.rk-method > summary::after { content: '+'; margin-left: auto; color: var(--t2); font-weight: 400; }
 .rk-method[open] > summary::after { content: '-'; }
-.sc-formula {
-  background: var(--bg3);
-  border: 1px solid var(--b1);
-  border-radius:6px;
-  padding: 18px 22px;
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums;
-}
-.sc-formula-line {
-  display: flex; align-items: center; gap: 14px;
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--b1);
-}
-.sc-formula-line:last-child { border-bottom: none; padding-top: 12px; }
-.sc-formula-op {
-  font-size:13px;
-  color: var(--t3);
-  width: 18px; text-align: center;
-}
-.sc-formula-label {
-  flex: 1;
-  font-size:12px;
-  color: var(--t1);
-}
-.sc-formula-weight {
-  font-size:13px;
-  font-weight: 500;
-  color: var(--accent);
-  width: 50px; text-align: right;
-}
-
-.sc-cat-row {
-  display: flex; align-items: center; gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--b1);
-}
-.sc-cat-row:last-child { border-bottom: none; }
-.sc-cat-range {
-  font-family: Geist, sans-serif; font-variant-numeric: tabular-nums;
-  font-size:12px;
-  font-weight: 600;
-  padding: 4px 9px;
-  border-radius:3px;
-  min-width: 60px;
-  text-align: center;
-  flex-shrink: 0;
-}
-.sc-cat-content { flex: 1; }
-.sc-cat-label {
-  font-size:13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  margin-bottom: 2px;
-}
-.sc-cat-desc {
-  font-size: var(--fs-prose);
-  color: var(--t2);
-  line-height: 1.45;
+.rk-method .rk-validation { margin: 0 0 24px; max-width: 78ch; font-size: 14px; }
+.rk-two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 48px; margin-bottom: 16px; }
+.rk-two h3 { font-size: 14px; font-weight: 600; color: var(--t1); margin: 0 0 8px; }
+.rk-wt { display: grid; grid-template-columns: 190px minmax(0, 1fr) 48px; gap: 12px; align-items: center; padding: 6px 0; font-size: 14px; color: var(--t2); }
+.rk-wt b { font-weight: 500; color: var(--t1); text-align: right; font-variant-numeric: tabular-nums; }
+.rk-bd { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--b1); font-size: 14px; line-height: 1.5; color: var(--t2); }
+.rk-bd > b { font-weight: 500; color: var(--t1); font-variant-numeric: tabular-nums; }
+.rk-bd span b { font-weight: 500; color: var(--t1); }
+/* Compare */
+.ck-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ck-t :is(th, td) { padding: 8px 16px 8px 0; text-align: left; vertical-align: top; font-weight: 400; line-height: 1.45; color: var(--t1); border-bottom: 1px solid var(--b1); overflow-wrap: anywhere; }
+.ck-t tbody th { color: var(--t2); }
+.ck-t .ck-l { width: 24%; }
+.ck-t .ck-x { width: 26%; padding-right: 32px; }
+.ck-t thead th { position: sticky; top: -26px; z-index: 3; background: var(--bg0); font-weight: 600; border-bottom-color: var(--b3); }
+.ck-t thead i, .ck-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.ck-t .ck-sec th { padding-top: 24px; font-weight: 600; color: var(--t1); border-bottom-color: var(--b2); }
+.ck-t .ck-sec small { font-size: 12px; font-weight: 400; color: var(--t3); margin-left: 8px; }
+.ck-t .ck-top b { font-size: 24px; font-weight: 600; line-height: 1.1; }
+.ck-t .ck-hi { font-weight: 600; }
+.ck-t .ck-no { color: var(--t3); }
+.ck-t th small { font-size: 12px; color: var(--t3); }
+.ck-strip { position: relative; height: 20px; }
+.ck-strip::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: var(--b2); }
+.ck-strip i { position: absolute; top: 4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 1px solid var(--bg1); box-sizing: border-box; }
+.ck-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 400; color: var(--t3); }
+@media (max-width: 1000px) { .rk-two { grid-template-columns: minmax(0, 1fr); } .rk-scroll { overflow-x: auto; } }
+@media (max-width: 760px) {
+  #tab-score .content-page { padding-left: 16px; padding-right: 16px; }
+  .rk-seg { width: 100%; } .rk-seg button { flex: 1; padding: 12px 4px; }
+  #tab-score .rk-tools .rk-filter { flex: 1; width: auto; min-width: 0; padding: 12px; font-size: 16px; } #tab-score .rk-tools .fs-select { padding-top: 12px; padding-bottom: 12px; }
+  .rk-tools .rk-cmp { margin: 0; width: 100%; padding: 4px 0; } .rk-t .rk-e b { min-width: 0; }
+  .rk-t { font-size: 13px; }
+  .rk-v-why, .rk-v-why tbody { display: block; }
+  .rk-v-why thead { display: none; }
+  .rk-v-why tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; padding: 12px 0; border-bottom: 1px solid var(--b1); }
+  .rk-v-why .rk-band { display: block; padding: 0; border: 0; } .rk-v-why .rk-band th { display: block; } .rk-v-why .rk-band span { display: block; margin: 2px 0 0; }
+  .rk-v-why td { border: 0; padding: 0; } .rk-v-why .rk-g { text-align: right; }
+  .rk-v-why td.rk-c { width: auto; font-size: 14px; } .rk-v-why td:is(.rk-s, .rk-w, .rk-e, .rk-d) { grid-column: 2 / -1; width: auto; padding: 4px 0 0; text-align: left; }
+  .rk-v-why td.rk-0 { display: none; }
+  .rk-v-why td.rk-e::before { content: "Current events "; }
+  .rk-v-why td.rk-d::before { content: "Change " attr(data-since) ": "; }
+  .rk-v-parts, .rk-v-out { min-width: 820px; }
+  .rk-t:not(.rk-v-why) :is(td, th).rk-c { position: sticky; left: 0; background: var(--bg0); z-index: 2; width: 120px; }
+  .rk-wt { grid-template-columns: 150px minmax(0, 1fr) 44px; }
+  .rk-mx { height: 400px; }
+  .ck-t .ck-x { width: 0; padding: 0; } .ck-t .ck-x > * { display: none; } .ck-t .ck-l { width: 34%; } .ck-t { font-size: 13px; } .ck-t :is(th, td) { padding-right: 8px; }
+  .ck-t.is-many { min-width: 560px; }
 }
 
 /* ════════════════════════════════════════════
@@ -13732,7 +13778,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   <button class="subnav-btn" data-tab="elnino" data-sub-group="explore" onclick="showTab('elnino',this)" title="El Niño / La Niña: the live ENSO state, and each country's crop response measured from 64 years of FAOSTAT yield history.">El Niño<span class="subnav-shock-pill" id="enso-nav-pill" style="display:none"></span></button>
   <!-- Analyze -->
   <button class="subnav-btn" data-tab="scenario" data-sub-group="analyze" onclick="showTab('gap',this)" title="What a flagged harvest does to supply, a shock stress test, and the 2030 outlook: scenarios, not predictions.">Supply gap</button>
-  <button class="subnav-btn" data-tab="score" data-sub-group="analyze" onclick="showTab('score',this)" title="Global ranking by risk score, how the score is built, and the 2×2 dependency matrix. Country comparison opens from this tab.">Rankings</button>
+  <button class="subnav-btn" data-tab="score" data-sub-group="analyze" onclick="showTab('score',this)" title="Which countries a food shock would hit hardest, why, and what changed">Rankings</button>
   <button class="subnav-btn" data-tab="companies" data-sub-group="analyze" onclick="showTab('companies',this)" title="Company exposure to country-level food disruption risk: sourced from each trader's own published disclosures, with a modelled fallback for smaller players.">Companies<span class="subnav-modeled-pill" style="display:inline-block;margin-left:6px;padding:1px 5px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;font-weight:700;letter-spacing:normal;text-transform:none;color:#c47a3c;background:rgba(196,122,60,0.14);border:1px solid rgba(196,122,60,0.35);border-radius:3px;">modelled</span></button>
   <!-- Live -->
   <button class="subnav-btn" data-tab="warning" data-sub-group="live" onclick="showTab('warning',this)" title="Crop regions where satellite and station readings point to a harvest problem; forecasts can only raise a level one step. Each level from a written rule.">Early warning</button>
@@ -14082,21 +14128,26 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
        Compare is now a mode inside Rankings, not its own destination. -->
   <div id="tab-score" class="tab-page">
     <div class="content-page">
-      <div class="page-header">
-        <div class="page-title">Rankings</div>
-        <div class="page-sub">All 193 countries ranked by risk score (FDRS), highest first. Bright numbers are 75 or more out of 100.</div>
-        <div class="page-sub rk-validation" id="rk-validation" hidden></div>
-      </div>
-
       <div class="subview active" id="subview-score" role="tabpanel" aria-label="Ranking">
+        <div class="page-header">
+          <div class="page-title" role="heading" aria-level="1">Rankings</div>
+          <div class="page-sub">How hard a food shock would hit each country, scored from 0 to 100. Higher is worse.</div>
+        </div>
         <div id="score-body" class="fade-in"></div>
+        <details class="rk-method" id="rk-method"><summary>How the score is built</summary>
+          <div id="rk-method-body"></div>
+          <p class="rk-validation" id="rk-validation" hidden></p>
+        </details>
       </div>
 
       <div class="subview" id="subview-compare" role="tabpanel" aria-label="Compare">
-        <div class="subview-lede"><button type="button" class="ctr-link" onclick="showTab('score')">← Back to ranking</button> Pin up to 4 countries to see their scores, components and sourced indicators side by side.</div>
+        <div class="page-header" style="margin-bottom:16px;">
+          <button type="button" class="ctr-link" onclick="showTab('score')">Back to all countries</button>
+          <div class="page-title" role="heading" aria-level="1">Compare countries</div>
+        </div>
       <!-- Pinned countries drawer (replaces 4 dropdowns) -->
       <div class="cmp-drawer">
-        <div class="cmp-drawer-label">Pinned</div>
+        <div class="cmp-drawer-label">Countries</div>
         <div class="cmp-pins" id="cmp-pins"></div>
         <div class="cmp-add-wrap">
           <button class="cmp-add-btn" id="cmp-add-btn" onclick="toggleCmpAdd(event)">+ Add country</button>
@@ -32473,186 +32524,142 @@ function scrollTradeMethod(){
 // ════════════════════════════════════════════════════
 // SCORE TAB
 // ════════════════════════════════════════════════════
+/* 28 Dec 2026: the table answers who, why and what changed; the nine parts and the 2030 outlook are the other two views of it. */
+const RK_PART = ['Cereals bought abroad', 'Few suppliers', 'Weak output growth', 'Food prices', 'Climate', 'Conflict', 'Staples bought abroad', 'Trouble paying', 'Low stocks'];
+const RK_BANDS = [['Severe', 89, 100, 'weak on nearly every part'], ['Vulnerable', 76, 88, 'weak on most parts at once'], ['Dependent', 51, 75, 'heavy imports and several weak parts'], ['Exposed', 26, 50, 'some imports or one weak part'], ['Low exposure', 0, 25, 'varied supply and few imports; this is not a measure of hunger']];
+const RK_NOW = { ipc_pressure: 'hunger', caseload_kick: 'hunger', fews_kick: 'hunger', conflict_kick: 'conflict', displacement_kick: 'displacement', weather_kick: 'weather', flood_kick: 'floods', psd_shortfall: 'grain shortfall', fx_shock: 'weak currency', inflation_shock: 'food prices', global_food_kick: 'world food prices', governance_drag: 'weak government', inform_amp: 'crisis risk', aq_kick: 'air quality' };
+let _rk = { view: 'why', key: 'fdrs', dir: -1, all: false };
+const rkSg = v => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v);
+const rkDay = (d, y) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, y ? { year: 'numeric' } : {}));
+/* Part scores and points come from the shared scorer; a part stands out when its points are at least one above the median of all UN countries. */
+function rkParts(c) { return FoodShieldScore.decomposition(c.c, c._sce); }
+function rkMedians() {
+  const D = sovereignRows().map(rkParts);
+  return RK_PART.map((_, i) => { const a = D.filter(d => d.components[i] != null).map(d => d.contributions[i]).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; });
+}
+function rkWhy(c, med) {
+  const d = rkParts(c);
+  return d.components.map((v, i) => ({ i, v, up: v == null ? -1 : d.contributions[i] - med[i] })).filter(x => x.up >= 1).sort((a, b) => b.up - a.up).slice(0, 3);
+}
+const rkWhyHtml = w => w.length ? w.map(x => `<span>${RK_PART[x.i]} <b>${Math.round(x.v)}</b></span>`).join(', ') : '';
+/* What current events add, by name. Their caps overlap, so no points are given per event. */
+function rkEvents(c) {
+  const k = ((LIVE.nowcast || {})[c.iso] || {}).components || {}, s = Math.sign(c._fdrsAdj || 0);
+  return s <= 0 ? [] : [...new Set(Object.keys(k).filter(x => RK_NOW[x] && k[x] >= 0.5).sort((a, b) => k[b] - k[a]).map(x => RK_NOW[x]))].slice(0, 3);
+}
+/* Shown score over the daily record: same scoring method only, 30 days at most. */
+function rkChange(c) {
+  const all = fdrsRecord(c), last = all[all.length - 1]; if (!last || last.displayed == null) return null;
+  const a = all.find(r => r.method === last.method && r.displayed != null && Date.parse(last.date) - Date.parse(r.date) <= 30 * 864e5);
+  return !a || a === last ? null : { from: a.displayed, to: last.displayed, d: last.displayed - a.displayed, ds: last.structural - a.structural, date: a.date };
+}
+const rkBar = c => { const b = Math.min(c.fdrs, c.fdrs - (c._fdrsAdj || 0)); return `<span class="rk-bar"><i style="left:0;width:${b}%"></i>${c.fdrs > b ? `<i class="n" style="left:${b}%;width:${c.fdrs - b}%"></i>` : ''}</span>`; };
+const rkShare = c => c._proj ? c._proj.n : (typeof scnNetImportShare === 'function' ? scnNetImportShare(c) : null);
+
+function rkCols(R) {
+  const num = (k, label, title, v, f) => ({ k, label, title, cls: 'rk-num', v, cell: c => { const x = v(c); return x == null ? '<span title="No source data">n/a</span>' : f ? f(x, c) : x; } });
+  const rank = { k: 'rank', label: '', cls: 'rk-n', cell: c => R.rank[c.iso] };
+  const name = { k: 'name', label: 'Country', cls: 'rk-c', v: c => c.name, cell: c => `<button type="button" class="rk-lnk">${_escFeed(c.name)}</button>` };
+  const region = { k: 'region', label: 'Region', cls: 'rk-g', v: c => regionOf(c) || '', cell: c => regionOf(c) || '' };
+  const score = { k: 'fdrs', label: 'Score', title: 'Lasting conditions plus current events', cls: 'rk-s', v: c => c.fdrs, cell: c => `<div><b>${c.fdrs}</b>${_rk.view === 'why' ? rkBar(c) : ''}</div>` };
+  if (_rk.view === 'parts') return [rank, name, score].concat(RK_PART.map((l, i) => ({ k: 'p' + i, label: l, title: 'Part score, 0 to 100, higher is worse. n/a: no source data, left out of the score.', cls: 'rk-h1', v: c => R.parts[c.iso][i],
+    cell: c => { const v = R.parts[c.iso][i]; return v == null ? '<span style="color:var(--t3)">n/a</span>' : Math.round(v); }, style: c => { const v = R.parts[c.iso][i]; return v == null ? '' : `background:rgba(138,166,196,${(0.62 * Math.pow(v / 100, 2)).toFixed(2)})`; } })));
+  if (_rk.view === 'out') return [rank, name, region, score,
+    num('raw', 'Without current events', 'The nine parts and the import and money add-on', c => c._fdrsRaw), num('adj', 'Current events', 'Points added or taken off by current events', c => c._fdrsAdj || 0, rkSg),
+    num('net', 'Staples imported, net', 'Net imports as a share of wheat, rice, maize and soybean use: FAOSTAT 2024 trade over USDA use', rkShare, x => Math.round(x * 100) + '%'), num('net30', 'Staples imported by 2030', 'If population and food output keep their trends', c => c._proj ? c._proj.n2030 : null, x => Math.round(x * 100) + '%'),
+    num('f30', 'Score in 2030', 'Without current events. n/a: a staple-use figure, population growth or output trend is missing.', c => f2030Known(c) ? c.f2030 : null), num('d30', 'Change by 2030', 'Against the score without current events', c => f2030Known(c) ? f2030Delta(c) : null, rkSg)];
+  return [rank, name, region, score,
+    { k: 'why', label: 'Pushed up most by (part score, 0 to 100)', cls: 'rk-w', cell: c => rkWhyHtml(R.why[c.iso]) || 'Nothing by a full point' , zero: c => !R.why[c.iso].length },
+    { k: 'adj', label: 'Added by current events', title: 'Points on top of lasting conditions', cls: 'rk-e', v: c => c._fdrsAdj || 0, zero: c => !c._fdrsAdj, cell: c => c._fdrsAdj ? `<b>${rkSg(c._fdrsAdj)}</b> ${rkEvents(c).join(', ')}` : '0' },
+    { k: 'chg', label: R.since ? 'Since ' + rkDay(R.since) : 'Change', title: 'Change in the shown score on the daily record', cls: 'rk-d', v: c => R.chg[c.iso] ? R.chg[c.iso].d : null, zero: c => !(R.chg[c.iso] || {}).d,
+      cell: c => { const x = R.chg[c.iso]; return !x ? 'n/a' : x.d ? rkSg(x.d) : 'same'; }, tip: c => { const x = R.chg[c.iso]; return x && x.d ? `${x.from} to ${x.to}: ${rkSg(x.ds) || 0} from source figures, ${rkSg(x.d - x.ds) || 0} from current events or rounding` : ''; } }];
+}
+let _rkR = null;
+function rkSort(k) { const t = k === 'name' || k === 'region'; _rk.dir = _rk.key === k ? -_rk.dir : t ? 1 : -1; _rk.key = k; rkTable(); const b = document.querySelector(`.rk-t th[data-k="${k}"] button`); if (b) b.focus(); }
+function rkView(v) { _rk.view = v; if (!rkCols(_rkR).some(c => c.k === _rk.key)) { _rk.key = 'fdrs'; _rk.dir = -1; } rkTable(); }
+function rkTable() {
+  const host = document.getElementById('rk-table'); if (!host || !_rkR) return;
+  const cols = rkCols(_rkR), by = cols.find(c => c.k === _rk.key), q = document.getElementById('table-search').value.trim().toLowerCase(), reg = document.getElementById('rk-region').value;
+  const rows = sovereignRows().filter(c => (!reg || regionOf(c) === reg) && (!q || (c.name + ' ' + regionOf(c)).toLowerCase().includes(q)))
+    .sort((a, b) => { const x = by.v(a), y = by.v(b); if (x == null || y == null) return (x == null) - (y == null); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * _rk.dir || b.fdrs - a.fdrs; });
+  const shown = _rk.all || q ? rows : rows.slice(0, 25), bandOf = c => RK_BANDS.find(b => c.fdrs >= b[1]); let band = null;
+  document.querySelectorAll('.rk-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === _rk.view)));
+  document.getElementById('rk-key').innerHTML = _rk.view === 'why' ? '<span><i></i>Lasting conditions</span><span><i class="n"></i>Added by current events</span>'
+    : _rk.view === 'parts' ? '<span>Each part runs from 0 to 100. A brighter cell is a weaker spot.</span>' : '<span>2030 is not a forecast: only imports move, with population and food output on their present trends.</span>';
+  host.innerHTML = `<table class="rk-t rk-v-${_rk.view}"><thead><tr>${cols.map(c => `<th scope="col" class="${c.cls}" data-k="${c.k}"${c.title ? ` title="${c.title}"` : ''}${c.k === _rk.key ? ` aria-sort="${_rk.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${c.v ? `<button type="button" onclick="rkSort('${c.k}')">${c.label}</button>` : c.label || '#'}</th>`).join('')}</tr></thead><tbody id="ranking-tbody">${shown.map(c => {
+    let h = '';
+    if (_rk.key === 'fdrs' && !q && bandOf(c) !== band) { band = bandOf(c); const n = rows.filter(x => bandOf(x) === band).length; h = `<tr class="rk-band"><th colspan="${cols.length}" scope="rowgroup">${band[0]}, ${band[1]} to ${band[2]}<span>${n} ${n === 1 ? 'country' : 'countries'}: ${band[3]}</span></th></tr>`; }
+    return h + `<tr data-iso="${c.iso}" onclick="ctrOpenCountry('${c.iso}')">${cols.map(k => { const st = k.style ? k.style(c) : '', tip = k.tip ? k.tip(c) : ''; return `<td class="${k.cls}${k.zero && k.zero(c) ? ' rk-0' : ''}"${st ? ` style="${st}"` : ''}${tip ? ` title="${tip}"` : ''}${k.k === 'chg' && _rkR.since ? ` data-since="since ${rkDay(_rkR.since)}"` : ''}>${k.cell(c)}</td>`; }).join('')}</tr>`;
+  }).join('')}</tbody></table>${rows.length ? '' : '<p class="rk-p" style="margin-top:16px">No country matches. Clear the search or pick another region.</p>'}`;
+  const more = document.getElementById('rk-more'); more.hidden = shown.length === rows.length; more.textContent = `Show all ${rows.length} countries`;
+}
+function filterTable() { rkTable(); }
+
 function renderScoreTab() {
   /* The 193 UN countries, as on the Global tab (territories and US states are ranked elsewhere). */
-  const sorted = sovereignRows().sort((a,b)=>b.fdrs-a.fdrs);
-  // v2 — 9 weighted components (Σ = 1.00) + a bounded amplifier.
-  const formulaRows = [
-    {label: 'Import Dependency',      w: '23%'},
-    {label: 'Supplier Concentration', w: '16%'},
-    {label: 'Production Trend',       w: '11%'},
-    {label: 'Food Inflation',         w: '9%'},
-    {label: 'Climate Vulnerability',  w: '9%'},
-    {label: 'Conflict / Logistics',   w: '8%'},
-    {label: 'Supply-Chain Exposure',  w: '6%'},
-    {label: 'Economic Access',        w: '12%'},
-    {label: 'Grain Reserve Buffer',   w: '6%'},
-    {label: 'Double-bind amplifier', w: '≤6 pts'},
-  ];
-  // v21 (#16) — five risk tiers. Score & Methodology pages stay in sync with
-  // the map legend (line 4680) and riskLabel() (line ~11086). 76-88 is the
-  // "Vulnerable" band (chronic exposure, persistent food-security stress)
-  // and 89-100 is "Severe" (active humanitarian crisis — IPC Phase 3+ majority,
-  // conflict, FX collapse). Splitting the top band makes Sudan/Yemen/Somalia
-  // visually distinct from countries like Lebanon/Syria/Haiti that are also
-  // very high-risk but not actively in catastrophic crisis.
-  const categories = [
-    /* Colours from the same scale as the map and the score pills. */
-    {r:'0-25',   l:'Low exposure', d:'Diversified, low import reliance. Measures exposure, not hunger.', col:riskColor(12)},
-    {r:'26-50',  l:'Exposed',    d:'Moderate import reliance or one weak component',   col:riskColor(38)},
-    {r:'51-75',  l:'Dependent',  d:'High import reliance, several weak components',    col:riskColor(63)},
-    {r:'76-88',  l:'Vulnerable', d:'Weak on most components at once',                  col:riskColor(82)},
-    {r:'89-100', l:'Severe',     d:sorted.some(c => c.fdrs >= 89) ? 'Highest band: weak on nearly every component' : 'Highest band; no UN country scores this high today', col:riskColor(94)},
-  ];
-
-  document.getElementById('score-body').innerHTML = `
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:16px;">
-        <div class="card-title" style="margin-bottom:0"><span class="card-marker"></span> All 193 countries, highest risk first</div>
-        <button type="button" class="ctr-link" style="margin-left:auto;white-space:nowrap;" onclick="showTab('compare')">Compare up to 4 countries →</button>
-        <input class="fs-search rk-filter" type="text" id="table-search" placeholder="Filter countries…" oninput="filterTable()">
-      </div>
-      <div style="overflow-x:auto;max-height:60vh;overflow-y:auto;">
-        <table class="fs-table">
-          <thead><tr>
-            <th>#</th><th>Country</th><th>Region</th><th title="Displayed score: structural plus the live nowcast">Score</th>
-            <th title="Structural score: the nine components below, renormalised, plus the amplifier">Without live news</th><th title="Live nowcast adjustment">Live change</th>
-            <th title="Import Dependency">Cereals bought abroad</th><th title="Supplier Concentration">Few suppliers</th><th title="Production Trend">Weak output growth</th><th title="Food Inflation">Food prices</th><th title="Climate Vulnerability">Climate</th><th title="Conflict / Logistics">Conflict</th>
-            <th title="Supply-Chain Exposure">Staples abroad</th><th title="Economic Access (affordability)">Trouble paying</th><th title="Grain Reserve Buffer">Low stocks</th>
-            <th title="Net imports as a share of staple use (wheat, rice, maize, soybeans): FAOSTAT 2024 trade over USDA use; after the arrow, the 2030 trend projection">Net imports</th>
-            <th title="2030 trend projection and its change from the structural score">2030</th>
-          </tr></thead>
-          <tbody id="ranking-tbody">
-            ${sorted.map((c,i)=>{
-              // Sparkline from trend.consumption - trend.production (deficit growth, normalized)
-              const tr = c.trend || {production:[100,100,100,100,100,100,100],consumption:[100,100,100,100,100,100,100]};
-              /* Gap as a share of consumption on one fixed scale (−100%…+100%) for every row, so a 1% wobble
-                 no longer fills the cell like a 40% swing. */
-              const series = tr.consumption.slice(0,7).map((cv,j)=> cv ? Math.max(-1, Math.min(1, (cv - (tr.production[j]||cv)) / cv)) : 0);
-              const mn = -1, range = 2;
-              const pts = series.map((v,j)=>{
-                const x = (j/(series.length-1))*60;
-                const y = 14 - ((v - mn)/range)*12;
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-              }).join(' ');
-              return `
-              <tr tabindex="0" role="button" onkeydown="_kbdClick(event)" onclick="ctrOpenCountry('${c.iso}')" title="Open ${c.name}'s Country report">
-                <td style="color:var(--t3);font-family:Geist, sans-serif; font-variant-numeric: tabular-nums">${(function(){ const r = sorted.findIndex(x => x.fdrs === c.fdrs) + 1; const tie = sorted.filter(x => x.fdrs === c.fdrs).length > 1; return (tie ? '=' : '') + String(r).padStart(2,'0'); })()}</td>
-                <td style="font-weight:500">${c.name}</td>
-                <td style="color:var(--t3);font-size:11px">${regionOf(c)}</td>
-                <td><span class="score-pill" style="background:${riskColor(c.fdrs)}1a;color:${riskColor(c.fdrs)}">${c.fdrs}</span></td>
-                <td style="color:var(--t2);font-family:'Geist',sans-serif;font-variant-numeric:tabular-nums;font-size:12px">${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'}</td>
-                <td style="color:var(--t3);font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px">${c._fdrsAdj ? (c._fdrsAdj > 0 ? '+' : '') + c._fdrsAdj : '0'}</td>
-                ${(function(){
-                  // v2 — 9 component cells (c[6]→live SCE fallback, c[7]/c[8]→0 if not yet rebuilt).
-                  const sceFb = (typeof c._sce==='number') ? c._sce : ((typeof supplyChainExposure==='function') ? supplyChainExposure(c) : 0);
-                  return [0,1,2,3,4,5,6,7,8].map(j=>{
-                    let v = Array.isArray(c.c)?c.c[j]:undefined;
-                    if (!(typeof v==='number' && isFinite(v))) {
-                      if (j===6 && typeof sceFb==='number' && isFinite(sceFb)) v = Math.round(sceFb);
-                      else return `<td style="color:var(--t-meta);font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px" title="No source data: left out of the score, weights renormalised">n/a</td>`;
-                    }
-                    return `<td style="color:${v >= 75 ? 'var(--t1)' : 'var(--t3)'};font-weight:${v >= 75 ? 600 : 400};font-family:'Geist',sans-serif;font-variant-numeric:tabular-nums;font-size:12px">${Math.round(v)}</td>`;
-                  }).join('');
-                })()}
-                <td style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:var(--t2)">${c._proj ? Math.round(c._proj.n * 100) + '% → ' + Math.round(c._proj.n2030 * 100) + '%' : (typeof scnNetImportShare === 'function' && scnNetImportShare(c) != null ? Math.round(scnNetImportShare(c) * 100) + '%' : 'n/a')}</td>
-                <td style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px">${f2030Known(c) ? `<span style="color:var(--t2);font-weight:600">${c.f2030}</span> <span style="color:var(--t3)">(${f2030Delta(c) > 0 ? '+' : ''}${f2030Delta(c)})</span>` : '<span style="color:var(--t-meta)" title="No projection: a staple-use figure, a population growth rate or a production trend is missing">n/a</span>'}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-
-    <details class="card rk-method" id="rk-method">
-      <summary class="card-title" style="cursor:pointer;margin-bottom:0;"><span class="card-marker"></span> How the score is built</summary>
-      <div style="margin-top:16px;">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title"><span class="card-marker"></span> Weights</div>
-        <div class="sc-formula">
-          ${formulaRows.map((r,i)=>`
-            <div class="sc-formula-line">
-              <span class="sc-formula-op">${i===0?'=':'+'}</span>
-              <span class="sc-formula-label">${r.label}</span>
-              <span class="sc-formula-weight">${r.w}</span>
-            </div>
-          `).join('')}
-        </div>
-        <div style="margin-top:14px;font-size:var(--fs-prose);color:var(--t2);line-height:1.6;">
-          FDRS runs 0-100; higher means more exposed. The amplifier adds up to 6 points when a country imports most of its staples and struggles to pay for them. The weights are judgment calls, not fitted to data, and the score has not been back-tested against past crises.
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title"><span class="card-marker"></span> Score bands</div>
-        ${categories.map(c=>`
-          <div class="sc-cat-row">
-            <div class="sc-cat-range" style="background:${c.col}1a;color:${c.col}">${c.r}</div>
-            <div class="sc-cat-content">
-              <div class="sc-cat-label" style="color:${c.col}">${c.l}</div>
-              <div class="sc-cat-desc">${c.d}</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-      </div>
-    </details>
-
-
-    <div class="card">
-      <div class="card-title"><span class="card-marker"></span> 2×2 Dependency Matrix</div>
-      <div style="font-size:var(--fs-prose);color:var(--t3);margin-bottom:14px;line-height:1.5;">
-        Up = more import-dependent. Right = steadier domestic supply (100 minus the average of the production-trend and conflict scores). Top-left: import-dependent with an unsteady domestic supply. 193 UN countries.
-      </div>
-      <div style="height:380px;position:relative;">
-        <canvas id="matrix-chart"></canvas>
-      </div>
-    </div>`;
-
-  /* The two-country comparison card that stood here duplicated the Compare view (with US states mixed in). */
-  setTimeout(()=>{ renderMatrix(); },60);
-}
-
-function filterTable() {
-  const q = document.getElementById('table-search').value.toLowerCase();
-  document.querySelectorAll('#ranking-tbody tr').forEach(tr=>{
-    tr.style.display = (tr.children[1].textContent+' '+tr.children[2].textContent).toLowerCase().includes(q)?'':'none';
+  const sorted = sovereignRows().sort((a, b) => b.fdrs - a.fdrs), med = rkMedians(), R = { rank: {}, parts: {}, why: {}, chg: {}, since: null };
+  sorted.forEach(c => {
+    const n = sorted.findIndex(x => x.fdrs === c.fdrs) + 1; R.rank[c.iso] = (sorted.filter(x => x.fdrs === c.fdrs).length > 1 ? '=' : '') + n;
+    R.parts[c.iso] = rkParts(c).components; R.why[c.iso] = rkWhy(c, med); R.chg[c.iso] = rkChange(c);
+    if (R.chg[c.iso] && (!R.since || R.chg[c.iso].date < R.since)) R.since = R.chg[c.iso].date;
   });
+  _rkR = R;
+  const link = c => `<button type="button" class="rk-lnk" onclick="ctrOpenCountry('${c.iso}')">${_escFeed(c.name)}</button>`, hi = sorted.filter(c => c.fdrs > 75).length;
+  const mv = sorted.filter(c => R.chg[c.iso] && R.chg[c.iso].d).sort((a, b) => R.chg[b.iso].d - R.chg[a.iso].d), up = mv.filter(c => R.chg[c.iso].d > 0).slice(0, 3), dn = mv.filter(c => R.chg[c.iso].d < 0).slice(-3).reverse();
+  const say = a => a.map(c => `${link(c)} ${R.chg[c.iso].from} to ${R.chg[c.iso].to}`).join(', '), sum = k => up.concat(dn).reduce((t, c) => t + Math.abs(R.chg[c.iso][k]), 0), fromData = sum('ds') * 2 > sum('d');
+  const q0 = (document.getElementById('table-search') || {}).value || '', r0 = (document.getElementById('rk-region') || {}).value || '', asOf = LIVE.meta && LIVE.meta.loaded_at;
+  document.getElementById('score-body').innerHTML = `
+    <p class="rk-p" style="margin:8px 0 0">${sorted.slice(0, 3).map(link).join(', ').replace(/, (?=[^,]*$)/, ' and ')} are the most exposed. ${hi} of ${sorted.length} countries score above 75.</p>
+    ${up.length || dn.length ? `<p class="rk-p" style="margin:4px 0 0;max-width:none">Biggest moves since ${rkDay(R.since)}: ${[up.length ? 'up ' + say(up) : '', dn.length ? 'down ' + say(dn) : ''].filter(Boolean).join('; ')}.${fromData ? ' Mostly from updated data.' : ''}</p>` : ''}
+    <div class="rk-tools">
+      <div class="rk-seg" role="group" aria-label="What the table shows">${[['why', 'Reasons'], ['parts', 'All nine parts'], ['out', 'Outlook to 2030']].map(v => `<button type="button" data-v="${v[0]}" onclick="rkView('${v[0]}')">${v[1]}</button>`).join('')}</div>
+      <input class="fs-search rk-filter" type="text" id="table-search" aria-label="Find a country" placeholder="Find a country" value="${_escFeed(q0)}" oninput="filterTable()">
+      <select class="fs-select" id="rk-region" aria-label="Region" onchange="filterTable()"><option value="">All regions</option>${[...new Set(sorted.map(regionOf))].filter(Boolean).sort().map(r => `<option${r === r0 ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      <button type="button" class="ctr-link rk-cmp" onclick="showTab('compare')">Compare up to 4 countries</button>
+    </div>
+    <div class="rk-key" id="rk-key"></div>
+    <div class="rk-scroll" id="rk-table"></div>
+    <button type="button" class="rk-more" id="rk-more" onclick="_rk.all=true;rkTable()"></button>
+    <p class="rk-note">FoodShield score from FAO, USDA, World Bank, ND-GAIN and INFORM data; current events from IPC, FEWS NET, ACLED and weather feeds.${asOf ? ` Scores of ${rkDay(asOf, true)}.` : ''} A part pushes a score up when it adds at least one point more than it does in the middle country.</p>
+    <section class="rk-sec"><h2 class="rk-h">Who imports a lot and has a shaky supply at home</h2><p class="rk-p" id="rk-mx-say"></p>
+      <div class="rk-mx"><canvas id="matrix-chart" role="img" aria-label="Every country by cereals bought abroad and steadiness of supply at home"></canvas></div>
+      <p class="rk-note">Up: more cereals bought abroad (part score). Right: a steadier supply at home, which is 100 minus the average of the weak output growth and conflict parts. White dots score above 75. Click a dot to open the country.</p></section>`;
+  const W = FoodShieldScore.weights.map((w, i) => [RK_PART[i], Math.round(w * 100)]).sort((a, b) => b[1] - a[1]);
+  document.getElementById('rk-method-body').innerHTML = `
+    <div class="rk-two"><div><h3>Nine parts and their weights</h3>${W.map(w => `<div class="rk-wt"><span>${w[0]}</span><span class="rk-bar"><i style="left:0;width:${w[1] / W[0][1] * 100}%"></i></span><b>${w[1]}%</b></div>`).join('')}
+      <p class="rk-note">Importing most staples while struggling to pay adds up to 6 points. Current events then move the score by -10 to +35. A part without source data is left out and the other weights are scaled up.</p></div>
+    <div><h3>What a score means</h3>${RK_BANDS.map(b => `<div class="rk-bd"><b>${b[1]}-${b[2]}</b><span><b>${b[0]}</b>: ${b[3]}</span></div>`).join('')}
+      <p class="rk-note">The weights are judgment calls, not fitted to data, and the score has not been tested against past crises.</p></div></div>`;
+  rkTable();
+  setTimeout(renderMatrix, 60);
 }
-
 
 function renderMatrix() {
-  const canvas = document.getElementById('matrix-chart'); if(!canvas) return;
+  const canvas = document.getElementById('matrix-chart'); if (!canvas) return;
   destroyChart('matrix-chart');
-  const data = sovereignRows().map(c=>({
-    x: 100-Math.round((c.c[2]+c.c[5])/2),
-    y: c.c[0],
-    r: 7,
-    label:c.name, col:riskColor(c.fdrs), iso:c.iso
-  }));
-  chartInstances['matrix-chart'] = _safeChart(canvas,{
-    type:'bubble',
-    data:{datasets:[{data,
-      backgroundColor:data.map(d=>d.col+'99'),
-      borderColor:data.map(d=>d.col),
-      borderWidth:1
-    }]},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},
-        tooltip:{callbacks:{label:ctx=>{const d=ctx.raw;return `${d.label}: Resilience:${d.x} / Import dep:${d.y}`;}}},
-      },
-      scales:{
-        x:{min:0,max:100,grid:{color:'#23232c'},ticks:{color:'#6a685e'},
-           title:{display:true,text:'Domestic System Resilience →',color:'#6a685e',font:{size:10}}},
-        y:{min:0,max:100,grid:{color:'#23232c'},ticks:{color:'#6a685e'},
-           title:{display:true,text:'Food Import Dependency ↑',color:'#6a685e',font:{size:10}}}
-      }
-    }
-  });
+  const data = sovereignRows().filter(c => c.c[0] != null && c.c[2] != null && c.c[5] != null).sort((a, b) => a.fdrs - b.fdrs)
+    .map(c => ({ x: 100 - Math.round((c.c[2] + c.c[5]) / 2), y: c.c[0], c, hi: c.fdrs > 75 }));
+  const bad = data.filter(d => d.x < 50 && d.y >= 50).reverse(), say = document.getElementById('rk-mx-say');
+  if (say) say.textContent = bad.length ? `${bad.length} of ${data.length} countries sit in the top left corner, where both are true. ${bad.slice(0, 3).map(d => d.c.name).join(', ').replace(/, (?=[^,]*$)/, ' and ')} score highest among them.` : `None of ${data.length} countries is in the top left corner, where both are true.`;
+  const ink = { id: 'rkInk', beforeDatasetsDraw(ch) {
+    const { ctx, chartArea: a, scales: { x, y } } = ch, mx = x.getPixelForValue(50), my = y.getPixelForValue(50), nar = a.width < 600;
+    ctx.save(); ctx.fillStyle = 'rgba(138,166,196,0.09)'; ctx.fillRect(a.left, a.top, mx - a.left, my - a.top);
+    ctx.strokeStyle = '#4a4a5a'; ctx.beginPath(); ctx.moveTo(mx, a.top); ctx.lineTo(mx, a.bottom); ctx.moveTo(a.left, my); ctx.lineTo(a.right, my); ctx.stroke();
+    ctx.font = '12px Geist, sans-serif'; ctx.fillStyle = '#b5b2a6'; ctx.textBaseline = 'top'; ctx.fillText(nar ? 'Imports a lot, shaky' : 'Imports a lot, shaky at home', a.left + 8, a.top + 8); ctx.restore();
+  }, afterDatasetsDraw(ch) {
+    const { ctx, chartArea: a } = ch, pts = ch.getDatasetMeta(0).data, used = []; ctx.save(); ctx.font = '500 12px Geist, sans-serif'; ctx.textBaseline = 'middle';
+    data.map((d, i) => ({ d, p: pts[i] })).reverse().filter(o => o.p && (o.d.hi || (o.d.x < 50 && o.d.y >= 50))).forEach(({ d, p }) => {
+      const w = ctx.measureText(d.c.name).width, spot = [[p.x + 9, p.y], [p.x - 9 - w, p.y], [p.x - w / 2, p.y - 14], [p.x - w / 2, p.y + 14]].find(([l, t]) => l > a.left && l + w < a.right && t > a.top + 28 && !used.some(u => l < u[0] + u[2] + 4 && l + w + 4 > u[0] && Math.abs(t - u[1]) < 14)
+        && !pts.some(o => o !== p && o.x > l - 5 && o.x < l + w + 5 && Math.abs(o.y - t) < 9));
+      if (!spot) return; used.push([spot[0], spot[1], w]); ctx.fillStyle = d.hi ? '#ebe9e2' : '#b5b2a6'; ctx.fillText(d.c.name, spot[0], spot[1]);
+    }); ctx.restore();
+  } };
+  const ax = (t) => ({ min: 0, max: 100, grid: { display: false }, border: { color: '#4a4a5a' }, ticks: { color: '#9a988f', stepSize: 25, font: { size: 12, family: 'Geist' } }, title: { display: true, text: t, color: '#b5b2a6', font: { size: 12, family: 'Geist' } } });
+  chartInstances['matrix-chart'] = _safeChart(canvas, { type: 'scatter', plugins: [ink],
+    data: { datasets: [{ data, pointRadius: 4, pointHoverRadius: 6, pointHitRadius: 6, backgroundColor: data.map(d => d.hi ? '#ebe9e2' : '#6483a3'), borderColor: '#0f0f12', borderWidth: 1 }] },
+    options: { responsive: true, maintainAspectRatio: false, onClick: (e, el) => { if (el[0]) ctrOpenCountry(data[el[0].index].c.iso); }, onHover: (e, el) => { canvas.style.cursor = el.length ? 'pointer' : ''; },
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: t => `${t.raw.c.name}, score ${t.raw.c.fdrs}: cereals bought abroad ${t.raw.y}, steady at home ${t.raw.x}` } } },
+      scales: { x: ax('Steadier supply at home'), y: ax('More cereals bought abroad') } } });
 }
 
 // ════════════════════════════════════════════════════
@@ -40698,7 +40705,7 @@ function fdrsRecord(c) {
   if (!h) return [];
   return Object.keys(h).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().map(d => {
     const e = h[d] || {};
-    return { date: d, structural: typeof e.structural === 'number' ? e.structural : e.fdrs, displayed: typeof e.displayed === 'number' ? e.displayed : null, method: e.method || 'earlier' };
+    return { date: d, structural: typeof e.structural === 'number' ? e.structural : e.fdrs, displayed: typeof e.displayed === 'number' ? e.displayed : null, method: (e.method || 'earlier') + (d < '2026-12-26' ? '-before-input-fix' : '') };   // reserves and import shares were corrected on 26 Dec 2026: a step there is ours, not the country's
   }).filter(r => typeof r.structural === 'number');
 }
 
@@ -41979,7 +41986,7 @@ function renderCmpPins() {
     return `<div class="cmp-pin">
       <span class="cmp-pin-dot" style="background:${CMP_COLORS[i]}"></span>
       <span class="cmp-pin-name">${c.name}</span>
-      <span class="cmp-pin-score" style="color:${riskColor(c.fdrs)}">${c.fdrs}</span>
+      <span class="cmp-pin-score">${c.fdrs}</span>
       <button type="button" class="cmp-pin-x" aria-label="Remove ${_escFeed(c.name)}" onclick="removeCmpPin('${id}')">×</button>
     </div>`;
   }).filter(Boolean).join('');
@@ -42039,7 +42046,6 @@ function filterCmpAdd(q) {
     .slice(0, 30);
   host.innerHTML = matches.map(c => `
     <button type="button" class="cmp-add-result" onclick="addCmpCountry('${c.iso}')">
-      <span class="cmp-add-result-dot" style="background:${riskColor(c.fdrs)}"></span>
       <span class="cmp-add-result-name">${c.name}</span>
       <span class="cmp-add-result-score">${c.fdrs}</span>
     </button>
@@ -42071,91 +42077,40 @@ function renderCompareTab() {
   const body = document.getElementById('compare-body');
   if (!body) return;
   if (selected.length < 2) {
-    body.innerHTML = '<div style="color:var(--t3);font-size:13px;padding:40px 0;text-align:center;">Select at least 2 countries to compare.</div>';
+    body.innerHTML = '<p class="rk-p">Add a second country to compare.</p>';
     return;
   }
 
-  // v2 — 9 components. Migration-safe getter (c[6]→live SCE, c[7]/c[8]→0).
-  const compLabels = ['Cereals bought abroad','Reliance on a few suppliers','Weak growth in food output','Rising food prices','Climate and crop stress','Conflict and transport trouble','Staples bought abroad, crop by crop','Trouble paying for imports','Low grain stocks'];
-  const cols = ['#c44b3c','#c47a3c','#c9a957','#c9a957','#6ba36b','#6ba36b','#7c9fcf','#7c9fcf','#c9a957'];
-  const cmpCompVal = (c,i)=>{
-    const v = Array.isArray(c.c)?c.c[i]:undefined;
-    if (typeof v==='number' && isFinite(v)) return Math.round(v);
-    if (i===6) { const s=(typeof c._sce==='number')?c._sce:((typeof supplyChainExposure==='function')?supplyChainExposure(c):null); return (typeof s==='number'&&isFinite(s))?Math.round(s):null; }
-    return null;   // missing = gap in the table, never a zero
-  };
-
+  /* 28 Dec 2026: the answer in a sentence, then every 0-100 figure on one shared line, then the sourced indicators. */
+  const P = selected.map(rkParts), med = rkMedians(), chg = selected.map(rkChange), hue = c => CMP_COLORS[c._cmpSlot ?? 0], nm = c => _escFeed(c.name), many = selected.length > 2;
+  const ord = selected.map((c, i) => i).sort((a, b) => selected[b].fdrs - selected[a].fdrs), hi = ord[0], lo = ord[ord.length - 1], A = selected[hi], B = selected[lo], gap = A.fdrs - B.fdrs;
+  const by = RK_PART.map((l, i) => [l.charAt(0).toLowerCase() + l.slice(1), P[hi].components[i] == null || P[lo].components[i] == null ? 0 : P[hi].contributions[i] - P[lo].contributions[i]]).concat([['current events', (A._fdrsAdj || 0) - (B._fdrsAdj || 0)]]).sort((x, y) => y[1] - x[1]);
+  const more = by.filter(x => x[1] >= 1).slice(0, 3).map(x => `${x[0]} (${x[1].toFixed(1)} points)`), less = by.filter(x => x[1] <= -1).slice(-2).reverse().map(x => x[0]);
+  const and = a => a.join(', ').replace(/, (?=[^,]*$)/, ' and ');
+  const said = !gap ? (many ? `All ${selected.length} countries score ${A.fdrs}.` : `${nm(A)} and ${nm(B)} both score ${A.fdrs}.`) : `${many ? `${nm(A)} scores highest, ${A.fdrs}. ${nm(B)} scores lowest, ${B.fdrs}.` : `${nm(A)} scores ${A.fdrs} and ${nm(B)} ${B.fdrs}.`}${more.length ? ` The gap comes most from ${and(more)}.` : ''}${less.length ? ` Pulling the other way: ${and(less)}.` : ''}`;
+  const strip = vs => { const at = []; return `<div class="ck-strip" aria-hidden="true">${vs.map((v, i) => { if (v == null) return ''; const n = at.filter(x => Math.abs(x - v) < 3).length; at.push(v); return `<i style="left:${v}%;margin-top:${n * 5}px;background:${hue(selected[i])}"></i>`; }).join('')}</div>`; };
+  const line = (label, vs, cls) => { const mx = Math.max(...vs.filter(v => v != null)); return `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${label}</th><td class="ck-x">${strip(vs)}</td>${vs.map(v => v == null ? '<td class="ck-no">n/a</td>' : `<td${v === mx ? ' class="ck-hi"' : ''}><b style="font-weight:inherit">${Math.round(v)}</b></td>`).join('')}</tr>`; };
+  const text = (label, vs) => `<tr><th scope="row">${label}</th><td class="ck-x"></td>${vs.map(v => `<td>${v}</td>`).join('')}</tr>`;
+  const head = x => `<thead><tr><th class="ck-l" scope="col"></th>${x ? '<th class="ck-x" scope="col"><span class="ck-ends"><span>0</span><span>100, worst</span></span></th>' : ''}${selected.map(c => `<th scope="col"><i style="background:${hue(c)}"></i><button type="button" class="rk-lnk" onclick="ctrOpenCountry('${c.iso}')">${nm(c)}</button></th>`).join('')}</tr></thead>`;
+  const since = (chg.find(Boolean) || {}).date;
+  /* Parts in order of how far apart the countries are. */
+  const spread = i => { const v = P.map(p => p.components[i]).filter(x => x != null); return v.length < 2 ? -1 : Math.max(...v) - Math.min(...v); };
   body.innerHTML = `
-    <!-- Score overview cards -->
-    <div class="cmp-cards" style="display:grid;grid-template-columns:repeat(${selected.length},minmax(0,1fr));gap:14px;margin-bottom:20px;">
-      ${selected.map(c => {
-        const col = riskColor(c.fdrs);
-        /* Change in the stored structural score over the daily record (same method only), not the back-cast. */
-        const rec = (typeof fdrsRecord === 'function') ? fdrsRecord(c) : [];
-        const last = rec[rec.length - 1], first = last ? rec.find(r => r.method === last.method) : null;
-        const delta = (first && last && first !== last) ? last.structural - first.structural : null;
-        const sign = delta > 0 ? '+' : '';
-        const dCol = delta > 0 ? '#c44b3c' : delta < 0 ? '#6ba36b' : 'var(--t3)';
-        return `<div class="card" style="text-align:center;padding:18px 14px;">
-          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:8px;">${c.name}</div>
-          <div style="font-size:36px;font-weight:700;color:${col};font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;line-height:1">${c.fdrs}</div>
-          <div style="font-size:11px;color:${dCol};margin-top:4px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums"> ${delta == null ? '' : (Math.abs(delta)<1 ? 'Structural score unchanged' : 'Structural score ' + sign + delta) + ' since ' + new Date(first.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</div>
-          <div style="font-size:11px;color:var(--t3);margin-top:2px;">${riskLabel(c.fdrs)}</div>
-          <div style="font-size:11px;color:${riskColor(c.f2030)};margin-top:6px;">2030: ${c.f2030} <span style="color:var(--t3)">(structural today ${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'})</span></div>
-        </div>`;
-      }).join('')}
-    </div>
-
-    <!-- Component breakdown table -->
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-title"><span class="card-marker"></span> What makes up each score</div>
-      <div style="overflow-x:auto;">
-        <table class="fs-table" style="min-width:480px;">
-          <thead><tr>
-            <th style="text-align:left;">Part, 0 to 100, higher is riskier</th>
-            ${selected.map(c=>`<th style="text-align:center;white-space:normal;">${c.name}</th>`).join('')}
-          </tr></thead>
-          <tbody>
-            ${compLabels.map((lbl,i) => `<tr>
-              <td style="color:var(--t2);font-size:12px;">${lbl}</td>
-              ${selected.map(c=>{const cv=cmpCompVal(c,i);return `<td style="text-align:center;">
-                ${cv == null ? '<span style="color:var(--t-meta);font-family:\'Geist Mono\',monospace;" title="No source data">n/a</span>' : `<span style="color:${riskColor(cv)};font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-weight:700;font-size:12px;">${cv}</span>`}
-              </td>`;}).join('')}
-            </tr>`).join('')}
-            <tr style="border-top:1px solid var(--b2);">
-              <td style="color:var(--t2);font-size:12px;">Structural score (components + amplifier)</td>
-              ${selected.map(c=>`<td style="text-align:center;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:12px;color:${riskColor(c._fdrsRaw)}">${c._fdrsRaw != null ? c._fdrsRaw : 'n/a'}</td>`).join('')}
-            </tr>
-            <tr>
-              <td style="color:var(--t2);font-size:12px;">Live adjustment (nowcast)</td>
-              ${selected.map(c=>`<td style="text-align:center;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:12px;color:var(--t2)">${c._fdrsAdj ? (c._fdrsAdj > 0 ? '+' : '') + c._fdrsAdj : '0'}</td>`).join('')}
-            </tr>
-            <tr>
-              <td style="color:var(--t1);font-weight:700;font-size:12px;">Risk score</td>
-              ${selected.map(c=>`<td style="text-align:center;">
-                <span style="color:${riskColor(c.fdrs)};font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-weight:700;font-size:13px;">${c.fdrs}</span>
-              </td>`).join('')}
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- v20.29 — Sourced indicators side-by-side ─────────────────────── -->
-    <div class="card" style="margin-bottom:20px;">
-      <div class="card-title"><span class="card-marker"></span> Sourced indicators side-by-side
-        <span style="font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;color:#6ba36b;background:#6ba36b18;padding:1px 6px;border-radius:3px;margin-left:8px;letter-spacing:normal;text-transform:none;">sourced</span>
-      </div>
-      <div style="font-size:var(--fs-prose);color:var(--t3);margin-bottom:10px;line-height:1.55;">
-        Latest published value from each source; the year is in each section header. A dash means the source does not cover that country.
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="fs-table" style="min-width:540px;font-size:12px;">
-          <thead><tr>
-            <th style="text-align:left;width:280px;">Indicator <span style="color:var(--t3);font-weight:400;">· source</span></th>
-            ${selected.map(c=>`<th style="text-align:center;white-space:normal;">${c.name}</th>`).join('')}
-          </tr></thead>
-          <tbody>
+    <p class="rk-p" style="font-size:16px;color:var(--t1)">${said}</p>
+    <div class="rk-scroll"><table class="ck-t${many ? ' is-many' : ''}">${head(true)}<tbody>
+      ${line('Score', selected.map(c => c.fdrs), 'ck-top')}
+      ${line('Without current events', selected.map(c => c._fdrsRaw ?? null))}
+      ${text('Added by current events', selected.map(c => c._fdrsAdj ? `${rkSg(c._fdrsAdj)} ${rkEvents(c).join(', ')}` : '0'))}
+      ${since ? text('Since ' + rkDay(since), chg.map(x => !x ? 'n/a' : x.d ? `${rkSg(x.d)}, from ${x.from}` : 'same')) : ''}
+      ${text('What the score means', selected.map(c => riskLabel(c.fdrs)))}
+      ${text('Pushed up most by', selected.map(c => rkWhyHtml(rkWhy(c, med)) || 'nothing by a full point'))}
+      ${line('Score in 2030 on present trends', selected.map(c => f2030Known(c) ? c.f2030 : null))}
+      <tr class="ck-sec"><th colspan="${selected.length + 2}" scope="colgroup">The nine parts<small>0 to 100, higher is worse, biggest difference first</small></th></tr>
+      ${RK_PART.map((l, i) => i).sort((a, b) => spread(b) - spread(a)).map(i => line(RK_PART[i], P.map(p => p.components[i]))).join('')}
+    </tbody></table></div>
+    <p class="rk-note">FoodShield score from FAO, USDA, World Bank, ND-GAIN and INFORM data; current events from IPC, FEWS NET, ACLED and weather feeds.${LIVE.meta && LIVE.meta.loaded_at ? ` Scores of ${rkDay(LIVE.meta.loaded_at, true)}.` : ''} The 2030 figure leaves current events out and is not a forecast.</p>
+    <section class="rk-sec"><h2 class="rk-h">Figures behind the scores</h2><p class="rk-p">The latest value each source has published. n/a: the source does not cover that country.</p>
+      <div class="rk-scroll"><table class="ck-t${many ? ' is-many' : ''}">${head(false)}<tbody>
             ${(function(){
               // Each spec: label, source, fmt, color, getter (returns value or null).
               const fmtPct = v => v == null ? 'n/a' : v.toFixed(1)+'%';
@@ -42164,47 +42119,31 @@ function renderCompareTab() {
               const fmtSigned = v => v == null ? 'n/a' : (v >= 0 ? '+' : '') + v.toFixed(2);
               const fmtInt = v => v == null ? 'n/a' : Math.round(v);
               const fmtUSD = v => v == null ? 'n/a' : '$' + Math.round(v).toLocaleString();
-              const sec = (lbl) => `<tr><td colspan="${selected.length+1}" style="background:var(--bg2);font-size:11px;font-weight:600;color:var(--t3);letter-spacing:normal;text-transform:none;padding:8px 10px;">${lbl}</td></tr>`;
+              const sec = (lbl) => { const m = lbl.match(/^(.*?) \((.*)\)$/s) || [0, lbl, '']; return `<tr class="ck-sec"><th colspan="${selected.length + 1}" scope="colgroup">${m[1]}<small>${m[2]}</small></th></tr>`; };
+              const fmtMT = v => v == null ? 'n/a' : v >= 1000 ? (v / 1000).toFixed(1) + ' million MT' : Math.round(v * 1000).toLocaleString('en-GB') + ' MT';
               const _cmpCal = (c, f) => (((c._provenance || {})[f] || {}).quality_flag === 'legacy_import_dependency' || /legacy/i.test(String(((c._provenance || {})[f] || {}).method || ''))) ? null : c[f];
-              const r = (label, source, fmt, getter, cellColor) => `<tr>
-                <td style="color:var(--t2);">${label} <span style="color:var(--t3);font-weight:400;font-size:11px;margin-left:4px;">· ${source}</span></td>
-                ${selected.map(c=>{
-                  const v = getter(c);
-                  const col = cellColor ? cellColor(v) : 'var(--t1)';
-                  return `<td style="text-align:center;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;color:${col};">${fmt(v)}</td>`;
-                }).join('')}
-              </tr>`;
-              const fbsCol = v => v == null ? 'var(--t3)' : v > 50 ? '#c44b3c' : v > 30 ? '#d27a3e' : v > 10 ? '#c9a957' : '#6ba36b';
-              const fiCol = v => v == null ? 'var(--t3)' : v > 20 ? '#c44b3c' : v > 10 ? '#d27a3e' : v > 5 ? '#c9a957' : '#6ba36b';
-              const wgiCol = v => v == null ? 'var(--t3)' : v >= 1 ? '#6ba36b' : v >= 0 ? '#9cc299' : v >= -1 ? '#c9a957' : v >= -1.5 ? '#d27a3e' : '#c44b3c';
-              const lpiCol = v => v == null ? 'var(--t3)' : v >= 4 ? '#6ba36b' : v >= 3 ? '#9cc299' : v >= 2.5 ? '#c9a957' : '#d27a3e';
-              const informCol = v => v == null ? 'var(--t3)' : v < 3.5 ? '#9cc299' : v < 5 ? '#c9a957' : v < 6.5 ? '#d27a3e' : '#c44b3c';
-              const hdiCol = v => v == null ? 'var(--t3)' : v >= 0.8 ? '#6ba36b' : v >= 0.7 ? '#9cc299' : v >= 0.55 ? '#c9a957' : '#c44b3c';
-              const tempCol = v => v == null ? 'var(--t3)' : v < 1 ? '#c9a957' : v < 2 ? '#d27a3e' : v < 3 ? '#c44b3c' : '#a82d20';
-              const ndgCol = v => v == null ? 'var(--t3)' : v < 0.35 ? '#6ba36b' : v < 0.5 ? '#c9a957' : v < 0.65 ? '#d27a3e' : '#c44b3c';
+              const r = (label, source, fmt, getter) => `<tr><th scope="row">${label} <small>${source}</small></th>${selected.map(c => { const v = getter(c); return `<td${v == null ? ' class="ck-no"' : ''}>${fmt(v)}</td>`; }).join('')}</tr>`;
               // v25 — Aqueduct (Data360 mirror) gives a 0-5 score per indicator (no cat).
               const aquScore = (a, key) => {
                 const ind = a && a[key];
                 return (ind && typeof ind.score === 'number') ? ind.score : null;
               };
-              const aquCol = v => v == null ? 'var(--t3)' : v >= 4 ? '#c44b3c' : v >= 3 ? '#d27a3e' : v >= 2 ? '#c9a957' : '#6ba36b';
               return [
                 sec(`Diet composition (${ac('FAO')}STAT ${ac('FBS')} · 2023)`),
                 /* 36 countries still carry a legacy import-dependency figure in these fields; countries.json says not
                    to show it as caloric share, so those cells read "—". */
-                r('Wheat caloric share', ac('FBS'), fmtPct, c => _cmpCal(c, 'w'), fbsCol),
-                r('Rice caloric share', 'FBS', fmtPct, c => _cmpCal(c, 'r'), fbsCol),
-                r('Maize caloric share', 'FBS', fmtPct, c => _cmpCal(c, 'm'), fbsCol),
+                r('Wheat caloric share', ac('FBS'), fmtPct, c => _cmpCal(c, 'w')),
+                r('Rice caloric share', 'FBS', fmtPct, c => _cmpCal(c, 'r')),
+                r('Maize caloric share', 'FBS', fmtPct, c => _cmpCal(c, 'm')),
 
                 sec(`Trade (FAOSTAT TCL · UN ${ac('Comtrade')} · ${ac('USDA')} ${ac('PSD')})`),
-                r('Net food trade', `${ac('FAO')} TCL`, v => v == null ? 'n/a' : (v >= 0 ? '+' : '') + (v/1000).toFixed(1) + 'B USD',
-                  c => c.net,
-                  v => v == null ? 'var(--t3)' : v > 5000 ? '#6ba36b' : v > 0 ? '#9cc299' : v > -2000 ? '#c9a957' : v > -10000 ? '#d27a3e' : '#c44b3c'),
-                r('Wheat production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
+                r('Net food trade', `${ac('FAO')} TCL`, v => v == null ? 'n/a' : (v >= 0 ? '+' : '-') + '$' + Math.abs(v / 1000).toFixed(1) + ' billion',
+                  c => c.net),
+                r('Wheat production', 'USDA PSD', fmtMT,
                   c => LIVE.psd?.[c.iso]?.wheat?.production_kt ?? null),
-                r('Rice production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
+                r('Rice production', 'USDA PSD', fmtMT,
                   c => LIVE.psd?.[c.iso]?.rice?.production_kt ?? null),
-                r('Corn production', 'USDA PSD', v => v == null ? 'n/a' : (v * 1000).toLocaleString('en-GB') + ' MT',
+                r('Corn production', 'USDA PSD', fmtMT,
                   c => LIVE.psd?.[c.iso]?.corn?.production_kt ?? null),
 
                 sec(`Economy (WB ${ac('WDI')} · 2024)`),
@@ -42214,60 +42153,49 @@ function renderCompareTab() {
                 r('Cereal yield (kg/ha)', 'WB WDI', v => v == null ? 'n/a' : Math.round(v).toLocaleString(), c => LIVE.wdi_bulk?.[c.iso]?.['AG.YLD.CREL.KG']?.value ?? null),
 
                 sec(`Human development (UNDP ${ac('HDI')} · 2023)`),
-                r('HDI composite (0-1)', 'UNDP', fmtNum2, c => LIVE.hdi?.[c.iso]?.hdi?.value ?? null, hdiCol),
+                r('HDI composite (0-1)', 'UNDP', fmtNum2, c => LIVE.hdi?.[c.iso]?.hdi?.value ?? null),
                 r('Life expectancy (yr)', 'UNDP', fmtNum1, c => LIVE.hdi?.[c.iso]?.le?.value ?? null),
-                r('GII gender inequality', 'UNDP', fmtNum2, c => LIVE.hdi?.[c.iso]?.gii?.value ?? null, ndgCol),
+                r('GII gender inequality', 'UNDP', fmtNum2, c => LIVE.hdi?.[c.iso]?.gii?.value ?? null),
 
                 sec('Food security outcomes (WB WDI · annual)'),
-                r('Undernourishment %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SN.ITK.DEFC.ZS']?.value ?? null, fbsCol),
-                r('Child stunting %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SH.STA.STNT.ZS']?.value ?? null, fbsCol),
-                r('Child wasting %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SH.STA.WAST.ZS']?.value ?? null, fbsCol),
+                r('Undernourishment %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SN.ITK.DEFC.ZS']?.value ?? null),
+                r('Child stunting %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SH.STA.STNT.ZS']?.value ?? null),
+                r('Child wasting %', 'WB WDI', fmtPct, c => LIVE.wdi_bulk?.[c.iso]?.['SH.STA.WAST.ZS']?.value ?? null),
 
                 sec(`Governance (WB ${ac('WGI')} · 2025)`),
-                r('Rule of law', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.rule_of_law?.value ?? null, wgiCol),
-                r('Government effectiveness', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.gov_effectiveness?.value ?? null, wgiCol),
-                r('Control of corruption', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.control_corruption?.value ?? null, wgiCol),
-                r('Political stability', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.political_stability?.value ?? null, wgiCol),
+                r('Rule of law', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.rule_of_law?.value ?? null),
+                r('Government effectiveness', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.gov_effectiveness?.value ?? null),
+                r('Control of corruption', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.control_corruption?.value ?? null),
+                r('Political stability', 'WB WGI', fmtSigned, c => LIVE.wgi?.[c.iso]?.political_stability?.value ?? null),
 
                 sec(`Logistics (WB ${ac('LPI')} · 2023)`),
-                r('LPI overall (1-5)', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.overall?.value ?? null, lpiCol),
-                r('Customs efficiency', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.customs?.value ?? null, lpiCol),
-                r('Infrastructure', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.infrastructure?.value ?? null, lpiCol),
+                r('LPI overall (1-5)', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.overall?.value ?? null),
+                r('Customs efficiency', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.customs?.value ?? null),
+                r('Infrastructure', 'WB LPI', fmtNum2, c => LIVE.lpi?.[c.iso]?.infrastructure?.value ?? null),
 
                 sec(`Humanitarian risk (EU JRC ${ac('INFORM')} · 2026)`),
-                r('INFORM Risk (0-10)', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.inform_risk ?? null, informCol),
-                r('Hazard & exposure', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.hazard_exposure ?? null, informCol),
-                r('Lack of coping capacity', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.lack_coping_capacity ?? null, informCol),
+                r('INFORM Risk (0-10)', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.inform_risk ?? null),
+                r('Hazard & exposure', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.hazard_exposure ?? null),
+                r('Lack of coping capacity', 'JRC', fmtNum1, c => LIVE.inform?.[c.iso]?.lack_coping_capacity ?? null),
 
                 sec(`Climate (${ac('ND-GAIN')} · WRI Aqueduct · WB ${ac('CCKP')})`),
-                r('ND-GAIN food vulnerability', 'ND-GAIN', fmtNum2, c => LIVE.ndgain?.[c.iso]?.food_vulnerability ?? null, ndgCol),
-                r('ND-GAIN composite (0-100)', 'ND-GAIN', fmtInt, c => LIVE.ndgain?.[c.iso]?.gain_index ?? null,
-                  v => v == null ? 'var(--t3)' : v >= 60 ? '#6ba36b' : v >= 45 ? '#c9a957' : v >= 35 ? '#d27a3e' : '#c44b3c'),
-                r('Drought risk (0-5)', 'WRI Aqueduct', fmtNum1, c => aquScore(LIVE.aqueduct?.[c.iso], 'drought_risk'), aquCol),
-                r('Flood risk (0-5)', 'WRI Aqueduct', fmtNum1, c => aquScore(LIVE.aqueduct?.[c.iso], 'flood_risk'), aquCol),
+                r('ND-GAIN food vulnerability', 'ND-GAIN', fmtNum2, c => LIVE.ndgain?.[c.iso]?.food_vulnerability ?? null),
+                r('ND-GAIN composite (0-100)', 'ND-GAIN', fmtInt, c => LIVE.ndgain?.[c.iso]?.gain_index ?? null),
+                r('Drought risk (0-5)', 'WRI Aqueduct', fmtNum1, c => aquScore(LIVE.aqueduct?.[c.iso], 'drought_risk')),
+                r('Flood risk (0-5)', 'WRI Aqueduct', fmtNum1, c => aquScore(LIVE.aqueduct?.[c.iso], 'flood_risk')),
                 r('Baseline mean temp (°C)', 'WB CCKP', fmtNum1, c => LIVE.cckp?.[c.iso]?.hist_temp_c ?? null),
                 r('Observed warming (°C)', 'WB CCKP', v => v == null ? 'n/a' : (v >= 0 ? '+' : '') + v.toFixed(1) + '°C',
-                  c => LIVE.cckp?.[c.iso]?.warming_c ?? null, tempCol),
+                  c => LIVE.cckp?.[c.iso]?.warming_c ?? null),
 
                 sec('Live signals (today)'),
                 r(`${ac('IPC')} Phase 3+ population %`, `${ac('IPC')} (via WFP)`, fmtPct,
-                  c => { const r = LIVE.ipc?.[c.iso]; return !r || r.count_scope === 'partial' ? null : r.phase3plus_pct ?? null; },
-                  v => v == null ? 'var(--t3)' : v > 30 ? '#c44b3c' : v > 15 ? '#d27a3e' : v > 5 ? '#c9a957' : '#6ba36b'),
+                  c => { const r = LIVE.ipc?.[c.iso]; return !r || r.count_scope === 'partial' ? null : r.phase3plus_pct ?? null; }),
                 r('Food inflation %/yr', 'RTFP > Eurostat > IMF > FAOSTAT (the score\'s chain)', fmtPct,
-                  c => { const a = (typeof calibrationAnchors === 'function') ? calibrationAnchors(c) : {}; return (a.food_inflation_label && /all-items/.test(a.food_inflation_label)) ? null : (a.food_inflation_pct ?? null); },
-                  fiCol),
+                  c => { const a = (typeof calibrationAnchors === 'function') ? calibrationAnchors(c) : {}; return (a.food_inflation_label && /all-items/.test(a.food_inflation_label)) ? null : (a.food_inflation_pct ?? null); }),
               ].join('');
             })()}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- FDRS modelled backcast overlay chart -->
-    <div class="card">
-      <div class="card-title"><span class="card-marker"></span> Structural score on the daily record</div>
-      <div style="height:220px;"><canvas id="cmp-hist-chart"></canvas></div>
-    </div>`;
+      </tbody></table></div></section>
+    <section class="rk-sec"><h2 class="rk-h">Score without current events, day by day</h2><div style="height:220px;margin-top:16px"><canvas id="cmp-hist-chart"></canvas></div></section>`;
 
   setTimeout(() => {
     const cmpCols = selected.map(c=>CMP_COLORS[c._cmpSlot ?? 0]);
@@ -42286,10 +42214,10 @@ function renderCompareTab() {
         return { label: c.name, data: dates.map(d => m.has(d) ? m.get(d) : null), borderColor: cmpCols[i], backgroundColor: cmpCols[i] + '18',
           borderWidth: 2, pointRadius: dates.length < 12 ? 3 : 0, tension: 0, fill: false, spanGaps: false }; }) },
       options: { responsive: true, maintainAspectRatio: false,
-        plugins: { subtitle: { display: true, text: 'Structural score, one stored snapshot a day (data/fdrs_history.json)' },
-          legend: { position:'bottom', labels:{ color:'#9a988f', font:{size:10,family:'Geist'}, usePointStyle:true, padding:12 } } },
-        scales: { x: { ticks:{color:'#6a685e',font:{size:10,family:'Geist'},maxTicksLimit:8}, grid:{color:'rgba(255,255,255,0.04)'} },
-                  y: { min:0, max:100, ticks:{color:'#6a685e',font:{size:10,family:'Geist'}}, grid:{color:'rgba(255,255,255,0.04)'} } } }
+        plugins: { subtitle: { display: true, color:'#b5b2a6', font:{size:12,family:'Geist'}, text: 'One stored score a day, 0 to 100, same scoring method throughout' },
+          legend: { position:'bottom', labels:{ color:'#9a988f', font:{size:12,family:'Geist'}, usePointStyle:true, padding:12 } } },
+        scales: { x: { ticks:{color:'#9a988f',font:{size:12,family:'Geist'},maxTicksLimit:8}, grid:{color:'rgba(255,255,255,0.04)'} },
+                  y: { min:0, max:100, ticks:{color:'#9a988f',font:{size:12,family:'Geist'}}, grid:{color:'rgba(255,255,255,0.04)'} } } }
     });
   }, 60);
 }

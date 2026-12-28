@@ -308,9 +308,9 @@
       if (!ac || typeof ac.auc !== 'number' || !asOf) { warn('rankings line', 'no AUC or date in fdrs_validation'); return; }
       var against = 'the IPC/CH and FEWS NET crisis classifications' + (ac.n_crisis && ac.n_total ? ' (' + ac.n_crisis + ' of ' + ac.n_total + ' countries in crisis)' : '');
       box.textContent = '';
-      box.appendChild(document.createTextNode('Validation: ROC-AUC '));
+      box.appendChild(document.createTextNode('How well it matches real crises: given one country in crisis and one that is not, the score without current events ranks the one in crisis higher ' + Math.round(ac.auc * 100) + '% of the time (ROC-AUC '));
       box.appendChild(el('span', 'fsn-num', ac.auc.toFixed(2)));
-      box.appendChild(document.createTextNode(' for the structural score against ' + against + ', as of ' + asOf + '. A same-time check, not a backtest. '));
+      box.appendChild(document.createTextNode('). Checked against ' + against + ' on ' + asOf + '. This compares today with today; it does not test whether the score predicts a crisis. '));
       var a = tabLink('methodology', 'rk-val-link', 'Methodology: how the score is built and how it is checked');
       a.textContent = 'Methodology';
       box.appendChild(a);
