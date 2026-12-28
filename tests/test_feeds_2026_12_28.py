@@ -53,7 +53,8 @@ why = {"enso_price_analogs.json": "FPMA served no CPI-deflated prices for any an
        "enso_price_counterfactual.json": "FPMA served real prices for 0 of the 8 committed series",
        "enso_price_risk.json": "refresh failed: TypeError: x"}
 run_all.stored = lambda f: {"_meta": {"kept_last_good": {"reason": why[f]}}} if f in why else None
+why["enso_price_outlook.json"] = "refresh failed: NoAnswer: GET https://fpma.fao.org/giews/v4/x failed after 5 attempts: 504"
 labels = [s[0] for s in run_all.STEPS if s[2] in why]
-assert len(run_all._same_source(labels, "FPMA ")) == 2 and run_all._same_source([], "FPMA ") == []
+assert len(labels) == 4 and len(run_all._fpma_down(labels)) == 3 and run_all._fpma_down([]) == []
 run_all.stored = real
 print("ok: flood holes, rain fallback, one source one failure")

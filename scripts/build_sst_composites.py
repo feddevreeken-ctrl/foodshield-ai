@@ -74,7 +74,6 @@ import sst_rain_spi  # noqa: E402  (rain_spi: the same seasons on the site's 3-m
 ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap"
 DS = "nceiErsstv5_LonPM180"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
-PRECL_FILE = "https://downloads.psl.noaa.gov/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
 PRECL_DAP = "https://psl.noaa.gov/thredds/dodsC/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
 PRECL_FILE = "https://downloads.psl.noaa.gov/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"   # the same record as one 16 MB NetCDF-4 file
 # The archive CoastWatch copies: one file per month, so its listing names the newest ERSST v5 month.
@@ -263,7 +262,7 @@ def _precl_path() -> Path:
         if not (path.exists() and path.stat().st_size > 1_000_000):
             _fetch_precl(int(path.name.split("_")[2][:-1]), path)
         return path
-    except RuntimeError as e:
+    except (RuntimeError, ValueError, struct.error) as e:   # the last two: a page or a cut-off reply instead of data
         print(f"[warn] PSL THREDDS: {str(e)[:200]}; reading PSL's download host")
     try:
         return _download_precl()
@@ -528,7 +527,7 @@ def rain_checks(payload: dict, ckey: str = "very_strong") -> list[str]:
 
 def _write(payload: dict) -> Path:
     path = write_json("sst_composites.json", payload,
-                      source="NOAA NCEI ERSST v5 via CoastWatch ERDDAP; NOAA PSL PREC/L via PSL THREDDS; "
+                      source="NOAA NCEI ERSST v5 via CoastWatch ERDDAP; NOAA PSL PREC/L via NOAA PSL; "
                              "NOAA CPC ONI",
                       notes=("Average observed sea-surface temperature anomaly (ERSST v5, 2-degree) and "
                              "land rain change (PREC/L, 2.5-degree) of past El Niño winters by CPC "
@@ -569,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     wdir.mkdir(exist_ok=True)
     for label, wp in winter_maps.items():
         wpath = write_json(f"{WINTER_DIR}/{label}.json", wp,
-                           source="NOAA NCEI ERSST v5 via CoastWatch ERDDAP; NOAA PSL PREC/L via PSL THREDDS",
+                           source="NOAA NCEI ERSST v5 via CoastWatch ERDDAP; NOAA PSL PREC/L via NOAA PSL",
                            notes=(f"Observed sea-surface temperature anomaly and land rain change in the "
                                   f"{label} El Niño winter, by season, against 1991-2020. Same grids as "
                                   "sst_composites.json."),

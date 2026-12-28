@@ -360,12 +360,13 @@ STEPS = [
 FAIL_THRESHOLD = 4
 
 
-def _same_source(failed_labels, prefix):
-    """The failed steps whose output is on its last good copy for a reason that starts with `prefix`."""
+def _fpma_down(failed_labels):
+    """The failed steps whose output is on its last good copy because FPMA had no usable prices or gave no answer at all."""
     def why(filename):
         mark = ((stored(filename) or {}).get("_meta") or {}).get("kept_last_good")
         return str(mark.get("reason") or "") if isinstance(mark, dict) else ""
-    return [s[0] for s in STEPS if s[0] in failed_labels and why(s[2]).startswith(prefix)]
+    return [s[0] for s in STEPS if s[0] in failed_labels
+            and why(s[2]).startswith(("FPMA ", "refresh failed: NoAnswer: GET https://fpma.fao.org/"))]
 
 
 # Feeds that legitimately ship an empty payload — key-gated or upstream-blocked —
@@ -588,7 +589,7 @@ def main():
         print(f"!!! consistency check could not run: {type(e).__name__}: {e}")
     # One service that is down is one failure, however many files read it. 27 Dec 2026: an empty FPMA answer failed four price files
     # and turned an otherwise complete run red. Only a kept file whose own marker names FPMA is grouped; a crash still counts on its own.
-    fpma = _same_source(failed_labels, "FPMA ")
+    fpma = _fpma_down([x for x in failed_labels if x not in skipped_labels])   # a skipped step carries an older marker
     if len(fpma) > 1:
         failures -= len(fpma) - 1
         print(f"=== FAO FPMA gave no usable prices; counted as one failure: {fpma}")

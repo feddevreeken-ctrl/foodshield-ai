@@ -429,7 +429,7 @@ def main():
     shots, got = FC.recent(crop, d0, end) if boxes else ({}, {"newest_failed": 0, "newest_needed": 0, "asked": 0, "read": 0, "blank": 0, "needed": 0})
     if got["asked"] - got["read"] > 0.1 * max(20, got["asked"]):      # the older days count too: a run cut short must not read as dry
         keep_last_good("flood_hotspots.json", f"{got['asked'] - got['read']} of {got['asked']} zoom-8 flood tiles not read")
-    if got["blank"] > 0.1 * got["needed"]:
+    if got["blank"] > 0.02 * got["needed"]:
         keep_last_good("flood_hotspots.json", f"NASA has no picture yet for {got['blank']} of {got['needed']} zoom-8 flood tiles")
     if got["newest_failed"] > 0.05 * max(1, got["newest_needed"]):
         keep_last_good("flood_hotspots.json", f"{got['newest_failed']} of {got['newest_needed']} zoom-8 flood tiles failed for {day}")
@@ -475,7 +475,7 @@ def main():
                "cloud_regions: no water seen, but in none of the pictures_looked (15 days) was over half of the box free of cloud. unscanned_regions: skipped for winter snow or failed. "
                "largest_waters: the areas with most flood_px in the newest picture, with the nearest town; in or outside cropland. flood_px and water_px count all water in the box, with rivers and wetlands."),
     )
-    print(f"  [floods] {time.monotonic() - t0:.0f} s, scan {t_scan:.0f} s; {len(boxes)} boxes, {len(crop)} land tiles, {got['read']} of {got['asked']} new flood tiles, {len(ask)} boxes compared")
+    print(f"  [floods] {time.monotonic() - t0:.0f} s, scan {t_scan:.0f} s; {len(boxes)} boxes, {len(crop)} land tiles, {got['read']} of {got['asked']} new flood tiles answered ({got['blank']} without a picture), {len(ask)} boxes compared")
 
 
 if __name__ == "__main__":
