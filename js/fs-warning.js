@@ -469,7 +469,7 @@
   var SHOCK = { watch: 0, monitor: 0, warning: 0.10, alert: 0.20 };
   if (typeof SCENARIO_PRESETS !== 'undefined' && Array.isArray(SCENARIO_PRESETS) && !SCENARIO_PRESETS.some(function (p) { return p.id === 'ew-today'; })) {
     SCENARIO_PRESETS.unshift({ id: 'ew-today', label: "Start from today's warnings", eyebrow: 'Early warning · illustrative',
-      meta: 'Warning -10% · Alert -20% production, an assumption you can edit', shocks: { drought: 0 }, params: {} });
+      meta: 'production -10% at Warning, -20% at Alert, an assumption you can edit', shocks: { drought: 0 }, params: {} });
   }
   function note(html) {
     var r = document.getElementById('scn-results'), n = document.getElementById('scn-ew-note');
@@ -522,10 +522,9 @@
         orig.call(this, 'ew-today');
         var list = rows.map(function (r) { return '<li><b>' + esc(r.level === 'alert' ? 'Alert' : 'Warning') + '</b> ' + esc(r.crop_label || r.crop) + ', ' + esc(r.area || '') + ' (' + esc(r.country || r.iso) + ')</li>'; }).join('');
         var per = isos.map(function (k) { return esc(typeof _scnCountryName === 'function' ? _scnCountryName(k) : k) + ' -' + Math.round(lvl[k] * 100) + '%'; }).join(', ');
-        note('<b>Seeded from ' + rows.length + ' early-warning row' + (rows.length > 1 ? 's' : '') + ', as of ' + esc(fmtDate(d.as_of || '')) + '.</b> ' +
-          'Production shock sizes are an <b>illustrative assumption</b>, not a forecast: Early sign 0, Warning -10%, Alert -20%. ' +
-          'Runs as the "Domestic drought" shock on these countries only, each at its highest level: ' + per + '. All other countries are unaffected (trade spillovers out of scope). ' +
-          'The slider sets the largest shock (' + Math.round(size * 100) + '%); the others keep their ratio to it.<ul>' + list + '</ul>');
+        note('<b>Based on ' + rows.length + ' early-warning row' + (rows.length > 1 ? 's' : '') + ' of ' + esc(fmtDate(d.as_of || '')) + '.</b> ' +
+          'The loss sizes are <b>our assumption</b>, not a forecast: Warning -10%, Alert -20%. Each country gets its highest level: ' + per + '. ' +
+          'Other countries stay as they are, because effects through trade are not counted. The slider sets the largest loss (' + Math.round(size * 100) + '%) and the others move with it.<ul>' + list + '</ul>');
       });
     };
   }

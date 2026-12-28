@@ -181,7 +181,7 @@
     var short = m.importers.map(function (b) { return b.iso; }), ok = m.suppliers.filter(function (s) { return !s.risky && short.indexOf(s.iso) < 0; }), t = ok.reduce(function (a, s) { return a + s.t; }, 0);
     if (!(m.gap > 0)) return '';
     if (!t) return 'Every other large seller is at Raised risk or higher, or runs short itself.';
-    return (ok.length === 1 ? cap(cname(ok[0].iso)) + ' is the only other large seller that is not at Raised risk or higher and does not run short itself. It exports ' : ok.length + ' other large sellers are not at Raised risk or higher and do not run short themselves. Together they export ') + mt(t) + ' a year. The gap is ' + pc(100 * m.gap / t) + ' of that.';
+    return (ok.length === 1 ? 'Only ' + cname(ok[0].iso) + ' has no crop at Raised risk or above and does not run short itself. It exports ' : ok.length + ' large sellers have no crop at Raised risk or above and do not run short themselves. Together they export ') + mt(t) + ' a year. Filling the gap would take ' + pc(100 * m.gap / t) + ' of that.';
   }
 
   function fill(m) {
