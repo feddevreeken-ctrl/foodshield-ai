@@ -28758,7 +28758,7 @@ function openPanel(c, skipDrilldown) {
     const all = h ? Object.keys(h).filter(d => h[d] && typeof h[d].fdrs === 'number').sort() : [];
     const m = all.length ? h[all[all.length - 1]].method : undefined;
     /* A change is a change in the country only when it spans two weeks on one method and one set of inputs: reserves and import shares were corrected on 26 Dec 2026. */
-    const ds = m ? all.filter(d => h[d].method === m && d >= '2026-12-26') : [];
+    const ds = m ? all.filter(d => h[d].method === m && d >= '2026-12-27') : [];
     const deltaEl0 = document.getElementById('sp-delta');
     if (ds.length < 14) { if (deltaEl0) deltaEl0.innerHTML = ''; return; }
     const delta = h[ds[ds.length - 1]].fdrs - h[ds[0]].fdrs;
@@ -30213,7 +30213,7 @@ function fsTrendMini(iso){
      structural score, and the title says which, so the arrow is not read against the displayed number beside it. */
   const allDs0 = Object.keys(h).sort(), lastM = allDs0.length ? (h[allDs0[allDs0.length - 1]] || {}).method : undefined;
   /* Same scoring method only (entries carry `method` from 2026-09-25); older entries sit on earlier methods. */
-  const allDs = lastM ? allDs0.filter(d => h[d] && h[d].method === lastM && d >= '2026-12-26') : [];   // inputs were corrected on 26 Dec 2026
+  const allDs = lastM ? allDs0.filter(d => h[d] && h[d].method === lastM && d >= '2026-12-27') : [];   // inputs were corrected on 26 Dec 2026
   const shownDs = allDs.filter(d => h[d] && typeof h[d].displayed === 'number');
   const key = shownDs.length >= 2 ? 'displayed' : 'fdrs';
   const ds = key === 'displayed' ? shownDs : allDs.filter(d => h[d] && typeof h[d].fdrs === 'number');
@@ -39551,7 +39551,7 @@ function fdrsRecord(c) {
   if (!h) return [];
   return Object.keys(h).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().map(d => {
     const e = h[d] || {};
-    return { date: d, structural: typeof e.structural === 'number' ? e.structural : e.fdrs, displayed: typeof e.displayed === 'number' ? e.displayed : null, method: (e.method || 'earlier') + (d < '2026-12-26' ? '-before-input-fix' : '') };   // reserves and import shares were corrected on 26 Dec 2026: a step there is ours, not the country's
+    return { date: d, structural: typeof e.structural === 'number' ? e.structural : e.fdrs, displayed: typeof e.displayed === 'number' ? e.displayed : null, method: (e.method || 'earlier') + (d < '2026-12-27' ? '-before-input-fix' : '') };   // reserves and import shares were corrected during 26 Dec 2026, so 27 Dec is the first clean day: a step there is ours, not the country's
   }).filter(r => typeof r.structural === 'number');
 }
 
