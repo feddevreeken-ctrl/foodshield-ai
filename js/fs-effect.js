@@ -244,7 +244,7 @@
     }
     if (o.flagged && cr && cr.share_of_national != null) {
       var sh = Math.round(cr.share_of_national), all = e.flagged_share_pct, more = Math.max(0, regionsOf(x).length - 1);
-      add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other flagged area' : 'the ' + more + ' other flagged areas') + ' it is ' + all + '%.' : '') +
+      add('How big an area', esc(cr.place || cr.area) + ' has <b>' + (sh < 1 ? 'under 1' : sh) + '%</b> of ' + esc(poss(x.iso)) + ' ' + esc(crop) + ' area.' + (more && all > sh ? ' With ' + (more === 1 ? 'the other area at Early sign or higher' : 'the ' + more + ' other areas at Early sign or higher') + ' it is ' + all + '%.' : '') +
         '<span class="fe-m fe-2 is-' + esc(level) + '" aria-hidden="true">' + (more && all > sh ? '<u style="width:' + Math.min(100, all) + '%"></u>' : '') + '<i style="width:' + Math.max(1, sh) + '%"></i></span>',
         out && out.t && e.flagged_t ? 'About ' + mt(e.flagged_t) + ' of a national harvest of ' + mt(out.t) + (out.years ? ' (FAOSTAT, ' + out.years[0] + '-' + out.years[1] + ')' : '') + '.' + (out.world_pct >= 1 ? ' The country grows ' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '% of the world\'s ' + esc(grown) + '.' : '') : '');
     } else if (out && out.t) add('How big', cname(x.iso) + ' grows ' + mt(out.t) + (x.crop === 'rice' ? ' of rough rice' : '') + ' a year, ' + (out.world_pct >= 1 ? '<b>' + (out.world_pct >= 10 ? Math.round(out.world_pct) : out.world_pct.toFixed(1)) + '%</b>' : 'under 1%') + ' of the world\'s ' + esc(grown) + '.');
@@ -302,7 +302,7 @@
   function item(x, o) {
     var r = window.FSCrop && FSCrop.region(x.driver), e = x.effect, crop = x.crop_label || x.crop;
     var head = (o.hideCrop ? '' : (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(x.crop, cap(crop)) : esc(cap(crop)))) + (o.hideCountry ? '' : (o.hideCrop ? '' : ', ') + clink(x.iso));
-    var pl = r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '<br>' + e.flagged_share_pct + '% of the national crop area is flagged' : '') + above(x) : '';
+    var pl = r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>' + (e.flagged_share_pct ? '<br>' + e.flagged_share_pct + '% of the national crop area is at Early sign or higher' : '') + above(x) : '';
     return '<li class="fe-row is-' + esc(x.level) + '"><div class="fe-c fe-who"><span class="fe-lv">' + icon(x.level) + esc(word(x.level)) + '</span><h4>' + head + '</h4>' + (o.note ? o.note(x) : '') + (rowChance(x, o.mark) ? '<p class="fe-chr">' + rowChance(x, o.mark) + '</p>' : '') + '<p class="fe-s">' + pl + '</p></div>' +
       '<div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div>' +
       '<div class="fe-c" data-l="What it can do to the harvest"><span class="fe-sr">What it can do to the harvest: </span>' + record(e, x.level) + '</div><div class="fe-c" data-l="When"><span class="fe-sr">When: </span>' + strip(x) + '</div><div class="fe-c" data-l="Who buys it"><span class="fe-sr">Who buys it: </span>' + ((o.trade && o.trade(x)) || trade(x)) + also(x.iso, x.crop) + '</div></li>';
@@ -334,7 +334,7 @@
     var r = window.FSCrop && FSCrop.region(x.driver), e = x.effect, crop = cap(x.crop_label || x.crop);
     var sh = e.flagged_share_pct;
     return '<li class="fe-row fe-br is-' + esc(x.level) + '"><div class="fe-c fe-who"><h4>' + icon(x.level, 16) + '<b>' + (window.FSCrop && FSCrop.cropLink ? FSCrop.cropLink(x.crop, crop) : esc(crop)) + (o.hideCountry ? '' : ', ' + clink(x.iso)) + '</b> <span>' + esc(word(x.level)) + '</span></h4>' + (o.note ? o.note(x) : '') +
-      (sh ? '<p class="fe-ar">' + meter(sh, null, 100, x.level) + '<span><b>' + sh + '%</b> of the national crop area is flagged</span></p>' : '') +
+      (sh ? '<p class="fe-ar">' + meter(sh, null, 100, x.level) + '<span><b>' + sh + '%</b> of the national crop area is at Early sign or higher</span></p>' : '') +
       '<p class="fe-s">' + (r ? '<a href="/?tab=map&amp;region=' + encodeURIComponent(r.id) + '" data-satgo="' + esc(r.id) + '">' + esc(r.place || r.area) + '</a>: ' : '') + esc(measured(x).replace(/\s*\((SPI|VHI)[^)]*\)/g, '').replace(/^./, function (c) { return r ? c.toLowerCase() : c; })) + above(x) + '</p></div>' +
       '<div class="fe-c">' + outcome(x) + picture(x) + '</div><div class="fe-c">' + strip(x) + '</div>' +
       '<details class="fe-fold"><summary>Cause, past harvests and buyers<span class="fe-sr"> of ' + esc(crop) + '</span></summary><div class="fe-fb is-3"><div class="fe-c" data-l="Why">' + (cause(x) ? '<p class="fe-why">' + esc(cause(x)) + '</p>' : '') + '<p class="fe-s">' + esc(measured(x)) + '</p></div><div class="fe-c" data-l="Past harvests">' + record(e, x.level) + '</div><div class="fe-c" data-l="Who buys it">' + ((o.trade && o.trade(x)) || trade(x)) + also(x.iso, x.crop) + '</div></div></details></li>';

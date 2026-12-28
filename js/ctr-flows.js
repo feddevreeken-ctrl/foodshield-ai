@@ -97,7 +97,7 @@
     /* The level of the whole crop there, as in "What could interrupt it"; the level of one region only where the crop as a whole has none. */
     var n = window.FSEffect && FSEffect.flagged ? FSEffect.flagged(function (x) { return x.iso === p.iso && FSCrop.commodityKey(x.crop) === r.key; })[0] : null, lv = n ? n.level : w ? w.level || 'watch' : '';
     if (!lv && !m) return null;
-    var t = [n ? cap((FSCrop.word || {})[lv] || lv) + (n.effect.flagged_share_pct ? ', ' + n.effect.flagged_share_pct + '% of its crop area flagged' : '') : w ? cap((FSCrop.word || {})[lv] || lv) + (w.area ? ' in ' : ': ') + String(w.area || w.reason || 'weather').replace(/\s*\(.*$/, '') : '', m ? m.measure || 'export measure' : ''].filter(Boolean).join('; ');
+    var t = [n ? cap((FSCrop.word || {})[lv] || lv) + (n.effect.flagged_share_pct ? ', ' + n.effect.flagged_share_pct + '% of its crop area at Early sign or higher' : '') : w ? cap((FSCrop.word || {})[lv] || lv) + (w.area ? ' in ' : ': ') + String(w.area || w.reason || 'weather').replace(/\s*\(.*$/, '') : '', m ? m.measure || 'export measure' : ''].filter(Boolean).join('; ');
     return { measure: !!m, lv: lv, text: cap(t), mark: (lv && window.FSWarnMap ? FSWarnMap.icon(lv, 13) : '') + (m && typeof distIconSVG === 'function' ? '<i class="fb-xm">' + distIconSVG('restriction', 13) + '</i>' : '') };
   }
   var kt = function (t) { return window.FSTrade ? FSTrade.kt(t) : (Math.round(t / 1000) * 1000).toLocaleString('en-GB') + ' MT'; };
