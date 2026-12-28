@@ -128,7 +128,7 @@
   }
 
   function sentence(m, x) {
-    var place = (/^(United|Netherlands|Philippines|Dominican)/.test(cname(m.iso)) ? 'the ' : '') + cname(m.iso), product = PRODUCT[m.crop] || cropWord(x), b = function (s) { return '<b>' + esc(s) + '</b>'; };
+    var the = function (n) { return (/^(United|Netherlands|Philippines|Dominican)/.test(n) ? 'the ' : '') + n; }, place = the(cname(m.iso)), product = PRODUCT[m.crop] || cropWord(x), b = function (s) { return '<b>' + esc(s) + '</b>'; }, and = '';
     var head = 'A ' + b(m.pct + '%') + ' smaller ' + esc(one(cropWord(x))) + ' harvest in ' + esc(place);
     var s;
     if (m.pct === 0) return head + ' leaves no gap.';
@@ -145,29 +145,29 @@
       s = head + ' is about ' + b(mt(m.loss)) + ' less, or ' + b(pc(100 * m.gap / m.exports)) + ' of its exports.';
     }
     var top = m.importers[0];
-    if (top && top.missing != null) s += ' ' + esc(cname(top.iso)) + ' would have to find ' + b(mt(top.missing)) + ' elsewhere' + (top.share != null ? ', ' + b(pc(top.share)) + ' of its imports' : '') + '.';
-    return s;
+    if (top && top.missing != null) and = esc(cap(the(cname(top.iso)))) + ' would have to find ' + b(mt(top.missing)) + ' elsewhere' + (top.share != null ? ', ' + b(pc(top.share)) + ' of its imports' : '') + '.';
+    return s + (and ? '<span>' + and + '</span>' : '');
   }
 
-  function table(head, rows, cls) {
-    return '<table class="' + cls + '"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td data-l="' + esc(head[i]) + '">' : '<th scope="row">') + c + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  /* rows: arrays of cells, or { iso, cells } where the row belongs to a buyer drawn on the map. */
+  function table(head, rows, cls, label) {
+    return '<table class="' + cls + '" aria-label="' + esc(label) + '"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr' + (r.iso ? ' data-iso="' + esc(r.iso) + '"' : '') + '>' + (r.cells || r).map(function (c, i) { return (i ? '<td data-l="' + esc(head[i]) + '">' : '<th scope="row">') + c + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
 
   function short(m) {
     if (!m.importers.length) return '<p class="gap-s">No buyers of this exporter are on file.</p>';
     var max = Math.max.apply(null, m.importers.map(function (x) { return x.missing || 0; }));
-    var head = ['Buyer', 'Missing', 'Share of its imports'].concat(m.psdCovers ? ['Stocks cover'] : [], ['Missing, scenario']);
+    var head = ['Buyer', 'Missing', 'Of its imports'].concat(m.psdCovers ? ['Stocks cover'] : []);
     var rows = m.importers.map(function (x) {
-      var r = [clink(x.iso), x.missing == null ? none : esc(mt(x.missing)), x.share == null ? none : pc(x.share)];
+      var r = [clink(x.iso), x.missing == null ? none : esc(mt(x.missing)) + (x.missing > 0 && max > 0 ? '<i class="gap-bar" aria-hidden="true" style="width:' + Math.max(2, 100 * x.missing / max).toFixed(1) + '%"></i>' : ''), x.share == null ? none : pc(x.share)];
       if (m.psdCovers) r.push(x.days == null ? none : x.days + ' days <span class="gap-none">(' + esc(x.year) + ')</span>');
-      r.push(x.missing > 0 && max > 0 ? '<i class="gap-bar" aria-hidden="true" style="width:' + Math.max(1, 100 * x.missing / max).toFixed(1) + '%"></i>' : '');
-      return r;
+      return { iso: x.iso, cells: r };
     });
     var notes = [];
-    if (m.listed != null && m.gap > 0) notes.push('These buyers take ' + pc(100 * m.listed / m.gap) + ' of the gap. The rest is spread over other buyers.');
-    if (!m.psdCovers) notes.push('USDA PSD has no stocks for this product here, so stocks cover is left out.');
-    return table(head, rows, 'gap-short') + (notes.length ? '<p class="gap-s">' + esc(notes.join(' ')) + '</p>' : '');
+    if (m.listed != null && m.gap > 0) notes.push('These buyers take ' + pc(100 * m.listed / m.gap) + ' of the gap; the rest is spread over others.');
+    if (!m.psdCovers) notes.push('USDA has no stock figures for this product.');
+    return table(head, rows, 'gap-short', 'Who runs short') + (notes.length ? '<p class="gap-s">' + esc(notes.join(' ')) + '</p>' : '');
   }
 
   function level(s) {
@@ -176,21 +176,28 @@
     return '<span class="gap-lv">' + (LV[s.level] && window.FSEffect ? FSEffect.icon(s.level, 13) : '') + esc(w) + '</span>';
   }
 
+  /* What the gap means against the sellers whose own crop is not in trouble. */
+  function room(m) {
+    var short = m.importers.map(function (b) { return b.iso; }), ok = m.suppliers.filter(function (s) { return !s.risky && short.indexOf(s.iso) < 0; }), t = ok.reduce(function (a, s) { return a + s.t; }, 0);
+    if (!(m.gap > 0)) return '';
+    if (!t) return 'Every other large seller is at Raised risk or higher, or runs short itself.';
+    return (ok.length === 1 ? cap(cname(ok[0].iso)) + ' is the only other large seller that is not at Raised risk or higher and does not run short itself. It exports ' : ok.length + ' other large sellers are not at Raised risk or higher and do not run short themselves. Together they export ') + mt(t) + ' a year. The gap is ' + pc(100 * m.gap / t) + ' of that.';
+  }
+
   function fill(m) {
     if (!m.suppliers.length) return '<p class="gap-s">No other exporters are on file for this product.</p>';
     var rows = m.suppliers.map(function (s) {
       var r = s.row, t = (r && r.effect && r.effect.timing) || null, name = clink(s.iso);
+      if (m.importers.some(function (b) { return b.iso === s.iso; })) name += '<span class="gap-why">Also buys from ' + esc(cname(m.iso)) + ' and runs short itself.</span>';
       if (s.risky) {
         var why = dash(r.cause || (window.FSEffect ? FSEffect.measured(r) : '')).replace(/\.$/, '');
-        name += '<span class="gap-why">Its own crop is at ' + esc(FSCropWord(s.level)) + (why ? ' (' + esc(why) + ')' : '') + ', so it may have less to sell.</span>';
+        name += '<span class="gap-why">May have less to sell' + (why ? ': ' + esc(why.charAt(0).toLowerCase() + why.slice(1)) : '') + '.</span>';
       }
-      var months = !t ? null : t.months === 0 ? 'on now' : t.months > 0 ? t.months + (t.months === 1 ? ' month' : ' months') : null;
+      var months = !t ? null : t.months === 0 ? 'on now' : t.months > 0 ? 'in ' + t.months + (t.months === 1 ? ' month' : ' months') : null;
       var next = r && r.next_harvest ? esc(dash(r.next_harvest)) : null;
-      return [name, esc(mt(s.t)) + ' <span class="gap-none">(' + pc(s.world) + ' of world)</span>', level(s), next || none,
-        months || (next === 'all year' ? 'all year' : none), s.extra == null ? none : pc(s.extra)];
+      return [name, esc(mt(s.t)) + ' <span class="gap-none">(' + pc(s.world) + ' of world)</span>', s.extra == null ? none : pc(s.extra), level(s), next ? next + (months ? ', ' + months : '') : months || none];
     });
-    return table(['Exporter', 'Exports', 'Crop now', 'Next harvest', 'Time to it', 'Extra needed'], rows, 'gap-fill') +
-      '<p class="gap-s">Extra needed: the gap as a share of that exporter\'s own exports.</p>';
+    return table(['Seller', 'Exports a year', 'Gap as share of its exports', 'Its crop now', 'Next harvest'], rows, 'gap-fill', 'Who could fill it');
   }
   function FSCropWord(l) { return (window.FSCrop && FSCrop.word[l]) || l; }
 
@@ -209,9 +216,11 @@
   }
 
   function readHash() {
+    if (!window.location) return null;   // the node test
     var h = /[#&]gap=([A-Z0-9]{2,4})-([a-z_]+)(?:-(\d{1,2})-([xs]))?/.exec(String(window.location.hash || ''));
     return h ? { iso: h[1], crop: h[2], pct: h[3] == null ? null : Math.min(60, +h[3]), mode: h[4] || 'x' } : null;
   }
+  var asked = readHash();   // the page rewrites its own address while it starts and drops the hash, so a link's harvest is read here
   function writeHash(s) {
     try { history.replaceState(history.state, '', location.pathname + location.search + '#gap=' + s.iso + '-' + s.crop + '-' + s.pct + '-' + s.mode); } catch (e) {}
   }
@@ -220,9 +229,9 @@
     var o = options(), all = o.flagged.concat(o.other);
     var body = root.querySelector('.gap-body');
     if (!all.length) { body.innerHTML = '<p class="gap-s">No harvest with exports is on file.</p>'; return; }
-    var want = readHash(), x = want && all.filter(function (r) { return r.iso === want.iso && r.crop === want.crop; })[0];
+    var want = readHash() || asked, x = want && all.filter(function (r) { return r.iso === want.iso && r.crop === want.crop; })[0];
     var sel = x ? want : { iso: (x = all[0]).iso, crop: x.crop, pct: defaultPct(x), mode: 'x' };
-    if (sel.pct == null) sel.pct = defaultPct(x);
+    asked = null; if (sel.pct == null) sel.pct = defaultPct(x);
     var opt = function (r) {
       var i = all.indexOf(r);
       return '<option value="' + i + '"' + (r === x ? ' selected' : '') + '>' + esc(cap(cropWord(r)) + ', ' + cname(r.iso) + (LV[r.level] ? ' (' + FSCropWord(r.level) + ')' : '')) + '</option>';
@@ -230,10 +239,10 @@
     var group = function (label, rows) { return rows.length ? '<optgroup label="' + label + '">' + rows.map(opt).join('') + '</optgroup>' : ''; };
     body.innerHTML = '<div class="gap-ctl"><div class="gap-f"><label for="gap-h">Harvest</label><select id="gap-h">' + group('Flagged now', o.flagged) + group('Not flagged', o.other) + '</select></div>' +
       '<div class="gap-f"><label for="gap-p">Harvest falls by <output id="gap-pv" for="gap-p"></output></label><input id="gap-p" type="range" min="0" max="60" step="1"><div class="gap-pre"></div></div>' +
-      '<fieldset class="gap-f"><legend>What gives first</legend><label><input type="radio" name="gap-m" value="x"> Exports take the whole loss</label><label><input type="radio" name="gap-m" value="s"> Exports and home use share it</label><p class="gap-s gap-same"></p></fieldset></div>' +
+      '<fieldset class="gap-f"><legend>What gives first</legend><div class="gap-seg"><label><input type="radio" name="gap-m" value="x"><span>Exports take it all</span></label><label><input type="radio" name="gap-m" value="s"><span>Shared with home use</span></label></div><p class="gap-s gap-same"></p></fieldset></div>' +
       '<p class="gap-say" aria-live="polite"></p>' +
-      '<h3>Who runs short</h3><div class="gap-r1"></div>' +
-      '<h3>Who could fill it</h3><p class="gap-s">Spare supply is unknown. Exports are last year\'s total, not spare volume.</p><div class="gap-r2"></div>' +
+      '<div class="gap-two"><figure class="gap-fig"><div class="gap-map"></div><figcaption></figcaption></figure><div><h3>Who runs short</h3><div class="gap-r1"></div></div></div>' +
+      '<h3>Who could fill it</h3><p class="gap-room"></p><div class="gap-r2"></div><p class="gap-s gap-src"></p>' +
       '<details class="gap-how"><summary>How this is worked out</summary><div></div></details>';
     var q = function (s) { return body.querySelector(s); };
     var range = q('#gap-p'), radios = body.querySelectorAll('input[name="gap-m"]'), say = q('.gap-say');
@@ -244,6 +253,10 @@
       say.innerHTML = sentence(m, x);
       q('.gap-r1').innerHTML = short(m);
       q('.gap-r2').innerHTML = fill(m);
+      q('.gap-room').textContent = room(m);
+      q('.gap-src').textContent = 'Spare supply is unknown: these are ' + (m.year ? m.year + ' ' : '') + 'export totals, FAOSTAT trade matrix. Crop levels: FoodShield crop signals' + (x.as_of ? ', ' + (typeof _cnDate === 'function' ? _cnDate(x.as_of) : x.as_of) : '') + '.';
+      q('figcaption').innerHTML = '<span><svg width="30" height="8" aria-hidden="true"><path class="gm-arc" d="M1 4H29" stroke-width="3" stroke-dasharray="6 4"/></svg>Missing volume in this scenario, thicker is more</span><span><i class="gm-k"></i>Other large sellers</span>';
+      if (window.FSGapMap) FSGapMap.draw(q('.gap-map'), m, x);
       q('.gap-how div').innerHTML = method(m);
       q('.gap-same').textContent = m.converted ? 'Both give the same number here: ' + OTHER_FORM[sel.crop] + '.' : '';
       Array.prototype.forEach.call(body.querySelectorAll('.gap-pre button'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === sel.pct)); });
@@ -252,7 +265,7 @@
       var p = presets(x), h = '';
       var btn = function (label, v) { return '<button type="button" data-v="' + Math.min(60, v) + '">' + label + ' (-' + v + '%' + (v > 60 ? ', slider stops at 60%' : '') + ')</button>'; };
       if (p) h = btn('Average weak season', p.avg) + (p.worst ? btn('Worst weak season', p.worst) : '');
-      else h = '<p class="gap-s">No proven loss for this crop and country: the size is your own assumption.</p>';
+      else h = '<p class="gap-s">No past loss is proven here, so the size is your assumption.</p>';
       q('.gap-pre').innerHTML = h;
       range.value = sel.pct;
       Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === sel.mode; });
@@ -273,31 +286,40 @@
       sel.pct = +b.getAttribute('data-v'); range.value = sel.pct; changed();
     });
     Array.prototype.forEach.call(radios, function (r) { r.addEventListener('change', function () { sel.mode = r.value; changed(); }); });
+    if (window.FSGapMap) ['mouseover', 'focusin', 'mouseleave', 'focusout'].forEach(function (k) {
+      q('.gap-two').addEventListener(k, function (ev) { var n = /over|in$/.test(k) && ev.target.closest('[data-iso]'); FSGapMap.focus(q('.gap-two'), n ? n.getAttribute('data-iso') : null); });
+    });
     controls(); update();
   }
 
   function css() {
     if (document.getElementById('fs-gap-css')) return;
     var st = document.createElement('style'); st.id = 'fs-gap-css';
-    st.textContent = '.gap{color:var(--t1);margin:0 0 26px;font-size:14px;line-height:1.45;min-width:0}.gap h2{margin:0 0 4px;font-size:30px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gap h3{margin:24px 0 6px;font-size:18px;font-weight:600}.gap p{margin:0}' +
-      '.gap .gap-s,.gap .gap-lede{font-size:12px;color:var(--t2)}.gap .gap-lede{font-size:14px}.gap .gap-s{margin:6px 0}' +
-      '.gap-ctl{display:flex;flex-wrap:wrap;gap:16px 36px;margin:16px 0;align-items:flex-start}.gap-f{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 260px;max-width:420px}.gap fieldset.gap-f{border:0;margin:0;padding:0}' +
-      '.gap label,.gap legend{font-size:12px;color:var(--t2);padding:0}.gap fieldset label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--t1);min-height:24px;cursor:pointer}.gap output{color:var(--t1);font-weight:600;font-size:14px}' +
-      '.gap select{width:100%;max-width:100%;background:var(--bg2);color:var(--t1);border:1px solid var(--b3);border-radius:3px;padding:6px 8px;font:inherit}.gap input[type=range]{width:100%;margin:0;accent-color:var(--t1)}.gap input[type=radio]{accent-color:var(--t1);margin:0}' +
-      '.gap-pre{display:flex;flex-wrap:wrap;gap:6px}.gap-pre button{background:transparent;color:var(--t2);border:1px solid var(--b3);border-radius:3px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}.gap-pre button[aria-pressed=true]{color:var(--t1);border-color:var(--t1)}' +
-      '.gap :focus-visible{outline:2px solid var(--accent);outline-offset:2px}.gap p.gap-say{font-size:18px;line-height:1.45;max-width:72ch;margin:6px 0 0}.gap-say b{font-weight:700;font-variant-numeric:tabular-nums}' +
-      '.gap table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.gap th,.gap td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--b1);font-weight:400}.gap thead th{font-size:12px;color:var(--t2);border-bottom-color:var(--b2);text-transform:none;letter-spacing:0}' +
-      '.gap-short th:last-child{width:28%}.gap-fill th:first-child{width:32%}.gap-bar{display:block;box-sizing:border-box;height:11px;margin-top:4px;border:1px dashed var(--t2)}.gap-none{color:var(--t2);font-size:12px}.gap-why{display:block;font-size:12px;color:var(--t2);margin-top:3px;max-width:46ch}.gap-lv{display:inline-flex;gap:6px;align-items:center}' +
-      '.gap-how{margin-top:20px}.gap-how summary{cursor:pointer;padding:8px 0}.gap-how ul{margin:4px 0;padding-left:18px;font-size:12px;color:var(--t2);max-width:90ch}' +
-      '@media(max-width:640px){.gap-f{flex-basis:100%}.gap table,.gap tbody{display:block}.gap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gap tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:11px 0;border-bottom:1px solid var(--b1)}' +
-      '.gap tbody th,.gap tbody td{display:block;border:0;padding:0;min-width:0}.gap tbody th{grid-column:1/-1;width:auto!important;font-weight:600}.gap td::before{content:attr(data-l);display:block;font-size:12px;color:var(--t2)}.gap-short td:last-child{grid-column:1/-1}.gap-short td:last-child::before{content:none}.gap p.gap-say{font-size:18px}}';
+    st.textContent = '.gap{color:var(--t1);margin:0 0 24px;font-size:14px;line-height:1.45;min-width:0}.gap h2{margin:0 0 4px;font-size:30px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gap h3{margin:32px 0 4px;font-size:18px;font-weight:600}.gap p{margin:0}' +
+      '.gap .gap-s{font-size:12px;color:var(--t2);margin:8px 0 0}.gap .gap-lede,.gap .gap-room{font-size:14px;color:var(--t2);max-width:90ch}.gap .gap-room{color:var(--t1);margin-bottom:8px}' +
+      '.gap-ctl{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1.3fr) auto;gap:12px 32px;margin:16px 0 0;padding:12px 16px;background:var(--bg2);border-radius:6px;align-items:start}.gap-f{display:flex;flex-direction:column;gap:6px;min-width:0}.gap fieldset.gap-f{border:0;margin:0;padding:0}' +
+      '.gap label,.gap legend{font-size:12px;color:var(--t2);padding:0}.gap legend{margin-bottom:6px}.gap output{color:var(--t1);font-weight:600;font-size:14px}.gap .gap-ctl .gap-s{margin:0}.gap-same:empty{display:none}.gap-same{max-width:44ch}' +
+      '.gap select{width:100%;height:34px;background:var(--bg1);color:var(--t1);border:1px solid var(--b3);border-radius:3px;padding:0 8px;font:inherit}.gap input[type=range]{width:100%;margin:2px 0;height:18px;accent-color:var(--t1)}' +
+      '.gap-seg{display:flex;border:1px solid var(--b3);border-radius:3px;background:var(--bg1)}.gap-seg label{position:relative;display:block;flex:1;cursor:pointer}.gap-seg label+label{border-left:1px solid var(--b3)}.gap-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.gap-seg span{display:block;padding:7px 12px;font-size:13px;line-height:18px;color:var(--t2);white-space:nowrap;text-align:center}.gap-seg input:checked+span{background:var(--b2);color:var(--t1);font-weight:500}.gap-seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}' +
+      '.gap-pre{display:flex;flex-wrap:wrap;gap:6px}.gap-pre button{background:transparent;color:var(--t2);border:1px solid var(--b3);border-radius:3px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}.gap-pre button:hover{color:var(--t1)}.gap-pre button[aria-pressed=true]{color:var(--t1);border-color:var(--t1)}' +
+      '.gap :focus-visible{outline:2px solid var(--accent);outline-offset:2px}.gap p.gap-say{font-size:24px;font-weight:500;line-height:1.35;letter-spacing:-.01em;max-width:46em;margin:20px 0 0;text-wrap:pretty}.gap-say b{font-weight:600;font-variant-numeric:tabular-nums}.gap-say span{display:block;font-size:16px;font-weight:400;letter-spacing:0;color:var(--t2);margin-top:4px}.gap-say span b{color:var(--t1);font-weight:500}' +
+      '.gap-two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;margin-top:16px;align-items:start}.gap-two h3{margin-top:0}.gap-fig{margin:0;min-width:0}.gap-map{min-height:330px;overflow:hidden;border-radius:6px;background:#0d0d12}.gap-map[hidden]{display:none}.gap-map svg{display:block;max-width:100%;height:auto}.gap-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:12px;color:var(--t2)}.gap-fig figcaption span{display:inline-flex;align-items:center;gap:7px}' +
+      '.gm-land{fill:#1d1d25;stroke:#0d0d12;stroke-width:.5}.gm-sell{fill:#2f3d4b;stroke:#0d0d12;stroke-width:.5}.gm-me{fill:#4b4b58;stroke:var(--t1);stroke-width:.9}.gm-k{width:14px;height:10px;background:#2f3d4b}.gm-arc{fill:none;stroke:var(--t1);opacity:.62}.gm-end{fill:var(--t1)}.gm-lead{stroke:var(--t2);stroke-width:.7}' +
+      '.gap-map text{font:400 12px Geist,sans-serif;fill:var(--t1);paint-order:stroke;stroke:#0d0d12;stroke-width:3.5px;stroke-linejoin:round;font-variant-numeric:tabular-nums}.gap-map text tspan{font-weight:600}.gap-map text.gm-other{fill:#a9c1d8}.gap-map text.gm-own{font-size:14px;font-weight:600}' +
+      '.has-hot :is(.gm-arc,.gm-name,.gm-lead,.gm-end):not(.is-hot){opacity:.2}.gap-two .gm-arc.is-hot{opacity:1;stroke:var(--accent)}.gap-two tr.is-hot{background:var(--bg2)}' +
+      '.gap table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.gap th,.gap td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--b1);font-weight:400}.gap thead th{font-size:12px;color:var(--t2);border-bottom-color:var(--b2);text-transform:none;letter-spacing:0;white-space:nowrap}.gap-fill thead th{white-space:normal}' +
+      '.gap-short :is(th,td){padding-top:6px;padding-bottom:6px}.gap-short td:nth-child(2){width:36%}.gap-fill th:first-child{width:32%}.gap-bar{display:block;box-sizing:border-box;height:0;margin-top:3px;border-top:3px dashed var(--t2)}.gap-none{color:var(--t2);font-size:12px}.gap-why{display:block;font-size:12px;color:var(--t2);margin-top:2px;max-width:52ch}.gap-lv{display:inline-flex;gap:6px;align-items:center}' +
+      '.gap-how{margin-top:12px}.gap-how summary{cursor:pointer;padding:8px 0;color:var(--t2)}.gap-how summary:hover{color:var(--t1)}.gap-how ul{margin:4px 0;padding-left:18px;font-size:12px;color:var(--t2);max-width:90ch}' +
+      '@media(max-width:1000px){.gap-two{grid-template-columns:minmax(0,1fr)}.gap-ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+      '@media(max-width:640px){.gap-ctl{grid-template-columns:minmax(0,1fr)}.gap p.gap-say{font-size:18px}.gap-say span{font-size:14px}.gap-map{min-height:0}.gap-seg span{padding:7px 4px}.gap-fill,.gap-fill tbody{display:block}.gap-fill thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gap-fill tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:11px 0;border-bottom:1px solid var(--b1)}' +
+      '.gap-fill tbody th,.gap-fill tbody td{display:block;border:0;padding:0;min-width:0}.gap-fill tbody th{grid-column:1/-1;width:auto!important;font-weight:600}.gap-fill td::before{content:attr(data-l);display:block;font-size:12px;color:var(--t2)}.gap-short thead th{white-space:normal}.gap-short td:nth-child(2){width:32%}}';
     document.head.appendChild(st);
   }
 
   function render(el) {
     if (!el) return Promise.resolve();
     css();
-    el.innerHTML = '<section class="gap" aria-label="Supply gap"><h2>Supply gap</h2><p class="gap-lede">Pick a flagged harvest, see who runs short and who could fill it.</p><div class="gap-body"><p class="gap-s">Loading crop signals and trade.</p></div></section>';
+    el.innerHTML = '<section class="gap" aria-label="Supply gap"><h2>Supply gap</h2><p class="gap-lede">Pick a harvest and how much of it is lost. See which buyers run short and who else sells the crop. A scenario, not a forecast.</p><div class="gap-body"><p class="gap-s">Loading crop signals and trade.</p></div></section>';
     var root = el.firstChild, fail = function (t) { root.querySelector('.gap-body').innerHTML = '<p class="gap-s">' + esc(t) + ' did not load. Reload to retry.</p>'; };
     var psd = typeof LIVE !== 'undefined' && LIVE.psd && Object.keys(LIVE.psd).length ? Promise.resolve(LIVE.psd)
       : typeof _fetchDataOptional === 'function' ? _fetchDataOptional('usda_psd').then(function (j) { return (j && j.data) || j; }, function () { return null; }) : Promise.resolve(null);
