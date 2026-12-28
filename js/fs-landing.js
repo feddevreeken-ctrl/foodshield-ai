@@ -1,4 +1,4 @@
-/* FoodShield - the landing (2026-12-28, second version). One screen: what the site is, today's answer, and one real harvest at a time
+/* FoodShield - the landing (2026-12-28, second version). A box over the site: what the site is, today's answer, and one real harvest at a time
    on the map with the countries that buy from it.
    Stories are chosen by rule, never by hand: a harvest that sells 10,000 MT or more a year, with a tenth or more of its area at Raised risk
    or higher, whose buyers are on record, and at least three of its largest buyers get a fifth or more of their imports of that crop there.
@@ -92,8 +92,8 @@
       var p = s.B.map(function (b) { return P.home[b.iso]; }).filter(Boolean).concat([P.xy([s.r.lon, s.r.lat])]), xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
       L = Math.min.apply(0, xs); R = Math.max.apply(0, xs); T = Math.min.apply(0, ys); B = Math.max.apply(0, ys);
     }
-    var px = z.small ? 52 : 120, py = z.small ? 40 : 90, k = Math.min((z.W - 2 * px) / Math.max(1, R - L), (z.H - 2 * py) / Math.max(1, B - T));
-    k = Math.max(z.small ? .5 : .8, Math.min(k, all * 3.4));
+    var px = z.small ? 52 : 92, py = z.small ? 40 : 64, k = Math.min((z.W - 2 * px) / Math.max(1, R - L), (z.H - 2 * py) / Math.max(1, B - T));
+    k = Math.max(.5, Math.min(k, all * 3.4));
     return { k: k, x: z.W / 2 - k * (L + R) / 2, y: z.H / 2 - k * (T + B) / 2 };
   }
   function icon(lv) {
