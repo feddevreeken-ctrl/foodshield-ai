@@ -14235,8 +14235,9 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
        critically, its own sourcing/limitations prose in full. -->
   <style id="fs-about-r8">
   /* 2026-12-26: About = what it can and cannot tell you, how a level is set, the country score, sources, maker. Tokens only. */
-  #tab-about h2.editorial-headline { margin: 0 0 14px; max-width: 30ch; text-wrap: balance; }
-  #tab-about .editorial-standfirst { margin: 0 0 12px; }
+  #tab-about h2.editorial-headline { margin: 0 0 8px; max-width: none; text-wrap: balance; }
+  #tab-about .editorial-header { padding: 0 0 4px; margin: 0 0 24px; border: 0; }
+  #tab-about .editorial-standfirst { margin: 0 0 12px; max-width: none; text-wrap: pretty; } #tab-about #ab-story > .ab-lede { max-width: none; margin-bottom: 12px; text-wrap: pretty; } #tab-about .content-page { gap: 8px; }
   #tab-about .editorial-standfirst a { color: var(--accent); }
   @media (max-width: 640px) { #tab-about .viewswitch-btn { padding: 9px 10px; font-size: 14px; } }
   #tab-about .ab-sec { margin: 0 0 32px; }
@@ -14291,6 +14292,53 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about details.ab-fold > summary { cursor: pointer; color: var(--accent); width: fit-content; }
   #tab-about details.ab-fold > summary:hover { color: var(--t1); }
   #tab-about details.ab-fold pre { white-space: pre-wrap; font-family: inherit; font-size: 12px; color: var(--t2); margin: 10px 0 0; max-width: 100ch; }
+  /* 2026-12-28: heading and lede left, the material right. The pictures are drawn by js/fs-about.js. */
+  #tab-about .ab-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 16px 48px; padding-top: 32px; border-top: 1px solid var(--b1); }
+  #tab-about .ab-row > * { min-width: 0; }
+  #tab-about .ab-row > div:last-child > :first-child { margin-top: 0; }
+  #tab-about #ab-know { padding-top: 32px; border-top: 1px solid var(--b1); }
+  #tab-about .ab-allsrc .ab-note { margin: 0 0 16px; } #tab-about .fa-part { display: none; }
+  #tab-about .fa-map { min-height: 160px; } #tab-about .fa-map svg { display: block; width: 100%; height: auto; }
+  #tab-about .fa-land { fill: #1c1c23; stroke: #34343f; stroke-width: .6; }
+  #tab-about .fa-dot { fill: none; stroke: #6b6a64; stroke-width: 2.4; stroke-linecap: round; } #tab-about .fa-dot.is-w { stroke-width: 4.5; }
+  #tab-about .fa-arc { fill: none; stroke: var(--t1); stroke-width: 1.5; } #tab-about .fa-end { fill: var(--t1); }
+  #tab-about .fa-lab { font: 500 14px Geist, sans-serif; fill: var(--t1); paint-order: stroke; stroke: #0b0b0d; stroke-width: 4px; stroke-linejoin: round; } #tab-about .fa-lab.is-m { font-weight: 600; }
+  #tab-about .fa-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; color: var(--t2); }
+  #tab-about .fa-key .flv-p { flex-wrap: wrap; gap: 4px 16px; } #tab-about .fa-kn i { display: inline-block; width: 4px; height: 4px; margin: 0 6px 2px 0; border-radius: 50%; background: #8a887e; } #tab-about .fa-src { margin-left: auto; color: var(--t3); }
+  #tab-about .fa-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-top: 32px; }
+  #tab-about .fa-3 h4 { margin: 0 0 4px; font: 600 16px/1.35 Geist, sans-serif; color: var(--t1); }
+  #tab-about .fa-3 p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--t2); } #tab-about .fa-3 p b { font-weight: 600; color: var(--t1); }
+  #tab-about .fa-3 .fa-s, #tab-about .fa-s { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--t3); }
+  #tab-about .fa-ch { position: relative; min-height: 148px; } #tab-about .fa-ch svg { display: block; }
+  #tab-about .fa-ax path { stroke: var(--b2); } #tab-about .fa-ax text { font: 11px Geist, sans-serif; fill: var(--t3); }
+  #tab-about .fa-band { fill: rgba(138,136,126,.2); } #tab-about .fa-nl { fill: none; stroke: #8a887e; stroke-width: 1.5; stroke-dasharray: 4 3; } #tab-about .fa-l { fill: none; stroke: var(--t1); stroke-width: 2; stroke-linejoin: round; }
+  #tab-about .fa-now { fill: var(--t1); } #tab-about .fa-v { font: 600 14px Geist, sans-serif; fill: var(--t1); } #tab-about .fa-v.is-n { font-weight: 400; fill: var(--t2); } #tab-about .fa-x { stroke: var(--t2); opacity: 0; }
+  #tab-about .fa-read { position: absolute; left: 28px; top: 0; font-size: 12px; color: var(--t1); background: var(--bg1); pointer-events: none; }
+  #tab-about .fa-m { position: relative; height: 12px; margin: 30px 0 28px; background: var(--b1); } #tab-about .fa-m span { position: absolute; inset: 0 auto 0 0; } #tab-about .fa-m u { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--t1); }
+  #tab-about .fa-m em { position: absolute; top: -24px; transform: translateX(-50%); font: 400 12px/1.4 Geist, sans-serif; color: var(--t2); white-space: nowrap; } #tab-about .fa-m small { position: absolute; top: 16px; left: 0; font-size: 11px; color: var(--t3); } #tab-about .fa-m small + small { left: auto; right: 0; }
+  #tab-about .fa-3 .fa-lv { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; } #tab-about .fa-3 .fa-w { margin: 0; }
+  #tab-about .fa-b { list-style: none; margin: 0; padding: 0; font-size: 14px; } #tab-about .fa-b li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 12px; color: var(--t1); } #tab-about .fa-b b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tab-about .fa-b i { grid-column: 1 / -1; height: 8px; background: var(--b1); } #tab-about .fa-b s { display: block; height: 100%; background: var(--accent); } #tab-about .fa-b small { grid-column: 1 / -1; font-size: 12px; color: var(--t2); }
+  #tab-about .fa-go { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; font-size: 14px; } #tab-about .fa-go a { color: var(--accent); text-underline-offset: 3px; }
+  #tab-about .fa-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; } #tab-about .fa-2 figure { margin: 0; min-width: 0; } #tab-about .fa-2 figcaption { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: var(--t1); text-wrap: balance; }
+  #tab-about .fa-h { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--t1); } #tab-about .fa-h li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 36px; gap: 12px; align-items: center; min-height: 36px; } #tab-about .fa-h.is-s li { grid-template-columns: 112px minmax(0, 1fr); min-height: 45px; }
+  #tab-about .fa-h li > span svg { margin-right: 6px; vertical-align: -2px; } #tab-about .fa-h small { display: block; font-size: 12px; color: var(--t3); } #tab-about .fa-h b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+  #tab-about .fa-st { display: flex; gap: 2px; height: 24px; } #tab-about .fa-st i { display: grid; place-items: center; min-width: 2px; font: 500 12px/1 Geist, sans-serif; color: #0b0b0d; }
+  #tab-about :is(.fa-st, .fa-sk) .is-warning { background: var(--lv-warning); } #tab-about :is(.fa-st, .fa-sk) .is-monitor { background: none; box-shadow: inset 0 0 0 2px var(--lv-monitor); color: var(--t1); } #tab-about :is(.fa-st, .fa-sk) .is-watch { background: var(--lv-watch); } #tab-about .fa-st .is-none { background: #44444f; color: var(--t1); } #tab-about .fa-sk .is-none { background: #44444f; }
+  #tab-about .fa-sk span { display: inline-block; width: 10px; height: 10px; margin: 0 5px 0 10px; } #tab-about .fa-sk span:first-child { margin-left: 0; }
+  /* Methodology: the topics on the left, the open one on the right. Under 900 px they are folds. */
+  #tab-about .mth-nav { display: none; }
+  @media (min-width: 901px) {
+    #tab-about .mth { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 48px; align-items: start; min-height: 560px; }
+    #tab-about .mth-nav { position: sticky; top: 0; display: flex; flex-direction: column; border-top: 1px solid var(--b1); }
+    #tab-about .mth-nav button { padding: 9px 0; border: 0; border-bottom: 1px solid var(--b1); background: none; color: var(--t2); font: 400 14px/1.4 Geist, sans-serif; text-align: left; cursor: pointer; }
+    #tab-about .mth-nav button:hover { color: var(--t1); } #tab-about .mth-nav [aria-current] { color: var(--accent); font-weight: 600; } #tab-about .mth-nav .mth-all { border: 0; font-size: 12px; color: var(--accent); }
+    #tab-about .mth-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #tab-about #methodology-body .mth-main > .meth-acc { border: 0; } #tab-about #methodology-body .mth-main > .meth-acc:not([open]) { display: none; }
+    #tab-about #methodology-body .mth-main > .meth-acc > summary { padding: 0 0 12px; cursor: default; background: none; } #tab-about #methodology-body .mth-main > .meth-acc > summary > .meth-acc-title { font-size: 24px; font-weight: 600; } #tab-about #methodology-body .mth-main > .meth-acc > summary > .meth-acc-chev { display: none; }
+  }
+  @media (max-width: 900px) { #tab-about .ab-row, #tab-about .fa-3 { grid-template-columns: minmax(0, 1fr); } #tab-about .fa-3 { gap: 32px; } }
+  @media (max-width: 640px) { #tab-about .fa-2 { grid-template-columns: minmax(0, 1fr); } }
   /* Sources grouped by kind. */
   #tab-about .ab-srcs { columns: 2; column-gap: 32px; }
   #tab-about .ab-srcs .ab-grp { break-inside: avoid; }
@@ -14299,7 +14347,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #tab-about .ab-grp > summary::-webkit-details-marker { display: none; }
   #tab-about .ab-grp > summary::before { content: "+"; color: var(--t3); width: 10px; font-family: Geist, sans-serif; font-variant-numeric: tabular-nums; }
   #tab-about .ab-grp[open] > summary::before { content: "-"; }
-  #tab-about .ab-grp > summary .meta { margin-left: auto; color: var(--t3); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+  #tab-about .ab-grp > summary .meta { margin-left: auto; white-space: nowrap; color: var(--t3); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
   #tab-about .ab-src { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 2px 8px; padding: 7px 0; border-top: 1px dashed var(--b1); font-size: 12px; line-height: 1.45; color: var(--t2); }
   #tab-about .ab-src .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; background: #6ba36b; }
   #tab-about .ab-src .dot.manual { background: transparent; border: 1px solid var(--t3); }
@@ -14319,6 +14367,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
     #tab-about .ab-h { font-size: 18px; }
     #tab-about .ab-two { grid-template-columns: 1fr; }
     #tab-about .ab-rules { font-size: 12px; }
+    #tab-about .fa-lab { font-size: 12px; } #tab-about .fa-dot { stroke-width: 1.6; } #tab-about .fa-dot.is-w { stroke-width: 3; }
+    #tab-about .fa-src { margin-left: 0; } #tab-about .fa-part { display: inline; }
     #tab-about .ab-rules :is(th, td) { padding-right: 8px; }
     #tab-about .ab-rules .n { padding-left: 4px; }
     #tab-about .ab-bar { min-width: 48px; }
@@ -36035,6 +36085,8 @@ function renderAboutTab() {
   /* The sections with figures are drawn by _aboutMethodFill from the data files; the maker's note, licenses and contact
      are fixed text. */
   el.innerHTML = `
+    <section class="ab-sec" id="ab-story" aria-label="One flagged region, followed to its buyers"><p class="ab-nodata" style="min-height:520px">Loading the map…</p></section>
+
     <section class="ab-sec" id="ab-know">
       <div class="ab-two">
         <div><h3 class="ab-h">What it can tell you</h3><ul class="ab-limits" id="ab-can"><li>Loading the crop levels…</li></ul></div>
@@ -36042,24 +36094,31 @@ function renderAboutTab() {
       </div>
     </section>
 
-    <section class="ab-sec" aria-labelledby="ab-rules-h">
-      <h3 class="ab-h" id="ab-rules-h">How a crop level is set</h3>
+    <section class="ab-sec ab-row" aria-labelledby="ab-rules-h">
+      <div><h3 class="ab-h" id="ab-rules-h">How a crop level is set</h3>
+      <p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p></div>
       <div id="ab-rules"></div>
     </section>
 
-    <section class="ab-sec" aria-labelledby="ab-score-h">
-      <h3 class="ab-h" id="ab-score-h">How the country score works</h3>
-      <p class="ab-lede">The score runs from 0 to 100 and measures how exposed a country's food supply is to trade, climate, conflict and price shocks. It does not measure hunger, so a country with a low score can still have people in crisis.</p>
-      <ul class="ab-limits" id="ab-score"></ul>
+    <section class="ab-sec ab-row" aria-labelledby="ab-test-h">
+      <div><h3 class="ab-h" id="ab-test-h">How well the levels did in past seasons</h3>
+      <div id="ab-test-say"></div></div>
+      <div id="ab-test"></div>
     </section>
 
-    <section class="ab-sec" aria-labelledby="ab-src-h">
-      <h3 class="ab-h" id="ab-src-h">Where the data comes from</h3>
-      <p class="ab-lede" id="ab-src-lede">Loading the source count…</p>
-      <details class="ab-fold ab-allsrc"><summary>Every source and its latest date</summary>
-        <p class="ab-note">The date is the newest data the source states, else the last fetch. No feed charges money: OpenAQ needs a free API key, and ACLED is read through HDX HAPI.</p>
+    <section class="ab-sec ab-row" aria-labelledby="ab-score-h">
+      <h3 class="ab-h" id="ab-score-h">How the country score works</h3>
+      <div><p class="ab-lede">The score runs from 0 to 100 and measures how exposed a country's food supply is to trade, climate, conflict and price shocks. It does not measure hunger, so a country with a low score can still have people in crisis.</p>
+      <ul class="ab-limits" id="ab-score"></ul></div>
+    </section>
+
+    <section class="ab-sec ab-row" aria-labelledby="ab-src-h">
+      <div><h3 class="ab-h" id="ab-src-h">Where the data comes from</h3>
+      <p class="ab-lede" id="ab-src-lede">Loading the source count…</p></div>
+      <div><div class="ab-allsrc">
+        <p class="ab-note">Open a group for every source and its latest date. The date is the newest data the source states, else the last fetch. No feed charges money: OpenAQ needs a free API key, and ACLED is read through HDX HAPI.</p>
         <div class="ab-srcs" id="ab-srcs"><span class="ab-nodata">Loading the source list…</span></div>
-      </details>
+      </div>
       <!-- v35 — Data licenses & attribution: an auditable site models its own sourcing -->
       <details class="ab-fold ab-lic"><summary>License and attribution terms for the main sources</summary>
       <p class="ab-note">Each source keeps its own terms. Every figure in the app shows its source, year, method and quality flag.</p>
@@ -36096,12 +36155,12 @@ function renderAboutTab() {
         <div><b style="color:var(--t2)">Company disclosures</b>: annual reports, SEC/HKEX filings, ESG reports; cited per claim</div>
       </div>
       <p class="ab-note">A data provider who wants attribution changed: email <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
-      </details>
+      </details></div>
     </section>
 
-    <section class="ab-sec ab-who" aria-labelledby="ab-who-h">
+    <section class="ab-sec ab-row ab-who" aria-labelledby="ab-who-h">
       <h3 class="ab-h" id="ab-who-h">Who built it</h3>
-      <p class="ab-lede">Fedde Vreeken, a student at Erasmus University Rotterdam. Where does the score over- or under-state what you see on your desk? Tell me on <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener">LinkedIn</a> or at <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
+      <div><p class="ab-lede">Fedde Vreeken, a student at Erasmus University Rotterdam. Where does the score over- or under-state what you see on your desk? Tell me on <a href="https://www.linkedin.com/in/feddevreeken" target="_blank" rel="noopener">LinkedIn</a> or at <a href="mailto:fedde.vreeken@gmail.com">fedde.vreeken@gmail.com</a>.</p>
       <details class="ab-fold"><summary>Why I built it</summary>
         <p class="ab-note">I wanted one answer to "if something goes wrong in country X tomorrow, who gets hurt?" ${ac('FAO')} has prices, ${ac('IPC')} has hunger, the World Bank has trade, Open-Meteo has weather and ${ac('ACLED')} has conflict. None answers it alone, so I wired them together: 214 countries and territories and 50 US states, one 0-100 Food Disruption Risk Score each, every input traceable. I am a student, not a food-security expert, and the page says what it knows and what it does not.</p>
         <p class="ab-note">Three things surprised me:</p>
@@ -36111,7 +36170,7 @@ function renderAboutTab() {
           <li>Much useful data is free but locked behind APIs, PDFs and spreadsheets nobody reads.</li>
         </ul>
       </details>
-      <p class="ab-disc">Academic project. Model-derived estimates for analysis, not trading, procurement or policy advice.</p>
+      <p class="ab-disc">Academic project. Model-derived estimates for analysis, not trading, procurement or policy advice.</p></div>
     </section>
   `;
   _aboutMethodFill(0);
@@ -36184,17 +36243,23 @@ function _aboutMethodFill(tries) {
     const need = { alert: '50% or more, 1.8 times usual, and two separate signs', warning: '45% or more, or 35% with a second cause such as short rain, heat or El Niño; it stays while the chance is 1.3 times usual', monitor: '23% or more, and 1.2 times usual', watch: '20% or more, and 1.1 times usual', none: 'lower' };
     const n = k => regs.filter(r => (r.level || 'none') === k).length, L = (R && R.levels) || {};
     const flagged = regs.filter(r => ['alert', 'warning', 'monitor'].includes(r.level)), tested = flagged.filter(r => r.chance && r.chance.tested).length;
-    if (d) $('ab-rules').innerHTML = `<p class="ab-lede">Where past seasons allow a test, weekly plant health since sowing gives a chance of a <b>poor harvest</b>, and that chance sets the level. Poor means a yield more than 10% below the region's own trend.</p>
-      <table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Chance needed</th>${R ? `<th scope="col">Past seasons that ended poor (line: ${R.usual_pct}% is usual)</th><th scope="col" class="n"></th>` : ''}<th scope="col" class="n">Regions now</th></tr></thead><tbody>${
-      ['alert', 'warning', 'monitor', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + ((window.FSCrop && FSCrop.word) || {})[k]}</td><td>${need[k]}</td>${R ? (L[k] ? `<td><span class="ab-bar" aria-hidden="true"><i style="width:${L[k].poor_pct}%"></i><u style="left:${R.usual_pct}%"></u></span></td><td class="n">${L[k].poor_pct}%</td>` : '<td></td><td class="n">n/a</td>') : ''}<td class="n">${gb(n(k))}</td></tr>`).join('')
+    if (d) $('ab-rules').innerHTML = `<table class="ab-rules"><thead><tr><th scope="col">Level</th><th scope="col">Chance needed</th><th scope="col" class="n">Regions now</th></tr></thead><tbody>${
+      ['alert', 'warning', 'monitor', 'watch', 'none'].map(k => `<tr><td>${k === 'none' ? 'No flag' : sq(k) + ((window.FSCrop && FSCrop.word) || {})[k]}</td><td>${need[k]}</td><td class="n">${gb(n(k))}</td></tr>`).join('')
     }</tbody></table>
       <ul class="ab-limits" style="margin-top:14px">${li([
-        R ? `Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.${R.past_only ? ` In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''}` : '',
         flagged.length ? `<b>${tested} of today's ${flagged.length} regions at Raised risk or higher have a tested chance.</b> ${flagged.filter(r => !(r.chance && r.chance.tested) && !r.perennial).length} grow seasonal crops without one, and ${flagged.filter(r => !(r.chance && r.chance.tested) && r.perennial).length} grow all year. Those follow written rules on plants, water, heat and frost, with limits per crop, and stop at Warning, and at Early sign where such readings have not proved themselves.` : '',
         'An El Niño raises the level where past harvests of that same crop prove its harm: summer crops in Africa south of 15°S and in northern Brazil.',
         'Forecasts, conflict, floods and prices are shown beside a level. They do not set it. A dated report of a harvest loss of 20% or more, or the EU crop monitor, can move a level one step where our own reading is bad too.'
       ])}</ul>
       <details class="ab-fold"><summary>Every rule in full</summary><pre>${esc(rulesTxt.replace(/,? ?\(scripts\/[^)]*\)/g, '').replace(/,? ?scripts\/\w+\.py/g, '').replace(/ \(data\.\w+\)/g, ''))}</pre></details>`;
+    /* The backtest, from data.chance_record. */
+    if (R && window.FSAbout) {
+      $('ab-test-say').innerHTML = `<p class="ab-lede">Tested on ${gb(R.seasons)} seasons in ${gb(R.regions)} regions, ${R.years[0]}-${R.years[1]}, one month before harvest.</p><ul class="ab-limits">${li([
+        R.caught_pct != null ? `Of all poor harvests, <b>${R.caught_pct} in 100</b> had a Warning or Alert.` : '',
+        R.past_only ? `In a stricter test, judged from earlier years only (${R.past_only.years[0]}-${R.past_only.years[1]}), a Warning or Alert was right ${R.past_only.right_pct} times in 100, where ${R.past_only.flags_usual_pct} is usual.` : ''])}</ul>`;
+      $('ab-test').innerHTML = FSAbout.backtest(R);
+    } else $('ab-test').innerHTML = '<p class="ab-nodata">The test record did not load from the crop-signal file.</p>';
+    if (d && window.FSAbout) FSAbout.story(d); else $('ab-story').innerHTML = '<p class="ab-nodata">The map of growing regions did not load.</p>';
 
     /* Country score: weights from js/fdrs.js, the check from data/fdrs_validation.json. */
     const W = FoodShieldScore.weights, pc = i => Math.round(W[i] * 100) + '%', auc = val && val.tests && val.tests.auc_crisis_vs_noncrisis;
@@ -38615,13 +38680,11 @@ function renderMethodologyTab() {
   ];
   const bands = [[0, 25, 'Low exposure'], [26, 50, 'Exposed'], [51, 75, 'Dependent'], [76, 88, 'Vulnerable'], [89, 100, 'Severe']];
 
-  el.innerHTML = `
-    <section class="ab-sec" id="mth-fdrs">
-      <h3 class="ab-h">The nine parts and their weights</h3>
+  el.innerHTML = `<div class="mth"><nav class="mth-nav" aria-label="Methodology topics"></nav><div class="mth-main">
+    ${fold('The nine parts and their weights', `
       <ul class="ab-w">${PARTS.slice().sort((a, b) => W[b[0]] - W[a[0]]).map(p => `<li><b>${p[1]}</b><span>${p[2]}</span><span class="ab-bar" aria-hidden="true"><i style="width:${(wp(p[0]) / 25 * 100).toFixed(0)}%"></i></span><em>${wp(p[0])}%</em></li>`).join('')}</ul>
       <p style="${P}">${bands.map(([a, b, l]) => `<span style="white-space:nowrap;margin-right:16px;"><i style="display:inline-block;width:9px;height:9px;margin-right:6px;background:${riskColor(Math.round((a + b) / 2))}"></i>${a}-${b} ${l}</span>`).join('')}</p>
-      <p style="${P}margin:0;">A part without data is left out and the other weights are scaled up to fill its place. Each country page says how many of its inputs come from a named source.</p>
-    </section>
+      <p style="${P}margin:0;">A part without data is left out and the other weights are scaled up to fill its place. Each country page says how many of its inputs come from a named source.</p>`, 'data', 'mth-fdrs')}
 
     ${fold('The formula, with Egypt worked out', `
       ${eq(`<div>base = sum of (weight × part) ÷ sum of weights present</div>
@@ -38730,7 +38793,8 @@ function renderMethodologyTab() {
         ['Heritage', "The site's own May 2026 baseline, not yet replaced by a source."],
       ])}
       <p style="${S}margin:12px 0 0;">When a download fails, the last good file stays and the failure is shown. <a href="/?tab=datastatus" onclick="event.preventDefault();showTab('datastatus')" style="color:var(--accent)">Status and date of every source</a>.</p>`, 'data', 'mth-sources')}
-    <p class="ab-disc">Data loaded ${(() => { const d = new Date(_sum.loaded_at); return isNaN(d) ? 'n/a' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); })()}. The score covers ${COUNTRIES.filter(c => c && c.iso && !c.iso.startsWith('US-')).length} countries and territories and ${COUNTRIES.filter(c => c && c.iso && c.iso.startsWith('US-')).length} US states.</p>`;
+    <p class="ab-disc">Data loaded ${(() => { const d = new Date(_sum.loaded_at); return isNaN(d) ? 'n/a' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); })()}. The score covers ${COUNTRIES.filter(c => c && c.iso && !c.iso.startsWith('US-')).length} countries and territories and ${COUNTRIES.filter(c => c && c.iso && c.iso.startsWith('US-')).length} US states.</p></div></div>`;
+  if (window.FSAbout) FSAbout.topics(el);
 }
 
 </script>
@@ -56967,7 +57031,7 @@ function fsReportMailHref() {
 <script src="js/fs-sat-crops.js"></script>
 <script src="js/fs-sat-report.js"></script>
 <script src="js/fs-evidence.js"></script><script src="js/fs-country-report.js"></script>
-<script src="js/fs-region-view.js"></script>
+<script src="js/fs-region-view.js"></script><script src="js/fs-about.js"></script>
 <!-- 2026-12-15 — Satellite mode right rail ("What the satellite says now") + the "What this means" text (js/fs-sat-rail.js). -->
 <script src="js/fs-sat-rail.js"></script>
 <!-- 2026-12-26 — "Risk and trade": country scores, trade at risk and one trade view per crop. -->
