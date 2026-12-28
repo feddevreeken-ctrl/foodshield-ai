@@ -11456,7 +11456,8 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 /* Gatún: the ship reading and the draft-limit strip */
 #tab-elnino .enso-gatun-verdict { margin:0 0 10px; }
 #tab-elnino .enso-draft-strip { margin:18px 0 4px; padding-top:12px; border-top:1px solid var(--grid); }
-#tab-elnino .enso-draft-t { margin:0 0 4px; font:500 12px/1.4 'Geist',sans-serif; color:var(--t2); }
+#tab-elnino .enso-draft-t { margin:0 0 8px; font:400 12px/1.5 'Geist',sans-serif; color:var(--t2); } #tab-elnino .enso-draft-t b { display:block; font:600 14px/1.5 'Geist',sans-serif; color:var(--t1); }
+@media (min-width:761px) { #tab-elnino .enso-draft-t { max-width:none; } #tab-elnino .enso-draft-svg text { font-size:10.5px; } }
 #tab-elnino .enso-draft-svg { display:block; width:100%; height:auto; max-height:190px; }
 @media (max-width:760px) { #tab-elnino .enso-draft-svg { max-height:none; } #tab-elnino .enso-draft-svg text { font-size:12px; } }  /* 2026-12-25: drawn 360 wide on a phone, so 12 px text is 12 px and nothing hides behind a sideways scroll */
 /* Harvests: crop photo per row (Wikimedia Commons; credit on hover and in the fold) */
@@ -11469,7 +11470,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #tab-elnino .enso-tier-ramp .enso-tier-l { margin:0 6px; color:var(--t3); }
 #tab-elnino .enso-tier-ramp .enso-tier-l:first-child { margin-left:0; }
 /* People: confirmed-impact marks (two or more publishers) */
-#tab-elnino .enso-cf-tab { display:inline-block; padding:1px 6px; font:600 11px/1.5 'Geist',sans-serif; color:#0b1017; background:#f2efe6; border-radius:0; white-space:nowrap; cursor:pointer; box-shadow:0 0 0 1px #0b1017; }
+#tab-elnino .enso-cf-tab { display:inline-block; padding:1px 6px; font:500 12px/1.5 'Geist',sans-serif; color:#f2efe6; background:rgba(11,16,23,.88); border-radius:3px; white-space:nowrap; cursor:pointer; }
 /* People: confirmed-impact titles on one line, full title on hover (2026-12-20, gate r15: five rows ran past 820 px) */
 @media (min-width:761px) { #tab-elnino #subview-ensolive .p4-timeline:not(.p4-decisions) .p4-name > b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
 /* Ocean: the monthly time bar folds under the key */
@@ -43499,18 +43500,17 @@ function fsReportMailHref() {
     var line = function (col, w, dash) { return '<svg aria-hidden="true" width="26" height="10" viewBox="0 0 26 10"><line x1="1" x2="25" y1="5" y2="5" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/></svg>'; };
     /* 2026-09-30 court: outlook (dashed, published) and now (solid, observed) each have their own block; no tonnage is drawn. */
     var dline = function (col) { return '<svg aria-hidden="true" width="26" height="10" viewBox="0 0 26 10"><line x1="1" x2="25" y1="5" y2="5" stroke="' + col + '" stroke-width="3"/><line x1="1" x2="25" y1="5" y2="5" stroke="#0b1017" stroke-width="1"/></svg>'; };
-    var routes = '<div class="enso-legend-block"><div class="enso-legend-t">Outlook · published routes, thin double line</div>' +
-      krow(dline('#e0673c'), 'El Niño-side route', 'a published link, moderate or strong; “restricted now” where slot or draft cuts are in force, “at risk” otherwise. Constant width: nothing is scaled, and no tonnage is drawn because no file gives volumes by route.') +
+    var routes = '<div class="enso-legend-block"><div class="enso-legend-t">Routes El Niño can slow</div>' +
+      krow(dline('#e0673c'), 'Published link', 'thin double line: published schematic corridor through named ports; a published link, moderate or strong; “restricted now” where slot or draft cuts are in force, “at risk” otherwise. Constant width: nothing is scaled, and no tonnage is drawn because no file gives volumes by route.') +
       krow(dline('#b39d8a'), 'Weak link', 'same line, muted ink: the published link is weak (Malacca: indirect, through haze, not quantified).') +
-      (S.showLaNina ? krow(dline('#5b9bd0'), 'La Niña side', 'the opposite phase: these rivers run low in La Niña') : '') + '<div class="enso-legend-note">Corridors are schematic, not AIS vessel tracks.</div></div>', tiers = '';
+      (S.showLaNina ? krow(dline('#5b9bd0'), 'La Niña side', 'the opposite phase: these rivers run low in La Niña') : '') + '<div class="enso-legend-note">Drawn as sketches between ports, not ship tracks.</div></div>', tiers = '';
     var transit = '<div class="enso-legend-block"><div class="enso-legend-t">Transits at chokepoints (observed)</div>' +
       krow('<svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20"><path d="M13 2L20 10L13 18L6 10Z" fill="#ece9e0" stroke="#e0673c" stroke-width="1.6"/></svg>',
         'Chokepoint', 'diamond: observed, measured at the chokepoint; the label gives dry-bulk ships in the last 28 days against a year earlier; hover for the lake, the freight gap and the published outlook') +
       krow('<svg aria-hidden="true" width="26" height="20" viewBox="0 0 26 20"><path d="M13 4L19 10L13 16L7 10Z" fill="#8a8c90" stroke="#7b8491"/></svg>', 'Grey: no El Niño link', 'Suez and Bab el-Mandeb: other causes, such as route security') +
       transitKey() +
       '</div>';
-    var water = '<div class="enso-legend-block"><div class="enso-legend-t">Water and routes</div>' +
-      (corridors.length ? krow(dline('#7b8491'), 'Corridor', 'thin double line: published schematic corridor through named ports') : '') +
+    var water = '<div class="enso-legend-block enso-key-foldable"><div class="enso-legend-t">Water and routes</div>' +
       '<div class="ctr-note">Diamonds: chokepoint locations; IMF PortWatch transits where available, collected ' + esc(stamp(metaDate('portwatch'))) + '. Inland waterways have no PortWatch transit count. Published lane phases reviewed ' + esc(stamp(metaDate('lanes'))) + ': ' +
       esc(linked.map(function (ln) { return ln.name; }).join('; ')) + '.' + (unlinked.length ? ' Not on the map, no published ENSO link: ' + esc(unlinked.map(function (ln) { return ln.name; }).join('; ')) + ' (their record is in the lane evidence at the foot of the page).' : '') + '</div>' +
       '<div class="ctr-note">Corridors reviewed ' + esc(stamp(metaDate('corridors'))) + '. ' + esc((S.meta.corridors || {}).source || 'Corridor feed unavailable.') + ' Hover a route for its evidence; all corridors are listed here.</div>' +
@@ -43519,12 +43519,12 @@ function fsReportMailHref() {
       var disc = function (c) { return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M7 1L13 7L7 13L1 7Z" fill="' + c + '" stroke="#ebe9e2" stroke-opacity=".7"/></svg>'; };
       /* 2026-12-16 (owner: shipping overlays "can be better ... one legend"): the six transit classes are one ramp row in the
          observed block; ports join that block; three blocks in all: routes (published), now (observed), water. */
-      tiers = '<div class="enso-legend-row enso-tier-ramp"><span class="enso-tier-l">Ships against a year earlier: -25%</span>' +
+      tiers = '<div class="enso-legend-row enso-tier-ramp"><span class="enso-tier-l">-25%</span>' +
         [[-30, '-25% or lower'], [-15, '-10 to -25%'], [-5, '-3 to -10%'], [0, '\u00b13%'], [5, '+3 to +10%'], [15, '+10% or higher']].map(function (x) { return '<span class="enso-tier" title="' + x[1] + '">' + disc(transitFill(x[0])) + '</span>'; }).join('') + '<span class="enso-tier-l">+10%</span></div>';
     }
     var ports = S.showPorts ? (
       krow('<svg aria-hidden="true" width="14" height="14" viewBox="-7 -7 14 14"><rect x="-4.5" y="-4.5" width="9" height="9" fill="#ece9e0" stroke="#0b1017"/></svg>', 'Gateway port, imports against the 2019-2025 average', esc(PORT_NOTE) + ', IMF PortWatch, ' + ((S.ports && S.ports.window_days) || '28') + ' days. All marks are one size. ' + esc(portScenarioText()) + '.')) : '';
-    transit = transit.replace('Transits at chokepoints (observed)', 'Now · observed, solid').replace(/<\/div>$/, tiers + ports + '</div>');
+    transit = transit.replace('Transits at chokepoints (observed)', 'Ships counted at each chokepoint').replace(/<\/div>$/, tiers + ports + '</div>');
     return routes + transit + water;
   }
   function hatchSwatch(kind) {
@@ -43543,8 +43543,8 @@ function fsReportMailHref() {
     var when = c && c.newest ? ' · ' + stamp(new Date(c.newest)) : '';
     if (!c) return 'Loading the hazard reports for El Niño countries.';
     if (!c.n) return 'No hazard reports in El Niño countries in the last ' + ENSO_REPORT_DAYS + ' days' + when + '.';
-    return c.fits + ' of ' + c.n + ' hazard reports in El Niño countries fit its usual rain pattern; ' + c.against + ' against, ' + c.none + ' not assessed' + when +
-      (c.headlines7 != null ? '; ' + c.headlines7 + ' wire headline' + (c.headlines7 === 1 ? '' : 's') + ' in the last 7 days' : '') + '.';
+    return c.fits + ' of ' + c.n + ' hazard reports fit El Niño’s usual rain pattern, ' + c.against + ' run against it, ' + c.none + ' not assessed' + when +
+      (c.headlines7 != null ? '. ' + c.headlines7 + ' wire headline' + (c.headlines7 === 1 ? '' : 's') + ' in the last 7 days' : '') + '.';
   }
   function applyVerdictFilter() {
     S.alertPins.forEach(function (m) { try { m.setOpacity(S.reportVerdict && m.options.ensoVerdict !== S.reportVerdict ? .25 : 1); } catch (e) {} });
@@ -43565,13 +43565,13 @@ function fsReportMailHref() {
         L0[1].map(function (r) { return row('<span class="enso-sw" style="background:' + r[0] + '"></span>', esc(r[1])); }).join('') +
         '<div class="ctr-note">' + esc(L0[2]) + '</div></div>';
     } else land = '';
-    var shapeKey = '<div class="enso-legend-block rptsem-shape-block"><div class="enso-legend-t">What each mark is</div>' +
+    var shapeKey = '<div class="enso-legend-block rptsem-shape-block"><div class="enso-legend-t">Marks</div>' +
       row(rptsemSvg('hazard', 16, '#9a978d', 'not_assessed', ''), '<b>Pin</b>: hazard') + row(rptsemSvg('hazard', 16, '#d9772f', 'not_assessed', '', true), '<b>Filled pin</b>: its source rates it high or critical') +
       (ensoImpactMarksOn() ? row(rptsemSvg('impact', 16, '#9a978d', 'attributed', ''), '<b>Diamond</b>: observed crop, fishery or food-crisis impact') : '') +
       (S.showResponses ? row(rptsemResponseSvg(16, 'attributed'), '<b>Square</b>: export measure, appeal or anticipatory action') : '') +
-      (S.sub === 'ensolive' && S.showConfirmed !== false ? row('<span class="enso-cf-tab" aria-hidden="true">1 report</span>', '<b>Reported event</b>: two or more independent publishers report it. The mark stands in the first country named') : '') +
+      (S.sub === 'ensolive' && S.showConfirmed !== false ? row('<span class="enso-cf-tab" aria-hidden="true">' + (ensoPhone() ? 'Country' : 'Event, country') + '</span>', '<b>Reported event</b>: two or more independent publishers report it. The label stands in the country it is about, with the month when the last report is over 30 days old') : '') +
       '<div class="ctr-note rptsem-assignment">Assignment follows the loaded feeds: enso_event_threads and disturbance types supply hazards and crop, fishery or food-crisis impacts' + (S.showResponses ? '; trade_restrictions supplies export measures; enso_situation supplies appeals and anticipatory action' : '') + '. No title wording is used to invent a type.</div></div>';
-    var attributionKey = '<div class="enso-legend-block rptsem-attribution-block"><div class="enso-legend-t">El Niño attribution</div>' +
+    var attributionKey = '<div class="enso-legend-block rptsem-attribution-block"><div class="enso-legend-t">Border: the link to El Niño</div>' +
       row(rptsemSvg('hazard', 16, '#9a978d', 'attributed', ''), '<b>Solid border</b>: a checked source names El Niño') +
       row(rptsemSvg('hazard', 16, '#9a978d', 'pattern_consistent', ''), '<b>Dashed border</b>: Fits the usual pattern, cause not shown') +
       '<div class="ctr-note">Hazard and impact borders read enso_recent_events or the thread attribution field. A hazard or impact mark without either outline has not been assessed and makes no attribution claim.' + (S.showResponses ? ' Response squares use a light fill only for the FAO and WFP appeal attributed by its source; export restrictions and WFP anticipatory action remain open and not assessed.' : '') + '</div></div>';
@@ -44086,19 +44086,20 @@ function fsReportMailHref() {
      Responses chip. Resolved and stale threads stay in the threads plate below. Every count is a length of a feed list. */
   /* A headline that names El Niño, on a thread no person has tied to it: said as a mention, never as attribution. */
   function namesNino(t) { var a = (t && t.el_nino_attribution) || {}; return a.mentions_in_headlines > 0 && a.status !== 'attributed' && !a.checked_by_person; }
+  /* The country a thread is about: the first one its place or headline names, else the first listed. */
+  function threadLead(t) { var L = t.iso3 || [], txt = (t.place || '') + ' ' + (t.title || ''); return L.filter(function (i) { return txt.indexOf(nameFor(i)) >= 0; })[0] || L[0]; }
   function reportedQueue() {
     var T = S.evthreads, CAP = 3, now = Date.now();
     var ATT = { attributed: 'Source names El Niño', pattern_consistent: 'Fits the usual pattern, cause not shown', not_assessed: 'Cause not checked' };
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var day = function (s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(s || '')); return !m ? String(s || '') : m[3] ? (+m[3]) + ' ' + MON[+m[2] - 1] : MON[+m[2] - 1] + ' ' + m[1]; };
     var when = function (s) { var t = Date.parse(s || ''); return isFinite(t) ? t : 0; };
-    /* The country a thread is about: the first one its place or headline names, else the first listed. */
-    var lead = function (t) { var txt = (t.place || '') + ' ' + (t.title || ''); return t.iso3.filter(function (i) { return txt.indexOf(nameFor(i)) >= 0; })[0] || t.iso3[0]; };
+    var lead = threadLead;
     var row = function (o) {
       return '<li><button type="button" class="enso-rq-row" data-map-country="' + esc(o.iso) + '" data-rq-id="' + esc(o.id) + '" aria-pressed="' + (S.sel === o.iso) + '">' +
         '<span class="enso-rq-top"><b>' + esc(o.where) + '</b><time>' + esc(o.date) + '</time></span>' +
         '<span class="enso-rq-what">' + esc(o.what) + '</span>' +
-        '<span class="enso-rq-meta">' + ensoLangMeta(o.what) + '<span class="enso-rq-n">' + o.n + '</span> source' + (o.n === 1 ? '' : 's') + ' · <span class="enso-rq-att is-' + esc(o.att) + '">' + esc(ATT[o.att] || o.att) + '</span>' + (o.named ? ' · Headline names El Niño, not checked' : '') + '</span></button></li>';
+        '<span class="enso-rq-meta">' + ensoLangMeta(o.what) + '<span class="enso-rq-n">' + o.n + '</span> source' + (o.n === 1 ? '' : 's') + ' · <span class="enso-rq-att is-' + esc(o.att) + '">' + esc(ATT[o.att] || o.att) + '</span>' + '</span></button></li>';
     };
     var sect = function (key, word, def, list) {
       return '<section class="enso-rq-sec" data-rq="' + key + '"><div class="enso-rq-h"><span>' + word + '</span><i>' + list.length + '</i></div><p class="enso-rq-def">' + def + '</p>' +
@@ -44132,11 +44133,11 @@ function fsReportMailHref() {
     var nOf = function (st) { return threads.filter(function (t) { return t.state === st; }).length; };
     var quiet = open.filter(function (t) { return t.event_confidence.n_independent < 2 && !t.material; }).length;
     return '<div class="enso-legend-t">Where each report stands</div>' +
-      (T ? sect('confirmed', 'Reported by several outlets', 'Two or more independent publishers. A report does not prove that El Niño is the cause.', conf) +
-        sect('early', 'Early signal', 'One source, but material.', early) : '<p class="enso-rank-note">The event threads did not load.</p>') +
+      (T ? sect('confirmed', 'Reported by several outlets', 'Two or more independent publishers. No report here proves El Niño is the cause, even where its headline says so.', conf) +
+        sect('early', 'Reported by one source', 'Listed when it counts people, links to a hunger monitor or is an export measure.', early) : '<p class="enso-rank-note">The event threads did not load.</p>') +
       sect('response', 'Response', 'Export measures, appeals, anticipatory action.', resp) +
       (T ? '<details class="enso-rank-more enso-rq-rule"><summary><span>How rows are sorted, and what is left out</span></summary>' + bulletList([
-        '<b>Corroborated</b>: two or more independent publishers. <b>Early signal</b>: one source, but material: people counted, an IPC or FEWS NET link, or an export measure. <b>Response</b>: export measures in force, the FAO and WFP appeal, WFP anticipatory action.',
+        '<b>Reported by several outlets</b>: two or more independent publishers. <b>Reported by one source</b>: people counted, an IPC or FEWS NET link, or an export measure. <b>Response</b>: export measures in force, the FAO and WFP appeal, WFP anticipatory action.',
         'Within a section rows run newest report first; Response puts measures in force and triggered action before the appeal list. The order is a display priority, not a severity score.',
         nOf('resolved') + ' resolved and ' + nOf('stale') + ' stale threads, and ' + quiet + ' single-source reports that are not material. All ' + threads.length + ' threads are in the plate below the map.',
         'A source count says how well an event is reported, not whether El Niño caused it. Attribution is set by a person from the checked recent-events list.',
@@ -44316,7 +44317,7 @@ function fsReportMailHref() {
   function shipStatus() {
     var pw = S.portwatch && S.portwatch.panama, end = pw && pw.latest_date;
     var dm = function (x) { var d = new Date(x); return isNaN(d) ? '' : d.getUTCDate() + ' ' + MON3[d.getUTCMonth()]; };
-    return 'Double line: published routes El Niño can restrict (outlook) · solid: observed now, PortWatch transits to ' + (end ? dm(end) : 'the latest day') + ', gauges, port imports. Ship counts: last four weeks against a year ago.';
+    return 'Ship counts: the four weeks to ' + (end ? dm(end) : 'the latest day') + ' against the same weeks a year ago.';
   }
 
   /* Under each lens heading: two or three facts a grain buyer asks for first, number first, each read from a
@@ -44396,7 +44397,7 @@ function fsReportMailHref() {
     if (!eff) { var fm = /\bfrom (\d{1,2} [A-Z][a-z]{2,8} \d{4})/.exec(txt), fd = fm ? new Date(fm[1] + ' UTC') : null; if (fd && !isNaN(fd)) eff = fd.toISOString().slice(0, 10); }
     var until = /Until then[^(]*\((\d{2}(?:\.\d)?)\s*ft\)/i.exec(txt), adv = X && X.draft_ft != null ? X.id : ((lv || {}).draft_advisory || {}).advisory || '';
     if (eff && eff > today) return { now: until ? +until[1] : null, next: newFt, from: eff, adv: adv };
-    return { now: newFt, next: null, from: eff, adv: adv };
+    return { now: newFt, next: null, from: eff, adv: adv, prev: until && eff ? +until[1] : null };
   }
   /* 2026-12-14: the scenario winter is the fit's ceiling (cases.record.oni). When the observed ONI is already above it
      (cases.observed.oni_raw, else the latest ONI), say so instead of "if this winter reaches" it. */
@@ -45864,9 +45865,9 @@ function fsReportMailHref() {
       var period = transitPeriod(m.record);
       if (periods.indexOf(period) < 0) periods.push(period);
     });
-    return krow('<span class="enso-krow-glyph">▼ ▲</span>', 'Fewer / more than a year ago', 'In the label, with the change in %. Dry-bulk transits (includes grain) per day against a year earlier, all vessels where dry bulk is missing, IMF PortWatch; ' +
-      esc(periods.length ? periods.join('; ') : 'no measured transit change available') + '; collected ' + esc(stamp(metaDate('portwatch'))) + '. Every diamond is the same size.') +
-      (missing.length ? krow('<svg aria-hidden="true" width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L19 7L13 13L7 7Z" fill="none" stroke="#8b8980"/></svg>', 'No transit count', 'no PortWatch transit change available for ' + esc(missing.join(', ')) + ' (river lanes; see their gauges)') : '');
+    return (missing.length ? krow('<svg aria-hidden="true" width="26" height="14" viewBox="0 0 26 14"><path d="M13 1L19 7L13 13L7 7Z" fill="none" stroke="#8b8980"/></svg>', 'No transit count', 'no PortWatch transit change available for ' + esc(missing.join(', ')) + ' (river lanes; see their gauges)') : '') +
+      krow('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M7 1L13 7L7 13L1 7Z" fill="' + transitFill(-30) + '" stroke="#ebe9e2" stroke-opacity=".7"/></svg>', 'Colour: change on a year ago', 'The % stands in the label. Dry-bulk transits (includes grain) per day against a year earlier, all vessels where dry bulk is missing, IMF PortWatch; ' +
+      esc(periods.length ? periods.join('; ') : 'no measured transit change available') + '; collected ' + esc(stamp(metaDate('portwatch'))) + '. Every diamond is the same size.');
   }
 
   /* Preserve the supplied waypoints. Long ocean legs use spherical interpolation;
@@ -46937,20 +46938,43 @@ function fsReportMailHref() {
      same size and only its number changes. */
   /* 2026-12-16 (coordinator, People map: "hazards plus confirmed only"): one mark per country with an open impact that two or
      more independent publishers report (data/enso_event_threads.json), the same rule as the Confirmed impacts timeline below. */
+  /* What happened and where, on the mark itself. A thread that names a place inside the country says "part of". */
+  function cfLabel(t, iso) {
+    var w = { flood: 'Floods', drought: 'Drought', cyclone: 'Cyclone', weather: 'Storms', earthquake: 'Earthquake' }[t.hazard] || String(t.hazard || 'Event').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+    var nm = nameFor(iso), d = String(t.last_dated_report || '').slice(0, 10), old = Date.now() - Date.parse(d) > 30 * 864e5;
+    if (ensoPhone()) return nm;  /* a phone map has room for the name; the list below it says what happened */
+    return w + ', ' + (t.place && t.place.trim() !== nm ? 'part of ' : '') + nm + (old ? ', ' + MON3[+d.slice(5, 7) - 1] : '');
+  }
+  /* Labels that would cover each other, a pin, a map button or the edge move to the left of their country, then down or up. */
+  function placeConfirmed() {
+    if (!S.map || typeof S.map.latLngToContainerPoint !== 'function') return;
+    var Z = S.map.getSize(), ph = ensoPhone(), W = Z.x, box = S.map.getContainer().getBoundingClientRect(), done = [{ x: W - 145, y: Z.y - 55, w: 145, h: 55 }, { x: W - 65, y: Z.y - 125, w: 65, h: 125 }];
+    var pins = (S.alertPins || []).map(function (m) { var e = m.getElement && m.getElement(), b = e && (e.querySelector('svg') || e).getBoundingClientRect(); return b && b.width && { x: b.left - box.left, y: b.top - box.top, w: b.width, h: b.height }; }).filter(Boolean);
+    (S.confirmedPins || []).map(function (m) { var e = m.getElement && m.getElement(), t = e && e.querySelector('.enso-cf-tab'); return t && { t: t, p: S.map.latLngToContainerPoint(m.getLatLng()), w: t.offsetWidth, h: t.offsetHeight }; })
+      .filter(Boolean).sort(function (a, b) { return a.p.y - b.p.y; }).forEach(function (q) {
+        var base = q.p.x + 9, pick = null, hit = function (x, y, L) { return x < 4 || x + q.w > W - 4 || L.some(function (o) { return x < o.x + o.w + 4 && x + q.w + 4 > o.x && y < o.y + o.h + 2 && y + q.h + 2 > o.y; }); };
+        (ph ? [done] : [done.concat(pins), done]).forEach(function (L) { (ph ? [-19, -9, 0] : [-19, 0, 14, -34]).forEach(function (dy) { [base, q.p.x - q.w - 9].forEach(function (x) { if (!pick && !hit(x, q.p.y + dy, L)) pick = [x, q.p.y + dy]; }); }); });
+        q.t.style.visibility = pick || !ph ? '' : 'hidden';  /* on a phone a name that finds no room next to its country hides until zoomed in; the list has it */
+        if (!pick && ph) return;
+        pick = pick || [base, q.p.y - 19];
+        q.t.style.transform = 'translate(' + (pick[0] - base).toFixed(0) + 'px,' + (pick[1] - q.p.y + 19).toFixed(0) + 'px)';
+        done.push({ x: pick[0], y: pick[1], w: q.w, h: q.h });
+      });
+  }
   function drawConfirmed() {
     if ((S.confirmedPins || []).length || !S.map) return;
     S.confirmedPins = [];
     var by = {};
     ((S.evthreads && S.evthreads.threads) || []).forEach(function (t) {
       if (t.state === 'resolved' || t.state === 'stale' || !t.event_confidence || t.event_confidence.n_independent < 2) return;
-      var i0 = (t.iso3 || [])[0]; if (i0) (by[i0] = by[i0] || []).push(t);  /* one mark per impact, at its first-named country; the tooltip names the rest */
+      var i0 = threadLead(t); if (i0) (by[i0] = by[i0] || []).push(t);  /* 2026-12-28: at the country the event is about, as the list beside the map (was the first code in the list, which put Honduras' drought in Guatemala) */
     });
     Object.keys(by).forEach(function (iso) {
       var ll = centroidOf(iso) || (typeof COUNTRY_LL !== 'undefined' && COUNTRY_LL[iso]); if (!ll) return;
-      var ts = by[iso];
-      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + ts.length + (ts.length === 1 ? ' report' : ' reports') + '</span>', iconSize: null, iconAnchor: [-9, 19] });   /* a count on the upper right corner of the country's mark */
+      var ts = by[iso].sort(function (a, b) { return String(b.last_dated_report).localeCompare(String(a.last_dated_report)); });
+      var icon = L.divIcon({ className: 'enso-cf-wrap', html: '<span class="enso-cf-tab" data-cf-iso="' + esc(iso) + '">' + esc(cfLabel(ts[0], iso)) + (ts.length > 1 ? ' +' + (ts.length - 1) : '') + '</span>', iconSize: null, iconAnchor: [-9, 19] });   /* a count on the upper right corner of the country's mark */
       var m = L.marker(ll, { icon: icon, keyboard: true, zIndexOffset: 1000, ensoSource: 'threads', ensoIso: iso, alt: nameFor(iso) + ': ' + ts.length + ' corroborated event report' + (ts.length === 1 ? '' : 's') });
-      m.bindTooltip('<b>' + esc(nameFor(iso)) + '</b>' + ts.slice(0, 4).map(function (t) { return '<div style="margin:3px 0;max-width:320px;white-space:normal;">' + esc(t.title) + ((t.iso3 || []).length > 1 ? ' (' + esc(t.iso3.map(nameFor).join(', ')) + ')' : '') + ' <span style="color:#8b8980">' + t.event_confidence.n_independent + ' publishers, last ' + esc(isoText(String(t.last_dated_report || '').slice(0, 10))) + '</span></div>'; }).join('') + '<div style="margin-top:5px;color:#8b8980">Confirmed: two or more independent publishers. Reported, not measured.</div>', { direction: 'top', opacity: .97 });
+      m.bindTooltip('<b>' + esc(nameFor(iso)) + '</b>' + ts.slice(0, 4).map(function (t) { return '<div style="margin:3px 0;max-width:320px;white-space:normal;">' + esc(t.title) + (t.place ? '. ' + esc(t.place) : '') + ((t.iso3 || []).length > 1 ? ' (' + esc(t.iso3.map(nameFor).join(', ')) + ')' : '') + ' <span style="color:#8b8980">' + t.event_confidence.n_independent + ' publishers, last ' + esc(isoText(String(t.last_dated_report || '').slice(0, 10))) + '</span></div>'; }).join('') + '<div style="margin-top:5px;color:#8b8980">Confirmed: two or more independent publishers. Reported, not measured.</div>', { direction: 'top', opacity: .97 });
       m.on('click', function () { selectCountry(iso, { fly: false }); });
       S.confirmedPins.push(m);
     });
@@ -47036,7 +47060,7 @@ function fsReportMailHref() {
       el.style.marginLeft = (el._baseML + dx) + 'px'; el.style.marginTop = (el._baseMT + dy) + 'px';
       placed.push({ x: p.x + el._baseML + dx, y: p.y + el._baseMT + dy, w: w, h: h });
     });
-    if (!S._spreadHooked && S.map.on) { S._spreadHooked = true; S.map.on('zoomend', function () { if (S.sub === 'ensolive') spreadMarks(); }); }
+    if (!S._spreadHooked && S.map.on) { S._spreadHooked = true; S.map.on('zoomend', function () { if (S.sub === 'ensolive') { spreadMarks(); placeConfirmed(); } }); }
   }
   /* The largest recent stories, printed as published in the ocean gutters with a leader to their country. */
   /* Open ocean only: E Pacific, S Pacific, N and S Atlantic, Arabian Sea, S Indian (two), W Pacific. */
@@ -47733,7 +47757,7 @@ function fsReportMailHref() {
     var hlOn = S.showHeadlines || (S.sub === 'ensolive' && S.map.getZoom && S.map.getZoom() >= 4);
     if (!S._hlZoomBound && S.map.on) { S._hlZoomBound = true; S.map.on('zoomend', function () { if (S.sub === 'ensolive' && !S.showHeadlines && (S.map.getZoom() >= 4) !== !!S._hlZoomOn) toggleAlerts(); }); }
     S._hlZoomOn = S.sub === 'ensolive' && !S.showHeadlines && S.map.getZoom && S.map.getZoom() >= 4;
-    if (S.sub === 'ensolive' && S.showConfirmed !== false) { drawConfirmed(); (S.confirmedPins || []).forEach(function (m) { m.addTo(S.map); }); }
+    if (S.sub === 'ensolive' && S.showConfirmed !== false) { drawConfirmed(); (S.confirmedPins || []).forEach(function (m) { m.addTo(S.map); }); placeConfirmed(); }  /* again below, once the pins stand */
     if (!S.showAlerts && !S.showResponses && !hlOn && !S.showElsewhere) { if (S.alertCounts) S.alertCounts.responses = 0; if (S.sub === 'ensolive') paint(); return; }
     /* The live events load with the Disturbances layer; on a deep link to this tab they may not have yet. */
     var ready = (window.disturbanceEvents || []).length;
@@ -47754,7 +47778,7 @@ function fsReportMailHref() {
     if (S.showElsewhere) S.contextPins.forEach(function (m) { m.addTo(S.map); });
     if (hlOn) { drawHeadlines(); S.headlinePins.forEach(function (m) { m.addTo(S.map); }); spreadMarks(); }
     drawCallouts();
-    if (S.sub === 'ensolive') { paint(); try { renderMapRanking(); } catch (e) {} try { renderLive(); liveFold(); } catch (e) {} }
+    if (S.sub === 'ensolive') { placeConfirmed(); paint(); try { renderMapRanking(); } catch (e) {} try { renderLive(); liveFold(); } catch (e) {} }
   }
 
   /* Called by loadDisturbanceData() whenever the hazard list is replaced (a late feed, its self-healing retry, a refresh):
@@ -47979,6 +48003,9 @@ function fsReportMailHref() {
       var P = function (v) { return Math.max(0, Math.min(100, (v - d0) / (d1 - d0) * 100)).toFixed(1); };
       return '<div class="lb-m"><span class="lb-l">' + lab + '</span><b class="lb-v">' + txt + '</b><span class="lb-r">' + ref + '</span><span class="lb-t" aria-hidden="true"><i class="n" style="left:' + P(lo) + '%;width:' + Math.max(0, P(hi) - P(lo)) + '%"></i>' + (low != null ? '<i class="f" style="left:' + P(low) + '%"></i>' : '') + '<i class="m" style="left:' + P(now) + '%"></i></span></div>';
     };
+    /* 2026-12-28: a year earlier is not "normal" (Malacca carries 39% more dry-bulk ships than in 2019-2023), so the grey mark is
+       PortWatch's average for the same weeks of the usual years where the feed has it. */
+    var usualOf = function (pw, k) { var u = pw && pw.usual_transits_per_day; return u && u[k] > 0 && (pw.usual_years || []).length ? u[k] : null; };
     var strips = function (ln) {
       var h = '', G = (S.gauges && S.gauges.gauges) || {}, pw = laneStatus(ln), t = pw && pw.transits_per_day, b = pw && pw.baseline_transits_per_day;
       if (ln.id === 'panama') {
@@ -47988,21 +48015,22 @@ function fsReportMailHref() {
       }
       if (t && b) [['dry_bulk', 'Grain and other dry-bulk ships'], ['total', 'All ships']].forEach(function (q) {
         if (typeof t[q[0]] !== 'number' || typeof b[q[0]] !== 'number' || (q[0] === 'total' && (ln.id === 'panama' || typeof t.dry_bulk === 'number'))) return;
-        var d = t[q[0]] >= 100 ? 0 : 1; h += strip(q[1], t[q[0]], t[q[0]].toFixed(d) + ' a day', b[q[0]], b[q[0]], b[q[0]].toFixed(d) + ' a year earlier', 0, Math.max(t[q[0]], b[q[0]]) * 1.15);
+        var d = t[q[0]] >= 100 ? 0 : 1; var u = usualOf(pw, q[0]), n = u == null ? b[q[0]] : u, uy = pw.usual_years || [];
+        h += strip(q[1], t[q[0]], t[q[0]].toFixed(d) + ' a day', n, n, (u == null ? '' : 'usually ' + u.toFixed(d) + ' (' + uy[0] + '-' + uy[uy.length - 1] + '), ') + b[q[0]].toFixed(d) + ' a year earlier', 0, Math.max(t[q[0]], n) * 1.15);
       });
       return h;
     };
     var does = { panama: 'El Niño usually brings less rain to the lake behind the locks.', amazon: 'Low rivers make grain barges carry less, mostly in October and November. One study of the 2023 drought blames warming more than El Niño.', malacca: 'Smoke from peat fires can cut visibility. No ship delays have been measured from it.' };
-    /* What the reading says, in words. A route with no reading says so; "normal" is within 15% of a year earlier. */
+    /* What the reading says, in words. A route with no reading says so; "normal" is within 15% of the usual years. */
     var state = function (ln, now) {
       if (now) return ['is-cut', 'Open, with limits'];
-      var pw = laneStatus(ln), t = pw && pw.transits_per_day, b = pw && pw.baseline_transits_per_day, k = t && typeof t.dry_bulk === 'number' ? 'dry_bulk' : 'total', p = t && b && b[k] ? t[k] / b[k] - 1 : null;
-      return p == null || isNaN(p) ? ['is-no', 'No normal range to compare'] : p < -.15 ? ['is-cut', 'Fewer ships'] : ['is-ok', 'Traffic near normal'];
+      var pw = laneStatus(ln), t = pw && pw.transits_per_day, b = pw && pw.baseline_transits_per_day, k = t && typeof t.dry_bulk === 'number' ? 'dry_bulk' : 'total', u = usualOf(pw, k), p = t && b && b[k] ? t[k] / (u || b[k]) - 1 : null, than = u ? 'usual' : 'a year ago';
+      return p == null || isNaN(p) ? ['is-no', 'No normal range to compare'] : p < -.15 ? ['is-cut', 'Fewer ships than ' + than] : p > .15 ? ['is-ok', 'More ships than ' + than] : ['is-ok', u ? 'Traffic near normal' : 'Close to a year ago'];
     };
     var lrow = function (x, now) {
       var ln = x.ln, parts = laneNowParts(ln), outs = bulletsOf(x.v.text), when = stamp(metaDate(ln.portwatch_key ? 'portwatch' : 'gauges'));
       var cut = now ? (stepCut(ln) || outs[0] || '') : (outs[0] || (ln.phase === 'la_nina' ? 'Usually eases in El Niño' : ''));
-      var depth = function () { return pd0.next != null && pd0.from ? 'In the largest locks ships may sit ' + pd0.next.toFixed(1) + ' ft deep from ' + esc(isoText(pd0.from).replace(/ \d{4}$/, '')) + (pd0.now != null ? ', against ' + pd0.now.toFixed(1) + ' ft now' : '') + '. Deeper ships must load less.' : pd0.now != null ? 'The largest ships must load lighter: ' + pd0.now.toFixed(1) + ' ft deep at most.' : ''; };
+      var depth = function () { return pd0.next != null && pd0.from ? 'In the largest locks ships may sit ' + pd0.next.toFixed(1) + ' ft deep from ' + esc(isoText(pd0.from).replace(/ \d{4}$/, '')) + (pd0.now != null ? ', against ' + pd0.now.toFixed(1) + ' ft now' : '') + '. Deeper ships must load less.' : pd0.now != null ? 'The largest ships may sit ' + pd0.now.toFixed(1) + ' ft deep' + (pd0.prev != null && pd0.from ? ' since ' + esc(isoText(pd0.from).replace(/ \d{4}$/, '')) + ', ' + pd0.prev.toFixed(1) + ' ft before' : ' at most') + '. Deeper ships must load less.' : ''; };
       if (now && ln.id === 'panama' && pd0 && pd0.next != null && pd0.from) cut = 'Draft limit ' + (pd0.now != null ? pd0.now.toFixed(1) + ' ft, ' : '') + pd0.next.toFixed(1) + ' ft from ' + isoText(pd0.from).replace(/ \d{4}$/, '') + (pd0.adv ? ' (' + pd0.adv + ')' : '') + (cut ? '; ' + cut.charAt(0).toLowerCase() + cut.slice(1) : '');
       var more = (strips(ln) ? parts : parts.slice(1)).concat(now ? [cut] : [], does[ln.id] ? outs : outs.slice(now ? 0 : 1)).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).map(esc);
       var st = state(ln, now), sh = strips(ln);
@@ -48010,8 +48038,8 @@ function fsReportMailHref() {
         '<td data-k="Now against normal">' + (sh || '<span class="lb-none">' + esc((parts[0] || 'No current reading').replace(/^No current reading\. /, '')) + '</span>') + '</td>' +
         '<td data-k="What it means">' + (now && ln.id === 'panama' && pd0 ? depth() + ' ' : '') + (does[ln.id] ? esc(does[ln.id]) : cut ? esc(cut).replace(/\.$/, '') + '.' : '-') + (more.length ? '<details class="enso-lcard-more"><summary>All readings</summary>' + bulletList(more) + '</details>' : '') + '</td></tr>';
     };
-    return '<figure class="enso-plate enso-lane-board">' + plateHead('Can food still get through?', 'The routes El Niño can slow · Panama Canal Authority; IMF PortWatch, 28 days', readOn, 'reported') +
-      '<div class="plate-body"><p class="enso-plate-foot lb-key"><i class="m"></i>now <i class="n"></i>normal range, or a year earlier <i class="f"></i>past low</p>' +
+    return '<figure class="enso-plate enso-lane-board">' + plateHead(rNow.concat(rWatch).map(function (x) { return laneName(x.ln); }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ': now against normal', 'The routes El Niño can slow · Panama Canal Authority; IMF PortWatch, 28 days', readOn, 'reported') +
+      '<div class="plate-body"><p class="enso-plate-foot lb-key"><i class="m"></i>now <i class="n"></i>normal <i class="f"></i>past low</p>' +
       '<table class="hit-table enso-lb-table"><thead><tr><th scope="col">Route</th><th scope="col">Now against normal</th><th scope="col">What it means</th></tr></thead><tbody>' + rNow.map(function (x) { return lrow(x, true); }).join('') + rWatch.map(function (x) { return lrow(x, false); }).join('') + '</tbody></table>' +
       (other.length || nina.length ? '<details class="enso-ol-more enso-lanes-other"><summary>Other lanes: ' + [nina.length ? esc(nina.map(function (x) { return laneName(x.ln); }).join(', ')) + ' (La Niña side)' : '', other.length ? esc(other.map(laneName).join(', ')) + ' (no El Niño link)' : ''].filter(Boolean).join('; ') + '</summary><ul class="enso-bullets">' + nina.map(function (x) {
         var p = laneNowParts(x.ln), o = bulletsOf(x.v.text)[0] || 'Usually eases in El Niño';
@@ -48294,7 +48322,7 @@ function fsReportMailHref() {
     ART.edge.forEach(function (e) { var y = oy + e[0] * s; if (y > yNow && y < yb) water += 'L' + f1(colX(e[1]) + 3) + ',' + f1(y); });
     water += 'L' + f1(bankX(yb)) + ',' + yb + 'L' + f1(wallX) + ',' + yb + 'L' + f1(wallX) + ',' + f1(yNow) + 'Z';
     var band = cutLo == null ? '' : '<path d="M' + f1(bankX(Y(cutHi))) + ',' + f1(Y(cutHi)) + 'L' + R0 + ',' + f1(Y(cutHi)) + 'L' + R0 + ',' + f1(Y(cutLo)) + 'L' + f1(bankX(Y(cutLo))) + ',' + f1(Y(cutLo)) + 'Z" fill="rgba(143,177,207,.13)"/>';
-    var artSrc = 'img/enso/gatun-section' + (typeof window !== 'undefined' && window.innerWidth < 700 ? '-768' : '') + '.webp';
+    var artSrc = '/img/enso/gatun-section' + (typeof window !== 'undefined' && window.innerWidth < 700 ? '-768' : '') + '.webp';
     var drop = nowL.value - D.p50, ax = wallX - 34;
     var dNowTxt = (function () { var d = new Date(String(nowL.date).slice(0, 10) + 'T12:00:00Z'); return isNaN(d) ? '' : d.getUTCDate() + ' ' + MON3[d.getUTCMonth()]; })();
     /* One number format for "Now" across the lens: two decimals, as the Canal publishes it (design review 2026-12-14). */
@@ -48385,8 +48413,8 @@ function fsReportMailHref() {
     }
     var fitSvg = '<svg class="enso-hw enso-gatun-fit is-ph-b" viewBox="' + (L0 - 40) + ' 0 ' + (R0 - L0 + 90) + ' ' + (H + 6) + '" role="img" aria-label="Every dry-season low of Gatún Lake since 1966 against the December-February ONI, in feet, with the fitted line and the 2027 range">' + gxGuides + gxFit + tx(L0 - 30, T0 - 36, 'Dry-season low,') + tx(L0 - 30, T0 - 16, 'each year since 1966') + tx((L0 + R0) / 2, B0 + 38, 'December-February ONI, °C', 'middle') + '</svg>';
     var where = cutLo == null ? '' : D.p50 < cutLo ? ', below the ' + cutLo.toFixed(1) + '-' + cutHi.toFixed(1) + ' ft at which the Canal cut to ' + sLo + '-' + sHi + ' slots a day in 2023-24' : D.p50 <= cutHi ? ', inside the ' + cutLo.toFixed(1) + '-' + cutHi.toFixed(1) + ' ft band where the Canal cut to ' + sLo + '-' + sHi + ' slots a day in 2023-24' : ', above the ' + cutLo.toFixed(1) + '-' + cutHi.toFixed(1) + ' ft of the 2023-24 slot cuts';
-    var sonarLede = bulletList(['<b>Lowest level, January to mid-June 2027: ' + D.p50.toFixed(1) + ' ft</b> (80% range ' + D.p10.toFixed(1) + '-' + D.p90.toFixed(1) + ', 90% ' + D.p05.toFixed(1) + '-' + D.p95.toFixed(1) + '); ' + Math.round(D.p_below_record * 100) + '% chance of passing the ' + D.record_season + ' record low.',
-      'The middle case is ' + Math.abs(drop).toFixed(1) + ' ft ' + (drop >= 0 ? 'below' : 'above') + ' today' + where + '.']);
+    var sonarLede = bulletList(['<b>The middle case is ' + D.p50.toFixed(1) + ' ft</b>, ' + Math.abs(drop).toFixed(1) + ' ft ' + (drop >= 0 ? 'below' : 'above') + ' today' + where + '.',
+      '80% range ' + D.p10.toFixed(1) + '-' + D.p90.toFixed(1) + ' ft, 90% range ' + D.p05.toFixed(1) + '-' + D.p95.toFixed(1) + ' ft. The chance of passing the ' + D.record_season + ' record low is ' + Math.round(D.p_below_record * 100) + '%.']);
     var lede = bulletList([
       'From the lake at ' + lvNow.toFixed(2) + ' ft on ' + dTxt + ' and CPC’s ' + esc(fc.label || 'December-February') + ' forecast, RONI ' + num(fc.roni_median, 2) + (typeof fc.median_lo === 'number' ? ' (about ONI ' + num(fc.median_lo, 1) + ' to ' + num(fc.median_hi, 1) + ')' : '') + '.',
       typeof D.share_beyond_fit === 'number' && O.fit_max_oni ? '<b>' + Math.round(D.share_beyond_fit * 100) + '% of the draws</b> pass the strongest winter in the record (ONI ' + num(O.fit_max_oni, 1) + ', ' + (O.fit_max_season - 1) + '-' + String(O.fit_max_season).slice(2) + '), so the fit is extended past its data.' : '',
@@ -48406,7 +48434,7 @@ function fsReportMailHref() {
       var PD = PJ.filter(function (p) { return typeof p.neopanamax_draft_ft === 'number'; });
       if (!pdG || (pdG.now == null && pdG.next == null)) return '';
       var d0 = Date.parse(String(nowL.date).slice(0, 10) + 'T00:00:00Z') - 14 * 864e5, d1 = Math.max(Date.parse(PD.length ? PD[PD.length - 1].date + 'T00:00:00Z' : 0) || 0, pdG.from ? Date.parse(pdG.from + 'T00:00:00Z') + 45 * 864e5 : 0, d0 + 75 * 864e5);
-      var vals = [pdG.now, pdG.next].concat(PD.map(function (p) { return p.neopanamax_draft_ft; })).filter(function (v) { return typeof v === 'number'; });
+      var vals = [pdG.now, pdG.next, pdG.prev].concat(PD.map(function (p) { return p.neopanamax_draft_ft; })).filter(function (v) { return typeof v === 'number'; });
       var lo = Math.floor(Math.min.apply(null, vals) * 2) / 2 - 0.5, hi = Math.ceil(Math.max.apply(null, vals) * 2) / 2 + 0.5;
       var small = window.innerWidth <= 760, SW = small ? 360 : 1000, SH = 150, l = small ? 40 : 64, r = small ? 8 : 210,  /* on a phone the whole strip fits; its two line names stand in the title */
           t = 18, b = 30, X2 = function (d) { return l + (d - d0) / (d1 - d0) * (SW - l - r); }, Y2 = function (v) { return t + (hi - v) / (hi - lo) * (SH - t - b); };
@@ -48414,7 +48442,8 @@ function fsReportMailHref() {
       for (var v = Math.ceil(lo * 2) / 2; v <= hi; v += 0.5) g += '<line x1="' + l + '" x2="' + (SW - r) + '" y1="' + f1(Y2(v)) + '" y2="' + f1(Y2(v)) + '" stroke="#1c222a"/>' + tx(l - 8, Y2(v) + 4, v.toFixed(1), 'end');
       for (var m = new Date(d0); m.getTime() <= d1; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) { var mt = Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), 1); if (mt < d0) continue; g += '<line x1="' + f1(X2(mt)) + '" x2="' + f1(X2(mt)) + '" y1="' + t + '" y2="' + (SH - b) + '" stroke="#1c222a"/>' + tx(X2(mt), SH - b + 16, MON3[m.getUTCMonth()] + (m.getUTCMonth() === 0 ? ' ' + m.getUTCFullYear() : ''), 'middle'); }
       var fT = pdG.from ? Date.parse(pdG.from + 'T00:00:00Z') : null, off = '';
-      if (pdG.now != null) off += 'M' + f1(X2(d0)) + ',' + f1(Y2(pdG.now)) + 'H' + f1(X2(fT && pdG.next != null ? fT : d1));
+      if (pdG.prev != null && fT > d0) off += 'M' + f1(X2(d0)) + ',' + f1(Y2(pdG.prev)) + 'H' + f1(X2(fT)) + 'V' + f1(Y2(pdG.now)) + 'H' + f1(X2(d1));
+      else if (pdG.now != null) off += 'M' + f1(X2(d0)) + ',' + f1(Y2(pdG.now)) + 'H' + f1(X2(fT && pdG.next != null ? fT : d1));
       if (pdG.next != null && fT) off += (pdG.now != null ? 'V' + f1(Y2(pdG.next)) : 'M' + f1(X2(fT)) + ',' + f1(Y2(pdG.next))) + 'H' + f1(X2(d1));
       /* the projection as true steps: start at its first day, then horizontal-then-vertical to each change */
       var proj = '';
@@ -48424,14 +48453,17 @@ function fsReportMailHref() {
       if (pdG.next != null && fT) labs2 += '<circle cx="' + f1(X2(fT)) + '" cy="' + f1(Y2(pdG.next)) + '" r="3.5" fill="#e0864a"/>' + tx(X2(fT) + 8, Y2(pdG.next) + 16, pdG.next.toFixed(1) + ' ft from ' + esc(isoText(pdG.from).replace(/ \d{4}$/, '')) + (pdG.adv ? ' · ' + esc(pdG.adv) : ''), '', '#f0a570', ' is-halo');
       if (!small) labs2 += tx(SW - r + 10, Y2(pdG.next != null ? pdG.next : pdG.now) + 4, 'Canal limit, official', '', '#ebe9e2');
       if (PD.length && !small) labs2 += tx(SW - r + 10, Y2(PD[PD.length - 1].neopanamax_draft_ft) + 18, 'Canal projection, modelled', '', '#b6b8be');
-      return '<div class="enso-draft-strip"><p class="enso-draft-t">How deep the largest ships may lie, ft. The official limit applies' + (small ? '<br>Solid: Canal limit, official' + (PD.length ? '. Dashed: Canal projection, modelled' : '') : '') + '</p><svg class="enso-hw enso-draft-svg" viewBox="0 0 ' + SW + ' ' + SH + '" role="img" aria-label="' + esc('Neopanamax draft limit: ' + (pdG.now != null ? pdG.now.toFixed(1) + ' ft now' : '') + (pdG.next != null ? ', ' + pdG.next.toFixed(1) + ' ft from ' + isoText(pdG.from) : '') + (PD.length ? '; the Canal projection implies ' + PD[PD.length - 1].neopanamax_draft_ft.toFixed(1) + ' ft by ' + isoText(PD[PD.length - 1].date) : '')) + '">' + g +
+      var cur = pdG.next != null ? pdG.next : pdG.now, end = PD.length ? PD[PD.length - 1] : null, hit = end && PD.filter(function (p) { return p.neopanamax_draft_ft <= end.neopanamax_draft_ft; })[0];
+      var draftSays = end && end.neopanamax_draft_ft < cur ? 'The Canal’s own projection reaches ' + ftTxt(end.neopanamax_draft_ft) + ' ft on ' + esc(isoText(hit.date).replace(/ \d{4}$/, '')) + ', below the ' + ftTxt(cur) + ' ft limit. Only a Canal notice changes the limit.' : 'The Canal’s own projection stays at or above the ' + ftTxt(cur) + ' ft limit.';
+      if (!end) draftSays = 'The limit is ' + ftTxt(cur) + ' ft.';
+      return '<div class="enso-draft-strip"><p class="enso-draft-t"><b>' + draftSays + '</b> Depth limit for the largest ships, ft' + (small ? '<br>Solid: Canal limit, official' + (PD.length ? '. Dashed: Canal projection, modelled' : '') : '') + '</p><svg class="enso-hw enso-draft-svg" viewBox="0 0 ' + SW + ' ' + SH + '" role="img" aria-label="' + esc('Neopanamax draft limit: ' + (pdG.now != null ? pdG.now.toFixed(1) + ' ft now' : '') + (pdG.next != null ? ', ' + pdG.next.toFixed(1) + ' ft from ' + isoText(pdG.from) : '') + (PD.length ? '; the Canal projection implies ' + PD[PD.length - 1].neopanamax_draft_ft.toFixed(1) + ' ft by ' + isoText(PD[PD.length - 1].date) : '')) + '">' + g +
         (proj ? '<path d="' + proj + '" fill="none" stroke="#b6b8be" stroke-width="1.4" stroke-dasharray="5 4"/>' : '') +
         '<path d="' + off + '" fill="none" stroke="#ebe9e2" stroke-width="2.2"/>' +
         '<line x1="' + f1(X2(tN)) + '" x2="' + f1(X2(tN)) + '" y1="' + (t - 4) + '" y2="' + (SH - b) + '" stroke="#e0864a" stroke-opacity=".7"/>' + tx(X2(tN), t - 6, 'today', 'middle', '#e0864a') + labs2 + '</svg></div>';
     })();
     /* "updated": when this page last read the gauges file (load, or the 30-minute live check). */
     var upd = S.gatunChecked ? new Date(S.gatunChecked) : new Date(), updTxt = String(upd.getHours()).padStart(2, '0') + ':' + String(upd.getMinutes()).padStart(2, '0');
-    return '<figure class="enso-plate enso-gatunfit-plate is-modelled" data-kind="modelled" data-latest="' + esc(String(nowL.date)) + '">' + plateHead('How low could Gatún go by mid-2027', 'FoodShield model on the Canal’s daily record since 1965 · NOAA CPC Dec-Feb forecast · Canal level and projection, live', stamp(metaDate('gauges')) + ' · updated ' + updTxt, 'modelled') +
+    return '<figure class="enso-plate enso-gatunfit-plate is-modelled" data-kind="modelled" data-latest="' + esc(String(nowL.date)) + '">' + plateHead('Gatún Lake, which feeds the canal, could fall to about ' + Math.round(D.p50) + ' ft by mid-June ' + (wy + 1), 'FoodShield model on the Canal’s daily record since 1965 · NOAA CPC Dec-Feb forecast · Canal level and projection, live', stamp(metaDate('gauges')) + ' · updated ' + updTxt, 'modelled') +
       '<div class="plate-body">' + sonarLede + svg + draftStrip +
       '<details class="enso-ol-more enso-gfit-more"><summary>How the model works, with every dry season since 1966</summary>' + plateKey([['is-dot', '#56606b', 'Past lows, shifted to today’s start level'], ['is-dot', '#ebe9e2', 'Winters at ONI +1.5 or above'], ['is-dash', '#e0864a', 'Fitted line at this year’s level'], ['is-diamond', '#e0864a', '2027: median, 80% box, 90% bar']]) +
       fitSvg + '<div class="enso-gfit">' + lede + facts + (function (t) { return t ? '<p class="enso-gfit-contest">' + t + '</p>' : ''; })((function () { var C = O.contest; if (!C || !C.lake_level_only || !C.lake_level_plus_el_nino) return '';
@@ -50013,7 +50045,7 @@ function fsReportMailHref() {
           '<div class="p4-status"><b>' + esc(t.event_confidence.n_independent) + ' sources</b><span>' + (String(t.start).slice(0, 10) === String(t.end || t.last_dated_report).slice(0, 10) ? esc(fmtDate(t.start)) : esc(fmtDate(t.start).replace(/ \d{4}$/, '')) + ' to ' + esc(fmtDate(t.end || t.last_dated_report))) + (t.state !== 'confirmed' ? ' · ' + esc(STATE[t.state] || t.state) : '') + '</span></div></div>';
       })) + '</div>';
       var confirmed = '<figure class="enso-plate is-published enso-threads-plate" data-kind="published">' +
-        plateHead('Corroborated event reports', SRC, stamp(metaDate('evthreads')), 'published') +
+        plateHead('Events reported by several outlets', SRC, stamp(metaDate('evthreads')), 'published') +
         '<div class="plate-body">' + lede + (hiT.length ? impactTimeline : '') + '<p class="p4-key">Solid bar: a checked source names El Niño. Dashed: fits the El Niño pattern, no checked source ties it to El Niño. Dotted: cause not checked. Ticks: dated reports.</p></div>' +
         /* 2026-12-16 (gate r11: the thread totals left the open view in the People redesign; the reader still gets them, once, here) */
         '<details class="enso-evidence-note"><summary>How reports are merged, scored and given a state</summary><p class="enso-meta">' + st.threads + ' threads, ' + st.threads_with_2_or_more_reports + ' with two or more reports.</p>' + secondary + responseLede + rule + '</details>' +
@@ -50021,7 +50053,7 @@ function fsReportMailHref() {
       var matFold = matT.length > OPEN_EARLY ? '<details class="enso-evidence-note enso-th-rest enso-th-mat"><summary><span>' + (matT.length - OPEN_EARLY) + ' more material early signals</span></summary><div class="enso-th-list" role="table" aria-label="Material early signals">' + matT.slice(OPEN_EARLY).map(row).join('') + '</div></details>' : '';
       var restFold = restT.length ? '<details class="enso-evidence-note enso-th-rest"><summary><span>Show ' + restT.length + ' single-source reports</span></summary><div class="enso-th-list" role="table" aria-label="Single-source reports without a people count">' + restT.map(row).join('') + '</div></details>' : '';
       var early = '<figure class="enso-plate is-published enso-rq-early-plate" data-kind="published">' +
-        plateHead('Early signals', SRC, stamp(metaDate('evthreads')), 'published') +
+        plateHead('Events reported by one source', SRC, stamp(metaDate('evthreads')), 'published') +
         '<div class="plate-body"><p class="enso-plate-lede"><b>' + matT.filter(isOpen).length + ' open events have one source, but it is material:</b> people counted, an IPC or FEWS NET link, or an export measure. One publisher is not yet corroboration.' +
           (matT.length > matT.filter(isOpen).length ? ' ' + (matT.length - matT.filter(isOpen).length) + ' more are no longer active (stale or resolved) and sit last in the fold.' : '') + '</p>' +
         '<div class="enso-th-list" role="table" aria-label="Material early signals">' + matT.slice(0, OPEN_EARLY).map(row).join('') + '</div></div>' +
@@ -50284,7 +50316,7 @@ function fsReportMailHref() {
     ensowater: 'lake model, every route, ports, rivers, sources',
     ensomoney: 'past price paths, normal years, world prices, sources',
     ensorain: 'map notes, sources',
-    ensolive: 'event reports, early signals, press, past need, sources'
+    ensolive: 'event reports, one-source reports, press, past need, sources'
   };
   var STORY_KW = { obs: 'observed', past: 'past harvests', fc: 'forecast', mod: 'our model', pub: 'published', proj: 'projection' };
   function stHy(s) { return String(s == null ? '' : s).replace(/[‒-―−]/g, '-'); }
@@ -50480,7 +50512,7 @@ function fsReportMailHref() {
         sn.unshift({ k: 'obs', d: 'IMF PortWatch, ' + pm.record.window_days + ' days to ' + stNoYear(stDay(pm.record.latest_date)), t: '<b>' + pm.dry.toFixed(1) + ' dry-bulk ships a day</b> (grain, ore, coal): ' + us + Math.abs(Math.round(pm.pct)) + '% ' + (pm.pct < 0 ? 'under' : 'over') + ' a year ago.' + (pm.pct < 0 && ch != null && ch <= -10 ? ' The fall began before the limits.' : '') });
       }
       var wh = lensHeadline('ensowater'), upx = function (v) { return (v < 0 ? 'down ' : 'up ') + Math.abs(Math.round(v)) + '%'; };
-      if (fr) sn.push({ k: 'obs', d: 'USDA, ' + fr.month, t: '<b>Grain freight from the US Gulf to Japan is $' + fr.gulf.toFixed(2) + ' per MT</b>, ' + upx(fr.gulfPct) + ' in a year. The Pacific Northwest route, which avoids the canal, is $' + fr.pnw.toFixed(2) + ', ' + upx(fr.pnwPct) + '. These prices cannot show what part is the canal.' });
+      if (fr) sn.push({ k: 'obs', d: 'USDA, ' + fr.month, t: '<b>Grain freight to Japan is ' + upx(fr.gulfPct) + ' in a year from the US Gulf</b> and ' + upx(fr.pnwPct) + ' from the Pacific Northwest, which avoids the canal.' });
       if (wh) F.lead.ensowater = { h: wh, pts: sn, next: /Panama Canal/ };
       if (pd && (pd.next != null || pd.now != null)) F.chain.ensowater = pd.next != null ? { s: 'Panama ship depth cut', n: pd.next.toFixed(1).replace(/\.0$/, '') + ' ft from ' + stNoYear(stDay(pd.from)), k: 'obs' } : { s: 'Panama ship depth limit', n: pd.now.toFixed(1).replace(/\.0$/, '') + ' ft now', k: 'obs' };
     } catch (e) {}
@@ -50512,8 +50544,8 @@ function fsReportMailHref() {
       var W = (S.situation && S.situation.wfp_projection) || {}, R = foodRailNodes(), ln = [];
       var live = (S.restrictions || []).filter(function (r) { /* r8: the shared in-force rule (js/fs-rules.js) */ return window.FSRules && FSRules.restrictionInForce ? FSRules.restrictionInForce(r, Date.now()) : restrictionState(r, Date.now()) === 'live'; });
       if (W.baseline_m && W.projected_m) ln.push({ k: 'proj', d: 'WFP, ' + stDay(W.date), t: 'WFP counted ' + W.baseline_m + ' million people in acute hunger before El Niño and projects <b>' + W.projected_m + ' million</b> with it' + (W.countries ? ', across ' + W.countries + ' countries' : '') + '.' });
-      var NR = needRows().filter(function (r) { return !r.ended; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
-      if (NR.length) ln.push({ k: 'pub', d: 'IPC and Cadre Harmonisé', t: '<b>Most people in crisis among El Niño countries with a current nationwide count:</b> ' + stAnd(NR.map(function (r) { return esc(r.name) + ' ' + ipcM(r.n).replace(/ m$/, ' million'); })) + '. These counts have many causes; none is attributed to El Niño.' });
+      var NR = needRows().filter(function (r) { return !r.ended; }).sort(function (a, b) { return b.n - a.n; });
+      if (NR.length) ln.push({ k: 'pub', d: 'IPC and Cadre Harmonisé', t: '<b>' + esc(NR[0].name) + ' has the largest current count</b> among El Niño countries: ' + ipcM(NR[0].n).replace(/ m$/, ' million') + ' people in crisis or worse, ' + Math.round(NR[0].pct) + '% of those analysed. Today’s counts have many causes; none is attributed to El Niño.' });
       var lh = lensHeadline('ensolive');
       if (lh) F.lead.ensolive = { h: lh, pts: ln, next: null };
       if (W.added_m) F.chain.ensolive = { s: 'Hunger could rise', n: W.added_m + ' million more by ' + String(W.horizon || '').replace(/^(the )?end of /, 'end '), k: 'proj' };
