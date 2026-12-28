@@ -1,7 +1,9 @@
 /* FoodShield - the landing (2026-12-28, second version). One screen: what the site is, today's answer, and one real harvest at a time
    on the map with the countries that buy from it.
-   Stories are chosen by rule, never by hand: a harvest at Alert or Warning that sells 10,000 MT or more a year, whose buyers are on record,
-   and at least three of its largest buyers get a fifth or more of their imports of that crop there. The largest world exporters come first.
+   Stories are chosen by rule, never by hand: a harvest that sells 10,000 MT or more a year, with a tenth or more of its area at Raised risk
+   or higher, whose buyers are on record, and at least three of its largest buyers get a fifth or more of their imports of that crop there.
+   The largest share of world exports standing on flagged area comes first, one story per crop. The flagged share is always said: one
+   region in trouble is not the whole country.
    Data: data/crop_signals.json (levels, chance, exports.top[].need_pct), data/geo/world.geojson, and the El Nino reading the tour uses.
    A line whose data is missing is left out; there is no fallback number. */
 (function () {
@@ -12,7 +14,8 @@
   var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
   var day = function (s) { return new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   var crop = function (r) { return String(r.crop_label || r.crop).replace(/_/g, ' ').toLowerCase(); };
-  var the = function (n) { return (/^(Netherlands|United|Philippines|Bahamas|Maldives|Gambia|Dominican|Democratic|Czech|Central)/.test(n) ? 'the ' : '') + n + (/s$/.test(n) ? '\'' : '\'s'); };   /* the Netherlands' */
+  var art = function (n) { return (/^(Netherlands|United|Philippines|Bahamas|Maldives|Gambia|Dominican|Democratic|Czech|Central)/.test(n) ? 'the ' : '') + n; };
+  var own = function (n) { return art(n) + (/s$/.test(n) ? '\'' : '\'s'); };   /* the Netherlands' */
   var RANK = { alert: 3, warning: 2, monitor: 1 }, S = { d: null, geo: null, st: [], on: 0, cam: null, raf: 0, grow: 1, img: {} };
   var open = function () { var m = $('instructions-modal'); return m && !m.classList.contains('instr-modal-hidden'); };
   var calm = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -24,17 +27,18 @@
     Object.keys(d.country_crops || {}).forEach(function (iso) {
       (d.country_crops[iso] || []).forEach(function (c) {
         var e = c.effect && c.effect.exports; if (!e || !(e.t >= 10000) || e.buyers_partial) return;
-        var R = d.regions.filter(function (r) { return r.iso === iso && r.crop === c.crop && RANK[r.level] >= 2 && isFinite(r.lat) && isFinite(r.lon); }).sort(worst);
+        var R = d.regions.filter(function (r) { return r.iso === iso && r.crop === c.crop && RANK[r.level] && isFinite(r.lat) && isFinite(r.lon); }).sort(worst);
         var B = (e.top || []).filter(function (b) { return b.need_pct >= 20; });
-        if (R.length && B.length >= 3) out.push({ r: R[0], e: e, B: B });
+        var area = R.reduce(function (t, r) { return t + (+r.share_of_national || 0); }, 0);
+        if (area >= 10 && B.length >= 3) out.push({ r: R[0], e: e, B: B, area: Math.min(100, Math.round(area)), risk: (e.world_pct || 0) * area });
       });
     });
-    return out.sort(function (a, b) { return (b.e.world_pct || 0) - (a.e.world_pct || 0); }).slice(0, 3);
+    var had = {}; return out.sort(function (a, b) { return b.risk - a.risk; }).filter(function (x) { return !had[x.r.crop] && (had[x.r.crop] = 1); }).slice(0, 3);
   }
   function now(d) {
     var by = {}, al = d.regions.filter(function (r) { return r.level === 'alert'; }), wa = d.regions.filter(function (r) { return r.level === 'warning'; }).length;
     al.forEach(function (r) { (by[r.country] = by[r.country] || {})[crop(r)] = 1; });
-    var K = Object.keys(by), where = K.slice(0, 4).map(function (c) { return and(Object.keys(by[c])) + ' in ' + c; }), more = K.length - 4;
+    var K = Object.keys(by), where = K.slice(0, 4).map(function (c) { return and(Object.keys(by[c])) + ' in parts of ' + art(c); }), more = K.length - 4;
     /* "likely" only when every Alert carries a tested chance of 50% or more */
     var likely = al.every(function (r) { return r.chance && r.chance.tested && r.chance.pct >= 50; });
     return al.length ? (likely ? 'A poor harvest is likely for ' : 'At Alert, the highest level: ') + (more > 0 ? where.join(', ') + ' and ' + more + ' more countries' : and(where)) + '.'
@@ -49,14 +53,15 @@
   function list() {
     var el = $('instr-stories'), d = S.d;
     el.innerHTML = S.st.map(function (s, i) {
-      var b = s.B[0], w = s.e.world_pct;
-      return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === S.on) + '"><b>' + FSWarnMap.icon(s.r.level, 14) + esc(cap(crop(s.r)) + ' from ' + s.r.country) + '</b><span>' +
-        (w >= 5 ? Math.round(w) + '% of world exports, ' : '') + Math.round(b.need_pct) + '% of ' + esc(the(b.name)) + ' imports</span></button>';
+      var b = s.B[0];
+      return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === S.on) + '"><b>' + FSWarnMap.icon(s.r.level, 14) + esc(cap(crop(s.r)) + ' from ' + art(s.r.country)) + '</b><span>' +
+        s.area + '% of the area flagged, ' + Math.round(b.need_pct) + '% of ' + esc(own(b.name)) + ' imports</span></button>';
     }).join('');
     var k = function (lv) { return d.regions.filter(function (r) { return r.level === lv; }).length; };
     var s = S.st[S.on], y = s && s.B.map(function (b) { return b.need_year; }).filter(Boolean).sort();
     $('instr-map-cap').innerHTML = '<span class="instr-key">' + ['alert', 'warning', 'monitor'].map(function (lv) { return '<span>' + FSWarnMap.icon(lv, 13) + k(lv) + ' ' + esc(FSCrop.word[lv]) + '</span>'; }).join('') + '</span>' +
-      (s ? '<span>Percent: how much of its imported ' + esc(crop(s.r)) + ' each country gets from ' + esc(s.r.country) + '. UN Comtrade and FAOSTAT, ' + y[0] + (y[y.length - 1] !== y[0] ? '-' + y[y.length - 1] : '') + '.</span>' : '');
+      (s ? '<span>Flagged: Raised risk or higher. On the map: how much of its imported ' + esc(crop(s.r)) + ' each country gets from ' + esc(art(s.r.country)) + '. UN Comtrade and FAOSTAT' + (y.length ? ', ' + esc(y[0]) + (y[y.length - 1] !== y[0] ? '-' + esc(y[y.length - 1]) : '') : '') + '.</span>' +
+        '<span class="instr-sr" aria-live="polite">' + s.B.map(function (b) { return esc(b.name) + ' ' + Math.round(b.need_pct) + '%'; }).join(', ') + '</span>' : '');
   }
 
   /* ---------- the map: one fixed projection, a camera that moves to the story ---------- */
@@ -66,7 +71,7 @@
     return (P = { xy: pr, path: path, shape: {}, home: {} });
   }
   function shapes(g) {
-    project(); g.features.forEach(function (f) {
+    project(); (g.features || []).forEach(function (f) {
       if (f.id === 'ATA' || !f.geometry) return;
       P.shape[f.id] = new Path2D(P.path(f));
       /* the label sits on the largest piece of the country */
@@ -122,7 +127,7 @@
   }
   /* Names: the harvest, then each buyer on the side that covers the least. A name that has no free place is left out. */
   function labels() {
-    var el = $('instr-map-labs'), s = S.st[S.on]; el.innerHTML = ''; if (!S.geo || !S.cam) return;
+    var el = $('instr-map-labs'), s = S.st[S.on], had = el.contains(document.activeElement) && document.activeElement.textContent; el.innerHTML = ''; if (!S.geo || !S.cam) return;
     var z = size(), m = S.cam, at = function (p) { return [p[0] * m.k + m.x, p[1] * m.k + m.y]; }, taken = [];
     var hit = function (a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; };
     var pts = []; if (s) { var a0 = at(P.xy([s.r.lon, s.r.lat])); pts.push(a0); s.B.forEach(function (b) { var c = P.home[b.iso] && at(P.home[b.iso]); if (!c) return; var q = arc(a0, c); for (var t = .1; t <= 1.001; t += .09) pts.push([(1 - t) * (1 - t) * a0[0] + 2 * t * (1 - t) * q[0] + t * t * c[0], (1 - t) * (1 - t) * a0[1] + 2 * t * (1 - t) * q[1] + t * t * c[1]]); }); }
@@ -137,16 +142,18 @@
       });
       if (!best) { e.remove(); return; } e.style.left = best.b[0].toFixed(1) + 'px'; e.style.top = best.b[1].toFixed(1) + 'px'; taken.push(best.b);
     }
-    var said = function (r) { var c = r.chance; return c && c.tested && c.pct != null ? c.pct + '% chance of a poor harvest' + (c.usual_pct != null ? ', usual ' + c.usual_pct + '%' : '') : 'At ' + FSCrop.word[r.level]; };
+
     var go = function (r) { return function () { window._landGo('', r.id); }; };
     if (s) {
-      put('<b>' + esc(cap(crop(s.r)) + ', ' + s.r.country) + '</b>' + (z.small ? '' : esc(said(s.r))), at(P.xy([s.r.lon, s.r.lat])), 14, 'is-from', go(s.r), 99);
+      put('<b>' + esc(cap(crop(s.r)) + ', ' + s.r.country) + '</b>' + s.area + '% of the area flagged', at(P.xy([s.r.lon, s.r.lat])), 14, 'is-from', go(s.r), 99);
       s.B.forEach(function (b) { if (P.home[b.iso]) put(esc(b.name) + ' <b>' + Math.round(b.need_pct) + '%</b>', at(P.home[b.iso]), 9, 'is-to', null, 99); });
     }
     if (!z.small || !s) { var seen = {}; S.d.regions.filter(function (r) { return r.level === 'alert' && isFinite(r.lat) && !(s && s.B.some(function (b) { return b.iso === r.iso; })); }).sort(worst).forEach(function (r) { var k = r.iso + r.crop; if (seen[k]) return; seen[k] = 1; put(esc(cap(crop(r)) + ', ' + r.country), at(P.xy([r.lon, r.lat])), 11, 'is-al', go(r), 2); }); }
+    if (had) ([].filter.call(el.children, function (e) { return e.tagName === 'BUTTON' && e.textContent === had; })[0] || $('instr-stories').children[S.on]).focus({ preventScroll: true });   /* a redraw must not drop the keyboard */
   }
   function show(move) {
-    if (!S.geo || !S.d || !open()) return;
+    if (!S.geo || !open()) return;
+    if (!S.d) { S.cam = target(size()); frame(); return; }   /* the outline at once, the harvests when they arrive */
     var z = size(), to = target(z), from = S.cam, t0 = 0; cancelAnimationFrame(S.raf);
     if (!move || calm() || !from) { S.cam = to; S.grow = 1; frame(); labels(); return; }
     $('instr-map-labs').innerHTML = '';
@@ -170,11 +177,11 @@
     if (S.d) { text(); return show(); }
     FSCrop.load().then(function (d) {
       if (!d || !d.regions) throw new Error('no crop levels');
-      S.d = d; S.st = stories(d); text(); list(); show();
+      S.d = d; S.st = stories(d); text(); list(); show(true);
       var k = 0, wait = setInterval(function () { text(); if (++k > 40 || typeof _landingNino === 'function' && _landingNino()) clearInterval(wait); }, 500);   /* the El Nino file arrives later */
     }).catch(function () { $('instr-now').textContent = 'Today\'s crop levels did not load. Reload the page to try again.'; });
     if (!S.geo) fetch('data/geo/world.geojson').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (g) { shapes(g); show(); })
-      .catch(function () { $('instr-map-cap').textContent = 'The map did not load.'; });
+      .catch(function () { $('instr-map-labs').innerHTML = '<p class="instr-off">The map did not load. Reload the page to try again.</p>'; });
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#instr-stories button'); if (!b || +b.dataset.i === S.on) return;
