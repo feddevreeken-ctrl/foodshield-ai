@@ -728,7 +728,7 @@ def main() -> int:
             page.eval_on_selector_all("#tab-elnino details", "els => els.forEach(e => e.open = true)")
             page.wait_for_timeout(350)
             rounded.extend(page.evaluate("""() => [...document.querySelectorAll('#tab-elnino *')]
-                .filter(e => !e.matches('.enso-sat-mark i, i.enso-satk'))  // 2026-12-24: crop readings on the map are dots, a data mark, not a box
+                .filter(e => !e.matches('.enso-sat-mark i, i.enso-satk, i.hp-d, i.hp-o'))  // 2026-12-24: crop readings on the map are dots, a data mark, not a box; 2026-12-28: so are the two dots of the yield chart
                 .filter(e => { const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius]
                     .some(r => parseFloat(r) > 0); })
                 .map(e => e.id || e.className).slice(0, 10)"""))
@@ -3140,7 +3140,8 @@ def main() -> int:
                 const A = await fetch('data/enso_auto_events.json').then(r => r.ok ? r.json() : null).then(j => j ? j.data.events.filter(e => e.date_start <= w.end && e.date_end >= w.start).length : 0).catch(() => 0);
                 const head = document.querySelector('#enso-mapwrap > .enso-plate-h').textContent, key = document.getElementById('enso-legend').textContent;
                 const col = document.querySelector('#enso-scrub [data-sst-now="14"] .sc-c').textContent;
-                return /Sea temperature and rain against normal, last 14 days/.test(head) && /^Last 14 days/.test(document.getElementById('enso-weekly').textContent)
+                return /Sea temperature over the last 14 days and rain over the last 30, against normal/.test(head)  // 2026-12-28: the rain under the glaze covers 30 days, so the title names both
+                     && /^Last 14 days/.test(document.getElementById('enso-weekly').textContent)
                     && !!document.querySelector('#enso-map .enso-rain-over') && /darker where the 14 days add/.test(key) && /last 30 days/.test(key)
                     && w.end === R.week.end && col === ((E + A) ? String(E + A) : '') && document.querySelector('#enso-scrub .sc-handle').getAttribute('aria-valuetext').startsWith('Last 14 days');
             }"""))
