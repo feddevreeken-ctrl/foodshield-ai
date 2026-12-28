@@ -41,8 +41,10 @@ const tick = () => new Promise(r => setTimeout(r, 20));
   }
   ok('all flagged regions are listed once, with their own level, chance and reading');
   const E = ctx.FSEffect, rank = { alert: 0, warning: 1, monitor: 2 }, order = (a, b) => E.byRisk(a, b) || rank[a.level] - rank[b.level] || (b.share_of_national || 0) - (a.share_of_national || 0), group = f => flagged.filter(f).sort(order).map(r => r.id);
-  assert.deepEqual(shown.map(x => x.id), Object.keys(rank).flatMap(lv => group(r => r.level === lv)));
-  ok('the worst level comes first, and inside a level the shared risk order');
+  // regions of one crop in one country stand together, at the place of the first of them in the risk order
+  const kin = ids => { const by = new Map(); for (const id of ids) { const r = ctx.FSCrop.region(id), k = r.iso + r.crop; by.set(k, [...(by.get(k) || []), id]); } return [...by.values()].flat(); };
+  assert.deepEqual(shown.map(x => x.id), Object.keys(rank).flatMap(lv => kin(group(r => r.level === lv))));
+  ok('the worst level comes first, inside a level the shared risk order, with one crop in one country together');
   const R = d.chance_record, T = d.ladder_record.b.eras['2013-2024'].all.steps;
   assert(H().includes(`${100 - R.right_pct} of 100 Warnings and Alerts were false alarms`)); assert(H().includes(`${T.warning.poor_pct} of 100 Warnings were right and ${T.monitor.poor_pct} of 100 Raised risks`));
   for (const lv of ['alert', 'warning']) { const k = d.regions.filter(x => x.state === 'season_result' && x.result === lv).length; if (k) assert(H().includes(`<b>${L.WORD[lv]}:</b>`), lv); }
