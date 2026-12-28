@@ -628,6 +628,11 @@ def main():
     if np is None:
         raise RuntimeError("numpy is not installed: the price-risk band is not rebuilt (the last good file stays)")
     series = fetch_series()
+    # 2026-12-27: FPMA answered without CPI-deflated prices and the fit died on a TypeError. The band is one pooled fit, so with
+    # most series empty the last good file stays.
+    full = sum(any(isinstance(d.get("price_value_real"), (int, float)) and d["price_value_real"] > 0 for d in s["datapoints"]) for s in series)
+    if full * 2 < len(bo.SERIES):
+        keep_last_good(OUT_FILE, f"FPMA served CPI-deflated prices for {full} of {len(bo.SERIES)} series")
     world = world_nominal()
     oni = fetch_oni()
     out = build(series, world, oni)

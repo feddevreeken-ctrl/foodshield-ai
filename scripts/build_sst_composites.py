@@ -76,6 +76,7 @@ DS = "nceiErsstv5_LonPM180"
 ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 PRECL_FILE = "https://downloads.psl.noaa.gov/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
 PRECL_DAP = "https://psl.noaa.gov/thredds/dodsC/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"
+PRECL_FILE = "https://downloads.psl.noaa.gov/Datasets/precl/2.5deg/precip.mon.mean.2.5x2.5.nc"   # the same record as one 16 MB NetCDF-4 file
 # The archive CoastWatch copies: one file per month, so its listing names the newest ERSST v5 month.
 ERSST_LIST = "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/netcdf/"
 UA = {"User-Agent": "FoodShield-AI data refresh (github.com/feddevreeken-ctrl/foodshield-ai)"}
@@ -218,11 +219,30 @@ def _dap_grid(url: str):
 def _fetch_precl(nt: int, path: Path) -> None:
     """Pull PREC/L rows RAIN_ROWS as DAP2 binary and cache them as NetCDF-3, PSL's own layout.
     Twenty-year pieces: PSL's server broke off a single 31 MB reply (2026-09-28)."""
+    CACHE.mkdir(parents=True, exist_ok=True)
     r0, r1 = RAIN_ROWS
     parts = [_dap_grid(f"{PRECL_DAP}.dods?precip[{a}:1:{min(a + 240, nt) - 1}][{r0}:1:{r1}][0:1:143]")
              for a in range(0, nt, 240)]
     precip, t = np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
-    lat, lon = parts[0][2], parts[0][3]
+    _save_precl(path, precip, t, parts[0][2], parts[0][3])
+
+
+def _download_precl() -> Path:
+    """The whole record from PSL's download host, cached like _fetch_precl does. THREDDS gave 504 from 24 to 28 Dec 2026 while this host answered."""
+    import h5py
+    CACHE.mkdir(parents=True, exist_ok=True)
+    raw = http_get(PRECL_FILE, timeout=300, headers=UA, retries=3).content
+    r0, r1 = RAIN_ROWS
+    with h5py.File(io.BytesIO(raw), "r") as f:
+        t, lat, lon, precip = (f[k][:] for k in ("time", "lat", "lon", "precip"))
+    if precip.shape != (len(t), 72, 144) or len(t) < 900:
+        raise RuntimeError(f"unexpected PREC/L file layout {precip.shape}")
+    path = CACHE / f"precl_2.5deg_{len(t)}m_rows{r0}-{r1}.nc"
+    _save_precl(path, precip[:, r0:r1 + 1], t, lat[r0:r1 + 1], lon)
+    return path
+
+
+def _save_precl(path: Path, precip, t, lat, lon) -> None:
     tmp = path.with_suffix(".part")
     nc = netcdf_file(str(tmp), "w")
     for name, arr in (("time", t), ("lat", lat), ("lon", lon)):
@@ -236,28 +256,35 @@ def _fetch_precl(nt: int, path: Path) -> None:
     tmp.replace(path)
 
 
-def load_precl():
-    """{(year, month): 2-D rain rate in mm/day}, rows south to north, lon -178.75..178.75."""
-    CACHE.mkdir(parents=True, exist_ok=True)
+def _precl_path() -> Path:
+    """The cached record: from THREDDS, else PSL's download host, else the longest one cached earlier (complete, perhaps a month short)."""
     try:
-        dds = http_get(f"{PRECL_DAP}.dds", timeout=90, headers=UA, retries=3).text
-    except RuntimeError:
-        # PSL's THREDDS server is down now and then (503 on 2026-09-28): the longest cached
-        # record is still a complete one, only possibly a month short.
-        cached = sorted(CACHE.glob(f"precl_2.5deg_*m_rows{RAIN_ROWS[0]}-{RAIN_ROWS[1]}.nc"),
-                        key=lambda q: int(q.name.split("_")[2][:-1]))
+        path = CACHE / f"precl_2.5deg_{_dap_months()}m_rows{RAIN_ROWS[0]}-{RAIN_ROWS[1]}.nc"
+        if not (path.exists() and path.stat().st_size > 1_000_000):
+            _fetch_precl(int(path.name.split("_")[2][:-1]), path)
+        return path
+    except RuntimeError as e:
+        print(f"[warn] PSL THREDDS: {str(e)[:200]}; reading PSL's download host")
+    try:
+        return _download_precl()
+    except (RuntimeError, ImportError, OSError, KeyError) as e:
+        cached = sorted(CACHE.glob(f"precl_2.5deg_*m_rows{RAIN_ROWS[0]}-{RAIN_ROWS[1]}.nc"), key=lambda q: int(q.name.split("_")[2][:-1]))
         if not cached:
             raise
-        print(f"[warn] PSL THREDDS unreachable; using cached {cached[-1].name}")
-        dds = f"time = {cached[-1].name.split('_')[2][:-1]}]"
-    m = re.search(r"time\s*=\s*(\d+)\]", dds)
+        print(f"[warn] PSL download host: {type(e).__name__}: {str(e)[:200]}; using cached {cached[-1].name}")
+        return cached[-1]
+
+
+def _dap_months() -> int:
+    m = re.search(r"time\s*=\s*(\d+)\]", http_get(f"{PRECL_DAP}.dds", timeout=90, headers=UA, retries=3).text)
     if not m:
         raise RuntimeError("PREC/L DDS has no time axis -- feed shape changed")
-    nt = int(m.group(1))
-    path = CACHE / f"precl_2.5deg_{nt}m_rows{RAIN_ROWS[0]}-{RAIN_ROWS[1]}.nc"
-    if not (path.exists() and path.stat().st_size > 1_000_000):
-        _fetch_precl(nt, path)
-    nc = netcdf_file(str(path), mmap=False)
+    return int(m.group(1))
+
+
+def load_precl():
+    """{(year, month): 2-D rain rate in mm/day}, rows south to north, lon -178.75..178.75."""
+    nc = netcdf_file(str(_precl_path()), mmap=False)
     t = np.array(nc.variables["time"][:], dtype=float)
     lats = np.array(nc.variables["lat"][:], dtype=float)[::-1]
     lons = np.array(nc.variables["lon"][:], dtype=float)
@@ -341,12 +368,14 @@ def _key(winters: list, end: tuple[int, int], precl_months: int) -> dict:
 
 
 def inputs_key() -> dict:
-    """The key of what the sources serve now, from three small requests (no grids)."""
+    """The key of what the sources serve now, from three small requests (no grids, unless THREDDS is down)."""
     oni, end, last_year = _span()
-    m = re.search(r"time\s*=\s*(\d+)\]", http_get(f"{PRECL_DAP}.dds", timeout=90, headers=UA, retries=3).text)
-    if not m:
-        raise RuntimeError("PREC/L DDS has no time axis -- feed shape changed")
-    return _key([w for w in el_nino_winters(oni) if w["year"] <= last_year], end, int(m.group(1)))
+    try:
+        months = _dap_months()
+    except RuntimeError as e:
+        print(f"[warn] PSL THREDDS: {str(e)[:200]}; reading PSL's download host")
+        months = int(_download_precl().name.split("_")[2][:-1])
+    return _key([w for w in el_nino_winters(oni) if w["year"] <= last_year], end, months)
 
 
 def build() -> dict:

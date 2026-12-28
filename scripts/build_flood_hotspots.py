@@ -426,11 +426,13 @@ def main():
     crop, map_year = FC.cropland(set().union(*parts.values()), d0, end) if boxes else ({}, None)
     if boxes and len(crop) < 0.9 * len(set().union(*parts.values())):
         keep_last_good("flood_hotspots.json", f"only {len(crop)} of {len(set().union(*parts.values()))} land-cover tiles read")
-    shots, got = FC.recent(crop, d0, end) if boxes else ({}, {"newest_failed": 0, "newest_asked": 0, "asked": 0, "read": 0})
+    shots, got = FC.recent(crop, d0, end) if boxes else ({}, {"newest_failed": 0, "newest_needed": 0, "asked": 0, "read": 0, "blank": 0, "needed": 0})
     if got["asked"] - got["read"] > 0.1 * max(20, got["asked"]):      # the older days count too: a run cut short must not read as dry
         keep_last_good("flood_hotspots.json", f"{got['asked'] - got['read']} of {got['asked']} zoom-8 flood tiles not read")
-    if got["newest_failed"] > 0.05 * max(1, got["newest_asked"]):
-        keep_last_good("flood_hotspots.json", f"{got['newest_failed']} of {got['newest_asked']} zoom-8 flood tiles failed for {day}")
+    if got["blank"] > 0.1 * got["needed"]:
+        keep_last_good("flood_hotspots.json", f"NASA has no picture yet for {got['blank']} of {got['needed']} zoom-8 flood tiles")
+    if got["newest_failed"] > 0.05 * max(1, got["newest_needed"]):
+        keep_last_good("flood_hotspots.json", f"{got['newest_failed']} of {got['newest_needed']} zoom-8 flood tiles failed for {day}")
     size = {b: FC.measure(*b, crop, shots) for b in boxes}
     first = {i: judge(by_id[i], size.get(at(i)), None) for i in found}
     ask = sorted({at(i) for i, j in first.items() if j[0] == "not_compared"})

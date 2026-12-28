@@ -238,7 +238,8 @@ def recent(crop, newest: date, deadline):
     have = {(d, t): v for d in want if on_grid(d) for t, v in load_day(d).items()}
     dry = {t for t, m in crop.items() if not m.any()}
     ask = [(VIIRS, d.isoformat(), t) for d in reversed(want) for t in crop if t not in dry and (d, t) not in have]      # newest first
-    got = {j: a for j, a in fetch_many(ask, deadline).items() if not _no_picture(a)}
+    answered = fetch_many(ask, deadline)
+    got = {j: a for j, a in answered.items() if not _no_picture(a)}
     for (_l, d, t), a in got.items():
         have[(date.fromisoformat(d), t)] = tuple(_pack(m) for m in read_picture(a, crop[t]))
     for d in {date.fromisoformat(j[1]) for j in got}:
@@ -252,7 +253,10 @@ def recent(crop, newest: date, deadline):
     for (d, t), (s, w) in have.items():
         if t in crop:
             shots[d][t] = (_unpack(s), _unpack(w))
-    return shots, {"asked": len(ask), "read": len(got), "newest_failed": failed_new, "newest_asked": sum(1 for j in ask if j[1] == newest.isoformat())}
+    # blank: NASA answered and has no picture there. 2026-12-28: six such tiles over Sulawesi on 21 Dec were asked again in every run and, being
+    # the only ones asked, read as "6 of 6 failed". So a blank one is counted against all pictures in use, never against those asked this time.
+    each = len(crop) - len(dry)
+    return shots, {"asked": len(ask), "read": len(answered), "blank": len(answered) - len(got), "needed": each * len(want), "newest_failed": failed_new, "newest_needed": each}
 
 
 def usual(boxes, newest: date, crop, deadline):
