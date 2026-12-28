@@ -14539,44 +14539,66 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 /* Brand: one wordmark, the tagline under it. */
 #topbar .brand-sub { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--t3); }
 
-/* Landing (2026-12-26): one column. What the site is, for whom, a map of the regions at risk, three dated facts,
-   one main action. Filled by _fillLanding(). */
-#instructions-modal .instr-sheet { max-width: 860px !important; max-height: calc(100dvh - 40px); overflow-y: auto !important; overscroll-behavior: contain;
-  display: block; padding: 32px 36px 28px !important; border-radius: 10px; background: var(--bg1) !important; }
+/* Landing (2026-12-28): what the site is, a real map with today's worst harvests named on it, one main action, then four dated facts that open
+   the page behind them. Filled by _fillLanding(). */
+#instructions-modal .instr-sheet { --px: 36px; max-width: 1080px !important; max-height: calc(100dvh - 32px); overflow-y: auto !important; overscroll-behavior: contain;
+  display: block; padding: 28px var(--px) 8px !important; border-radius: 6px; background: var(--bg1) !important; scrollbar-color: var(--b3) transparent; }
 #instructions-modal .instr-sheet::before { display: none; }
+#instructions-modal .instr-close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 3px; background: none; border: 0; }
+#instructions-modal .instr-close:hover { background: var(--bg3); color: var(--t1); }
 #instructions-modal .instr-title { font-size: 30px; line-height: 1.12; letter-spacing: -.01em; margin: 0 48px 8px 0; max-width: 36ch; text-wrap: balance; }
-#instructions-modal .instr-for { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0 0 20px; }
-#instructions-modal .instr-map { margin: 0; }
-#instructions-modal .instr-map-box { position: relative; }
-#instructions-modal .instr-map svg { display: block; width: 100%; height: auto; aspect-ratio: 120 / 36; }
-#instructions-modal .instr-map-land { fill: var(--b3); }
-#instructions-modal .instr-map-hits circle { animation: none; }
-#instructions-modal .instr-map-lab { position: absolute; transform: translateY(-50%); font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; padding: 0 8px; text-shadow: 0 0 3px var(--bg1), 0 0 3px var(--bg1), 0 0 3px var(--bg1); }
-#instructions-modal .instr-map-lab.is-left { transform: translate(-100%, -50%); }
-#instructions-modal .instr-map figcaption { font-size: 12px; line-height: 1.5; color: var(--t2); margin-top: 8px; min-height: 18px; }
-#instructions-modal .instr-map figcaption i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-#instructions-modal .instr-map figcaption span { margin-right: 14px; white-space: nowrap; }
-#instructions-modal .instr-facts { list-style: none; margin: 16px 0 24px; padding: 0; min-height: 132px; font-size: 14px; line-height: 1.5; color: var(--t2); }
-#instructions-modal .instr-facts li { display: grid; grid-template-columns: minmax(0, 1fr) 212px; gap: 4px 28px; padding: 10px 0; border-top: 1px solid var(--b1); }
-#instructions-modal .instr-facts li:first-child { font-size: 16px; line-height: 1.45; color: var(--t1); }
-#instructions-modal .instr-facts b { color: var(--t1); font-weight: 600; }
-#instructions-modal .instr-facts small { font-size: 12px; line-height: 1.5; color: var(--t3); padding-top: 2px; }
-#instructions-modal .instr-actions { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
-#instructions-modal .instr-open { background: var(--accent); color: var(--bg0); border: 0; border-radius: 6px; padding: 0 20px; min-height: 44px; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer; }
+#instructions-modal .instr-for { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0 0 16px; }
+#instructions-modal .instr-for b { color: var(--t1); font-weight: 500; }
+#instructions-modal .instr-map { margin: 0 calc(-1 * var(--px)); }
+#instructions-modal .instr-map-box { position: relative; aspect-ratio: 120 / 35; overflow: hidden; background: var(--bg0); border: solid var(--b1); border-width: 1px 0; }
+#instructions-modal .instr-map-box > svg { display: block; width: 100%; height: 100%; }
+#instructions-modal .instr-map-land { fill: #2a313b; stroke: var(--bg0); stroke-width: .7; }
+#instructions-modal .instr-map-land circle { stroke: none; }
+#instructions-modal .instr-map-sea path { fill: #a9c3dc; fill-opacity: .13; }
+#instructions-modal .instr-mk { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; pointer-events: none; }
+#instructions-modal .instr-mk svg { display: block; width: 100%; height: 100%; }
+#instructions-modal .instr-mk.is-alert { width: 17px; height: 17px; margin: -9px 0 0 -8.5px; z-index: 1; }
+#instructions-modal .instr-map-lab { position: absolute; z-index: 2; margin: 0; padding: 2px 4px; border: 0; border-radius: 3px; background: none; text-shadow: 0 0 2px var(--bg0), 0 0 3px var(--bg0), 0 0 4px var(--bg0), 0 0 6px var(--bg0); text-align: left; font: 400 12px/1.35 Geist, sans-serif; color: var(--t2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#instructions-modal .instr-map-lab b { display: block; font-size: 14px; font-weight: 500; color: var(--t1); }
+#instructions-modal button.instr-map-lab { cursor: pointer; }
+#instructions-modal button.instr-map-lab:hover b { text-decoration: underline; text-underline-offset: 3px; }
+#instructions-modal .instr-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; margin: 0 0 12px; font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--t1); }
+#instructions-modal .instr-now small, #instructions-modal .instr-map figcaption { font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--t2); }
+#instructions-modal .instr-map figcaption { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 8px var(--px) 0; min-height: 26px; }
+#instructions-modal .instr-map figcaption span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#instructions-modal .instr-map figcaption b { color: var(--t1); font-weight: 600; }
+#instructions-modal .instr-map figcaption i { width: 14px; height: 10px; background: #a9c3dc; opacity: .4; border-radius: 1px; }
+#instructions-modal .instr-actions { display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap; margin: 12px 0 16px; }
+#instructions-modal .instr-open { background: var(--accent); color: var(--bg0); border: 0; border-radius: 3px; padding: 0 24px; min-height: 44px; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer; }
 #instructions-modal .instr-open:hover { filter: brightness(1.08); }
 #instructions-modal .instr-link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--t1); font-size: 14px; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--t4); }
 #instructions-modal .instr-link:hover { text-decoration-color: var(--t1); }
-#instructions-modal :is(.instr-open, .instr-link, .instr-close):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#instructions-modal .instr-facts { list-style: none; margin: 0; padding: 0; min-height: 164px; font-size: 14px; line-height: 1.45; color: var(--t2); }
+#instructions-modal .instr-facts li { border-top: 1px solid var(--b1); }
+#instructions-modal .instr-facts a { display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; align-items: baseline; gap: 0 16px; padding: 8px 0; color: inherit; text-decoration: none; }
+#instructions-modal .instr-facts a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+#instructions-modal .instr-facts a > svg { width: 12px; height: 12px; align-self: center; color: var(--t3); }
+#instructions-modal .instr-facts a:hover > svg { color: var(--t1); }
+#instructions-modal .instr-facts b { color: var(--t1); font-weight: 500; }
+#instructions-modal .instr-facts small { font-size: 12px; color: var(--t3); }
+#instructions-modal :is(.instr-open, .instr-link, .instr-close, .instr-map-lab, .instr-facts a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 760px) {
-  #instructions-modal { padding: 12px; }
-  #instructions-modal .instr-sheet { max-height: calc(100dvh - 24px); padding: 20px 18px 16px !important; }
-  #instructions-modal .instr-title { font-size: 24px; margin-right: 40px; }
-  #instructions-modal .instr-map-lab { display: none; }
-  #instructions-modal .instr-for { margin-bottom: 14px; }
-  #instructions-modal .instr-facts { margin: 12px 0 14px; font-size: 13px; }
-  #instructions-modal .instr-facts li { grid-template-columns: 1fr; gap: 0; padding: 8px 0; }
-  #instructions-modal .instr-facts li:first-child { font-size: 14px; }
+  #instructions-modal { padding: 8px; }
+  #instructions-modal .instr-sheet { --px: 16px; max-height: calc(100dvh - 16px); padding: 16px var(--px) 8px !important; }
+  #instructions-modal .instr-close { top: 8px; right: 8px; width: 40px; height: 40px; }
+  #instructions-modal .instr-title { font-size: 24px; margin-right: 36px; }
+  #instructions-modal .instr-for { margin-bottom: 12px; }
+  #instructions-modal .instr-map-box { aspect-ratio: 120 / 56; }
+  #instructions-modal .instr-mk { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+  #instructions-modal .instr-mk.is-alert { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+  #instructions-modal .instr-map-lab { font-size: 11px; line-height: 1.3; }
+  #instructions-modal .instr-map-lab b { font-size: 12px; }
+  #instructions-modal .instr-map figcaption { gap: 0 12px; }
+  #instructions-modal .instr-map figcaption span { white-space: normal; }
+  #instructions-modal .instr-actions { margin: 12px 0 8px; }
   #instructions-modal .instr-actions .instr-open { width: 100%; }
+  #instructions-modal .instr-facts a { grid-template-columns: minmax(0, 1fr) 12px; }
+  #instructions-modal .instr-facts small { grid-row: 2; }
 }
 
 /* Footer: brand + tagline | links and the report request | trust figures. */
@@ -14683,23 +14705,24 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 }
 </style>
 <!-- Instructions modal -->
-<!-- 2026-12-26 landing: what the site is, for whom, and what is happening today. No number in this markup: the map and the
+<!-- 2026-12-28 landing: what the site is and what is happening today. No number in this markup: the map, its labels and the
      facts are written by _fillLanding() from the data files, and a fact whose data is missing is left out. -->
 <div id="instructions-modal" class="instr-modal-hidden">
   <div class="instr-sheet" onclick="event.stopPropagation()">
-    <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)">✕</button>
+    <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     <h1 class="instr-title" id="instr-title-id">FoodShield watches the world's harvests and shows who depends on them</h1>
-    <p class="instr-for">For anyone who wants to know where food comes from and which harvests are in trouble.</p>
+    <p class="instr-for" id="instr-for">It checks growing regions worldwide for plant health, soil moisture, rain and heat, and follows fires, floods and live news.</p>
+    <h2 class="instr-now" id="instr-now">Reading today's crop levels…</h2>
     <figure class="instr-map" id="instr-map">
-      <div class="instr-map-box"><svg viewBox="0 6 120 36" role="img" aria-labelledby="instr-map-cap"><g class="instr-map-land"></g><g class="instr-map-hits"></g></svg><div id="instr-map-labs" aria-hidden="true"></div></div>
+      <div class="instr-map-box"><svg viewBox="0 6 120 36" preserveAspectRatio="none" aria-hidden="true"><g class="instr-map-sea"></g><g class="instr-map-land"></g></svg><div id="instr-map-hits" aria-hidden="true"></div><div id="instr-map-labs"></div></div>
       <figcaption id="instr-map-cap"></figcaption>
     </figure>
-    <ul class="instr-facts" id="instr-facts" aria-label="Today"><li>Reading today's data…</li></ul>
     <div class="instr-actions">
       <button class="instr-start-btn instr-open" onclick="closeInstructions(); showTab('warning');">See the harvests at risk</button>
       <button class="instr-link" onclick="closeInstructions(true); startTour();">Take the tour<span id="instr-tour-n"></span></button>
       <button class="instr-link" onclick="closeInstructions()">Explore the map</button>
     </div>
+    <ul class="instr-facts" id="instr-facts" aria-label="Behind today's map"></ul>
   </div>
 </div>
 
@@ -36240,13 +36263,13 @@ let _modalReturnFocus = null;
 let _modalKeydownHandler = null;
 
 function _trapFocusInModal(modal) {
-  const focusables = modal.querySelectorAll(
+  const list = () => modal.querySelectorAll(
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"]), summary'
   );
-  if (!focusables.length) return;
-  const first = focusables[0], last = focusables[focusables.length - 1];
+  const first = list()[0]; if (!first) return;
   _modalKeydownHandler = (e) => {
     if (e.key !== 'Tab') return;
+    const all = list(), last = all[all.length - 1];   /* read at each Tab: the landing fills in after it opens */
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault(); last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
@@ -36286,76 +36309,148 @@ function fsFlaggedHarvests(d) {
   return n && asOf ? { n, countries: isos.size, levels: lv, asOf, regions } : null;
 }
 window.fsFlaggedHarvests = fsFlaggedHarvests;
-/* Landing (2026-12-26). Map and first fact: data/crop_signals.json regions[] at Alert and Warning, and their tested chance.
-   Pacific: data/enso_outlook.json cases.observed (NOAA CPC). Prices: data/fao_ffpi.json, latest month against the same month
-   a year earlier. A fact whose data is missing is left out; there is no fallback number. */
+/* Landing (2026-12-28). Headline, map marks and labels: data/crop_signals.json regions[] and their tested chance. Who buys: its exposed[]
+   (UN Comtrade, FAOSTAT). Record: its chance_record. Pacific: data/enso_outlook.json cases.observed (NOAA CPC) and the 7-day sea
+   temperature in data/sst_anomaly.json. Prices: data/fao_ffpi.json, latest month against the same month a year earlier. Coastlines:
+   data/geo/world.geojson. A fact whose data is missing is left out; there is no fallback number. */
+const _landAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+const _landDay = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+const _landName = iso => { const c = byISO(iso); return (c && c.name) || iso; };
+const _landCrop = r => String(r.crop_label || r.crop).replace(/_/g, ' ').toLowerCase();
+function _landingNino() {
+  const o = LIVE.enso_outlook && LIVE.enso_outlook.cases && LIVE.enso_outlook.cases.observed, q = /^([A-Z]{3}) (\d{4})/.exec((o && o.label) || '');
+  if (!o || typeof o.oni_raw !== 'number' || !q) return null;
+  const v = o.oni_raw, a = Math.abs(v), MON3 = { DJF: 'Dec-Feb', JFM: 'Jan-Mar', FMA: 'Feb-Apr', MAM: 'Mar-May', AMJ: 'Apr-Jun', MJJ: 'May-Jul', JJA: 'Jun-Aug', JAS: 'Jul-Sep', ASO: 'Aug-Oct', SON: 'Sep-Nov', OND: 'Oct-Dec', NDJ: 'Nov-Jan' };
+  return { v, a, on: a >= 0.5, name: v > 0 ? 'El Niño' : 'La Niña', way: v > 0 ? 'warmer' : 'cooler', size: a >= 2 ? 'very strong' : a >= 1.5 ? 'strong' : a >= 1 ? 'moderate' : 'weak', when: (MON3[q[1]] || q[1]) + ' ' + q[2] };
+}
+function _landingNow(d) {
+  const at = lv => d.regions.filter(r => r.level === lv), al = at('alert'), by = new Map();
+  al.forEach(r => { const c = _landName(r.iso); by.has(c) || by.set(c, new Set()); by.get(c).add(_landCrop(r)); });
+  const where = _landAnd([...by].slice(0, 4).map(([c, k]) => _landAnd([...k]) + ' in ' + c)) + (by.size > 4 ? ' and ' + (by.size - 4) + ' more countries' : '');
+  /* "likely" only when every Alert carries a tested chance of 50% or more */
+  const likely = al.every(r => r.chance && r.chance.tested && r.chance.pct >= 50), wa = at('warning').length;
+  return (al.length ? (likely ? 'A poor harvest is likely for ' : 'At Alert, the highest level: ') + where : wa ? 'No growing region is at Alert, ' + wa + (wa === 1 ? ' is' : ' are') + ' at Warning' : 'No growing region is at Alert or Warning') + ' <small>' + _landDay(d.as_of_date) + '</small>';
+}
+/* [html, source and date, tab it opens] */
 function _landingFacts(d) {
-  const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
-  const name = r => { const c = byISO(r.iso); return (c && c.name) || r.country || r.iso; };
-  const day = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
-  const out = [];
-  if (d && Array.isArray(d.regions) && d.as_of_date) {
-    const al = d.regions.filter(r => r.level === 'alert'), wa = d.regions.filter(r => r.level === 'warning').length, mo = d.regions.filter(r => r.level === 'monitor').length;
-    const by = new Map(); al.forEach(r => { const c = name(r), k = String(r.crop_label || r.crop).toLowerCase(); by.has(c) || by.set(c, new Set()); by.get(c).add(k); });
-    const where = and([...by].slice(0, 4).map(([c, k]) => and([...k]) + ' in ' + c)) + (by.size > 4 ? ' and ' + (by.size - 4) + ' more countries' : '');
-    /* "even chance" only when every Alert carries a tested chance of 50% or more */
-    const even = al.length && al.every(r => r.chance && r.chance.tested && r.chance.pct >= 50), one = al.length === 1;
-    const total = d.regions.length.toLocaleString('en-GB');
-    out.push([al.length
-      ? `<b>${al.length} growing region${one ? ' has' : 's have'} ${even ? 'at least an even chance of a poor harvest' : (one ? 'a crop' : 'crops') + ' at Alert, the highest level'}</b>: ${where}. ${wa} more are at Warning, of ${total} watched.`
-      : wa ? `<b>No growing region is at Alert.</b> ${wa} of the ${total} watched ${wa === 1 ? 'is' : 'are'} at Warning.`
-      : `<b>No growing region is at Warning or Alert now.</b> ${mo} of the ${total} watched ${mo === 1 ? 'is' : 'are'} at Raised risk: under stress, not yet confirmed.`, 'FoodShield crop levels, ' + day(d.as_of_date)]);
+  const out = [], X = ((d && d.exposed) || [])[0], top = X && X.links && X.links[0];
+  if (top) {
+    const L = d.exposed.map(x => ({ iso: x.iso, l: x.links.find(l => l.from === top.from && l.crop === top.crop) })).filter(x => x.l && x.l.need_pct >= 80).slice(0, 5);
+    if (L.length) {
+      const pc = L.map(x => Math.round(x.l.need_pct)), lo = Math.min(...pc), hi = Math.max(...pc), yr = L.map(x => x.l.year), y0 = Math.min(...yr), y1 = Math.max(...yr), crop = _landCrop(d.regions.find(r => r.crop === top.crop) || top), from = _landName(top.from);
+      const one = L.length === 1;
+      out.push([`<b>${_landAnd(L.map(x => _landName(x.iso)))} ${one ? 'relies' : 'rely'} on ${from} for ${crop}</b>: <span style="white-space:nowrap">${lo === hi ? lo : lo + '-' + hi}%</span> of what ${one ? 'it imports' : 'they import'}. ${Math.round(top.area_pct)}% of that ${crop} area is flagged.`, 'UN Comtrade, FAOSTAT ' + (y0 === y1 ? y0 : y0 + '-' + y1), 'gap']);
+    }
   }
-  const o = LIVE.enso_outlook && LIVE.enso_outlook.cases && LIVE.enso_outlook.cases.observed;
-  const q = /^([A-Z]{3}) (\d{4})/.exec((o && o.label) || '');
-  if (o && typeof o.oni_raw === 'number' && q) {
-    const v = o.oni_raw, a = Math.abs(v), val = (v > 0 ? '+' : '') + v.toFixed(1) + ' °C';
-    const say = a < 0.5 ? `<b>The tropical Pacific is neutral</b>: ${val} against normal, inside the 0.5 °C that would mark El Niño or La Niña.`
-      : `<b>${v > 0 ? 'El Niño' : 'La Niña'} is ${a >= 2 ? 'very strong' : a >= 1.5 ? 'strong' : a >= 1 ? 'moderate' : 'weak'}</b>: the tropical Pacific was ${a.toFixed(1)} °C ${v > 0 ? 'warmer' : 'cooler'} than normal on average over three months. ${v > 0 ? 'El Niño' : 'La Niña'} starts at 0.5 °C.`;
-    const MON3 = { DJF: 'Dec-Feb', JFM: 'Jan-Mar', FMA: 'Feb-Apr', MAM: 'Mar-May', AMJ: 'Apr-Jun', MJJ: 'May-Jul', JJA: 'Jun-Aug', JAS: 'Jul-Sep', ASO: 'Aug-Oct', SON: 'Sep-Nov', OND: 'Oct-Dec', NDJ: 'Nov-Jan' };
-    out.push([say, `NOAA CPC, ${MON3[q[1]] || q[1]} ${q[2]}`]);
-  }
-  const p = LIVE.ffpi && LIVE.ffpi.latest, ser = (LIVE.ffpi && LIVE.ffpi.series) || [];
-  const prev = p && ser.find(x => x.month === (+p.month.slice(0, 4) - 1) + p.month.slice(4));
+  const n = _landingNino();
+  if (n) out.push([n.on ? `<b>${n.name} is ${n.size}</b>: the tropical Pacific was ${n.a.toFixed(1)} °C ${n.way} than normal over three months. ${n.name} starts at 0.5 °C.`
+    : `<b>The tropical Pacific is neutral</b>: ${(n.v > 0 ? '+' : '') + n.v.toFixed(1)} °C against normal, inside the 0.5 °C that would mark El Niño or La Niña.`, 'NOAA CPC, ' + n.when, 'elnino']);
+  const R = d && d.chance_record, B = R && (R.by_loss || []).find(x => x.from_pct === 20 && x.to_pct === 100);
+  if (B && B.monitor_pct != null) out.push([`<b>${Math.round((B.flag_pct + B.monitor_pct) / 10)} in 10 of the worst harvests had a flag a month before</b>, Raised risk or higher. Worst: more than 20% below normal.`, `FoodShield test on ${R.years[0]}-${R.years[1]}`, 'about']);
+  const p = LIVE.ffpi && LIVE.ffpi.latest, prev = p && ((LIVE.ffpi.series) || []).find(x => x.month === (+p.month.slice(0, 4) - 1) + p.month.slice(4));
   if (p && p.fpi && prev && prev.fpi) {
     const ch = (p.fpi / prev.fpi - 1) * 100;
     out.push([`<b>World food prices are ${Math.abs(ch) < 0.5 ? 'about level with' : Math.abs(ch).toFixed(0) + '% ' + (ch > 0 ? 'higher' : 'lower') + ' than'} a year ago</b>, on the FAO Food Price Index (${p.fpi.toFixed(1)}).`,
-      'FAO, ' + new Date(p.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })]);
+      'FAO, ' + new Date(p.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), 'livedata']);
   }
   return out;
 }
-function _landingMap(d) {
-  const box = document.getElementById('instr-map'); if (!box || !window.FSDotMap) return;
-  const at = lv => d.regions.filter(r => r.level === lv && isFinite(r.lat) && isFinite(r.lon)), al = at('alert'), wa = at('warning'), mo = at('monitor');
-  box.querySelector('.instr-map-land').innerHTML = FSDotMap.land(.3);
-  box.querySelector('.instr-map-hits').innerHTML = FSDotMap.hits(al.concat(wa, mo), .75, FSCrop.colour);
-  /* Alert countries by name; neighbours share one label so names never overlap. */
-  const groups = [];
-  (al.length ? al : wa).forEach(r => { const [x, y] = FSDotMap.xy(r.lat, r.lon), c = byISO(r.iso), n = (c && c.name) || r.country || r.iso;
-    let g = groups.find(q => Math.abs(q.x - x) < 12 && Math.abs(q.y - y) < 7);
-    if (!g) groups.push(g = { x, y, x0: x, x1: x, ys: [], names: new Set() });
-    g.x0 = Math.min(g.x0, x); g.x1 = Math.max(g.x1, x); g.ys.push(y); g.names.add(n); });
-  /* step past the Warning dots beside the group, so a name does not cover them */
-  const dots = wa.map(r => FSDotMap.xy(r.lat, r.lon));
-  groups.forEach(g => { const y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length; dots.forEach(([x, dy]) => { if (Math.abs(dy - y) < 2 && x > g.x1 && x - g.x1 < 5) g.x1 = x; }); });
-  document.getElementById('instr-map-labs').innerHTML = groups.slice(0, 5).map(g => { const left = g.x1 > 84, y = g.ys.reduce((a, b) => a + b, 0) / g.ys.length;
-    return `<span class="instr-map-lab${left ? ' is-left' : ''}" style="left:${((left ? g.x0 : g.x1) / 120 * 100).toFixed(1)}%;top:${((y - 6) / 36 * 100).toFixed(1)}%">${[...g.names].join(', ')}</span>`; }).join('');
-  document.getElementById('instr-map-cap').innerHTML = [['alert', al], ['warning', wa], ['monitor', mo]].filter(x => x[1].length)
-    .map(([k, a]) => `<span><i style="background:${FSCrop.colour[k]}"></i>${FSCrop.word[k]}, ${a.length} growing region${a.length === 1 ? '' : 's'}</span>`).join('') + 'Poor harvest: more than 10% below the region\'s trend.';
+const _land = { d: null, sst: null };
+const _landPos = (lat, lon) => { const [x, y] = FSDotMap.xy(lat, lon); return [x / 1.2, (y - 6) / .36]; };   /* % of the map box: viewBox 0 6 120 36 */
+/* Coastlines at once from the dot grid, then the real ones; the warm (or cool) tropical Pacific under them. */
+function _landingBase() {
+  const land = document.querySelector('#instr-map .instr-map-land'); if (!land || land.childElementCount || !window.FSDotMap) return;
+  land.innerHTML = FSDotMap.land(.3);
+  fetch('data/geo/world.geojson').then(r => r.json()).then(g => {
+    const ring = R => 'M' + R.map(c => FSDotMap.xy(c[1], c[0]).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z';
+    land.innerHTML = g.features.filter(f => f.id !== 'ATA' && f.geometry).map(f => `<path vector-effect="non-scaling-stroke" d="${(f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(P => P.map(ring).join('')).join('')}"/>`).join('');
+  }).catch(() => {});
+  fetch('data/sst_anomaly.json').then(r => r.json()).then(j => { _land.sst = j.data; _landingSea(); }).catch(() => {});
+}
+function _landingSea() {
+  const s = _land.sst, n = _landingNino(), el = document.querySelector('#instr-map .instr-map-sea');
+  if (!s || !n || !n.on || !el || el.childElementCount || !window.d3) return;
+  const sg = n.v > 0 ? 1 : -1, v = [];
+  const mean = (y, x) => { let t = 0, k = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const q = s.anom[(y + i) * s.nlon + (x + j + s.nlon) % s.nlon]; if (q != null) { t += q; k++; } } return k ? t / k : null; };   /* 3 x 3 cells, so the edge is a line and not steps */
+  for (let y = 0; y < s.nlat; y++) for (let x = 0; x < s.nlon; x++) {
+    const lat = s.lat0 + y * s.step_deg, lon = s.lon0 + x * s.step_deg, a = s.anom[y * s.nlon + x] == null ? null : mean(y, x);
+    const pac = lat <= 20 && lat >= -32 && (lon > 145 && lat >= -12 || lon < (lat > 16 ? -98 : lat > 8 ? -84 : -68));   /* the Pacific side of the Americas only */
+    v.push(!pac ? -99 : a == null ? 99 : a / 10 * sg);   /* land cells are drawn over by the coastline */
+  }
+  el.innerHTML = d3.contours().size([s.nlon, s.nlat]).thresholds([2, 3, 4])(v).map(c => '<path d="' + c.coordinates.map(P => P.map(R => 'M' + R.map(q =>
+    FSDotMap.xy(s.lat0 + (q[1] - .5) * s.step_deg, s.lon0 + (q[0] - .5) * s.step_deg).map(z => z.toFixed(2)).join(' ')).join('L') + 'Z').join('')).join('') + '"/>').join('');
+  _landingCap();
+}
+function _landingCap() {
+  const d = _land.d, n = _landingNino(), k = lv => d.regions.filter(r => r.level === lv).length, I = window.FSWarnMap && FSWarnMap.icon, sea = document.querySelector('#instr-map .instr-map-sea').childElementCount;
+  document.getElementById('instr-map-cap').innerHTML = (d ? ['alert', 'warning', 'monitor'].map(lv => `<span>${I ? I(lv, 13) : ''}<b>${k(lv)}</b> ${FSCrop.word[lv]}</span>`).join('') + '<span>Poor: more than 10% below trend</span>' : '')
+    + (sea && n ? `<span><i></i>Sea 2, 3 or 4 °C ${n.way} than normal, week to ${_landDay(_land.sst.time_end).slice(0, -5)}, NOAA</span>` : '');
+}
+/* Names on the marks: every country at Alert, then on a wide map up to four Warnings with the most world exports. Each label takes the side
+   that covers the fewest marks and is dropped when it would cover another label. */
+function _landingLabels() {
+  const box = document.querySelector('#instr-map .instr-map-box'), labs = document.getElementById('instr-map-labs'), d = _land.d, W = box && box.clientWidth, H = box && box.clientHeight;
+  if (!W) return;
+  labs.innerHTML = ''; const small = W < 600, taken = [], px = r => { const p = _landPos(r.lat, r.lon); return [p[0] / 100 * W, p[1] / 100 * H]; };
+  const marks = d ? d.regions.filter(r => ['alert', 'warning', 'monitor'].includes(r.level) && isFinite(r.lat) && isFinite(r.lon)) : [], dots = marks.map(px);
+  const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const put = (el, sides, max) => {
+    labs.appendChild(el); const w = el.offsetWidth, h = el.offsetHeight; let best = null;
+    sides(w, h).forEach(([x, y]) => { const b = [x, y, x + w, y + h]; if (x < 2 || y < 2 || b[2] > W - 2 || b[3] > H - 2 || taken.some(t => hit(b, t))) return;
+      const n = dots.filter(p => hit(b, [p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4])).length; if (n <= max && (!best || n < best.n)) best = { n, b }; });
+    if (!best) { el.remove(); return false; }
+    el.style.left = best.b[0].toFixed(1) + 'px'; el.style.top = best.b[1].toFixed(1) + 'px'; taken.push(best.b); return true;
+  };
+  const nino = _landingNino();
+  if (nino && nino.on) {
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'instr-map-lab'; e.onclick = () => _landGo('elnino');
+    e.innerHTML = small ? `<b>${nino.name}</b>${nino.v > 0 ? '+' : '-'}${nino.a.toFixed(1)} °C` : `<b>${nino.name}, ${nino.size}</b>Pacific ${nino.a.toFixed(1)} °C ${nino.way} than normal`;
+    const x = W * .03, y = _landPos(-19, 0)[1] / 100 * H; put(e, (w, h) => [[x, y], [x, y + h * .5]], 9);
+  }
+  const by = new Map(); marks.filter(r => r.level === 'alert').forEach(r => { const k = r.iso + r.crop; by.has(k) || by.set(k, []); by.get(k).push(r); });
+  const names = new Set(marks.filter(r => r.level === 'alert').map(r => r.iso)), wa = marks.filter(r => r.level === 'warning' && !names.has(r.iso)).sort((a, b) => (+b.exports_pct || 0) - (+a.exports_pct || 0) || ((b.chance || {}).pct || 0) - ((a.chance || {}).pct || 0));
+  const add = (rs, max) => {
+    const P = rs.map(px), x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1])), my = (y0 + y1) / 2, mx = (x0 + x1) / 2, g = small ? 7 : 10;
+    const t = rs.filter(r => r.chance && r.chance.tested && r.chance.pct != null), span = k => { const v = t.map(r => r.chance[k]), a = Math.min(...v), b = Math.max(...v); return a === b ? a + '%' : a + '-' + b + '%'; };
+    const r = (t.length ? t : rs).slice().sort((a, b) => ((b.chance || {}).pct || 0) - ((a.chance || {}).pct || 0))[0], crop = _landCrop(r), e = document.createElement('button');
+    const ex = d.regions.reduce((a, x) => a + (x.iso === r.iso && x.crop === r.crop && x.level === r.level ? +x.exports_pct || 0 : 0), 0);
+    e.type = 'button'; e.className = 'instr-map-lab'; e.onclick = () => _landGo('', r.id); e.title = 'Open the report on this region';
+    e.innerHTML = `<b>${_landName(r.iso)} ${crop}</b>` + (t.length ? (small ? span('pct') + ' chance' : span('pct') + ' chance' + (r.level === 'alert' ? ' of a poor harvest' : '') + ', usual ' + span('usual_pct')) : FSCrop.word[r.level] + (ex >= 1 ? ', ' + Math.round(ex) + '% of world exports' : ''));
+    return put(e, (w, h) => [[x1 + g, my - h / 2], [x1 + g + 14, my - h / 2], [x0 - g - w, my - h / 2], [x1 + g, my], [x1 + g, my - h], [mx - w / 2, y1 + g], [mx - w / 2, y0 - g - h], [x0 - g - w, my], [x0 - g - w, my - h]], max);
+  };
+  [...by.values()].slice(0, 5).forEach(rs => add(rs, 9));
+  let left = small ? (by.size ? 0 : 2) : 4; const seen = new Set();
+  wa.forEach(r => { if (left && !seen.has(r.iso)) { seen.add(r.iso); if (add([r], 1)) left--; } });
+}
+/* Leave the landing for a page, or for one region's report on the map. */
+function _landGo(tab, region) {
+  closeInstructions(true);
+  if (region && window.FSSatReport && FSSatReport.go) FSSatReport.go(region); else showTab(tab || 'warning');
 }
 function _fillLanding(tries) {
   const el = document.getElementById('instr-facts'), t = tries || 0;
   if (!el || document.getElementById('instructions-modal').classList.contains('instr-modal-hidden')) return;
   const again = () => { if (t < 60) setTimeout(() => _fillLanding(t + 1), 250); };
+  _landingBase();
   if (!window.FSCrop || typeof FSCrop.load !== 'function') return again();
   const show = d => {
-    const f = _landingFacts(d);
-    if (f.length) el.innerHTML = f.map(x => `<li><span>${x[0]}</span><small>${x[1]}</small></li>`).join('');
-    else if (t >= 60) el.innerHTML = '<li>Today\'s figures did not load.</li>';
-    if (f.length < 3) again();   /* El Niño and price files arrive after the crop levels */
+    if (d && !_land.d) {
+      _land.d = d; const gb = n => n.toLocaleString('en-GB');
+      document.getElementById('instr-for').innerHTML = `It checks <b>${gb(d.regions.length)} growing regions in ${Object.keys(d.country_crops).length} countries</b> for plant health, soil moisture, rain and heat, and follows fires, floods and live news.`;
+      document.getElementById('instr-now').innerHTML = _landingNow(d);
+      document.getElementById('instr-map-hits').innerHTML = ['monitor', 'warning', 'alert'].map(lv => d.regions.filter(r => r.level === lv && isFinite(r.lat) && isFinite(r.lon)).map(r => { const p = _landPos(r.lat, r.lon);
+        return `<span class="instr-mk is-${lv}" style="left:${p[0].toFixed(2)}%;top:${p[1].toFixed(2)}%">${window.FSWarnMap ? FSWarnMap.icon(lv, 14) : ''}</span>`; }).join('')).join('');
+    } else if (!d && t >= 60) document.getElementById('instr-now').textContent = 'Today\'s crop levels did not load.';
+    const f = _landingFacts(d), k = f.length + '|' + !!d + !!_landingNino();
+    if (el.dataset.k !== k) {   /* write once per arrival, so focus on a row is not lost */
+      el.dataset.k = k; _landingCap(); _landingLabels(); _landingSea();
+      el.innerHTML = f.map(x => `<li><a href="?tab=${x[2]}" onclick="if(event.metaKey||event.ctrlKey||event.shiftKey)return;event.preventDefault();_landGo('${x[2]}')"><span>${x[0]}</span><small>${x[1]}</small><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.500 2.500 8 6l-3.500 3.500" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>`).join('');
+    }
+    if (f.length < 4) again();   /* El Niño and price files arrive after the crop levels */
   };
-  FSCrop.load().then(d => { if (!t || !document.querySelector('#instr-map .instr-map-hits').childElementCount) _landingMap(d); show(d); }).catch(() => show(null));
+  FSCrop.load().then(d => { if (!window.FSWarnMap && t < 60) return again(); show(d); }).catch(() => { show(null); });
 }
+window.addEventListener('resize', () => { if (!document.getElementById('instructions-modal').classList.contains('instr-modal-hidden')) _landingLabels(); });
 
 function openInstructions() {
   const modal = document.getElementById('instructions-modal');
@@ -36472,49 +36567,49 @@ function ac(code) {
 //   title, body    — plain-English copy
 //   before()       — optional setup (switch tab, open panel) before spotlight
 //                    can return a Promise or number ms-delay before spotlight
-/* 2026-12-26: five steps, in the order a reader needs them: what is happening, which harvests, what it means for a
-   country, how the commodities compare, how far to trust it. selector may be a list: the first match with a visible box
-   wins. body(F) is one or two plain sentences; F comes from _tourFacts, and a sentence whose figure is missing is left
-   out (never a fallback number). */
+/* 2026-12-28: six steps, in the order a reader needs them: the map and its layers, which harvests, what it means for a country, how the
+   commodities compare, El Niño, how far to trust it. selector may be a list: the first match with a visible box wins. body(F) is one or two
+   plain sentences; F comes from _tourFacts, and a sentence whose figure is missing is left out (never a fallback number). end: on a phone
+   the target sits just above the card, so what is over it stays in view. gap: room kept above the target for a sticky header. */
 const _tourFacts = {};
 function _tourLoadFacts() {
   try {
     if (window.FSCrop && typeof FSCrop.load === 'function') FSCrop.load().then(d => {
       const R = d.chance_record || {};
       Object.assign(_tourFacts, { tracked: (d.regions || []).length, high: (d.regions || []).filter(r => /^(alert|warning|monitor)$/.test(r.level)).length,
-        right: R.right_pct, usual: R.flags_usual_pct, missed: R.caught_pct != null ? Math.round((100 - R.caught_pct) / 10) : null });
+        right: R.right_pct, usual: R.flags_usual_pct, worst: (B => B && B.monitor_pct != null ? Math.round((B.flag_pct + B.monitor_pct) / 10) : null)((R.by_loss || []).find(x => x.from_pct === 20 && x.to_pct === 100)) });
       _tourRefreshBody();
     }).catch(() => {});
   } catch (e) {}
 }
 const TOUR_STEPS = [
   {
-    selector: '#fs-now',
-    title: 'Start with today',
-    body: F => (F.tracked ? `<b>${F.high} of ${F.tracked.toLocaleString('en-GB')}</b> growing regions are under stress now (Raised risk or higher). ` : '') + 'Click anything in this strip to open the list or report behind it.',
+    selector: ['#sat-panel .fssat-chips', '#sat-panel', '#map-mode'],
+    end: true,
+    title: 'Choose what the map shows',
+    body: F => (F.tracked ? `<b>${F.high} of ${F.tracked.toLocaleString('en-GB')}</b> growing regions are under stress now (Raised risk or higher), each with its own mark. ` : '') + (window.innerWidth <= 700 ? 'Open this bar' : 'Use these buttons') + ' to switch the layer: plant health, heat, rain, soil moisture, sea temperature, fires or floods.',
     before: () => {
       try { showTab('global'); } catch(e){}
+      try { if (window.FSSat && FSSat.mode !== 'satellite') FSSat.setMode('satellite'); } catch(e){}
       closePanelIfOpen();
       return 300;
     },
   },
   {
     selector: '#ew-crop-list',
-    title: 'The harvests at risk',
-    body: F => F.right != null && F.usual != null && F.missed != null
-      ? `Of past Warnings and Alerts, <b>${F.right} in 100</b> ended in a poor harvest, where ${F.usual} is usual. About ${F.missed} in 10 poor harvests came without one, so no flag does not mean safe.`
+    title: 'See the harvests at risk',
+    body: F => F.right != null && F.usual != null
+      ? `Of past Warnings and Alerts, <b>${F.right} in 100</b> ended in a poor harvest, where ${F.usual} is usual.` + (F.worst != null ? ` About ${F.worst} in 10 of the worst harvests had a flag a month before, so no flag does not mean safe.` : '')
       : 'Each row gives the reading behind the level and, where it is tested, the chance of a poor harvest.',
     before: () => {
       closePanelIfOpen();
       try { showTab('warning'); } catch(e){}
-      try { window.scrollTo({ top: 0 }); } catch(e) {}
-      setTimeout(() => { const el = document.getElementById('ew-crop-list'); if (el) el.scrollIntoView({ block: 'start' }); }, 200);
       return 650;
     },
   },
   {
     selector: '#sidepanel',
-    title: 'What it means for a country',
+    title: 'Read a country report',
     body: () => { let c = null; try { c = byISO('EGY'); } catch (e) {} return `This is Egypt${c && c.fdrs != null ? `, with a risk score of <b>${c.fdrs} out of 100</b>` : ''}: what drives the score, who supplies its staples and which crops are in trouble. Click any country on the map to open its report.`; },
     before: () => {
       try { showTab('global'); } catch(e){}
@@ -36525,12 +36620,23 @@ const TOUR_STEPS = [
   {
     // the commodity table (js/cmd-page.js) on Commodities.
     selector: ['#commodities-grid table', '#commodities-grid'],
+    gap: 64,
     title: 'Compare commodities',
     body: 'Price, stocks and the share of world exports that grows in flagged fields, side by side. Click a commodity for its own page.',
     before: () => {
       closePanelIfOpen();
       try { showTab('commodities'); } catch(e){}
-      setTimeout(() => { const el = document.querySelector('#commodities-grid table'); if (el) el.scrollIntoView({ block: 'start' }); }, 250);
+      return 700;
+    },
+  },
+  {
+    selector: ['#enso-view-nav', '#tab-elnino'],
+    title: 'Follow El Niño to food prices',
+    body: () => { const n = _landingNino(); return (n && n.on ? `<b>${n.name} is ${n.size} now</b>: the tropical Pacific was ${n.a.toFixed(1)} °C ${n.way} than normal in ${n.when}. ` : '') + 'These tabs go from the ocean to rain, harvests, shipping, prices and people.'; },
+    before: () => {
+      closePanelIfOpen();
+      try { showTab('elnino'); } catch(e){}
+      try { window.scrollTo({ top: 0 }); } catch(e) {}
       return 700;
     },
   },
@@ -36549,7 +36655,7 @@ function _tourTarget(step) {
   const sels = Array.isArray(step.selector) ? step.selector : [step.selector];
   for (const s of sels) {
     const el = document.querySelector(s);
-    if (el) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return el; }
+    if (el) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility())) return el; }   /* a closed <details> still gives its content a box */
   }
   return null;
 }
@@ -36719,18 +36825,31 @@ function _positionTourStep() {
   card.style.left = card.style.right = card.style.top = card.style.bottom = 'auto';
   if (narrow) { card.style.left = '0px'; card.style.right = '0px'; if (sheetTop) card.style.top = '0px'; else card.style.bottom = '0px'; }
   const ch = card.offsetHeight;
-  const topLim = sheetTop ? ch + 8 : 60, botLim = narrow && !sheetTop ? vh0 - ch - 8 : vh0 - 12;
-  /* bring the target into the free band once per step; the scroll listener re-runs this function afterwards */
-  if (!pinned && (r.top < topLim - 4 || r.top > botLim - 48) && _tourScrollTry < 2) {
+  const topLim = sheetTop ? ch + 8 : 60, room = narrow && !sheetTop ? vh0 - ch - 8 : vh0 - 12 - ch - 14, botLim = narrow && !sheetTop ? vh0 - ch - 8 : vh0 - 12;
+  /* bring the target into the free band; pages still fill above it for a moment, so up to four tries. The scroll listener re-runs this. */
+  const barH = Math.max(0, ...['topbar', 'subnav'].map(id => { const b = document.getElementById(id); return b ? b.getBoundingClientRect().bottom : 0; }).filter(b => b < vh0 / 3)), top0 = barH + 12 + (step.gap || 0);
+  const off = step.end && narrow ? r.bottom > botLim - 4 || r.top < top0 - 8 : r.top < barH - 4 || r.top > (narrow ? top0 + 40 : Math.max(top0 + 40, room - Math.min(r.height, 260)));
+  if (!pinned && off && _tourScrollTry < 4) {
     _tourScrollTry++;
-    target.scrollIntoView({ block: narrow || r.height > vh0 * 0.6 ? 'start' : 'center' });
+    target.style.scrollMargin = `${top0}px 0 ${vh0 - botLim + 16}px`;
+    target.scrollIntoView({ block: step.end && narrow ? 'end' : 'start' });
+    target.style.scrollMargin = '';
     r = target.getBoundingClientRect();
   }
   let sx = Math.max(r.left - pad, 8), sy = Math.max(r.top - pad, topLim);
   let sw = Math.min(r.right + pad, vw0 - 8) - sx, sh = Math.min(r.bottom + pad, botLim) - sy;
   if (sh < 24) { sh = Math.min(r.height + pad * 2, 48); }
-  const isHuge = sw > vw0 * 0.7 || sh > vh0 * 0.7;
-  if (isHuge && !narrow) { sh = Math.min(sh, vh0 - 60 - sy); }
+  /* The card goes beside the target, else under it, else over it. When none of them has room the frame is cut short to leave room for the
+     card, so the card never covers what the step points at. */
+  let cl = 0, ct = 0;
+  if (!narrow) {
+    const cw = card.offsetWidth, cy = y => Math.max(72, Math.min(vh0 - ch - 16, y)), cx = Math.max(24, Math.min(vw0 - cw - 24, sw > vw0 * .6 ? sx + sw - cw : sx + sw / 2 - cw / 2));
+    if (sx + sw + 16 + cw + 16 < vw0) { cl = sx + sw + 16; ct = cy(sy); }
+    else if (sx - 16 - cw > 16) { cl = sx - 16 - cw; ct = cy(sy); }
+    else if (sy + sh + 14 + ch + 12 <= vh0) { cl = cx; ct = sy + sh + 14; }
+    else if (sy - 14 - ch >= 60) { cl = cx; ct = sy - 14 - ch; }
+    else { sh = Math.max(80, vh0 - 12 - ch - 14 - sy); cl = cx; ct = sy + sh + 14; }
+  }
   const first = _tourPinged === -1;
   if (first) spot.style.transition = 'none';
   spot.style.left = sx + 'px';
@@ -36740,14 +36859,7 @@ function _positionTourStep() {
   if (first) { void spot.offsetWidth; spot.style.transition = ''; }
   if (_tourPinged !== _tourIdx) { _tourPinged = _tourIdx; spot.classList.remove('tour-ping'); void spot.offsetWidth; spot.classList.add('tour-ping'); }
   if (narrow) return;
-  /* The card sits on the side away from the target, so it never covers what the step points at. */
-  const cx = sx + sw / 2, cy = (y) => Math.max(72, Math.min(vh0 - ch - 16, y)) + 'px';
-  /* 2026-12-16: a huge target on the right (the country panel) gets the card on the left, so it does not cover the report. */
-  if (isHuge) { if (cx > vw0 * 0.6) card.style.left = '24px'; else card.style.right = '24px'; card.style.bottom = '52px'; }
-  else if (sx + sw + 16 + card.offsetWidth + 16 < vw0) { card.style.left = (sx + sw + 16) + 'px'; card.style.top = cy(sy); }
-  else if (sx - 16 - card.offsetWidth > 16) { card.style.left = (sx - 16 - card.offsetWidth) + 'px'; card.style.top = cy(sy); }
-  else if (sy + sh + ch + 24 < vh0) { card.style.left = Math.max(24, Math.min(vw0 - card.offsetWidth - 24, cx - card.offsetWidth / 2)) + 'px'; card.style.top = (sy + sh + 14) + 'px'; }
-  else { card.style.left = '24px'; card.style.top = Math.max(16, sy - ch - 14) + 'px'; }
+  card.style.left = cl + 'px'; card.style.top = ct + 'px';
 }
 let _tourPinged = -1, _tourScrollTry = 0;
 function _tourIsPinned(el) {
