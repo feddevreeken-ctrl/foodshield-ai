@@ -4,36 +4,36 @@
 <script src="js/fdrs.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FoodShield: food intelligence platform for global food risk</title>
+<title>FoodShield: harvests at risk and who depends on them</title>
 
 <!-- v20.34 — SEO + social-share meta. updatePageTitle() rewrites these at runtime
      when ?country / ?commodity are present in the URL, so a shared link to a
      country page renders with that country's name + score in the link preview. -->
 <!-- Pipeline count is also derived at runtime by updatePageTitle(); keep this
      static copy in step with data/source_manifest.json summary.total_sources. -->
-<meta name="description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 89 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta name="description" content="Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest.">
 <meta name="theme-color" content="#0b0b0d">
-<!-- middleware.js rewrites the title, description, og:* and twitter:* tags below and adds
-     the canonical for each page path, from seo.json; updatePageTitle() keeps them in step
+<!-- Link-preview scrapers get their own head per page path from middleware.js (seo.json), and
+     the canonical comes from there as a header; updatePageTitle() keeps them in step
      as the reader moves between tabs. These static values are the home page's. -->
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoodShield">
-<meta property="og:title" content="FoodShield: food intelligence platform for global food risk">
-<meta property="og:description" content="Open-data dashboard tracking food-supply shock exposure across 214 countries and territories + 50 US states and 89 public pipelines. FDRS scores trade, climate and conflict exposure: not how many people are currently hungry; hunger indicators are shown separately per country.">
+<meta property="og:title" content="FoodShield: harvests at risk and who depends on them">
+<meta property="og:description" content="Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest.">
 <meta property="og:url" content="https://www.foodshield.nl/">
 <meta property="og:image" content="https://www.foodshield.nl/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
+<meta property="og:image:alt" content="FoodShield, food intelligence platform: world map of harvests at risk">
 
 <!-- Twitter / X card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FoodShield: food intelligence platform for global food risk">
-<meta name="twitter:description" content="Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 89 public pipelines.">
+<meta name="twitter:title" content="FoodShield: harvests at risk and who depends on them">
+<meta name="twitter:description" content="Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest.">
 <meta name="twitter:image" content="https://www.foodshield.nl/og-image.png">
-<meta name="twitter:image:alt" content="FoodShield, food intelligence platform: global food-security risk map">
+<meta name="twitter:image:alt" content="FoodShield, food intelligence platform: world map of harvests at risk">
 
 <!-- JSON-LD: WebSite + Organization. Helps Google build the knowledge panel
      and enables sitelinks search box. Country-specific JSON-LD would require
@@ -47,7 +47,7 @@
       "@id": "https://www.foodshield.nl/#website",
       "url": "https://www.foodshield.nl/",
       "name": "FoodShield",
-      "description": "Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across 89 public pipelines.",
+      "description": "Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest. Built on 89 public data sources.",
       "inLanguage": "en",
       "publisher": { "@id": "https://www.foodshield.nl/#org" }
     },
@@ -56,7 +56,7 @@
       "@id": "https://www.foodshield.nl/#org",
       "name": "FoodShield",
       "url": "https://www.foodshield.nl/",
-      "logo": "https://www.foodshield.nl/og-image.png",
+      "logo": "https://www.foodshield.nl/img/icon-512.png",
       "founder": { "@id": "https://www.foodshield.nl/#fedde" },
       "sameAs": ["https://github.com/feddevreeken-ctrl/foodshield-ai"]
     },
@@ -84,19 +84,17 @@
 }
 </script>
 
-<!-- Vercel Web Analytics: only on the production domain; /_vercel/insights 404s on a local server. -->
+<!-- Vercel Web Analytics: only on the production domain, and not for a browser that asks not to be tracked (as /privacy says); /_vercel/insights 404s on a local server. -->
 <script>
-if (/(^|\.)foodshield\.nl$/.test(location.hostname)) {
+if (/(^|\.)foodshield\.nl$/.test(location.hostname) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
   var _vi = document.createElement('script'); _vi.defer = true; _vi.src = '/_vercel/insights/script.js';
   document.head.appendChild(_vi);
 }
 </script>
 
-<!-- Favicon — inline SVG shield mark (matches the brand-mark in the header).
-     Data-URI so it needs no external file and renders crisp at any size.
-     Theme-color green on a dark tile to match the app's #0b0b0d background. -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362b36b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='5' fill='%230b0b0d' stroke='none'/%3E%3Cpath d='M12 4L5 7.5v4.5c0 3.8 2.9 6.2 7 8.2 4.1-2 7-4.4 7-8.2V7.5L12 4z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362b36b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='5' fill='%230b0b0d' stroke='none'/%3E%3Cpath d='M12 4L5 7.5v4.5c0 3.8 2.9 6.2 7 8.2 4.1-2 7-4.4 7-8.2V7.5L12 4z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E">
+<!-- Icons are files: search engines and iPhones do not read a data: address. -->
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
 
 <!-- v21 (#11) — split font load into "critical" (Geist 400/600, render-blocking,
      preloaded) and "async" (other weights, Geist Mono italics, Instrument Serif).
@@ -7188,19 +7186,6 @@ table.enso-tbl thead th:first-child { z-index:3; }
 #fs-ask-btn kbd{font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);border-radius:3px;padding:0 4px;color:var(--accent);}
 #fs-ask-overlay{position:fixed;inset:0;z-index:10050;background:rgba(6,7,10,.6);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;}
 #fs-ask-overlay.open{display:flex;}
-#fs-privacy-overlay{position:fixed;inset:0;z-index:10060;background:rgba(6,7,10,.6);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px;}
-#fs-privacy-overlay.open{display:flex;}
-#fs-privacy-modal{background:var(--bg1);border:1px solid var(--b1);border-radius:12px;max-width:640px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.5);}
-.fs-priv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px 12px;border-bottom:1px solid var(--b1);}
-.fs-priv-head button{background:transparent;border:1px solid var(--b2);color:var(--t3);border-radius:6px;padding:3px 8px;font-size:11px;font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;cursor:pointer;}
-.fs-priv-head button:hover{color:var(--t1);border-color:var(--t3);}
-.fs-priv-body {overflow-y:auto;padding:14px 18px 20px;font-size: var(--fs-prose);line-height:1.7;color:var(--t2);}
-.fs-priv-body h4{font-size:11px;text-transform:none;letter-spacing:normal;color:var(--t1);margin:18px 0 6px;}
-.fs-priv-body p{margin:0 0 10px;}
-.fs-priv-body ul{margin:0 0 10px;padding-left:18px;}
-.fs-priv-body li{margin-bottom:4px;}
-.fs-priv-body code{font-family:Geist, sans-serif; font-variant-numeric: tabular-nums;font-size:11px;background:var(--bg0);padding:1px 4px;border-radius:3px;color:var(--t1);}
-.fs-priv-body a{color:var(--accent);}
 #fs-ask-modal{margin-top:7vh;width:min(720px,94vw);max-height:84vh;display:flex;flex-direction:column;background:var(--bg1);border:1px solid var(--b2);border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.5);overflow:hidden;}
 #fs-ask-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--b1);}
 #fs-ask-head .fs-ask-titles{flex:1;min-width:0;}
@@ -11616,6 +11601,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 </style>
 </head>
 <body>
+<h1 id="page-h1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">FoodShield: harvests at risk and who depends on them</h1>
 
 <!-- 2026-12-21 round 8b: boot screen. A dot-matrix world (land mask, 3-degree grid, Natural Earth 50m) with a
      satellite swath passing over it; each row turns to a real count as its data lands (crop_signals via FSCrop,
@@ -12668,61 +12654,39 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 /* Brand: one wordmark, the tagline under it. */
 #topbar .brand-sub { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--t3); }
 
-/* Landing (2026-12-28), a box over the site (owner: never full screen): the words on the left, the map on the right, the harvests to follow under them. js/fs-landing.js */
-#instructions-modal .instr-sheet { max-width: 1080px !important; max-height: calc(100dvh - 40px); height: 620px; display: grid; grid-template: minmax(0, 1fr) auto / 376px minmax(0, 1fr); padding: 0 !important; border-radius: 6px; background: var(--bg0) !important; overflow: hidden auto !important; }
+/* Landing (2026-12-29): a small box in the middle, the real map readable around it (owner: never full screen, no blur; what it is, a few facts, two buttons). Text: js/fs-landing.js. */
+#instructions-modal { background: rgba(8,8,10,.15); backdrop-filter: none; align-items: center; justify-content: center; padding: 16px; }
+#instructions-modal .instr-sheet { display: block; flex: none; width: 580px; max-width: 100% !important; max-height: 100%; padding: 28px 32px 32px !important; border-radius: 6px; border-color: var(--b3); background: var(--bg1) !important; box-shadow: 0 18px 48px rgba(0,0,0,.55); overflow: hidden auto !important; }
 #instructions-modal .instr-sheet::before { display: none; }
-#instructions-modal .instr-say { align-self: center; padding: 56px 0 16px 32px; }
-#instructions-modal .instr-brand { position: absolute; top: 22px; left: 32px; margin: 0; font-size: 16px; font-weight: 600; color: var(--t1); }
-#instructions-modal .instr-close { display: grid; place-items: center; top: 12px; right: 12px; width: 40px; height: 40px; padding: 0; border-radius: 3px; background: none; border: 0; }
+#instructions-modal .instr-close { display: grid; place-items: center; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border-radius: 4px; background: none; border: 0; }
 #instructions-modal .instr-close:hover { background: var(--bg3); color: var(--t1); }
-#instructions-modal .instr-title { font-size: 24px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 12px; max-width: 17em; text-wrap: balance; }
-#instructions-modal .instr-for { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0 0 12px; max-width: 44ch; text-wrap: pretty; }
-#instructions-modal .instr-now { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--t1); margin: 0; max-width: 44ch; min-height: 48px; text-wrap: pretty; }
-#instructions-modal .instr-now small { font-size: 12px; font-weight: 400; color: var(--t2); white-space: nowrap; }
-#instructions-modal .instr-actions { display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap; margin: 16px 0 0; }
-#instructions-modal .instr-actions .instr-open { margin-right: calc(100% - 210px); }
-#instructions-modal .instr-open { background: var(--accent); color: var(--bg0); border: 0; border-radius: 3px; padding: 0 24px; min-height: 44px; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer; }
-#instructions-modal .instr-open:hover { filter: brightness(1.08); }
-#instructions-modal .instr-link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--t1); font-size: 14px; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--t3); }
-#instructions-modal .instr-link:hover { text-decoration-color: var(--t1); }
-#instructions-modal .instr-map { min-width: 0; min-height: 0; }
-#instr-map-box { position: relative; width: 100%; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 96px); mask-image: linear-gradient(90deg, transparent, #000 96px); }
-#instr-map-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#instructions-modal .instr-lab { position: absolute; margin: 0; padding: 1px 4px; border: 0; background: none; text-align: left; font: 400 12px/1.35 Geist, sans-serif; color: var(--t1); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 2px var(--bg0), 0 0 3px var(--bg0), 0 0 4px var(--bg0), 0 0 6px var(--bg0); }
-#instructions-modal .instr-lab b { font-weight: 600; }
-#instructions-modal .instr-lab.is-from { font-size: 12px; }
-#instructions-modal .instr-lab.is-from b { display: block; font-size: 14px; }
-#instructions-modal .instr-lab.is-al { font-size: 12px; color: var(--t2); }
-#instructions-modal .instr-off { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 14px; color: var(--t2); }
-#instructions-modal button.instr-lab { cursor: pointer; }
-#instructions-modal button.instr-lab:hover { color: var(--t1); text-decoration: underline; text-underline-offset: 3px; }
-#instructions-modal .instr-foot { grid-column: 1 / -1; padding: 0 32px 16px; }
-#instructions-modal .instr-stories { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 24px; min-height: 62px; }
-#instructions-modal .instr-stories button { display: flex; flex-direction: column; justify-content: flex-start; padding: 10px 0 12px; border: 0; border-top: 1px solid var(--b2); background: none; text-align: left; font: 400 12px/1.5 Geist, sans-serif; color: var(--t2); cursor: pointer; }
-#instructions-modal .instr-stories b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--t2); }
-#instructions-modal .instr-stories :is(button:hover, [aria-pressed="true"]) b, #instructions-modal .instr-stories [aria-pressed="true"] { color: var(--t1); }
-#instructions-modal .instr-stories [aria-pressed="true"] { border-top-color: var(--t1); box-shadow: inset 0 1px 0 var(--t1); }
-#instructions-modal .instr-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; margin: 0; min-height: 18px; font-size: 12px; line-height: 1.5; color: var(--t2); }
-#instructions-modal .instr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#instructions-modal .instr-key { display: inline-flex; gap: 16px; }
-#instructions-modal .instr-key span { display: inline-flex; align-items: center; gap: 5px; }
-#instructions-modal :is(.instr-open, .instr-link, .instr-close, .instr-lab, .instr-stories button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 860px) {
-  #instructions-modal { padding: 8px; }
-  #instructions-modal .instr-sheet { display: flex; flex-direction: column; height: auto; max-width: 560px !important; max-height: calc(100dvh - 16px); }
-  #instructions-modal .instr-say { align-self: stretch; padding: 56px 16px 12px; }
-  #instructions-modal .instr-brand { top: 18px; left: 16px; }
-  #instructions-modal .instr-close { top: 8px; right: 8px; }
-  #instructions-modal .instr-title { margin-bottom: 8px; }
-  #instructions-modal :is(.instr-for, .instr-now) { font-size: 14px; max-width: none; margin-bottom: 8px; min-height: 0; }
-  #instructions-modal .instr-actions { margin-top: 12px; }
-  #instructions-modal .instr-actions .instr-open { width: 100%; max-width: 420px; margin: 0 max(0px, calc(100% - 420px)) 0 0; }
-  #instructions-modal .instr-map { flex: none; height: 180px; }
-  #instr-map-box { height: 100%; min-height: 180px; -webkit-mask-image: none; mask-image: none; }
-  #instructions-modal .instr-foot { padding: 0 16px 16px; }
-  #instructions-modal .instr-stories { display: block; }
-  #instructions-modal .instr-stories button { display: block; width: 100%; padding: 8px 0; font-size: 12px; }
-  #instructions-modal .instr-cap { padding-top: 8px; border-top: 1px solid var(--b2); }
+#instructions-modal .instr-brand { display: flex; align-items: center; gap: 12px; margin: 0 48px 24px 0; font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -.01em; color: var(--t1); }
+#instructions-modal .instr-brand svg { flex: none; width: 40px; height: 40px; padding: 8px; box-sizing: border-box; border: 1px solid var(--b3); border-radius: 6px; background: var(--bg2); color: var(--accent); }
+#instructions-modal .instr-title { font-size: 29px; line-height: 1.18; letter-spacing: -.02em; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+#instructions-modal .instr-for { font-size: 15px; line-height: 1.5; margin: 0; color: var(--t2); text-wrap: pretty; }
+#instructions-modal .instr-facts { list-style: none; margin: 20px 0 0; padding: 0; border-bottom: 1px solid var(--b2); }
+#instructions-modal .instr-facts li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--b2); font-size: 14px; line-height: 1.5; color: var(--t2); text-wrap: pretty; }
+#instructions-modal .instr-facts b { font-weight: 600; color: var(--t1); }
+#instructions-modal .instr-facts li > svg { width: 18px; height: 18px; margin-top: 2px; }
+#instructions-modal .instr-facts li > p { margin: 0; font: inherit; color: inherit; }
+#instructions-modal .instr-facts small { display: block; margin-top: 1px; font-size: 12px; color: var(--t2); }
+#instructions-modal .instr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+#instructions-modal .instr-actions button { min-height: 48px; border: 1px solid var(--accent); border-radius: 4px; background: none; color: var(--t1); font: 600 16px Geist, sans-serif; cursor: pointer; }
+#instructions-modal .instr-actions .instr-open { background: var(--accent); color: var(--bg0); }
+#instructions-modal .instr-actions .instr-open:hover { filter: brightness(1.08); }
+#instructions-modal .instr-actions .instr-tour:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#instructions-modal :is(.instr-actions button, .instr-close):focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
+@media (max-width: 560px) {
+  #instructions-modal { padding: 12px; }
+  #instructions-modal .instr-sheet { padding: 20px 18px 18px !important; }
+  #instructions-modal .instr-close { top: 4px; right: 4px; }
+  #instructions-modal .instr-brand { margin-bottom: 16px; font-size: 18px; }
+  #instructions-modal .instr-brand svg { width: 34px; height: 34px; padding: 7px; }
+  #instructions-modal .instr-title { font-size: 23px; }
+  #instructions-modal .instr-for { font-size: 14px; }
+  #instructions-modal .instr-facts { margin-top: 12px; }
+  #instructions-modal .instr-facts li { padding: 9px 0; column-gap: 10px; }
+  #instructions-modal .instr-actions { margin-top: 16px; }
 }
 
 /* Footer: brand + tagline | links and the report request | trust figures. */
@@ -12829,22 +12793,17 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 }
 </style>
 <!-- Instructions modal -->
-<!-- 2026-12-28 landing, one screen. No number in this markup: js/fs-landing.js writes them from the data files. -->
+<!-- 2026-12-29 landing: a small box in the middle of the real map. No number in this markup: js/fs-landing.js writes them from the data files. -->
 <div id="instructions-modal" class="instr-modal-hidden">
   <div class="instr-sheet">
-    <div class="instr-say">
-      <p class="instr-brand">FoodShield</p>
-      <h1 class="instr-title" id="instr-title-id">See which harvests are in trouble and who depends on them</h1>
-      <p class="instr-for" id="instr-for">FoodShield checks growing regions worldwide with satellite and weather data, then follows the trade.</p>
-      <p class="instr-now" id="instr-now">Reading today's crop levels…</p>
-      <div class="instr-actions">
-        <button class="instr-start-btn instr-open" onclick="closeInstructions(true); showTab('warning');">See the harvests at risk</button>
-        <button class="instr-link" onclick="closeInstructions(true); startTour();">Take the tour<span id="instr-tour-n"></span></button>
-        <button class="instr-link" onclick="closeInstructions()">Explore the map</button>
-      </div>
+    <p class="instr-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5v6c0 5 3.5 8.5 8 10.5 4.5-2 8-5.5 8-10.5V5l-8-2.5z"/><path d="M9 12.2l2 2 4-4.4"/></svg>FoodShield</p>
+    <h2 class="instr-title" id="instr-title-id">Watch the world's harvests and see who depends on them</h2>
+    <p class="instr-for" id="instr-for">It checks growing regions worldwide for plant health, soil moisture, rain and heat, and follows the trade.</p>
+    <ul class="instr-facts" id="instr-facts" aria-label="Today"><li><span></span><p>Reading today's crop levels…</p></li></ul>
+    <div class="instr-actions">
+      <button class="instr-start-btn instr-open" onclick="closeInstructions(); showTab('map');">Open map</button>
+      <button class="instr-tour" onclick="closeInstructions(true); startTour();">Take the tour</button>
     </div>
-    <div class="instr-map" id="instr-map"><div id="instr-map-box"><canvas aria-hidden="true"></canvas><div id="instr-map-labs"></div></div></div>
-    <div class="instr-foot"><div class="instr-stories" id="instr-stories" role="group" aria-label="Follow a harvest to its buyers"></div><p class="instr-cap" id="instr-map-cap"></p></div>
     <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
   </div>
 </div>
@@ -19510,11 +19469,10 @@ function __softFails() {
 window.__softFails = __softFails;
 
 async function _fetchData(name) {
-  const url = `/data/${name}.json?t=${_FETCH_TS}`;
+  const url = `/data/${name}.json`;
   try {
-    // cache:'default' (not 'no-store') so the bucketed URL above can hit the
-    // browser cache; freshness is bounded by the 5-minute bucket plus the
-    // must-revalidate header, not by re-downloading every time.
+    // One plain address per file, shared with the js/ modules, so the browser downloads it once.
+    // Freshness comes from the must-revalidate header, which makes it check with the server each time.
     const r = await fetch(url);
     if (!r.ok) {
       console.warn(`[FoodShield] _fetchData(${name}) HTTP ${r.status} for ${url}`);
@@ -19542,7 +19500,7 @@ async function _fetchData(name) {
 // the build has an LLM provider configured; its absence is a configuration fact,
 // not a broken feed. Absence is still shown in the UI — it is just not alarmed.
 async function _fetchDataOptional(name) {
-  const url = `/data/${name}.json?t=${_FETCH_TS}`;
+  const url = `/data/${name}.json`;
   try {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -20203,6 +20161,7 @@ async function loadLiveData() {
     }
   }); } catch(_) {}
 
+  window._fsLiveLoaded = true;
   document.dispatchEvent(new CustomEvent('foodshield:live-loaded'));
 
   // v20.34 — initial URL state. Now that COUNTRIES + LIVE.* are populated,
@@ -23951,7 +23910,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
     G.flowRefs = [];
 
     G.flows.forEach((flow, fi) => {
-      const segs = greatCirclePath(flow.from, flow.to, 32);
+      const segs = flowRuns(greatCirclePath(flow.from, flow.to, 32));
       /* Colour = exporter, the rule every flow view follows: on imports each supplier keeps its rank's
          hue; on exports the exporter is the selected country, so one hue. */
       const _pal = (typeof FLOW_EXPORTER_COLORS !== 'undefined') ? FLOW_EXPORTER_COLORS : ['#7fd3ff'];
@@ -24242,12 +24201,8 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       const a = getCoord(spec.flow.from), b = getCoord(spec.flow.to);
       if (!a || !b) return;
       const segs = greatCirclePath(a, b, 24);
-      const runs = [[segs[0]]];
-      for (let si = 1; si < segs.length; si++) {
-        if (Math.abs(segs[si][1] - segs[si - 1][1]) > 180) runs.push([]);
-        runs[runs.length - 1].push(segs[si]);
-      }
-      const line = L.polyline(runs.length > 1 ? runs : segs, {
+      const runs = flowRuns(segs);
+      const line = L.polyline(runs, {
         color: '#c44b3c',
         weight: 1.1 + 2.2 * Math.sqrt(spec.kt / maxKt),
         opacity: 0.55,
@@ -24275,7 +24230,23 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       const p = interp(i / n); // [lng, lat]
       out.push([p[1], p[0]]);
     }
+    /* 2026-12-29: a pair on opposite sides of the globe (Ivory Coast to New Zealand) has its shortest path over a pole, which
+       leaves this map at the bottom and returns at the side. Such a pair gets a flat arc along the shorter way round. */
+    const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]);
+    if (out.some(p => (p[0] > 70 && p[0] > hi + 5) || (p[0] < -50 && p[0] < lo - 5))) {
+      const d = ((b[1] - a[1] + 540) % 360 + 360) % 360 - 180, bow = Math.min(14, Math.abs(d) * 0.1);
+      return out.map((_, i) => { const t = i / n, x = a[1] + d * t;
+        return [a[0] + (b[0] - a[0]) * t + bow * Math.sin(Math.PI * t), i === n ? b[1] : x > 180 ? x - 360 : x < -180 ? x + 360 : x]; });
+    }
     return out;
+  }
+  window.fsFlowPath = greatCirclePath;   // js/fs-gap-map.js draws with it too
+  /* The path as lines to draw. A route over the date line is drawn whole, and once more a full turn away, so it runs off one map edge and
+     in at the other, and reaches both ends where a zoomed-out map repeats the world. */
+  function flowRuns(segs) {
+    let turn = 0;
+    const run = segs.map((p, i) => { if (i) { const d = p[1] - segs[i - 1][1]; if (d > 180) turn -= 360; else if (d < -180) turn += 360; } return [p[0], p[1] + turn]; });
+    return turn ? [run, run.map(p => [p[0], p[1] - turn])] : [run];
   }
 
   // Public API (keeps same shape as the previous Globe module)
@@ -24398,12 +24369,8 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       const segs = greatCirclePath(a, b, 24);
       // v34.1 — split at the antimeridian so trans-Pacific corridors don't render
       // as full-width horizontal streaks (consecutive lng jump > 180° = a wrap).
-      const runs = [[segs[0]]];
-      for (let si = 1; si < segs.length; si++) {
-        if (Math.abs(segs[si][1] - segs[si - 1][1]) > 180) runs.push([]);
-        runs[runs.length - 1].push(segs[si]);
-      }
-      const line = L.polyline(runs.length > 1 ? runs : segs, {
+      const runs = flowRuns(segs);
+      const line = L.polyline(runs, {
         color, weight: w, opacity: obs ? 0.55 : 0.4,
         dashArray: obs ? null : '4 5',
         pane: 'flows', className: 'flow-base', interactive: true,
@@ -24425,7 +24392,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         const dLng = (p1[1] - p0[1]) * Math.cos(((p0[0] + p1[0]) / 2) * Math.PI / 180);
         const dLat = p1[0] - p0[0];
         const angle = Math.atan2(dLng, dLat) * 180 / Math.PI;   // 0° = north, clockwise
-        const arrow = L.marker(p1, {
+        const arrow = L.marker([p1[0], ((p1[1] + 540) % 360 + 360) % 360 - 180], {
           pane: 'flows', interactive: false,
           icon: L.divIcon({
             className: '',
@@ -24459,7 +24426,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
 
   // Measured corridors (FAOSTAT trade matrix). Each of the largest exporters gets its own
   // colour, so "who supplies whom" reads at a glance; arcs are widened by the square root of
-  // tonnes; exporters are filled discs and importers hollow rings, both sized by volume, which
+  // tonnes; exporters are filled discs and importers hollow rings, which
   // carries direction without an arrowhead on every arc. Hovering an exporter or importer node
   // keeps its corridors lit and dims the rest.
   function drawMatrixFlows(flowList, opts) {
@@ -24479,13 +24446,9 @@ function _simulateScenario(c, selected, severityById, paramsById) {
       if (!a || !b) return;
       const w = 0.8 + 5.2 * Math.sqrt((f.t || 0) / maxT);
       const segs = greatCirclePath(a, b, 28);
-      const runs = [[segs[0]]];
-      for (let si = 1; si < segs.length; si++) {
-        if (Math.abs(segs[si][1] - segs[si - 1][1]) > 180) runs.push([]);
-        runs[runs.length - 1].push(segs[si]);
-      }
+      const runs = flowRuns(segs);
       const color = colorOf(f.from, f), good = f.crop || o.label || '';
-      const line = L.polyline(runs.length > 1 ? runs : segs, {
+      const line = L.polyline(runs, {
         color, weight: w, opacity: o.opacity || 0.72, lineCap: 'round',
         dashArray: f.basis === 'mirror' ? '5 4' : null,
         pane: 'flows', className: 'flow-base', interactive: true,
@@ -24616,7 +24579,7 @@ function _simulateScenario(c, selected, severityById, paramsById) {
         console.warn('[TFA] drawImpactArcs: target coord missing for', t.iso, t.name);
         return;
       }
-      const segs = greatCirclePath(from, to, 32);
+      const segs = flowRuns(greatCirclePath(from, to, 32));
       // Base dim arc
       const base = L.polyline(segs, {
         color: '#c44b3c', weight: 1, opacity: 0.28,
@@ -25151,7 +25114,7 @@ window.addEventListener('popstate', () => {
 const SITE_URL = 'https://www.foodshield.nl';
 /* TAB_SEO:BEGIN generated by scripts/build_seo.py from seo.json; edit seo.json, not these lines */
 const TAB_SEO = {
-  global: ["FoodShield: food intelligence platform for global food risk", "How exposed each country's food supply is to trade, climate and conflict shocks: 214 countries and territories and 50 US states, sourced and dated."],
+  global: ["FoodShield: harvests at risk and who depends on them", "Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest."],
   elnino: ["El Niño 2026 and the food supply · FoodShield", "The 2026-27 El Niño traced from the Pacific to harvests, shipping lanes and food prices, from NOAA, BoM and FAO data, observed and modelled kept apart."],
   ensorain: ["El Niño and rain: where it shifts, and now · FoodShield", "Where published studies find El Niño shifts rain, beside the rain CHIRPS measured over the main crop belts in the last 30 days."],
   ensoharvest: ["El Niño and harvests: crops at risk · FoodShield", "Which harvests past El Niños hit hardest, fitted on FAOSTAT yields since 1961, with the volume at stake and the countries that would need to import more."],
@@ -25160,19 +25123,19 @@ const TAB_SEO = {
   ensolive: ["El Niño impacts reported now · FoodShield", "Floods, droughts and export decisions reported during the 2026-27 El Niño, from GDACS, ReliefWeb and agency bulletins, mapped by country."],
   ensomech: ["How El Niño works · FoodShield", "How El Niño works across the Pacific: trade winds, the Walker circulation, the warm pool and upwelling, each step shown with this week's readings."],
   country: ["Country food-security reports · FoodShield", "Trade dependency, climate, governance and conflict indicators for 214 countries and territories and 50 US states, each with its source and date."],
-  commodities: ["Staple crops: who depends on whom · FoodShield", "Producers, importers and supplier concentration for staple crops, from FAOSTAT bilateral trade and USDA supply data."],
+  commodities: ["Crops: prices, exporters and dependence · FoodShield", "World prices, stocks, largest exporters and buyers for 64 commodities, from FAOSTAT, USDA and the World Bank, with the growing areas now at risk."],
   disturbances: ["Live food-supply disturbances · FoodShield", "Hazards, conflict and export restrictions that touch food supply, from GDACS, ReliefWeb and HDX, scheduled every six hours."],
-  warning: ["Harvests in trouble now: crop-region early warning · FoodShield", "Crop regions under stress in four steps: Early sign, Raised risk, Warning, Alert. Each has a rule, a source, a date and its record on past harvests."],
-  gap: ["Supply gap: who runs short if a flagged harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
-  scenario: ["Food-supply stress test · FoodShield", "Close a chokepoint, add a heatwave, a drought, a port outage, a rate shock or sanctions, and see which constraint breaks first for a country."],
+  warning: ["Harvests in trouble now: early warning · FoodShield", "Crop regions under stress in four steps: Early sign, Raised risk, Warning, Alert. Each has a rule, a source, a date and its record on past harvests."],
+  gap: ["Supply gap: who runs short if a harvest fails · FoodShield", "Pick a crop region under stress and see the volume at stake, which buyers would run short and which exporters could fill it. A scenario, not a forecast."],
+  scenario: ["Food-supply stress test · FoodShield", "Raise a grain price, ban a supplier's exports, close a sea passage or add a drought, and see which countries' food risk scores rise most."],
   forecast: ["2030 structural outlook, not a forecast · FoodShield", "Where import pressure builds by 2030 if population and food-output trends hold: today's structural score rescored, not a prediction."],
   score: ["Rankings: every country by food disruption risk · FoodShield", "All 193 countries ranked by the Food Disruption Risk Score, with the components and the formula behind each score."],
   compare: ["Compare countries' food-supply risk · FoodShield", "Pin up to four countries to see their risk scores, score components and sourced indicators side by side."],
-  news: ["Trade news: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade corridors they touch. Headlines are publisher claims; corridor volume are sourced."],
+  news: ["Trade news: food trade headlines · FoodShield", "Food and commodity headlines from publisher feeds, matched to the trade routes they touch. A headline is what the publisher claims, not measured data."],
   companies: ["Where food and fertilizer companies source · FoodShield", "Sourcing countries of major grain traders and fertilizer producers, taken from each company's own annual reports and filings, with citations."],
   livedata: ["Food price benchmarks: FAO and World Bank · FoodShield", "The market benchmarks behind the score: the FAO Food Price Index and World Bank Pink Sheet commodity prices, each with its release date."],
   datastatus: ["Data status: every source and its last refresh · FoodShield", "Every public data pipeline behind FoodShield: what it provides, when it last refreshed and whether it is healthy now, read from the source manifest."],
-  about: ["About FoodShield", "Which countries run short of food first when a shock hits, and why: what FoodShield measures, who built it, and the public data behind it."],
+  about: ["About FoodShield: who built it and why", "Which countries run short of food first when a shock hits, and why: what FoodShield measures, who built it, and the public data behind it."],
   methodology: ["Methodology: how the FDRS score works · FoodShield", "How the Food Disruption Risk Score is built, weighted and checked, which public sources feed it, and what it does not measure."],
 };
 TAB_SEO.trade = TAB_SEO.country;
@@ -25192,18 +25155,14 @@ function canonicalURL() {
 
 function updatePageTitle() {
   const s = readURLState();
-  let title = 'FoodShield: food intelligence platform for global food risk';
-  // The pipeline count outlived four feed additions here and in the static
-  // <meta> tags this function overwrites. Read it from the manifest we already
-  // load; fall back to naming no number rather than shipping a stale one.
-  const _pipes = Number(LIVE?.manifest?.summary?.total_sources) || null;
-  let desc = `Open-data food-security risk dashboard tracking 214 countries and territories + 50 US states across ${_pipes ? _pipes + ' public pipelines' : 'the FoodShield public pipelines'}. FDRS scores, climate vulnerability, trade dependency, live disturbances.`;
+  let title = 'FoodShield: harvests at risk and who depends on them';
+  let desc = TAB_SEO.global[1];
   const _seo = s.tab && TAB_SEO[s.tab];
   if (_seo) { title = _seo[0]; desc = _seo[1]; }
   if (s.country) {
     const c = (typeof byISO === 'function') ? byISO(s.country) : null;
     const name = c ? c.name : s.country;
-    title = `${name}: Food Disruption Risk · FoodShield`;
+    title = `${name}: food supply, imports and crop risk · FoodShield`;
     if (c) {
       desc = `${name}: FDRS ${c.fdrs}/100 (${(typeof riskLabel === 'function') ? riskLabel(c.fdrs) : 'tracked'}). Live food-security risk profile with sourced trade, climate, governance, and conflict indicators.`;
     }
@@ -25214,11 +25173,12 @@ function updatePageTitle() {
     /* Same words as the commodity head middleware.js serves (seo.json "commodity"); tests/test_middleware.cjs keeps them equal. */
     if (s.country && com) title = `${com} · ${title}`;
     else if (com) {
-      title = `${com}: price, stocks, top exporters and risk flags · FoodShield`;
+      title = `${com}: price, stocks, exporters and risk · FoodShield`;
       desc = `${com}: monthly world price, USDA stocks-to-use, exporter concentration, export restrictions and flagged growing areas, with source and date.`;
     }
   }
   document.title = title;
+  const h1 = document.getElementById('page-h1'); if (h1) h1.textContent = title.replace(/ · FoodShield$/, '');
   let md = document.querySelector('meta[name="description"]');
   if (md) md.setAttribute('content', desc);
   let ogt = document.querySelector('meta[property="og:title"]');
@@ -28387,20 +28347,6 @@ function _fsAskInertBg(on){
     if (el){ if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }
   });
 }
-let _fsPrivPrevFocus = null;
-function fsPrivacyOpen(){
-  const o = document.getElementById('fs-privacy-overlay'); if (!o) return;
-  _fsPrivPrevFocus = document.activeElement;
-  o.classList.add('open');
-  _fsAskInertBg(true);
-  const b = o.querySelector('.fs-priv-head button'); if (b) setTimeout(() => b.focus(), 30);
-}
-function fsPrivacyClose(){
-  const o = document.getElementById('fs-privacy-overlay'); if (o) o.classList.remove('open');
-  _fsAskInertBg(false);
-  const p = _fsPrivPrevFocus; _fsPrivPrevFocus = null;
-  if (p && typeof p.focus === 'function' && document.contains(p)) p.focus();
-}
 
 /* Conversation state. history holds plain question/answer text for follow-ups; the data packet is
    rebuilt for every question from the page as it is at that moment. */
@@ -28960,14 +28906,6 @@ function fsAskRanking(q){
   return h;
 }
 document.addEventListener('keydown', e => {
-  // The privacy dialog sits above the Ask dialog and closes on Escape the same
-  // way, stopping propagation so the panel and drawer handlers below do not
-  // also fire and close things the user did not ask to close.
-  const pv = document.getElementById('fs-privacy-overlay');
-  if (pv && pv.classList.contains('open') && e.key === 'Escape') {
-    e.stopImmediatePropagation();
-    fsPrivacyClose(); return;
-  }
   const o = document.getElementById('fs-ask-overlay'); if (!o) return;
   if (e.key === 'Escape' && o.classList.contains('open')) {
     // v41 — this dialog swallows its own Escape; without this the document-level
@@ -31646,7 +31584,7 @@ function _scnPaintFeatureStyle(f, c) {
   if (!_scnPaintOn || !c) return null;
   var hasDelta = _scnPaintDeltaByIso && _scnPaintDeltaByIso.has(c.iso);
   return {
-    fillColor: hasDelta ? _scnPaintDeltaColor(_scnPaintDeltaByIso.get(c.iso)) : '#20202a',
+    fillColor: hasDelta ? _scnPaintDeltaColor(_scnPaintDeltaByIso.get(c.iso)) : '#0c0c0f',
     color: '#050507', weight: 0.5, fillOpacity: 1
   };
 }
@@ -32639,6 +32577,7 @@ function copyScenarioBrief() {
 
 function setStressSort(mode){
   _stressSortMode = mode;
+  window._scnInline = true;   // same run, new order: keep its name and leave the open panel where it is
   _renderStressResults();
 }
 
@@ -32929,7 +32868,6 @@ function _landingNino() {
 function openInstructions() {
   const modal = document.getElementById('instructions-modal');
   if (!modal) return;
-  try { document.getElementById('instr-tour-n').textContent = ' (' + TOUR_STEPS.length + ' steps)'; } catch (e) {}
   _modalReturnFocus = document.activeElement;
   modal.classList.remove('instr-modal-hidden');
   try { if (window.fsBootDone) fsBootDone(); } catch (e) {}
@@ -33574,7 +33512,8 @@ window.addEventListener('load',()=>{
      were loading is repeated for the same reason. The timer covers a load that never finishes. */
   let _scnLinkDone = false; const _scnHash = window.location.hash;
   const _scnLink = () => { if (_scnLinkDone) return; _scnLinkDone = true; if (document.getElementById('tab-scenario').classList.contains('active') && !(window.FSStress && FSStress.rerun())) scnApplyPermalink(_scnHash); };
-  document.addEventListener('foodshield:live-loaded', () => setTimeout(_scnLink, 0), { once: true });
+  if (window._fsLiveLoaded) setTimeout(_scnLink, 200);   // the feeds can finish before the page's load event
+  else document.addEventListener('foodshield:live-loaded', () => setTimeout(_scnLink, 0), { once: true });
   setTimeout(_scnLink, 20000);
   // Load disturbance data in background — updates map toggle count
   setTimeout(()=>{
@@ -33884,7 +33823,7 @@ function renderMatrixFlowOverlay(dataKey, mx) {
       const silent = (mx.exporters_not_reporting || []).filter(i => big.has(i));
       return silent.length ? `<div class="fl-warn">${silent.map(nm).join(', ')} filed no ${mx.year} export statistics. ${silent.length > 1 ? 'Their' : 'Its'} corridors appear only where buyers reported them, so ${silent.length > 1 ? 'their shares are' : 'its share is'} understated.</div>` : '';
     })()}
-    <div class="fl-key">Colour = exporter. Filled disc = exporter, ring = importer, both sized by volume. Line width = corridor volume. Dashed = exporter-reported because the importer did not report (${mx.mirror_share_pct}% of the volume). Hover a disc or ring to isolate its trade; click an arc for its card.</div>
+    <div class="fl-key">Colour = exporter. Filled disc = exporter, ring = importer. Line width = corridor volume. Dashed = exporter-reported because the importer did not report (${mx.mirror_share_pct}% of the volume). Hover a disc or ring to isolate its trade; click an arc for its card.</div>
     <div class="fl-src">FAOSTAT Detailed Trade Matrix, ${mx.basis}. Importer-reported quantities, ${mx.corridors_total.toLocaleString()} corridors in total.</div>`;
 }
 // ── MAP LAYERS panel (v40) ──────────────────────────────────────────────────
@@ -39288,7 +39227,7 @@ function showCommodityDetail(key) {
     <a class="bb-contact" href="https://www.linkedin.com/in/feddevreeken/" target="_blank" rel="noopener" title="Fedde Vreeken on LinkedIn">By Fedde Vreeken</a>
     <a class="bb-contact" href="mailto:fedde.vreeken@gmail.com?subject=FoodShield" title="Email Fedde">Contact</a>
     <a class="bb-contact" href="https://github.com/feddevreeken-ctrl/foodshield-ai" target="_blank" rel="noopener" title="Source code on GitHub">Source</a>
-    <a class="bb-contact" href="#" onclick="event.preventDefault();fsPrivacyOpen();" title="Privacy &amp; cookies">Privacy</a>
+    <a class="bb-contact" href="/privacy" target="_blank" rel="noopener" title="What this site stores and sends">Privacy</a>
     <span class="bb-report">
       <span class="bb-report-q">Want a report on a country or crop?</span>
       <a class="bb-report-btn" id="bb-report" href="mailto:fedde.vreeken@gmail.com?subject=Report%20request" onclick="this.href = fsReportMailHref();" title="Opens your email app with a message to Fedde; the country or crop you have open is filled in">Email me</a>
@@ -39338,55 +39277,6 @@ function fsReportMailHref() {
 <!-- Ask FoodShield — deterministic explainer overlay. MUST live at body level, NOT inside
      #topbar (which is position:relative;z-index:1000 → its own stacking context that would
      trap this fixed overlay behind page content). -->
-<div id="fs-privacy-overlay" onclick="if(event.target===this)fsPrivacyClose()">
-  <div id="fs-privacy-modal" role="dialog" aria-modal="true" aria-label="Privacy and cookies">
-    <div class="fs-priv-head">
-      <div>
-        <div class="eyebrow" style="margin-bottom:2px;">Privacy &amp; cookies</div>
-        <div style="font-size:11px;color:var(--t3);">What this site does and does not collect. Last reviewed 26 September 2026.</div>
-      </div>
-      <button type="button" onclick="fsPrivacyClose()" aria-label="Close">esc</button>
-    </div>
-    <div class="fs-priv-body">
-      <p><b>This site sets no cookies.</b> Nothing is written to <code>document.cookie</code> anywhere in the application, so there is no consent banner because there is nothing to consent to.</p>
-
-      <h4>What is stored on your device</h4>
-      <p>Four values in your browser's <code>localStorage</code>, which never leave your device and are not readable by anyone else:</p>
-      <ul>
-        <li><code>foodshield_skip_intro</code>: that you have seen the welcome panel, so it opens once</li>
-        <li><code>foodshield_hint_shown</code>: whether you have seen the first-visit map hint</li>
-        <li><code>fs-rail-collapsed</code>: whether you collapsed the side rail</li>
-        <li><code>fs_signups</code>: a local copy of any email address you submit to the updates form, kept so the form can tell it has already been sent</li>
-      </ul>
-      <p>Clearing your browser's site data for this domain removes all four.</p>
-
-      <h4>Analytics</h4>
-      <p>Vercel Web Analytics, loaded from this site's own domain at <code>/_vercel/insights</code>. It is <b>cookieless</b> and records aggregate page views and referrers. It does not build a profile of you, does not follow you to other sites, and is not used for advertising.</p>
-
-      <h4>If you submit your email</h4>
-      <p>The updates form is the only place this site asks for personal data, and it is optional. A submitted address is sent to <b>Formspree</b> (formspree.io), a third-party form processor, and is also kept in <code>localStorage</code> as described above. It is used to send occasional updates about this project and nothing else: it is not sold, rented or passed to advertisers. To have an address removed, email the address in the footer.</p>
-
-      <h4>If you use Ask FoodShield</h4>
-      <p>A question you type into Ask FoodShield is sent, with the page's figures for the countries and crops it names, to this site's own server and from there to Anthropic's API, which writes the answer. Where that is not configured, the site's server sends the same question and figures to Pollinations (pollinations.ai), a free open-model service, instead. The question and answer are not stored by this site and are not linked to you; Anthropic processes them under its commercial terms and does not train its models on API traffic. Do not type personal information into the box. The data packet sent with each question can be read under "Data sent with this question" beneath the answer.</p>
-      <h4>Third parties your browser contacts</h4>
-      <p>Loading the dashboard fetches assets and map tiles from other hosts. Those hosts necessarily see your IP address and browser, in the ordinary way any website request does:</p>
-      <ul>
-        <li><b>OpenFreeMap</b> and <b>CARTO</b>: vector map tiles, requested as you pan and zoom</li>
-        <li><b>jsDelivr</b>: the MapLibre map library and the Natural Earth boundary files</li>
-        <li><b>Google Fonts</b>: the typefaces</li>
-        <li><b>GDACS</b>: hazard alerts, only as a fallback if the server-side snapshot is unavailable</li>
-      </ul>
-      <p>Each of those is a separate organisation with its own privacy policy. This site sends them no information about you beyond the request itself.</p>
-
-      <h4>What this site does not do</h4>
-      <p>No accounts, no logins, no advertising, no ad networks, no cross-site trackers, no fingerprinting, no sale or sharing of personal data. The dashboard's underlying data is public, and the source code is on GitHub.</p>
-
-      <h4>Contact</h4>
-      <p>Questions, corrections, or a request to delete an email address: <a href="mailto:fedde.vreeken@gmail.com?subject=FoodShield%20privacy">fedde.vreeken@gmail.com</a>.</p>
-    </div>
-  </div>
-</div>
-
 <div id="fs-ask-overlay" onclick="if(event.target===this)fsAskClose()">
   <div id="fs-ask-modal" role="dialog" aria-modal="true" aria-labelledby="fs-ask-title">
     <div id="fs-ask-head">

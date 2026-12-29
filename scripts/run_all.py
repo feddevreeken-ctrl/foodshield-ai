@@ -124,6 +124,7 @@ import validate_fdrs
 import build_nowcast
 import build_source_manifest
 import build_daily_summary
+import build_page_facts
 import build_early_warning   # region x crop early-warning table (rules over the feeds above; no network)
 import build_us_crop_area    # US harvested area by state (USDA NASS annual summary)
 import build_crop_signals    # shared crop-signal table for every page (early warning + satellite regions; no network)
@@ -334,6 +335,7 @@ STEPS = [
     ("Daily summary",          build_daily_summary.main,        "daily_summary.json"),
     ("Market briefs",          build_market_briefs.main,        "market_briefs.json"),  # after Early warning (reads its Alert/Warning rows)
     ("Alerts",                 build_alerts.main,               "alerts.json"),
+    ("Page facts",             build_page_facts.main,           "page_facts.json"),      # text version of each page for AI search engines (middleware.js)
     ("Source manifest",        build_source_manifest.main,      "source_manifest.json"),
     ("Companies aggregate",    build_companies.main,            "companies.json"),
     # v23 — modeled origin overlay (USDA PSD × disclosed footprint). After companies.

@@ -37,7 +37,7 @@
   /* Court verdict 21 Dec 2026: three brown steps where a class scale has them (VHI, SPI dry); wet = blue-teal outline steps. */
   var B3 = { 1: '#e3b26f', 2: '#cf7d36', 3: '#9c4716' }, WET = { 1: '#86c6e0', 2: '#3f9fc9' }, GREY = '#9aa3ad';
   var LV = { alert: '#d0402f', warning: '#e8703a', monitor: '#eb9540', watch: '#e8c25a' };
-  var X = { d: {}, m: {}, err: {}, layer: null, pts: [], info: null, group: null, labels: null, tok: 0, timer: 0, map: null, tap: null };
+  var X = { asked: {}, d: {}, m: {}, err: {}, layer: null, pts: [], info: null, group: null, labels: null, tok: 0, timer: 0, map: null, tap: null };
 
   (function () {
     var st = document.createElement('style'); st.id = 'fs-sat-dots-styles';
@@ -120,9 +120,11 @@
     if (X.d[k] || X.err[k]) return Promise.resolve();
     /* The crop file is shared: the loader gives one name per country and reads a season state as "no flag". */
     if (k === 'crop' && window.FSCrop && FSCrop.load) return FSCrop.load().then(function (d) { X.d.crop = d; X.m.crop = d._meta || {}; }).catch(function (e) { X.err.crop = String((e && e.message) || e); });
-    return fetch('data/' + FILES[k] + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    if (X.asked[k]) return X.asked[k];   /* the map redraws while a file is still on its way: ask for it once */
+    return X.asked[k] = fetch('data/' + FILES[k] + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { X.d[k] = (j && j.data) || j || {}; X.m[k] = (j && j._meta) || {}; })
-      .catch(function (e) { X.err[k] = String((e && e.message) || e); console.warn('[FoodShield] sat-dots feed failed', k, e); });
+      .catch(function (e) { X.err[k] = String((e && e.message) || e); console.warn('[FoodShield] sat-dots feed failed', k, e); })
+      .then(function () { delete X.asked[k]; });
   }
   function load(key) {
     /* sat_rain is optional for the rain layer (the boxes read crop_signals; only the "feed kept" note needs it). */
@@ -470,7 +472,7 @@
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
         'Each mark is one growing region. A bigger mark is a higher level, not a larger crop. Click a name in this key to hide or show its marks.',
-        'Hatched area: a province where fighting killed people, by ACLED. Cross: the country it belongs to. Diamond: a sea strait with fewer ships. They come with "News and conflict", which is off while a satellite layer is open.',
+        'Hatched area: a province where fighting killed people, by ACLED. Cross: the country it belongs to. Diamond: a sea strait with fewer ships. They come with "News and conflict", which is off until you switch it on.',
         past ? 'Harvested under stress: the harvest ended in the last two months, and the region stood at Warning or Alert when it began. The official yield is not out yet.' : '',
         jrc.length ? 'EU monitor more worried: the European Commission lists that country as a crop hotspot, and our own levels there are lower.' : '',
         'Marks move a little so that none covers another. Zoom in for the exact place, and for the ' + ticks.toLocaleString('en-GB') + ' regions without a flag.',

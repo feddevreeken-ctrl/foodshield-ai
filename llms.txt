@@ -1,11 +1,11 @@
 # FoodShield: food intelligence platform
 
-> Food intelligence platform built on open data. It scores how exposed each country's food supply is to shocks: trade dependency, climate, conflict and logistics. It covers 214 countries and territories and 50 US states, refreshes from public sources every six hours, and gives every figure its source and date. The Food Disruption Risk Score (FDRS) measures exposure to supply shocks, not how many people are hungry now; hunger indicators are shown separately. Built by Fedde Vreeken.
+> Free food-supply map built on open data. It checks growing regions worldwide for plant health, soil moisture, rain and heat, sets a level for each harvest (Early sign, Raised risk, Warning, Alert) by written rules, and shows which countries buy from a region at risk. It also scores how exposed each country's food supply is to shocks: trade dependency, climate, conflict and logistics. It covers 214 countries and territories and 50 US states, refreshes from public sources every six hours, and gives every figure its source and date. The Food Disruption Risk Score (FDRS) measures exposure to supply shocks, not how many people are hungry now; hunger indicators are shown separately. Built by Fedde Vreeken.
 
 ## El Niño 2026-27
 
 - [El Niño and the food supply](https://www.foodshield.nl/elnino): ocean state, NOAA and BoM indices, rain and sea temperature now, the seasonal outlook, and past El Niños for comparison
-- [Harvests](https://www.foodshield.nl/elnino/harvests): crop yield responses to El Niño fitted on FAOSTAT yields since 1961, the tonnes at stake and who would have to import more
+- [Harvests](https://www.foodshield.nl/elnino/harvests): crop yield responses to El Niño fitted on FAOSTAT yields since 1961, the volume at stake and who would have to import more
 - [Shipping](https://www.foodshield.nl/elnino/shipping): Panama Canal water level and transits, chokepoints from IMF PortWatch, river gauges and grain ports
 - [Food prices](https://www.foodshield.nl/elnino/prices): staple prices from FAO GIEWS and the World Bank against past El Niño price paths
 - [Reported impacts](https://www.foodshield.nl/elnino/reported): floods, droughts and export decisions from GDACS, ReliefWeb and agency bulletins
@@ -13,11 +13,12 @@
 
 ## Dashboard
 
-- [Global map](https://www.foodshield.nl/): FDRS for every country
+- [Map](https://www.foodshield.nl/): harvests at risk now, satellite layers (vegetation, soil moisture, rain, heat), news and conflict, trade at risk, and FDRS for every country
 - [Country & Flows](https://www.foodshield.nl/countryflows): one country's trade, climate, governance and conflict indicators; add the country to the path, for example https://www.foodshield.nl/countryflows/egypt
 - [Staple crops](https://www.foodshield.nl/commodities): producers, importers and supplier concentration, for example https://www.foodshield.nl/commodities/wheat
 - [Disturbances](https://www.foodshield.nl/disturbances): hazards, conflict and export restrictions
 - [Early warning](https://www.foodshield.nl/warning): crop regions where satellite readings point to a poor harvest; forecasts can only raise a level one step; each level set by a written rule, with source and date
+- [Supply gap](https://www.foodshield.nl/gap): if a flagged harvest fails, which buyers run short and which exporters could fill it; a scenario, not a forecast
 - [News](https://www.foodshield.nl/news): food and commodity headlines matched to the trade corridors they touch; headlines are publisher claims
 - [Stress test](https://www.foodshield.nl/scenario): shock one country and see which constraint breaks first
 - [2030 outlook](https://www.foodshield.nl/outlook): today's structural score rescored for population and food-output trends to 2030; not a prediction
@@ -28,13 +29,16 @@
 - [Data status](https://www.foodshield.nl/datastatus): every feed, its last refresh and its health
 - [Methodology](https://www.foodshield.nl/methodology): how the score is built and checked, and what it leaves out
 - [About](https://www.foodshield.nl/about): what FoodShield measures and who built it
+- [Privacy](https://www.foodshield.nl/privacy): no cookies, no accounts, no ads; what the browser stores and contacts
 
 ## Data (JSON, CC BY 4.0)
 
+- [page_facts.json](https://www.foodshield.nl/data/page_facts.json): short dated facts per country and commodity, the easiest file to quote from
+- [crop_signals.json](https://www.foodshield.nl/data/crop_signals.json): the level, readings and chance of a poor harvest per growing region
 - [countries.json](https://www.foodshield.nl/data/countries.json): scores and inputs per country, each field with source, date, method and quality flag
 - [source_manifest.json](https://www.foodshield.nl/data/source_manifest.json): every feed with its status and last refresh
 - [fdrs_history.json](https://www.foodshield.nl/data/fdrs_history.json): daily structural FDRS snapshot per country
-- [trade_matrix.json](https://www.foodshield.nl/data/trade_matrix.json): importer-exporter food corridors in tonnes, from the FAOSTAT Detailed Trade Matrix
+- [trade_matrix.json](https://www.foodshield.nl/data/trade_matrix.json): importer-exporter food corridors in MT, from the FAOSTAT Detailed Trade Matrix
 - [trade_restrictions.json](https://www.foodshield.nl/data/trade_restrictions.json): food and fertilizer export restrictions on record, each checked against its notification or a wire report
 - [gdacs.json](https://www.foodshield.nl/data/gdacs.json): drought, flood and cyclone alerts from GDACS
 - [reliefweb_alerts.json](https://www.foodshield.nl/data/reliefweb_alerts.json): food and nutrition reports from ReliefWeb

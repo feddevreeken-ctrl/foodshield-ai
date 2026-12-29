@@ -98,7 +98,8 @@ def shape(rows, year, flow="X"):
                 cell = by.setdefault(p, [0, 0])
                 cell[0], cell[1] = cell[0] + v, cell[1] + k
         # Weights are shown only when nearly all of the trade has one; a share of a half-weighed total says nothing.
-        weighed = kt > 0 and sum(k for _v, k in by.values()) >= 0.9 * kt and sum(v for v, k in by.values() if k) >= 0.95 * sum(v for v, _k in by.values())
+        # Partners that weigh more than the total mean the total misses rows (New Zealand's sunflower oil 2025: 61 MT against 9,240).
+        weighed = kt > 0 and 0.9 * kt <= sum(k for _v, k in by.values()) <= OVER * kt and sum(v for v, k in by.values() if k) >= 0.95 * sum(v for v, _k in by.values())
         got = sorted(((C.M49_TO_ISO3.get(p), v, k) for p, (v, k) in by.items()), key=lambda x: -x[1])
         out[cmd] = {"year": year, "total_value_usd": round(usd), "total_kt": round(kt, 3) if weighed else None, "n_partners": len(got),
                     FLOWS[flow][1]: [{"iso3": iso, "value_usd": round(v), "kt": round(k, 3) if weighed else None,

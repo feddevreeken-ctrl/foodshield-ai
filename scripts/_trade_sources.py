@@ -68,8 +68,8 @@ def from_matrix(tm, iso, product, side):
 def from_comtrade(book, iso, product, side):
     """A country's own declaration at Comtrade in the common shape, or None when absent or without weights."""
     c = (book.get(iso) or {}).get(COMTRADE.get(product, product))
-    if not c or not c.get("total_kt"):
-        return None
+    if not c or not c.get("total_kt") or sum(p.get("kt") or 0 for p in c.get(SIDE[side][1]) or []) > 1.05 * c["total_kt"]:
+        return None     # partners that weigh more than the total: the total misses rows, so no share of it means anything
     ps = [{"iso": p["iso3"], "t": round(p["kt"] * 1000), "share_pct": p["share_t_pct"]} for p in c.get(SIDE[side][1]) or [] if p.get("kt")]
     return {"t": round(c["total_kt"] * 1000), "year": c["year"], "source": "UN Comtrade", "basis": "reported", "missing": [],
             "partners": sorted(ps, key=lambda p: -p["t"])}
@@ -146,7 +146,7 @@ class Trade:
             return None
         hit = next((p for p in row["partners"] if p["iso"] == seller), None)
         if hit:
-            return round(100 * hit["t"] / row["t"], 1)
+            return round(min(100.0, 100 * hit["t"] / row["t"]), 1)
         return round(min(100.0, 100 * t / row["t"]), 1) if t and year == row["year"] else None
 
     def exports(self, iso, product):

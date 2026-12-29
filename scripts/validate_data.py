@@ -113,6 +113,7 @@ EXPECTED_FILES = {
     'fx_rates.json':              ('critical', 'dict_nonempty'),
     'nowcast.json':               ('critical', 'dict_nonempty'),
     'daily_summary.json':         ('critical', 'object'),
+    'page_facts.json':            ('critical', 'object'),   # middleware.js is built with it
     'source_manifest.json':       ('critical', 'object'),
     'companies.json':             ('soft',     'dict_or_empty'),  # built from local data/companies/*.json
     # v46 — commodity news headlines. SOFT: GDELT throttles per-IP under CI

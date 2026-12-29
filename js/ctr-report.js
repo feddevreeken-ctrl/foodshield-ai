@@ -198,7 +198,7 @@
     return x && x.effect.exports && !/^(beans|peas|chickpeas|lentils|cowpeas)$/.test(crop) ? x.effect.exports.world_pct || 0 : 0;   // pulses: one figure for all of them, so none for a single one
   }
   function cropsAnswer(c, M, rows) {
-    var date = esc(_cnDate((window.CtrFlowMap ? CtrFlowMap.regionRows(c) : []).map(function (r) { return r.as_of; }).filter(Boolean).sort().pop() || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at)));
+    var date = esc(_cnDate((window.FSCrop && FSCrop.data && FSCrop.data() || {}).as_of_date || (window.FSCrop && FSCrop.meta && (FSCrop.meta() || {}).generated_at)));
     if (!rows.length) return !M.loaded || !window.FSCrop ? 'Crop signals are loading.' : 'No crop in ' + esc(c.name) + ' is tracked by FoodShield\'s crop signals, so there is no growing region to map.';
     var fl = rows.filter(function (r) { return (RANK[r.level] || 0) >= 1; });
     if (!fl.length) return 'None of the ' + rows.length + ' tracked crops is flagged (' + date + ').';
@@ -267,7 +267,7 @@
         + '<div class="hr-w">' + esc(s && s.head ? s.head.replace(/\.?$/, '.') : '') + (s && s.more ? ' ' + esc(s.more) : '') + (past ? '<small>' + esc(past.replace(/\.?$/, '.')) + '</small>' : '') + '</div>'
         + '<div class="hr-h" data-l="Harvest at risk">' + esc(when || (r && r.next_harvest) || 'No date known') + '</div><div class="hr-a" data-l="Crop land at Early sign or higher">' + (e.flagged_share_pct ? '<b>' + e.flagged_share_pct + '%</b>' + FSEffect.meter(e.flagged_share_pct, null, 100, x.level) : 'Not known') + '</div></li>';
     };
-    var date = esc(_cnDate(ef.map(function (x) { return x.as_of; }).filter(Boolean).sort().pop()));
+    var date = esc(_cnDate((window.FSCrop && FSCrop.data && FSCrop.data() || {}).as_of_date || ef.map(function (x) { return x.as_of; }).filter(Boolean).sort().pop()));   /* the day the levels were set, as on the map */
     return '<p class="ctr-lead ch-ans">' + ef.length + ' of the ' + Math.max(rows.length, ef.length) + ' crops we follow here ' + (ef.length === 1 ? 'is' : 'are') + ' flagged (' + date + ').</p>'
       + '<div class="hr-g' + (map ? '' : ' is-1') + '"><div><div class="hr-r hr-hd" aria-hidden="true"><span>Crop and place</span><span>What is wrong</span><span>Harvest at risk</span><span>Crop land at Early sign or higher</span></div><ol class="hr">' + ef.slice(0, n).map(row).join('') + '</ol>'
       + (ef.length > n ? '<details class="ctr-more"><summary>' + (ef.length - n) + ' more flagged</summary><ol class="hr">' + ef.slice(n).map(row).join('') + '</ol></details>' : '') + '</div>' + (map ? '<div class="ch-map">' + map + '</div>' : '') + '</div>'
@@ -712,7 +712,7 @@
       + (comp && comp.real < comp.total ? ' ' + comp.real + ' of ' + comp.total + ' components sourced; missing: ' + esc((comp.missing || []).join(', ')) + '.' : ''));
     if (!M.loaded) return '<ul class="cv-src">' + li.join('') + '</ul>';
     var cropAsOf = (window.CtrFlowMap ? CtrFlowMap.regionRows(c) : []).map(function (r) { return r.as_of; }).filter(Boolean).sort().pop();
-    add('Crops at home:', 'Observed: FoodShield crop signals (NOAA vegetation, CHIRPS rain, ERA5 weather)' + (cropAsOf ? ', level as of ' + esc(_cnDate(cropAsOf)) : '') + '. Each mark on the map is the centre of a growing region about 2 degrees wide; outline Natural Earth 1:50m.');
+    add('Crops at home:', 'Observed: FoodShield crop signals (NOAA vegetation, CHIRPS rain, ERA5 weather)' + (cropAsOf ? ', levels of ' + esc(_cnDate((window.FSCrop && FSCrop.data && FSCrop.data() || {}).as_of_date || cropAsOf)) + ', latest satellite week to ' + esc(_cnDate(cropAsOf)) : '') + '. Each mark on the map is the centre of a growing region about 2 degrees wide; outline Natural Earth 1:50m.');
     add('Suppliers and routes:', 'Observed: supplier early-warning rules as of ' + esc(_cnDate(M.ewAsOf)) + '; export measures and GDACS / ReliefWeb events dated in each row. Modelled: chokepoint routes from geography; FoodShield El Niño harvest scenarios at ONI +2.5, as of '
       + esc(_cnDate(M.eo && M.eo.as_of || M.F && M.F.ee && M.F.ee.meta && M.F.ee.meta.generated_at)) + '. Scenarios are not forecasts.');
     add('Imports and exports (observed):', window.CtrFlowMap && CtrFlowMap.flowSource ? esc(CtrFlowMap.flowSource(c)) : '');

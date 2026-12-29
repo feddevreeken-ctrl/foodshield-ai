@@ -415,7 +415,7 @@ test('crops at home: one row per crop, first clause, one-signal tag, one Region 
   const maize = rows.find(r => r.includes('Manica'));
   assert(maize && !maize.includes('one signal') && maize.includes('Rain 32% below normal') && maize.includes('+1 more'));
   assert(/1 tracked, no flag<\/summary>.*Cassava/.test(out));
-  assert(/Observed: FoodShield crop signals \(NOAA vegetation, CHIRPS rain, ERA5 weather\), level as of 2026-12-16/.test(nodes['ctr-now-sources'].innerHTML));
+  assert(/Observed: FoodShield crop signals \(NOAA vegetation, CHIRPS rain, ERA5 weather\), levels of 2026-12-16, latest satellite week to 2026-12-16/.test(nodes['ctr-now-sources'].innerHTML));
 });
 test('score formula (r10): parts and amplifier round to the structural score; nowcast lands on fdrs_displayed exactly', () => {
   const cs = { ...c, _sce: 20, fdrs_displayed: 47, _fdrsRaw: 45, _fdrsStructural: 45, _fdrsAdj: 2, fdrs_displayed_at: '2026-12-21T10:00:00Z' };

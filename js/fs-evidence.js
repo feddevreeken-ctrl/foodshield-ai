@@ -13,7 +13,7 @@
   var RULES = [
     [/^(.+?): rain and soil water fell (\d+) mm short of the (\d+) mm the (.+?) needs?; (none|\d+ mm short) is usual(?:\. (.+))?$/i, function (m) {
       m[5] = m[5] === 'none' ? '0' : m[5].replace(' mm short', '');   /* a usual season misses nothing: said in words, "normal 0 mm" read as a fault */
-      return { head: 'The ' + m[4] + (/s$/.test(m[4]) ? ' were' : ' was') + ' short of water', k: 'Water shortfall, ' + m[1], v: m[2] + ' mm', u: +m[5] ? m[5] + ' mm' : 'none', a: +m[2], b: +m[5], max: +m[3], n: ('It needs ' + m[3] + ' mm in those months.' + (m[6] || '')).replace(/\.? ?The harvest of [^.]+ is the one that can suffer/, '') }; }],
+      return { head: 'The ' + m[4] + (/s$/.test(m[4]) ? ' were' : ' was') + ' short of water', k: 'Water shortfall, ' + m[1], v: m[2] + ' mm', u: +m[5] ? m[5] + ' mm' : 'none', a: +m[2], b: +m[5], max: +m[3], n: ('It needs ' + m[3] + ' mm in those months.' + (m[6] ? ' ' + m[6].trim() : '')).replace(/\.? ?The harvest of [^.]+ is the one that can suffer/, '') }; }],
     [/^the (plants|plant cover around the fields)(?: is| are)? (?:is |are )?weaker than in (\d+)% of years for this week(, and weak four weeks ago too)?$/i, function (m) {
       return { head: 'The plants are weaker than usual' + (m[3] ? ', as they were four weeks ago' : ''), k: m[1] === 'plants' ? 'Plant health this week' : 'Plant cover around the fields this week', v: 'lower than ' + m[2] + '% of years', rank: 100 - m[2], n: ['greenest', 'weakest'] }; }],
     /* The same reading a few weeks before the harvest, or four weeks ago. */

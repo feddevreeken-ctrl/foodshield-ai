@@ -472,7 +472,7 @@
               'Fires around harvest are mostly farmers burning stubble. Fires in standing crops point to wildfire.'],
       flood: ['A blue mark is a growing region where cropland itself stands in water. Blue in the picture is any flood water of the last three days, also in marshes, rivers and reservoirs.',
               'Water on a standing crop for more than a few days kills it. Rice is the exception. Cut roads can keep a harvest from market.'] };
-    var t = tx[key] || ['Each mark is one growing region with a flag. White marks are news and conflict; they never change a crop level.', 'The list beside the map starts with the harvests the world buys most from.'];
+    var t = tx[key] || ['Each mark is one growing region with a flag. White marks appear when News and conflict is on; they never change a crop level.', 'The list beside the map starts with the harvests the world buys most from.'];
     L.lede = t[0];
     /* 2026-12-21: no 'Now' line here; the rail says it, and the panel and the rail must not repeat each other. */
     L.next = t[1];

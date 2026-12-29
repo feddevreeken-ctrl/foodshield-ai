@@ -226,7 +226,7 @@ def effect(crop, ref, now, flagged_share, sells, buys, driver, price, rts, names
         say["trade"] = (f"{'Exports' if x['season'] else 'Exported'} {mt(x['t'])}{' of ' + PRODUCT[crop] if crop in PRODUCT else ''} {when(x)}"
                         + (f", {export_share:.0f}% of world exports" if export_share and export_share >= 1 else "") + "."
                         + (f" {'Buyers that filed' if x['buyers_partial'] else 'Main buyers'} in {x['year']}: " + ", ".join(
-                            f"{b['name']}" + ("" if x["buyers_partial"] else f" {b['share_pct']:.0f}%") + (f" ({min(b['need_pct'], 100):.0f}% of its imports)" if b.get("need_pct") else "")
+                            f"{b['name']}" + ("" if x["buyers_partial"] else f" {b['share_pct']:.0f}%") + (f" ({min(b['need_pct'], 100):.0f}% of its imports{' in ' + str(b['need_year']) if b.get('need_year') and b['need_year'] != x['year'] else ''})" if b.get("need_pct") else "")
                             for b in x["top"][:3]) + "." if x["top"] else ""))
     elif out and crop not in TRADE:
         say["trade"] = f"Grows {mt(out['t'])}{' of ' + GROWN[crop] if crop in GROWN else ''} a year ({out['world_pct']:.1f}% of the world). Its trade is not in our trade file."

@@ -39,8 +39,8 @@
   var S = { on: null, win: '7d', off: {}, layer: null, crops: null, panelOpen: false, prov: null, view: 'conflict' };
   try { var saved = localStorage.getItem('fs_news_overlay'); if (saved) S.on = saved === '1'; } catch (e) {}
   try { S.off = JSON.parse(localStorage.getItem('fs_news_off') || '{}') || {}; } catch (e) {}
-  /* null = not chosen: on with All signals and Risk score, off on a single data layer, where the pins would cover that layer's own marks. */
-  function isOn() { return S.on == null ? !(window.FSSat && FSSat.mode === 'satellite' && FSSat.overlay) : S.on; }
+  /* 2026-12-29 (owner): off until the reader switches it on, on every layer; the choice is kept in the browser. */
+  function isOn() { return S.on === true; }
 
   function env() { return (typeof LIVE !== 'undefined' && LIVE && LIVE.commodity_news) ? (LIVE.commodity_news.data || LIVE.commodity_news) : null; }
   function stories() { var d = env(); return (d && Array.isArray(d.stories)) ? d.stories : []; }

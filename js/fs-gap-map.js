@@ -77,7 +77,7 @@
     var own = cname(m.iso), me = place(from, own.length * 7.6 + 4, 18);
     if (me) names += '<text class="gm-own" x="' + me.x.toFixed(1) + '" y="' + (me.y + 4.5).toFixed(1) + '">' + esc(own) + '</text>';
     to.forEach(function (t, i) {
-      var d = K.path({ type: 'LineString', coordinates: [F.from, t.ll] }), w = 1.2 + 4.3 * t.b.missing / max, id = ' data-iso="' + esc(t.b.iso) + '"', say = cname(t.b.iso), vol = window.FSEffect ? FSEffect.mt(t.b.missing) : '';
+      var d = K.path({ type: 'LineString', coordinates: window.fsFlowPath ? fsFlowPath([F.from[1], F.from[0]], [t.ll[1], t.ll[0]], 32).map(function (q) { return [q[1], q[0]]; }) : [F.from, t.ll] }), w = 1.2 + 4.3 * t.b.missing / max, id = ' data-iso="' + esc(t.b.iso) + '"', say = cname(t.b.iso), vol = window.FSEffect ? FSEffect.mt(t.b.missing) : '';
       if (d) arcs = '<path class="gm-arc"' + id + ' d="' + d + '" stroke-width="' + w.toFixed(1) + '" stroke-dasharray="' + (3 + w).toFixed(1) + ' ' + (2 + w * 0.7).toFixed(1) + '"><title>' + esc(say + ': ' + vol + ' missing in this scenario') + '</title></path>' + arcs;
       ends += '<circle class="gm-end"' + id + ' cx="' + t.p[0].toFixed(1) + '" cy="' + t.p[1].toFixed(1) + '" r="3"/>';
       if (small && i > 4) return;

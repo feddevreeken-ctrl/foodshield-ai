@@ -36,6 +36,13 @@ def test_partners_above_the_published_total_are_refused():
     raises(RC.DoubleCount, RC.shape, [row("1001", 0, 100), row("1001", DZA, 80), row("1001", TUR, 80)], 2025)
 
 
+def test_partners_heavier_than_the_total_give_no_share():
+    w = RC.shape([row("1001", 0, 100, 61e3), row("1001", DZA, 60, 5e6), row("1001", TUR, 40, 4e6)], 2025)["wheat"]
+    assert w["total_kt"] is None and w["top_destinations"][0]["share_t_pct"] is None, w
+    book = {"NZL": {"sunflower_oil": {"year": 2025, "total_kt": 0.061, "top_suppliers": [{"iso3": "CHN", "kt": 0.826, "share_t_pct": 100}]}}}
+    assert TS.from_comtrade(book, "NZL", next(k for k, v in TS.COMTRADE.items() if v == "sunflower_oil"), "imp") is None
+
+
 def test_a_half_weighed_total_gives_no_tonnes():
     w = RC.shape([row("1511", 0, 100, 5e6), row("1511", DZA, 60, 5e6), row("1511", TUR, 40, 0)], 2025)["palm_oil"]
     assert w["total_kt"] is None and w["top_destinations"][0]["share_t_pct"] is None and w["top_destinations"][0]["share_pct"] == 60
