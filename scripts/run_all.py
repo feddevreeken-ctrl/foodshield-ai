@@ -462,6 +462,8 @@ RETRY = {
     "USDA PSD": ("US crop production", "Trade atlas live numbers"), "USDA PSD more crops": ("US crop production",), "US crop condition": (), "US crop production": (),
     "OISST SST anomaly": (), "OISST monthly SST": ("OISST weekly SST",), "JRC ASAP crop stress": ("Standing crises",),
     "GDACS hazard events": ("Standing crises", "El Niño auto marks", "El Niño event threads"),
+    # 29 Dec 2026: PortWatch's shared per-minute quota was spent, which failed these three and the join, and the run went red
+    "IMF PortWatch straits": ("Chokepoints (PortWatch join)",), "IMF PortWatch history": (), "Import ports": (),
 }
 RETRY_SECONDS = 600             # for the whole pass
 RETRY_LEAVES_SECONDS = 900      # of the run budget for the steps after it (they took 11 minutes on 24 Dec 2026)

@@ -50,6 +50,7 @@ import re
 import statistics
 import sys
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -483,6 +484,18 @@ def manaus(today: date) -> dict:
     }
 
 
+def _advisory_rows(html: str) -> list[tuple[str, str, str]]:
+    """(pdf url, advisory id, title) for each advisory on the Canal's list. Since 28 Dec 2026 it is a table; before
+    that it was a list of cards, still read in case the page goes back."""
+    out = []
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", html, re.S | re.I):
+        cells = [re.sub(r"<[^>]+>", " ", c).strip() for c in re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S | re.I)]
+        pdf = re.search(r'href="([^"]+\.pdf)"', tr, re.I)
+        if pdf and len(cells) >= 3 and re.fullmatch(r"A-\d+-\d{4}", cells[0]):
+            out.append((pdf.group(1), cells[0], cells[2]))
+    return out or re.findall(r'<a href="([^"]+\.pdf)"[^>]*>.*?<h3>(A-\d+-\d{4})</h3><div class="d_des">(.*?)</div>', html, re.S | re.I)
+
+
 def acp_advisories(today: date) -> dict:
     """Newest Advisories to Shipping listed by the Panama Canal Authority this year (or last, in January).
 
@@ -492,13 +505,13 @@ def acp_advisories(today: date) -> dict:
     """
     html = get(ACP_LIST).text
     rows = []
-    for url, ident, title in re.findall(r'<a href="([^"]+\.pdf)"[^>]*>.*?<h3>(A-\d+-\d{4})</h3><div class="d_des">(.*?)</div>', html, re.S | re.I):
+    for url, ident, title in _advisory_rows(html):
         m = re.match(r"A-(\d+)-(\d{4})$", ident)
         # 2026-10-05 audit: last year's advisories count too, or the first January run finds none and the gauge goes
         # partial until the Canal issues A-1 of the new year. Newest = latest year, then highest number.
         if m and int(m.group(2)) in (today.year, today.year - 1):
             rows.append({"id": ident, "number": int(m.group(1)), "year": int(m.group(2)),
-                         "title": re.sub(r"\s+", " ", title).strip(), "url": url})
+                         "title": re.sub(r"\s+", " ", unescape(title).replace("\u2013", "-")).strip(), "url": url})
     if not rows:
         raise RuntimeError("ACP advisory listing parsed no advisories for this year or last")
     rows.sort(key=lambda r: (-r["year"], -r["number"]))

@@ -411,6 +411,53 @@ class SecondTry(unittest.TestCase):
         self.assertEqual(self.run_it(failed, {"USDA PSD"})[0], ["USDA PSD"])
         self.assertIn("Trade atlas live numbers", failed)
 
+    def test_portwatch_is_asked_again_after_the_quota_minute(self):
+        import refresh_portwatch as P
+        calls = []
+
+        class Refused:
+            status_code, text, headers = 429, "Retry after 60 sec.", {}
+        with mock.patch.object(P.requests, "get", lambda *a, **k: calls.append(1) or Refused()), \
+                mock.patch.object(P.time, "sleep", lambda s: None), mock.patch.object(P, "_THROTTLED", None):
+            for _ in range(2):   # the second call comes at once: skipped without asking
+                self.assertRaises(P.Throttled, P._arcgis, "u", {})
+            self.assertEqual(len(calls), P.RETRIES)
+            with mock.patch.object(P, "_THROTTLED_AT", P._THROTTLED_AT - P.THROTTLE_HOLD_S):
+                self.assertRaises(P.Throttled, P._arcgis, "u", {})
+            self.assertEqual(len(calls), 2 * P.RETRIES)
+            # too little of the step left for another wait: go to the Hub CSV now, before the alarm ends the step
+            with mock.patch.object(P, "_THROTTLED", None), mock.patch.dict("os.environ", {"FOODSHIELD_STEP_DEADLINE": str(P.time.time() + 140)}):
+                self.assertRaises(P.Throttled, P._arcgis, "u", {})
+            self.assertEqual(len(calls), 2 * P.RETRIES + 1)
+        got, ran = self.run_it(["IMF PortWatch straits", "Chokepoints (PortWatch join)"],
+                               {"IMF PortWatch straits", "Chokepoints (PortWatch join)"})
+        self.assertEqual(got, ["IMF PortWatch straits", "Chokepoints (PortWatch join)"])
+
+    def test_import_ports_skip_the_download_only_when_nothing_is_newer(self):
+        import refresh_import_ports as I
+        prev = {"ports": [{"portid": p[0], "serves": p[4], "window_days": I.WINDOW, "lat": 0, "latest_date": "2026-12-18"} for p in I.PORTS], "unavailable": []}
+
+        def ask(day):
+            return mock.patch.object(I, "http_get", lambda *a, **k: mock.Mock(
+                json=lambda: {"features": [{"attributes": {"maxd": day}}]} if day else {"error": {"code": 429}}))
+        for day, want in (("2026-12-18", True), ("2026-12-25", False), (None, False)):
+            with ask(day):
+                self.assertIs(I.unchanged(prev), want)
+        with ask("2026-12-18"):
+            self.assertIs(I.unchanged(None), False)
+            self.assertIs(I.unchanged({**prev, "ports": prev["ports"][1:]}), False)
+
+    def test_panama_advisories_are_read_from_the_table_and_the_old_cards(self):
+        import refresh_shipping_gauges as g
+        table = ('<tr><th>No</th></tr><tr data-row_id="1"> <td>A-44-2026</td><td>2026</td><td>Draft &#8211; Locks</td><td>Booking</td>'
+                 '<td><a class="nt_btn " href="https://x/a44.pdf">View PDF</a></td></tr>'
+                 '<tr><td>A-43-2026</td><td>2026</td><td>Second Round</td><td>Booking</td><td>no file</td></tr>')
+        self.assertEqual(g._advisory_rows(table), [("https://x/a44.pdf", "A-44-2026", "Draft &#8211; Locks")])
+        cards = '<a href="https://x/a1.pdf" target="_blank"><h3>A-1-2026</h3><div class="d_des">Title</div></a>'
+        self.assertEqual(g._advisory_rows(cards), [("https://x/a1.pdf", "A-1-2026", "Title")])
+        with mock.patch.object(g, "get", lambda *a, **k: mock.Mock(text=table)), mock.patch.object(g, "extract_advisory", lambda *a: {}):
+            self.assertEqual(g.acp_advisories(date(2026, 12, 29))["latest"]["title"], "Draft - Locks")
+
     def test_labels_exist_and_run_before_the_second_try(self):
         order = [s[0] for s in R.STEPS]
         for label in [*R.RETRY, *(r for v in R.RETRY.values() for r in v)]:

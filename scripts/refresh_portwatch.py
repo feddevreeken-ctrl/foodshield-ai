@@ -76,7 +76,7 @@ from email.utils import parsedate_to_datetime
 import requests
 
 import _hazard_ladder as HL
-from _common import DATA_DIR, UA, keep_last_good, write_json
+from _common import DATA_DIR, UA, keep_last_good, step_budget_s, write_json
 
 ARCGIS = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services"
 DAILY_URL = f"{ARCGIS}/Daily_Chokepoints_Data/FeatureServer/0/query"
@@ -93,12 +93,16 @@ WINDOW_DAYS = 28          # four whole weeks — kills day-of-week effects
 # stored files, else only the new days (where-filtered, outFields only, no geometry).
 PAGE = 5000
 # 429s seen 2026-12-15 say "maximum allowed request units (6000) per Minute. Retry after 60 sec." -- the quota is the
-# IMF organisation's, shared with every PortWatch user, so a wait of one window is honest; a second refusal ends the
-# run (last good files kept, reason stamped) instead of hammering.
-RETRIES = 2               # attempts per call; one wait of Retry-After (header or JSON text, else 20 s), then the
+# IMF organisation's, shared with every PortWatch user, so each try waits one window. On 29 Dec 2026 (a release day)
+# the others kept it at 5982-6063 of 6000 for hours: our 3-unit query got through about one time in four.
+RETRIES = 4               # attempts per call; waits of Retry-After (header or JSON text, else 20 s and up), then the
                           # Hub CSV fallback below (2026-12-15: the quota stayed spent for 30+ minutes while probed)
+FAULT_RETRIES = 2         # attempts when the server is silent or broken (each can take 90 s)
+HUB_ROOM_S = 90           # of the step left free for the Hub CSV when the quota does not clear
 MAX_RETRY_AFTER = 120     # a longer Retry-After skips the run rather than waiting it out
-_THROTTLED = None         # set on the first unrecovered 429: every later call in this process is skipped
+_THROTTLED = None         # set on the first unrecovered 429: every later call in the next THROTTLE_HOLD_S is skipped
+_THROTTLED_AT = 0.0
+THROTTLE_HOLD_S = 300     # the quota is per minute; run_all's second try comes later in the same process and must ask again
 _LATEST = None            # max(date), read once per process
 # Fallback when the FeatureServer is throttled: the same layer as ArcGIS Hub's CSV export (one cached ~9 MB file,
 # every row and field, served by Hub storage rather than the rate-limited query endpoint). Probed 2026-12-15: the
@@ -146,6 +150,14 @@ class Throttled(RuntimeError):
     """ArcGIS said 429 and did not recover within MAX_RETRY_AFTER: skip, keep the last good files."""
 
 
+def _throttled():
+    """The reason while a spent quota still counts, else None (and the flag is cleared)."""
+    global _THROTTLED
+    if _THROTTLED and time.monotonic() - _THROTTLED_AT >= THROTTLE_HOLD_S:
+        _THROTTLED = None
+    return _THROTTLED
+
+
 def _retry_after(r, body=""):
     """Seconds from a Retry-After header (delta-seconds or HTTP date), or from ArcGIS's JSON 429 text
     ("... per Minute. Retry after 60 sec."), else None."""
@@ -166,8 +178,8 @@ def _retry_after(r, body=""):
 def _arcgis(url, params):
     """One ArcGIS query. Raises on a JSON-level 'error' the HTTP layer let past; backs off on 429 (HTTP or in the
     JSON body), honouring Retry-After, and gives up the whole run (Throttled) rather than hammering a spent quota."""
-    global _THROTTLED
-    if _THROTTLED:
+    global _THROTTLED, _THROTTLED_AT
+    if _throttled():
         raise Throttled(_THROTTLED)
     p = {"f": "json", "returnGeometry": "false"}
     p.update(params)
@@ -178,13 +190,13 @@ def _arcgis(url, params):
             r = requests.get(url, params=p, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=90)
         except requests.RequestException as e:
             last = f"{type(e).__name__}: {e}"
-            if attempt < RETRIES - 1:
+            if attempt < FAULT_RETRIES - 1:
                 time.sleep(5 * 3 ** attempt)
                 continue
             raise RuntimeError(f"{url}: {last}")
         throttled = r.status_code == 429
         if not throttled:
-            if r.status_code >= 500 and attempt < RETRIES - 1:
+            if r.status_code >= 500 and attempt < FAULT_RETRIES - 1:
                 last = f"HTTP {r.status_code}"
                 time.sleep(5 * 3 ** attempt)
                 continue
@@ -210,9 +222,10 @@ def _arcgis(url, params):
         if wait is None:
             wait = 20 * 2 ** attempt
         wait += 2   # land just past the server's one-minute window
-        if attempt == RETRIES - 1 or wait > MAX_RETRY_AFTER:
+        if attempt == RETRIES - 1 or wait > step_budget_s(MAX_RETRY_AFTER, time.time(), margin=HUB_ROOM_S):
             _THROTTLED = (f"ArcGIS 429 (quota/rate limit; Retry-After {wait}s) -- run skipped, retried next run: "
                           f"{last}")
+            _THROTTLED_AT = time.monotonic()
             raise Throttled(_THROTTLED)
         print(f"  [429] PortWatch throttled; waiting {wait}s (attempt {attempt + 1}/{RETRIES})")
         time.sleep(wait)
@@ -282,7 +295,7 @@ def _hub_rows():
 def _daily(windows, pids=None):
     """Daily rows with date inside any (start, end) window (and portid in pids): one where-filtered ArcGIS query,
     or the Hub CSV when the query endpoint refuses or fails."""
-    if not _THROTTLED:
+    if not _throttled():
         where = " OR ".join(f"(date >= DATE '{a}' AND date <= DATE '{b}')" for a, b in windows)
         if pids:
             where = f"({where}) AND {_in(pids)}"

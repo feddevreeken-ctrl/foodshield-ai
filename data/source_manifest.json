@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at": "2026-12-29T14:55:04.536484+00:00",
+    "generated_at": "2026-12-29T18:45:09.073208+00:00",
     "source": "FoodShield source manifest",
     "notes": "Derived from the current data/ snapshots. Status categories: ok, manual, stale (file refreshed but newest DATA older than 7d daily / 21d weekly / 60d monthly; 10d for PortWatch's weekly release — see latest_data_date), degraded, setup_required, failed.",
     "version": "v23"
@@ -8,16 +8,16 @@
   "data": {
     "summary": {
       "total_sources": 89,
-      "ok_sources": 72,
+      "ok_sources": 74,
       "manual_sources": 15,
-      "degraded_sources": 2,
+      "degraded_sources": 0,
       "setup_required_sources": 0,
       "failed_sources": 0,
-      "healthy_sources": 87,
+      "healthy_sources": 89,
       "stale_sources": 0,
       "stale_data_sources": 0,
-      "loaded_at": "2026-12-29T14:55:03.567407+00:00",
-      "headline_status": "attention"
+      "loaded_at": "2026-12-29T18:32:56.494691+00:00",
+      "headline_status": "healthy"
     },
     "sources": {
       "wfp_country": {
@@ -668,22 +668,22 @@
       "portwatch": {
         "label": "IMF PortWatch chokepoint transits",
         "file": "portwatch.json",
-        "status": "degraded",
-        "reason": "last refresh failed since 2026-12-29: PortWatch chokepoint fetch failed: 429 Client Error: Too Many Requests for url: https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?redirect=true&layers=0",
+        "status": "ok",
+        "reason": "healthy",
         "cadence": "daily fetch / weekly upstream release (Tuesdays)",
         "mode": "live",
-        "generated_at": "2026-12-29T01:38:56.672967+00:00",
+        "generated_at": "2026-12-29T18:31:53.483688+00:00",
         "count": 28,
         "source": "IMF PortWatch (Daily_Chokepoints_Data, ArcGIS FeatureServer)",
-        "notes": "Daily AIS-derived transit counts for 28 maritime chokepoints. Each row is the mean transits/day over the 28 days ending 2026-12-20 (2026-11-23..2026-12-20). vs_usual compares it with the median of the same days in 2019-2023 (fixed years, before the Red Sea attacks thinned Suez), yoy with the same days a year earlier (2025-11-23..2025-12-20). PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the previous Sunday; this run is 9 days behind. Status is against the usual: collapsed = all ships at least 50% under; disrupted = all ships at least 20% or dry bulk at least 25% under; else normal, more ships than usual included. Chokepoints with under 1 usual transit a day are never flagged and carry low_volume=true. Counts are transits, not tonnage or cargo value. Source: IMF PortWatch (portwatch.imf.org), redistributed with attribution under IMF terms.",
+        "notes": "Daily AIS-derived transit counts for 28 maritime chokepoints. Each row is the mean transits/day over the 28 days ending 2026-12-27 (2026-11-30..2026-12-27). vs_usual compares it with the median of the same days in 2019-2023 (fixed years, before the Red Sea attacks thinned Suez), yoy with the same days a year earlier (2025-11-30..2025-12-27). PortWatch releases weekly (Tuesdays, 9 AM ET), each release ending the previous Sunday; this run is 2 days behind. Status is against the usual: collapsed = all ships at least 50% under; disrupted = all ships at least 20% or dry bulk at least 25% under; else normal, more ships than usual included. Chokepoints with under 1 usual transit a day are never flagged and carry low_volume=true. Counts are transits, not tonnage or cargo value. Source: IMF PortWatch (portwatch.imf.org), redistributed with attribution under IMF terms.",
         "latest_period": null,
         "age_days": 0,
-        "latest_data_date": "2026-12-20",
-        "data_age_days": 9,
+        "latest_data_date": "2026-12-27",
+        "data_age_days": 2,
         "data_granularity": "daily",
         "data_stale_after_days": 10,
         "stale": false,
-        "last_ok_at": "2026-12-29T01:38:56.672967+00:00"
+        "last_ok_at": "2026-12-29T18:31:53.483688+00:00"
       },
       "enso": {
         "label": "NOAA CPC ENSO state: ONI, weekly Nino regions, event analogs",
@@ -760,22 +760,22 @@
       "portwatch_history": {
         "label": "IMF PortWatch daily transits, 365 days, 8 chokepoints",
         "file": "portwatch_history.json",
-        "status": "degraded",
-        "reason": "last refresh failed since 2026-12-29: PortWatch history fetch failed: 429 Client Error: Too Many Requests for url: https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?redirect=true&layers=0",
+        "status": "ok",
+        "reason": "healthy",
         "cadence": "6-hourly fetch / weekly upstream release (Tuesdays)",
         "mode": "live",
-        "generated_at": "2026-12-29T01:38:56.679510+00:00",
+        "generated_at": "2026-12-29T18:32:56.494691+00:00",
         "count": 7,
         "source": "IMF PortWatch",
         "notes": "Daily transit counts (total, dry bulk, tanker, container) for 8 chokepoints over the last 365 days, from the same PortWatch daily layer as portwatch.json. Counts are vessel transits per calendar day as PortWatch publishes them; no smoothing is applied here.",
         "latest_period": null,
         "age_days": 0,
-        "latest_data_date": "2026-12-20",
-        "data_age_days": 9,
+        "latest_data_date": "2026-12-27",
+        "data_age_days": 2,
         "data_granularity": "daily",
         "data_stale_after_days": 10,
         "stale": false,
-        "last_ok_at": "2026-12-29T01:38:56.679510+00:00"
+        "last_ok_at": "2026-12-29T18:32:56.494691+00:00"
       },
       "enso_model": {
         "label": "ENSO crop-yield response fit (FAOSTAT 1961-2024 x ONI)",

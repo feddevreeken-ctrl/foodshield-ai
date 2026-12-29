@@ -39,6 +39,7 @@ WINDOW = 28
 BUDGET_S = 270          # of the 300 s step cap
 QUOTA_WAIT_S = 65       # ArcGIS: "Retry after 60 sec."
 QUOTA_TRIES = 4
+OUT = Path(__file__).resolve().parent.parent / "data" / "enso_ports.json"
 PORTS = [
     # portid, name, iso3, region, what it serves (named inland routes only)
     ("port311", "Durban", "ZAF", "Southern Africa", "South Africa's main grain port; transit to Zimbabwe, Botswana"),
@@ -110,7 +111,8 @@ def fetch_all(dates: str, started: float) -> dict[str, list[dict]]:
     while True:
         r = _page({"where": f"portid IN ({ids}) AND {dates}",
                    "outFields": "portid,date,portcalls_dry_bulk,import_dry_bulk",
-                   "orderByFields": "portid ASC,date ASC", "resultOffset": offset, "resultRecordCount": 2000,
+                   "orderByFields": "portid ASC,date ASC", "resultOffset": offset, "resultRecordCount": 32000,
+                   "resultType": "standard",   # up to 32,000 rows a page instead of 1,000: one request, not twelve
                    "returnGeometry": "false", "f": "json"}, started)
         feats = [f["attributes"] for f in r.get("features", [])]
         for a in feats:
@@ -118,6 +120,21 @@ def fetch_all(dates: str, started: float) -> dict[str, list[dict]]:
         if not r.get("exceededTransferLimit") or not feats:
             return by
         offset += len(feats)
+
+
+def unchanged(prev: dict | None) -> bool:
+    """True when PortWatch has published no day after the ones in the previous, complete file. Any doubt is False."""
+    try:
+        have = min(p["latest_date"] for p in prev["ports"])
+        same = {(p["portid"], p["serves"]) for p in prev["ports"]} == {(p[0], p[4]) for p in PORTS}
+        if prev["unavailable"] or not same or any(p["window_days"] != WINDOW or "lat" not in p for p in prev["ports"]):
+            return False
+        r = http_get(URL, timeout=60, headers=UA, retries=2, params={"where": "1=1", "f": "json", "outStatistics": json.dumps(
+            [{"statisticType": "max", "onStatisticField": "date", "outStatisticFieldName": "maxd"}])}).json()
+        return str(r["features"][0]["attributes"]["maxd"])[:10] == have
+    except Exception as e:  # noqa: BLE001 -- only a shortcut: the full read follows and reports its own failure
+        print(f"  newest day not known ({type(e).__name__}); reading the rows")
+        return False
 
 
 def summarise(rows: list[dict]) -> dict:
@@ -166,6 +183,13 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def main() -> int:
+    try:
+        prev = json.loads(OUT.read_text())["data"]
+    except (OSError, ValueError, KeyError):
+        prev = None
+    if unchanged(prev):
+        print("  nothing newer at PortWatch; the stored rows stand")
+        return save(prev["ports"], [])
     ports, unavailable = [], []
     rows = fetch_all(needed_dates(date.today()), time.time())   # a half-read set raises: safe_run keeps the last file and stamps the reason
     at = coords()
@@ -183,6 +207,10 @@ def main() -> int:
             print(f"  FAIL {name}: {e}")
     if not ports:
         raise RuntimeError("no port reachable -- keeping the previous file")
+    return save(ports, unavailable)
+
+
+def save(ports: list[dict], unavailable: list[dict]) -> int:
     write_json("enso_ports.json", {"ports": ports, "unavailable": unavailable, "window_days": WINDOW,
                                    "url": "https://portwatch.imf.org/"},
                source="IMF PortWatch, Daily Ports Data (AIS-based port calls and estimated import tonnes)",
