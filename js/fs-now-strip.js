@@ -90,6 +90,7 @@
      countries with the worst growing regions, is always first, and says so when nothing is flagged. */
   function note(slot, text) {
     if (!slot) return;
+    var bar = document.getElementById('fs-now'); if (bar) bar.classList.add('is-open');   /* no answer line to fold under */
     slot.textContent = ''; slot.appendChild(el('span', 'fsn-gl', 'Most stressed now')); slot.appendChild(el('span', 'fsn-c fsn-note', text));
   }
   /* Level first, then the tested chance of a poor harvest, then how many of its regions stand at that level. Shared with the test. */
@@ -150,6 +151,13 @@
         if (window.FSWarnMap && FSWarnMap.levels) tags.innerHTML = FSWarnMap.levels(n);   /* counts and fixed words only */
         top.appendChild(el('span', 'fsn-of', 'of ' + R.length.toLocaleString('en-GB')));
         line.appendChild(top);
+        document.getElementById('fs-now').classList.remove('is-open');
+        /* Phone: only this line shows; the levels, the worst countries, the events and the two pickers fold out under it. */
+        var bar = document.getElementById('fs-now'), more = el('button', 'fsn-more'); more.type = 'button';
+        more.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        more.setAttribute('aria-label', 'More about today'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'fs-now');
+        more.addEventListener('click', function () { more.setAttribute('aria-expanded', String(bar.classList.toggle('is-open'))); });
+        top.appendChild(more);
         var sub = el('div', 'fsn-sub'); sub.appendChild(tags);
         var on = el('span', 'fsn-asof'); on.appendChild(el('span', 'fsn-pre', 'as of ')); on.appendChild(document.createTextNode(f.asOf)); sub.appendChild(on);
         line.appendChild(sub);
@@ -322,7 +330,7 @@
   function phonePlaceholders() {
     var ph = window.matchMedia && window.matchMedia('(max-width:600px)').matches;
     [['search-box', 'Search country\u2026'], ['sat-q', 'Find a region, country or crop']].forEach(function (p) {
-      var i = document.getElementById(p[0]); if (i) i.placeholder = ph && p[0] === 'search-box' ? 'Search' : p[1];
+      var i = document.getElementById(p[0]); if (i) i.placeholder = !ph ? p[1] : p[0] === 'search-box' ? 'Search' : 'Region, country or crop';
     });
   }
   function init() {

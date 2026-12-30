@@ -13,6 +13,7 @@
      static copy in step with data/source_manifest.json summary.total_sources. -->
 <meta name="description" content="Crop warnings for growing regions worldwide from satellite and weather data, how often such flags were right, and the countries that buy each harvest.">
 <meta name="theme-color" content="#0b0b0d">
+<script>window.FSTap = window.matchMedia && matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";</script>
 <!-- Link-preview scrapers get their own head per page path from middleware.js (seo.json), and
      the canonical comes from there as a header; updatePageTitle() keeps them in step
      as the reader moves between tabs. These static values are the home page's. -->
@@ -1544,6 +1545,8 @@ body {
 #fs-now .fsn-big { color: var(--t1); text-decoration: none; font: 500 14px/1.2 'Geist', sans-serif; display: inline-flex; align-items: baseline; gap: 8px; }
 #fs-now .fsn-n { color: var(--t1); font: 600 24px/1 'Geist', sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 #fs-now .fsn-big:hover { color: var(--accent); }
+#fs-now .fsn-more { display: none; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--t2); cursor: pointer; }
+#fs-now .fsn-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 #fs-now .fsn-tags { display: inline-flex; }
 #fs-now .fsn-tags .flv-p { gap: 12px; } #fs-now .fsn-tags .flv-i { font-size: 12px; }
 #fs-now .fsn-of, #fs-now .fsn-asof { color: var(--t3); }
@@ -11736,7 +11739,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
      ══════════════════════════════════════════════ -->
 <nav id="nav" aria-label="Main navigation">
 <div id="topbar">
-  <div class="brand">
+  <div class="brand" role="button" tabindex="0" aria-label="FoodShield, open the start box" style="cursor:pointer" onclick="openInstructions()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstructions();}">
     <div class="brand-mark" title="FoodShield, food intelligence platform">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 2.5 4 5v6c0 5 3.5 8.5 8 10.5 4.5-2 8-5.5 8-10.5V5l-8-2.5z"/>
@@ -12664,12 +12667,25 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 #instructions-modal .instr-brand svg { flex: none; width: 40px; height: 40px; padding: 8px; box-sizing: border-box; border: 1px solid var(--b3); border-radius: 6px; background: var(--bg2); color: var(--accent); }
 #instructions-modal .instr-title { font-size: 29px; line-height: 1.18; letter-spacing: -.02em; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
 #instructions-modal .instr-for { font-size: 15px; line-height: 1.5; margin: 0; color: var(--t2); text-wrap: pretty; }
-#instructions-modal .instr-facts { list-style: none; margin: 20px 0 0; padding: 0; border-bottom: 1px solid var(--b2); }
-#instructions-modal .instr-facts li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--b2); font-size: 14px; line-height: 1.5; color: var(--t2); text-wrap: pretty; }
-#instructions-modal .instr-facts b { font-weight: 600; color: var(--t1); }
-#instructions-modal .instr-facts li > svg { width: 18px; height: 18px; margin-top: 2px; }
-#instructions-modal .instr-facts li > p { margin: 0; font: inherit; color: inherit; }
-#instructions-modal .instr-facts small { display: block; margin-top: 1px; font-size: 12px; color: var(--t2); }
+#instructions-modal .instr-now { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--t1); }
+#instructions-modal .instr-now svg { flex: none; }
+#instructions-modal .instr-ask { margin: 24px 0 8px; font: 600 16px/1.3 Geist, sans-serif; color: var(--t1); }
+#instructions-modal .instr-qs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; border-bottom: 1px solid var(--b2); }
+#instructions-modal .instr-qs li { border-top: 1px solid var(--b2); }
+#instructions-modal .instr-qs a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--t1); font-size: 14px; font-weight: 500; text-decoration: none; }
+#instructions-modal .instr-qs svg { flex: none; color: var(--accent); }
+#instructions-modal .instr-qs a:active, #instructions-modal .instr-list a:active { background: var(--bg3); }
+@media (hover: hover) { #instructions-modal .instr-qs a:hover { color: var(--accent); } #instructions-modal .instr-list a:hover { background: var(--bg3); } }
+#instructions-modal .instr-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0 4px -4px; padding: 0 12px 0 0; border: 0; background: none; color: var(--t2); font: 500 14px Geist, sans-serif; cursor: pointer; }
+#instructions-modal .instr-back:hover { color: var(--t1); }
+#instr-pick-h:focus { outline: none; }
+#instr-q { width: 100%; height: 48px; margin: 4px 0 8px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--b3); border-radius: 4px; background: var(--bg0); color: var(--t1); font: 400 16px Geist, sans-serif; -webkit-appearance: none; appearance: none; }
+#instructions-modal .instr-list { list-style: none; margin: 0; padding: 0; height: min(380px, calc(100dvh - 260px)); overflow: hidden auto; overscroll-behavior: contain; }
+#instructions-modal .instr-list a { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border-bottom: 1px solid var(--b1); color: var(--t1); font-size: 14px; text-decoration: none; }
+#instructions-modal .instr-list i { display: inline-flex; }
+#instructions-modal .instr-list small { font-size: 12px; color: var(--t2); }
+#instructions-modal .instr-g { padding: 12px 4px 6px; font-size: 12px; color: var(--t2); }
+#instructions-modal :is(.instr-qs a, .instr-list a, .instr-back, #instr-q):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #instructions-modal .instr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
 #instructions-modal .instr-actions button { min-height: 48px; border: 1px solid var(--accent); border-radius: 4px; background: none; color: var(--t1); font: 600 16px Geist, sans-serif; cursor: pointer; }
 #instructions-modal .instr-actions .instr-open { background: var(--accent); color: var(--bg0); }
@@ -12683,11 +12699,27 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   #instructions-modal .instr-brand { margin-bottom: 16px; font-size: 18px; }
   #instructions-modal .instr-brand svg { width: 34px; height: 34px; padding: 7px; }
   #instructions-modal .instr-title { font-size: 23px; }
-  #instructions-modal .instr-for { font-size: 14px; }
-  #instructions-modal .instr-facts { margin-top: 12px; }
-  #instructions-modal .instr-facts li { padding: 9px 0; column-gap: 10px; }
-  #instructions-modal .instr-actions { margin-top: 16px; }
+  #instructions-modal .instr-for { display: none; }
+  #instructions-modal .instr-title { margin-bottom: 0; }
+  #instructions-modal .instr-now { margin-top: 10px; }
+  #instructions-modal .instr-ask { margin: 16px 0 4px; }
+  #instructions-modal .instr-qs { grid-template-columns: 1fr; }
+  #instructions-modal .instr-qs a { min-height: 44px; font-size: 16px; }
+  /* The two buttons stay in reach on a short phone: the questions scroll behind them. */
+  #instructions-modal .instr-actions { position: sticky; bottom: -18px; margin: 0 -18px -18px; padding: 14px 18px 18px; background: var(--bg1); }
+  #instructions-modal .instr-list a { font-size: 16px; min-height: 48px; }
+  #instructions-modal.is-pick { align-items: flex-start; }   /* the keyboard takes the lower half */
 }
+@media (max-width: 560px) and (max-height: 620px) {   /* short iPhones: everything in one view */
+  #instructions-modal .instr-sheet { padding-top: 14px !important; }
+  #instructions-modal .instr-brand { margin-bottom: 8px; }
+  #instructions-modal .instr-title { font-size: 19px; }
+  #instructions-modal .instr-now { margin-top: 6px; }
+  #instructions-modal .instr-ask { margin-top: 10px; }
+  #instructions-modal .instr-actions { margin-top: 0; }
+  #instructions-modal .instr-actions button { min-height: 44px; }
+}
+@media (pointer: coarse) { #instructions-modal .instr-actions .instr-open:focus-visible { outline: none; } }   /* focus lands here on opening; the ring is for keyboards */
 
 /* Footer: brand + tagline | links and the report request | trust figures. */
 #bottom-bar { background: var(--bg0); box-shadow: none; gap: 0; padding: 0; font-size: 12px; }
@@ -12735,7 +12767,7 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 @media (max-width: 700px) {
   #topbar { height: 48px; min-height: 48px; flex-wrap: nowrap; }
   #fs-now .fsn-tags .flv-p { gap: 4px 12px; flex-wrap: wrap; }
-  #topbar .brand { gap: 8px; }
+  #topbar .brand { gap: 8px; min-height: 44px; }
   #topbar .brand-mark { width: 28px; height: 28px; }
   #topbar #topbar-right { flex: 1 1 0; min-width: 0; padding: 0 12px 0 0; gap: 8px; justify-content: flex-end; }
   #topbar #topbar-right #fs-ask-btn { width: auto; min-width: 0; height: 36px; padding: 0 12px; font-size: 0; flex: none; }
@@ -12751,6 +12783,27 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
   body:not(:has(#tab-elnino.active)) #main { padding-bottom: calc(50px + env(safe-area-inset-bottom)); }
   body:has(#subnav[data-group="about"]):not(:has(#tab-elnino.active)) #main { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
   body:has(#tab-elnino.active) { padding-bottom: calc(50px + env(safe-area-inset-bottom)); }
+  /* 2026-12-30 phone pass: every tab of a group in view, one page margin, the map before the summary, links a thumb can hit. */
+  #subnav { gap: 0; padding: 0 8px; }
+  #subnav .subnav-btn { flex: 1 0 auto; padding-left: 8px; padding-right: 8px; font-size: 13px; }
+  #main .tab-page .content-page { padding-left: 16px; padding-right: 16px; }
+  #fs-now { min-height: 48px; padding: 0 4px 0 16px; row-gap: 0; }
+  #fs-now .fsn-top { flex-wrap: nowrap; align-items: center; min-height: 48px; }
+  #fs-now .fsn-big { flex: none; min-height: 44px; align-items: center; }
+  #fs-now .fsn-more { display: grid; }
+  #fs-now:not(.is-open) :is(.fsn-sub, .fsn-chips, .fsn-right) { display: none; }
+  #fs-now.is-open { padding-bottom: 12px; row-gap: 8px; }
+  #fs-now.is-open .fsn-more svg { transform: rotate(180deg); }
+  #fs-now .fsn-sel { height: 44px; }
+  #fs-now .fsn-right { padding-right: 12px; }
+  #tab-global #map-canvas { height: max(50vh, calc(100vh - 250px)); height: max(50vh, calc(100dvh - 250px)); }   /* header, tabs, summary, bottom bar and a strip of the list */
+  #main :is(.rk-lnk, .ds-o) { padding-block: 8px; margin-block: -8px; }
+  #main a.fs-ent { padding-block: 8px; }
+  #main #tab-country #country-sel { height: 44px; padding-block: 0 !important; }
+}
+/* Safari on iPhone zooms the page in on a field with text under 16px. */
+@media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {
+  body :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea), #main #tab-country #country-sel { font-size: 16px !important; }
 }
 
 /* Tour: shorter card copy column, clickable-looking keys hint. */
@@ -12793,16 +12846,33 @@ body:has(#tab-elnino.active) #first-hint { display:none!important; }
 }
 </style>
 <!-- Instructions modal -->
-<!-- 2026-12-29 landing: a small box in the middle of the real map. No number in this markup: js/fs-landing.js writes them from the data files. -->
+<!-- 2026-12-29 landing: a small box in the middle of the real map. No number in this markup: js/fs-landing.js writes them from the data files. 2026-12-30: six questions lead to the page that answers them. -->
 <div id="instructions-modal" class="instr-modal-hidden">
   <div class="instr-sheet">
+    <div id="instr-home">
     <p class="instr-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5v6c0 5 3.5 8.5 8 10.5 4.5-2 8-5.5 8-10.5V5l-8-2.5z"/><path d="M9 12.2l2 2 4-4.4"/></svg>FoodShield</p>
     <h2 class="instr-title" id="instr-title-id">Watch the world's harvests and see who depends on them</h2>
     <p class="instr-for" id="instr-for">It checks growing regions worldwide for plant health, soil moisture, rain and heat, and follows the trade.</p>
-    <ul class="instr-facts" id="instr-facts" aria-label="Today"><li><span></span><p>Reading today's crop levels…</p></li></ul>
+    <p class="instr-now" id="instr-now" aria-live="polite">Reading today's crop levels…</p>
+    <h3 class="instr-ask" id="instr-ask">What are you looking for?</h3>
+    <ul class="instr-qs" aria-labelledby="instr-ask">
+      <li><a data-pick="crop" href="/commodities"><span>A specific crop?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      <li><a data-pick="country" href="/countryflows"><span>A specific country?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      <li><a data-go="warning" href="/warning"><span>Where are harvests failing?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      <li><a data-go="elnino" href="/elnino"><span>What is El Niño doing?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      <li><a data-go="livedata" href="/livedata"><span>Are food prices rising?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+      <li><a data-go="disturbances" href="/disturbances"><span>Is trade being disrupted?</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+    </ul>
     <div class="instr-actions">
       <button class="instr-start-btn instr-open" onclick="closeInstructions(); showTab('map');">Open map</button>
       <button class="instr-tour" onclick="closeInstructions(true); startTour();">Take the tour</button>
+    </div>
+    </div>
+    <div id="instr-pick" hidden>
+      <button type="button" class="instr-back" id="instr-back"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+      <h2 class="instr-title" id="instr-pick-h" tabindex="-1">Which crop?</h2>
+      <input type="search" id="instr-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <ul class="instr-list" id="instr-list"></ul>
     </div>
     <button class="instr-close" onclick="closeInstructions()" aria-label="Close and open the map" title="Close (Esc)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
   </div>
@@ -30582,7 +30652,7 @@ function renderScoreTab() {
     <p class="rk-note">FoodShield score from FAO, USDA, World Bank, ND-GAIN and INFORM data; current events from IPC, FEWS NET, ACLED and weather feeds.${asOf ? ` Scores of ${rkDay(asOf, true)}.` : ''} A part pushes a score up when it adds at least one point more than it does in the middle country.</p>
     <section class="rk-sec"><h2 class="rk-h">Who imports a lot and has a shaky supply at home</h2><p class="rk-p" id="rk-mx-say"></p>
       <div class="rk-mx"><canvas id="matrix-chart" role="img" aria-label="Every country by cereals bought abroad and steadiness of supply at home"></canvas></div>
-      <p class="rk-note">Cereals bought abroad is the part score. Steady supply is 100 minus the average of the weak output growth and conflict parts. White dots score above 75. Click a dot to open the country.</p></section>`;
+      <p class="rk-note">Cereals bought abroad is the part score. Steady supply is 100 minus the average of the weak output growth and conflict parts. White dots score above 75. ${window.FSTap || 'Click'} a dot to open the country.</p></section>`;
   const W = FoodShieldScore.weights.map((w, i) => [RK_PART[i], Math.round(w * 100)]).sort((a, b) => b[1] - a[1]);
   document.getElementById('rk-method-body').innerHTML = `
     <div class="rk-two"><div><h3>Nine parts and their weights</h3>${W.map(w => `<div class="rk-wt"><span>${w[0]}</span><span class="rk-bar"><i style="left:0;width:${w[1] / W[0][1] * 100}%"></i></span><b>${w[1]}%</b></div>`).join('')}
@@ -32907,7 +32977,7 @@ function showFirstHint() {
     el.id = 'first-hint';
     el.className = 'first-hint';
     el.innerHTML = `
-      <span class="first-hint-text">Click a country on the map, or search for one, to open its report.</span>
+      <span class="first-hint-text">${window.FSTap || 'Click'} a country on the map, or search for one, to open its report.</span>
       <button class="first-hint-close" onclick="dismissFirstHint()" aria-label="Dismiss hint">×</button>
     `;
     document.body.appendChild(el);
@@ -33022,7 +33092,7 @@ const TOUR_STEPS = [
   {
     selector: '#sidepanel',
     title: 'Read a country report',
-    body: () => { let c = null; try { c = byISO('EGY'); } catch (e) {} return `This is Egypt${c && c.fdrs != null ? `, with a risk score of <b>${c.fdrs} out of 100</b>` : ''}: what drives the score, who supplies its staples and which crops are in trouble. Click any country on the map to open its report.`; },
+    body: () => { let c = null; try { c = byISO('EGY'); } catch (e) {} return `This is Egypt${c && c.fdrs != null ? `, with a risk score of <b>${c.fdrs} out of 100</b>` : ''}: what drives the score, who supplies its staples and which crops are in trouble. ${window.FSTap || 'Click'} any country on the map to open its report.`; },
     before: () => {
       try { showTab('global'); } catch(e){}
       try { selectCountry('EGY'); } catch(e){}
@@ -33034,7 +33104,7 @@ const TOUR_STEPS = [
     selector: ['#commodities-grid table', '#commodities-grid'],
     gap: 64,
     title: 'Compare commodities',
-    body: 'Price, stocks and the share of world exports that grows in flagged fields, side by side. Click a commodity for its own page.',
+    body: 'Price, stocks and the share of world exports that grows in flagged fields, side by side. ' + (window.FSTap || 'Click') + ' a commodity for its own page.',
     before: () => {
       closePanelIfOpen();
       try { showTab('commodities'); } catch(e){}
@@ -34223,7 +34293,7 @@ function openImpactPanel(ev, src, dependents, isDomestic, suppliers){
 
     ${topCommodities.length ? `
     <div class="impact-section">
-      <div class="impact-section-title">Food at risk · click to drill down</div>
+      <div class="impact-section-title">Food at risk · ${(window.FSTap || 'Click').toLowerCase()} to drill down</div>
       <div class="impact-commodities">
         ${topCommodities.map(([name, count]) => `
           <div class="impact-commodity-chip" onclick="openCommodityDrilldown('${name.replace(/'/g, '&#39;')}', '${ev.iso}')">
@@ -41760,7 +41830,7 @@ function fsReportMailHref() {
         '<div class="pf-grid"><div class="pf-row pf-head"><div class="pf-name">' + rows.length + ' regions</div><div class="pf-track pf-axis">' + axis + '</div><div class="pf-ev">Evidence · ' + withEv + ' with a study or fitted harvest</div></div>' +
         rows.map(rowHTML).join('') + '</div>' : '') +
       (other.length ? '<div class="enso-sec-h"><span>Other published studies</span> outside the regions above</div><div class="pf-other">' + other.map(otherRow).join('') + '</div>' : '') +
-      '<details class="enso-evidence-note pf-notes"><summary>Coverage and how to read the windows</summary>' + bulletList(['Windows: each region’s published lag after a ' + (pk != null ? monTxt(pk) : 'December') + ' reference; seasonal, not a forecast of losses.', '“Not modelled” means no verified crop calendar. “No detected relationship” means a fitted pair had no El Niño slope that survived the tests. Neither means no effect.', 'Studies are past events and published sensitivities. Click a row for the study’s own sentence, its kind and source.', 'Confidence mark: three steps for high, two for medium, one for low; hover it for the reason.']) + '</details>' +
+      '<details class="enso-evidence-note pf-notes"><summary>Coverage and how to read the windows</summary>' + bulletList(['Windows: each region’s published lag after a ' + (pk != null ? monTxt(pk) : 'December') + ' reference; seasonal, not a forecast of losses.', '“Not modelled” means no verified crop calendar. “No detected relationship” means a fitted pair had no El Niño slope that survived the tests. Neither means no effect.', 'Studies are past events and published sensitivities. ' + (window.FSTap || 'Click') + ' a row for the study’s own sentence, its kind and source.', 'Confidence mark: three steps for high, two for medium, one for low; hover it for the reason.']) + '</details>' +
       '</div></figure></details>';
     el.querySelectorAll('[data-map-country]').forEach(function (b) { b.onclick = function () { ensoFocus(b.getAttribute('data-map-country')); }; });
     /* Rows stay one line; a click or Enter opens the full evidence. */
@@ -43473,7 +43543,7 @@ function fsReportMailHref() {
       '</div><p class="enso-key-cap">Every mark is one size. A filled pin is one its source rates high or critical.</p></div>';
     var vb = function (v, sw, txt) { var parts = txt.split(': ');
       return '<button type="button" class="enso-krow enso-verdict-row" data-verdict="' + v + '" aria-pressed="' + (S.reportVerdict === v) + '"><span class="enso-krow-sw">' + sw + '</span><span class="enso-krow-tx"><b>' + parts[0] + '</b>' + (parts[1] ? '<i>' + parts.slice(1).join(': ') + '</i>' : '') + '</span></button>'; };
-    var fit = '<div class="enso-legend-block enso-key-foldable"><div class="enso-legend-t">Does it fit the usual pattern? <span class="enso-legend-hint">click to isolate</span></div>' +
+    var fit = '<div class="enso-legend-block enso-key-foldable"><div class="enso-legend-t">Does it fit the usual pattern? <span class="enso-legend-hint">' + (window.FSTap || 'Click').toLowerCase() + ' to isolate</span></div>' +
       /* A filter only; the mark border carries attribution. */
       vb('fits', discSwatch('#8b8980'), 'fits: a possible early sign, or unrelated') +
       vb('against', discSwatch('#8b8980'), 'runs against it') +
@@ -47321,7 +47391,7 @@ function fsReportMailHref() {
     }
     box.hidden = false;
     var st = storyNow(list);
-    box.innerHTML = '<span class="enso-follow-t">Follow a harvest' + (st ? '' : ' <i>click one to see who loses the supply</i>') + '</span>' +
+    box.innerHTML = '<span class="enso-follow-t">Follow a harvest' + (st ? '' : ' <i>' + (window.FSTap || 'Click').toLowerCase() + ' one to see who loses the supply</i>') + '</span>' +
       '<span class="enso-follow-c">' + list.map(function (s) { return '<button type="button" data-story="' + esc(s.key) + '" aria-pressed="' + (s === st) + '">' + esc(nameFor(s.iso)) + ' ' + esc(cropName(s.crop)) + '</button>'; }).join('') +
       (st && st.kt < 0 ? '<button type="button" class="enso-follow-o" data-supp="1" aria-pressed="' + !!S.showOtherSup + '">Other usual suppliers</button>' : '') + '</span>';
   }
@@ -47631,7 +47701,7 @@ function fsReportMailHref() {
       krow(hv27Swatch('rise'), 'Harvest rises', 'Same winter, same fit.')) +
       krow(hv27Swatch('fall', true), 'Smaller harvests', 'Published studies, direction only: thin hatching, no volume. The fit has no signal here.') + krow(hv27Swatch('rise', true), 'Larger harvests', 'Published studies, direction only.') +
       krow('<svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12" style="flex:none"><rect width="18" height="12" fill="none" stroke="#8b8980" stroke-width="1"/></svg>', 'No hatching: no effect on file, which does not rule one out', (function (c) { return 'The fit covers ' + (c.pairs_fitted || 'some') + ' country-crop pairs. ' + (c.pairs_without_calendar ? c.pairs_without_calendar + ' more have no verified crop calendar and are not modelled at all. ' : '') + 'Where a fitted pair shows no El Niño slope, the record finds no detectable signal, which is not zero effect.'; })((S.meta.model || {}).counts || {})) +
-      (!tested ? '' : krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', 'Click a callout: dashed arrows to the buyers that lose supply, with volumes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.')) +
+      (!tested ? '' : krow(line(RISK_INK, '5 4', 2), 'Modelled supply loss · dashed', (window.FSTap || 'Click') + ' a callout: dashed arrows to the buyers that lose supply, with volumes. The shortfall is cut from exports first and shared by UN Comtrade value, each buyer capped at its USDA imports.')) +
       (st && st.kt < 0 ? krow(line(TURN_INK, '', 1.3), 'Measured usual trade · solid', 'An existing supplier relationship from the FAOSTAT trade matrix, not a modelled flow and with no spare capacity implied. At most ' + REPLACE_CAP + ' per buyer; suppliers whose own harvest falls in the fit, or that ban exports, are left out.') : '') + '</div>' +
       '<div class="enso-legend-block"><div class="enso-legend-t">Now · observed, solid</div>' +
       (bans.length ? krow(ic('<path d="M-3.6 3.6L3.6 -3.6" stroke="#f2efe6" stroke-width="1.5"/>'), 'Export measure in force', esc(bans.join(', ')) + '; hover for the source.') : '') +

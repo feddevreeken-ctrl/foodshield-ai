@@ -471,7 +471,7 @@
       X.err.fires ? noRow('Fire feed missing (sat_fires feed missing)') : '', X.err.gdacs ? noRow('Flood feed missing (GDACS), so no floods are shown') : '',
       '<div class="fsn-key" data-fsn-key>' + (window.FSNews && FSNews.key ? FSNews.key() : '') + '</div>']),
       '', ['About these marks', [
-        'Each mark is one growing region. A bigger mark is a higher level, not a larger crop. Click a name in this key to hide or show its marks.',
+        'Each mark is one growing region. A bigger mark is a higher level, not a larger crop. ' + (window.FSTap || 'Click') + ' a name in this key to hide or show its marks.',
         'Hatched area: a province where fighting killed people, by ACLED. Cross: the country it belongs to. Diamond: a sea strait with fewer ships. They come with "News and conflict", which is off until you switch it on.',
         past ? 'Harvested under stress: the harvest ended in the last two months, and the region stood at Warning or Alert when it began. The official yield is not out yet.' : '',
         jrc.length ? 'EU monitor more worried: the European Commission lists that country as a crop hotspot, and our own levels there are lower.' : '',

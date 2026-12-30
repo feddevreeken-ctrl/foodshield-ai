@@ -813,7 +813,7 @@
   }
   function legendCore(key) {
     var o = OVERLAYS[key], lg = S.legends[key] || {};
-    if (o.swatches || lg.swatches) return '<div class="fssat-sw">' + (o.swatches || lg.swatches).map(function (s) { return '<span><i style="background:' + s[0] + '"></i>' + esc(s[1]) + '</span>'; }).join('') + (o.cm === 'MODIS_Flood' ? '<span>' + dropSvg(12) + '&nbsp;Largest waters now, click to see one</span>' : '') + '</div>';
+    if (o.swatches || lg.swatches) return '<div class="fssat-sw">' + (o.swatches || lg.swatches).map(function (s) { return '<span><i style="background:' + s[0] + '"></i>' + esc(s[1]) + '</span>'; }).join('') + (o.cm === 'MODIS_Flood' ? '<span>' + dropSvg(12) + '&nbsp;Largest waters now, ' + (window.FSTap || 'Click').toLowerCase() + ' to see one</span>' : '') + '</div>';
     if (lg.failed) return '<p class="fssat-note">Legend not available: the GIBS colour map did not load.</p>';
     if (!lg.ramp) return '<p class="fssat-note">Loading legend…</p>';
     var u = lg.units || '', gloss = UNIT_GLOSS[u] || (key === 'ndvi' ? 'NDVI index, no unit: 0 bare, 1 dense green' : '');
@@ -963,7 +963,7 @@
       /* the data section stays open: the risk slider and the fold close it (one section less in the column) */
     }
     {
-      about.push('Marks on Vegetation, Heat, Soil moisture and Rain: a crop in the field whose reading is unusual for this time of year. Fires and Floods mark any growing region, in or out of season. A small grey dot is a region that reads as usual or is out of season. Click a mark for its region.');
+      about.push('Marks on Vegetation, Heat, Soil moisture and Rain: a crop in the field whose reading is unusual for this time of year. Fires and Floods mark any growing region, in or out of season. A small grey dot is a region that reads as usual or is out of season. ' + (window.FSTap || 'Click') + ' a mark for its region.');
       /* 2026-12-15 (owner: "a button of 'what this means' under like vegetation so people can understand it"): one lede on
          what the colours mean for crops, then now (numbers from the rail's files) and what to watch. The old "How to read
          it" fold is merged in as "Source and method", so nothing is said twice. */

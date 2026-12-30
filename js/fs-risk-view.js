@@ -179,7 +179,7 @@
   function meaning() {
     var t = X.key === 'score' ? ['The colour shows how hard a food shock would hit a country.', ['0 is low, 100 is severe.', 'It adds up imports, climate, conflict, prices, debt and food in store, then current events.', 'It does not count hungry people. A country with a low score can still have many.']]
       : X.key === 'risk' ? ['Each line starts at a harvest in trouble and ends at a country that buys it.', ['Orange or red: the seller, by the level of its crop.', 'Blue: the buyer. Lighter blue means it depends more on that seller.', 'A raised chance of a poor harvest is not a loss. Buyers may also find grain elsewhere, at a price.']]
-        : ['Each line is ' + low(X.key) + ' sold from one country to another in the last full year.', ['A wider line is more trade.', 'A seller in orange or red has a ' + low(X.key) + ' harvest at that level now.', 'Click a country for its own report.']];
+        : ['Each line is ' + low(X.key) + ' sold from one country to another in the last full year.', ['A wider line is more trade.', 'A seller in orange or red has a ' + low(X.key) + ' harvest at that level now.', (window.FSTap || 'Click') + ' a country for its own report.']];
     return '<p>' + t[0] + '</p><ul>' + t[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   }
   function panel() {

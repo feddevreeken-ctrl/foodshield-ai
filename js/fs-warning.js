@@ -240,7 +240,7 @@
   }
   /* ---------- the map beside the answer: the regions of the list below, framed on them, so a part of the world zooms in ---------- */
   var MARK = { alert: 13, warning: 9, monitor: 9, watch: 6 };
-  var mapCap = function (sel, part) { return sel.length ? sel.length + (sel.length === 1 ? ' region' : ' regions') + (part ? ' at Warning or Alert.' : ' in the list below.') + ' Click a mark for its report. Marks that would overlap are set side by side.' : 'No region matches this filter.'; };
+  var mapCap = function (sel, part) { return sel.length ? sel.length + (sel.length === 1 ? ' region' : ' regions') + (part ? ' at Warning or Alert.' : ' in the list below.') + ' ' + (window.FSTap || 'Click') + ' a mark for its report. Marks that would overlap are set side by side.' : 'No region matches this filter.'; };
   function markText(g) { return cap(cropOf(g)) + ', ' + plain(g.place || g.area) + ', ' + cname(g.iso, g) + ': ' + FSCrop.word[g.level] + '.' + (isTested(g) ? ' ' + g.chance.pct + '% chance of a poor harvest, usual ' + g.chance.usual_pct + '%.' : ' ' + whyHead(g) + '.'); }
   function mapDraw(el, sel) {
     var box = el.querySelector && el.querySelector('.ew-mapb'); if (!box || !window.d3 || !window.ResizeObserver) return;

@@ -120,7 +120,7 @@
     var el = document.getElementById('sp-brief'); if (el) return el;
     el = document.createElement('div'); el.id = 'sp-brief'; el.className = 'spb';
     el.innerHTML = '<div id="spb-top"></div><div id="spb-mid"></div>'
-      + '<section class="spb-sec spb-atlas"><h3 class="spb-h">Trade routes on the map</h3><p class="spb-atlas-n">Pick a food. Click a route for its figures.</p><div id="spb-tfa"></div></section><div id="spb-end"></div>';
+      + '<section class="spb-sec spb-atlas"><h3 class="spb-h">Trade routes on the map</h3><p class="spb-atlas-n">Pick a food. ' + (window.FSTap || 'Click') + ' a route for its figures.</p><div id="spb-tfa"></div></section><div id="spb-end"></div>';
     var hd = sp.querySelector('.sp-header');
     if (hd && hd.nextSibling) sp.insertBefore(el, hd.nextSibling); else sp.appendChild(el);
     ['trade-atlas-cta', 'tfa-side-panel'].forEach(function (id) { var n = document.getElementById(id), t = document.getElementById('spb-tfa'); if (n && t) t.appendChild(n); });
