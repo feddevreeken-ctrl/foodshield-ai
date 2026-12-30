@@ -444,10 +444,10 @@ test('header: risk score modelled, GIEWS, food prices', () => {
   ctx.LIVE.giews_crea = { XXX: { category: 'x', list_period: 'November 2026' } };
   assert(ctx.CtrReport.factRow(c).includes('Not on the FAO list of countries that need it, Nov 2026'));
   ctx.LIVE.fpma_prices = { TST: { staple_price_real_yoy_pct: -17.5, staple_price_yoy_pct: -12.2, latest_month: '2026-10' } };
-  assert.equal(ctx.CtrReport.priceFact(c, model), '17.5% lower than a year ago, after inflation <span class="cv-when">2026-10</span>');
+  assert.equal(ctx.CtrReport.priceFact(c, model), '<ul class="cv-pr"><li><b>-17.5%</b><span>Grain and other staples in local markets, after inflation <span class="cv-when">2026-10</span></span></li></ul>');
   /* The figure the score and the comparison use leads; the real market price is named once beside it. */
   const both = ctx.CtrReport.priceFact({ ...c, fi: 5.4, _provenance: { fi: { quality_flag: 'sourced', as_of: '2026-06' } } }, model);
-  assert(/^5\.4% higher than a year ago, not adjusted for inflation .*2026-06.*17\.5% lower after inflation.*2026-10/.test(both));
+  assert(/<b>\+5\.4%<\/b><span>Food in shops, not adjusted for inflation .*2026-06.*<b>-12\.2%<\/b>.*local markets .*2026-10.*<b>-17\.5%<\/b><span>The same staples after inflation .*2026-10/.test(both));
   ctx.LIVE.fpma_prices = {}; assert(ctx.CtrReport.priceFact(c, model).includes('No local price series'));
   delete ctx.LIVE.giews_crea; ctx.calibrationAnchors = () => ({});
 });

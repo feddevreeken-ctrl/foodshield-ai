@@ -286,25 +286,26 @@
     var r = Math.round(Math.abs(v) * 10) / 10;
     return v === 0 ? 'unchanged on a year ago' + (basis ? ', ' + basis : '') : r + '% ' + (v > 0 ? 'higher' : 'lower') + ' than a year ago' + (basis ? ', ' + basis : '');
   }
-  /* World prices beside the local figure: the one is not the other, and how much reaches a shop is not on file. */
+  /* 30 Dec 2026: the header lists up to four changes on a year ago as rows (figure, what it measures, month). One wording per measure. */
+  var priceRow = function (v, what, d) { var r = Math.round(Math.abs(v) * 10) / 10; return '<li><b>' + (r ? (v > 0 ? '+' : '-') + r + '%' : '0%') + '</b><span>' + esc(what) + (d ? ' <span class="cv-when">' + esc(_cnDate(d)) + '</span>' : '') + '</span></li>'; };
+  /* World prices beside the local figure: the one is not the other, and how much reaches a shop is not on file (said in "How this is built"). */
   function worldPrice() {
     var F = (typeof LIVE !== 'undefined' && LIVE.ffpi) || {}, L = F.latest, s = F.series || [], y = L && String(L.month || L.date || '').slice(0, 7), o = y && s.filter(function (q) { return String(q.month || q.date || '').slice(0, 7) === (+y.slice(0, 4) - 1) + y.slice(4); })[0];
     if (!o || !num(o.fpi) || !num(L.fpi)) return '';
     var ch = 100 * (L.fpi / o.fpi - 1);
-    return '<span>World market food prices: ' + esc(priceWords(ch, '')) + ' (FAO' + when0(y) + '). How much of that reaches shops here is not known.</span>';
+    return priceRow(ch, 'World market food prices, FAO', y);
   }
-  var when0 = function (d) { return ', ' + esc(_cnDate(d)); };
-  function priceFact(c, M) { var t = localPrice(c, M); return /cv-none/.test(t) ? t : t + worldPrice(); }
+  function priceFact(c, M) { var t = localPrice(c, M); return /cv-none/.test(t) ? t : '<ul class="cv-pr">' + t + worldPrice() + '</ul>'; }
   function localPrice(c, M) {
     var fp = (LIVE.fpma_prices || {})[c.iso] || null, wp = M.F && M.F.wp && M.F.wp.data ? (M.F.wp.data[c.iso] || null) : null;
-    var mk = window.CtrFlowMap && CtrFlowMap.market ? CtrFlowMap.market(c.iso) : null, when = function (d) { return d ? ' <span class="cv-when">' + esc(_cnDate(d)) + '</span>' : ''; };
+    var mk = window.CtrFlowMap && CtrFlowMap.market ? CtrFlowMap.market(c.iso) : null;
     /* One measure leads everywhere: the yearly food price change that the score and the comparison use. The other one is named once, here. */
     var fi = (c._provenance || {}).fi || {}, real = fp && num(fp.staple_price_real_yoy_pct) ? [fp.staple_price_real_yoy_pct, fp.latest_month] : mk && num(mk.real_change_pct) ? [mk.real_change_pct, mk.as_of] : null;
-    if (fi.quality_flag === 'sourced' && num(c.fi)) return esc(cap(priceWords(c.fi, 'not adjusted for inflation'))) + when(fi.as_of) + (real ? '<span>Grain and other staples in local markets: ' + (fp && num(fp.staple_price_yoy_pct) ? esc(priceWords(fp.staple_price_yoy_pct, '').replace(/ than a year ago,?\s*$/, '')) + ', or ' : '') + esc(priceWords(real[0], 'after inflation').replace(' than a year ago,', '')) + when(real[1]) + '</span>' : '');
-    if (fp && num(fp.staple_price_real_yoy_pct)) return esc(cap(priceWords(fp.staple_price_real_yoy_pct, 'after inflation'))) + when(fp.latest_month);
-    if (mk && num(mk.real_change_pct)) return esc(cap(priceWords(mk.real_change_pct, 'after inflation'))) + when(mk.as_of);
-    if (fp && num(fp.staple_price_yoy_pct)) return esc(cap(priceWords(fp.staple_price_yoy_pct, 'in local currency'))) + when(fp.latest_month);
-    if (wp && num(wp.food_inflation_pct)) return esc(cap(priceWords(wp.food_inflation_pct, 'WFP, local currency'))) + when(wp.month);
+    if (fi.quality_flag === 'sourced' && num(c.fi)) return priceRow(c.fi, 'Food in shops, not adjusted for inflation', fi.as_of) + (real ? (fp && num(fp.staple_price_yoy_pct) ? priceRow(fp.staple_price_yoy_pct, 'Grain and other staples in local markets', fp.latest_month) + priceRow(real[0], 'The same staples after inflation', real[1]) : priceRow(real[0], 'Grain and other staples in local markets, after inflation', real[1])) : '');
+    if (fp && num(fp.staple_price_real_yoy_pct)) return priceRow(fp.staple_price_real_yoy_pct, 'Grain and other staples in local markets, after inflation', fp.latest_month);
+    if (mk && num(mk.real_change_pct)) return priceRow(mk.real_change_pct, 'Local market prices after inflation', mk.as_of);
+    if (fp && num(fp.staple_price_yoy_pct)) return priceRow(fp.staple_price_yoy_pct, 'Grain and other staples in local markets, in local currency', fp.latest_month);
+    if (wp && num(wp.food_inflation_pct)) return priceRow(wp.food_inflation_pct, 'Local market prices in local currency, WFP', wp.month);
     return '<span class="cv-none">No local price series</span>';
   }
   function priceSource(c, M) {
@@ -312,7 +313,7 @@
     var worldSrc = ''; try { worldSrc = provText(ctrNowMarkets(c, M)); } catch (e) { worldSrc = ''; }
     return [fp ? 'FAO GIEWS FPMA, median of ' + fp.n_series + ' series in ' + fp.n_markets + ' markets, ' + esc(_cnDate(fp.latest_month)) + ' vs a year earlier (' + _cnSrc('source', fp.source_url) + ')' : '',
       wp ? 'WFP VAM via HDX, median of ' + wp.n_series + ' series in ' + wp.n_markets + ' markets, ' + esc(_cnDate(wp.month)) + ', derived by FoodShield (' + _cnSrc('source', wp.source_url) + ')' : '',
-      !fp && !wp ? 'FAO GIEWS FPMA and WFP: no local price series' : ''].filter(Boolean).join('; ') + '. ' + worldSrc;
+      !fp && !wp ? 'FAO GIEWS FPMA and WFP: no local price series' : ''].filter(Boolean).join('; ') + '. How much of the world price reaches shops here is not known. ' + worldSrc;
   }
   function prices(c, M) {
     if (!M.loaded) return _cnWait('market prices');
@@ -692,7 +693,7 @@
     var ppl = people(c).map(function (r) { return cell(r[0], r[1]); }).join('');
     /* 25 Dec 2026: "how bad" is a place among all countries, not a number alone. Crops at home and suppliers moved to the two blocks below. */
     var score = '<div class="cv-score"><span class="cv-k">Risk score</span><span><a class="cv-mod" href="#ctr-s-score" title="' + esc('Risk score, modelled by FoodShield: how it is built' + (drv ? '. Largest parts: ' + drv + ' points' : '')) + '">' + esc(shown) + '/100 ' + esc(band) + '</a>' + (S && S.standing && S.standing(c) ? ', ' + esc(S.standing(c)) : '') + '</span></div>';
-    return '<dl class="cv-row">' + ppl + cell('Food aid', giews) + cell('Food prices', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>' + score;
+    return '<dl class="cv-row">' + ppl + cell('Food aid', giews) + cell('Food prices<small>against a year ago</small>', '<span class="cv-none">Loading</span>', 'ctr-fact-price') + '</dl>' + score;
   }
   /* How many countries stand at each score, 0-100; the tall line is this country, the thin one the middle country. */
   function rug(c, shown) {

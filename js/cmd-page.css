@@ -367,3 +367,27 @@
 }
 @media (max-width: 640px) { .cx-say > div { grid-template-columns: minmax(0, 1fr); } .cx-ans { font-size: 16px; } .cx-cd > summary { grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr) 12px; } }
 @media (prefers-reduced-motion: reduce) { .cx-cd > summary::after { transition: none; } }
+
+/* ---------- 30 Dec 2026: the overview list, phone and laptop ---------- */
+.cp-search input { height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--b2); border-radius: 6px; } .cp-search input:focus { border-color: var(--accent); }
+.cp-tools { padding: 12px 0; } .cp-cats button { border-radius: 6px; }
+.cp-phone, .cp-picks { display: none; font-style: normal; }
+.cp-tbl .cb-risk .cb-n { min-width: 64px; margin-right: 8px; } .cb-bar { height: 6px; }
+@media (max-width: 640px) {
+  .cp-phone { display: inline; } .cp-cats, .cp-tbl thead { display: none; }
+  .cp-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 16px 0 12px; border-bottom: 1px solid var(--b2); }
+  .cp-search input { width: 100%; height: 44px; } .cp-search, .cp-picks { grid-column: 1 / -1; } .cp-tools .cp-count { grid-column: 2; grid-row: 3; }
+  .cp-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cp-picks select { appearance: none; -webkit-appearance: none; min-width: 0; height: 44px; padding: 0 30px 0 12px; border: 1px solid var(--b2); border-radius: 6px; color: var(--t1); font: 400 16px/1.2 Geist, sans-serif; text-overflow: ellipsis; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='%23a5a299' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px; }
+  .cp-how { display: block; margin: 0; font-size: 12px; line-height: 1.45; color: var(--t2); }
+  /* One row: name and share on a line, the bar, where, then price, stocks and harvest that name themselves. */
+  .cp-tbl tbody tr[data-cpopen] { gap: 6px 12px; padding: 14px 0; }
+  .cp-tbl tbody tr[data-cpopen] > th[scope="row"] { grid-column: 1 / 3; grid-row: 1; }
+  .cp-tbl tbody tr[data-cpopen] > .cb-risk { display: contents; }
+  .cb-risk > :is(.cb-ns, .cb-n, .cp-mute) { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; } .cb-ns { display: flex; gap: 12px; } .cp-tbl .cb-risk .cb-n { min-width: 0; margin: 0; }
+  .cb-risk > .cb-bar { grid-column: 1 / -1; margin: 0; }
+  .cb-where:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; } .cb-where > .cb-ch { flex: 0 0 100%; }
+  .cb-where > small:not(.cb-ch) { display: none; } .cp-tbl .cb-where > .cb-ch { color: var(--t2); }
+  .cp-tbl tbody td:is(.n, .cb-hv)::before { content: none; } .cp-tbl small.cp-phone { display: block; }
+  .cp-tbl tbody td:has(> .cp-no) { visibility: hidden; }
+}

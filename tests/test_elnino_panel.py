@@ -859,9 +859,9 @@ def main() -> int:
             const stack = document.getElementById('pac-stack').getBoundingClientRect(), side = document.querySelector('.pac-read').getBoundingClientRect();
             return {h: bar.getBoundingClientRect().height, sw: bar.scrollWidth, cw: bar.clientWidth, side: side.top, stack: stack.bottom, r: [root.scrollWidth, root.clientWidth]};
         }""")
-        # 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the chain steps carry a state and a number, so the phone row is taller than the old 46 px strip.
-        check("phone chain stays one scrolling row under 125 px and the explainer stacks without overflow",
-              sw["h"] <= 125 and sw["sw"] > sw["cw"] and sw["side"] >= sw["stack"] and sw["r"][0] <= sw["r"][1] + 1, str(sw))
+        # 2026-12-30 (owner: the slider "looks weird on mobile"): on a phone the bar holds the six names only; the headline under it says what the open step says.
+        check("phone chain shows all six names on one 44 px row and the explainer stacks without overflow",
+              sw["h"] <= 48 and sw["sw"] <= sw["cw"] + 1 and sw["side"] >= sw["stack"] and sw["r"][0] <= sw["r"][1] + 1, str(sw))
         PHONE_PROBE = """() => {
             const tab = document.getElementById('tab-elnino'), root = tab.querySelector('.content-page'), doc = document.scrollingElement;
             const vw = innerWidth, vh = innerHeight, sub = tab.dataset.sub;
@@ -936,8 +936,8 @@ def main() -> int:
                       r["sw"][0] <= r["sw"][1] + 1 and r["sw"][2] <= r["sw"][3] + 1, str(r["sw"]))
                 check(f"phone {width}px {tab}: no text node under 12 px, and no running copy (p, li, dd) under 14 px",
                       r["nSmall"] == 0 and r["nCopy"] == 0, f"{r['nSmall']} small {r['smallText']}; {r['nCopy']} copy {r['smallCopy']}")
-                check(f"phone {width}px {tab}: chain strip one row under 125 px, scrolls, equal steps at least 44 px, the open lens in view; the status band is gone",
-                      r["nav"]["h"] <= 125 and r["nav"]["scrolls"] and r["nav"]["onIn"] and r["nav"]["minBtn"] >= 44 and r["eqBtn"] and r["bandGone"], str(r["nav"]) + f" eq {r['eqBtn']} band gone {r['bandGone']}")
+                check(f"phone {width}px {tab}: all six steps on one 44 px row without scrolling, each at least 44 px, the open lens in view; the status band is gone",
+                      r["nav"]["h"] <= 48 and not r["nav"]["scrolls"] and r["nav"]["onIn"] and r["nav"]["minBtn"] >= 44 and r["bandGone"], str(r["nav"]) + f" eq {r['eqBtn']} band gone {r['bandGone']}")
                 # 2026-12-16 rebuild (owner: "dont see concise changes in the el nino tabs yet with improvement etc and logic/ link"): the "On this page" rail only repeated plate titles, so it is gone.
                 check(f"phone {width}px {tab}: no 'On this page' rail", page.evaluate("() => !document.getElementById('enso-onpage') && !document.getElementById('enso-onpage-btn')"))
                 if tab == "ensolive":
