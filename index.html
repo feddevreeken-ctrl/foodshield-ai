@@ -44393,7 +44393,7 @@ function fsReportMailHref() {
   /* A newer Advisory to Shipping than the one a person last read: flagged until the curated Panama module catches up. */
   function acpPending() {
     var L = S.gauges && S.gauges.acp_advisories && S.gauges.acp_advisories.latest, pan = ((S.lanes && S.lanes.lanes) || []).filter(function (l) { return l.id === 'panama'; })[0];
-    var seen = pan && pan.live_2026 && pan.live_2026.latest_advisory && String(pan.live_2026.latest_advisory.advisory || '').match(/^A-(\d+)-(\d{4})$/);
+    var seen = pan && pan.live_2026 && pan.live_2026.latest_advisory && String((pan.live_2026.read_through || pan.live_2026.latest_advisory).advisory || '').match(/^A-(\d+)-(\d{4})$/);
     /* 2026-10-05 bug hunt: compare year first, so A-1-2027 counts as newer than A-36-2026. */
     if (!L || !seen) return '';
     var ly = +(L.year || (String(L.id || '').match(/-(\d{4})$/) || [])[1]) || 0;
@@ -52766,6 +52766,8 @@ function fsReportMailHref() {
   .ew-r>:not(.c-who):not(.c-tg){margin-left:22px;}.ew-r .c-hv,.ew-r .c-feel{order:3;}.ew-r .c-st{order:2;}.ew-r .c-hv{margin-left:0;order:2;}
   .ew-r .c-feel{grid-column:1/-1;}.ew-r td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--t2);}
   .ew-r .c-tg{position:absolute;top:6px;right:0;}.c-tg button{width:40px;height:40px;}
+  /* 2026-12-31: an opened region shows its reading once (the block below repeats it), and its links are full-width rows. */
+  .ew-r.is-in.is-open .c-why{display:none;}.ew-dt h4{font-size:14px;color:var(--t1);}.ew-dt .ew-dl{display:block;}.ew-dt .ew-dl a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--b1);font-size:14px;text-decoration:none;}
   .ew-ph{display:inline;}.ew-mapb{min-height:220px;}.ew-g{display:grid;gap:4px 16px;padding:12px 0 4px;}.ew-g>*{display:block;padding:0;}.ew-g>td:empty,.is-in>td:empty{display:none;}.ew-g td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--t2);}.is-in .c-feel::before{display:none!important;}.ew-r.is-in{padding:8px 0;}.ew-r.is-in>*{padding:0;}.ew-r.is-in .c-ch:has(>.ew-sr:only-child){display:none;}
   .ew-tabs{gap:0 10px;flex-wrap:wrap;}.ew-tabs button{min-height:44px;font-size:13px;gap:4px;}.ew-tb{border-bottom:0;}.ew-t{border-top:1px solid var(--b2);}
   .ew-cl-tools{width:100%;}.ew-cl-tools select{flex:1 1 120px;min-height:40px;max-width:none;}

@@ -306,7 +306,7 @@
     R.seq++;
     el.className = cls || '';
     R.open = q.replace(/^r:/, '');
-    el.innerHTML = '<div class="fsr-head"><div><h3>' + esc(title) + '</h3><div class="fsr-sub">' + esc(sub) + '</div></div>' +
+    el.innerHTML = '<div class="fsr-head">' + (R.from ? '<button type="button" class="fsr-back" data-satback><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to ' + esc(R.from.name) + '</button>' : '') + '<div><h3>' + esc(title) + '</h3><div class="fsr-sub">' + esc(sub) + '</div></div>' +
       '<button type="button" class="fsr-x" data-satclose aria-label="Close report">×</button></div><div class="fsr-body">' + body +
       '<button type="button" class="fsr-l" data-satshare>Copy link to this report</button></div>';
     document.dispatchEvent(new CustomEvent('fs:card', { detail: 'report' }));   /* one docked card at a time */
@@ -317,8 +317,21 @@
     if (m && center) { var z = Math.max(zoom || 6, Math.min(m.getZoom(), 7)); if (window.FSSat && FSSat.focusOn) FSSat.focusOn(center, z); else m.flyTo(center, z, { duration: 0.6 }); }
     else if (window.FSSat && FSSat.unfocus) FSSat.unfocus();   /* a country or crop report has no point: back to the crop-belt fit */
     highlight();
+    if (cls !== 'is-region' && window.FSRegionView) FSRegionView.sheet(el, center ? { lat: center[0], lon: center[1], d: zoom < 4 ? 14 : 6 } : null);   /* a region's own mount() does this */
   }
-  function close() { R.seq++; var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); if (window.FSSat && FSSat.unfocus) FSSat.unfocus(); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
+  /* The page a report was opened from (early warning, a crop, a country, El Niño): its address and how far it was scrolled. */
+  function origin() {
+    var t = document.querySelector('.tab-page.active'), b = document.querySelector('.subnav-btn.active');
+    if (!t || t.id === 'tab-global' || !b) return null;
+    var at = [document.getElementById('main'), t].concat([].slice.call(t.querySelectorAll('.content-page'))).filter(function (e) { return e && e.scrollTop > 0; }).map(function (e) { return [e, e.scrollTop]; });
+    return { url: location.href, name: b.textContent.trim(), at: at };
+  }
+  function back() {
+    var f = R.from; close(); if (!f) return;
+    history.pushState(null, '', f.url); window.dispatchEvent(new PopStateEvent('popstate'));
+    [80, 500].forEach(function (ms) { setTimeout(function () { f.at.forEach(function (x) { x[0].scrollTop = x[1]; }); }, ms); });
+  }
+  function close() { R.seq++; R.from = null; var el = panel(); if (el) { el.hidden = true; el.innerHTML = ''; } if (window.FSSat && FSSat.layout) FSSat.layout(); R.open = null; setUrl(null); if (window.FSSat && FSSat.unfocus) FSSat.unfocus(); var m = map(); if (m && R.pin) { m.removeLayer(R.pin); R.pin = null; } highlight(); }
   function setUrl(q) {
     try {
       var u = new URL(location.href), reg = q && !/^(iso|crop):/.test(q);
@@ -450,7 +463,8 @@
 
   /* ---------- wiring ---------- */
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('[data-satq],[data-satclose],[data-satshare]'); if (!t) return;
+    var t = ev.target.closest && ev.target.closest('[data-satq],[data-satclose],[data-satshare],[data-satback]'); if (!t) return;
+    if (t.hasAttribute('data-satback')) return back();
     if (t.hasAttribute('data-satclose')) return close();
     if (t.hasAttribute('data-satshare')) {
       /* The canonical link (/?tab=map&region=<id>), not whatever path the address bar shows. */
@@ -499,6 +513,7 @@
   var SAFE_Q = /^[A-Za-z0-9:_ ,().'-]{2,120}$/;   /* ids, iso:/crop: keys, and "<area>, <country>" from older links */
   function go(q) {
     if (!q || !SAFE_Q.test(q)) return;
+    if (!document.getElementById('tab-global').classList.contains('active')) R.from = origin();
     if (typeof showTab === 'function') showTab('global');
     var run = function () { var m = map(); if (m) m.invalidateSize(); if (FSSat.mode !== 'satellite') FSSat.setMode('satellite'); open(q); };
     if (map() && window.FSSat) setTimeout(run, 60); else setTimeout(function () { go(q); }, 250);

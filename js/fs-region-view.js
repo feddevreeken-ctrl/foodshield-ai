@@ -42,12 +42,8 @@
     '.frv-fold{margin-top:14px;font-size:12px;color:var(--t-meta);}.frv-fold summary{cursor:pointer;color:var(--t2,#b9b7ae);}.frv-fold .frv-src{margin:6px 0 0;padding-left:16px;line-height:1.5;}' +
     '.frv-ans{font-size:14px;}.frv-ans .fsc-lv{margin-right:0;}.frv-more .frv-sp:first-of-type{margin-top:6px;}' +
     '.frv-dots{font-size:11px;}.frv-w{font-size:12px;color:var(--t2);}.frv-w span{color:var(--t-meta);}.frv-miss{margin-top:12px;}.frv-lv b{font-weight:600;}' +
-    '@media (max-width:600px){#sat-report.is-region{height:50%;max-height:50%;transition:height .2s ease,max-height .2s ease;}#sat-report.is-region.is-full{height:calc(100% - 110px);max-height:calc(100% - 110px);}' +
-    '#sat-report.is-region .fsr-head{top:22px;}.frv-grab{position:sticky;top:0;z-index:2;display:block;width:100%;height:22px;padding:0;margin:0;border:0;background:var(--bg2);cursor:grab;touch-action:none;}' +
-    '#map-canvas:has(#sat-report.is-region:not([hidden])) #map-mode{display:none;}' +
-    '.frv-grab::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--t-meta);margin:9px auto 0;}.frv-grab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}}' +
     '@media (min-width:601px){.frv-grab{display:none;}}' +
-    '.frv-top{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--t2);}#sat-report .frv-ans{margin:10px 0 0;font:600 18px/1.35 Geist,sans-serif;color:var(--t1);text-wrap:pretty;}@media(max-width:600px){#sat-report .frv-ans{font-size:16px;line-height:1.3;margin-top:4px;}#sat-report .frv-top{margin-top:0;}#sat-report .frv-ch{margin-top:8px;padding-top:8px;}}#sat-report .frv-w{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--t2);}' +
+    '.frv-top{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--t2);}#sat-report .frv-ans{margin:10px 0 0;font:600 18px/1.35 Geist,sans-serif;color:var(--t1);text-wrap:pretty;}#sat-report .frv-w{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--t2);}' +
     '.frv-rd{list-style:none;margin:6px 0 0;padding:0;}.frv-rd li{padding:9px 0;border-top:1px solid var(--b1);}.frv-rd li:first-child{border-top:0;}' +
     '.frv-r1,.frv-r2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}.frv-r1{font-size:14px;color:var(--t1);}.frv-r1 b{font:600 14px/1.3 Geist,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;}.frv-r1 em{font-style:normal;font-size:12px;color:var(--t2);margin-left:4px;white-space:nowrap;}' +
     '.frv-r2{font-size:12px;line-height:1.4;color:var(--t2);}.frv-r2 span:last-child{color:var(--t-meta);white-space:nowrap;}' +
@@ -55,7 +51,29 @@
     '.frv-nx{list-style:none;margin:4px 0 0;padding:0;font-size:14px;line-height:1.5;color:var(--t1);}.frv-nx li{padding:6px 0;border-top:1px solid var(--b1);}.frv-nx li:first-child{border-top:0;}' +
     '#sat-report .frv-when{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--t2);}.frv-when b{font-weight:600;color:var(--t1);}' +
     '.frv-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}.frv-links a,.frv-links .fsr-go{color:var(--t1);text-decoration:none;font-size:12px;padding:7px 10px;border:1px solid var(--b2);border-radius:3px;background:none;}.frv-links a:hover,.frv-links .fsr-go:hover{border-color:var(--accent);color:var(--accent);}';
-  (function () { var st = document.createElement('style'); st.id = 'fs-region-view-styles'; st.textContent = CSS; document.head.appendChild(st); })();
+  /* 2026-12-31 (owner: "on phone when clicking on an alert warning etc the design looks off and hard to see"): every report (region,
+     country, crop) is a sheet on the screen itself, not inside the map, so half height shows the level, the cause and the chance, and full
+     height runs from the tabs to the bottom bar. The tab's fade-in leaves a transform behind, which would tie the sheet to the page: it is taken off. Text is 14 px or more, 13 px for sources. 50px is the bottom bar in index.html. */
+  var PHONE_CSS = '@media (max-width:600px){#map-canvas:has(#sat-report:not([hidden])){z-index:20;}#map-canvas:has(#sat-report:not([hidden])) :is(#map-mode,#risk-panel,.leaflet-control-zoom,.leaflet-control-attribution){display:none!important;}' +
+    '#tab-global:has(#sat-report:not([hidden])){animation:none!important;transform:none!important;}#tab-global:has(#sat-report:not([hidden])) #fs-now{display:none;}' +
+    '#map-canvas #sat-report{position:fixed;top:auto;bottom:calc(50px + env(safe-area-inset-bottom));left:0;right:0;width:auto;height:54dvh;max-height:none;z-index:1001;border-width:1px 0 0;border-radius:12px 12px 0 0;font-size:14px;transition:height .2s ease;}' +
+    '#map-canvas #sat-report.is-full{height:calc(100dvh - 146px - env(safe-area-inset-bottom));}' +
+    '.frv-grab{position:sticky;top:0;z-index:3;display:block;width:100%;height:20px;padding:0;margin:0;border:0;background:var(--bg2);cursor:grab;touch-action:none;}' +
+    '.frv-grab::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--t-meta);margin:8px auto 0;}.frv-grab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}' +
+    '#sat-report .fsr-head{top:20px;z-index:2;align-items:flex-start;flex-wrap:wrap;gap:0 8px;padding:0 16px 8px;touch-action:none;}#sat-report .fsr-head>div{flex:1 1 0;min-width:0;padding-top:6px;}' +
+    '#sat-report .fsr-head h3{font-size:18px;line-height:1.3;text-wrap:balance;}#sat-report .fsr-sub{font-size:14px;line-height:1.4;}' +
+    '#sat-report .fsr-x{width:44px;height:44px;margin-right:-10px;border:0;font-size:24px;line-height:1;color:var(--t2);}' +
+    '#sat-report .fsr-back{display:flex;align-items:center;gap:6px;flex:1 0 100%;order:-1;min-height:44px;margin-top:-6px;padding:0;border:0;background:none;color:var(--accent);font:500 14px/1.3 Geist,sans-serif;text-align:left;}' +
+    '#sat-report .fsr-body{padding:12px 16px 24px;}' +
+    '#sat-report .frv-top{margin:0;gap:8px;font-size:14px;}#sat-report .frv-top .fsc-lv{font-size:16px;gap:6px;color:var(--t1);}#sat-report .frv-top .fsc-lv svg{width:18px;height:18px;}' +
+    '#sat-report .frv-ans{margin-top:6px;font-size:18px;line-height:1.35;}#sat-report .frv-when{margin-top:4px;font-size:14px;}' +
+    '#sat-report .frv-ch{margin-top:12px;padding:12px 0;}#sat-report .frv-chn b{font-size:30px;line-height:1.1;}#sat-report .frv-chn p{font-size:14px;}' +
+    '#sat-report :is(.frv-w,.frv-r2,.frv-r1 em,.fe-chw,.fsc-noted,.fsc-noted p,.frv-sph,.frv-lines,.frv-fold,.fcr-h,.fcr-also,.fsr-lede,.fcr-n,.fsr-rv,.fsr-s,.fsr-e,.fsr-sm,.fsr-src,.fsr-foot){font-size:13px;line-height:1.45;}#sat-report .frv-meta{font-size:12px;color:var(--t2);}' +
+    '#sat-report .frv-h{font-size:18px;margin-top:28px;}#sat-report .frv-bar,#sat-report .frv-bar i{height:8px;}' +
+    '#sat-report summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t1);list-style:none;}#sat-report summary::-webkit-details-marker{display:none;}#sat-report summary::before{content:"";flex:none;width:6px;height:6px;margin:0 3px;border:solid var(--t2);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);}#sat-report details[open]>summary::before{transform:rotate(45deg);}' +
+    '#sat-report .frv-links{display:block;margin-top:24px;}#sat-report .frv-links>*{display:flex;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-top:1px solid var(--b2);border-radius:0;font:500 14px/1.35 Geist,sans-serif;}' +
+    '#sat-report .fsr-l{width:100%;min-height:44px;margin-top:16px;font-size:14px;}}@media (prefers-reduced-motion:reduce){#map-canvas #sat-report{transition:none;}}';
+  (function () { var st = document.createElement('style'); st.id = 'fs-region-view-styles'; st.textContent = CSS + PHONE_CSS; document.head.appendChild(st); })();
 
   function load() {
     if (H.data) return Promise.resolve(H.data);
@@ -319,32 +337,37 @@
   var PHONE = '(max-width:600px)', SH = { moved: false, hooked: null };
   function fitRegion(el, cr, tries) {
     var m = window.Globe && Globe.state && Globe.state.map; if (!m || !m._loaded || !window.L || !window.matchMedia(PHONE).matches) return;
-    if (SH.moved || !el || el.hidden || el.classList.contains('is-full')) return;
-    var h = el.offsetHeight, sz = m.getSize();
+    if (!cr || SH.moved || !el || el.hidden || el.classList.contains('is-full')) return;
+    /* how much of the map the sheet covers: the sheet stands on the screen, the map ends somewhere behind it */
+    m.invalidateSize();
+    var h = el.offsetHeight && Math.max(0, m.getContainer().getBoundingClientRect().bottom - (window.innerHeight - parseFloat(getComputedStyle(el).bottom) - el.offsetHeight)), sz = m.getSize();
     if ((!h || sz.y < 2) && tries < 6) { setTimeout(function () { fitRegion(el, cr, tries + 1); }, 200); return; }
-    if (!h || h > sz.y * 0.75) return;
-    m.stop(); m.invalidateSize();
+    if (!h || h > sz.y * 0.8) return;
+    m.stop();
     /* The map-mode controls (Satellite / Risk score tabs, News, search) float over the top of the map and are hidden while the sheet is open (CSS above); if they show anyway, keep the box clear of them. */
     var cv = m.getContainer().getBoundingClientRect(), mm = document.getElementById('map-mode'), top = mm && mm.offsetParent ? Math.max(0, mm.getBoundingClientRect().bottom - cv.top) : 0;
     if (top + h + 80 > sz.y) top = 0;
-    m.fitBounds(L.latLngBounds([[cr.lat - 1, cr.lon - 1], [cr.lat + 1, cr.lon + 1]]), { paddingTopLeft: [16, top + 12], paddingBottomRight: [16, h + 12], maxZoom: 6, animate: false });
+    m.fitBounds(L.latLngBounds([[cr.lat - (cr.d || 1), cr.lon - (cr.d || 1)], [cr.lat + (cr.d || 1), cr.lon + (cr.d || 1)]]), { paddingTopLeft: [16, top + 12], paddingBottomRight: [16, h + 12], maxZoom: 6, animate: false });
   }
   function sheet(el, cr) {
     var old = el.querySelector('.frv-grab'); if (old) old.parentNode.removeChild(old);
-    var g = document.createElement('button'); g.type = 'button'; g.className = 'frv-grab'; g.setAttribute('aria-expanded', 'false'); g.setAttribute('aria-label', 'Expand the region report to full height');
+    var g = document.createElement('button'); g.type = 'button'; g.className = 'frv-grab'; g.setAttribute('aria-expanded', 'false'); g.setAttribute('aria-label', 'Expand the report to full height');
     el.insertBefore(g, el.firstChild);
     var set = function (full) {
       el.classList.toggle('is-full', full); g.setAttribute('aria-expanded', String(full));
-      g.setAttribute('aria-label', full ? 'Shrink the region report to half height' : 'Expand the region report to full height');
+      g.setAttribute('aria-label', full ? 'Shrink the report to half height' : 'Expand the report to full height');
       if (!full) setTimeout(function () { fitRegion(el, cr, 0); }, 230);
     };
     var y0 = null;
     g.addEventListener('click', function () { set(!el.classList.contains('is-full')); });
-    g.addEventListener('touchstart', function (e) { y0 = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
-    g.addEventListener('touchend', function (e) {
-      var t = e.changedTouches[0]; if (y0 == null || !t) return;
-      var dy = t.clientY - y0; y0 = null;
-      if (Math.abs(dy) > 24) { set(dy < 0); e.preventDefault(); }
+    [g, el.querySelector('.fsr-head')].forEach(function (b) {   /* the title swipes too: a bigger target than the handle */
+      if (!b) return;
+      b.addEventListener('touchstart', function (e) { y0 = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+      b.addEventListener('touchend', function (e) {
+        var t = e.changedTouches[0]; if (y0 == null || !t) return;
+        var dy = t.clientY - y0; y0 = null;
+        if (Math.abs(dy) > 24) { set(dy < 0); e.preventDefault(); }
+      });
     });
     SH.moved = false;
     var m = window.Globe && Globe.state && Globe.state.map;
@@ -386,5 +409,5 @@
     fit(); setTimeout(fit, 120);
     var fold = host.closest && host.closest('details'); if (fold) fold.addEventListener('toggle', function () { if (fold.open) fit(); });   /* the inset sits in the fold (round 6) */
   }
-  window.FSRegionView = { load: load, html: html, lead: lead, chip: lvChip, mount: mount, title: title, sub: sub };
+  window.FSRegionView = { load: load, html: html, lead: lead, chip: lvChip, mount: mount, sheet: sheet, title: title, sub: sub };
 })();

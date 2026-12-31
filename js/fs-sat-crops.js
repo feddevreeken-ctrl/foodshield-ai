@@ -50,7 +50,7 @@
     '#sat-report{position:absolute;top:62px;right:18px;z-index:930;width:340px;max-height:calc(100% - 222px);overflow:auto;background:var(--bg2);border:1px solid var(--b2);border-radius:3px;font:12px/1.45 Geist,sans-serif;color:var(--t1);box-shadow:var(--shadow-md);}' +
     '#sat-report[hidden]{display:none;}#sat-report.is-region,#sat-report.is-country{width:400px;}.fcr-folds{margin-top:20px;}' +
     '.fsr-head{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--b1);z-index:1;}' +
-    '.fsr-head h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;}.fsr-sub{font-size:12px;color:var(--t2);}' +
+    '.fsr-head h3::first-letter{text-transform:uppercase;}.fsr-head h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;}.fsr-sub{font-size:12px;color:var(--t2);}' +
     '.fsr-x{background:none;border:1px solid var(--b2);color:var(--t1);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;flex:none;}' +
     '.fsr-body{padding:4px 16px 16px;}.fsr-sec{border-top:1px solid var(--b1);padding:8px 0;}.fsr-sec:first-child{border-top:0;}' +
     '.fsr-sec h4{margin:0 0 6px;font:500 11px/1.3 Geist, sans-serif;letter-spacing:normal;text-transform:none;color:var(--t-meta);}' +
@@ -83,8 +83,8 @@
     '.fsr-oddsl{display:flex;justify-content:space-between;gap:6px;font:11px/1.4 Geist, sans-serif;color:var(--t2);margin-top:2px;}' +
     '.fsr-sm{font-size:11px;margin-top:3px;}.fsr-ew .fsr-rt{align-items:center;}.fsr-ew{padding-bottom:6px;border-bottom:1px dashed var(--b1);}.fsr-ew:last-of-type{border-bottom:0;}' +
     '#sat-report :focus-visible{outline:2px solid var(--accent);outline-offset:1px;}' +
-    '@media (max-width:600px){#sat-search{width:auto;min-width:0;flex:1 1 180px;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:11px;}' +
-    '#sat-report,#sat-report.is-region,#sat-report.is-country{top:auto;bottom:0;left:0;right:0;width:auto;max-height:calc(100% - 110px);z-index:1001;border-radius:6px 6px 0 0;}}';
+    '.fsr-back{display:none;}' +
+    '@media (max-width:600px){#sat-search{width:auto;min-width:0;flex:1 1 180px;}.fsr-key .fssat-note{display:none;}.fsr-ksw{font-size:11px;}}';   /* the report itself on a phone: PHONE_CSS in js/fs-region-view.js */
   (function () { var st = document.createElement('style'); st.id = 'fs-sat-report-styles'; st.textContent = RCSS; document.head.appendChild(st); })();
   /* The season strip: twelve months Jan-Dec from the region's season_strip (build_crop_signals.py, the same stage rule
      as the level), today marked by a bar. opts.labels adds the month initials under it. */

@@ -51,6 +51,8 @@ def panama_state(lanes_doc, today: str) -> dict:
     latest = live.get("latest_advisory") or {}
     m = re.search(r"\((\d{2}(?:\.\d)?)\s*ft\)", live.get("draft") or "")
     return {"advisory": latest.get("advisory") or (live.get("draft_advisory") or {}).get("advisory") or live.get("advisory"),
+            # The newest advisory a person has read, which may be a later one that changes no limit (2026-12-31: A-45, A-46).
+            "read_through": (live.get("read_through") or {}).get("advisory") or latest.get("advisory"),
             "advisory_date": latest.get("advisory_date"), "draft_ft": float(m.group(1)) if m else None,
             "steps": steps, "in_force": now_step, "next": nxt, "deficit_advisory": live.get("advisory")}
 
@@ -126,8 +128,8 @@ def check_all(reader=dag.read, now: datetime | None = None) -> list[tuple[str, s
         gf = (g.get("extracted") or {}).get("fields") or {}
         gv = lambda k: (gf.get(k) or {}).get("value")
         rp = dag.body_of(repl).get("panama") or {}
-        if g.get("id") and ps["advisory"] != g["id"]:
-            fail("panama_advisory", f"lanes say the newest Panama advisory is {ps['advisory']}, gauges.acp_advisories say {g['id']}")
+        if g.get("id") and ps["read_through"] != g["id"]:
+            fail("panama_advisory", f"lanes were read up to Panama advisory {ps['read_through']}, gauges.acp_advisories say {g['id']}")
         if rp.get("advisory") != ps["advisory"]:
             fail("panama_advisory", f"replacement used Panama advisory {rp.get('advisory')}, lanes say {ps['advisory']}")
         if gv("draft_ft") is not None and ps["draft_ft"] is not None and abs(gv("draft_ft") - ps["draft_ft"]) > 1e-6:
