@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generated_at": "2027-01-01T23:31:26.061805+00:00",
+    "generated_at": "2027-01-02T04:31:34.925778+00:00",
     "source": "FoodShield FDRS structural validation vs IPC + FEWS NET",
-    "notes": "HEADLINE TIER = STRUCTURAL (countries.json fdrs), not the displayed score. ROC-AUC 0.8534391534391534 (crisis vs non-crisis); Spearman vs IPC 0.5325422920729256. structural_plus_nowcast tier: AUC 0.9011640211640212, Spearman vs IPC 0.6432934689074871. Independent ground truth (not an FDRS input). Concurrent structural validation, not an ex-ante backtest — see LIMITATIONS in scripts/validate_fdrs.py. CAVEATS: TIER: the headline metrics describe the STRUCTURAL score (countries.json fdrs). That is NOT the number the site displays. The displayed score adds live supply-chain exposure and the nowcast overlay, and every country differs between the two. The structural_plus_nowcast tier is an APPROXIMATION of the displayed score, not a reconstruction: it omits live SCE, sourced replacements and the US-state blend. Stage E publishes the exact displayed tier separately as fdrs_displayed, validated against the shared browser scorer by validate_data.py. Within the countries IPC monitors, these components cannot be told apart from no link with IPC severity: food-inflation (weight 0.09, rho +0.20, n 44); climate (weight 0.09, rho +0.12, n 44); economic-access (weight 0.12, rho +0.19, n 44); grain-reserve-buffer (weight 0.06, rho +0.23, n 42). Say so rather than quoting the composite AUC alone. Per-component rho vs IPC is NOT a mandate to reweight. FDRS measures STRUCTURAL exposure; IPC measures REALISED acute crisis. They are different quantities. Fitting the weights to IPC on n~54 monitored countries would overfit, and would convert FDRS into an IPC nowcast — a different product, and one that already exists publicly.",
+    "notes": "HEADLINE TIER = STRUCTURAL (countries.json fdrs), not the displayed score. ROC-AUC 0.8531216931216932 (crisis vs non-crisis); Spearman vs IPC 0.5325422920729256. structural_plus_nowcast tier: AUC 0.9003174603174603, Spearman vs IPC 0.6373778339150196. Independent ground truth (not an FDRS input). Concurrent structural validation, not an ex-ante backtest — see LIMITATIONS in scripts/validate_fdrs.py. CAVEATS: TIER: the headline metrics describe the STRUCTURAL score (countries.json fdrs). That is NOT the number the site displays. The displayed score adds live supply-chain exposure and the nowcast overlay, and every country differs between the two. The structural_plus_nowcast tier is an APPROXIMATION of the displayed score, not a reconstruction: it omits live SCE, sourced replacements and the US-state blend. Stage E publishes the exact displayed tier separately as fdrs_displayed, validated against the shared browser scorer by validate_data.py. Within the countries IPC monitors, these components cannot be told apart from no link with IPC severity: food-inflation (weight 0.09, rho +0.20, n 44); climate (weight 0.09, rho +0.12, n 44); economic-access (weight 0.12, rho +0.19, n 44); grain-reserve-buffer (weight 0.06, rho +0.23, n 42). Say so rather than quoting the composite AUC alone. Per-component rho vs IPC is NOT a mandate to reweight. FDRS measures STRUCTURAL exposure; IPC measures REALISED acute crisis. They are different quantities. Fitting the weights to IPC on n~54 monitored countries would overfit, and would convert FDRS into an IPC nowcast — a different product, and one that already exists publicly.",
     "version": "v23",
     "status": "ok"
   },
@@ -15,11 +15,11 @@
         "n_period_ended": 31
       },
       "spearman_fdrs_vs_fews_phase": {
-        "rho": 0.6620722012851279,
+        "rho": 0.6555870773188444,
         "n": 28
       },
       "auc_crisis_vs_noncrisis": {
-        "auc": 0.8534391534391534,
+        "auc": 0.8531216931216932,
         "n_crisis": 25,
         "n_total": 214,
         "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
@@ -43,11 +43,11 @@
             "n_period_ended": 31
           },
           "spearman_fdrs_vs_fews_phase": {
-            "rho": 0.6620722012851279,
+            "rho": 0.6555870773188444,
             "n": 28
           },
           "auc_crisis_vs_noncrisis": {
-            "auc": 0.8534391534391534,
+            "auc": 0.8531216931216932,
             "n_crisis": 25,
             "n_total": 214,
             "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
@@ -67,28 +67,28 @@
         "approximation_error_note": "This legacy proxy omits live SCE and sourced replacements. The exact displayed snapshot is published separately as countries.json fdrs_displayed.",
         "n_countries_with_nowcast_adjustment": 214,
         "n_countries_differing_from_structural": 94,
-        "mean_abs_delta_vs_structural": 1.7,
+        "mean_abs_delta_vs_structural": 1.67,
         "tests": {
           "spearman_fdrs_vs_ipc_pct": {
-            "rho": 0.6432934689074871,
+            "rho": 0.6373778339150196,
             "n": 44
           },
           "spearman_fdrs_vs_fews_phase": {
-            "rho": 0.6619694631551502,
+            "rho": 0.6636803569372348,
             "n": 28
           },
           "auc_crisis_vs_noncrisis": {
-            "auc": 0.9011640211640212,
+            "auc": 0.9003174603174603,
             "n_crisis": 25,
             "n_total": 214,
             "crisis_def": "IPC phase3+ >= 20% OR FEWS phase >= 3"
           },
           "precision_at_10": 0.8,
           "recall_at_10": 0.32,
-          "precision_at_20": 0.65,
-          "recall_at_20": 0.52,
-          "precision_at_30": 0.533,
-          "recall_at_30": 0.64
+          "precision_at_20": 0.6,
+          "recall_at_20": 0.48,
+          "precision_at_30": 0.5,
+          "recall_at_30": 0.6
         }
       },
       "displayed": {
@@ -155,7 +155,7 @@
           "component": "c7",
           "name": "economic-access",
           "weight": 0.12,
-          "rho_vs_ipc_pct": 0.1902,
+          "rho_vs_ipc_pct": 0.1856,
           "n": 44
         },
         {
